@@ -1,7 +1,8 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { ActionBar } from "../../actions/action-bar/action-bar";
 import type { PageProps } from "./page";
+import { useHeaderStuck } from "./use-header-stuck";
 import { hasContent, renderSlot } from "../../../lib/customization";
 import { IconSlot } from "../../../lib/icon-slot";
 import { densityClass } from "../../../foundations/vocabulary";
@@ -28,6 +29,7 @@ type HeaderProps = Pick<
   | "stickyHeader"
   | "classNames"
   | "slots"
+  | "slotProps"
 >;
 
 /** Se há o que desenhar dentro do `<header>`; sem isso, nem o fio aparece. */
@@ -40,8 +42,11 @@ export function hasPageHeader({
   primaryAction,
   breadcrumbs,
   breadcrumbsPlacement = "top",
+  slots,
 }: HeaderProps): boolean {
   return (
+    // O `slots.header` sozinho já monta o cabeçalho; `null` é "sem conteúdo".
+    (slots?.header !== undefined && slots.header !== null) ||
     hasContent(title) ||
     hasContent(meta) ||
     hasContent(description) ||
@@ -54,7 +59,9 @@ export function hasPageHeader({
 
 /**
  * O cabeçalho da `Page`: ícone, título, meta, descrição e ações, com a trilha
- * dentro dele quando `breadcrumbsPlacement` é `bottom`.
+ * dentro dele quando `breadcrumbsPlacement` é `bottom`. O `slots.header` troca
+ * o conteúdo inteiro e mantém o `<header>` do kit (preso no topo com
+ * `stickyHeader`, a sangria até as calhas e a aparência do `headerVariant`).
  */
 export function PageHeader({
   breadcrumbs,
@@ -70,19 +77,106 @@ export function PageHeader({
   stickyHeader = false,
   classNames,
   slots,
+  slotProps,
 }: HeaderProps) {
+  const [element, setElement] = useState<HTMLElement | null>(null);
+  const stuck = useHeaderStuck(element, stickyHeader);
   const hasActions = Boolean(primaryAction) || (actions?.length ?? 0) > 0;
   const renderActions = (): ReactNode => (
-    <ActionBar primaryAction={primaryAction} actions={actions} />
+    <ActionBar {...slotProps?.actionBar} primaryAction={primaryAction} actions={actions} />
   );
   const actionsNode = hasActions
     ? renderSlot(slots?.actions, { renderActions }, renderActions)
     : null;
+  const innerBreadcrumbs = breadcrumbsPlacement === "bottom" ? breadcrumbs : undefined;
+
+  const renderDefault = (): ReactNode => (
+    <>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex min-w-0 items-start gap-3">
+          {hasContent(icon) && (
+            <span
+              data-slot="page-icon"
+              className={cn(
+                "mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-card text-foreground",
+                classNames?.icon,
+              )}
+            >
+              <IconSlot className="[&_svg:not([class*='size-'])]:size-4.5">{icon}</IconSlot>
+            </span>
+          )}
+          <div className="flex min-w-0 flex-col gap-1">
+            {/* Título longo em pt-BR quebra linha inteiro (sem corte); palavra
+                comprida (id, nome de arquivo) quebra em qualquer ponto em vez
+                de empurrar a largura. */}
+            {hasContent(title) &&
+              renderSlot(slots?.title, { title }, () => (
+                <h1
+                  data-slot="page-title"
+                  className={cn(
+                    "text-heading text-balance [overflow-wrap:anywhere] text-foreground",
+                    classNames?.title,
+                  )}
+                >
+                  {title}
+                </h1>
+              ))}
+            {hasContent(meta) && (
+              <div
+                data-slot="page-meta"
+                className={cn(
+                  "flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-meta text-muted-foreground",
+                  classNames?.meta,
+                )}
+              >
+                {meta}
+              </div>
+            )}
+            {hasContent(description) &&
+              renderSlot(slots?.description, { description }, () => (
+                <p
+                  data-slot="page-description"
+                  className={cn(
+                    "max-w-[70ch] text-body text-pretty [overflow-wrap:anywhere] text-muted-foreground",
+                    classNames?.description,
+                  )}
+                >
+                  {description}
+                </p>
+              ))}
+          </div>
+        </div>
+        {actionsPlacement === "title" && hasContent(actionsNode) && (
+          <div
+            data-slot="page-actions"
+            className={cn("shrink-0 sm:max-w-[50%]", classNames?.actions)}
+          >
+            {actionsNode}
+          </div>
+        )}
+      </div>
+      {actionsPlacement === "below" && hasContent(actionsNode) && (
+        <div data-slot="page-actions" className={cn("flex justify-end", classNames?.actions)}>
+          {actionsNode}
+        </div>
+      )}
+      {hasContent(innerBreadcrumbs) && (
+        <div
+          data-slot="page-breadcrumbs"
+          className={cn("border-t border-border pt-3", classNames?.breadcrumbs)}
+        >
+          {innerBreadcrumbs}
+        </div>
+      )}
+    </>
+  );
 
   return (
     <header
+      ref={setElement}
       data-slot="page-header"
       data-header-variant={headerVariant}
+      data-stuck={stuck || undefined}
       className={cn(
         "flex flex-col gap-4",
         headerClasses[headerVariant],
@@ -99,67 +193,18 @@ export function PageHeader({
         classNames?.header,
       )}
     >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex min-w-0 items-start gap-3">
-          {hasContent(icon) && (
-            <span
-              className={cn(
-                "mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-card text-foreground",
-                classNames?.icon,
-              )}
-            >
-              <IconSlot className="[&_svg:not([class*='size-'])]:size-4.5">{icon}</IconSlot>
-            </span>
-          )}
-          <div className="flex min-w-0 flex-col gap-1">
-            {/* Título longo em pt-BR quebra linha inteiro (sem corte); palavra
-                comprida (id, nome de arquivo) quebra em qualquer ponto em vez
-                de empurrar a largura. */}
-            {hasContent(title) &&
-              renderSlot(slots?.title, { title }, () => (
-                <h1
-                  className={cn(
-                    "text-heading text-balance [overflow-wrap:anywhere] text-foreground",
-                    classNames?.title,
-                  )}
-                >
-                  {title}
-                </h1>
-              ))}
-            {hasContent(meta) && (
-              <div
-                className={cn(
-                  "flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-meta text-muted-foreground",
-                  classNames?.meta,
-                )}
-              >
-                {meta}
-              </div>
-            )}
-            {hasContent(description) &&
-              renderSlot(slots?.description, { description }, () => (
-                <p
-                  className={cn(
-                    "max-w-[70ch] text-body text-pretty [overflow-wrap:anywhere] text-muted-foreground",
-                    classNames?.description,
-                  )}
-                >
-                  {description}
-                </p>
-              ))}
-          </div>
-        </div>
-        {actionsPlacement === "title" && hasContent(actionsNode) && (
-          <div className={cn("shrink-0 sm:max-w-[50%]", classNames?.actions)}>{actionsNode}</div>
-        )}
-      </div>
-      {actionsPlacement === "below" && hasContent(actionsNode) && (
-        <div className={cn("flex justify-end", classNames?.actions)}>{actionsNode}</div>
-      )}
-      {breadcrumbsPlacement === "bottom" && hasContent(breadcrumbs) && (
-        <div className={cn("border-t border-border pt-3", classNames?.breadcrumbs)}>
-          {breadcrumbs}
-        </div>
+      {renderSlot(
+        slots?.header,
+        {
+          renderDefault,
+          title,
+          description,
+          breadcrumbs: innerBreadcrumbs,
+          // As ações já resolvidas: a barra do kit ou o `slots.actions`.
+          renderActions: () => actionsNode,
+          stuck,
+        },
+        renderDefault,
       )}
     </header>
   );

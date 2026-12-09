@@ -103,6 +103,7 @@ export default defineComponentDoc({
       title: "Título",
       description: "Descrição",
       action: "Ação",
+      refreshing: "Atualizando",
     },
     render: (classNames) => (
       <div className="w-96">

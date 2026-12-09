@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 
 import { densityClass, type KitDensity } from "../../../foundations/vocabulary";
-import { hasContent, type ClassNames } from "../../../lib/customization";
+import { hasContent, type ClassNames, type StateAttribute } from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
 import { LoadingRegion } from "./loading-region";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
@@ -51,6 +51,21 @@ type PresetBase = Omit<ComponentProps<"div">, "children"> &
 /** As partes do Skeleton que aceitam classe em `classNames`. */
 export const skeletonParts = ["block"] as const;
 export type SkeletonPart = (typeof skeletonParts)[number];
+
+/** Os `data-*` de estado do Skeleton, para estilo por CSS. */
+export const skeletonStates = [
+  {
+    part: "root",
+    attr: "data-preset",
+    values: ["text", "table", "list", "card", "avatar"],
+    when: "O preset em vigor (`preset`); o bloco simples não o tem.",
+  },
+] as const satisfies readonly StateAttribute<SkeletonPart>[];
+
+// Cada forma que pulsa dentro de um preset: a parte `block`. O bloco simples é a raiz.
+function Block(props: ComponentProps<typeof SkeletonBlock>) {
+  return <SkeletonBlock data-slot="skeleton-block" {...props} />;
+}
 
 /**
  * Sem `preset`, é o bloco simples: só a forma, decorativo, e quem o usa
@@ -135,7 +150,8 @@ export type SkeletonProps =
  *
  * Partes (`skeletonParts`): `block`, cada forma que pulsa. `className` é a
  * região; `className` e `classNames` somam aos dos padrões (chave `Skeleton`).
- * O `hide` esconde o esqueleto enquanto carrega; com `loading={false}`, o
+ * As props nativas de `div` e a `ref` chegam à raiz (a região que anuncia, ou o
+ * próprio bloco); estados em `skeletonStates`. O `hide` esconde o esqueleto enquanto carrega; com `loading={false}`, o
  * preset devolve só os filhos, sem raiz, e o `hide` não vale (aviso em dev).
  */
 export function Skeleton(allProps: SkeletonProps) {
@@ -189,7 +205,12 @@ export function Skeleton(allProps: SkeletonProps) {
         ...regionProps
       } = props;
       return (
-        <LoadingRegion {...regionProps} className={className}>
+        <LoadingRegion
+          data-slot="skeleton"
+          data-preset={props.preset}
+          {...regionProps}
+          className={className}
+        >
           <TextShape lines={lines} block={block} />
         </LoadingRegion>
       );
@@ -206,7 +227,12 @@ export function Skeleton(allProps: SkeletonProps) {
         ...regionProps
       } = props;
       return (
-        <LoadingRegion {...regionProps} className={className}>
+        <LoadingRegion
+          data-slot="skeleton"
+          data-preset={props.preset}
+          {...regionProps}
+          className={className}
+        >
           <TableShape rows={rows} columns={columns} density={density} block={block} />
         </LoadingRegion>
       );
@@ -223,7 +249,12 @@ export function Skeleton(allProps: SkeletonProps) {
         ...regionProps
       } = props;
       return (
-        <LoadingRegion {...regionProps} className={className}>
+        <LoadingRegion
+          data-slot="skeleton"
+          data-preset={props.preset}
+          {...regionProps}
+          className={className}
+        >
           <ListShape rows={rows} avatar={avatar} density={density} block={block} />
         </LoadingRegion>
       );
@@ -240,7 +271,12 @@ export function Skeleton(allProps: SkeletonProps) {
         ...regionProps
       } = props;
       return (
-        <LoadingRegion {...regionProps} className={className}>
+        <LoadingRegion
+          data-slot="skeleton"
+          data-preset={props.preset}
+          {...regionProps}
+          className={className}
+        >
           <CardShape lines={lines} avatar={avatar} density={density} block={block} />
         </LoadingRegion>
       );
@@ -254,8 +290,13 @@ export function Skeleton(allProps: SkeletonProps) {
         ...regionProps
       } = props;
       return (
-        <LoadingRegion {...regionProps} className={className}>
-          <SkeletonBlock className={cn("size-10 rounded-full", block)} />
+        <LoadingRegion
+          data-slot="skeleton"
+          data-preset={props.preset}
+          {...regionProps}
+          className={className}
+        >
+          <Block className={cn("size-10 rounded-full", block)} />
         </LoadingRegion>
       );
     }
@@ -270,7 +311,7 @@ function TextShape({ lines, block }: { lines: number; block?: string }) {
   return (
     <div className="flex flex-col gap-2">
       {Array.from({ length: lines }, (_, index) => (
-        <SkeletonBlock
+        <Block
           key={index}
           className={cn("h-4", lines > 1 && index === lines - 1 ? "w-3/5" : "w-full", block)}
         />
@@ -297,17 +338,17 @@ function ListShape({
           key={index}
           className={cn("flex items-start gap-3 rounded-xl", densityClass(density, "row"))}
         >
-          {avatar && <SkeletonBlock className={cn("size-10 shrink-0 rounded-full", block)} />}
+          {avatar && <Block className={cn("size-10 shrink-0 rounded-full", block)} />}
           {/* Cada traço fica na caixa da linha de texto do `ListItem` (título e descrição, com o vão de 2px). */}
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <div className="flex h-5 items-center">
-              <SkeletonBlock
+              <Block
                 className={cn("h-4", block)}
                 style={{ width: `${40 * lineFactors[index % 5]}%` }}
               />
             </div>
             <div className="flex h-5 items-center">
-              <SkeletonBlock
+              <Block
                 className={cn("h-3.5", block)}
                 style={{ width: `${80 * lineFactors[index % 5]}%` }}
               />
@@ -338,10 +379,10 @@ function CardShape({
       )}
     >
       <div className="flex items-center gap-3">
-        {avatar && <SkeletonBlock className={cn("size-10 shrink-0 rounded-full", block)} />}
+        {avatar && <Block className={cn("size-10 shrink-0 rounded-full", block)} />}
         <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <SkeletonBlock className={cn("h-5 w-3/5", block)} />
-          {avatar && <SkeletonBlock className={cn("h-3.5 w-2/5", block)} />}
+          <Block className={cn("h-5 w-3/5", block)} />
+          {avatar && <Block className={cn("h-3.5 w-2/5", block)} />}
         </div>
       </div>
       {lines > 0 && <TextShape lines={lines} block={block} />}
@@ -418,7 +459,7 @@ function CellBar({ column, row, block }: { column: SkeletonColumn; row: number; 
   const end = column.align === "end" && "ml-auto";
   if (column.height) {
     return (
-      <SkeletonBlock
+      <Block
         className={cn("max-w-full", end, block)}
         style={{ width: barWidth(column, row), height: column.height }}
       />
@@ -426,7 +467,7 @@ function CellBar({ column, row, block }: { column: SkeletonColumn; row: number; 
   }
   return (
     <div className="flex h-7 items-center">
-      <SkeletonBlock
+      <Block
         className={cn("h-4 max-w-full", end, block)}
         style={{ width: barWidth(column, row) }}
       />
@@ -436,7 +477,7 @@ function CellBar({ column, row, block }: { column: SkeletonColumn; row: number; 
 
 /** Cabeçalho sem texto (preset por número): um traço curto no lugar do nome. */
 function HeaderBar({ block }: { block?: string }) {
-  return <SkeletonBlock className={cn("h-3 w-16", block)} />;
+  return <Block className={cn("h-3 w-16", block)} />;
 }
 
 function barWidth(column: SkeletonColumn, row: number): string {

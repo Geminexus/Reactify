@@ -1,11 +1,11 @@
-import { type ReactNode } from "react";
+import { type ComponentPropsWithRef, type ReactElement, type ReactNode } from "react";
 import { toast as sonnerToast } from "sonner";
 
 import { Button } from "../../actions/button/button";
 import { ActionButton, type IdlessAction } from "../../actions/action-bar/action-button";
 import { IconSlot } from "../../../lib/icon-slot";
 import { KitIcon } from "../../../lib/kit-icon";
-import type { ClassNames } from "../../../lib/customization";
+import type { ClassNames, StateAttribute } from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKit } from "../../../lib/kit-provider";
 import { useKitDefaults } from "../../../lib/kit-defaults";
@@ -72,6 +72,41 @@ export interface ToastOptions {
 export const toastParts = ["icon", "title", "description", "action", "close"] as const;
 export type ToastPart = (typeof toastParts)[number];
 
+/** Os `data-*` de estado do cartão do Toast, para estilo por CSS. */
+export const toastStates = [
+  {
+    part: "root",
+    attr: "data-tone",
+    values: ["neutral", "success", "info", "warning", "danger", "loading"],
+    when: "O tom do toast (o método chamado: `toast.success`, `toast.loading`...).",
+  },
+] as const satisfies readonly StateAttribute<ToastPart>[];
+
+/**
+ * Opções do `toast.custom`: as do `toast`, menos as do cartão do kit
+ * (`description`, `action`, `icon`, `classNames`).
+ */
+export interface ToastCustomOptions extends Omit<
+  ToastOptions,
+  "description" | "action" | "icon" | "classNames"
+> {
+  /**
+   * Texto anunciado ao leitor de tela no lugar do conteúdo (que, sem ele, é
+   * anunciado inteiro). Não aparece na tela.
+   */
+  title?: string;
+  /** Classes no invólucro do toast (o do sonner), para largura e posição. */
+  className?: string;
+}
+
+/** O que o `render` do `toast.custom` recebe. */
+export interface ToastRenderApi {
+  /** O id do toast (o das opções ou o gerado). */
+  id: ToastId;
+  /** Fecha este toast; o `onClose` recebe `"dismiss"`. */
+  close: () => void;
+}
+
 /** Texto de cada fase do `toast.promise`; sucesso e erro podem ler o resultado. */
 export interface ToastPromiseMessages<T> {
   loading: ReactNode;
@@ -91,7 +126,22 @@ const toneIconClasses: Record<ToastTone, string> = {
   loading: "text-muted-foreground",
 };
 
-export interface ToastCardProps {
+// Atrás na pilha recolhida, o sonner dá ao toast a altura do da frente: o
+// conteúdo a acompanha (`h-full`), corta o excesso e apaga os filhos, para só a
+// borda espiar atrás do toast da frente. Some na duração rápida com a curva de
+// saída; volta à frente na base com a de entrada. Vale no cartão do kit e no
+// conteúdo do `toast.custom`.
+const stackClasses = cn(
+  "h-full w-full",
+  "*:transition-opacity *:duration-(--duration-base) *:ease-enter",
+  "group-data-[expanded=false]/toast:group-data-[front=false]/toast:*:duration-(--duration-fast) group-data-[expanded=false]/toast:group-data-[front=false]/toast:*:ease-exit",
+  "group-data-[expanded=false]/toast:group-data-[front=false]/toast:overflow-hidden group-data-[expanded=false]/toast:group-data-[front=false]/toast:*:opacity-0",
+);
+
+export interface ToastCardProps extends Omit<
+  ComponentPropsWithRef<"div">,
+  "title" | "children" | "className"
+> {
   tone: ToastTone;
   title: ReactNode;
   description?: ReactNode;
@@ -122,7 +172,9 @@ export function ToastCard({
   icon,
   dismissible = true,
   onDismiss,
-  ...customization
+  className: classNameProp,
+  classNames: classNamesProp,
+  ...rest
 }: ToastCardProps) {
   const { messages, icons } = useKit();
   // `icon` troca o do tom e `false` o tira; o neutro não tem ícone próprio.
@@ -134,20 +186,19 @@ export function ToastCard({
     );
   const shownIcon = icon === false ? undefined : (icon ?? tonalIcon);
   // Dentro do `Toaster` o cartão lê os padrões da chave `Toast`.
-  const { className, classNames } = useKitDefaults("Toast", customization);
+  const { className, classNames } = useKitDefaults("Toast", {
+    className: classNameProp,
+    classNames: classNamesProp,
+  });
   return (
-    // Atrás na pilha recolhida, o sonner dá ao toast a altura do da frente: o
-    // cartão a acompanha (`h-full`), corta o excesso e apaga o conteúdo, para
-    // só a borda espiar atrás do toast da frente.
     <div
+      data-slot="toast"
+      data-tone={tone}
+      {...rest}
       className={cn(
         // `font-sans`: o host do sonner fixa a fonte do sistema.
-        "flex h-full w-full items-start gap-3 rounded-xl border border-border bg-popover p-4 font-sans text-ui text-popover-foreground shadow-lg",
-        // Some atrás da pilha na duração rápida com a curva de saída; volta à
-        // frente na base com a de entrada.
-        "*:transition-opacity *:duration-(--duration-base) *:ease-enter",
-        "group-data-[expanded=false]/toast:group-data-[front=false]/toast:*:duration-(--duration-fast) group-data-[expanded=false]/toast:group-data-[front=false]/toast:*:ease-exit",
-        "group-data-[expanded=false]/toast:group-data-[front=false]/toast:overflow-hidden group-data-[expanded=false]/toast:group-data-[front=false]/toast:*:opacity-0",
+        "flex items-start gap-3 rounded-xl border border-border bg-popover p-4 font-sans text-ui text-popover-foreground shadow-lg",
+        stackClasses,
         className,
       )}
     >
@@ -159,9 +210,14 @@ export function ToastCard({
         </IconSlot>
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div className={cn("font-semibold break-words", classNames?.title)}>{title}</div>
+        <div data-slot="toast-title" className={cn("font-semibold break-words", classNames?.title)}>
+          {title}
+        </div>
         {description && (
-          <div className={cn("break-words text-muted-foreground", classNames?.description)}>
+          <div
+            data-slot="toast-description"
+            className={cn("break-words text-muted-foreground", classNames?.description)}
+          >
             {description}
           </div>
         )}
@@ -202,18 +258,23 @@ export function ToastCard({
   );
 }
 
-function show(tone: ToastTone, title: ReactNode, options: ToastOptions = {}): ToastId {
-  const {
-    id,
-    description,
-    action,
-    duration,
-    icon,
-    dismissible = true,
-    onClose,
-    className,
-    classNames,
-  } = options;
+interface MountOptions {
+  id?: ToastId;
+  duration?: number;
+  dismissible: boolean;
+  onClose?: (reason: ToastCloseReason) => void;
+  /** Classes no invólucro do sonner (só o `toast.custom`). */
+  className?: string;
+}
+
+/**
+ * Põe um toast no motor do sonner: posição, tempo, pilha, arrasto e o
+ * `onClose` uma vez só. `draw` desenha o conteúdo com o id e o `close` dele.
+ */
+function mount(
+  draw: (toastId: ToastId, close: (reason: "action" | "dismiss") => void) => ReactElement,
+  { id, duration, dismissible, onClose, className }: MountOptions,
+): ToastId {
   // A checagem espera um tick: o host do app pode montar depois dos filhos
   // (um `toast()` no efeito de um filho), e o toast aparece assim mesmo.
   setTimeout(() => {
@@ -233,24 +294,47 @@ function show(tone: ToastTone, title: ReactNode, options: ToastOptions = {}): To
   };
   const data = {
     // `duration` vai sempre presente: ao trocar o toast de mesmo id (carregando
-    // → sucesso), um valor ausente herdaria o `Infinity` do carregando. Com
-    // ação, o tempo é maior; sem, `undefined` cai no padrão do `Toaster`.
-    duration:
-      duration ??
-      (action && action.show !== false
-        ? Math.max(toasterHostDuration() ?? 0, ACTION_DURATION)
-        : undefined),
+    // → sucesso), um valor ausente herdaria o `Infinity` do carregando.
+    duration,
     dismissible,
+    className,
     onAutoClose: () => close("timeout"),
     onDismiss: () => close("dismiss"),
   };
   return sonnerToast.custom(
-    (toastId) => (
+    (toastId) =>
+      draw(toastId, (reason) => {
+        close(reason);
+        sonnerToast.dismiss(toastId);
+      }),
+    // O `id` só vai quando existe: uma chave `id: undefined` sobrescreveria o
+    // id que o sonner gerou, e fechar, ação e promessa perderiam o toast.
+    id === undefined ? data : { ...data, id },
+  );
+}
+
+function show(tone: ToastTone, title: ReactNode, options: ToastOptions = {}): ToastId {
+  const {
+    id,
+    description,
+    action,
+    duration,
+    icon,
+    dismissible = true,
+    onClose,
+    className,
+    classNames,
+  } = options;
+  // Com ação, o tempo é maior; sem, `undefined` cai no padrão do `Toaster`.
+  const shownFor =
+    duration ??
+    (action && action.show !== false
+      ? Math.max(toasterHostDuration() ?? 0, ACTION_DURATION)
+      : undefined);
+  return mount(
+    (_toastId, close) => (
       <ToastCard
-        onDismiss={(reason) => {
-          close(reason);
-          sonnerToast.dismiss(toastId);
-        }}
+        onDismiss={close}
         tone={tone}
         title={title}
         description={description}
@@ -261,9 +345,37 @@ function show(tone: ToastTone, title: ReactNode, options: ToastOptions = {}): To
         classNames={classNames}
       />
     ),
-    // O `id` só vai quando existe: uma chave `id: undefined` sobrescreveria o
-    // id que o sonner gerou, e fechar, ação e promessa perderiam o toast.
-    id === undefined ? data : { ...data, id },
+    { id, duration: shownFor, dismissible, onClose },
+  );
+}
+
+/**
+ * O conteúdo do `toast.custom`, sem o cartão do kit. Com `title`, o leitor de
+ * tela ouve o título (texto oculto) e o conteúdo fica fora do anúncio
+ * (`aria-live="off"`), sem sair da árvore de acessibilidade: os botões dele
+ * seguem alcançáveis.
+ */
+function CustomToastContent({ title, children }: { title?: string; children: ReactNode }) {
+  return (
+    <div className={cn("font-sans", stackClasses)}>
+      {title && <span className="sr-only">{title}</span>}
+      <div aria-live={title ? "off" : undefined}>{children}</div>
+    </div>
+  );
+}
+
+function showCustom(
+  render: (api: ToastRenderApi) => ReactNode,
+  options: ToastCustomOptions = {},
+): ToastId {
+  const { id, duration, dismissible = true, onClose, className, title } = options;
+  return mount(
+    (toastId, close) => (
+      <CustomToastContent title={title}>
+        {render({ id: toastId, close: () => close("dismiss") })}
+      </CustomToastContent>
+    ),
+    { id, duration, dismissible, onClose, className },
   );
 }
 
@@ -295,6 +407,16 @@ export interface ToastApi {
     messages: ToastPromiseMessages<T>,
     options?: Omit<ToastOptions, "duration">,
   ) => Promise<T>;
+  /**
+   * Toast com o conteúdo todo do app. O kit cuida da posição, do tempo, da
+   * pilha, do gesto de arrastar, do anúncio ao leitor de tela e do `onClose`;
+   * o app desenha o cartão, sem o fundo, a borda nem o ícone do kit. `close()`
+   * fecha este toast (`onClose("dismiss")`); o mesmo `id` substitui o da tela.
+   *
+   * @example
+   * toast.custom(({ close }) => <ReceiptCard onOpen={close} />, { duration: 8000 })
+   */
+  custom: (render: (api: ToastRenderApi) => ReactNode, options?: ToastCustomOptions) => ToastId;
   /** Dispensa o toast do id; sem id, todos. */
   dismiss: (id?: ToastId) => string | number;
 }
@@ -306,7 +428,8 @@ export interface ToastApi {
  * monte um `<Toaster />` uma vez.
  *
  * Cada chamada aceita `className` (o cartão) e `classNames` (as partes em
- * `toastParts`); somam aos padrões da chave `Toast` do `KitDefaults`.
+ * `toastParts`); somam aos padrões da chave `Toast` do `KitDefaults`. Para
+ * desenhar o cartão inteiro, `toast.custom` mantém o motor do kit.
  *
  * @example
  * toast("Pedido arquivado", { action: { label: "Desfazer", onSelect: undo } });
@@ -367,6 +490,7 @@ export const toast: ToastApi = Object.assign(
       }, showError);
       return promise;
     },
+    custom: showCustom,
     /** Dispensa o toast do id; sem id, todos. */
     dismiss: (id?: ToastId) => sonnerToast.dismiss(id),
   },

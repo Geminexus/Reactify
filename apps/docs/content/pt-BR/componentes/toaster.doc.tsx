@@ -153,6 +153,7 @@ export default defineComponentDoc({
     notes: [
       "Cada tom tem ícone e texto (o neutro, só texto): a cor nunca é a única pista.",
       "O X fica visível, além do gesto de arrastar para o lado; `dismissible: false` tira os dois.",
+      "No `toast.custom`, o conteúdo é anunciado inteiro; com `title` (texto), só o título é anunciado e o conteúdo segue alcançável pelo Tab.",
       "Abaixo de 600px, o toast ocupa a largura da tela (menos a margem), e só vale o lado de cima ou de baixo de `position`.",
       '`position` aceita um valor por breakpoint (`{ base: "bottom-center", md: "top-right" }`). O `offset` conta a partir da borda livre: o kit soma a app bar, a `BottomNav` e a área segura, então o toast nunca fica sob elas.',
     ],
@@ -164,7 +165,7 @@ export default defineComponentDoc({
     extras: [
       {
         name: "toast",
-        text: "Aviso passageiro de qualquer ponto do app: `toast()`, `toast.success`, `toast.error` e `toast.promise`, sem montar nada (o `KitProvider` já monta o host).",
+        text: "Aviso passageiro de qualquer ponto do app: `toast()`, `toast.success`, `toast.error` e `toast.promise`, sem montar nada (o `KitProvider` já monta o host). `toast.custom(({ id, close }) => <MeuCartao />, opções)` desenha o cartão inteiro do app e mantém o motor do kit (posição, tempo, pilha, arrasto, anúncio, `onClose`; o mesmo `id` substitui); `title` em texto é o que o leitor de tela anuncia.",
         usage:
           'toast.success("Pedido #4821 salvo", { description: "O cliente recebe o e-mail em instantes." })',
       },

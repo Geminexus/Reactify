@@ -57,6 +57,18 @@ export const appShellStates = [
     values: ["main", "document"],
     when: 'Quem rola agora: `document` só no celular com `scroll="document"`.',
   },
+  {
+    part: "root",
+    attr: "data-layout",
+    values: ["appBarFirst", "drawerFirst"],
+    when: "A ordem das regiões (`layout`).",
+  },
+  {
+    part: "root",
+    attr: "data-variant",
+    values: ["flat", "inset"],
+    when: "O acabamento em vigor: `inset` só no desktop; abaixo do `mobileBreakpoint`, sempre `flat`.",
+  },
 ] as const satisfies readonly StateAttribute<AppShellPart>[];
 
 export type { AppShellScroll };
@@ -430,6 +442,7 @@ export function AppShell(allProps: AppShellProps) {
           )}
         >
           <a
+            data-slot="app-shell-skip-link"
             href="#conteudo"
             className={cn(
               "sr-only z-50 rounded-md bg-background px-3 py-2 text-ui focus:not-sr-only focus:fixed focus:top-[max(--spacing(2),env(safe-area-inset-top,0px))] ltr:focus:left-[max(--spacing(2),env(safe-area-inset-left,0px))] rtl:focus:right-[max(--spacing(2),env(safe-area-inset-right,0px))] focus:focus-outline",
@@ -440,6 +453,7 @@ export function AppShell(allProps: AppShellProps) {
           </a>
           {hasContent(appBar) && (
             <div
+              data-slot="app-shell-app-bar"
               ref={setAppBarElement}
               className={cn(
                 "min-w-0 [grid-area:bar]",
@@ -458,6 +472,7 @@ export function AppShell(allProps: AppShellProps) {
             temporária fechada) não deixa a faixa de 8px do `inset`. */}
           {hasStart && (
             <div
+              data-slot="app-shell-start"
               className={cn(
                 "min-h-0 [grid-area:start]",
                 inset && "p-1 empty:p-0",
@@ -472,6 +487,7 @@ export function AppShell(allProps: AppShellProps) {
             Com o documento rolando, o `main` não rola: sai da ordem do Tab
             (`tabIndex=-1`), mas o link de pular ainda leva o foco a ele. */}
           <main
+            data-slot="app-shell-main"
             ref={setMain}
             id="conteudo"
             tabIndex={documentScroll ? -1 : 0}
@@ -494,6 +510,7 @@ export function AppShell(allProps: AppShellProps) {
           </main>
           {hasEnd && (
             <div
+              data-slot="app-shell-end"
               className={cn("min-h-0 [grid-area:end]", inset && "p-1 empty:p-0", classNames?.end)}
             >
               {end}
@@ -501,6 +518,7 @@ export function AppShell(allProps: AppShellProps) {
           )}
           {hasContent(footer) && (
             <div
+              data-slot="app-shell-footer"
               ref={setFooterElement}
               className={cn(
                 "min-w-0 [grid-area:footer]",
@@ -517,6 +535,7 @@ export function AppShell(allProps: AppShellProps) {
             // fixa; a caixa segue fixa para valer com uma `mobileNav` qualquer e
             // para `classNames.mobileNav` mover a posição e o `z-index`.
             <div
+              data-slot="app-shell-mobile-nav"
               className={cn(
                 "fixed inset-x-0 bottom-0 z-30 pb-[env(safe-area-inset-bottom,0px)] pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]",
                 classNames?.mobileNav,

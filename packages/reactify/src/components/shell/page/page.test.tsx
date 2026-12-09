@@ -1,11 +1,15 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Page } from "./page";
 import { KitDefaults } from "../../../lib/kit-defaults";
+import { stubIntersectionObserver } from "../../../test/intersection-observer";
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
 function renderPage(saveBar: { dirty: boolean; saving?: boolean }) {
   const onSave = vi.fn();
@@ -224,5 +228,75 @@ describe("Page — barra de salvar", () => {
     await user.click(screen.getByRole("button", { name: /Salvar|Salvando/ }));
     expect(onDiscard).not.toHaveBeenCalled();
     expect(onSave).not.toHaveBeenCalled();
+  });
+});
+
+describe("Page — slots.header", () => {
+  it("sem title, o slot sozinho monta o cabeçalho", () => {
+    const { container } = render(
+      <Page slots={{ header: <p>Resumo do estoque</p> }}>
+        <p>Produtos</p>
+      </Page>,
+    );
+
+    const header = container.querySelector("header[data-slot='page-header']");
+    expect(header).toHaveTextContent("Resumo do estoque");
+  });
+
+  it("renderDefault devolve o cabeçalho padrão, com título e ações", async () => {
+    const onSelect = vi.fn();
+    render(
+      <Page
+        title="Pedido 1042"
+        primaryAction={{ id: "ship", label: "Despachar", onSelect }}
+        slots={{ header: ({ renderDefault }) => <div data-testid="wrap">{renderDefault()}</div> }}
+      />,
+    );
+
+    const wrap = screen.getByTestId("wrap");
+    expect(within(wrap).getByRole("heading", { level: 1, name: "Pedido 1042" })).toBeVisible();
+    await userEvent.click(within(wrap).getByRole("button", { name: "Despachar" }));
+    expect(onSelect).toHaveBeenCalledOnce();
+  });
+
+  it("com stickyHeader, o invólucro segue preso e a altura vai a --page-header-height", () => {
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(72);
+    const { container } = render(
+      <Page stickyHeader slots={{ header: ({ title }) => <h1>{title}</h1> }} title="Clientes" />,
+    );
+
+    const header = container.querySelector<HTMLElement>("[data-slot='page-header']");
+    expect(header).toHaveClass("sticky");
+    expect(screen.getByRole("heading", { name: "Clientes" })).toBeVisible();
+    const root = container.querySelector<HTMLElement>("[data-slot='page']");
+    expect(root?.style.getPropertyValue("--page-header-height")).toBe("72px");
+  });
+
+  it("stuck vira verdadeiro quando o cabeçalho gruda no topo", () => {
+    const { intersect, observing } = stubIntersectionObserver();
+    const { container } = render(
+      <Page
+        stickyHeader
+        title="Faturas"
+        slots={{ header: ({ title, stuck }) => <h1 data-testid="t">{stuck ? "preso" : title}</h1> }}
+      />,
+    );
+    const header = container.querySelector<HTMLElement>("[data-slot='page-header']")!;
+    expect(screen.getByTestId("t")).toHaveTextContent("Faturas");
+
+    // Inteiro à vista, depois cortado em cima pela faixa do topo: preso.
+    intersect(header, true);
+    const [observer] = observing(header);
+    const stuckEntry = {
+      target: header,
+      isIntersecting: true,
+      intersectionRatio: 0.95,
+      boundingClientRect: { top: -1 },
+      rootBounds: { top: 1 },
+    } as unknown as IntersectionObserverEntry;
+    act(() => observer!.callback([stuckEntry], {} as IntersectionObserver));
+
+    expect(screen.getByTestId("t")).toHaveTextContent("preso");
+    expect(header).toHaveAttribute("data-stuck");
   });
 });

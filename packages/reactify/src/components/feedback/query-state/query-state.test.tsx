@@ -223,7 +223,7 @@ describe("QueryState classNames", () => {
   it("no vazio, a raiz e as partes recebem a classe", () => {
     renderCustom({ status: "success", data: [] }, () => true);
 
-    expect(screen.getByText("Nenhum contato ainda").closest("[data-slot=empty]")).toHaveClass(
+    expect(screen.getByText("Nenhum contato ainda").closest("[data-slot=query-state]")).toHaveClass(
       "custom-root",
     );
     expect(screen.getByText("Nenhum contato ainda")).toHaveClass("custom-title");

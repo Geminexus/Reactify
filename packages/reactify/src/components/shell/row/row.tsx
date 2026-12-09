@@ -21,6 +21,7 @@ import {
   type FlexGap,
   type FlexJustify,
 } from "../../../lib/flex-tables";
+import type { StateAttribute } from "../../../lib/customization";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import {
@@ -53,6 +54,19 @@ const containerWidthClass = {
   contained: "mx-auto w-full max-w-6xl",
   narrow: "mx-auto w-full max-w-3xl",
 } as const;
+
+/**
+ * Os atributos `data-*` estáveis do `Container` (`StateAttribute`), na raiz.
+ * `Row`, `Col` e `Stack` não emitem nenhum.
+ */
+export const containerStates = [
+  {
+    part: "root",
+    attr: "data-width",
+    values: ["full", "contained", "narrow"],
+    when: "A largura máxima em vigor (`width`).",
+  },
+] as const satisfies readonly StateAttribute[];
 
 export interface ContainerProps extends useRender.ComponentProps<"div">, KitCommonProps {
   /** Largura máxima: toda, até `max-w-6xl` ou até `max-w-3xl`. Padrão: `contained`. */
