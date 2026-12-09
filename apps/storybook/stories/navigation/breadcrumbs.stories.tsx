@@ -195,7 +195,7 @@ export const Celular = meta.story({
   play: async ({ canvasElement }) => {
     const list = canvasElement.querySelector("ol");
     if (!list) throw new Error("Lista da trilha não encontrada.");
-    const separators = [...canvasElement.querySelectorAll("[data-slot=breadcrumb-separator]")];
+    const separators = [...canvasElement.querySelectorAll("[data-slot=breadcrumbs-separator]")];
     await expect(separators.length).toBeGreaterThan(0);
     const startsLine = [];
     for (let width = 120; width <= 390; width += 2) {
