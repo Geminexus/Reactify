@@ -269,6 +269,32 @@ function SelectOptions({
 }
 
 /**
+ * O texto do gatilho: os 2 primeiros rótulos e "+N", ou o placeholder; no
+ * `multiple` com mais de um, a contagem que toma o lugar quando não cabe.
+ */
+function useSummary(
+  chosen: readonly FieldOption[],
+  where: string,
+  placeholder: string | undefined,
+  multiple: boolean,
+) {
+  const { messages } = useKit();
+  const { formatCount } = useFormat();
+  const labels = chosen.map((option) => optionText(option, where));
+  const rest = labels.length - VISIBLE_LABELS;
+  const shown = labels.slice(0, VISIBLE_LABELS).join(", ");
+  const summary: ReactNode =
+    labels.length === 0
+      ? (placeholder ?? messages.selectPlaceholder)
+      : rest > 0
+        ? messages.selectedMore(shown, formatCount(rest))
+        : shown;
+  const fallback =
+    multiple && labels.length > 1 ? messages.selectedCount(labels.length) : undefined;
+  return { summary, fallback };
+}
+
+/**
  * Escolha numa lista curta e fixa, sobre o `Select` do Base UI.
  *
  * As `options` aceitam `FieldOption`, textos ou objetos da API (com
@@ -312,8 +338,6 @@ export function SelectFieldRenderer({
   className,
   rootProps,
 }: FieldRendererProps<SelectFieldConfig>) {
-  const { messages } = useKit();
-  const { formatCount } = useFormat();
   const classNames = useFieldClassNames(config.classNames);
   const own = useKitDefaults("SelectField", { classNames: config.classNames }).classNames;
   const clearable = useFieldClearable(config.clearable);
@@ -341,15 +365,7 @@ export function SelectFieldRenderer({
     options.find((option) => optionKey(option.value) === key)?.value;
 
   const where = `SelectField "${name}"`;
-  const labels = chosen.map((option) => optionText(option, where));
-  const rest = labels.length - VISIBLE_LABELS;
-  const shown = labels.slice(0, VISIBLE_LABELS).join(", ");
-  const summary: ReactNode =
-    labels.length === 0
-      ? (config.placeholder ?? messages.selectPlaceholder)
-      : rest > 0
-        ? messages.selectedMore(shown, formatCount(rest))
-        : shown;
+  const { summary, fallback } = useSummary(chosen, where, config.placeholder, multiple);
 
   const keys = chosen.map((option) => optionKey(option.value));
   const selectProps = {
@@ -373,14 +389,7 @@ export function SelectFieldRenderer({
       className={cn(fieldControlClass, "py-0 data-[size=default]:h-auto", classNames?.control)}
     >
       <SelectValue className="min-w-0">
-        {() => (
-          <SelectSummary
-            text={summary}
-            fallback={
-              multiple && labels.length > 1 ? messages.selectedCount(labels.length) : undefined
-            }
-          />
-        )}
+        {() => <SelectSummary text={summary} fallback={fallback} />}
       </SelectValue>
     </SelectTrigger>
   );
