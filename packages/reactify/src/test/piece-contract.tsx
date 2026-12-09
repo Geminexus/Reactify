@@ -1,0 +1,189 @@
+import { cleanup, fireEvent, render } from "@testing-library/react";
+import { createRef, type ReactElement, type RefObject } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import type { StateAttribute } from "../lib/customization";
+
+/**
+ * Guarda genérica do contrato de peça (K1). Cada peça cria um
+ * `<arquivo>.contract.test.tsx` ao lado e chama `describePieceContract`.
+ *
+ * Três checagens, com todas as violações numa mensagem só:
+ * 1. a raiz recebe props nativas e eventos (`className`, `ref`, `onPointerEnter`);
+ * 2. todo `data-slot` da peça é a raiz, uma parte (`${slot}-${kebab(parte)}`)
+ *    ou está em `internalSlots`;
+ * 3. todo `data-*` de um elemento da peça é estado (`states`) ou está em
+ *    `internalAttrs`.
+ */
+
+/** A sonda: o que a fixture espalha na raiz da peça. */
+export interface RootProbe {
+  "data-testid": string;
+  className: string;
+  onPointerEnter: () => void;
+  ref: RefObject<HTMLElement | null>;
+}
+
+export interface PieceContract {
+  name: string;
+  /** O `data-slot` da raiz (interno); a peça é dona dos que começam por `${slot}-`. */
+  slot: string;
+  parts: readonly string[];
+  states?: readonly StateAttribute[];
+  /** `data-slot` da peça que não é parte (moldura interna). Cada um com o porquê num comentário. */
+  internalSlots?: readonly string[];
+  /** `data-*` da peça que não é estado (chave interna, como `data-nav-id`). */
+  internalAttrs?: readonly string[];
+  /** Prefixos de `data-slot` das subpeças: elementos delas ficam para a guarda delas. */
+  subpieceSlots?: readonly string[];
+  /** A fixture mínima e rica (estados visíveis), com `probe` espalhado na raiz. */
+  render: (probe: RootProbe) => ReactElement;
+  /** Outras fixtures, só para as checagens 2 e 3 (estados que não convivem: carregando, vazio). */
+  extra?: ReadonlyArray<() => ReactElement>;
+  /** Acha a raiz em portal (Dialog, Popover). Padrão: o elemento do `data-testid` da sonda. */
+  root?: () => HTMLElement;
+}
+
+const PROBE_ID = "piece-contract-probe";
+const PROBE_CLASS = "piece-contract-probe-class";
+
+// Atributos que o Base UI escreve sozinho: não são estado nosso, a menos que
+// a peça os liste nos `states` (aí contam como dela).
+const BASE_UI_ATTRS = new Set([
+  "data-open",
+  "data-closed",
+  "data-popup-open",
+  "data-panel-open",
+  "data-highlighted",
+  "data-starting-style",
+  "data-ending-style",
+  "data-side",
+  "data-align",
+  "data-orientation",
+  "data-pressed",
+  "data-checked",
+  "data-unchecked",
+  "data-focused",
+  "data-dirty",
+  "data-touched",
+  "data-valid",
+  "data-invalid",
+  "data-filled",
+  "data-instant",
+  "data-anchor-hidden",
+  "data-transitioning",
+  "data-activation-direction",
+  "data-index",
+  "data-value",
+]);
+
+function kebab(part: string): string {
+  return part.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+}
+
+/** O prefixo mais longo entre os conhecidos que "é dono" do `data-slot`, ou `undefined`. */
+function ownerOf(dataSlot: string, prefixes: readonly string[]): string | undefined {
+  let best: string | undefined;
+  for (const prefix of prefixes) {
+    const matches = dataSlot === prefix || dataSlot.startsWith(`${prefix}-`);
+    if (matches && (best === undefined || prefix.length > best.length)) best = prefix;
+  }
+  return best;
+}
+
+function createProbe(): { probe: RootProbe; pointerEnter: ReturnType<typeof vi.fn> } {
+  const pointerEnter = vi.fn();
+  const probe: RootProbe = {
+    "data-testid": PROBE_ID,
+    className: PROBE_CLASS,
+    onPointerEnter: pointerEnter,
+    ref: createRef<HTMLElement>(),
+  };
+  return { probe, pointerEnter };
+}
+
+/** Checagens 2 e 3 sobre o que está no documento agora. */
+function checkSlotsAndAttrs(contract: PieceContract, label: string): string[] {
+  const violations: string[] = [];
+  const subpieces = contract.subpieceSlots ?? [];
+  const prefixes = [contract.slot, ...subpieces];
+  const allowedSlots = new Set([
+    contract.slot,
+    ...contract.parts.map((part) => `${contract.slot}-${kebab(part)}`),
+    ...(contract.internalSlots ?? []),
+  ]);
+  const allowedAttrs = new Set([
+    ...(contract.states ?? []).map((state) => state.attr as string),
+    ...(contract.internalAttrs ?? []),
+  ]);
+  const owned = (dataSlot: string | null) =>
+    dataSlot !== null && ownerOf(dataSlot, prefixes) === contract.slot;
+
+  for (const el of document.body.querySelectorAll<HTMLElement>("*")) {
+    const dataSlot = el.getAttribute("data-slot");
+    if (owned(dataSlot) && !allowedSlots.has(dataSlot as string)) {
+      violations.push(
+        `${label}: data-slot "${dataSlot}" não é a raiz, nem parte (${contract.slot}-<parte>), nem está em internalSlots`,
+      );
+    }
+    const closest = el.closest("[data-slot]")?.getAttribute("data-slot") ?? null;
+    if (!owned(closest)) continue;
+    for (const attr of el.getAttributeNames()) {
+      if (!attr.startsWith("data-") || attr === "data-slot" || attr === PROBE_ID) continue;
+      if (attr === "data-testid" || allowedAttrs.has(attr) || BASE_UI_ATTRS.has(attr)) continue;
+      violations.push(
+        `${label}: ${attr} em <${el.tagName.toLowerCase()} data-slot="${closest}"> não está em States nem em internalAttrs`,
+      );
+    }
+  }
+  return [...new Set(violations)];
+}
+
+/** Roda as três checagens e devolve as violações (vazio quando a peça cumpre o contrato). */
+export function collectPieceViolations(contract: PieceContract): string[] {
+  const violations: string[] = [];
+
+  // 1. Raiz
+  const { probe, pointerEnter } = createProbe();
+  const { container } = render(contract.render(probe));
+  const root = contract.root
+    ? contract.root()
+    : (container.firstElementChild as HTMLElement | null);
+  if (!root || (!contract.root && root.getAttribute("data-testid") !== PROBE_ID)) {
+    violations.push("raiz: o elemento da sonda (data-testid) não é o primeiro do contêiner");
+  } else {
+    if (!root.classList.contains(PROBE_CLASS)) violations.push("raiz: o className não chegou");
+    if (probe.ref.current !== root) violations.push("raiz: a ref não aponta para a raiz");
+    fireEvent.pointerEnter(root);
+    if (pointerEnter.mock.calls.length !== 1) {
+      violations.push(
+        `raiz: onPointerEnter foi chamado ${pointerEnter.mock.calls.length} vez(es), esperado 1`,
+      );
+    }
+  }
+
+  // 2 e 3. data-slot e data-*
+  violations.push(...checkSlotsAndAttrs(contract, "fixture"));
+  cleanup();
+  (contract.extra ?? []).forEach((make, index) => {
+    render(make());
+    violations.push(...checkSlotsAndAttrs(contract, `extra[${index}]`));
+    cleanup();
+  });
+
+  return violations;
+}
+
+/**
+ * Registra o `describe` da guarda para uma peça. Falha com a lista inteira de
+ * violações, uma por linha.
+ */
+export function describePieceContract(contract: PieceContract): void {
+  describe(`${contract.name}: contrato de peça`, () => {
+    afterEach(cleanup);
+    it("raiz, data-slot e data-* seguem o contrato", () => {
+      const violations = collectPieceViolations(contract);
+      expect(violations, violations.join("\n")).toEqual([]);
+    });
+  });
+}

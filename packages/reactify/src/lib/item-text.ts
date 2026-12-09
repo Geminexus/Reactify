@@ -1,0 +1,22 @@
+import type { ReactNode } from "react";
+
+import { warnOnce } from "./dev-warning";
+
+/**
+ * O texto de um rótulo `ReactNode`: ele mesmo, se é texto; senão o
+ * `textValue`; senão `undefined`, com `console.error` em dev
+ * ("<where>: rótulo que não é texto pede `textValue`").
+ */
+export function textOf(
+  label: ReactNode,
+  textValue: string | undefined,
+  where: string,
+): string | undefined {
+  if (typeof label === "string") return label;
+  if (typeof label === "number") return String(label);
+  if (textValue !== undefined) return textValue;
+  // Vazio (sem rótulo) não é erro de uso: não há texto a pedir.
+  if (label === null || label === undefined || typeof label === "boolean") return undefined;
+  warnOnce(`${where}: rótulo que não é texto pede \`textValue\`.`);
+  return undefined;
+}
