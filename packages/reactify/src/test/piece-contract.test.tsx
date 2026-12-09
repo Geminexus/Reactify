@@ -84,3 +84,44 @@ describe("guarda de contrato: violações", () => {
     expect(violations.join("\n")).toContain("extra[0]");
   });
 });
+
+describe("guarda de contrato: raiz e atributos do Base UI", () => {
+  it("acha a raiz mesmo com irmãos antes dela", () => {
+    const violations = collectPieceViolations({
+      ...base,
+      render: (probe) => (
+        <>
+          <div data-slot="toaster" />
+          <Fixture probe={probe} />
+        </>
+      ),
+    });
+    expect(violations).toEqual([]);
+  });
+
+  it("reprova quando a sonda não existe", () => {
+    const violations = collectPieceViolations({ ...base, render: () => <div /> });
+    expect(violations.join("\n")).toContain("não existe");
+  });
+
+  it("aceita a opção root", () => {
+    const violations = collectPieceViolations({
+      ...base,
+      root: () => document.querySelector<HTMLElement>('[data-testid="piece-contract-probe"]')!,
+      render: (probe) => <Fixture probe={probe} />,
+    });
+    expect(violations).toEqual([]);
+  });
+
+  it("dispensa data-open do Base UI numa parte", () => {
+    const violations = collectPieceViolations({
+      ...base,
+      render: (probe) => (
+        <Fixture probe={probe}>
+          <span data-slot="order-card-title" data-open="" />
+        </Fixture>
+      ),
+    });
+    expect(violations).toEqual([]);
+  });
+});

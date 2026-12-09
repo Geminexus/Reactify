@@ -44,7 +44,7 @@ export interface PieceContract {
   root?: () => HTMLElement;
 }
 
-const PROBE_ID = "piece-contract-probe";
+export const PROBE_ID = "piece-contract-probe";
 const PROBE_CLASS = "piece-contract-probe-class";
 
 // Atributos que o Base UI escreve sozinho: não são estado nosso, a menos que
@@ -73,8 +73,6 @@ const BASE_UI_ATTRS = new Set([
   "data-anchor-hidden",
   "data-transitioning",
   "data-activation-direction",
-  "data-index",
-  "data-value",
 ]);
 
 function kebab(part: string): string {
@@ -129,7 +127,7 @@ function checkSlotsAndAttrs(contract: PieceContract, label: string): string[] {
     const closest = el.closest("[data-slot]")?.getAttribute("data-slot") ?? null;
     if (!owned(closest)) continue;
     for (const attr of el.getAttributeNames()) {
-      if (!attr.startsWith("data-") || attr === "data-slot" || attr === PROBE_ID) continue;
+      if (!attr.startsWith("data-") || attr === "data-slot") continue;
       if (attr === "data-testid" || allowedAttrs.has(attr) || BASE_UI_ATTRS.has(attr)) continue;
       violations.push(
         `${label}: ${attr} em <${el.tagName.toLowerCase()} data-slot="${closest}"> não está em States nem em internalAttrs`,
@@ -145,12 +143,14 @@ export function collectPieceViolations(contract: PieceContract): string[] {
 
   // 1. Raiz
   const { probe, pointerEnter } = createProbe();
-  const { container } = render(contract.render(probe));
+  render(contract.render(probe));
   const root = contract.root
     ? contract.root()
-    : (container.firstElementChild as HTMLElement | null);
-  if (!root || (!contract.root && root.getAttribute("data-testid") !== PROBE_ID)) {
-    violations.push("raiz: o elemento da sonda (data-testid) não é o primeiro do contêiner");
+    : document.querySelector<HTMLElement>(`[data-testid="${PROBE_ID}"]`);
+  if (!root) {
+    violations.push(
+      "raiz: o elemento da sonda (data-testid) não existe; espalhe o `probe` na raiz da peça",
+    );
   } else {
     if (!root.classList.contains(PROBE_CLASS)) violations.push("raiz: o className não chegou");
     if (probe.ref.current !== root) violations.push("raiz: a ref não aponta para a raiz");
