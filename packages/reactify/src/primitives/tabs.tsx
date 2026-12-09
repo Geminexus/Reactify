@@ -46,10 +46,15 @@ const tabsListVariants = cva(
 
 function TabsList({
   className,
+  indicatorClassName,
   variant = "default",
   children,
   ...props
-}: TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants>) {
+}: TabsPrimitive.List.Props &
+  VariantProps<typeof tabsListVariants> & {
+    /** Classes do indicador da aba ativa (as `Tabs` do kit expõem como `classNames.indicator`). */
+    indicatorClassName?: string;
+  }) {
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
@@ -58,7 +63,7 @@ function TabsList({
       {...props}
     >
       {children}
-      <TabsIndicator />
+      <TabsIndicator className={indicatorClassName} />
     </TabsPrimitive.List>
   );
 }
@@ -68,7 +73,7 @@ function TabsList({
  * expõe a posição em `--active-tab-*`; `default` é o fundo da aba, `line` é o
  * fio sob ela (ou ao lado, na vertical) e `pill` é a pílula sob ela.
  */
-function TabsIndicator() {
+function TabsIndicator({ className }: { className?: string }) {
   return (
     <TabsPrimitive.Indicator
       data-slot="tabs-indicator"
@@ -81,6 +86,7 @@ function TabsIndicator() {
         "group-data-[variant=line]/tabs-list:bg-foreground",
         "group-data-horizontal/tabs:group-data-[variant=line]/tabs-list:bottom-0 group-data-horizontal/tabs:group-data-[variant=line]/tabs-list:left-(--active-tab-left) group-data-horizontal/tabs:group-data-[variant=line]/tabs-list:h-0.5 group-data-horizontal/tabs:group-data-[variant=line]/tabs-list:w-(--active-tab-width)",
         "group-data-vertical/tabs:group-data-[variant=line]/tabs-list:top-(--active-tab-top) group-data-vertical/tabs:group-data-[variant=line]/tabs-list:right-0 group-data-vertical/tabs:group-data-[variant=line]/tabs-list:h-(--active-tab-height) group-data-vertical/tabs:group-data-[variant=line]/tabs-list:w-0.5",
+        className,
       )}
     />
   );

@@ -55,6 +55,7 @@ export default defineComponentDoc({
       tab: "Aba",
       count: "Contagem",
       panel: "Painel",
+      indicator: "Indicador da aba ativa",
       scrollButton: "Botão de rolar (com estouro)",
     },
     render: (classNames) => (
@@ -86,7 +87,7 @@ export default defineComponentDoc({
       },
       {
         title: "Contagem e aba desabilitada",
-        text: '`count` mostra o número ao lado do rótulo, em números tabulares, e entra no nome acessível ("Comentários, 3"). A aba `disabled` fica à vista e fora do alcance.',
+        text: '`count` mostra o número ao lado do rótulo, em números tabulares, e entra no nome acessível ("Comentários, 3"). `disabled` aceita um texto, o motivo: a aba segue focável, mostra o motivo numa dica e é lida como "Indisponível: <motivo>", sem trocar no clique nem no Enter. Com `true`, fica fora do alcance.',
         example: exampleRef("tabs-contagem-e-desabilitada", {
           "contagem-e-desabilitada.tsx": contagemEDesabilitada,
         }),
@@ -120,7 +121,7 @@ export default defineComponentDoc({
     slots: [
       {
         title: "Conteúdo da aba",
-        text: 'O slot `tab` recebe `{ tab, active }` e o conteúdo padrão (ícone, rótulo e contagem), para embrulhá-lo: aqui, um selo "Novo". O texto do selo entra no nome acessível.',
+        text: 'O slot `tab` recebe `{ tab, active }` e o conteúdo padrão (ícone, rótulo e contagem), para embrulhá-lo: aqui, um selo "Novo". O texto do selo entra no nome acessível. Com `label` em nó, passe o `textValue` (o nome). Para atributos de cada aba (`data-testid`, `onPointerEnter`), use `itemProps`: o kit vence no que ele põe, a classe soma e os eventos encadeiam.',
         example: exampleRef("tabs-selo", { "selo.tsx": selo, "pedido.tsx": pedido }, "wide"),
       },
     ],

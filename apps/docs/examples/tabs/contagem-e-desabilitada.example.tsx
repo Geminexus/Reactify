@@ -16,7 +16,7 @@ export default function CountAndDisabled() {
           count: 3,
           content: <p className="pt-4 text-body">3 comentários de Bruno, Carla e Diego.</p>,
         },
-        { value: "anexos", label: "Anexos", disabled: true },
+        { value: "anexos", label: "Anexos", disabled: "Disponível depois de salvar a tarefa" },
       ]}
     />
   );
