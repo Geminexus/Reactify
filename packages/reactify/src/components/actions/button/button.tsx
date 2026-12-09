@@ -1,4 +1,4 @@
-import { useId, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 
 import {
@@ -15,6 +15,7 @@ import {
 } from "./button-parts";
 import { cn } from "../../../lib/utils";
 import { useKit, type LinkRenderProps } from "../../../lib/kit-provider";
+import { useAnnounce } from "../../../lib/announcer";
 import { warnOnce } from "../../../lib/dev-warning";
 import { disabledReasonText } from "../../../lib/disabled-reason";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
@@ -220,16 +221,14 @@ interface ButtonOwnProps
    * com `success` parado em `true` não o mostra de novo. Montar já com `true`
    * funciona. `loading` vence se os dois vierem, e o tempo só conta depois.
    *
+   * O anúncio sai pela região viva única do kit (`useAnnounce`), sem nó extra
+   * ao lado do `<button>`.
+   *
    * Passe `success={false}` desde a montagem, nunca `undefined` até o
    * sucesso: a prop presente liga o estado, com as camadas normal e de sucesso
    * sempre montadas na mesma célula (a maior define a largura, que não muda
-   * na troca nem na volta) e a região de anúncio montada vazia, condição para
-   * o leitor de tela perceber a mudança. Ir de `undefined` para `true`
-   * remonta o conteúdo e a largura salta.
-   *
-   * Com `success` definido, o Button renderiza um irmão `sr-only` (a região de
-   * anúncio) ao lado do `<button>`. Evite pais sensíveis à posição dos filhos
-   * (`ButtonGroup`, `last:`, `space-x-*`): o irmão conta como filho.
+   * na troca nem na volta). Ir de `undefined` para `true` remonta o conteúdo e
+   * a largura salta (o anúncio sai igual).
    */
   success?: boolean;
   /**
@@ -291,8 +290,11 @@ export type ButtonProps = TextButtonProps | IconButtonProps;
 export { SUCCESS_VISIBLE_MS };
 
 /**
- * Botão do kit, sobre o `Button` do Base UI. `render` troca o elemento
- * (um `<a>` de navegação, por exemplo; nesse caso passe `nativeButton={false}`).
+ * Botão do kit, sobre o `Button` do Base UI. Para navegar, use `href`: o botão
+ * vira o link do app (`linkRenderer`) e volta a `<button>` quando desabilitado
+ * ou carregando. `render` troca o elemento em casos fora disso (passe
+ * `nativeButton={false}` quando não for `<button>`); com `href` e `render`,
+ * vale o `render`.
  *
  * `variant`, `color`, `rounded` e `size` (sem `icon`) aceitam padrão pelo
  * `KitProvider` e pelo `KitDefaults` (chave `Button`); `className` e
@@ -359,6 +361,14 @@ export function Button(allProps: ButtonProps) {
   // Link só habilitado e parado: desabilitado ou carregando, o botão não navega.
   const asLink = href !== undefined && render === undefined && !disabled && !loading;
   const savedLabel = successLabel ?? messages.saved;
+  // O anúncio sai pela região viva única do kit, na subida do sucesso à vista
+  // (inclusive de `undefined` a `true`). Montar já com sucesso não anuncia.
+  const announce = useAnnounce();
+  const wasShowing = useRef(showSuccess);
+  useEffect(() => {
+    if (showSuccess && !wasShowing.current) announce(savedLabel);
+    wasShowing.current = showSuccess;
+  }, [showSuccess, savedLabel, announce]);
   const borderLoading = loading && loadingVariant === "border";
   const content = (
     <ButtonContent
@@ -449,15 +459,8 @@ export function Button(allProps: ButtonProps) {
       )}
     </ButtonPrimitive>
   );
-  if (reason === undefined && success === undefined) return button;
-  return (
-    <ButtonSiblings
-      button={button}
-      reason={reason}
-      reasonId={reasonId}
-      announcement={success === undefined ? undefined : showSuccess ? savedLabel : ""}
-    />
-  );
+  if (reason === undefined) return button;
+  return <ButtonSiblings button={button} reason={reason} reasonId={reasonId} />;
 }
 
 // O conteúdo: ícones, rótulo e, carregando, o indicador. Cada parte passa

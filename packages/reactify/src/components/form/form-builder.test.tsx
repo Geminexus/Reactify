@@ -12,7 +12,10 @@ import { enUSMessages } from "../../lib/messages/en-US";
 import { rules } from "../../lib/rules";
 
 // Os testes que silenciam o `console.error` não o deixam silenciado para os seguintes.
+const announced = () => document.querySelector('[data-kit-announcer="polite"]')?.textContent ?? "";
+
 afterEach(() => {
+  document.querySelectorAll("[data-kit-announcer]").forEach((region) => region.remove());
   vi.restoreAllMocks();
 });
 
@@ -296,13 +299,12 @@ describe("FormBuilder", () => {
       await act(() => vi.advanceTimersByTimeAsync(0));
 
       expect(screen.getByRole("button", { name: "Salvo" })).toBeInTheDocument();
-      expect(screen.getByRole("status")).toHaveTextContent("Salvo");
+      expect(announced()).toBe("Salvo");
 
       await act(() => vi.advanceTimersByTimeAsync(1599));
       expect(screen.getByRole("button", { name: "Salvo" })).toBeInTheDocument();
       await act(() => vi.advanceTimersByTimeAsync(1));
       expect(screen.getByRole("button", { name: "Cadastrar cliente" })).toBeInTheDocument();
-      expect(screen.getByRole("status")).toHaveTextContent("");
     } finally {
       vi.useRealTimers();
     }
@@ -317,16 +319,15 @@ describe("FormBuilder", () => {
       });
       fireEvent.click(screen.getByRole("button", { name: "Cadastrar cliente" }));
       await act(() => vi.advanceTimersByTimeAsync(0));
-      expect(screen.getByRole("status")).toHaveTextContent("Salvo");
+      expect(announced()).toBe("Salvo");
 
       await act(() => vi.advanceTimersByTimeAsync(1000));
       fireEvent.click(screen.getByRole("button", { name: "Salvo" }));
       await act(() => vi.advanceTimersByTimeAsync(0));
 
       await act(() => vi.advanceTimersByTimeAsync(1599));
-      expect(screen.getByRole("status")).toHaveTextContent("Salvo");
+      expect(screen.getByRole("button", { name: "Salvo" })).toBeInTheDocument();
       await act(() => vi.advanceTimersByTimeAsync(1));
-      expect(screen.getByRole("status")).toHaveTextContent("");
       expect(screen.getByRole("button", { name: "Cadastrar cliente" })).toBeInTheDocument();
     } finally {
       vi.useRealTimers();
@@ -346,7 +347,7 @@ describe("FormBuilder", () => {
       });
       fireEvent.click(screen.getByRole("button", { name: "Cadastrar cliente" }));
       await act(() => vi.advanceTimersByTimeAsync(0));
-      expect(screen.getByRole("status")).toHaveTextContent("Salvo");
+      expect(announced()).toBe("Salvo");
 
       await act(() => vi.advanceTimersByTimeAsync(500));
       fireEvent.click(screen.getByRole("button", { name: "Salvo" }));
@@ -354,7 +355,8 @@ describe("FormBuilder", () => {
 
       expect(screen.getByRole("alert")).toHaveTextContent("Tente de novo");
       expect(screen.getByRole("button", { name: "Cadastrar cliente" })).toBeInTheDocument();
-      expect(screen.getByRole("status")).toHaveTextContent("");
+      // Só o anúncio do primeiro envio: o reenvio que falhou não anunciou nada.
+      expect(document.querySelectorAll('[data-kit-announcer="polite"] > div')).toHaveLength(1);
     } finally {
       vi.useRealTimers();
     }
@@ -370,7 +372,7 @@ describe("FormBuilder", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Tente de novo");
     expect(screen.getByRole("button", { name: "Cadastrar cliente" })).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("");
+    expect(announced()).toBe("");
   });
 
   it("submit repetido durante o envio não envia de novo", async () => {
