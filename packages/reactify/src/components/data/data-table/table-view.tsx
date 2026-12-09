@@ -9,7 +9,7 @@ import {
 } from "react";
 import type { RowData } from "@tanstack/react-table";
 
-import { cellValue, type ColumnConfig } from "./columns";
+import { ColumnHeaderText, cellValue, type ColumnConfig } from "./columns";
 import { visibleActions } from "../../actions/action-menu/action-config";
 import { ColumnMenu } from "./column-menu";
 import { RowClickHint, followItemLink } from "./row-expansion";
@@ -33,6 +33,7 @@ import {
   SelectFilteredButton,
   SelectionHeader,
   StickyBottom,
+  type RenderHeader,
 } from "./table-parts";
 import { LoadingRows } from "./loading-rows";
 import { Skeleton as SkeletonBlock } from "../../../primitives/skeleton";
@@ -43,6 +44,7 @@ import { tableHeaderBottomClass } from "../../../lib/table-header";
 import { cn } from "../../../lib/utils";
 import {
   mergeSlotProps,
+  renderSlot,
   type ClassNames,
   type ItemDomProps,
   type Slot,
@@ -203,7 +205,7 @@ export interface TableViewProps<R extends RowData> {
   /** O `rowProps` da `DataTable`. */
   rowProps?: (item: R, state: DataTableRowState) => ItemDomProps | undefined;
   /** O slot `headerCell` da `DataTable`. */
-  headerCellSlot?: Slot<DataTableHeaderCellVars<R>>;
+  headerCellSlot?: Slot<DataTableHeaderCellVars>;
   /** O `slotProps` da `DataTable` (as subpeças das células e a barra da recarga). */
   slotProps?: SlotProps<DataTableSlotProps>;
 }
@@ -276,6 +278,14 @@ export function TableView<R extends RowData>({
   );
   const focus = useRowFocus(focusable.map((row) => row.id));
   const pageSelection = pageSelectionOf(table, selection);
+  // O cabeçalho fora do `th` (rótulo do cartão, cartão Totais): o mesmo slot
+  // `headerCell`, com a ordem atual da coluna.
+  const renderHeader: RenderHeader = (column) => {
+    const label = <ColumnHeaderText column={column} />;
+    const sorted =
+      column.type === "actions" ? false : (table.getColumn(column.id)?.getIsSorted() ?? false);
+    return renderSlot(headerCellSlot, { column, children: label, sorted }, () => label);
+  };
 
   const setRowExpanded = (id: string, open: boolean) =>
     setExpanded((current) => {
@@ -417,6 +427,7 @@ export function TableView<R extends RowData>({
                       fixedLayout={fixedLayout}
                       classNames={classNames}
                       index={index}
+                      renderHeader={renderHeader}
                       rowProps={rowProps}
                       slotProps={slotProps}
                     />
@@ -426,6 +437,8 @@ export function TableView<R extends RowData>({
             )}
             {!loading && totalsItems && hasTotals(visibleColumns) && (
               <TotalsRow
+                renderHeader={renderHeader}
+                classNames={classNames}
                 columns={visibleColumns}
                 items={totalsItems}
                 density={density}
@@ -466,7 +479,7 @@ function TableHead<R extends RowData>({
   /** A parte `hint`. */
   hintClassName?: string;
   /** O slot `headerCell`. */
-  slot?: Slot<DataTableHeaderCellVars<R>>;
+  slot?: Slot<DataTableHeaderCellVars>;
 }) {
   return (
     <thead className={cn(cardHeadClass, sticky && stickyHeadClass)}>

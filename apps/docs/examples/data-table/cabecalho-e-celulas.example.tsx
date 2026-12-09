@@ -16,6 +16,7 @@ const columns: ColumnConfig<Invoice>[] = [
       </>
     ),
     textValue: "Vencimento",
+    hint: "Último dia para pagar sem juros.",
     type: "date",
     format: "date",
     priority: 2,
@@ -46,6 +47,13 @@ const columns: ColumnConfig<Invoice>[] = [
 ];
 // #endregion
 
+// Busca a fatura antes do clique (aqui, só guarda quais já foram pedidas).
+const prefetched = new Set<string>();
+function prefetchInvoice(id: string) {
+  if (prefetched.has(id)) return;
+  prefetched.add(id);
+}
+
 export default function HeaderAndCells() {
   return (
     <DataTable
@@ -53,7 +61,10 @@ export default function HeaderAndCells() {
       items={invoices}
       columns={columns}
       // Eventos e atributos por linha: o kit mantém a seleção, o foco e o clique.
-      rowProps={(invoice) => ({ "data-invoice": invoice.number })}
+      rowProps={(invoice) => ({
+        "data-invoice": invoice.number,
+        onPointerEnter: () => prefetchInvoice(invoice.id),
+      })}
       onItemClick={(invoice) => toast(`Fatura ${invoice.number}`)}
       slotProps={{ statusChip: { variant: "tonal" } }}
     />

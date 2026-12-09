@@ -1,13 +1,7 @@
 import { useId, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 
-import {
-  CellContent,
-  ColumnHeaderText,
-  columnCellClass,
-  columnText,
-  type ColumnConfig,
-} from "./columns";
-import { ColumnHint, hasHint } from "./table-parts";
+import { CellContent, columnCellClass, columnText, type ColumnConfig } from "./columns";
+import { ColumnHint, hasHint, type RenderHeader } from "./table-parts";
 import { alignClass, columnAlign } from "./column-rules";
 import { ExpandCell, ExpandedRow, clickableRowClass, rowInteractionProps } from "./row-expansion";
 import { RowRadio } from "./row-radio";
@@ -16,7 +10,8 @@ import { rowIdAttribute, type useRowFocus } from "./use-row-focus";
 import { cn } from "../../../lib/utils";
 import type { ClassNames, ItemDomProps, SlotProps } from "../../../lib/customization";
 import { mergeItemProps } from "../../../lib/item-props";
-import type { DataTablePart, DataTableSlotProps } from "./data-table";
+import type { DataTablePart } from "./data-table";
+import type { DataTableSlotProps } from "./data-table-types";
 import { useKit } from "../../../lib/kit-provider";
 import { useFormat } from "../../../lib/use-format";
 import { Checkbox } from "../../../primitives/checkbox";
@@ -94,14 +89,18 @@ export function cardMenuColumn<R>(
 /**
  * Rótulo da coluna dentro do cartão (prioridade 2), com a ajuda (`hint`) ao
  * lado; na tabela larga, o cabeçalho cumpre o papel. Parte `cardLabel`, mais
- * o `headerClassName` da coluna.
+ * o `headerClassName` da coluna. O rótulo fixa o próprio peso e estilo: a
+ * tipografia do `cellClassName`, que vale na célula inteira, não o alcança.
  */
 export function CardLabel<R>({
   column,
+  header,
   className,
   hintClassName,
 }: {
   column: ColumnConfig<R>;
+  /** O cabeçalho desenhado (pelo slot `headerCell`, quando há). */
+  header: ReactNode;
   className?: string;
   hintClassName?: string;
 }) {
@@ -109,14 +108,14 @@ export function CardLabel<R>({
     <span
       data-slot="data-table-card-label"
       className={cn(
-        "hidden shrink-0 text-meta text-muted-foreground @max-2xl:inline",
+        "hidden shrink-0 text-meta font-normal text-muted-foreground not-italic normal-case no-underline @max-2xl:inline",
         hasHint(column) && "@max-2xl:inline-flex @max-2xl:items-center @max-2xl:gap-1",
         className,
         column.headerClassName,
       )}
     >
-      <ColumnHeaderText column={column} />
-      <ColumnHint column={column} className={hintClassName} />
+      {header}
+      <ColumnHint column={column} className={hintClassName} inCard />
     </span>
   );
 }
@@ -278,6 +277,8 @@ export function TotalsRow<R>({
   selectable,
   expandable,
   className,
+  renderHeader,
+  classNames,
 }: {
   /** As colunas à vista. */
   columns: readonly ColumnConfig<R>[];
@@ -288,6 +289,10 @@ export function TotalsRow<R>({
   expandable: boolean;
   /** A parte `totals` da `DataTable`. */
   className?: string;
+  /** O cabeçalho de cada coluna, pelo slot `headerCell`. */
+  renderHeader: RenderHeader;
+  /** As partes `cardLabel` e `hint`. */
+  classNames?: ClassNames<DataTablePart>;
 }) {
   const { messages } = useKit();
   const titleColumn = columns.find((column) => column.type !== "actions");
@@ -335,9 +340,12 @@ export function TotalsRow<R>({
               )}
               {footer && (
                 <>
-                  <span className="hidden text-meta font-normal text-muted-foreground @max-2xl:inline">
-                    <ColumnHeaderText column={column} />
-                  </span>
+                  <CardLabel
+                    column={column}
+                    header={renderHeader(column)}
+                    className={classNames?.cardLabel}
+                    hintClassName={classNames?.hint}
+                  />
                   <FooterValue column={column} items={items} />
                 </>
               )}
@@ -377,6 +385,7 @@ export function RowCard<R>({
   fixedLayout,
   classNames,
   index,
+  renderHeader,
   rowProps,
   slotProps,
 }: {
@@ -421,6 +430,8 @@ export function RowCard<R>({
   classNames?: ClassNames<DataTablePart>;
   /** A posição da linha na página (o `index` do `rowProps`). */
   index: number;
+  /** O cabeçalho de cada coluna (o rótulo do cartão), pelo slot `headerCell`. */
+  renderHeader: RenderHeader;
   /** O `rowProps` da `DataTable`. */
   rowProps?: (
     item: R,
@@ -528,6 +539,7 @@ export function RowCard<R>({
             {(column.priority ?? 3) === 2 && column.type !== "actions" && (
               <CardLabel
                 column={column}
+                header={renderHeader(column)}
                 className={classNames?.cardLabel}
                 hintClassName={classNames?.hint}
               />
