@@ -67,6 +67,19 @@ export default defineComponentDoc({
       { prop: "loading", kind: "switch" },
     ],
   },
+  // O Uso desenha as tarefas; o guia do agente ensina também a rolagem infinita.
+  agent: {
+    usage: `<List
+  label="Pedidos"
+  items={orders}
+  render={(o) => ({ id: o.id, title: o.customer })}
+  // Rolagem infinita: carrega a próxima parte quando o fim se aproxima.
+  hasMore={hasMore}
+  onEndReached={loadMore}
+  loadingMore={isLoadingMore}
+  loadMoreError={loadError}
+/>`,
+  },
   api: [
     "List",
     "ListItem",
@@ -169,7 +182,7 @@ export default defineComponentDoc({
       },
       {
         title: "Rolagem infinita em grade",
-        text: 'Em `layout="grid"` o esqueleto do fim ocupa uma fileira inteira de cartões, nas mesmas colunas da lista. A parte `end` (`classNames.end`) e os `data-loading` e `data-error` dela estilizam a área do fim.',
+        text: 'Em `layout="grid"` o esqueleto do fim ocupa uma fileira de cartões, nas mesmas colunas da lista. A parte `end` (`classNames.end`) e os `data-loading` e `data-error` dela estilizam a área do fim.',
         example: exampleRef(
           "list-rolagem-infinita-grade",
           { "rolagem-infinita-grade.tsx": rolagemInfinitaGrade },

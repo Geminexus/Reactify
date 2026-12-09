@@ -22,7 +22,7 @@ export default function InfiniteOrders() {
   const { formatNumber } = useFormat();
   const [loaded, setLoaded] = useState(pageSize);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<Error | null>(null);
+  const [error, setError] = useState<{ detail: string } | null>(null);
   // Simula uma falha na 2ª página: a primeira tentativa erra, a seguinte acerta.
   const failed = useRef(false);
 
@@ -33,7 +33,7 @@ export default function InfiniteOrders() {
       setLoading(false);
       if (loaded === pageSize && !failed.current) {
         failed.current = true;
-        setError(new Error("Não foi possível carregar mais pedidos."));
+        setError({ detail: "Não foi possível carregar mais pedidos." });
         return;
       }
       setLoaded((count) => Math.min(count + pageSize, totalOrders));
