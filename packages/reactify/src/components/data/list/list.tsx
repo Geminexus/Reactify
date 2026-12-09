@@ -1,28 +1,46 @@
-import type { ReactNode } from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
 import { cva } from "class-variance-authority";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
 
+import { visibleActions, type ActionConfig } from "../../actions/action-menu/action-menu";
 import {
-  ActionMenu,
-  visibleActions,
-  type ActionConfig,
-} from "../../actions/action-menu/action-menu";
-import { Button } from "../../actions/button/button";
-import { QueryState, type EmptyConfig } from "../../feedback/query-state/query-state";
+  QueryState,
+  type EmptyConfig,
+  type QueryStateProps,
+} from "../../feedback/query-state/query-state";
 import type { KitDensity } from "../../../foundations/vocabulary";
 import { normalizeResponsive, type Responsive } from "../../../lib/breakpoints";
 import { gridColumnsClass } from "../../../lib/grid-columns";
 import type { DataStateInput } from "../../../lib/data-state";
 import { warnOnce } from "../../../lib/dev-warning";
-import { useKit, type LinkRenderer } from "../../../lib/kit-provider";
-import type { KitMessages } from "../../../lib/messages";
-import { listItemPresence } from "../../../lib/presence";
+import { textOf } from "../../../lib/item-text";
+import { useKit } from "../../../lib/kit-provider";
 import { resolveDataState } from "../../../lib/resolve-data-state";
 import { cn } from "../../../lib/utils";
-import type { ClassNames, StateAttribute } from "../../../lib/customization";
+import {
+  mergeSlotProps,
+  type ClassNames,
+  type SlotProps,
+  type StateAttribute,
+} from "../../../lib/customization";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useResponsiveValue } from "../../../lib/use-container-display";
-import { ListItem } from "./list-item";
+import { ListItem, listItemParts } from "./list-item";
+import {
+  ListItemActions,
+  ListItemDescription,
+  ListItemDetails,
+  ListItemMedia,
+  ListItemPosition,
+  ListItemStatus,
+  ListItemTitle,
+  ListRowContext,
+  type ActionMenuSlotProps,
+  type ListItemDomProps,
+  type ListMediaFrame,
+  type ListMediaSize,
+  type ListRowContextValue,
+} from "./list-item-parts";
 
 export type ListLayout = "simple" | "media" | "grid";
 
@@ -43,9 +61,15 @@ export type ListColumns = 1 | 2 | 3 | 4;
 export interface ListItemContent {
   /** Chave estável do item. */
   id: string;
-  title: string;
+  /**
+   * Título do item; quebra inteiro, sem corte. Aceita nó (selo, ícone): com
+   * `actions`, passe também `textValue`, o nome do menu de ações.
+   */
+  title: ReactNode;
+  /** O nome do item quando o `title` não é texto (o menu de ações, o aviso do desabilitado). */
+  textValue?: string;
   /** Texto de apoio na linha de baixo, da coluna do título até a borda direita. */
-  description?: string;
+  description?: ReactNode;
   /** Ícone, avatar ou miniatura (formas `media` e `grid`). */
   media?: ReactNode;
   /**
@@ -82,13 +106,35 @@ export interface ListItemContent {
   /**
    * Item indisponível: sem link nem clique, e o menu de ações fica inerte
    * (desabilitado, fora do Tab). A mídia, o título e o menu esmaecem; o
-   * carimbo (`status`) e a `description` ficam com o contraste normal. Diga
-   * o motivo na `description` (sem ela, aviso em dev).
+   * carimbo (`status`) e a `description` ficam com o contraste normal. Com
+   * texto (`disabled="Sem estoque"`), ele é o motivo, mostrado e lido; sem
+   * texto, diga o motivo na `description` (sem ela, aviso em dev).
    */
-  disabled?: boolean;
+  disabled?: boolean | string;
 }
 
-export interface ListProps<R> extends KitCommonProps {
+/** O lugar do item na lista, o segundo argumento do `render`, do `renderItem` e do `itemProps`. */
+export interface ListItemRenderState {
+  /** Índice em `items`, a partir de 0. */
+  index: number;
+  /** A posição mostrada no `ordered`: `start + index`. */
+  position: number;
+  layout: ListLayout;
+}
+
+/** As subpeças do kit que a List desenha, para o `slotProps`. */
+export interface ListSlotProps {
+  /** O estado de carregando, vazio e erro: esqueleto próprio e conteúdo de cada estado. */
+  queryState: Pick<
+    QueryStateProps<unknown>,
+    "skeleton" | "slots" | "errorMessage" | "className" | "classNames"
+  >;
+  /** O menu de ações de cada item (a config `actions`). */
+  actionMenu: ActionMenuSlotProps;
+}
+
+interface ListBaseProps<R>
+  extends Omit<ComponentPropsWithRef<"div">, "children" | "className">, KitCommonProps {
   /**
    * `simple`: linhas de texto. `media`: linhas com ícone, avatar ou
    * miniatura. `grid`: grade de cartões, com as colunas de `columns`.
@@ -103,8 +149,6 @@ export interface ListProps<R> extends KitCommonProps {
   layout?: Responsive<ListLayout>;
   /** Registros a listar, na ordem em que aparecem. */
   items: ReadonlyArray<R>;
-  /** Converte um registro no conteúdo do item (título, mídia, carimbo, ações). */
-  render: (item: R) => ListItemContent;
   /**
    * Estado da busca dos itens, parcial (`status`, `error`, `isFetching`,
    * `refetch`). Sem ela, a lista mostra os `items` (ou o vazio).
@@ -140,28 +184,70 @@ export interface ListProps<R> extends KitCommonProps {
    * da lista, em qualquer escopo. `{ mobile: v }` é o aparelho: vale com a
    * tela abaixo do breakpoint de celular do provider (`max-md:`); fora dele, o
    * padrão em vigor pela largura da lista, com os degraus presos à tela
-   * (`md:@kit-sm:`). Para trocar por `className`, use a mesma variante
-   * (`max-md:grid-cols-2`, `md:@kit-sm:grid-cols-3`).
+   * (`md:@kit-sm:`). Para trocar por classe, use a mesma variante em
+   * `classNames.list` (`max-md:grid-cols-2`, `md:@kit-sm:grid-cols-3`).
    */
   columns?: Responsive<ListColumns>;
   /** Separação entre as linhas; a grade a ignora. Padrão: `none`. */
   divider?: ListDivider;
+  /** Lista numerada: `ol`, com a posição de cada item na frente (`ListItemPosition`). */
+  ordered?: boolean;
+  /** Primeira posição do `ordered` (a página 2, com 20 por página, começa em 21). Padrão: 1. */
+  start?: number;
+  /** Tamanho da mídia de todos os itens da config. Padrão: `md` (40px). */
+  mediaSize?: ListMediaSize;
+  /** Moldura da mídia de todos os itens da config. Padrão: `plate` (a placa). */
+  mediaFrame?: ListMediaFrame;
   /**
-   * Classes extras na lista (`ul`) e no esqueleto do carregamento. Para trocar
-   * as colunas da grade, prefira `columns`.
+   * Eventos e atributos do `li` de cada item (preload, `data-*`). Os eventos
+   * rodam junto com os do item (o `onFocus` recebe o foco do link de dentro).
+   */
+  itemProps?: (item: R, state: ListItemRenderState) => ListItemDomProps | undefined;
+  /**
+   * Classes da raiz (a `div` que é o contêiner das colunas e do carimbo, em
+   * todo estado: carregando, vazio, erro e lista). O `ul`/`ol` leva
+   * `classNames.list`.
    */
   className?: string;
   /**
-   * Classes por parte (`listParts`): `item` (cada `li`, a linha ou o
-   * cartão), `media` (a placa da mídia), `actions` (a casa do menu de
-   * ações, na ponta) e `details` (a linha de dados secundários). A parte que não
+   * Classes por parte (`listParts`): `list` (o `ul`/`ol`), `item` (cada `li`,
+   * a linha ou o cartão) e as partes do item (`position`, `media`, `title`,
+   * `description`, `details`, `meta`, `status`, `actions`). A parte que não
    * aparece não recebe classe.
    */
   classNames?: ClassNames<ListPart>;
+  /**
+   * Props das subpeças do kit que a lista desenha (`ListSlotProps`):
+   * `queryState` (o esqueleto próprio e o conteúdo de carregando, vazio e
+   * erro) e `actionMenu`. Somam com o padrão do `KitDefaults` (a instância
+   * vence).
+   */
+  slotProps?: SlotProps<ListSlotProps>;
 }
 
-/** As partes da List que aceitam classe em `classNames`. */
-export const listParts = ["item", "media", "actions", "details"] as const;
+export type ListProps<R> = ListBaseProps<R> &
+  (
+    | {
+        /** Converte um registro no conteúdo do item (título, mídia, carimbo, ações). */
+        render: (item: R, state: ListItemRenderState) => ListItemContent;
+        renderItem?: never;
+        /** Chave do item; sem ela, o `id` do `render`. */
+        getItemId?: (item: R) => string;
+      }
+    | {
+        /** Composição: devolve um `ListItem` (ou um componente seu que devolva um). */
+        renderItem: (item: R, state: ListItemRenderState) => ReactNode;
+        render?: never;
+        /** Chave do item. */
+        getItemId: (item: R) => string;
+      }
+  );
+
+/**
+ * As partes da List que aceitam classe em `classNames`: `list` é o `ul`/`ol`,
+ * `item` o `li` e o resto são as partes do item (`listItemParts`).
+ */
+export const listParts = ["list", "item", ...listItemParts] as const;
 export type ListPart = (typeof listParts)[number];
 
 /** Os atributos `data-*` estáveis da List (`StateAttribute`), em cada `item`. */
@@ -197,85 +283,53 @@ const rowsClass: Record<ListDivider, string> = {
   inset: "flex w-full min-w-0 flex-col",
 };
 
-// Placa da mídia: neutra por padrão; com `accent`, o fundo e a tinta da via
-// do estado (o par passa AA nos dois temas, como no Chip).
-const mediaVariants = cva(
-  "flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md [&_svg]:size-5",
-  {
-    variants: {
-      accent: {
-        none: "border border-border bg-muted text-foreground",
-        progress: "bg-state-progress text-state-progress-foreground",
-        warning: "bg-state-warning text-state-warning-foreground",
-        success: "bg-state-success text-state-success-foreground",
-        danger: "bg-state-danger text-state-danger-foreground",
-      },
-    },
-  },
-);
-
 // O foco do link ou do botão esticado do título aparece como contorno do item
 // inteiro. Só o do título: um link dentro de `details` ou do conteúdo extra
 // tem o próprio anel e não acende o item. Para dentro (`-inset`): as linhas se
 // encostam, e o contorno afastado passaria por cima da vizinha.
-const itemVariants = cva(
-  "group/list-item relative min-w-0 has-[[data-slot=list-item-title]_a:focus-visible]:focus-outline-inset has-[[data-slot=list-item-title]_button:focus-visible]:focus-outline-inset",
-  {
-    variants: {
-      layout: {
-        simple: "px-3",
-        media: "px-3",
-        grid: "rounded-xl border border-border px-4 py-2 shadow-xs",
-      },
-      divider: { none: "", line: "", inset: "" },
-      interactive: {
-        true: "transition-colors duration-(--duration-fast)",
-        false: "",
-      },
-      selected: { true: "", false: "" },
+const itemVariants = cva("min-w-0", {
+  variants: {
+    layout: {
+      simple: "px-3",
+      media: "px-3",
+      grid: "rounded-xl border border-border px-4 py-2 shadow-xs",
     },
-    compoundVariants: [
-      // Escolhido (atual, `aria-current`, um só): o destaque neutro (`accent`;
-      // a linha marcada da tabela, várias, usa `muted`), na linha e no cartão,
-      // com um fio interno no raio do item: a escolha não depende só do fundo
-      // nem do peso do título. A primária fica para a ação principal. No
-      // cartão, o fio é a própria borda, que escurece.
-      {
-        layout: ["simple", "media"],
-        selected: true,
-        className: "bg-accent ring-1 ring-muted-foreground ring-inset",
-      },
-      { layout: "grid", selected: true, className: "border-muted-foreground bg-accent" },
-      { layout: "grid", selected: false, className: "bg-card" },
-      // Sem fio, cada linha é um item arredondado (raio de item de menu).
-      { layout: ["simple", "media"], divider: "none", className: "rounded-sm" },
-      // Fio recuado: começa onde começa o texto (padding, ou padding + mídia + vão).
-      {
-        layout: ["simple", "media"],
-        divider: "inset",
-        className:
-          "before:absolute before:right-0 before:bottom-0 before:left-3 before:border-b before:border-border last:before:hidden data-media:before:left-16",
-      },
-      { interactive: true, selected: false, className: "hover:bg-muted/60" },
-    ],
+    divider: { none: "", line: "", inset: "" },
+    interactive: {
+      true: "transition-colors duration-(--duration-fast)",
+      false: "",
+    },
+    selected: { true: "", false: "" },
   },
-);
-
-// O `after` cobre o item: a área de clique é a linha toda, mas o único
-// elemento focável é o link (ou o botão), e as ações (acima dele no z) seguem
-// clicáveis.
-const stretchedLink =
-  "rounded-sm outline-none after:absolute after:inset-0 after:content-[''] focus-visible:underline";
-// O botão herda a fonte e o alinhamento do título, sem o estilo de botão.
-const stretchedButton = cn(stretchedLink, "cursor-pointer text-left");
+  compoundVariants: [
+    // Escolhido (atual, `aria-current`, um só): o destaque neutro (`accent`;
+    // a linha marcada da tabela, várias, usa `muted`), na linha e no cartão,
+    // com um fio interno no raio do item: a escolha não depende só do fundo
+    // nem do peso do título. A primária fica para a ação principal. No
+    // cartão, o fio é a própria borda, que escurece.
+    {
+      layout: ["simple", "media"],
+      selected: true,
+      className: "bg-accent ring-1 ring-muted-foreground ring-inset",
+    },
+    { layout: "grid", selected: true, className: "border-muted-foreground bg-accent" },
+    { layout: "grid", selected: false, className: "bg-card" },
+    // Sem fio, cada linha é um item arredondado (raio de item de menu).
+    { layout: ["simple", "media"], divider: "none", className: "rounded-sm" },
+    { interactive: true, selected: false, className: "hover:bg-muted/60" },
+  ],
+});
 
 /**
- * Lista de registros a partir de uma config por item: linhas simples, linhas
- * com mídia ou grade de cartões, sobre a mesma base, o `ListItem`. Carregando
- * (o `Skeleton` de lista), vazio e erro vêm do `QueryState`, com padrão: sem
- * `query` nem `empty`, a lista vazia mostra `messages.emptyTitle`, e
- * `loading` sem itens mostra o esqueleto. O link do título vem do
- * `KitProvider`.
+ * Lista de registros a partir de uma config por item (`render`) ou da
+ * composição (`renderItem`, que devolve um `ListItem`): linhas simples, linhas
+ * com mídia ou grade de cartões, sobre a mesma base, o `ListItem`. A raiz é uma
+ * `div` (contêiner das colunas e do carimbo), em todo estado; a lista em si é
+ * o `ul` (ou o `ol` do `ordered`) com `role="list"`. Props nativas, `ref` e
+ * `className` vão à raiz. Carregando (o `Skeleton` de lista), vazio e erro vêm
+ * do `QueryState`, com padrão: sem `query` nem `empty`, a lista vazia mostra
+ * `messages.emptyTitle`, e `loading` sem itens mostra o esqueleto (troque-o por
+ * `slotProps.queryState`). O link do título vem do `KitProvider`.
  *
  * A busca, a ordem e a página ficam fora da lista: componha com o
  * `useCollection` (de `helpers`) e a `Pagination`.
@@ -283,15 +337,44 @@ const stretchedButton = cn(stretchedLink, "cursor-pointer text-left");
  * Tudo segue a largura da própria lista (o contêiner), não a da tela: as
  * colunas da grade (`columns`, padrão uma, duas a partir de 640px e três a
  * partir de 768px) e o carimbo, que desce para baixo do texto abaixo de
- * 640px. Partes (`listParts`): `item`, `media`, `actions` e `details`; a
- * lista (`ul`) segue no `className`. `density`, `columns`, `empty`,
- * `className` e `classNames` aceitam padrão pelo `KitProvider` e pelo
+ * 640px (é um elemento só, posicionado por CSS). Partes (`listParts`): `list`,
+ * `item` e as do item. `itemProps` põe eventos e `data-*` no `li` de cada item
+ * (preload no `onPointerEnter`). `ordered` numera (`start` muda o primeiro
+ * número). `mediaSize` e `mediaFrame` ajustam a mídia da config.
+ *
+ * `density`, `columns`, `empty`, `mediaSize`, `mediaFrame`, `className`,
+ * `classNames` e `slotProps` aceitam padrão pelo `KitProvider` e pelo
  * `KitDefaults` (chave `List`). O conteúdo de cada item é um `ListItem`, que
  * segue a chave `ListItem`. `layout`, `density` e `columns` aceitam valor por
  * breakpoint (`listResponsiveProps`).
  *
  * @example
  * <List label="Clientes" items={customers} render={(c) => ({ id: c.id, title: c.name, href: `/clientes/${c.id}` })} />
+ *
+ * @example
+ * <List
+ *   label="Produtos"
+ *   layout="media"
+ *   mediaSize="auto"
+ *   mediaFrame="none"
+ *   items={products}
+ *   classNames={{ media: "w-12 font-mono text-meta" }}
+ *   render={(p) => ({ id: p.id, href: `/produtos/${p.id}`, media: p.sku, title: p.name, description: p.suppliers.join(", "), details: p.note })}
+ *   itemProps={(p) => ({ onPointerEnter: () => preload(p.id) })}
+ * />
+ *
+ * @example
+ * <List
+ *   label="Produtos"
+ *   items={products}
+ *   getItemId={(p) => p.id}
+ *   renderItem={(p) => (
+ *     <ListItem href={`/produtos/${p.id}`} textValue={p.name}>
+ *       <ListItemTitle>{p.name}</ListItemTitle>
+ *       <ListItemDescription>{p.suppliers.join(", ")}</ListItemDescription>
+ *     </ListItem>
+ *   )}
+ * />
  */
 export function List<R>(allProps: ListProps<R>) {
   // A forma vem antes dos padrões: a densidade padrão depende dela.
@@ -300,10 +383,12 @@ export function List<R>(allProps: ListProps<R>) {
       fallback: "simple",
       label: "List.layout",
     }) ?? "simple";
-  const { linkRenderer: renderLink, messages, display } = useKit();
+  const { messages, display } = useKit();
   const {
     items,
     render,
+    renderItem,
+    getItemId,
     query,
     loading,
     empty,
@@ -312,8 +397,16 @@ export function List<R>(allProps: ListProps<R>) {
     density,
     columns = defaultColumns,
     divider = "none",
+    ordered = false,
+    start = 1,
+    mediaSize,
+    mediaFrame,
+    itemProps,
+    layout: _layout,
     className,
     classNames,
+    slotProps,
+    ...rest
   } = useKitDefaults("List", allProps, {
     density: layoutDensity(layout),
     columns: defaultColumns,
@@ -343,6 +436,14 @@ export function List<R>(allProps: ListProps<R>) {
       `List: \`columns\` só vale com \`layout="grid"\`; com \`layout="${layout}"\` ela é ignorada. Use \`layout="grid"\` ou tire \`columns\`.`,
     );
   }
+  if (allProps.start !== undefined && !ordered) {
+    warnOnce("List: `start` só vale com `ordered`; sem ele a lista não é numerada. Use `ordered`.");
+  }
+  if (render === undefined && renderItem === undefined) {
+    warnOnce(
+      "List: passe `render` (config por item) ou `renderItem` (composição com `ListItem`); sem um deles nenhum item aparece.",
+    );
+  }
   const listClass =
     layout === "grid"
       ? cn(
@@ -350,10 +451,60 @@ export function List<R>(allProps: ListProps<R>) {
           gridColumnsClass(columns, defaultColumns, display.mobileBreakpoint, "List.columns"),
         )
       : cn(rowsClass[divider], density === undefined && listRowDensityClass);
+  const rowClassName: ListRowContextValue["rowClassName"] = ({ selected, interactive }) =>
+    itemVariants({ layout, divider, interactive, selected });
+  const rows = items.map((item, index) => {
+    const state: ListItemRenderState = { index, position: start + index, layout };
+    const content = render?.(item, state);
+    const id = getItemId?.(item) ?? content?.id;
+    const row: ListRowContextValue = {
+      layout,
+      divider,
+      density: itemDensity,
+      position: ordered ? state.position : undefined,
+      itemProps: itemProps?.(item, state),
+      classNames,
+      onOpen: onItemClick && (() => onItemClick(item)),
+      rowClassName,
+    };
+    return (
+      <ListRowContext key={id ?? index} value={row}>
+        {content ? (
+          <ListContentItem
+            content={content}
+            ordered={ordered}
+            mediaSize={mediaSize}
+            mediaFrame={mediaFrame}
+            actionMenu={slotProps?.actionMenu}
+            layout={layout}
+          />
+        ) : (
+          renderItem?.(item, state)
+        )}
+      </ListRowContext>
+    );
+  });
+  const listProps = {
+    role: "list",
+    "aria-label": label,
+    "data-slot": "list-list",
+    className: cn(listClass, classNames?.list),
+  };
+  const queryProps = mergeSlotProps<QueryStateProps<ReadonlyArray<R>>>(
+    {
+      skeleton: {
+        preset: "list",
+        rows: layout === "grid" ? 6 : 4,
+        avatar: layout !== "simple",
+      },
+    },
+    slotProps?.queryState as Partial<QueryStateProps<ReadonlyArray<R>>> | undefined,
+  );
   return (
-    // O contêiner das colunas e do carimbo; o `className` continua no `ul`.
-    <div className="@container w-full min-w-0">
+    // O contêiner das colunas e do carimbo, em todo estado.
+    <div {...rest} data-slot="list" className={cn("@container w-full min-w-0", className)}>
       <QueryState
+        {...queryProps}
         query={resolveDataState({
           query,
           loading,
@@ -362,162 +513,63 @@ export function List<R>(allProps: ListProps<R>) {
         })}
         isEmpty={() => items.length === 0}
         empty={empty ?? { title: messages.emptyTitle }}
-        skeleton={{
-          preset: "list",
-          rows: layout === "grid" ? 6 : 4,
-          avatar: layout !== "simple",
-          className,
-        }}
       >
-        {() => (
-          <ul aria-label={label} className={cn(listClass, className)}>
-            {/* Item novo entra e item removido sai; a primeira renderização não anima. */}
-            <AnimatePresence initial={false}>
-              {items.map((item) => {
-                const content = render(item);
-                return (
-                  <ListRow
-                    key={content.id}
-                    content={content}
-                    onOpen={content.onClick ?? (onItemClick && (() => onItemClick(item)))}
-                    layout={layout}
-                    divider={divider}
-                    density={itemDensity}
-                    renderLink={renderLink}
-                    messages={messages}
-                    classNames={classNames}
-                  />
-                );
-              })}
-            </AnimatePresence>
-          </ul>
-        )}
+        {() => {
+          // Item novo entra e item removido sai; a primeira renderização não anima.
+          const presence = <AnimatePresence initial={false}>{rows}</AnimatePresence>;
+          return ordered ? (
+            <ol {...listProps} start={start}>
+              {presence}
+            </ol>
+          ) : (
+            <ul {...listProps}>{presence}</ul>
+          );
+        }}
       </QueryState>
     </div>
   );
 }
 
-function ListRow({
+// O item montado da config: as partes do `ListItem` na ordem da grade.
+function ListContentItem({
   content,
-  onOpen,
+  ordered,
+  mediaSize,
+  mediaFrame,
+  actionMenu,
   layout,
-  divider,
-  density,
-  renderLink,
-  messages,
-  classNames,
 }: {
   content: ListItemContent;
-  onOpen: (() => void) | undefined;
+  ordered: boolean;
+  mediaSize: ListMediaSize | undefined;
+  mediaFrame: ListMediaFrame | undefined;
+  actionMenu: ActionMenuSlotProps | undefined;
   layout: ListLayout;
-  divider: ListDivider;
-  density: Responsive<KitDensity> | undefined;
-  renderLink: LinkRenderer;
-  messages: KitMessages;
-  classNames?: ClassNames<ListPart>;
 }) {
-  const { title, description, media, accent, details, status, actions, href, selected, disabled } =
+  const { title, description, media, accent, details, status, actions, selected, disabled } =
     content;
-  const { icons } = useKit();
-  if (href !== undefined && content.onClick !== undefined) {
-    warnOnce(
-      "List: item com `href` e `onClick` juntos; vale o `href`. Use um só: `href` para ir a outra página, `onClick` para abrir algo na mesma tela.",
-    );
-  }
-  if (disabled && !description) {
-    warnOnce(
-      "List: item com `disabled` sem `description`; diga o motivo na `description` (ex.: “Indisponível: sem estoque”), que fica legível e é lida pelo leitor de tela.",
-    );
-  }
-  // Desabilitado não navega nem abre: o título fica só texto.
-  const link = disabled ? undefined : href;
-  const open = disabled || link !== undefined ? undefined : onOpen;
-  const titleNode = <span className="[overflow-wrap:anywhere]">{title}</span>;
-  const titleContent =
-    link !== undefined ? (
-      renderLink(link, titleNode, { className: stretchedLink })
-    ) : open ? (
-      <button type="button" className={stretchedButton} onClick={open}>
-        {titleNode}
-      </button>
-    ) : (
-      titleNode
-    );
-  const mediaBox = layout !== "simple" && media !== undefined && (
-    <div className={cn(mediaVariants({ accent: accent ?? "none" }), classNames?.media)}>
-      {media}
-    </div>
-  );
   const hasActions = actions !== undefined && visibleActions(actions).length > 0;
-  // O menu fica acima do link esticado, para seguir clicável. No item
-  // desabilitado ele é só o botão desabilitado (não abre, fora do Tab); o
-  // `ListItem` ainda o deixa inerte e esmaecido.
-  const menu = hasActions && (
-    <div className={cn("relative z-10 flex shrink-0 items-center gap-1", classNames?.actions)}>
-      {disabled ? (
-        <Button
-          variant="text"
-          color="neutral"
-          size="icon"
-          disabled
-          aria-label={messages.actionsOf(title)}
-        >
-          {icons.more}
-        </Button>
-      ) : (
-        <ActionMenu actions={actions} label={messages.actionsOf(title)} />
-      )}
-    </div>
-  );
-
+  // O nome do menu de ações; com título em nó e sem `textValue`, avisa.
+  const textValue = hasActions ? textOf(title, content.textValue, "List") : content.textValue;
   return (
-    <motion.li
-      {...listItemPresence()}
-      aria-current={selected ? "true" : undefined}
-      data-media={mediaBox ? "" : undefined}
-      data-selected={selected || undefined}
-      data-disabled={disabled || undefined}
-      className={cn(
-        itemVariants({
-          layout,
-          divider,
-          interactive: link !== undefined || open !== undefined,
-          selected: Boolean(selected),
-        }),
-        classNames?.item,
-      )}
+    <ListItem
+      href={content.href}
+      onClick={content.onClick}
+      selected={selected}
+      disabled={disabled}
+      textValue={textValue}
     >
-      <ListItem
-        // Só com carimbo, abaixo de `sm` a ponta fica vazia (o carimbo desceu): some
-        // com ela, para o título não perder a margem da ponta.
-        className={
-          status && !hasActions ? "@max-kit-sm:[&>[data-slot=list-item-end]]:hidden" : undefined
-        }
-        // O carimbo vai no `meta` da ponta, que não esmaece no desabilitado
-        // (é informação, não controle). Abaixo de `sm` (640px de contêiner) ele
-        // desce para baixo do texto, e a linha fica para o título.
-        classNames={{ meta: "@max-kit-sm:hidden" }}
-        density={density}
-        media={mediaBox || undefined}
-        title={titleContent}
-        description={description}
-        meta={status}
-        actions={menu || undefined}
-        selected={selected}
-        disabled={disabled}
-      >
-        {details && (
-          <div
-            className={cn(
-              "flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-meta text-muted-foreground",
-              classNames?.details,
-            )}
-          >
-            {details}
-          </div>
-        )}
-        {status && <div className="mt-1 w-fit @kit-sm:hidden">{status}</div>}
-      </ListItem>
-    </motion.li>
+      {ordered && <ListItemPosition />}
+      {layout !== "simple" && media !== undefined && (
+        <ListItemMedia size={mediaSize ?? "md"} frame={mediaFrame ?? "plate"} accent={accent}>
+          {media}
+        </ListItemMedia>
+      )}
+      <ListItemTitle>{title}</ListItemTitle>
+      {description ? <ListItemDescription>{description}</ListItemDescription> : null}
+      {details ? <ListItemDetails>{details}</ListItemDetails> : null}
+      {status ? <ListItemStatus>{status}</ListItemStatus> : null}
+      {hasActions && <ListItemActions actions={actions} menuProps={actionMenu} />}
+    </ListItem>
   );
 }

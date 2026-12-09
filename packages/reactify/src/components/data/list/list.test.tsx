@@ -4,6 +4,8 @@ import userEvent from "@testing-library/user-event";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
 import { List, type ListProps } from "./list";
+import { ListItem } from "./list-item";
+import { ListItemDescription, ListItemTitle } from "./list-item-parts";
 
 interface Row {
   id: string;
@@ -223,7 +225,9 @@ describe("List com item desabilitado", () => {
       />,
     );
 
-    expect(error).toHaveBeenCalledWith(expect.stringContaining("`disabled` sem `description`"));
+    expect(error).toHaveBeenCalledWith(
+      expect.stringContaining("`disabled` sem motivo nem descrição"),
+    );
     error.mockRestore();
   });
 });
@@ -262,6 +266,143 @@ describe("List com columns", () => {
 
     const warned = error.mock.calls.some(([message]) => String(message).includes("`columns`"));
     expect(warned).toBe(warns);
+    error.mockRestore();
+  });
+});
+
+describe("List composta e config", () => {
+  it("renderItem desenha cada item em li, com o aria-current do escolhido", () => {
+    render(
+      <List
+        label="Clientes"
+        items={[padaria, livraria]}
+        getItemId={(row) => row.id}
+        renderItem={(row) => (
+          <ListItem selected={row.id === "cl_2"}>
+            <ListItemTitle>{row.name}</ListItemTitle>
+            <ListItemDescription>Cliente {row.id}</ListItemDescription>
+          </ListItem>
+        )}
+      />,
+    );
+
+    expect(names()).toEqual(["Padaria CentralCliente cl_1", "Livraria do BairroCliente cl_2"]);
+    expect(items().map((item) => item.getAttribute("aria-current"))).toEqual([null, "true"]);
+  });
+
+  it("itemProps recebe o item e o estado, e o foco do link chega ao li", async () => {
+    const preload = vi.fn();
+    const onPointerEnter = vi.fn();
+    render(
+      <List
+        label="Clientes"
+        items={[padaria, livraria]}
+        render={(row) => ({ id: row.id, title: row.name, href: `#/clientes/${row.id}` })}
+        itemProps={(row, state) => ({
+          onPointerEnter: () => onPointerEnter(row.id, state.index),
+          onFocus: () => preload(row.id),
+          "data-position": String(state.position),
+        })}
+      />,
+    );
+
+    await userEvent.hover(items()[1]);
+    expect(onPointerEnter).toHaveBeenCalledWith("cl_2", 1);
+    await userEvent.tab();
+    expect(preload).toHaveBeenCalledWith("cl_1");
+    expect(items()[1]).toHaveAttribute("data-position", "2");
+  });
+
+  it("ordered com start numera a partir dele, em um ol", () => {
+    render(
+      <List
+        ordered
+        start={21}
+        label="Clientes"
+        items={[padaria, livraria]}
+        render={(row) => ({ id: row.id, title: row.name })}
+      />,
+    );
+
+    const list = screen.getByRole("list", { name: "Clientes" });
+    expect(list.tagName).toBe("OL");
+    expect(list).toHaveAttribute("start", "21");
+    expect(names()).toEqual(["21Padaria Central", "22Livraria do Bairro"]);
+  });
+
+  it("o status aparece uma vez só (montado uma vez, posicionado por CSS)", () => {
+    render(
+      <List
+        label="Clientes"
+        items={[padaria]}
+        render={(row) => ({ id: row.id, title: row.name, status: "Ativo" })}
+      />,
+    );
+
+    expect(screen.getAllByText("Ativo")).toHaveLength(1);
+  });
+
+  it("a raiz é a div e leva props nativas e className também no vazio", () => {
+    render(
+      <List
+        label="Clientes"
+        items={[]}
+        data-testid="raiz"
+        className="minha-raiz"
+        render={(row: Row) => ({ id: row.id, title: row.name })}
+      />,
+    );
+
+    expect(screen.getByTestId("raiz").tagName).toBe("DIV");
+    expect(screen.getByTestId("raiz")).toHaveClass("minha-raiz");
+  });
+
+  it("slotProps.queryState.skeleton troca o esqueleto do carregando", () => {
+    render(
+      <List
+        label="Clientes"
+        items={[]}
+        loading
+        render={(row: Row) => ({ id: row.id, title: row.name })}
+        slotProps={{ queryState: { skeleton: <p>Carregando clientes…</p> } }}
+      />,
+    );
+
+    expect(screen.getByText("Carregando clientes…")).toBeInTheDocument();
+  });
+
+  it("slotProps.actionMenu chega ao botão do menu de ações", () => {
+    render(
+      <List
+        label="Clientes"
+        items={[padaria]}
+        render={(row) => ({
+          id: row.id,
+          title: row.name,
+          actions: [{ id: "edit", label: "Editar", onSelect: () => {} }],
+        })}
+        slotProps={{ actionMenu: { className: "menu-da-lista" } }}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Ações de Padaria Central" })).toHaveClass(
+      "menu-da-lista",
+    );
+  });
+
+  it("disabled com texto mostra o motivo e não avisa", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <List
+        label="Clientes"
+        items={[padaria]}
+        render={(row) => ({ id: row.id, title: row.name, href: "#/x", disabled: "Sem estoque" })}
+      />,
+    );
+
+    expect(screen.getByText("Sem estoque")).toBeInTheDocument();
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(error).not.toHaveBeenCalled();
     error.mockRestore();
   });
 });
