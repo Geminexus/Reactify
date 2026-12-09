@@ -3,12 +3,13 @@ import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { closePartialMarkdown } from "./close-partial-markdown";
 import {
   Markdown,
   markdownParts,
+  markdownStates,
   type MarkdownPart,
   type MarkdownProps,
   type MarkdownSlotVars,
@@ -612,7 +613,7 @@ describe("Markdown: classNames", () => {
     expect(screen.getByRole("checkbox", { name: "Separar" })).toHaveClass("custom-box");
     for (const row of screen.getAllByRole("row")) expect(row).toHaveClass("custom-row");
     await screen.findByRole("button", { name: "Copiar código" });
-    expect(container.querySelector("[data-slot=kit-code-block]")).toHaveClass("custom-code");
+    expect(container.querySelector("[data-slot=code-block]")).toHaveClass("custom-code");
   });
 
   it("rerender com classNames iguais em objeto novo não remonta o bloco de código nem a caixa", async () => {
@@ -629,13 +630,12 @@ describe("Markdown: classNames", () => {
 });
 
 describe("Markdown: contrato das partes", () => {
-  it("as variáveis dos slots têm exatamente as chaves das partes", () => {
+  it("as variáveis dos slots têm as chaves das partes, menos tableFrame", () => {
+    // `tableFrame` é a moldura do kit: sem slot (o slot `table` a embrulha).
     type Keys = keyof MarkdownSlotVars;
-    const exact: [Keys] extends [MarkdownPart]
-      ? [MarkdownPart] extends [Keys]
-        ? true
-        : false
-      : false = true;
+    type SlotParts = Exclude<MarkdownPart, "tableFrame">;
+    const exact: [Keys] extends [SlotParts] ? ([SlotParts] extends [Keys] ? true : false) : false =
+      true;
     expect(exact).toBe(true);
     expect(markdownParts).toContain("tr");
   });
@@ -646,5 +646,21 @@ describe("Markdown: contrato das partes", () => {
     // @ts-expect-error — `tabela` não é parte do Markdown.
     const slots: MarkdownProps["slots"] = { tabela: null };
     expect([classNames, slots]).toHaveLength(2);
+  });
+});
+
+describe("Markdown: moldura da tabela", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("classNames.tableFrame vai no elemento que rola e leva os data-scroll-*", async () => {
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(200);
+    vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(800);
+    render(<Markdown classNames={{ tableFrame: "custom-frame" }}>{invoiceTable}</Markdown>);
+
+    const frame = await screen.findByRole("region");
+    expect(frame).toHaveClass("custom-frame");
+    expect(frame).toHaveAttribute("data-scroll-end");
+    expect(screen.getByRole("table")).not.toHaveClass("custom-frame");
+    expect(markdownStates.every((state) => state.part === "tableFrame")).toBe(true);
   });
 });

@@ -20,7 +20,8 @@ import { cn } from "../../../lib/utils";
 /**
  * As partes do Markdown, uma por elemento desenhado. `codeBlock` é o bloco
  * cercado (o `CodeBlock` do kit); `code` é só o código em linha;
- * `taskCheckbox` é a caixa da lista de tarefas.
+ * `taskCheckbox` é a caixa da lista de tarefas; `tableFrame` é a moldura que
+ * rola em volta da tabela (sem slot: o slot `table` a embrulha).
  */
 export const markdownParts = [
   "h1",
@@ -42,6 +43,7 @@ export const markdownParts = [
   "code",
   "codeBlock",
   "table",
+  "tableFrame",
   "thead",
   "tr",
   "th",
@@ -54,16 +56,16 @@ export type MarkdownPart = (typeof markdownParts)[number];
 
 /**
  * Os atributos `data-*` estáveis do Markdown (`StateAttribute`). Ficam na
- * moldura que rola da tabela, que a parte `table` representa.
+ * moldura que rola da tabela, a parte `tableFrame`.
  */
 export const markdownStates = [
   {
-    part: "table",
+    part: "tableFrame",
     attr: "data-scroll-start",
     when: "A tabela não cabe e há coluna escondida antes da vista (a moldura rola).",
   },
   {
-    part: "table",
+    part: "tableFrame",
     attr: "data-scroll-end",
     when: "A tabela não cabe e há coluna escondida depois da vista (a moldura rola).",
   },
@@ -130,7 +132,7 @@ export interface MarkdownProps extends KitCommonProps {
   /**
    * Classes por elemento (`MarkdownPart`), somadas às do padrão. Em
    * `codeBlock`, viram o `className` do `CodeBlock`; em `table`, vão na
-   * `<table>` (a moldura com rolagem fica em volta); a imagem de fora, que vira
+   * `<table>`, e em `tableFrame`, na moldura com rolagem que a envolve; a imagem de fora, que vira
    * link, recebe as de `a`.
    */
   classNames?: ClassNames<MarkdownPart>;

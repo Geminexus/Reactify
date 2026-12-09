@@ -1,4 +1,4 @@
-import { expect, waitFor } from "storybook/test";
+import { expect, waitFor, within } from "storybook/test";
 
 import { CodeBlock } from "@geminexus/reactify/components/content/code-block/code-block";
 import { defaultCodeTheme, type CodeTheme } from "@geminexus/reactify/lib/highlighter";
@@ -145,7 +145,7 @@ export const Tema = meta.story({
   play: async ({ canvasElement }) => {
     await waitFor(
       () => {
-        const blocks = canvasElement.querySelectorAll("[data-slot=kit-code-block]");
+        const blocks = within(canvasElement).getAllByRole("group", { name: "fatura.json" });
         expect(blocks).toHaveLength(2);
         for (const block of blocks) {
           expect(block.querySelector("[style*='--shiki']")).not.toBeNull();

@@ -98,7 +98,7 @@ export function CodeBlock(props: CodeBlockProps) {
   );
 
   return (
-    <CodeBlockRoot {...rest} data-slot="kit-code-block" className={cn("text-meta", className)}>
+    <CodeBlockRoot {...rest} className={cn("text-meta", className)}>
       {heading ? (
         <CodeBlockHeader className={classNames?.header}>
           <CodeBlockTitle
