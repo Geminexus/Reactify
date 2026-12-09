@@ -136,7 +136,13 @@ export interface KitComponentDefaults {
   >;
   AppShell: PickDefaults<
     AppShellProps,
-    "variant" | "layout" | "mobileBreakpoint" | "scroll" | "className" | "classNames"
+    | "variant"
+    | "layout"
+    | "mobileBreakpoint"
+    | "scroll"
+    | "restoreScroll"
+    | "className"
+    | "classNames"
   >;
   AutocompleteField: { classNames?: ClassNames<AutocompleteFieldPart> };
   Breadcrumbs: PickDefaults<BreadcrumbsProps, "maxItems" | "className" | "classNames" | "slots">;
@@ -496,7 +502,13 @@ const valueKeys: ValueKeys = {
     closable: false,
   },
   AppBar: { variant: false, menuButton: false },
-  AppShell: { variant: false, layout: false, mobileBreakpoint: false, scroll: false },
+  AppShell: {
+    variant: false,
+    layout: false,
+    mobileBreakpoint: false,
+    scroll: false,
+    restoreScroll: false,
+  },
   AutocompleteField: {},
   BottomNav: {},
   Breadcrumbs: { maxItems: false },
