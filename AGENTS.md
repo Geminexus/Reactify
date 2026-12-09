@@ -187,7 +187,7 @@ porta é erro: não mude uma em um arquivo só.
   `aria-live` próprio montado junto com o texto), espera da digitação por
   `useDebouncedValue`/`useDebouncedCallback`, tempos que a pessoa percebe em
   `KitDefaults.Timing` e props de subpeça por `slotProps` (`SlotProps`,
-  `mergeSlotProps`, de `lib/customization`).
+  `mergeSlotProps`, de `lib/customization`). Visibilidade na tela por `useInView` (`observeIntersection` interno), nunca `IntersectionObserver` próprio; rolador e rolar ao topo por `useShellGeometry`.
 - **Família de dados.** As peças de dados usam os mesmos nomes: `items`,
   `getItemId` e `onItemClick` (e `itemHref` para outra página); "row" fica só
   na parte visual (`row`, `rowClassName`). Peça com busca, ordem ou página no
