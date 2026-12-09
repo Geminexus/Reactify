@@ -7,7 +7,7 @@ import { useCollisionPadding, type ShellInsets } from "./shell-geometry";
  * componente para o hook rodar sob o `Portal` do Base UI, que só monta com o
  * popup aberto; a prop do uso, quando existe, vence o valor da casca.
  */
-export function CollisionPadding({
+export function WithCollisionPadding({
   value,
   children,
 }: {

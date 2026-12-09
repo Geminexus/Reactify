@@ -11,7 +11,7 @@ import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 
 import { cn } from "../lib/utils";
 import { PortalScope } from "../lib/responsive-scope";
-import { CollisionPadding } from "../lib/collision-padding";
+import { WithCollisionPadding } from "../lib/with-collision-padding";
 import { Popover as ShadcnPopover } from "../vendor/shadcn/popover";
 
 /**
@@ -40,7 +40,7 @@ function PopoverContent({
   return (
     <PopoverPrimitive.Portal>
       <PortalScope>
-        <CollisionPadding value={collisionPadding}>
+        <WithCollisionPadding value={collisionPadding}>
           {(padding) => (
             <PopoverPrimitive.Positioner
               collisionPadding={padding}
@@ -61,7 +61,7 @@ function PopoverContent({
               />
             </PopoverPrimitive.Positioner>
           )}
-        </CollisionPadding>
+        </WithCollisionPadding>
       </PortalScope>
     </PopoverPrimitive.Portal>
   );
