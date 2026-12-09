@@ -1,0 +1,307 @@
+import { useId, type ReactNode } from "react";
+
+import {
+  DropdownMenuItem,
+  DropdownMenuLinkItem,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+} from "../../../primitives/dropdown-menu";
+import { resolvePartClass } from "../../../lib/customization";
+import { textOf } from "../../../lib/item-text";
+import { useKit } from "../../../lib/kit-provider";
+import { useFormat } from "../../../lib/use-format";
+import { cn } from "../../../lib/utils";
+import { NavItemLabel, visibleCount } from "./nav-badge";
+import { badgeText } from "./nav-count";
+import {
+  disabledReason,
+  groupContains,
+  type NavAction,
+  type NavChildGroup,
+  type NavChildItem,
+  type NavChildLink,
+  type NavItem,
+  type NavItemPropsFn,
+} from "./nav";
+import type { NavListProps } from "./nav-list";
+import { renderNavLink, withItemProps } from "./render-nav-link";
+import { isNavAction } from "./nav";
+
+/*
+ * Os itens de menu da navegação (o flyout da `NavList` e, depois, o menu da
+ * `BottomNav`): link, ação, subgrupo e o item desabilitado com o motivo.
+ * Interno: não sai pela raiz do pacote.
+ */
+
+// O rótulo quebra em linhas (`whitespace-normal`: o painel do rail herda
+// `nowrap`). No rail, que anima a largura, a quebra faria a lista pular durante
+// a animação: ali o rótulo fica numa linha, com reticência, e o nome inteiro
+// segue no nome acessível do item.
+export const labelClass =
+  "min-w-0 flex-1 whitespace-normal break-words group-data-[mode=rail]/drawer:truncate";
+
+export const flyoutItemClass = "min-h-11 text-ui md:min-h-9";
+
+// O item ativo dentro do flyout (link ou subgrupo do caminho): peso e um
+// fundo de destaque mais leve que o do foco do menu (`bg-accent`), para o
+// item focado seguir distinto do atual.
+export const activeFlyoutClass = "bg-accent/60 font-semibold text-accent-foreground";
+
+/** O texto do rótulo de um item (`textOf`), com o aviso de `textValue` ausente. */
+export function itemText(item: { label: ReactNode; textValue?: string }): string | undefined {
+  return textOf(item.label, item.textValue, "NavList");
+}
+
+/** As marcas de estado do item (`navListStates`), presentes só quando verdadeiras. */
+export function stateMarks({ active, disabled }: { active: boolean; disabled: boolean }) {
+  return {
+    ...(active ? { "data-active": "" } : {}),
+    ...(disabled ? { "data-disabled": "" } : {}),
+  };
+}
+
+/** O que os itens de menu leem da lista. */
+export interface MenuItemProps {
+  activeId: string | undefined;
+  classNames: NavListProps["classNames"];
+  itemProps: NavItemPropsFn | undefined;
+}
+
+export function ChildContent({ child }: { child: NavChildLink | NavAction | NavChildGroup }) {
+  return (
+    <>
+      <NavItemLabel
+        label={child.label}
+        text={itemText(child)}
+        badge={child.badge}
+        className={labelClass}
+      />
+      {visibleCount(child.badge) !== undefined && <Count value={child.badge ?? 0} hidden />}
+    </>
+  );
+}
+
+// `hidden`: a contagem já está no nome acessível do item (`NavItemLabel`).
+export function Count({ value, hidden = false }: { value: number; hidden?: boolean }) {
+  const { formatCount } = useFormat();
+  return (
+    <span
+      aria-hidden={hidden || undefined}
+      className="rounded-full bg-muted px-1.5 text-meta tabular-nums text-foreground"
+    >
+      {badgeText(value, formatCount)}
+    </span>
+  );
+}
+
+// Um link do flyout: item de menu que navega, ou o desabilitado com o motivo.
+export function FlyoutLink({
+  child,
+  level,
+  activeId,
+  classNames,
+  itemProps,
+}: MenuItemProps & { child: NavChildLink; level: 2 | 3 }) {
+  const { linkRenderer: renderLink } = useKit();
+  const content = <ChildContent child={child} />;
+  if (child.disabled) {
+    return (
+      <DisabledFlyoutItem
+        item={child}
+        level={level}
+        content={content}
+        itemProps={itemProps}
+        className={cn(
+          flyoutItemClass,
+          resolvePartClass(classNames?.item, { active: false, disabled: true }),
+        )}
+      />
+    );
+  }
+  const current = child.id === activeId;
+  return (
+    <DropdownMenuLinkItem
+      // O mesmo conteúdo vai ao renderer e como filho: no `render`, as props
+      // do elemento devolvido vencem as do item.
+      render={renderNavLink(
+        renderLink,
+        child,
+        content,
+        withItemProps(
+          current ? { "aria-current": "page" as const, "data-active": "" } : {},
+          itemProps,
+          child,
+          { active: current, disabled: false, level },
+        ),
+      )}
+      closeOnClick
+      data-testid={child["data-testid"]}
+      className={cn(
+        flyoutItemClass,
+        current && activeFlyoutClass,
+        resolvePartClass(classNames?.item, { active: current, disabled: false }),
+      )}
+    >
+      {content}
+    </DropdownMenuLinkItem>
+  );
+}
+
+// A ação no flyout: item de menu que chama o `onSelect` e fecha o menu. O
+// marcador interno é o que a Drawer temporária lê para fechar também.
+export function FlyoutAction({
+  action,
+  level,
+  classNames,
+  itemProps,
+}: Omit<MenuItemProps, "activeId"> & { action: NavAction; level: 2 | 3 }) {
+  const content = <ChildContent child={action} />;
+  if (action.disabled) {
+    return (
+      <DisabledFlyoutItem
+        item={action}
+        level={level}
+        content={content}
+        itemProps={itemProps}
+        className={cn(
+          flyoutItemClass,
+          resolvePartClass(classNames?.item, { active: false, disabled: true }),
+        )}
+      />
+    );
+  }
+  const state = { active: false, disabled: false, level };
+  const props = withItemProps(
+    { onClick: () => action.onSelect(), "data-slot": "nav-list-action" },
+    itemProps,
+    action,
+    state,
+  );
+  return (
+    <DropdownMenuItem
+      {...props}
+      data-testid={action["data-testid"]}
+      className={cn(
+        flyoutItemClass,
+        resolvePartClass(classNames?.item, { active: false, disabled: false }),
+        props.className as string | undefined,
+      )}
+    >
+      {content}
+    </DropdownMenuItem>
+  );
+}
+
+/** Um filho do flyout: link, ação ou (no 2º nível) o subgrupo. */
+export function FlyoutChild({
+  child,
+  level,
+  ...rest
+}: MenuItemProps & { child: NavChildItem; level: 2 | 3 }) {
+  if (isNavAction(child)) return <FlyoutAction action={child} level={level} {...rest} />;
+  if ("children" in child) return <FlyoutSubgroup group={child} {...rest} />;
+  return <FlyoutLink child={child} level={level} {...rest} />;
+}
+
+// O terceiro nível no flyout: um submenu ao lado. Abre no hover, no clique,
+// no Enter e na seta para a direita; a seta para a esquerda e o Esc voltam um
+// nível só (`closeParentOnEsc`), com o foco no item do grupo.
+export function FlyoutSubgroup({
+  group,
+  activeId,
+  classNames,
+  itemProps,
+}: MenuItemProps & { group: NavChildGroup }) {
+  const active = groupContains(group, activeId);
+  const disabled = Boolean(group.disabled);
+  const state = { active, disabled };
+  const content = <ChildContent child={group} />;
+  if (disabled) {
+    return (
+      <DisabledFlyoutItem
+        item={group}
+        level={2}
+        content={content}
+        itemProps={itemProps}
+        className={cn(flyoutItemClass, resolvePartClass(classNames?.item, state))}
+      />
+    );
+  }
+  const props = withItemProps(
+    { "data-nav-id": group.id, ...(active ? { "data-active": "" } : {}) },
+    itemProps,
+    group,
+    { ...state, level: 2 },
+  );
+  return (
+    <DropdownMenuSub closeParentOnEsc={false}>
+      <DropdownMenuSubTrigger
+        {...props}
+        data-testid={group["data-testid"]}
+        className={cn(
+          flyoutItemClass,
+          active && activeFlyoutClass,
+          resolvePartClass(classNames?.item, state),
+          props.className as string | undefined,
+        )}
+      >
+        {content}
+      </DropdownMenuSubTrigger>
+      <DropdownMenuSubContent
+        className={cn("w-auto max-w-80 min-w-48", resolvePartClass(classNames?.submenu, state))}
+      >
+        {group.children.map((child) => (
+          <FlyoutChild
+            key={child.id}
+            child={child}
+            level={3}
+            activeId={activeId}
+            classNames={classNames}
+            itemProps={itemProps}
+          />
+        ))}
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
+  );
+}
+
+// O item desabilitado do flyout: item de menu desabilitado, com o motivo (se
+// houver) como descrição acessível. O `data-disabled` vem do Base UI.
+export function DisabledFlyoutItem({
+  item,
+  level,
+  content,
+  className,
+  itemProps,
+}: {
+  item: NavChildLink | NavAction | NavChildGroup | NavItem;
+  level: 1 | 2 | 3;
+  content: ReactNode;
+  className: string;
+  itemProps: NavItemPropsFn | undefined;
+}) {
+  const reasonId = useId();
+  const reason = disabledReason(item.disabled);
+  const props = withItemProps(
+    { "aria-describedby": reason ? reasonId : undefined },
+    itemProps,
+    item,
+    { active: false, disabled: true, level },
+  );
+  return (
+    <DropdownMenuItem
+      {...props}
+      disabled
+      data-testid={item["data-testid"]}
+      className={cn(className, props.className as string | undefined)}
+    >
+      {content}
+      {reason && (
+        <span id={reasonId} hidden>
+          {reason}
+        </span>
+      )}
+    </DropdownMenuItem>
+  );
+}
