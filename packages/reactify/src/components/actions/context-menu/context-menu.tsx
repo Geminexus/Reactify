@@ -49,9 +49,7 @@ export const contextMenuStates = [
  * abre o menu, somadas às do próprio `children`.
  */
 export interface ContextMenuProps
-  extends
-    Omit<ComponentPropsWithRef<"div">, "children" | "className" | "onSelect">,
-    KitCommonProps {
+  extends Omit<ComponentPropsWithRef<"div">, "children" | "className">, KitCommonProps {
   /**
    * Ações do menu, no mesmo formato do `ActionMenu` (`ActionConfig`): `show`,
    * `disabled` com motivo, `destructive` (no fim, separada), `loading`,

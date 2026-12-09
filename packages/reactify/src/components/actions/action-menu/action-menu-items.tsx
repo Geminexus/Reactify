@@ -5,7 +5,7 @@ import {
   DropdownMenuLinkItem,
   DropdownMenuSeparator,
 } from "../../../primitives/dropdown-menu";
-import { useKit } from "../../../lib/kit-provider";
+import { useKit, type LinkRenderProps } from "../../../lib/kit-provider";
 import { IconSlot } from "../../../lib/icon-slot";
 import { KitIcon } from "../../../lib/kit-icon";
 import { cn } from "../../../lib/utils";
@@ -14,6 +14,7 @@ import { mergeItemProps } from "../../../lib/item-props";
 import {
   actionIcon,
   actionItemState,
+  actionName,
   disabledReason,
   visibleActions,
   type ActionConfig,
@@ -117,8 +118,12 @@ function ActionMenuItem({
   const variant = action.destructive ? "destructive" : "default";
   // As props do app no elemento do item, mescladas às do kit (o kit vence no
   // estado; classes somam; o clique do kit roda antes do do app).
+  const appProps = itemProps?.(action, actionItemState(action));
   const withItemProps = <K extends Record<string, unknown>>(kit: K) =>
-    mergeItemProps(kit, itemProps?.(action, actionItemState(action)), actionOwnedKeys);
+    mergeItemProps(kit, appProps, actionOwnedKeys);
+  // Rótulo em nó com `textValue`: o nome é o texto, sem o selo ao lado.
+  const name = actionName(action);
+  const naming = name ? { "aria-label": name } : { "aria-labelledby": labelId };
 
   // Navegação habilitada vira link; desabilitada, item comum (link não tem
   // estado desabilitado).
@@ -128,15 +133,20 @@ function ActionMenuItem({
         variant={variant}
         // O mesmo conteúdo vai ao renderer e como filho: no `render`, as props do
         // elemento devolvido vencem as do item.
-        render={renderLink(action.href, content, {})}
+        // As props do `itemProps` chegam ao `linkRenderer`, como na Nav (sem
+        // as do estado, que são do kit); o Base UI encadeia os eventos dele
+        // com os do item.
+        render={renderLink(
+          action.href,
+          content,
+          mergeItemProps({}, appProps, actionOwnedKeys) as LinkRenderProps,
+        )}
         closeOnClick
-        {...withItemProps({
-          "data-slot": `${slot}-item`,
-          // Link não pergunta: o `runAction` avisa em dev se vier `confirm`.
-          onClick: () => void runAction(action),
-          "aria-labelledby": labelId,
-          className,
-        })}
+        data-slot={`${slot}-item`}
+        // Link não pergunta: o `runAction` avisa em dev se vier `confirm`.
+        onClick={() => void runAction(action)}
+        {...naming}
+        className={className}
       >
         {content}
       </DropdownMenuLinkItem>
@@ -152,7 +162,7 @@ function ActionMenuItem({
         // O menu fecha no clique; a confirmação, se houver, abre em seguida.
         onClick: () => void runAction(action),
         "aria-busy": action.loading || undefined,
-        "aria-labelledby": labelId,
+        ...naming,
         "aria-describedby": reason ? reasonId : undefined,
         className,
       })}

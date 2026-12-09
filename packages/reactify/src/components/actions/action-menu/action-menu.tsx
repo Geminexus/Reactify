@@ -20,7 +20,12 @@ import { useKit } from "../../../lib/kit-provider";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
-import type { ClassNames, StateAttribute } from "../../../lib/customization";
+import {
+  mergeSlotProps,
+  type ClassNames,
+  type SlotProps,
+  type StateAttribute,
+} from "../../../lib/customization";
 import type { KitRounded } from "../../../foundations/vocabulary";
 import { visibleActions, type ActionConfig, type ActionItemPropsFn } from "./action-config";
 import { ActionMenuItems } from "./action-menu-items";
@@ -65,6 +70,16 @@ export const actionMenuStates = [
   },
 ] as const satisfies readonly StateAttribute<ActionMenuPart>[];
 
+/** As subpeças do kit que o menu desenha, para o `slotProps`. */
+export interface ActionMenuSlotProps {
+  /**
+   * A caixa do menu aberto: lado (`side`, padrão `bottom`) e alinhamento
+   * (`align`, padrão `end`) em relação ao ativador. Classes vão em
+   * `classNames.popup`.
+   */
+  popup: Pick<ComponentProps<typeof DropdownMenuContent>, "side" | "align">;
+}
+
 /**
  * As props nativas do botão (`id`, `data-*`, `aria-*`, handlers) vão ao
  * botão de reticências ou, com `trigger`, ao elemento dado. As de estilo
@@ -106,6 +121,15 @@ export interface ActionMenuProps
    * itemProps={(action) => ({ "data-testid": `acao-${action.id}` })}
    */
   itemProps?: ActionItemPropsFn;
+  /**
+   * Props das subpeças do kit (`ActionMenuSlotProps`): `popup`, o lado e o
+   * alinhamento da caixa. Aceita padrão pelo `KitDefaults` (chave
+   * `ActionMenu`); a instância vence.
+   *
+   * @example
+   * <ActionMenu actions={actions} slotProps={{ popup: { align: "start" } }} />
+   */
+  slotProps?: SlotProps<ActionMenuSlotProps>;
   /** Menu aberto (controlado). Sem ele, o menu guarda o próprio estado. */
   open?: boolean;
   /** Começa aberto (não controlado). Padrão: `false`. */
@@ -152,6 +176,7 @@ export function ActionMenu(allProps: ActionMenuProps) {
   const {
     actions,
     itemProps,
+    slotProps,
     open,
     defaultOpen,
     onOpenChange,
@@ -262,8 +287,8 @@ export function ActionMenu(allProps: ActionMenuProps) {
     <DropdownMenu open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger render={activator} />
       <DropdownMenuContent
+        {...mergeSlotProps<ActionMenuSlotProps["popup"]>({ align: "end" }, slotProps?.popup)}
         data-slot="action-menu-popup"
-        align="end"
         className={cn("w-auto max-w-80 min-w-52", classNames?.popup)}
       >
         <ActionMenuItems
