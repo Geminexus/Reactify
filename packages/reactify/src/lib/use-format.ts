@@ -6,8 +6,10 @@ import {
   formatCount,
   formatDate,
   formatNumber,
+  formatPlural,
   type DateFormat,
   type NumberFormat,
+  type PluralForms,
 } from "./format";
 import { useKit } from "./kit-provider";
 
@@ -27,6 +29,8 @@ export interface KitFormat {
   /** Data; sem `format`, dia e hora. */
   formatDate: (value: unknown, format?: DateFormat) => string | undefined;
   formatCount: (value: number) => string;
+  /** A forma de plural para a contagem, com `#` trocado pela contagem formatada. */
+  formatPlural: (count: number, forms: PluralForms) => string;
   formatBytes: (bytes: number) => string;
   /** Comparador de texto do locale, pronto para o `sort`. */
   compareText: (a: string, b: string) => number;
@@ -52,6 +56,7 @@ export function useFormat(): KitFormat {
         formatNumber(format, value, { locale, currency, ...options }),
       formatDate: (value, format = "datetime") => formatDate(value, format, locale),
       formatCount: (value) => formatCount(value, locale),
+      formatPlural: (count, forms) => formatPlural(count, forms, locale),
       formatBytes: (bytes) => formatBytes(bytes, locale),
       compareText: (a, b) => compareText(a, b, locale),
     }),

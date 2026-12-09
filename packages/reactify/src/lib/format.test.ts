@@ -8,6 +8,7 @@ import {
   formatDate,
   formatDateInput,
   formatNumber,
+  formatPlural,
   parseDateInput,
   splitAtSpaces,
   toLocalDate,
@@ -188,5 +189,35 @@ describe("data digitada no locale", () => {
 
   it.each(["31/02/2026", "15/03/20", "15/13/2026", ""])("%j não vira data em pt-BR", (text) => {
     expect(parseDateInput(text, dateInputFormat("pt-BR"))).toBeUndefined();
+  });
+});
+
+describe("formatPlural", () => {
+  const forms = { one: "# order", other: "# orders" };
+
+  it("en-US: 1 usa one e 2 usa other", () => {
+    expect(formatPlural(1, forms, "en-US")).toBe("1 order");
+    expect(formatPlural(2, forms, "en-US")).toBe("2 orders");
+  });
+
+  it("pt-BR: 0 sem chave 0 cai em one", () => {
+    expect(formatPlural(0, { one: "# pedido", other: "# pedidos" }, "pt-BR")).toBe("0 pedido");
+  });
+
+  it("pt-BR: chave numérica 0 vence a categoria", () => {
+    expect(
+      formatPlural(0, { 0: "Nenhum pedido", one: "# pedido", other: "# pedidos" }, "pt-BR"),
+    ).toBe("Nenhum pedido");
+  });
+
+  it("formata # no locale, em todas as ocorrências", () => {
+    expect(formatPlural(1234, { one: "# pedido", other: "# pedidos" }, "pt-BR")).toBe(
+      "1.234 pedidos",
+    );
+    expect(formatPlural(1234, { other: "# de #" }, "pt-BR")).toBe("1.234 de 1.234");
+  });
+
+  it("other sozinha serve para qualquer contagem", () => {
+    expect(formatPlural(1, { other: "# itens" }, "en-US")).toBe("1 itens");
   });
 });
