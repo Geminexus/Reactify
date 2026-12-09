@@ -97,7 +97,7 @@ const menuButtonWarnings = {
 const variantClass = {
   // Com `viewport-fit=cover` o fundo desce sob o entalhe e o conteúdo fica nos 56px de baixo.
   docked:
-    "min-h-[calc(3.5rem+env(safe-area-inset-top,0px))] border-b border-border bg-card pt-[env(safe-area-inset-top,0px)] ps-[max(--spacing(4),env(safe-area-inset-left,0px))] pe-[max(--spacing(4),env(safe-area-inset-right,0px))]",
+    "min-h-[calc(--spacing(14)+env(safe-area-inset-top,0px))] border-b border-border bg-card pt-[env(safe-area-inset-top,0px)] pl-[max(--spacing(4),env(safe-area-inset-left,0px))] pr-[max(--spacing(4),env(safe-area-inset-right,0px))]",
   floating: "min-h-14 rounded-full border border-border bg-card px-3 shadow-sm",
   inset: "min-h-14 rounded-xl border border-border bg-card px-4",
 } as const;
@@ -186,7 +186,7 @@ export function AppBar(allProps: AppBarProps) {
         // Dentro do inset a região já dá o espaço de 8px: sem margem própria.
         resolved === "floating" &&
           shell?.variant !== "inset" &&
-          "mt-[calc(--spacing(2)+env(safe-area-inset-top,0px))] ms-[calc(--spacing(2)+env(safe-area-inset-left,0px))] me-[calc(--spacing(2)+env(safe-area-inset-right,0px))]",
+          "mt-[calc(--spacing(2)+env(safe-area-inset-top,0px))] ml-[calc(--spacing(2)+env(safe-area-inset-left,0px))] mr-[calc(--spacing(2)+env(safe-area-inset-right,0px))]",
         className,
       )}
     >

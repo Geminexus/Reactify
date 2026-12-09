@@ -200,7 +200,6 @@ const edgeClass = {
 
 const railPanelEdgeClass = { start: "start-0", end: "end-0" } as const;
 
-// Temporária: a área segura de cima, de baixo e do lado da borda (`ps` na `start`, `pe` na `end`).
 const panelClass = "flex flex-col bg-sidebar text-sidebar-foreground";
 
 // Dentro de um AppShell inset o painel vira cartão: borda e raio nos quatro
@@ -437,11 +436,12 @@ export function Drawer(allProps: DrawerProps) {
           side={location === "start" ? "left" : "right"}
           onClick={closeOnLink}
           showCloseButton={false}
+          // Temporária: área segura de cima, de baixo e do lado da borda (o `side` é físico).
           className={cn(
             "gap-0 pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]",
             location === "start"
-              ? "ps-[env(safe-area-inset-left,0px)]"
-              : "pe-[env(safe-area-inset-right,0px)]",
+              ? "pl-[env(safe-area-inset-left,0px)]"
+              : "pr-[env(safe-area-inset-right,0px)]",
             panelClass,
             panelContainer,
             className,

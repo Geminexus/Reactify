@@ -432,7 +432,7 @@ export function AppShell(allProps: AppShellProps) {
           <a
             href="#conteudo"
             className={cn(
-              "sr-only z-50 rounded-md bg-background px-3 py-2 text-ui focus:not-sr-only focus:fixed focus:top-[max(--spacing(2),env(safe-area-inset-top,0px))] focus:start-[max(--spacing(2),env(safe-area-inset-left,0px))] focus:focus-outline",
+              "sr-only z-50 rounded-md bg-background px-3 py-2 text-ui focus:not-sr-only focus:fixed focus:top-[max(--spacing(2),env(safe-area-inset-top,0px))] ltr:focus:left-[max(--spacing(2),env(safe-area-inset-left,0px))] rtl:focus:right-[max(--spacing(2),env(safe-area-inset-right,0px))] focus:focus-outline",
               classNames?.skipLink,
             )}
           >
@@ -518,7 +518,7 @@ export function AppShell(allProps: AppShellProps) {
             // para `classNames.mobileNav` mover a posição e o `z-index`.
             <div
               className={cn(
-                "fixed inset-x-0 bottom-0 z-30 pb-[env(safe-area-inset-bottom,0px)] ps-[env(safe-area-inset-left,0px)] pe-[env(safe-area-inset-right,0px)]",
+                "fixed inset-x-0 bottom-0 z-30 pb-[env(safe-area-inset-bottom,0px)] pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]",
                 classNames?.mobileNav,
               )}
             >
