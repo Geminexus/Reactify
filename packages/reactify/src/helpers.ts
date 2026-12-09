@@ -4,7 +4,7 @@
  * Só o que está reexportado aqui, por nome, é API pública: classes (`cn`),
  * máscaras, regras de validação, mapa de erros do Zod, formatação, breakpoints de
  * tela e de contêiner, animação de lista e o motor de dados (filtro, busca,
- * ordem e página). Todo o resto de `lib/` e `hooks/` é
+ * ordem e página), anúncio ao leitor de tela, espera da digitação e plural. Todo o resto de `lib/` e `hooks/` é
  * interno ao kit e pode mudar sem aviso, exceto os `lib/…` de setup. Exceção
  * deste ponto único: as funções do formato de customização (`renderSlot`,
  * `resolvePartClass`) moram em `lib/customization`, ao lado dos tipos, e saem
@@ -24,6 +24,7 @@ export {
   parseMoney,
   formatDate,
   formatBytes,
+  formatPlural,
   compareText,
   dateInputFormat,
   formatDateInput,
@@ -36,6 +37,7 @@ export type {
   DateFormat,
   DateInputFormat,
   DateInputPart,
+  PluralForms,
 } from "./lib/format";
 export { useFormat } from "./lib/use-format";
 export type { KitFormat } from "./lib/use-format";
@@ -87,3 +89,7 @@ export type {
 } from "./lib/collection";
 export { useCollection } from "./lib/use-collection";
 export type { UseCollectionOptions, CollectionResult } from "./lib/use-collection";
+export { useDebouncedValue, useDebouncedCallback } from "./lib/use-debounced";
+export type { DebouncedFunction } from "./lib/use-debounced";
+export { useAnnounce } from "./lib/announcer";
+export type { Announce, AnnouncePoliteness } from "./lib/announcer";

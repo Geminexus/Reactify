@@ -169,8 +169,11 @@ porta é erro: não mude uma em um arquivo só.
   funções de `helpers` (`lib/format.ts`), ligadas ao `locale` e à `currency`
   do `KitProvider` por `useFormat()`. Componente não cria o próprio `Intl.*`.
   - Nos componentes, `useFormat()` entrega `formatNumber`, `formatDate`,
-    `formatCount`, `formatBytes` e `compareText` já ligados ao `locale` e à
-    `currency` do provider.
+    `formatCount`, `formatBytes`, `formatPlural` e `compareText` já ligados
+    ao `locale` e à `currency` do provider.
+  - Texto com contagem escolhe a forma por `formatPlural(contagem, formas,
+    locale)` (`#` vira a contagem; a chave `0` vence a categoria), nunca por
+    `=== 1`.
   - As funções puras de `helpers` recebem o locale como argumento, sem
     padrão: `formatNumber(formato, valor, { locale, currency })`,
     `formatDate(valor, "date" | "datetime" | "time", locale)`,
@@ -180,6 +183,11 @@ porta é erro: não mude uma em um arquivo só.
   - Formatos de número: `integer`, `currency` (a moeda dada, com as casas
     dela; sem moeda, lança erro), `duration` (milissegundos) e `compact`
     (contagem exata abaixo de 10 mil e compacta acima, como "48,2 mil").
+- **Mecanismos únicos.** Anúncio ao leitor de tela por `useAnnounce` (nunca
+  `aria-live` próprio montado junto com o texto), espera da digitação por
+  `useDebouncedValue`/`useDebouncedCallback`, tempos que a pessoa percebe em
+  `KitDefaults.Timing` e props de subpeça por `slotProps` (`SlotProps`,
+  `mergeSlotProps`, de `lib/customization`).
 - **Família de dados.** As peças de dados usam os mesmos nomes: `items`,
   `getItemId` e `onItemClick` (e `itemHref` para outra página); "row" fica só
   na parte visual (`row`, `rowClassName`). Peça com busca, ordem ou página no
