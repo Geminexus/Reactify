@@ -167,3 +167,37 @@ describe("Skeleton preset table: densidade da subárvore", () => {
     );
   });
 });
+
+describe("Skeleton presets list e card: densidade da subárvore", () => {
+  it.each([
+    {
+      preset: "list",
+      selector: "[aria-hidden] > div > div",
+      expected: "py-(--density-row-padding-y)",
+    },
+    { preset: "card", selector: "[aria-hidden] > div", expected: "p-(--density-block-padding)" },
+  ] as const)(
+    "$preset sem density lê a variável da subárvore",
+    ({ preset, selector, expected }) => {
+      render(
+        <div data-density="compact">
+          <Skeleton preset={preset} />
+        </div>,
+      );
+
+      expect(document.querySelector(selector)).toHaveClass(expected);
+    },
+  );
+
+  it("table em cartões (contêiner estreito) herda a densidade da subárvore", () => {
+    render(
+      <div data-density="compact">
+        <Skeleton preset="table" rows={1} columns={2} />
+      </div>,
+    );
+
+    expect(document.querySelector("tbody + * > div, .hidden > div")).toHaveClass(
+      "p-(--density-block-padding)",
+    );
+  });
+});
