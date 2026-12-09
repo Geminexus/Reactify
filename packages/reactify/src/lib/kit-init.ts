@@ -249,9 +249,11 @@ export function kitInit(
     density: density as KitDensity | undefined,
   });
   apply(state, undefined, document.documentElement);
-  // Registra o que escreveu (sem o tema, que é do `ThemeProvider`): a primeira
-  // camada do provider (`lib/root-layers.ts`) consome o registro e tira o que a
-  // config do cliente não tem. A chave repete `KIT_INIT_RECORD` por extenso.
+  // Registra o que escreveu (sem o tema, que é do `ThemeProvider`): a camada do
+  // provider (`claimRootLayer` com `consumeInit`, em `lib/root-layers.ts`)
+  // consome o registro na primeira escrita e tira o que a config do cliente não
+  // tem; as outras camadas não o tocam. A chave repete `KIT_INIT_RECORD` por
+  // extenso.
   (document.documentElement as unknown as Record<symbol, unknown>)[
     Symbol.for("@geminexus/reactify/init")
   ] = { vars: state.vars, attrs: state.attrs };

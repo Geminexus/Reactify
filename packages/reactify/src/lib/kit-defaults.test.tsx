@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { render, renderHook, screen, within } from "@testing-library/react";
 import { z } from "zod";
 
@@ -12,6 +12,7 @@ import {
 import { resolvePartClass, type ClassNames } from "./customization";
 import { KitProvider } from "./kit-provider";
 import { ResponsiveScopeProvider } from "./responsive-scope";
+import { allowConcurrentRootLayers } from "./root-layers";
 import { Button } from "../components/actions/button/button";
 import { Card } from "../components/content/card/card";
 import { Chip } from "../components/content/chip/chip";
@@ -19,6 +20,12 @@ import { Pagination } from "../components/navigation/pagination/pagination";
 import { Drawer } from "../components/shell/drawer/drawer";
 import type { NavConfig } from "../components/shell/nav/nav";
 import { FormBuilder } from "../components/form/form-builder";
+
+// Os casos leem vários `renderHook` lado a lado, cada um com o seu
+// `KitProvider` raiz: aqui várias raízes juntas não são engano, e o aviso de
+// duas raízes (coberto em `kit-root-state.test.tsx`) se cala.
+beforeAll(() => allowConcurrentRootLayers("KitProvider"));
+afterAll(() => allowConcurrentRootLayers("KitProvider", false));
 
 // Monta a árvore de padrões dada, de fora para dentro: os `defaults` do
 // provider e depois cada `KitDefaults`.

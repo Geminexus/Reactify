@@ -31,7 +31,12 @@ import { resolveRootState, type KitSize, type KitVisualConfig } from "./kit-init
 import { KitConfigProvider, useKitConfigState, VisualConfigProvider } from "./kit-config-state";
 import { defaultMessages, type KitMessagesByLocale, type KitMessages } from "./messages";
 import { resolveMessages } from "./resolve-messages";
-import { claimRootLayer, countRootLayers, type RootLayer } from "./root-layers";
+import {
+  claimRootLayer,
+  concurrentRootLayersAllowed,
+  countRootLayers,
+  type RootLayer,
+} from "./root-layers";
 import { ToasterHost, type ToasterProps } from "./toaster-host";
 import { ToasterMountedContext } from "./toaster-mounted";
 import { useShallowStable } from "./use-shallow-stable";
@@ -531,11 +536,11 @@ function useRootState(
   const { size, density } = preferences;
   // Reivindica antes de escrever: efeitos do mesmo componente rodam na ordem.
   useLayoutEffect(() => {
-    const claimed = claimRootLayer("KitProvider");
+    const claimed = claimRootLayer("KitProvider", { consumeInit: true });
     layer.current = claimed;
     // Só conta quem está montado agora: montagens em sequência (StrictMode,
     // remontagem) soltam a camada antes, e não avisam.
-    if (countRootLayers("KitProvider") > 1) {
+    if (countRootLayers("KitProvider") > 1 && !concurrentRootLayersAllowed("KitProvider")) {
       warnOnce(
         "KitProvider: dois `KitProvider` raiz no mesmo documento: só o último montado vale no " +
           "`<html>`; aninhe-os ou use `ThemeScope`.",

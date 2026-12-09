@@ -33,9 +33,15 @@ export interface RootLayer {
   release(): void;
 }
 
+/** Valor de uma chave no elemento; a prioridade (`"important"`) só vale em variável. */
+interface Value {
+  value: string;
+  priority: string;
+}
+
 interface Entry {
   /** O valor antes do kit; `null` é ausente. */
-  original: string | null;
+  original: Value | null;
   /** Camadas com a chave, em ordem de montagem: vale a última. */
   stack: Array<{ layer: LayerRecord; value: string }>;
 }
@@ -55,22 +61,23 @@ interface Registry {
 const registries = new WeakMap<HTMLElement, Registry>();
 
 // Chave interna: "v:" para variável, "a:" para atributo.
-const read = (root: HTMLElement, key: string): string | null => {
+const read = (root: HTMLElement, key: string): Value | null => {
   const name = key.slice(2);
   if (key.startsWith("v:")) {
     const value = root.style.getPropertyValue(name);
-    return value === "" ? null : value;
+    return value === "" ? null : { value, priority: root.style.getPropertyPriority(name) };
   }
-  return root.getAttribute(name);
+  const value = root.getAttribute(name);
+  return value === null ? null : { value, priority: "" };
 };
 
-const write = (root: HTMLElement, key: string, value: string | null): void => {
+const write = (root: HTMLElement, key: string, value: Value | null): void => {
   const name = key.slice(2);
   if (key.startsWith("v:")) {
     if (value === null) root.style.removeProperty(name);
-    else root.style.setProperty(name, value);
+    else root.style.setProperty(name, value.value, value.priority);
   } else if (value === null) root.removeAttribute(name);
-  else root.setAttribute(name, value);
+  else root.setAttribute(name, value.value);
 };
 
 const keysOf = (state: RootLayerState | undefined): Map<string, string> => {
@@ -87,7 +94,7 @@ const recompute = (root: HTMLElement, registry: Registry, key: string): void => 
   if (!entry) return;
   const top = entry.stack[entry.stack.length - 1];
   if (top) {
-    write(root, key, top.value);
+    write(root, key, { value: top.value, priority: "" });
     return;
   }
   write(root, key, entry.original);
@@ -95,7 +102,8 @@ const recompute = (root: HTMLElement, registry: Registry, key: string): void => 
 };
 
 // O registro do script: as chaves dele têm original "ausente". Consumido na
-// primeira escrita de qualquer camada; o que nenhuma camada escrever sai.
+// primeira escrita de uma camada com `consumeInit` (a do provider); o que
+// nenhuma camada escrever sai.
 const consumeInitRecord = (root: HTMLElement, registry: Registry): string[] => {
   const holder = root as unknown as Record<symbol, RootLayerState | undefined>;
   const record = holder[KIT_INIT_RECORD];
@@ -120,13 +128,32 @@ const registryOf = (root: HTMLElement): Registry => {
   return registry;
 };
 
+/** Opções de {@link claimRootLayer}. */
+export interface ClaimRootLayerOptions {
+  /** O elemento onde a camada escreve. Padrão: o `<html>`. */
+  root?: HTMLElement;
+  /**
+   * Na primeira `apply`, consome o registro do `kitInit` (as chaves que o
+   * script escreveu passam a ter original "ausente", e as que nenhuma camada
+   * escreve saem). Só a camada do `KitProvider` liga.
+   */
+  consumeInit?: boolean;
+}
+
 /**
  * Reivindica uma camada de escrita no `<html>` (ou no `root` dado). Chame num
  * efeito (nunca no render nem no servidor) e solte no cleanup.
  *
- * Por chave, vale a camada montada por último: atualizar uma camada de baixo
- * não a põe em cima. Soltar, em qualquer ordem, devolve o valor da camada de
- * baixo e, sem camada, o que estava no elemento antes do kit.
+ * Por chave, vale a camada reivindicada por último: a ordem é a das chamadas
+ * de `claimRootLayer`, e atualizar uma camada de baixo não a põe em cima.
+ * Soltar, em qualquer ordem, devolve o valor da camada de baixo e, sem
+ * camada, o que estava no elemento antes do kit (com a prioridade).
+ *
+ * No React, os efeitos do filho rodam antes dos do pai no mesmo commit: uma
+ * peça que reivindica no efeito de montagem fica **embaixo** do ancestral que
+ * reivindica no mesmo commit. Se filha e ancestral escrevem a mesma chave,
+ * vale a do ancestral; use chaves próprias por dono (ex.: `--shell-*` só da
+ * casca) para não depender dessa ordem.
  *
  * @param owner Nome do dono (ex.: `"KitProvider"`, `"AppShell"`), contado por
  *   {@link countRootLayers}.
@@ -140,10 +167,8 @@ const registryOf = (root: HTMLElement): Registry => {
  * }, []);
  * ```
  */
-export function claimRootLayer(
-  owner: string,
-  root: HTMLElement = document.documentElement,
-): RootLayer {
+export function claimRootLayer(owner: string, options: ClaimRootLayerOptions = {}): RootLayer {
+  const root = options.root ?? document.documentElement;
   const registry = registryOf(root);
   registry.seq += 1;
   const layer: LayerRecord = { owner, seq: registry.seq, keys: new Set() };
@@ -160,7 +185,7 @@ export function claimRootLayer(
   return {
     apply(state) {
       if (released) return;
-      const consumed = consumeInitRecord(root, registry);
+      const consumed = options.consumeInit ? consumeInitRecord(root, registry) : [];
       const next = keysOf(state);
       for (const key of [...layer.keys]) {
         if (!next.has(key)) removeKey(key);
@@ -206,4 +231,23 @@ export function countRootLayers(
     if (layer.owner === owner) count += 1;
   }
   return count;
+}
+
+const concurrentOwners = new Set<string>();
+
+/**
+ * Marca o `owner` como dono que pode ter várias camadas vivas ao mesmo tempo
+ * sem engano (ex.: o Storybook monta um root React por story na página de
+ * docs, cada um com o seu `KitProvider`). Quem avisa de camadas simultâneas
+ * consulta {@link concurrentRootLayersAllowed}. Interno: só os blocos de
+ * `storybook/` chamam.
+ */
+export function allowConcurrentRootLayers(owner: string, allowed = true): void {
+  if (allowed) concurrentOwners.add(owner);
+  else concurrentOwners.delete(owner);
+}
+
+/** Se o `owner` pode ter várias camadas vivas sem aviso. */
+export function concurrentRootLayersAllowed(owner: string): boolean {
+  return concurrentOwners.has(owner);
 }
