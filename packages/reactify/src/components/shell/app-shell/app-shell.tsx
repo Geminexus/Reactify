@@ -292,9 +292,11 @@ export function AppShell(allProps: AppShellProps) {
       setEndOpen,
       nav,
       activeId,
+      scroll: documentScroll ? "document" : "main",
       mainRef,
     }),
     [
+      documentScroll,
       mainRef,
       isMobile,
       open,
