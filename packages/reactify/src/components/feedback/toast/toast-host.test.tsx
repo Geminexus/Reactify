@@ -2,9 +2,9 @@ import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { KitProvider } from "../../../lib/kit-provider";
+import { toasterOffset } from "../../../lib/toaster-host";
 import { Toaster as ToasterPrimitive } from "../../../primitives/sonner";
 import { matchesWidth, stubMatchMedia } from "../../../test/match-media";
-import { toasterOffset } from "../../../lib/toaster-host";
 import { toast, Toaster } from "./toast";
 
 // A checagem de "sem host" espera um tick depois da chamada; o teste a espera.
@@ -94,6 +94,17 @@ describe("toasterOffset", () => {
     expect(toasterOffset("2rem", 24).top).toBe(shell("top", "top", "2rem"));
   });
 
+  it("zero sem unidade vira 0px", () => {
+    expect(toasterOffset("0", 24).top).toBe(shell("top", "top", "0px"));
+  });
+
+  it("mobileOffset: padrão 16 e objeto com left e right", () => {
+    const result = toasterOffset({ left: 4, right: "1rem" }, 16);
+    expect(result.left).toBe(shell("left", "left", "4px"));
+    expect(result.right).toBe(shell("right", "right", "1rem"));
+    expect(result.top).toBe(shell("top", "top", "16px"));
+  });
+
   it("objeto parcial completa os lados ausentes com o padrão", () => {
     const result = toasterOffset({ bottom: 40 }, 16);
     expect(result.bottom).toBe(shell("bottom", "bottom", "40px"));
@@ -106,7 +117,7 @@ describe("Toaster position por breakpoint", () => {
 
   it("resolve o lado pela largura da tela", async () => {
     setWidth(1400);
-    const { container } = render(
+    render(
       <KitProvider toaster={false}>
         <Toaster position={{ base: "bottom-center", md: "top-center" }} />
       </KitProvider>,
@@ -118,7 +129,6 @@ describe("Toaster position por breakpoint", () => {
     expect(document.querySelector("ol[data-sonner-toaster]")?.getAttribute("data-y-position")).toBe(
       "top",
     );
-    container.remove();
   });
 
   it("abaixo do breakpoint vale o base", async () => {
@@ -135,5 +145,24 @@ describe("Toaster position por breakpoint", () => {
     expect(document.querySelector("ol[data-sonner-toaster]")?.getAttribute("data-y-position")).toBe(
       "bottom",
     );
+  });
+});
+
+describe("Toaster offset no ol do sonner", () => {
+  it("escreve --offset-* e --mobile-offset-* inline, somados à casca", async () => {
+    stubMatchMedia(false);
+    render(
+      <KitProvider toaster={false}>
+        <Toaster offset={8} mobileOffset={4} />
+      </KitProvider>,
+    );
+    act(() => {
+      toast("Pedido arquivado");
+    });
+    await settle();
+    const style = (document.querySelector("ol[data-sonner-toaster]") as HTMLElement).style;
+    expect(style.getPropertyValue("--offset-bottom")).toContain("var(--shell-bottom");
+    expect(style.getPropertyValue("--offset-bottom")).toContain("+ 8px");
+    expect(style.getPropertyValue("--mobile-offset-bottom")).toContain("+ 4px");
   });
 });

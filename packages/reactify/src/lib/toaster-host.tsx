@@ -42,7 +42,7 @@ const SIDE_INSET: Record<keyof OffsetSides, string> = {
 const SIDES = Object.keys(SIDE_INSET) as (keyof OffsetSides)[];
 
 const toCss = (value: string | number): string =>
-  typeof value === "number" ? `${value}px` : value;
+  typeof value === "number" ? `${value}px` : value.trim() === "0" ? "0px" : value;
 
 /**
  * Normaliza o `offset` do app (número, texto, objeto por lado ou ausente) e
