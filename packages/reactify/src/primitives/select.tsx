@@ -14,6 +14,7 @@ import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { cn } from "../lib/utils";
 import { useKit } from "../lib/kit-provider";
 import { PortalScope } from "../lib/responsive-scope";
+import { CollisionPadding } from "../lib/collision-padding";
 import { Select as ShadcnSelect } from "../vendor/shadcn/select";
 
 /**
@@ -60,37 +61,43 @@ function SelectContent({
   align = "center",
   alignOffset = 0,
   alignItemWithTrigger = true,
+  collisionPadding,
   ...props
 }: SelectPrimitive.Popup.Props &
   Pick<
     SelectPrimitive.Positioner.Props,
-    "align" | "alignOffset" | "side" | "sideOffset" | "alignItemWithTrigger"
+    "align" | "alignOffset" | "side" | "sideOffset" | "alignItemWithTrigger" | "collisionPadding"
   >) {
   return (
     <SelectPrimitive.Portal>
       <PortalScope>
-        <SelectPrimitive.Positioner
-          side={side}
-          sideOffset={sideOffset}
-          align={align}
-          alignOffset={alignOffset}
-          alignItemWithTrigger={alignItemWithTrigger}
-          className="isolate z-50"
-        >
-          <SelectPrimitive.Popup
-            data-slot="select-content"
-            data-align-trigger={alignItemWithTrigger}
-            className={cn(
-              "motion-pop relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 overflow-x-hidden overflow-y-auto rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10",
-              className,
-            )}
-            {...props}
-          >
-            <SelectScrollUpButton />
-            <SelectPrimitive.List>{children}</SelectPrimitive.List>
-            <SelectScrollDownButton />
-          </SelectPrimitive.Popup>
-        </SelectPrimitive.Positioner>
+        <CollisionPadding value={collisionPadding}>
+          {(padding) => (
+            <SelectPrimitive.Positioner
+              collisionPadding={padding}
+              side={side}
+              sideOffset={sideOffset}
+              align={align}
+              alignOffset={alignOffset}
+              alignItemWithTrigger={alignItemWithTrigger}
+              className="isolate z-50"
+            >
+              <SelectPrimitive.Popup
+                data-slot="select-content"
+                data-align-trigger={alignItemWithTrigger}
+                className={cn(
+                  "motion-pop relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 overflow-x-hidden overflow-y-auto rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10",
+                  className,
+                )}
+                {...props}
+              >
+                <SelectScrollUpButton />
+                <SelectPrimitive.List>{children}</SelectPrimitive.List>
+                <SelectScrollDownButton />
+              </SelectPrimitive.Popup>
+            </SelectPrimitive.Positioner>
+          )}
+        </CollisionPadding>
       </PortalScope>
     </SelectPrimitive.Portal>
   );

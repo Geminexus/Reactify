@@ -17,6 +17,7 @@ import { cn } from "../lib/utils";
 import { useKit } from "../lib/kit-provider";
 import { KitIcon } from "../lib/kit-icon";
 import { PortalScope } from "../lib/responsive-scope";
+import { CollisionPadding } from "../lib/collision-padding";
 import { withClasses } from "../lib/with-classes";
 import {
   Combobox as ShadcnCombobox,
@@ -108,33 +109,39 @@ function ComboboxContent({
   align = "start",
   alignOffset = 0,
   anchor,
+  collisionPadding,
   ...props
 }: ComboboxPrimitive.Popup.Props &
   Pick<
     ComboboxPrimitive.Positioner.Props,
-    "side" | "align" | "sideOffset" | "alignOffset" | "anchor"
+    "side" | "align" | "sideOffset" | "alignOffset" | "anchor" | "collisionPadding"
   >) {
   return (
     <ComboboxPrimitive.Portal>
       <PortalScope>
-        <ComboboxPrimitive.Positioner
-          side={side}
-          sideOffset={sideOffset}
-          align={align}
-          alignOffset={alignOffset}
-          anchor={anchor}
-          className="isolate z-50"
-        >
-          <ComboboxPrimitive.Popup
-            data-slot="combobox-content"
-            data-chips={!!anchor}
-            className={cn(
-              "motion-pop group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 data-[chips=true]:min-w-(--anchor-width) *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:border-input/30 *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:shadow-none",
-              className,
-            )}
-            {...props}
-          />
-        </ComboboxPrimitive.Positioner>
+        <CollisionPadding value={collisionPadding}>
+          {(padding) => (
+            <ComboboxPrimitive.Positioner
+              collisionPadding={padding}
+              side={side}
+              sideOffset={sideOffset}
+              align={align}
+              alignOffset={alignOffset}
+              anchor={anchor}
+              className="isolate z-50"
+            >
+              <ComboboxPrimitive.Popup
+                data-slot="combobox-content"
+                data-chips={!!anchor}
+                className={cn(
+                  "motion-pop group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 data-[chips=true]:min-w-(--anchor-width) *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:border-input/30 *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:shadow-none",
+                  className,
+                )}
+                {...props}
+              />
+            </ComboboxPrimitive.Positioner>
+          )}
+        </CollisionPadding>
       </PortalScope>
     </ComboboxPrimitive.Portal>
   );

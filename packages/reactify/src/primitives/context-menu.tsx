@@ -13,6 +13,7 @@ import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu
 
 import { cn } from "../lib/utils";
 import { PortalScope } from "../lib/responsive-scope";
+import { CollisionPadding } from "../lib/collision-padding";
 import { ContextMenu as ShadcnContextMenu } from "../vendor/shadcn/context-menu";
 import {
   DropdownMenuGroup,
@@ -46,28 +47,37 @@ function ContextMenuContent({
   side,
   sideOffset,
   className,
+  collisionPadding,
   ...props
 }: ContextMenuPrimitive.Popup.Props &
-  Pick<ContextMenuPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset">) {
+  Pick<
+    ContextMenuPrimitive.Positioner.Props,
+    "align" | "alignOffset" | "side" | "sideOffset" | "collisionPadding"
+  >) {
   return (
     <ContextMenuPrimitive.Portal>
       <PortalScope>
-        <ContextMenuPrimitive.Positioner
-          className="isolate z-50 outline-none"
-          align={align}
-          alignOffset={alignOffset}
-          side={side}
-          sideOffset={sideOffset}
-        >
-          <ContextMenuPrimitive.Popup
-            data-slot="context-menu-content"
-            className={cn(
-              "motion-pop z-50 max-h-(--available-height) min-w-32 overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none data-closed:overflow-hidden",
-              className,
-            )}
-            {...props}
-          />
-        </ContextMenuPrimitive.Positioner>
+        <CollisionPadding value={collisionPadding}>
+          {(padding) => (
+            <ContextMenuPrimitive.Positioner
+              collisionPadding={padding}
+              className="isolate z-50 outline-none"
+              align={align}
+              alignOffset={alignOffset}
+              side={side}
+              sideOffset={sideOffset}
+            >
+              <ContextMenuPrimitive.Popup
+                data-slot="context-menu-content"
+                className={cn(
+                  "motion-pop z-50 max-h-(--available-height) min-w-32 overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none data-closed:overflow-hidden",
+                  className,
+                )}
+                {...props}
+              />
+            </ContextMenuPrimitive.Positioner>
+          )}
+        </CollisionPadding>
       </PortalScope>
     </ContextMenuPrimitive.Portal>
   );
