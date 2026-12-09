@@ -6,8 +6,10 @@
 // `DropdownMenuSubTrigger` (ícone `submenu` do kit), o
 // `DropdownMenuSubContent` (sobre o conteúdo daqui, com as classes do kit) e
 // os itens de caixa e de rádio (ícone `check`). O `DropdownMenuLinkItem` é
-// parte do kit, sem par na cópia. O `make primitives:check` avisa quando o
-// shadcn mexe neste arquivo: confira a remontagem.
+// parte do kit, sem par na cópia, com a classe do `DropdownMenuItem` dela
+// repetida (a cópia não a exporta); também entra em `remounted`, e o
+// `dropdown-menu.test.tsx` reprova a divergência. O `make primitives:check`
+// avisa quando o shadcn mexe neste arquivo: confira a remontagem.
 import * as React from "react";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 
@@ -69,7 +71,7 @@ function DropdownMenuContent({
 }
 
 // As mesmas classes do `DropdownMenuItem` da cópia: o item que navega tem a
-// aparência do item comum.
+// aparência do item comum. O `dropdown-menu.test.tsx` compara as duas.
 const dropdownMenuItemClass =
   "group/dropdown-menu-item relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:pl-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive";
 
