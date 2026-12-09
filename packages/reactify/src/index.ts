@@ -36,7 +36,19 @@ export {
 export * from "./components/data/table-filters";
 export * from "./components/data/list/list";
 export * from "./components/data/list/list-item";
-export * from "./components/data/list/list-item-parts";
+export {
+  ListItemActions,
+  ListItemDescription,
+  ListItemDetails,
+  ListItemMedia,
+  ListItemMeta,
+  ListItemPosition,
+  ListItemStatus,
+  ListItemTitle,
+  type ListItemDomProps,
+  type ListMediaFrame,
+  type ListMediaSize,
+} from "./components/data/list/list-item-parts";
 export * from "./components/data/metric/metric";
 
 // Retorno
