@@ -126,7 +126,7 @@ export default defineComponentDoc({
   members: [
     {
       name: "NavList",
-      text: "A lista que a `Drawer` desenha, para pôr a mesma navegação noutro painel: seções com rótulo, grupos em acordeão ou flyout, contagem, item desabilitado com o motivo e o ativo pela rota.",
+      text: "A lista que a `Drawer` desenha, para pôr a mesma navegação noutro painel: seções com rótulo, grupos em acordeão ou flyout, contagem, item desabilitado com o motivo (focável, dito na dica e na descrição acessível), ação em qualquer nível (`onSelect`, `badge`, `disabled`), `itemProps` com eventos e `data-*` por item (preload) e o ativo pela rota. O `label` aceita `ReactNode`, com `textValue` para o nome acessível.",
       example: exampleRef("drawer-nav-list", { "nav-list.tsx": navList, "loja.tsx": loja }),
     },
     {

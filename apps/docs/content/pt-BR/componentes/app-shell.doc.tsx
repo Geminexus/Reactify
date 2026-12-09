@@ -157,7 +157,7 @@ export default defineComponentDoc({
       },
       {
         title: "Breakpoint do celular",
-        text: 'Abaixo de 768px (`md`, o `mobileBreakpoint` padrão), a drawer `start` vira painel temporário aberto pelo botão de menu da `AppBar`, o `inset` vale como `flat` e a `mobileNav` aparece fixa no pé. O quadro abre na largura Celular; em Tablet, `mobileBreakpoint="lg"` já vale o celular.',
+        text: 'Abaixo de 768px (`md`, o `mobileBreakpoint` padrão), a drawer `start` vira painel temporário aberto pelo botão de menu da `AppBar`, o `inset` vale como `flat` e a `mobileNav` aparece fixa no pé. O `navItemProps` põe eventos e `data-*` (preload, rastreio) nos itens da `Drawer` e da `BottomNav` de uma vez. O quadro abre na largura Celular; em Tablet, `mobileBreakpoint="lg"` já vale o celular.',
         example: exampleRef(
           "app-shell-celular",
           { "celular.tsx": celular, "loja.tsx": loja },
