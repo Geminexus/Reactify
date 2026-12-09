@@ -1,9 +1,21 @@
+// Camada do kit sobre a cópia do shadcn (`src/vendor/shadcn/dropdown-menu.tsx`,
+// gerada pelo `make primitives:sync`; não se edita). Remontados aqui (degrau
+// 3 da escada, `remounted` no registro): o `DropdownMenuPortal` e o
+// `DropdownMenuContent` (`PortalScope` em volta do conteúdo; no conteúdo,
+// também o movimento `motion-pop` e o raio `rounded-lg`), o
+// `DropdownMenuSubTrigger` (ícone `submenu` do kit), o
+// `DropdownMenuSubContent` (sobre o conteúdo daqui, com as classes do kit) e
+// os itens de caixa e de rádio (ícone `check`). O `DropdownMenuLinkItem` é
+// parte do kit, sem par na cópia. O `make primitives:check` avisa quando o
+// shadcn mexe neste arquivo: confira a remontagem.
 import * as React from "react";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
+
 import { cn } from "../lib/utils";
 import { KitIcon } from "../lib/kit-icon";
 import { useKit } from "../lib/kit-provider";
 import { PortalScope } from "../lib/responsive-scope";
+import { DropdownMenu as ShadcnDropdownMenu } from "../vendor/shadcn/dropdown-menu";
 
 /**
  * Primitivo: menu suspenso do Base UI (`DropdownMenuTrigger`,
@@ -13,9 +25,7 @@ import { PortalScope } from "../lib/responsive-scope";
  * destrutiva no fim e mostra o motivo de desabilitado; use o primitivo para
  * menus de escolha (caixas, rádios, submenus).
  */
-function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
-  return <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />;
-}
+export const DropdownMenu = ShadcnDropdownMenu;
 
 function DropdownMenuPortal({ children, ...props }: MenuPrimitive.Portal.Props) {
   return (
@@ -23,10 +33,6 @@ function DropdownMenuPortal({ children, ...props }: MenuPrimitive.Portal.Props) 
       <PortalScope>{children}</PortalScope>
     </MenuPrimitive.Portal>
   );
-}
-
-function DropdownMenuTrigger({ ...props }: MenuPrimitive.Trigger.Props) {
-  return <MenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...props} />;
 }
 
 function DropdownMenuContent({
@@ -62,52 +68,10 @@ function DropdownMenuContent({
   );
 }
 
-function DropdownMenuGroup({ ...props }: MenuPrimitive.Group.Props) {
-  return <MenuPrimitive.Group data-slot="dropdown-menu-group" {...props} />;
-}
-
-function DropdownMenuLabel({
-  className,
-  inset,
-  ...props
-}: MenuPrimitive.GroupLabel.Props & {
-  inset?: boolean;
-}) {
-  return (
-    <MenuPrimitive.GroupLabel
-      data-slot="dropdown-menu-label"
-      data-inset={inset}
-      className={cn(
-        "px-2 py-1.5 text-xs font-medium text-muted-foreground data-inset:pl-8",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
-
+// As mesmas classes do `DropdownMenuItem` da cópia: o item que navega tem a
+// aparência do item comum.
 const dropdownMenuItemClass =
   "group/dropdown-menu-item relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:pl-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive";
-
-function DropdownMenuItem({
-  className,
-  inset,
-  variant = "default",
-  ...props
-}: MenuPrimitive.Item.Props & {
-  inset?: boolean;
-  variant?: "default" | "destructive";
-}) {
-  return (
-    <MenuPrimitive.Item
-      data-slot="dropdown-menu-item"
-      data-inset={inset}
-      data-variant={variant}
-      className={cn(dropdownMenuItemClass, className)}
-      {...props}
-    />
-  );
-}
 
 /** Item que navega: um `<a>` no menu, com a mesma aparência do item. */
 function DropdownMenuLinkItem({
@@ -128,10 +92,6 @@ function DropdownMenuLinkItem({
       {...props}
     />
   );
-}
-
-function DropdownMenuSub({ ...props }: MenuPrimitive.SubmenuRoot.Props) {
-  return <MenuPrimitive.SubmenuRoot data-slot="dropdown-menu-sub" {...props} />;
 }
 
 function DropdownMenuSubTrigger({
@@ -214,10 +174,6 @@ function DropdownMenuCheckboxItem({
   );
 }
 
-function DropdownMenuRadioGroup({ ...props }: MenuPrimitive.RadioGroup.Props) {
-  return <MenuPrimitive.RadioGroup data-slot="dropdown-menu-radio-group" {...props} />;
-}
-
 function DropdownMenuRadioItem({
   className,
   children,
@@ -248,44 +204,23 @@ function DropdownMenuRadioItem({
   );
 }
 
-function DropdownMenuSeparator({ className, ...props }: MenuPrimitive.Separator.Props) {
-  return (
-    <MenuPrimitive.Separator
-      data-slot="dropdown-menu-separator"
-      className={cn("-mx-1 my-1 h-px bg-border", className)}
-      {...props}
-    />
-  );
-}
-
-function DropdownMenuShortcut({ className, ...props }: React.ComponentProps<"span">) {
-  return (
-    <span
-      data-slot="dropdown-menu-shortcut"
-      className={cn(
-        "ml-auto text-xs tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
+export {
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuLinkItem,
+  DropdownMenuPortal,
+  DropdownMenuRadioItem,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+};
 
 export {
-  DropdownMenu,
-  DropdownMenuPortal,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
   DropdownMenuGroup,
-  DropdownMenuLabel,
   DropdownMenuItem,
-  DropdownMenuLinkItem,
-  DropdownMenuCheckboxItem,
+  DropdownMenuLabel,
   DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuSub,
-  DropdownMenuSubTrigger,
-  DropdownMenuSubContent,
-};
+  DropdownMenuTrigger,
+} from "../vendor/shadcn/dropdown-menu";
