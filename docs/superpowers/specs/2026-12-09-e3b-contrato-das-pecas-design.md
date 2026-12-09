@@ -371,6 +371,95 @@ Exemplo avançado:
     `field-frame`; `Col` e `Container` → `row`).
   - Fica no projeto `unit`, em jsdom, e só lê nomes de arquivo, sem render.
 
+## 11. Conteúdo e layout inteiros trocáveis (decisão do dono, 2026-12-09)
+
+Revisando a E3, o dono pediu que três lacunas de customização entrem nesta
+entrega, no padrão das bibliotecas de UI maduras: estilo por coluna, toast
+com layout próprio e cabeçalho da página inteiro trocável. A regra que as
+une: quem troca o desenho mantém o comportamento do kit (ordem, posição,
+tempo, fixar no topo, acessibilidade), sem fork.
+
+### 11.1 `DataTable`: estilo por coluna
+
+```ts
+// Column (columns.tsx)
+/** Classes do cabeçalho desta coluna (o `th` e o rótulo do cartão). Soma ao `classNames.headerCell`. */
+headerClassName?: string;
+/**
+ * Classes das células desta coluna. Função para variar por linha
+ * (`(row) => row.overdue ? "text-danger" : undefined`). Soma ao
+ * `classNames.cell`.
+ */
+cellClassName?: string | ((row: R) => string | undefined);
+```
+
+- O conteúdo do cabeçalho já vira nó (`header` em `ReactNode` com
+  `textValue`, §2); o botão de ordenar segue do kit, em volta do nó.
+- O estilo de todos os cabeçalhos segue no `classNames.headerCell` e, para o
+  app inteiro, no `KitDefaults.DataTable`.
+- No cartão do celular, o `headerClassName` vale para o rótulo do campo e o
+  `cellClassName` para o valor.
+
+### 11.2 `toast.custom`: layout próprio com o motor do kit
+
+```ts
+// ToastApi (toast.tsx)
+/**
+ * Toast com o conteúdo todo do app. O kit cuida da posição, do tempo, da
+ * pilha, do gesto de arrastar, do anúncio ao leitor de tela e do `onClose`;
+ * o app desenha o cartão. `close()` fecha este toast.
+ *
+ * @example
+ * toast.custom(({ close }) => <ReceiptCard onOpen={close} />, { duration: 8000 })
+ */
+custom: (
+  render: (api: { id: ToastId; close: () => void }) => ReactNode,
+  options?: Omit<ToastOptions, "description" | "action" | "icon" | "classNames">,
+) => ToastId;
+```
+
+- O conteúdo entra sem o cartão do kit (sem fundo, borda nem ícone). O
+  `className` das opções vai ao invólucro do sonner, para largura e posição.
+- O anúncio usa o texto do conteúdo; com `title` nas opções (texto), o kit
+  anuncia o `title` em vez dele.
+- `dismissible: false` tira o gesto de arrastar, como nos outros tons.
+- Mesmo `id` substitui o toast na tela, como nos outros tons.
+
+### 11.3 `Page`: cabeçalho inteiro por slot
+
+```ts
+// PageProps.slots (page.tsx)
+header: {
+  /** O cabeçalho padrão do kit, para envolver ou reaproveitar. */
+  renderDefault: () => ReactNode;
+  title?: ReactNode;
+  description?: ReactNode;
+  breadcrumbs?: ReactNode;
+  /** As ações já resolvidas (barra do kit). */
+  renderActions: () => ReactNode;
+  /** Se o cabeçalho está preso no topo agora (com `stickyHeader`). */
+  stuck: boolean;
+};
+```
+
+- O slot troca o conteúdo do cabeçalho inteiro. O kit mantém o invólucro:
+  fixar no topo (`stickyHeader`), medida da altura (`--page-header-height`),
+  lugar da `saveBar` e a sangria até as calhas (`--page-gutter`).
+- O slot vale mesmo sem `title`: `slots.header` sozinho já monta o
+  cabeçalho.
+- Os slots `title`, `description` e `actions` continuam para trocar uma
+  parte só.
+- Aceita padrão pelo `KitDefaults.Page`, como os outros slots.
+
+### Testes (11)
+
+- `DataTable`: `headerClassName` no `th` e no rótulo do cartão;
+  `cellClassName` em função da linha.
+- `toast.custom`: o conteúdo aparece sem o cartão do kit; `close()` fecha e
+  chama o `onClose` com `"dismiss"`; mesmo `id` substitui.
+- `Page`: `slots.header` sem `title` monta o cabeçalho; com `stickyHeader`
+  segue preso e mede a altura; `renderDefault` devolve o padrão.
+
 ## Mudanças de tipo potencialmente quebrantes
 
 | Mudança                                                                                         | Quem quebra                                                          | Como fica compatível                                                                                                  |
@@ -555,6 +644,7 @@ O `kit-defaults.tsx` não entra em nenhuma task: o `PickDefaults` da E2 pega o
      `row-card.tsx`, `table-view.tsx`, `row-radio.tsx`):
      - `header` em nó e `textValue`, `rowProps`, props nativas e `slotProps`
        (§8);
+     - `headerClassName` e `cellClassName` na coluna (§11.1);
      - partes e internos (`table-parts.tsx:64`, `:330`; `row-card.tsx:89`,
        `:117`) e `States` (`row-card.tsx:449`, `:451`; `row-radio.tsx:38`);
    - contrato e `data-table.doc.tsx`.
@@ -584,10 +674,11 @@ O `kit-defaults.tsx` não entra em nenhuma task: o `PickDefaults` da E2 pega o
       `query-state`;
     - só `Parts`, `States` e internos (`query-state.tsx:155`, `:169`, `:323`,
       `:340`, `:382`);
+    - `toast.custom` (§11.2), com teste;
     - contratos e as páginas.
 15. **T15. Casca.**
     - `shell/app-bar`, `app-shell`, `page` (`page.tsx:236`; `page-header.tsx`
-      com `slotProps.actionBar`), `split-layout`, `row` (`Row`, `Col`,
+      com `slotProps.actionBar` e o `slots.header` da §11.3, com teste), `split-layout`, `row` (`Row`, `Col`,
       `Container`), `stack` e `drawer` (`States` de `data-location` e
       `data-mode`, `drawer.tsx:422`, `:433`, `:478`, `:659`), mais
       `navigation/pagination/*` (só `Parts` e `States`; a montagem única é
