@@ -105,14 +105,22 @@ export default defineComponentDoc({
       action: "Ação",
       refreshing: "Atualizando",
     },
+    // O vazio mostra o ícone, o título, a descrição e a ação; o conteúdo em nova
+    // busca mostra a marca "Atualizando" (`refreshing`).
     render: (classNames) => (
-      <div className="w-96">
+      <div className="flex w-96 flex-col gap-4">
         <QueryState
           query={{ status: "success", data: [] }}
           empty={emptyInvoices}
           classNames={classNames}
         >
           {() => null}
+        </QueryState>
+        <QueryState
+          query={{ status: "success", data: ["FAT-1093"], isFetching: true }}
+          classNames={classNames}
+        >
+          {(ids) => <p className="text-ui">Fatura {ids[0]}</p>}
         </QueryState>
       </div>
     ),

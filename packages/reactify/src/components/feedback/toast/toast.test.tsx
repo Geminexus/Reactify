@@ -589,6 +589,17 @@ describe("toast.custom", () => {
     expect(screen.queryByText("Enviando a fatura")).not.toBeInTheDocument();
   });
 
+  it("dismissible false tira o gesto de arrastar", async () => {
+    render(<Toaster />);
+
+    act(() => {
+      toast.custom(() => <div>Fatura em processamento</div>, { dismissible: false });
+    });
+
+    const content = await screen.findByText("Fatura em processamento");
+    expect(content.closest("[data-sonner-toast]")).toHaveAttribute("data-dismissible", "false");
+  });
+
   it("com title, o anúncio é o título e o conteúdo sai do anúncio", async () => {
     render(<Toaster />);
 
