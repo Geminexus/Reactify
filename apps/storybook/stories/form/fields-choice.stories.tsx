@@ -360,8 +360,9 @@ export const ClientesComLimite = meta.story({
               maxChips: 2,
               clearable: true,
               options: customerOptions,
+              // Rótulo e descrição são nó: a busca lê o texto deles.
               filter: (option, query) =>
-                `${option.label} ${option.description ?? ""}`
+                `${option.textValue ?? String(option.label)} ${typeof option.description === "string" ? option.description : ""}`
                   .toLowerCase()
                   .includes(query.toLowerCase()),
             },

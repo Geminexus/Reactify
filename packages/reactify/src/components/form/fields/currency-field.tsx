@@ -48,6 +48,7 @@ export function CurrencyFieldRenderer({
   readonly,
   required,
   className,
+  rootProps,
 }: FieldRendererProps<CurrencyFieldConfig>) {
   const kit = useKit();
   const { locale } = kit;
@@ -74,6 +75,7 @@ export function CurrencyFieldRenderer({
       className={className}
       classNames={classNames}
       slotProps={config.slotProps}
+      rootProps={rootProps}
     >
       <FieldBox
         {...fieldBoxStyle(config)}

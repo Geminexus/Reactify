@@ -52,6 +52,7 @@ export function NumberFieldRenderer({
   readonly,
   required,
   className,
+  rootProps,
 }: FieldRendererProps<NumberFieldConfig>) {
   const { messages, locale } = useKit();
   const classNames = useFieldClassNames(config.classNames);
@@ -70,6 +71,7 @@ export function NumberFieldRenderer({
       className={className}
       classNames={classNames}
       slotProps={config.slotProps}
+      rootProps={rootProps}
     >
       <NumberFieldPrimitive.Root
         id={id}

@@ -214,18 +214,23 @@ function useAutocompleteLabels(
     const raw = values[field.name];
     // Com `multiple`, cada valor da lista pede o próprio rótulo.
     const chosen = (Array.isArray(raw) ? raw : [raw]).filter(isOptionValue);
-    return chosen.map((value) => ({ key: labelKey(field.name, value), value, loadOption }));
+    return chosen.map((value) => ({
+      key: labelKey(field.name, value),
+      name: field.name,
+      value,
+      loadOption,
+    }));
   });
   const pendingKeys = pending.map((item) => item.key).join("\n");
 
   useEffect(() => {
-    for (const { key, value, loadOption } of pending) {
+    for (const { key, name, value, loadOption } of pending) {
       if (asked.current.has(key)) continue;
       asked.current.add(key);
       loadOption(value).then(
         (option) => {
           if (!option) return;
-          const text = optionText(option, "TableFilters");
+          const text = optionText(option, `TableFilters "${name}"`);
           setLabels((previous) => new Map(previous).set(key, text));
         },
         // Sem rótulo, a pílula mostra o valor; o erro não derruba a lista.

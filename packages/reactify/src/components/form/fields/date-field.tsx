@@ -344,6 +344,7 @@ export function DateFieldRenderer({
   readonly,
   required,
   className,
+  rootProps,
 }: FieldRendererProps<DateFieldConfig>) {
   const { messages, locale, icons } = useKit();
   // Por dentro o campo só fala `Date`; o `iso` traduz na entrada e na saída.
@@ -367,7 +368,8 @@ export function DateFieldRenderer({
   const range = config.range
     ? readValue(rangeSchema, value, config.name, "{ from: Date; to: Date }")
     : undefined;
-  const [open, setOpen] = useState(false);
+  // `defaultOpen`: o calendário nasce aberto (nunca com `readonly` nem `disabled`).
+  const [open, setOpen] = useState(() => !!config.defaultOpen && !readonly && !disabled);
   const anchor = useRef<HTMLDivElement>(null);
 
   const display = range
@@ -388,6 +390,7 @@ export function DateFieldRenderer({
       className={className}
       classNames={classNames}
       slotProps={config.slotProps}
+      rootProps={rootProps}
     >
       <Popover
         open={open}
@@ -412,7 +415,7 @@ export function DateFieldRenderer({
           onBlur={(event) => {
             const next = event.relatedTarget;
             if (event.currentTarget.contains(next)) return;
-            if (open || next?.closest("[data-slot=popover-content]")) return;
+            if (open || next?.closest("[data-slot=date-field-popup]")) return;
             typing.leave();
           }}
         >
@@ -486,9 +489,15 @@ export function DateFieldRenderer({
             />
           </FieldBox>
         </div>
-        <PopoverContent anchor={anchor} align="start" className={cn("w-auto p-0", own?.popup)}>
+        <PopoverContent
+          anchor={anchor}
+          align="start"
+          data-slot="date-field-popup"
+          className={cn("w-auto p-0", own?.popup)}
+        >
           <FieldCalendar
-            className={own?.calendar}
+            // O fundo é o do popup (o primitivo o tirava por `popover-content`).
+            className={cn("bg-transparent", own?.calendar)}
             config={config}
             single={single}
             range={range}

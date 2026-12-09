@@ -49,6 +49,7 @@ export function TextFieldRenderer({
   readonly,
   required,
   className,
+  rootProps,
 }: FieldRendererProps<TextFieldConfig>) {
   const { messages } = useKit();
   const classNames = useFieldClassNames(config.classNames);
@@ -95,6 +96,7 @@ export function TextFieldRenderer({
       className={className}
       classNames={classNames}
       slotProps={config.slotProps}
+      rootProps={rootProps}
     >
       <FieldBox
         {...fieldBoxStyle(config)}

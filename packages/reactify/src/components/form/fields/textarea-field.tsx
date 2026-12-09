@@ -47,6 +47,7 @@ export function TextareaFieldRenderer({
   readonly,
   required,
   className,
+  rootProps,
 }: FieldRendererProps<TextareaFieldConfig>) {
   const { messages } = useKit();
   const classNames = useFieldClassNames(config.classNames);
@@ -65,6 +66,7 @@ export function TextareaFieldRenderer({
       className={className}
       classNames={classNames}
       slotProps={config.slotProps}
+      rootProps={rootProps}
     >
       <FieldBox
         {...fieldBoxStyle(config)}

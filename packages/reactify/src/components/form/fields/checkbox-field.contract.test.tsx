@@ -8,7 +8,7 @@ describeFieldContract({
   parts: checkboxFieldParts,
   render: (probe) => (
     <CheckboxField
-      className={probe.className}
+      {...probe}
       label="Avisos por"
       defaultValue={["email"]}
       error="Escolha um canal"

@@ -1,6 +1,12 @@
-import { useId, type Ref } from "react";
+import { useId, type ComponentPropsWithoutRef, type Ref } from "react";
 
-import type { FieldConfig, FieldRendererProps, FieldType, FieldUploads } from "../field-types";
+import type {
+  FieldConfig,
+  FieldRendererProps,
+  FieldRootProps,
+  FieldType,
+  FieldUploads,
+} from "../field-types";
 import type { KitCommonProps } from "../../../lib/kit-defaults";
 import { useHideClass } from "../../../lib/responsive-classes";
 import { useControllableState } from "../../../lib/use-controllable-state";
@@ -27,15 +33,8 @@ type FormOnlyKeys =
 // campo pode esvaziar (o tipo do valor aceita `null`).
 type ChangeValue<V> = null extends V ? NonNullable<V> | undefined : V;
 
-/**
- * Props de um campo convencional: a config do tipo (sem as chaves do
- * formulário) mais o contrato de valor. Controlado quando a prop `value` está
- * presente, mesmo `undefined` (o `{...field}` do `Controller` sem
- * `defaultValues` já nasce controlado); não controlado parte do
- * `defaultValue`. O `onChange` recebe o valor, não o evento, como o
- * `field.onChange` do react-hook-form.
- */
-export type ConventionalProps<C extends FieldConfig, V> = Omit<C, FormOnlyKeys> &
+/** As props próprias de um campo convencional: a config do tipo e o contrato de valor. */
+type ConventionalOwnProps<C extends FieldConfig, V> = Omit<C, FormOnlyKeys> &
   KitCommonProps & {
     /** `id` do controle; sem ele, um gerado (`useId`). */
     id?: string;
@@ -63,6 +62,110 @@ export type ConventionalProps<C extends FieldConfig, V> = Omit<C, FormOnlyKeys> 
     /** Chega ao controle: o foco no primeiro erro (`Controller`) usa. */
     ref?: Ref<HTMLElement>;
   };
+
+/**
+ * Props de um campo convencional: a config do tipo (sem as chaves do
+ * formulário) mais o contrato de valor. Controlado quando a prop `value` está
+ * presente, mesmo `undefined` (o `{...field}` do `Controller` sem
+ * `defaultValues` já nasce controlado); não controlado parte do
+ * `defaultValue`. O `onChange` recebe o valor, não o evento, como o
+ * `field.onChange` do react-hook-form. As props nativas e os eventos
+ * (`data-testid`, `aria-*`, `onPointerEnter`, `style`) vão à raiz do campo; a
+ * `ref` vai ao controle.
+ */
+export type ConventionalProps<C extends FieldConfig, V> = ConventionalOwnProps<C, V> &
+  Omit<ComponentPropsWithoutRef<"div">, keyof ConventionalOwnProps<C, V> | "children">;
+
+/** Toda chave de qualquer config de campo (a união inteira de `FieldConfig`). */
+type ConfigKey = FieldConfig extends infer C ? (C extends unknown ? keyof C : never) : never;
+
+/**
+ * As chaves da config, em tempo de execução: o resto das props do campo
+ * convencional (`data-*`, `aria-*`, eventos, `style`) vai à raiz. O `Record`
+ * obriga a lista a seguir a `FieldConfig`: chave nova que falta não compila.
+ */
+const configKeys: Record<ConfigKey, true> = {
+  type: true,
+  name: true,
+  className: true,
+  classNames: true,
+  slotProps: true,
+  label: true,
+  hint: true,
+  placeholder: true,
+  colSpan: true,
+  show: true,
+  disabled: true,
+  readonly: true,
+  component: true,
+  customErrorHandling: true,
+  variant: true,
+  density: true,
+  rounded: true,
+  prependIcon: true,
+  appendIcon: true,
+  slots: true,
+  loading: true,
+  clearable: true,
+  counter: true,
+  prefix: true,
+  suffix: true,
+  min: true,
+  max: true,
+  step: true,
+  mask: true,
+  preserveMask: true,
+  inputType: true,
+  autoComplete: true,
+  rows: true,
+  maxRows: true,
+  controls: true,
+  precision: true,
+  currency: true,
+  length: true,
+  pattern: true,
+  masked: true,
+  onComplete: true,
+  submitOnComplete: true,
+  multiple: true,
+  options: true,
+  optionLabel: true,
+  optionValue: true,
+  renderItem: true,
+  defaultOpen: true,
+  filter: true,
+  loadOptions: true,
+  loadOption: true,
+  minQueryLength: true,
+  maxChips: true,
+  allowCreate: true,
+  inline: true,
+  marks: true,
+  snap: true,
+  range: true,
+  showValue: true,
+  formatValue: true,
+  isDateDisabled: true,
+  holidays: true,
+  valueFormat: true,
+  revealable: true,
+  layout: true,
+  accept: true,
+  maxSize: true,
+  maxFiles: true,
+  upload: true,
+};
+
+/** Separa a config do campo das props nativas da raiz. */
+function splitRootProps(rest: Record<string, unknown>) {
+  const config: Record<string, unknown> = {};
+  const root: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(rest)) {
+    if (key in configKeys) config[key] = value;
+    else root[key] = value;
+  }
+  return { config, root: root as FieldRootProps };
+}
 
 // Nome de cada componente convencional, para o aviso de troca de modo.
 const componentNames: Record<FieldType, string> = {
@@ -156,8 +259,10 @@ export function useConventionalField<C extends FieldConfig, V>(
     name: `${componentNames[type]}.value`,
   });
 
+  const split = splitRootProps(rest);
   return {
-    config: { ...rest, type, name: name ?? id } as unknown as C,
+    config: { ...split.config, type, name: name ?? id } as unknown as C,
+    rootProps: split.root,
     id,
     value: current === null ? undefined : current,
     onChange: (next) => setCurrent((next === undefined ? empty : next) as V),

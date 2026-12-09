@@ -21,7 +21,7 @@ describeFieldContract({
   internalAttrs: ["data-field-control"],
   render: (probe) => (
     <TextField
-      className={probe.className}
+      {...probe}
       label="Código do pedido"
       hint="Seis dígitos"
       prefix="#"

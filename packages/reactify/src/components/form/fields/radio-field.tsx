@@ -25,6 +25,7 @@ import {
   choiceListClass,
   choiceRowClass,
   choiceRowDimClass,
+  reasonDimClass,
   describedBy,
   FieldFrame,
   labelId,
@@ -66,6 +67,7 @@ export function RadioFieldRenderer({
   readonly,
   required,
   className,
+  rootProps,
 }: FieldRendererProps<RadioFieldConfig>) {
   const classNames = useFieldClassNames(config.classNames);
   const own = useKitDefaults("RadioField", { classNames: config.classNames }).classNames;
@@ -95,6 +97,7 @@ export function RadioFieldRenderer({
       labelMode="group"
       classNames={classNames}
       slotProps={config.slotProps}
+      rootProps={rootProps}
     >
       <RadioGroup
         id={id}
@@ -135,7 +138,7 @@ export function RadioFieldRenderer({
                   !config.renderItem && optionSupport(option) !== undefined ? supportId : undefined,
                 )}
                 // Com motivo, a linha não esmaece: o botão esmaece sozinho.
-                className={cn("mt-0.5", typeof option.disabled === "string" && "opacity-50")}
+                className={cn("mt-0.5", reasonDimClass(option, disabled))}
               />
               <ChoiceOptionText
                 option={option}
@@ -143,6 +146,8 @@ export function RadioFieldRenderer({
                 renderItem={config.renderItem}
                 selected={chosen === option}
                 disabled={off}
+                groupDisabled={disabled}
+                classNames={own}
               />
             </label>
           );

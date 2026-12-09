@@ -285,8 +285,12 @@ describe("campo select", () => {
         optionValue="id"
         defaultValue={7}
         onChange={onChange}
-        renderItem={(option, { selected }) => (
-          <span data-testid={`opcao-${option.value}`} data-escolhida={selected}>
+        renderItem={(option, { selected, active }) => (
+          <span
+            data-testid={`opcao-${option.value}`}
+            data-escolhida={selected}
+            data-active={active}
+          >
             {option.label} · {option.item?.id}
           </span>
         )}
@@ -300,11 +304,16 @@ describe("campo select", () => {
     await userEvent.click(screen.getByRole("option", { name: /Mercado Sol/ }));
     expect(onChange).toHaveBeenLastCalledWith(42);
 
-    // Pelo teclado: abre, desce e escolhe.
+    // Pelo teclado: abre, desce (o destaque chega ao `active`) e escolhe.
     screen.getByRole("combobox", { name: "Cliente" }).focus();
     await userEvent.keyboard("{ArrowDown}");
     await screen.findByRole("listbox");
-    await userEvent.keyboard("{Home}{Enter}");
+    await userEvent.keyboard("{Home}");
+    await waitFor(() =>
+      expect(screen.getByTestId("opcao-7")).toHaveAttribute("data-active", "true"),
+    );
+    expect(screen.getByTestId("opcao-42")).toHaveAttribute("data-active", "false");
+    await userEvent.keyboard("{Enter}");
     expect(onChange).toHaveBeenLastCalledWith(7);
   });
 

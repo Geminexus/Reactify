@@ -6,13 +6,16 @@ describeFieldContract({
   name: "DateField",
   slot: "date-field",
   parts: dateFieldParts,
+  // Marca do Base UI no popup.
+  internalAttrs: ["data-base-ui-focusable"],
   render: (probe) => (
     <DateField
-      className={probe.className}
+      {...probe}
       label="Entrega"
       defaultValue={new Date(2026, 11, 9)}
       clearable
       hint="Dia útil"
+      defaultOpen
     />
   ),
   extra: [

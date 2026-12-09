@@ -89,6 +89,7 @@ function defaultRenderItem(
   return (
     <ListItem
       {...listItem}
+      icon={option.icon}
       title={option.label}
       // O motivo do `disabled` toma o lugar da descrição.
       description={optionSupport(option)}
@@ -408,12 +409,23 @@ function OptionItem({
   const support = optionSupport(option);
   // Com `textValue` (o nome da opção), a linha de apoio do item padrão segue
   // lida pela descrição, numa cópia escondida (o `ListItem` não dá o `id`).
-  const describe = !renderItem && support !== undefined;
+  const describe = !renderItem && support !== undefined && option.textValue !== undefined;
+  const draw = (state: { selected: boolean; highlighted: boolean }) => {
+    const itemState = {
+      selected: state.selected,
+      active: state.highlighted,
+      disabled: !!option.disabled,
+    };
+    return renderItem
+      ? renderItem(option, itemState)
+      : defaultRenderItem(option, itemState, listItem);
+  };
   return (
     <ComboboxPrimitive.Item
       value={option}
       disabled={!!option.disabled}
       {...optionNameProps(option, describe ? supportId : undefined)}
+      data-slot="autocomplete-field-option"
       className={cn(
         "flex min-h-11 w-full cursor-default items-center rounded-sm px-2 outline-hidden select-none data-disabled:pointer-events-none data-highlighted:bg-accent data-highlighted:text-accent-foreground md:min-h-8",
         // O item padrão (`ListItem` com `disabled`) esmaece só o título e
@@ -423,17 +435,8 @@ function OptionItem({
       )}
       render={(props, state) => (
         <div {...props}>
-          {(() => {
-            const itemState = {
-              selected: state.selected,
-              active: state.highlighted,
-              disabled: !!option.disabled,
-            };
-            return renderItem
-              ? renderItem(option, itemState)
-              : defaultRenderItem(option, itemState, listItem);
-          })()}
-          {describe && option.textValue !== undefined && (
+          {draw(state)}
+          {describe && (
             <span id={supportId} hidden>
               {support}
             </span>
@@ -528,8 +531,14 @@ function OptionsPopup({
 }) {
   const { messages } = useKit();
   return (
-    <ComboboxContent anchor={anchor} className={classNames?.popup}>
-      <ComboboxEmpty className={classNames?.empty}>{emptyText}</ComboboxEmpty>
+    <ComboboxContent
+      anchor={anchor}
+      data-slot="autocomplete-field-popup"
+      className={classNames?.popup}
+    >
+      <ComboboxEmpty data-slot="autocomplete-field-empty" className={classNames?.empty}>
+        {emptyText}
+      </ComboboxEmpty>
       {/* Nome próprio, do rótulo do campo: o `aria-controls` do input só isenta
           a lista de nome enquanto ela está aberta, e no fechamento animado ela
           segue montada sem ele. */}
@@ -618,6 +627,7 @@ export function AutocompleteFieldRenderer({
   readonly,
   required,
   className,
+  rootProps,
 }: FieldRendererProps<AutocompleteFieldConfig>) {
   const { messages } = useKit();
   const { formatCount } = useFormat();
@@ -664,7 +674,14 @@ export function AutocompleteFieldRenderer({
     text: textOfOption,
     ...creatable,
   });
-  const isOpen = useRef(false);
+  // `defaultOpen`: a lista nasce aberta (nunca com `readonly` nem `disabled`).
+  const startOpen = !!config.defaultOpen && !readonly && !disabled;
+  const isOpen = useRef(startOpen);
+  // Aberta ao montar, a busca do servidor roda como numa abertura.
+  const searchAtStart = useRef(startOpen ? () => remote.search("") : undefined);
+  useEffect(() => {
+    searchAtStart.current?.();
+  }, []);
   // Marcada ao criar com `multiple`: o fechamento que o Base UI faz em seguida é cancelado.
   const keepOpen = useRef(false);
   // Texto digitado que a próxima busca usa (o rótulo posto ao escolher não conta).
@@ -754,6 +771,7 @@ export function AutocompleteFieldRenderer({
       className={className}
       classNames={classNames}
       slotProps={config.slotProps}
+      rootProps={rootProps}
     >
       <FieldBox
         {...fieldBoxStyle(config)}
@@ -764,6 +782,7 @@ export function AutocompleteFieldRenderer({
       >
         <Combobox<FieldOption, boolean>
           multiple={multiple}
+          defaultOpen={startOpen}
           actionsRef={actions}
           items={items}
           // Com `loadOptions`, quem filtra é o servidor; o `filter` próprio recebe

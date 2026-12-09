@@ -1,4 +1,4 @@
-import type { ComponentType, ReactNode, Ref } from "react";
+import type { ComponentPropsWithoutRef, ComponentType, ReactNode, Ref } from "react";
 import type { FieldValues, Path } from "react-hook-form";
 
 import type { KitDensity, KitRounded } from "../../foundations/vocabulary";
@@ -32,6 +32,14 @@ export const fieldParts = [
 export type FieldPart = (typeof fieldParts)[number];
 
 /**
+ * Estilo da moldura: `outlined` (padrão) tem o fio de campo em volta;
+ * `filled` tem fundo tingido e o fio só embaixo.
+ */
+export const fieldVariants = ["outlined", "filled"] as const;
+
+export type FieldVariant = (typeof fieldVariants)[number];
+
+/**
  * Os atributos `data-*` estáveis dos campos (`StateAttribute`): na raiz do
  * campo (rótulo, caixa, ajuda e erro), na `box`, a caixa do controle, e no
  * `counter`.
@@ -43,7 +51,7 @@ export const fieldStates = [
   {
     part: "box",
     attr: "data-variant",
-    values: ["outlined", "filled"],
+    values: fieldVariants,
     when: "O estilo da moldura em vigor (`variant`, da config ou dos padrões).",
   },
   {
@@ -53,9 +61,18 @@ export const fieldStates = [
   },
 ] as const satisfies readonly StateAttribute<FieldPart>[];
 
-/** Partes próprias do `select` (chave `SelectField`): a lista aberta e cada opção. */
-export const selectFieldParts = ["popup", "option"] as const;
+/**
+ * Partes próprias do `select` (chave `SelectField`): a lista aberta, cada
+ * opção, cada grupo (`group` das opções) e o cabeçalho do grupo.
+ */
+export const selectFieldParts = ["popup", "option", "group", "groupLabel"] as const;
 export type SelectFieldPart = (typeof selectFieldParts)[number];
+
+/** Os atributos `data-*` estáveis do `select`, em cada opção (os do Base UI). */
+export const selectFieldStates = [
+  { part: "option", attr: "data-selected", when: "A opção está no valor do campo." },
+  { part: "option", attr: "data-disabled", when: "A opção não se escolhe (`disabled`)." },
+] as const satisfies readonly StateAttribute<SelectFieldPart>[];
 
 /**
  * Partes próprias do `autocomplete` (chave `AutocompleteField`): a lista
@@ -63,6 +80,12 @@ export type SelectFieldPart = (typeof selectFieldParts)[number];
  */
 export const autocompleteFieldParts = ["popup", "option", "chip", "empty"] as const;
 export type AutocompleteFieldPart = (typeof autocompleteFieldParts)[number];
+
+/** Os atributos `data-*` estáveis do `autocomplete`, em cada opção (os do Base UI). */
+export const autocompleteFieldStates = [
+  { part: "option", attr: "data-selected", when: "A opção está no valor do campo." },
+  { part: "option", attr: "data-disabled", when: "A opção não se escolhe (`disabled`)." },
+] as const satisfies readonly StateAttribute<AutocompleteFieldPart>[];
 
 /** Partes próprias da `date` (chave `DateField`): o popover e o calendário dentro dele. */
 export const dateFieldParts = ["popup", "calendar"] as const;
@@ -89,20 +112,41 @@ export const fileFieldStates = [
 export const otpFieldParts = ["cell"] as const;
 export type OtpFieldPart = (typeof otpFieldParts)[number];
 
+/** Os atributos `data-*` estáveis do `otp`, em cada casa (a moldura dela). */
+export const otpFieldStates = [
+  { part: "cell", attr: "data-disabled", when: "Campo desabilitado (`disabled`)." },
+  { part: "cell", attr: "data-readonly", when: "Campo somente leitura (`readonly`)." },
+  {
+    part: "cell",
+    attr: "data-variant",
+    values: fieldVariants,
+    when: "O estilo da moldura em vigor (`variant`, da config ou dos padrões).",
+  },
+] as const satisfies readonly StateAttribute<OtpFieldPart>[];
+
 /** Partes próprias do `slider` (chave `SliderField`): as do primitivo `Slider`. */
 export const sliderFieldParts = sliderParts;
 export type SliderFieldPart = (typeof sliderFieldParts)[number];
 
-/** Parte própria do `radio` (chave `RadioField`): a linha de cada opção. */
-export const radioFieldParts = ["option"] as const;
+/**
+ * Partes próprias do `radio` (chave `RadioField`): a linha de cada opção, o
+ * rótulo dela e a linha de apoio (a descrição ou o motivo do `disabled`).
+ */
+export const radioFieldParts = ["option", "optionLabel", "optionDescription"] as const;
 export type RadioFieldPart = (typeof radioFieldParts)[number];
 
 /**
  * Partes próprias do `checkbox` (chave `CheckboxField`): a caixa de marcar e,
- * no grupo (com `options`), a linha de cada opção. O `control` da chave
+ * no grupo (com `options`), a linha de cada opção, o rótulo dela e a linha de
+ * apoio (a descrição ou o motivo do `disabled`). O `control` da chave
  * `Field` não chega nele (é o controle dentro da moldura).
  */
-export const checkboxFieldParts = ["control", "option"] as const;
+export const checkboxFieldParts = [
+  "control",
+  "option",
+  "optionLabel",
+  "optionDescription",
+] as const;
 export type CheckboxFieldPart = (typeof checkboxFieldParts)[number];
 
 /**
@@ -149,6 +193,11 @@ export interface FieldOption<T = unknown> {
   textValue?: string;
   /** Texto de apoio sob o rótulo da opção, em `text-meta`. */
   description?: ReactNode;
+  /**
+   * Ícone antes do rótulo, no desenho padrão dos quatro campos (decorativo:
+   * `aria-hidden`). Com `renderItem`, quem desenha decide.
+   */
+  icon?: ReactNode;
   /**
    * Não se escolhe: a opção aparece esmaecida, com `aria-disabled`. Um texto
    * é o motivo, que aparece legível como a linha de apoio da opção (no lugar
@@ -228,6 +277,14 @@ interface OptionsConfig extends FieldOptionAccessors {
   options: FieldOptions<object>;
 }
 
+interface DefaultOpenConfig {
+  /**
+   * A lista (no `date`, o calendário) começa aberta ao montar; depois, abre e
+   * fecha como sempre. Não abre com `readonly` nem `disabled`. Padrão `false`.
+   */
+  defaultOpen?: boolean;
+}
+
 interface RenderItemConfig {
   /**
    * Desenha o conteúdo de cada opção (ver `FieldOptionRender`). O padrão é o
@@ -246,11 +303,21 @@ export interface FieldSlotProps {
 }
 
 /**
+ * As subpeças do `select`, além das da moldura: o `ListItem` da opção padrão
+ * (sem `renderItem`).
+ */
+export interface SelectFieldSlotProps extends FieldSlotProps {
+  /** O `ListItem` da opção padrão: `density`, `className`, `classNames`. */
+  listItem: Pick<ListItemProps, "density" | "className" | "classNames">;
+}
+
+/**
  * As subpeças do `autocomplete`, além das da moldura: o `ListItem` da opção
- * padrão (sem `renderItem`) e o `Chip` de cada escolha do `multiple`.
+ * padrão (sem `renderItem`) e do item "Criar", e o `Chip` de cada escolha do
+ * `multiple`.
  */
 export interface AutocompleteFieldSlotProps extends FieldSlotProps {
-  /** O `ListItem` da opção padrão: `density`, `className`, `classNames`. */
+  /** O `ListItem` da opção padrão e do "Criar": `density`, `className`, `classNames`. */
   listItem: Pick<ListItemProps, "density" | "className" | "classNames">;
   /** O `Chip` de cada escolha do `multiple`: `variant`, `color`, `density`, `className`, `classNames`. */
   chip: Pick<ChipProps, "color" | "density" | "className" | "classNames"> & {
@@ -355,14 +422,6 @@ export interface CustomFieldProps {
   /** Já resolvido: o `readonly` do formulário ou o do campo. */
   readonly: boolean;
 }
-
-/**
- * Estilo da moldura: `outlined` (padrão) tem o fio de campo em volta;
- * `filled` tem fundo tingido e o fio só embaixo.
- */
-export const fieldVariants = ["outlined", "filled"] as const;
-
-export type FieldVariant = (typeof fieldVariants)[number];
 
 /**
  * Aparência da moldura dos campos de texto (vocabulário do kit). Os campos de
@@ -656,11 +715,12 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
          */
         submitOnComplete?: boolean;
       })
-  | (FieldBase<V, SelectFieldPart> &
+  | (FieldBase<V, SelectFieldPart, SelectFieldSlotProps> &
       FieldBoxStyle &
       ClearableConfig &
       OptionsConfig &
-      RenderItemConfig & {
+      RenderItemConfig &
+      DefaultOpenConfig & {
         type: "select";
         /**
          * Várias escolhas: o valor vira a lista dos `value`, na ordem em que
@@ -673,6 +733,7 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
   | (FieldBase<V, AutocompleteFieldPart, AutocompleteFieldSlotProps> &
       FieldBoxStyle &
       ClearableConfig &
+      DefaultOpenConfig &
       AutocompleteSource & {
         type: "autocomplete";
         /**
@@ -745,7 +806,8 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
       })
   | (FieldBase<V, DateFieldPart> &
       FieldBoxStyle &
-      ClearableConfig & {
+      ClearableConfig &
+      DefaultOpenConfig & {
         /** Data sem hora: um `Date` (ou `DateRangeValue` com `range`); ver `DateRangeValue`. */
         type: "date";
         /**
@@ -842,6 +904,9 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
 
 export type FieldType = FieldConfig["type"];
 
+/** Props nativas e eventos da raiz do campo (o `Field` da moldura). */
+export type FieldRootProps = Omit<ComponentPropsWithoutRef<"div">, "className" | "children">;
+
 /** O que o `FormBuilder` entrega a cada renderizador de campo. */
 export interface FieldRendererProps<C extends FieldConfig = FieldConfig> {
   config: C;
@@ -863,6 +928,8 @@ export interface FieldRendererProps<C extends FieldConfig = FieldConfig> {
   required: boolean;
   /** Classes da raiz do `FieldFrame` (o campo convencional usa). */
   className?: string;
+  /** Props nativas e eventos da raiz do `FieldFrame` (o campo convencional usa). */
+  rootProps?: FieldRootProps;
   /**
    * Erros do campo, na ordem do schema; `undefined` sem erro (nunca lista
    * vazia). O primeiro fica à vista e os demais, no selo "+N".

@@ -86,6 +86,7 @@ function SingleCheckboxRenderer({
   readonly,
   required,
   className,
+  rootProps,
 }: FieldRendererProps<CheckboxFieldConfig>) {
   const classNames = useFieldClassNames(config.classNames);
   const own = useKitDefaults("CheckboxField", { classNames: config.classNames }).classNames;
@@ -108,6 +109,7 @@ function SingleCheckboxRenderer({
       labelMode="none"
       classNames={classNames}
       slotProps={config.slotProps}
+      rootProps={rootProps}
     >
       <label
         className={cn(
@@ -149,6 +151,7 @@ function CheckboxGroupRenderer({
   readonly,
   required,
   className,
+  rootProps,
 }: FieldRendererProps<CheckboxFieldConfig>) {
   const classNames = useFieldClassNames(config.classNames);
   const own = useKitDefaults("CheckboxField", { classNames: config.classNames }).classNames;
@@ -198,6 +201,7 @@ function CheckboxGroupRenderer({
       labelMode="group"
       classNames={classNames}
       slotProps={config.slotProps}
+      rootProps={rootProps}
     >
       <div
         id={id}
@@ -246,6 +250,8 @@ function CheckboxGroupRenderer({
                 renderItem={config.renderItem}
                 selected={on}
                 disabled={off}
+                groupDisabled={disabled}
+                classNames={own}
               />
             </label>
           );

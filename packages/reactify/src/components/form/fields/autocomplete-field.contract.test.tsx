@@ -1,5 +1,5 @@
 import { describeFieldContract } from "../../../test/field-contract";
-import { autocompleteFieldParts } from "../field-types";
+import { autocompleteFieldParts, autocompleteFieldStates } from "../field-types";
 import { AutocompleteField } from "./autocomplete-field";
 
 const products = [
@@ -12,15 +12,19 @@ describeFieldContract({
   name: "AutocompleteField",
   slot: "autocomplete-field",
   parts: autocompleteFieldParts,
+  states: autocompleteFieldStates,
+  // Marcas do Base UI e do primitivo da lista (`data-chips`: a lista ancorada nos chips).
+  internalAttrs: ["data-base-ui-focusable", "data-chips"],
   render: (probe) => (
     <AutocompleteField
-      className={probe.className}
+      {...probe}
       label="Produtos"
       multiple
       maxChips={1}
       defaultValue={[1, 3]}
       options={products}
       clearable
+      defaultOpen
     />
   ),
   extra: [() => <AutocompleteField label="Produto" defaultValue={1} options={products} loading />],

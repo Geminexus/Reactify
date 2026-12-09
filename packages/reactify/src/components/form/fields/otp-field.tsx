@@ -62,6 +62,7 @@ export function OtpFieldRenderer({
   readonly,
   required,
   className,
+  rootProps,
 }: FieldRendererProps<OtpFieldConfig>) {
   const { messages } = useKit();
   const classNames = useFieldClassNames(config.classNames);
@@ -151,6 +152,7 @@ export function OtpFieldRenderer({
       labelMode="group"
       classNames={classNames}
       slotProps={config.slotProps}
+      rootProps={rootProps}
     >
       <div
         role="group"
@@ -168,6 +170,7 @@ export function OtpFieldRenderer({
             readonly={readonly}
             disabled={disabled}
             loading={config.loading}
+            slot="otp-field-cell"
             className={cn("w-11 md:w-9", classNames?.box, own?.cell)}
           >
             <Input

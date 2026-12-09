@@ -8,7 +8,7 @@ describeFieldContract({
   parts: sliderFieldParts,
   render: (probe) => (
     <SliderField
-      className={probe.className}
+      {...probe}
       label="Desconto"
       hint="Em porcentagem"
       min={0}
