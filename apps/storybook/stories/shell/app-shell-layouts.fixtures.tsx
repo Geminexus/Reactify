@@ -16,6 +16,7 @@ import {
   isNavChildGroup,
   isNavGroup,
   type NavConfig,
+  type NavAction,
   type NavItem,
 } from "@geminexus/reactify/components/shell/nav/nav";
 import { Page } from "@geminexus/reactify/components/shell/page/page";
@@ -96,7 +97,8 @@ export const groupedNav: NavConfig = [
 
 interface Destination {
   id: string;
-  label: string;
+  label: ReactNode;
+  textValue?: string;
   href: string;
   icon?: ReactNode;
 }
@@ -107,6 +109,7 @@ function destinationsOf(item: NavItem): Destination[] {
   // O grupo de dentro (terceiro nível) entra pelos links dele.
   return item.children
     .flatMap((child) => (isNavChildGroup(child) ? child.children : [child]))
+    .filter((child): child is Exclude<typeof child, NavAction> => !isNavAction(child))
     .map((child) => ({ ...child, icon: item.icon }));
 }
 
@@ -185,7 +188,10 @@ export function Routed({
   );
   return (
     <KitProvider linkRenderer={renderLink} currentPath={path}>
-      {children({ activeId, label: active?.label ?? "" })}
+      {children({
+        activeId,
+        label: typeof active?.label === "string" ? active.label : (active?.textValue ?? ""),
+      })}
     </KitProvider>
   );
 }

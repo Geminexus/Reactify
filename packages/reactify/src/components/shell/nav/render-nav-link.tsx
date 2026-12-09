@@ -2,19 +2,72 @@ import { useId, type ReactElement, type ReactNode } from "react";
 
 import type { LinkRenderer, LinkRenderProps } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
-import { disabledReason, type NavChildLink, type NavLink } from "./nav";
+import {
+  disabledReason,
+  type NavChildItem,
+  type NavChildLink,
+  type NavItem,
+  type NavItemDomProps,
+  type NavItemPropsFn,
+  type NavItemState,
+  type NavLink,
+} from "./nav";
+
+type Dict = Record<string, unknown>;
+
+function isHandlerKey(key: string): boolean {
+  return /^on[A-Z]/.test(key);
+}
+
+/**
+ * Junta as props do kit às do `itemProps` do app: o kit vence nos atributos
+ * que ele põe; `className` e `style` somam; os eventos encadeiam, o do kit
+ * primeiro. `undefined` do kit não apaga o valor do app.
+ */
+export function mergeItemProps<K extends Dict>(
+  kit: K,
+  user: Dict | undefined,
+): K & NavItemDomProps {
+  if (!user) return kit as K & NavItemDomProps;
+  const merged: Dict = { ...user };
+  for (const [key, value] of Object.entries(kit)) {
+    const mine = user[key];
+    if (value === undefined) continue;
+    if (key === "className") merged.className = cn(value as string, mine as string | undefined);
+    else if (key === "style") merged.style = { ...(mine as object), ...(value as object) };
+    else if (isHandlerKey(key) && typeof value === "function" && typeof mine === "function") {
+      merged[key] = (...args: unknown[]) => {
+        (value as (...a: unknown[]) => void)(...args);
+        (mine as (...a: unknown[]) => void)(...args);
+      };
+    } else merged[key] = value;
+  }
+  return merged as K & NavItemDomProps;
+}
+
+/** As props do `itemProps` para o item, já mescladas às do kit. */
+export function withItemProps<K extends Dict>(
+  kit: K,
+  itemProps: NavItemPropsFn | undefined,
+  item: NavItem | NavChildItem,
+  state: NavItemState,
+): K & NavItemDomProps {
+  return mergeItemProps(kit, itemProps?.(item, state) as Dict | undefined);
+}
 
 /**
  * Desenha um `NavLink` ou `NavChildLink` (Drawer, rail e BottomNav): pelo
- * `linkRenderer` do kit, com `target` e o `rel` seguro de `_blank`.
+ * `linkRenderer` do kit, com `target` e o `rel` seguro de `_blank`. O
+ * `onSelect` do item roda no clique, antes do `onClick` das `props`, e não
+ * cancela a navegação.
  * Desabilitado, não chama o renderer: vira um `<a>` sem `href`, com
  * `aria-disabled="true"`, que segue focável (como manda o padrão de itens
- * desabilitados) e não navega. Com o motivo em texto, o link o ganha como
- * descrição acessível.
+ * desabilitados) e não navega nem chama o `onSelect`. Com o motivo em texto,
+ * o link o ganha como descrição acessível.
  */
 export function renderNavLink(
   renderLink: LinkRenderer,
-  link: Pick<NavLink | NavChildLink, "href" | "disabled" | "target">,
+  link: Pick<NavLink | NavChildLink, "href" | "disabled" | "target" | "onSelect">,
   content: ReactNode,
   props: LinkRenderProps,
 ): ReactElement {
@@ -25,8 +78,18 @@ export function renderNavLink(
       </DisabledNavLink>
     );
   }
+  const { onSelect } = link;
+  const { onClick } = props;
   return renderLink(link.href, content, {
     ...props,
+    ...(onSelect
+      ? {
+          onClick: (event) => {
+            onSelect();
+            onClick?.(event);
+          },
+        }
+      : {}),
     ...(link.target ? { target: link.target } : {}),
     ...(link.target === "_blank" ? { rel: "noopener noreferrer" } : {}),
   });
@@ -39,6 +102,7 @@ function DisabledNavLink({
   reason,
   className,
   children,
+  onClick,
   ...rest
 }: LinkRenderProps & { reason: string | undefined; children: ReactNode }) {
   const reasonId = useId();
@@ -50,7 +114,10 @@ function DisabledNavLink({
       aria-describedby={reason ? reasonId : undefined}
       tabIndex={0}
       className={cn(className, "cursor-not-allowed opacity-50 hover:bg-transparent")}
-      onClick={(event) => event.preventDefault()}
+      onClick={(event) => {
+        event.preventDefault();
+        onClick?.(event);
+      }}
     >
       {children}
       {/* `hidden`: o motivo descreve o link, mas não entra no nome dele. */}

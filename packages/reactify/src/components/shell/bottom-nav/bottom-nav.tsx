@@ -1,4 +1,6 @@
-import { Fragment, type ComponentProps } from "react";
+import { Fragment, type ComponentProps, type ReactNode } from "react";
+
+import { textOf } from "../../../lib/item-text";
 
 import { useAppShell } from "../app-shell/app-shell-context";
 import { isNavLink, type NavConfig, type NavLink } from "../nav/nav";
@@ -124,8 +126,16 @@ export function BottomNav(allProps: BottomNavProps) {
           renderLink,
           link,
           <>
-            <NavIconBadge icon={link.icon} label={link.label} badge={link.badge} />
-            <BottomNavLabel label={link.label} badge={link.badge} />
+            <NavIconBadge
+              icon={link.icon}
+              label={textOf(link.label, link.textValue, "BottomNav")}
+              badge={link.badge}
+            />
+            <BottomNavLabel
+              label={link.label}
+              text={textOf(link.label, link.textValue, "BottomNav")}
+              badge={link.badge}
+            />
           </>,
           {
             className: cn(
@@ -151,7 +161,7 @@ export function BottomNav(allProps: BottomNavProps) {
           {/* A mesma casa de ícone dos links (20px): com a casa do `KitIcon`, o
               ícone saía no tamanho da biblioteca e o rótulo descia ~2px. */}
           <NavIconBadge icon={icons.menu} label={messages.navMore} badge={undefined} />
-          <BottomNavLabel label={messages.navMore} badge={undefined} />
+          <BottomNavLabel label={messages.navMore} text={messages.navMore} badge={undefined} />
         </button>
       )}
     </nav>
@@ -163,11 +173,20 @@ export function BottomNav(allProps: BottomNavProps) {
  * negrito, empilhada na mesma célula da grade, dá a largura, e o item ativo
  * não cresce ao ganhar o negrito. A cópia sai da árvore acessível.
  */
-function BottomNavLabel({ label, badge }: { label: string; badge: number | undefined }) {
+function BottomNavLabel({
+  label,
+  text,
+  badge,
+}: {
+  label: ReactNode;
+  text: string | undefined;
+  badge: number | undefined;
+}) {
   return (
     <span className="grid max-w-full min-w-0">
       <NavItemLabel
         label={label}
+        text={text}
         badge={badge}
         className="col-start-1 row-start-1 line-clamp-2 min-w-0 text-center wrap-anywhere"
       />
@@ -175,7 +194,7 @@ function BottomNavLabel({ label, badge }: { label: string; badge: number | undef
         aria-hidden
         className="invisible col-start-1 row-start-1 h-0 overflow-hidden font-semibold whitespace-nowrap"
       >
-        {label}
+        {text}
       </span>
     </span>
   );

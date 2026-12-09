@@ -1,98 +1,105 @@
-import type { ReactNode } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 
 import { matchActivePath, type PathCandidate } from "../../../lib/active-path";
 import { disabledReasonText } from "../../../lib/disabled-reason";
 
-/** Link de primeiro nível da navegação. */
-export interface NavLink {
+/**
+ * O que todo item da navegação tem: chave, rótulo, contagem, motivo de
+ * indisponível e o gancho de teste.
+ */
+interface NavItemBase {
   /** Chave estável; o kit compara o `activeId` com ela. */
   id: string;
-  label: string;
+  /**
+   * Rótulo do item: texto ou nó (`<>Pedidos <Tag /></>`). Quando não é texto,
+   * passe também o `textValue`.
+   */
+  label: ReactNode;
+  /**
+   * O texto do rótulo quando ele é um nó: nome acessível no rail, dica,
+   * inicial (item sem ícone) e nome com contagem. Sem ele, um rótulo em nó
+   * gera `console.error` em dev.
+   */
+  textValue?: string;
+  /** Contagem de pendências (aprovações, falhas novas); `0` não aparece. */
+  badge?: number;
+  /**
+   * Item indisponível: fica visível com `aria-disabled="true"`, focável, sem
+   * agir e nunca ativo. Em texto, é o motivo: o leitor de tela o lê como
+   * descrição e a dica o mostra (mouse, foco e toque). Vale em link, ação e
+   * grupo (o grupo desabilitado não abre).
+   */
+  disabled?: boolean | string;
+  /** Vai no elemento interativo do item (o link, o botão do grupo ou da ação). */
+  "data-testid"?: string;
+}
+
+/** Link de primeiro nível da navegação. */
+export interface NavLink extends NavItemBase {
   /** Ícone do item. Sem ele, a lista aberta mostra só o rótulo e o rail, a inicial. */
   icon?: ReactNode;
   href: string;
-  /** Contagem de pendências (aprovações, falhas novas); `0` não aparece. */
-  badge?: number;
   /**
    * Casa só o caminho igual ao `href` (com `currentPath`), não as páginas
    * dentro dele. Padrão: casa também `href/...`.
    */
   exact?: boolean;
-  /**
-   * Item indisponível: fica visível com `aria-disabled="true"`, sem navegar e
-   * nunca ativo. Em texto, é o motivo: o leitor de tela o lê como descrição
-   * e a drawer aberta e o rail o mostram numa dica.
-   */
-  disabled?: boolean | string;
   /** Onde abrir o link. Com `_blank`, o kit soma `rel="noopener noreferrer"`. */
   target?: string;
   /** `true` põe o link na barra inferior do celular (`BottomNav`). */
   mobile?: boolean;
-  /** Vai no `<a>` do link. */
-  "data-testid"?: string;
+  /** Efeito ao seguir o link (registro, fechar um painel); não cancela a navegação. */
+  onSelect?: () => void;
 }
 
 /** Link dentro de um grupo (submenu): sem ícone. */
-export interface NavChildLink {
-  id: string;
-  label: string;
+export interface NavChildLink extends NavItemBase {
   href: string;
-  badge?: number;
   /** Casa só o caminho igual ao `href` (ver `NavLink.exact`). */
   exact?: boolean;
-  /** Indisponível, com o motivo em texto (ver `NavLink.disabled`). */
-  disabled?: boolean | string;
   /** Onde abrir o link. Com `_blank`, o kit soma `rel="noopener noreferrer"`. */
   target?: string;
-  "data-testid"?: string;
+  /** Efeito ao seguir o link (ver `NavLink.onSelect`). */
+  onSelect?: () => void;
 }
 
 /**
- * Grupo dentro de um grupo (o terceiro nível): sem ícone e só com links, que
- * não descem mais. Abre como o grupo de cima: painel embaixo no acordeão e
+ * Grupo dentro de um grupo (o terceiro nível): sem ícone, com links e ações,
+ * que não descem mais. Abre como o grupo de cima: painel embaixo no acordeão e
  * submenu ao lado no flyout. Não navega; fica ativo quando um filho é a
  * página aberta.
  */
-export interface NavChildGroup {
-  id: string;
-  label: string;
-  badge?: number;
-  children: ReadonlyArray<NavChildLink>;
-  /** Vai no botão que abre o grupo. */
-  "data-testid"?: string;
+export interface NavChildGroup extends NavItemBase {
+  children: ReadonlyArray<NavChildLink | NavAction>;
 }
 
-/** O que vai dentro de um grupo: um link ou um grupo de links (o terceiro nível). */
-export type NavChildItem = NavChildLink | NavChildGroup;
+/** O que vai dentro de um grupo: um link, uma ação ou um grupo (o terceiro nível). */
+export type NavChildItem = NavChildLink | NavChildGroup | NavAction;
 
 /**
  * Grupo com filhos: abre um submenu (flyout ou acordeão). Ele mesmo não
  * navega; fica marcado como ativo quando um filho (ou um neto, num
  * `NavChildGroup`) é a página aberta.
  */
-export interface NavGroup {
-  id: string;
-  label: string;
+export interface NavGroup extends NavItemBase {
   icon?: ReactNode;
-  badge?: number;
+  /** `true` põe o grupo na barra inferior do celular, abrindo um menu com os filhos. */
+  mobile?: boolean;
   children: ReadonlyArray<NavChildItem>;
-  /** Vai no botão que abre o grupo. */
-  "data-testid"?: string;
 }
 
 /**
  * Item que executa algo em vez de navegar (sair, trocar de conta): um
- * `button` na lista e no rail. A `BottomNav` só mostra links `mobile`.
+ * `button` na lista e no rail, em qualquer nível. Com `mobile`, vira botão
+ * na `BottomNav`.
  */
-export interface NavAction {
+export interface NavAction extends NavItemBase {
   type: "action";
-  id: string;
-  label: string;
   icon?: ReactNode;
-  /** Chamado no clique e no Enter. */
+  /** `true` põe a ação na barra inferior do celular (`BottomNav`). */
+  mobile?: boolean;
+  /** Chamado no clique e no Enter; não roda com o item desabilitado. */
   onSelect: () => void;
-  /** Vai no `<button>` da ação. */
-  "data-testid"?: string;
 }
 
 export type NavItem = NavLink | NavGroup | NavAction;
@@ -100,7 +107,7 @@ export type NavItem = NavLink | NavGroup | NavAction;
 export interface NavSection {
   id: string;
   /** Título da seção; sem ele, a seção não tem cabeçalho. */
-  label?: string;
+  label?: ReactNode;
   items: ReadonlyArray<NavItem>;
 }
 
@@ -110,11 +117,40 @@ export interface NavSection {
  */
 export type NavConfig = ReadonlyArray<NavSection>;
 
+/** O estado do item, que o `itemProps` recebe. */
+export interface NavItemState {
+  /** A página aberta (o grupo, quando contém a página aberta). */
+  active: boolean;
+  disabled: boolean;
+  /** 1: item da seção; 2: filho de grupo; 3: filho de grupo de dentro de grupo. */
+  level: 1 | 2 | 3;
+}
+
+/** Props do elemento interativo do item (o link ou o botão). */
+export type NavItemDomProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
+  [key: `data-${string}`]: string | undefined;
+};
+
+/**
+ * Props do elemento interativo de cada item (o link, o botão do grupo ou da
+ * ação, o item do flyout): pré-carregar a rota no hover, marcar para teste.
+ * O kit vence nos atributos que ele mesmo põe (`aria-current`, `aria-disabled`,
+ * `role`, `tabIndex`, `data-active`, `data-disabled`); `className` e `style`
+ * somam; os eventos encadeiam (o do kit, o `onSelect` do item, o seu).
+ *
+ * @example
+ * itemProps={(item) => ({ onPointerEnter: () => preload(item.id) })}
+ */
+export type NavItemPropsFn = (
+  item: NavItem | NavChildItem,
+  state: NavItemState,
+) => NavItemDomProps | undefined;
+
 export function isNavGroup(item: NavItem): item is NavGroup {
   return "children" in item;
 }
 
-export function isNavAction(item: NavItem): item is NavAction {
+export function isNavAction(item: NavItem | NavChildItem): item is NavAction {
   return "type" in item && item.type === "action";
 }
 
@@ -122,14 +158,23 @@ export function isNavLink(item: NavItem): item is NavLink {
   return !isNavGroup(item) && !isNavAction(item);
 }
 
-/** Se o filho de um grupo é um grupo de links (o terceiro nível). */
-export function isNavChildGroup(child: NavChildItem): child is NavChildGroup {
+/** Se o item tem filhos de segundo nível: o grupo de dentro de um grupo (o terceiro nível). */
+export function isNavChildGroup(child: NavItem | NavChildItem): child is NavChildGroup {
   return "children" in child;
 }
 
-// Os links de um grupo, com os dos grupos de dentro, na ordem da config.
+function isChildLink(child: NavChildItem): child is NavChildLink {
+  return !("children" in child) && !isNavAction(child);
+}
+
+// Os links de um grupo, com os dos grupos de dentro, na ordem da config. As
+// ações não são página, então ficam de fora.
 function groupLinks(group: NavGroup | NavChildGroup): NavChildLink[] {
-  return group.children.flatMap((child) => (isNavChildGroup(child) ? child.children : [child]));
+  const children: ReadonlyArray<NavChildItem> = group.children;
+  return children.flatMap((child) => {
+    if (isNavChildGroup(child)) return child.children.filter(isChildLink);
+    return isChildLink(child) ? [child] : [];
+  });
 }
 
 /**

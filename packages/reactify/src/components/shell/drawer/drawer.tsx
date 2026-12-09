@@ -159,6 +159,15 @@ export interface DrawerProps
    */
   submenu?: "flyout" | "accordion";
   /**
+   * Props do elemento interativo de cada item da `nav` (o link, o botão do
+   * grupo ou da ação): pré-carregar a rota no hover, marcar para teste. Vai
+   * à `NavList` (ver `NavItemPropsFn`).
+   *
+   * @example
+   * itemProps={(item) => ({ onPointerEnter: () => preload(item.id) })}
+   */
+  itemProps?: NavListProps["itemProps"];
+  /**
    * Nome da navegação e título da temporária (este, só para leitor de tela).
    * Padrão: a mensagem `mainNavigation` do kit, que só serve à navegação do
    * app: a drawer `end` (detalhes, filtros) deve passar o próprio
@@ -239,6 +248,7 @@ export function Drawer(allProps: DrawerProps) {
     nav: ownNav,
     activeId: ownActiveId,
     submenu,
+    itemProps,
     label,
     className,
     classNames,
@@ -371,6 +381,7 @@ export function Drawer(allProps: DrawerProps) {
               nav={nav}
               activeId={activeId}
               submenu={submenu}
+              itemProps={itemProps}
               collapsed={collapsed}
               label={name}
               classNames={pickNavClassNames(classNames)}
@@ -406,7 +417,7 @@ export function Drawer(allProps: DrawerProps) {
       if (opensElsewhere(event)) return;
       if (
         event.target instanceof Element &&
-        event.target.closest("a[href], [data-slot=nav-action]")
+        event.target.closest("a[href], [data-slot=nav-list-action]")
       )
         setOpen(false);
     };

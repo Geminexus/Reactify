@@ -39,7 +39,14 @@ const nav: NavConfig = [
 // Link sem router: o clique não navega (jsdom).
 function renderLink(href: string, children: ReactNode, props: LinkRenderProps) {
   return (
-    <a href={href} {...props} onClick={(event) => event.preventDefault()}>
+    <a
+      href={href}
+      {...props}
+      onClick={(event) => {
+        props.onClick?.(event);
+        event.preventDefault();
+      }}
+    >
       {children}
     </a>
   );
@@ -620,5 +627,255 @@ describe("NavList: contagem formatada", () => {
     render(<NavList nav={withBadge(1284)} collapsed />, { wrapper: RouterLinks });
 
     expect(screen.getByText("99+")).toBeInTheDocument();
+  });
+});
+
+describe("NavList, ação em todos os níveis", () => {
+  const withActions = (onSelect: () => void, disabled?: boolean | string): NavConfig => [
+    {
+      id: "s",
+      items: [
+        {
+          id: "account",
+          label: "Conta",
+          children: [
+            { id: "profile", label: "Perfil", href: "/perfil" },
+            { type: "action", id: "switch", label: "Trocar de loja", onSelect, disabled },
+            {
+              id: "more",
+              label: "Mais",
+              children: [
+                { type: "action", id: "export", label: "Exportar pedidos", onSelect, disabled },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ];
+
+  it("no acordeão, a ação do 2º e a do 3º nível chamam onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    render(<NavList nav={withActions(onSelect)} activeId="profile" />, { wrapper: RouterLinks });
+
+    await user.click(screen.getByRole("button", { name: "Trocar de loja" }));
+    await user.click(screen.getByRole("button", { name: "Mais" }));
+    await user.click(screen.getByRole("button", { name: "Exportar pedidos" }));
+
+    expect(onSelect).toHaveBeenCalledTimes(2);
+  });
+
+  it("no flyout, a ação do 2º e a do 3º nível chamam onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    render(<NavList nav={withActions(onSelect)} submenu="flyout" />, { wrapper: RouterLinks });
+
+    await user.click(screen.getByRole("button", { name: "Conta" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Trocar de loja" }));
+    expect(onSelect).toHaveBeenCalledTimes(1);
+
+    act(() => screen.getByRole("button", { name: "Conta" }).focus());
+    await user.keyboard("{Enter}");
+    const more = await screen.findByRole("menuitem", { name: "Mais" });
+    act(() => more.focus());
+    await user.keyboard("{ArrowRight}");
+    const exportItem = await screen.findByRole("menuitem", { name: "Exportar pedidos" });
+    act(() => exportItem.focus());
+    await user.keyboard("{Enter}");
+    expect(onSelect).toHaveBeenCalledTimes(2);
+  });
+
+  it("a ação desabilitada com motivo não chama onSelect e é descrita pelo motivo", async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    render(<NavList nav={withActions(onSelect, "Sem permissão")} activeId="profile" />, {
+      wrapper: RouterLinks,
+    });
+
+    const action = screen.getByRole("button", { name: "Trocar de loja" });
+    expect(action).toHaveAttribute("aria-disabled", "true");
+    expect(action).toHaveAccessibleDescription("Sem permissão");
+    await user.click(action);
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it("a ação de topo aceita badge e disabled", async () => {
+    const onSelect = vi.fn();
+    const config: NavConfig = [
+      {
+        id: "e",
+        items: [
+          { type: "action", id: "a", label: "Aprovar", badge: 4, onSelect, disabled: "Nada" },
+        ],
+      },
+    ];
+    render(<NavList nav={config} />, { wrapper: RouterLinks });
+
+    const action = screen.getByRole("button", { name: /Aprovar/ });
+    expect(action).toHaveAttribute("aria-disabled", "true");
+    expect(action).toHaveAccessibleName("Aprovar, 4 pendentes");
+  });
+
+  it("o grupo desabilitado não abre e é descrito pelo motivo", async () => {
+    const user = userEvent.setup();
+    const config: NavConfig = [
+      {
+        id: "g",
+        items: [
+          {
+            id: "grp",
+            label: "Relatórios",
+            disabled: "Plano básico",
+            children: [{ id: "c", label: "Vendas", href: "/vendas" }],
+          },
+        ],
+      },
+    ];
+    render(<NavList nav={config} />, { wrapper: RouterLinks });
+
+    const group = screen.getByRole("button", { name: "Relatórios" });
+    await user.click(group);
+    expect(group).toHaveAttribute("aria-disabled", "true");
+    expect(group).toHaveAttribute("aria-expanded", "false");
+    expect(group).toHaveAccessibleDescription("Plano básico");
+  });
+});
+
+describe("NavList, rótulo em nó e onSelect", () => {
+  it("rótulo em nó usa o textValue no nome do rail", () => {
+    const config: NavConfig = [
+      {
+        id: "s",
+        items: [
+          {
+            id: "o",
+            label: (
+              <>
+                Pedidos <em>novo</em>
+              </>
+            ),
+            textValue: "Pedidos",
+            href: "/pedidos",
+            badge: 2,
+          },
+        ],
+      },
+    ];
+    render(<NavList nav={config} collapsed />, { wrapper: RouterLinks });
+
+    expect(screen.getByRole("link", { name: "Pedidos, 2 pendentes" })).toBeInTheDocument();
+  });
+
+  it("rótulo em nó sem textValue gera console.error", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const config: NavConfig = [
+      { id: "s", items: [{ id: "x", label: <b>Clientes</b>, href: "/clientes" }] },
+    ];
+    render(<NavList nav={config} />, { wrapper: RouterLinks });
+
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("textValue"));
+    error.mockRestore();
+  });
+
+  it("onSelect do link roda no clique e não no desabilitado", async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    const blocked = vi.fn();
+    const config: NavConfig = [
+      {
+        id: "s",
+        items: [
+          { id: "a", label: "Faturas", href: "/faturas", onSelect },
+          { id: "b", label: "Entregas", href: "/entregas", onSelect: blocked, disabled: true },
+        ],
+      },
+    ];
+    render(<NavList nav={config} />, { wrapper: RouterLinks });
+
+    await user.click(screen.getByRole("link", { name: "Faturas" }));
+    await user.click(screen.getByText("Entregas"));
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(blocked).not.toHaveBeenCalled();
+  });
+});
+
+describe("NavList, itemProps e props nativas", () => {
+  it("itemProps chega ao linkRenderer com evento e data-*; o kit vence o aria-current", async () => {
+    const user = userEvent.setup();
+    const onPointerEnter = vi.fn();
+    const onSelect = vi.fn();
+    const order: string[] = [];
+    const config: NavConfig = [
+      {
+        id: "s",
+        items: [
+          {
+            id: "a",
+            label: "Faturas",
+            href: "/faturas",
+            onSelect: () => order.push("select"),
+          },
+        ],
+      },
+    ];
+    render(
+      <NavList
+        nav={config}
+        activeId="a"
+        itemProps={(item, state) => ({
+          "aria-current": "false",
+          "data-preload": item.id,
+          "data-level": String(state.level),
+          onPointerEnter,
+          onClick: () => {
+            order.push("itemProps");
+            onSelect();
+          },
+        })}
+      />,
+      { wrapper: RouterLinks },
+    );
+
+    const link = screen.getByRole("link", { name: "Faturas" });
+    expect(link).toHaveAttribute("aria-current", "page");
+    expect(link).toHaveAttribute("data-preload", "a");
+    expect(link).toHaveAttribute("data-level", "1");
+    await user.hover(link);
+    expect(onPointerEnter).toHaveBeenCalled();
+    await user.click(link);
+    expect(order).toEqual(["select", "itemProps"]);
+  });
+
+  it("itemProps vale no botão do grupo e da ação", () => {
+    const config: NavConfig = [
+      {
+        id: "s",
+        items: [
+          { id: "g", label: "Grupo", children: [{ id: "c", label: "Filho", href: "/c" }] },
+          { type: "action", id: "x", label: "Sair", onSelect: () => {} },
+        ],
+      },
+    ];
+    render(<NavList nav={config} itemProps={(item) => ({ "data-probe": item.id })} />, {
+      wrapper: RouterLinks,
+    });
+
+    expect(screen.getByRole("button", { name: "Grupo" })).toHaveAttribute("data-probe", "g");
+    expect(screen.getByRole("button", { name: "Sair" })).toHaveAttribute("data-probe", "x");
+  });
+
+  it("props nativas e eventos chegam ao <nav>", async () => {
+    const user = userEvent.setup();
+    const onPointerEnter = vi.fn();
+    render(<NavList nav={nav} data-testid="raiz" id="menu" onPointerEnter={onPointerEnter} />, {
+      wrapper: RouterLinks,
+    });
+
+    const root = screen.getByTestId("raiz");
+    expect(root.tagName).toBe("NAV");
+    expect(root).toHaveAttribute("id", "menu");
+    await user.hover(root);
+    expect(onPointerEnter).toHaveBeenCalled();
   });
 });

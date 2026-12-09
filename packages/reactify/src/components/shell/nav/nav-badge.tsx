@@ -32,22 +32,26 @@ export function navItemName(label: string, badge: number | undefined, messages: 
  */
 export function NavItemLabel({
   label,
+  text = typeof label === "string" ? label : undefined,
   badge,
   className,
 }: {
-  label: string;
+  label: ReactNode;
+  /** O texto do rótulo (`textValue`): entra no nome com a contagem. Padrão: o próprio rótulo, se é texto. */
+  text?: string;
   badge: number | undefined;
   className?: string;
 }) {
   const { messages } = useKit();
   const count = visibleCount(badge);
-  if (count === undefined) return <span className={className}>{label}</span>;
+  // Rótulo em nó sem `textValue`: não há texto para o nome com a contagem.
+  if (count === undefined || text === undefined) return <span className={className}>{label}</span>;
   return (
     <>
       <span aria-hidden className={className}>
         {label}
       </span>
-      <span className="sr-only">{messages.navItemWithCount(label, count)}</span>
+      <span className="sr-only">{messages.navItemWithCount(text, count)}</span>
     </>
   );
 }
@@ -59,8 +63,8 @@ export function NavIconBadge({
   badge,
 }: {
   icon: ReactNode | undefined;
-  /** Sem `icon`, a inicial do rótulo ocupa o lugar dele. */
-  label: string;
+  /** Sem `icon`, a inicial do texto do rótulo ocupa o lugar dele. */
+  label: string | undefined;
   badge: number | undefined;
 }) {
   const { formatCount } = useFormat();
@@ -68,7 +72,7 @@ export function NavIconBadge({
   return (
     <span className="relative inline-flex">
       <IconSlot className="[&_svg:not([class*='size-'])]:size-5">
-        {icon ?? <span className="text-ui font-semibold uppercase">{label.charAt(0)}</span>}
+        {icon ?? <span className="text-ui font-semibold uppercase">{label?.charAt(0)}</span>}
       </IconSlot>
       {count !== undefined && (
         <span
