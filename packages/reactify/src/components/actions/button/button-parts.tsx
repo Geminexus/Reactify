@@ -1,6 +1,7 @@
 import {
   Children,
   cloneElement,
+  type ComponentProps,
   isValidElement,
   useEffect,
   useRef,
@@ -262,17 +263,39 @@ type ButtonElement = ReactElement<{ onPointerUp?: PointerEventHandler<HTMLElemen
  * passar o `pointerup`. O toque fora fecha. Serve também ao item com motivo
  * do `ButtonToggle`.
  */
-export function ReasonTooltip({ reason, children }: { reason: string; children: ButtonElement }) {
+export function ReasonTooltip({
+  reason,
+  children,
+  side,
+  disabled,
+  touch = true,
+}: {
+  reason: string;
+  children: ButtonElement;
+  /** Lado da dica; sem ele, o padrão do `Tooltip`. */
+  side?: ComponentProps<typeof Tooltip>["side"];
+  /** Desliga a dica sem tirar o invólucro da árvore (o elemento não é recriado). */
+  disabled?: boolean;
+  /** `false`: o toque não abre a dica (dica só de mouse e foco). */
+  touch?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const trigger = cloneElement(children, {
     onPointerUp: (event: PointerEvent<HTMLElement>) => {
       children.props.onPointerUp?.(event);
-      if (event.pointerType !== "mouse") setOpen(true);
+      if (touch && event.pointerType !== "mouse") setOpen(true);
     },
   });
   return (
     // `text-balance`: o motivo longo quebra em linhas parelhas, sem viúva.
-    <Tooltip content={reason} open={open} onOpenChange={setOpen} className="text-meta text-balance">
+    <Tooltip
+      content={reason}
+      side={side}
+      disabled={disabled}
+      open={disabled ? false : open}
+      onOpenChange={setOpen}
+      className="text-meta text-balance"
+    >
       {trigger}
     </Tooltip>
   );
