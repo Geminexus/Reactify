@@ -4,10 +4,11 @@
  * Só o que está reexportado aqui, por nome, é API pública: classes (`cn`),
  * máscaras, regras de validação, mapa de erros do Zod, formatação, breakpoints de
  * tela e de contêiner, animação de lista e o motor de dados (filtro, busca,
- * ordem e página), anúncio ao leitor de tela, espera da digitação e plural. Todo o resto de `lib/` e `hooks/` é
- * interno ao kit e pode mudar sem aviso, exceto os `lib/…` de setup. Exceção
- * deste ponto único: as funções do formato de customização (`renderSlot`,
- * `resolvePartClass`) moram em `lib/customization`, ao lado dos tipos, e saem
+ * ordem e página), anúncio ao leitor de tela, espera da digitação e plural.
+ * Todo o resto de `lib/` e `hooks/` é interno ao kit e pode mudar sem aviso,
+ * exceto os `lib/…` de setup. Exceção deste ponto único: as funções do
+ * formato de customização (`renderSlot`, `resolvePartClass`,
+ * `mergeSlotProps`) moram em `lib/customization`, ao lado dos tipos, e saem
  * pela raiz e por `@geminexus/reactify/lib/customization`.
  */
 export { cn } from "./lib/utils";

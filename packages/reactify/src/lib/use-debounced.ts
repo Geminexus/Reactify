@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
-import { DEFAULT_DEBOUNCE_MS, useKitDefaults } from "./kit-defaults";
+import { useKitDefaults } from "./kit-defaults";
+import { DEFAULT_DEBOUNCE_MS } from "./timing-defaults";
 
 /** Resolve o `delay`: a instância vence, depois `Timing.debounce`, depois 300. */
 function useDebounceDelay(delay: number | undefined): number {
@@ -25,6 +26,7 @@ export function useDebouncedValue<T>(value: T, delay?: number): T {
   return debounced;
 }
 
+/** Função atrasada: chamada com os argumentos de `A`, com `cancel` e `flush`. */
 export interface DebouncedFunction<A extends unknown[]> {
   (...args: A): void;
   /** Desarma a espera sem rodar. */

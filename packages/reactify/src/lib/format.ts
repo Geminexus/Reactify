@@ -192,7 +192,8 @@ export type PluralForms = {
 };
 
 /**
- * A forma de `forms` para `count` no `locale`, com `#` trocado pela contagem.
+ * A forma de `forms` para `count` (inteiro: uma contagem) no `locale`, com `#`
+ * trocado pela contagem.
  * Atenção: em português o `Intl` põe o 0 em `one` ("0 pedido"); passe a chave
  * `0` quando a contagem pode ser zero.
  *

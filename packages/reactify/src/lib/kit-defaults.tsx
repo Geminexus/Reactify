@@ -106,7 +106,8 @@ export type CustomizationKey = "className" | "classNames" | "slots" | "slotProps
 /**
  * `Pick<P, K>` somado do `slotProps` de `P`, quando `P` tem essa prop: toda
  * peça com `slotProps` aceita o padrão dele sem listá-lo em cada chave. Sem
- * a prop, é o próprio `Pick`.
+ * a prop, é o próprio `Pick`. Chave escrita como tipo literal (não `Pick`)
+ * não ganha o `slotProps`: acrescente-o à mão quando a peça ganhar a prop.
  */
 type PickDefaults<P, K extends keyof P> = Pick<P, K> &
   ("slotProps" extends keyof P ? Pick<P, "slotProps" & keyof P> : unknown);
@@ -321,22 +322,19 @@ export interface KitComponentDefaults {
     "variant" | "keepMounted" | "direction" | "align" | "className" | "classNames" | "slots"
   >;
   /**
-   * Tempos que a pessoa percebe, em ms. Valem para as peças do kit e para os
-   * hooks públicos. A instância vence (o `delay` do `useDebouncedCallback`, o
-   * `timeout` do `useCopy`); depois vem o `KitDefaults` mais interno.
+   * Tempos que a pessoa percebe, em ms. A instância vence (o `delay` do
+   * `useDebouncedCallback`); depois vem o `KitDefaults` mais interno.
    */
   Timing: {
     /**
-     * Pausa na digitação antes de buscar ou filtrar: `useDebouncedValue` e
-     * `useDebouncedCallback` sem `delay`, a busca do `AutocompleteField` com
-     * `loadOptions`, o filtro de texto do `TableFilters` e o campo de busca
-     * (E5). Padrão 300.
+     * Pausa na digitação: lida por `useDebouncedValue` e
+     * `useDebouncedCallback` quando chamados sem `delay`. Padrão 300.
      */
     debounce?: number;
     /**
-     * Quanto o "feito" fica à vista: o sucesso do `Button` e do envio do
-     * `FormBuilder`, o `copied` do `useCopy` e o "Copiado" do `CodeBlock`.
-     * Padrão 2000.
+     * Quanto o "feito" fica à vista. Reservado: ainda sem leitor. As peças do
+     * kit (sucesso do `Button`, envio do `FormBuilder`, "Copiado") passam a
+     * lê-lo em versão futura. Padrão 2000.
      */
     success?: number;
   };
@@ -349,11 +347,6 @@ export interface KitComponentDefaults {
   Tooltip: PickDefaults<TooltipProps, "delay" | "align" | "className" | "classNames">;
   TruncatedText: PickDefaults<TruncatedTextProps, "className" | "classNames">;
 }
-
-/** Padrão de `Timing.debounce`, em ms. */
-export const DEFAULT_DEBOUNCE_MS = 300;
-/** Padrão de `Timing.success`, em ms. */
-export const DEFAULT_SUCCESS_MS = 2000;
 
 export type KitComponentName = keyof KitComponentDefaults;
 
@@ -670,6 +663,13 @@ export function useKitDefaults<
   // Na peça sem estado, a função da instância sai já aqui, com aviso.
   const ownClassNames = instanceClassNames(component, given.classNames);
   const sameClassNames = ownClassNames === given.classNames;
+  // Memoizado (antes do retorno antecipado, para a ordem dos hooks): a
+  // referência fica estável entre renders, e `ref` em `slotProps` não recria
+  // a função composta a cada render.
+  const resolvedSlotProps = useMemo(
+    () => (levels.length > 0 ? resolveSlotProps(levels, component, given.slotProps) : undefined),
+    [levels, component, given.slotProps],
+  );
   if (levels.length === 0 && !("hide" in given) && sameClassNames) return props;
   const resolved: Record<string, unknown> = { ...given };
   delete resolved.hide;
@@ -692,8 +692,7 @@ export function useKitDefaults<
     if (classNames !== undefined) resolved.classNames = classNames;
     const slots = resolveSlots(levels, component, given.slots);
     if (slots !== undefined) resolved.slots = slots;
-    const slotProps = resolveSlotProps(levels, component, given.slotProps);
-    if (slotProps !== undefined) resolved.slotProps = slotProps;
+    if (resolvedSlotProps !== undefined) resolved.slotProps = resolvedSlotProps;
   }
   if (hidden) {
     resolved.className = cn(resolved.className as string | undefined, hidden);

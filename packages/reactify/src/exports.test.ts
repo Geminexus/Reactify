@@ -248,6 +248,8 @@ describe("fronteira do pacote (dist)", () => {
     // do confirm, conteúdo de célula) seguem nos subcaminhos `components/…`, mas
     // não entram na API da raiz: tirá-las depois seria quebra.
     const internalNames = [
+      "DEFAULT_DEBOUNCE_MS",
+      "DEFAULT_SUCCESS_MS",
       "TextFieldRenderer",
       "TextareaFieldRenderer",
       "NumberFieldRenderer",
