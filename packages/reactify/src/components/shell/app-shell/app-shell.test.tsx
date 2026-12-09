@@ -437,6 +437,32 @@ describe("AppShell: rolagem ao topo e breakpoint de celular", () => {
     windowScroll.mockRestore();
   });
 
+  it("useAppShell().scroll diz quem rola: document só no celular com scroll=document", () => {
+    const seen: string[] = [];
+    function Probe() {
+      seen.push(useAppShell()?.scroll ?? "nenhum");
+      return null;
+    }
+    const tree = (scroll: "main" | "document") => (
+      <AppShell scroll={scroll}>
+        <Probe />
+      </AppShell>
+    );
+
+    stubMatchMedia(phone);
+    const phoneDocument = render(tree("document"));
+    expect(seen.at(-1)).toBe("document");
+    phoneDocument.unmount();
+
+    const phoneMain = render(tree("main"));
+    expect(seen.at(-1)).toBe("main");
+    phoneMain.unmount();
+
+    stubMatchMedia(desktop);
+    render(tree("document"));
+    expect(seen.at(-1)).toBe("main");
+  });
+
   it("useAppShell().mainRef aponta para o <main>", () => {
     stubMatchMedia(desktop);
     let mainRef: NonNullable<ReturnType<typeof useAppShell>>["mainRef"] | undefined;

@@ -1,6 +1,7 @@
 import { createContext, useContext, type RefObject } from "react";
 
 import type { NavConfig } from "../nav/nav";
+import type { AppShellScroll } from "./app-shell";
 
 /**
  * Acabamento da casca: `flat` (regiões coladas, separadas por filetes) ou
@@ -61,8 +62,15 @@ export interface AppShellState {
    */
   activeId: string | undefined;
   /**
-   * O `<main>` da casca (`null` antes de montar), para o app rolar a página ou
-   * medir o conteúdo.
+   * Quem rola a página agora, com o mesmo valor do `data-scroll` da raiz:
+   * `"document"` só no celular com `scroll="document"`; senão, `"main"`.
+   */
+  scroll: AppShellScroll;
+  /**
+   * O `<main>` da casca (`null` antes de montar), sempre o elemento, para
+   * medir o conteúdo. Com `scroll === "document"` ele não rola: para rolar ou
+   * observar, use a janela (`window.scrollTo`, `IntersectionObserver` com
+   * `root: null`).
    */
   mainRef: RefObject<HTMLElement | null>;
 }
