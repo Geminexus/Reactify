@@ -98,6 +98,10 @@ export interface PageHeaderSlotVars {
   renderDefault: () => ReactNode;
   title?: ReactNode;
   description?: ReactNode;
+  /** A linha de identificação (`meta`): o código e o carimbo. */
+  meta?: ReactNode;
+  /** O ícone da placa ao lado do título (`icon`). */
+  icon?: ReactNode;
   /**
    * A trilha que vai dentro do cabeçalho (`breadcrumbsPlacement="bottom"`).
    * Com `top`, a trilha fica acima do cabeçalho, fora do slot, e aqui vem
@@ -154,7 +158,9 @@ export interface PageProps
    * `<header>` em volta: preso com `stickyHeader`, a altura em
    * `--page-header-height`, o lugar da `saveBar`, a sangria até as calhas e
    * a aparência do `headerVariant` (troque-a por `classNames.header`). Vale
-   * mesmo sem `title`. Os slots `title`, `description` e `actions` seguem
+   * mesmo sem `title`: um nó ou uma função montam o cabeçalho (a função que
+   * devolve `null` deixa o `<header>` vazio, com o fio); `null` ou `false`
+   * não montam nada. Os slots `title`, `description` e `actions` seguem
    * valendo dentro do `renderDefault`.
    *
    * @example

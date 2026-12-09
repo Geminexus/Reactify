@@ -40,10 +40,17 @@ import { cn } from "../../../lib/utils";
 /**
  * As partes da Drawer, para `classNames`: `header`, `content` (a área que
  * rola, com a `nav` ou o `children`), `footer`, `railToggle` (o botão que
- * fixa o rail) e as partes da lista de navegação (`navListParts`: `nav`,
+ * fixa o rail), `close` (o X da temporária, no fim do header) e as partes da lista de navegação (`navListParts`: `nav`,
  * `sectionLabel`, `item` e `submenu`), repassadas a ela.
  */
-export const drawerParts = ["header", "content", "footer", "railToggle", ...navListParts] as const;
+export const drawerParts = [
+  "header",
+  "content",
+  "footer",
+  "railToggle",
+  "close",
+  ...navListParts,
+] as const;
 export type DrawerPart = (typeof drawerParts)[number];
 
 /**
@@ -462,9 +469,11 @@ export function Drawer(allProps: DrawerProps) {
             undefined,
             // O X da própria drawer: alvo de toque de 44px, no fim da linha do header.
             <SheetClose
+              data-slot="drawer-close"
               className={cn(
                 "ms-auto -me-3 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-foreground",
                 "transition-colors duration-(--duration-fast) ease-enter hover:bg-sidebar-accent focus-visible:focus-outline",
+                classNames?.close,
               )}
             >
               <KitIcon name="close" />
