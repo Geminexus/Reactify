@@ -19,8 +19,6 @@ import { KitIcon } from "../../../lib/kit-icon";
 import type { ResponsiveTables } from "../../../lib/responsive-classes";
 import { buttonHeights, buttonPillRadiusTables, type ButtonSizeName } from "./button-sizes";
 
-export { buttonHeights, buttonPillRadiusTables, type ButtonSizeName };
-
 /*
  * Peças internas do `Button`: o motivo do desabilitado, o sucesso que volta
  * sozinho e o conteúdo carregando. Nada daqui sai pela raiz do pacote.

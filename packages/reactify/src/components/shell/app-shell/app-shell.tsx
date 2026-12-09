@@ -267,10 +267,10 @@ export function AppShell(allProps: AppShellProps) {
   const { activeId } = useNavActive(nav, ownActiveId, { useShellNav: false });
   // O `navItemProps` entra no contexto por uma função estável que chama a última
   // escrita: uma função nova a cada render não invalida o contexto.
+  // Gravada no render (não num efeito): Drawer e BottomNav chamam o `itemProps`
+  // no render deles, e um efeito os deixaria um render atrasados.
   const navItemPropsRef = useRef(ownNavItemProps);
-  useLayoutEffect(() => {
-    navItemPropsRef.current = ownNavItemProps;
-  });
+  navItemPropsRef.current = ownNavItemProps;
   const stableNavItemProps = useCallback<NavItemPropsFn>(
     (item, state) => navItemPropsRef.current?.(item, state),
     [],

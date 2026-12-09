@@ -1,7 +1,8 @@
-import { useId, type ReactElement, type ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 
 import type { LinkRenderer, LinkRenderProps } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
+import { useReasonDescription } from "./nav-menu-items";
 import {
   disabledReason,
   isNavAction,
@@ -112,13 +113,13 @@ function DisabledNavLink({
   onClick,
   ...rest
 }: LinkRenderProps & { reason: string | undefined; children: ReactNode }) {
-  const reasonId = useId();
+  const description = useReasonDescription(reason);
   return (
     <a
       {...rest}
       role="link"
       aria-disabled="true"
-      aria-describedby={reason ? reasonId : undefined}
+      aria-describedby={description.describedBy}
       tabIndex={0}
       className={cn(className, "cursor-not-allowed opacity-50 hover:bg-transparent")}
       onClick={(event) => {
@@ -127,12 +128,7 @@ function DisabledNavLink({
       }}
     >
       {children}
-      {/* `hidden`: o motivo descreve o link, mas não entra no nome dele. */}
-      {reason && (
-        <span id={reasonId} hidden>
-          {reason}
-        </span>
-      )}
+      {description.text}
     </a>
   );
 }

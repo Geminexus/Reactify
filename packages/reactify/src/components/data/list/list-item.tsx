@@ -14,6 +14,7 @@ import type { KitDensity } from "../../../foundations/vocabulary";
 import type { Responsive } from "../../../lib/breakpoints";
 import { disabledReasonText } from "../../../lib/disabled-reason";
 import { warnOnce } from "../../../lib/dev-warning";
+import { textOf } from "../../../lib/item-text";
 import { SUBTREE_DENSITY, useDensityClass } from "../../../lib/use-density-class";
 import { IconSlot } from "../../../lib/icon-slot";
 import { listItemPresence } from "../../../lib/presence";
@@ -33,7 +34,6 @@ import {
   ListItemMedia,
   ListItemMeta,
   ListItemReason,
-  plainText,
   ListItemStatus,
   ListItemTitle,
   ListRowContext,
@@ -243,7 +243,7 @@ export function ListItem(allProps: ListItemProps) {
     description: false,
     actionsConfig: false,
   }).current;
-  const [titleText, setTitleText] = useState(() => plainText(title));
+  const [titleText, setTitleText] = useState(() => textOf(title, undefined, undefined));
   useItemWarnings({
     seen,
     composed,
