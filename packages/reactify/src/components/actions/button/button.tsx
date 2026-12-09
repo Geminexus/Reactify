@@ -3,16 +3,14 @@ import { Button as ButtonPrimitive } from "@base-ui/react/button";
 
 import {
   buttonBlockTables,
-  buttonPillRadiusTables,
-  buttonHeights,
   ButtonSiblings,
   buttonSizeTables,
   LoadingContent,
   SUCCESS_VISIBLE_MS,
   SuccessLayers,
   useSuccessVisible,
-  type ButtonSizeName,
 } from "./button-parts";
+import { buttonHeights, buttonPillRadiusTables, type ButtonSizeName } from "./button-sizes";
 import { cn } from "../../../lib/utils";
 import { useKit, type LinkRenderProps } from "../../../lib/kit-provider";
 import { useAnnounce } from "../../../lib/announcer";

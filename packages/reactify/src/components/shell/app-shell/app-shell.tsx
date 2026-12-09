@@ -1,6 +1,8 @@
 import {
+  useCallback,
   useLayoutEffect,
   useMemo,
+  useRef,
   useState,
   type ComponentProps,
   type CSSProperties,
@@ -243,7 +245,7 @@ export function AppShell(allProps: AppShellProps) {
     end,
     mobileNav,
     nav,
-    navItemProps,
+    navItemProps: ownNavItemProps,
     activeId: ownActiveId,
     footer,
     variant: ownVariant = "flat",
@@ -263,6 +265,17 @@ export function AppShell(allProps: AppShellProps) {
   // Os próprios `nav` e `activeId` da casca: o `useNavActive` não lê o shell
   // aqui (o contexto é o de fora), só resolve pelo `currentPath`.
   const { activeId } = useNavActive(nav, ownActiveId, { useShellNav: false });
+  // O `navItemProps` entra no contexto por uma função estável que chama a última
+  // escrita: uma função nova a cada render não invalida o contexto.
+  const navItemPropsRef = useRef(ownNavItemProps);
+  useLayoutEffect(() => {
+    navItemPropsRef.current = ownNavItemProps;
+  });
+  const stableNavItemProps = useCallback<NavItemPropsFn>(
+    (item, state) => navItemPropsRef.current?.(item, state),
+    [],
+  );
+  const navItemProps = ownNavItemProps === undefined ? undefined : stableNavItemProps;
   // No servidor a consulta "casa": o HTML sai com o layout do desktop.
   const isMobile = !useBreakpoint(mobileBreakpoint);
   // O documento só rola no celular: no desktop, o `main` segue o scroller.

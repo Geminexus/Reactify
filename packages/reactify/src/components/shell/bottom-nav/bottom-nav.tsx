@@ -8,11 +8,8 @@ import {
   type ReactNode,
 } from "react";
 
-// Primeiro: o `kit-defaults` carrega o `Button` antes do `button-parts`, que fecha um ciclo de módulos.
-import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { textOf } from "../../../lib/item-text";
 
-import { ReasonTooltip } from "../../actions/button/button-parts";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,8 +31,9 @@ import {
 import { resolvePartClass, type ClassNames, type StateAttribute } from "../../../lib/customization";
 import { renderNavLink, withItemProps } from "../nav/render-nav-link";
 import { NavIconBadge, NavItemLabel } from "../nav/nav-badge";
-import { FlyoutChild, testId } from "../nav/nav-menu-items";
+import { FlyoutChild, ItemTip, testId } from "../nav/nav-menu-items";
 import { warnOnce } from "../../../lib/dev-warning";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import { useNavActive } from "../nav/use-nav-active";
 import { cn } from "../../../lib/utils";
@@ -87,7 +85,7 @@ export interface BottomNavProps extends Omit<ComponentProps<"nav">, "children">,
   activeId?: string;
   /** Nome acessível do `<nav>`. Padrão: a mensagem `mainNavigation` do kit. */
   label?: string;
-
+  /** Classes por parte (`bottomNavParts`); somam às do kit. */
   classNames?: ClassNames<BottomNavPart>;
 }
 
@@ -108,12 +106,14 @@ export interface BottomNavProps extends Omit<ComponentProps<"nav">, "children">,
 // negrito só cabe sem o respiro extra do degrau. Sem degrau, o visual é o
 // mesmo. O ícone fica no topo (`justify-start`): com um rótulo de duas linhas,
 // os ícones seguem na mesma linha.
-const disabledClass = "cursor-not-allowed opacity-50 hover:bg-transparent";
-
 const itemClass = cn(
   "flex min-h-11 min-w-11 flex-auto flex-col items-center justify-start gap-0.5 rounded-full px-[min(var(--spacing),calc(0.25rem*var(--kit-scale-app)))] py-1 text-[length:min(var(--text-meta),calc(0.875rem*var(--kit-scale-app)))] leading-[min(var(--text-meta--line-height),calc(1.25rem*var(--kit-scale-app)))] text-muted-foreground",
   "transition-colors duration-(--duration-fast) ease-enter hover:text-foreground focus-visible:focus-outline-inset",
 );
+
+// Desabilitado: sem o realce do hover (fundo e texto).
+const disabledClass =
+  "cursor-not-allowed opacity-50 hover:bg-transparent hover:text-muted-foreground";
 
 /**
  * Barra de navegação do celular, uma pílula flutuante com os itens
@@ -219,16 +219,6 @@ function ItemBody({
   );
 }
 
-// Com motivo (desabilitado), a dica abre no mouse, no foco e no toque.
-function Reason({ reason, children }: { reason: string | undefined; children: ReactElement }) {
-  if (reason === undefined) return children;
-  return (
-    <ReasonTooltip reason={reason}>
-      {children as ReactElement<ComponentProps<"button">>}
-    </ReasonTooltip>
-  );
-}
-
 // As classes e marcas de estado do botão da barra, iguais nos três tipos de item.
 function barItemProps(
   { active, disabled }: { active: boolean; disabled: boolean },
@@ -267,7 +257,11 @@ function LinkEntry({ link, activeId, classNames, itemProps }: EntryProps & { lin
       { ...state, level: 1 },
     ),
   );
-  return <Reason reason={disabledReason(link.disabled)}>{element}</Reason>;
+  return (
+    <ItemTip reason={disabledReason(link.disabled)} side="top">
+      {element}
+    </ItemTip>
+  );
 }
 
 // A ação é um `button`. Desabilitada, segue focável (a dica abre no foco),
@@ -286,10 +280,24 @@ function ActionEntry({ action, classNames, itemProps }: EntryProps & { action: N
     { ...state, level: 1 },
   );
   return (
-    <Reason reason={reason}>
+    <ItemTip reason={reason} side="top">
       <ActionButton {...props} action={action} reason={reason} />
-    </Reason>
+    </ItemTip>
   );
+}
+
+// O motivo do desabilitado como descrição acessível: o `id` para o
+// `aria-describedby` e o texto oculto que o `id` aponta.
+function useReasonDescription(reason: string | undefined) {
+  const id = useId();
+  return {
+    describedBy: reason ? id : undefined,
+    text: reason ? (
+      <span id={id} hidden>
+        {reason}
+      </span>
+    ) : null,
+  };
 }
 
 // Componente (e não elemento solto) para ter o `useId` do motivo e receber do
@@ -301,25 +309,21 @@ function ActionButton({
   onClick,
   ...rest
 }: ComponentPropsWithRef<"button"> & { action: NavAction; reason: string | undefined }) {
-  const reasonId = useId();
+  const description = useReasonDescription(reason);
   const disabled = Boolean(action.disabled);
   return (
     <button
       type="button"
       {...rest}
       aria-disabled={disabled || undefined}
-      aria-describedby={disabled && reason ? reasonId : undefined}
+      aria-describedby={disabled ? description.describedBy : undefined}
       onClick={(event) => {
         if (!disabled) action.onSelect();
         onClick?.(event);
       }}
     >
       <ItemBody item={action} />
-      {disabled && reason && (
-        <span id={reasonId} hidden>
-          {reason}
-        </span>
-      )}
+      {disabled && description.text}
     </button>
   );
 }
@@ -329,9 +333,9 @@ function ActionButton({
 // descrito pelo motivo. O `aria-haspopup` e o `aria-expanded` vêm do Base UI.
 function GroupEntry({ group, activeId, classNames, itemProps }: EntryProps & { group: NavGroup }) {
   const [open, setOpen] = useState(false);
-  const reasonId = useId();
   const disabled = Boolean(group.disabled);
   const reason = disabledReason(group.disabled);
+  const description = useReasonDescription(reason);
   const active = !disabled && groupContains(group, activeId);
   const state = { active, disabled };
   const props = withItemProps(
@@ -341,7 +345,9 @@ function GroupEntry({ group, activeId, classNames, itemProps }: EntryProps & { g
         cn("data-popup-open:bg-accent", resolvePartClass(classNames?.item, state)),
       ),
       ...(disabled ? { "aria-disabled": "true" as const } : {}),
-      ...(disabled && reason ? { "aria-describedby": reasonId } : {}),
+      ...(disabled && description.describedBy
+        ? { "aria-describedby": description.describedBy }
+        : {}),
       ...testId(group),
     },
     itemProps,
@@ -350,16 +356,12 @@ function GroupEntry({ group, activeId, classNames, itemProps }: EntryProps & { g
   );
   return (
     <DropdownMenu open={open && !disabled} onOpenChange={(next) => setOpen(next && !disabled)}>
-      <Reason reason={reason}>
+      <ItemTip reason={reason} side="top">
         <DropdownMenuTrigger {...props}>
           <ItemBody item={group} />
-          {disabled && reason && (
-            <span id={reasonId} hidden>
-              {reason}
-            </span>
-          )}
+          {disabled && description.text}
         </DropdownMenuTrigger>
-      </Reason>
+      </ItemTip>
       <DropdownMenuContent
         side="top"
         align="center"

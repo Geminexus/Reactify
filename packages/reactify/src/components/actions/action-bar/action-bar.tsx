@@ -3,7 +3,7 @@ import { useEffect, useId, useState, type HTMLAttributes, type ReactNode } from 
 import { ActionButton } from "./action-button";
 import { fitActions, type FitItem } from "./fit-actions";
 import { Button } from "../button/button";
-import { buttonHeights } from "../button/button-parts";
+import { buttonHeights } from "../button/button-sizes";
 import {
   ActionMenu,
   actionIcon,
