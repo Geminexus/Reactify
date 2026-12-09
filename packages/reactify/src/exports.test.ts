@@ -405,7 +405,7 @@ describe("fronteira do pacote (dist)", () => {
     expect(written).toMatchObject({ "--brand": "#7c3aed", "data-size": "large" });
   });
 
-  it("os CSS públicos existem e não importam shadcn nem tw-animate-css", () => {
+  it("os CSS públicos existem e não importam shadcn, tw-animate-css nem sonner", () => {
     expect(relativeToDist(cssFiles)).toEqual([
       "foundations/breakpoints.css",
       "foundations/density.css",
@@ -418,6 +418,10 @@ describe("fronteira do pacote (dist)", () => {
     const theme = readFileSync(path.join(distDir, "styles/theme.css"), "utf8");
     expect(theme).not.toContain('@import "shadcn');
     expect(theme).not.toContain('@import "tw-animate-css');
+    expect(theme).not.toContain('@import "sonner');
+    // A folha do sonner e a regra do Base UI vêm no build, sem `<style>` injetado (CSP).
+    expect(theme).toContain("[data-sonner-toaster]");
+    expect(theme).toContain(".base-ui-disable-scrollbar");
     // O conteúdo dos dois veio embutido, e as diretivas do Tailwind seguem cruas.
     expect(theme).toContain("@custom-variant data-open");
     expect(theme).toContain("@property --tw-animation-delay");

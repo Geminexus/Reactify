@@ -1,8 +1,8 @@
 // Monta o CSS publicado em `dist`, espelhando `src` (styles e foundations).
 //
-// O `@import` de pacote de terceiros (`shadcn/tailwind.css`, `tw-animate-css`)
-// é resolvido no `node_modules` e embutido no lugar, para o consumidor não
-// precisar desses pacotes. O `@import` relativo fica como está, e as diretivas
+// O `@import` de pacote de terceiros (`shadcn/tailwind.css`, `tw-animate-css`,
+// `sonner/dist/styles.css`) é resolvido no `node_modules` e embutido no lugar, para o
+// consumidor não precisar desses pacotes. O `@import` relativo fica como está, e as diretivas
 // do Tailwind (`@theme`, `@custom-variant`, `@utility`...) seguem cruas: quem
 // compila é o Tailwind do consumidor. Roda em container (`make code:build`).
 import { existsSync, globSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
