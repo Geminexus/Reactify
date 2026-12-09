@@ -10,11 +10,39 @@ import { IconSlot } from "../../../lib/icon-slot";
 import { KitIcon } from "../../../lib/kit-icon";
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
-import { actionIcon, disabledReason, visibleActions, type ActionConfig } from "./action-config";
+import { mergeItemProps } from "../../../lib/item-props";
+import {
+  actionIcon,
+  actionItemState,
+  disabledReason,
+  visibleActions,
+  type ActionConfig,
+  type ActionItemPropsFn,
+} from "./action-config";
 import { runAction } from "./run-action";
 
 /** As partes dos itens que os dois menus (`ActionMenu`, `ContextMenu`) repassam. */
 export type ActionMenuItemsPart = "item" | "icon" | "reason" | "separator";
+
+/** O prefixo do `data-slot` dos itens: o da raiz do menu que os desenha. */
+export type ActionMenuItemsSlot = "action-menu" | "context-menu";
+
+// Os atributos de estado do item são do kit: o `itemProps` não os troca.
+const actionOwnedKeys = [
+  "role",
+  "tabIndex",
+  "aria-disabled",
+  "aria-busy",
+  "data-variant",
+  "data-disabled",
+] as const;
+
+interface ItemsProps {
+  classNames?: ClassNames<ActionMenuItemsPart>;
+  /** Props do elemento de cada item (`itemProps` da peça). */
+  itemProps?: ActionItemPropsFn;
+  slot: ActionMenuItemsSlot;
+}
 
 /**
  * Os itens de um menu de ações, para dentro de um `Menu` ou `ContextMenu` do
@@ -23,24 +51,24 @@ export type ActionMenuItemsPart = "item" | "icon" | "reason" | "separator";
  */
 export function ActionMenuItems({
   actions,
-  classNames,
-}: {
-  actions: ReadonlyArray<ActionConfig>;
-  classNames?: ClassNames<ActionMenuItemsPart>;
-}) {
+  ...shared
+}: ItemsProps & { actions: ReadonlyArray<ActionConfig> }) {
   const visible = visibleActions(actions);
   const regular = visible.filter((action) => !action.destructive);
   const destructive = visible.filter((action) => action.destructive);
   return (
     <>
       {regular.map((action) => (
-        <ActionMenuItem key={action.id} action={action} classNames={classNames} />
+        <ActionMenuItem key={action.id} action={action} {...shared} />
       ))}
       {regular.length > 0 && destructive.length > 0 && (
-        <DropdownMenuSeparator className={classNames?.separator} />
+        <DropdownMenuSeparator
+          data-slot={`${shared.slot}-separator`}
+          className={shared.classNames?.separator}
+        />
       )}
       {destructive.map((action) => (
-        <ActionMenuItem key={action.id} action={action} classNames={classNames} />
+        <ActionMenuItem key={action.id} action={action} {...shared} />
       ))}
     </>
   );
@@ -49,10 +77,9 @@ export function ActionMenuItems({
 function ActionMenuItem({
   action,
   classNames,
-}: {
-  action: ActionConfig;
-  classNames?: ClassNames<ActionMenuItemsPart>;
-}) {
+  itemProps,
+  slot,
+}: ItemsProps & { action: ActionConfig }) {
   const labelId = useId();
   const reasonId = useId();
   const { linkRenderer: renderLink, icons } = useKit();
@@ -72,6 +99,7 @@ function ActionMenuItem({
         {reason && (
           <span
             id={reasonId}
+            data-slot={`${slot}-reason`}
             className={cn("text-meta font-normal whitespace-normal", classNames?.reason)}
           >
             {reason}
@@ -87,6 +115,10 @@ function ActionMenuItem({
     classNames?.item,
   );
   const variant = action.destructive ? "destructive" : "default";
+  // As props do app no elemento do item, mescladas às do kit (o kit vence no
+  // estado; classes somam; o clique do kit roda antes do do app).
+  const withItemProps = <K extends Record<string, unknown>>(kit: K) =>
+    mergeItemProps(kit, itemProps?.(action, actionItemState(action)), actionOwnedKeys);
 
   // Navegação habilitada vira link; desabilitada, item comum (link não tem
   // estado desabilitado).
@@ -98,10 +130,13 @@ function ActionMenuItem({
         // elemento devolvido vencem as do item.
         render={renderLink(action.href, content, {})}
         closeOnClick
-        // Link não pergunta: o `runAction` avisa em dev se vier `confirm`.
-        onClick={() => void runAction(action)}
-        aria-labelledby={labelId}
-        className={className}
+        {...withItemProps({
+          "data-slot": `${slot}-item`,
+          // Link não pergunta: o `runAction` avisa em dev se vier `confirm`.
+          onClick: () => void runAction(action),
+          "aria-labelledby": labelId,
+          className,
+        })}
       >
         {content}
       </DropdownMenuLinkItem>
@@ -111,13 +146,16 @@ function ActionMenuItem({
   return (
     <DropdownMenuItem
       variant={variant}
-      disabled={Boolean(action.disabled) || action.loading === true}
-      // O menu fecha no clique; a confirmação, se houver, abre em seguida.
-      onClick={() => void runAction(action)}
-      aria-busy={action.loading || undefined}
-      aria-labelledby={labelId}
-      aria-describedby={reason ? reasonId : undefined}
-      className={className}
+      disabled={actionItemState(action).disabled}
+      {...withItemProps({
+        "data-slot": `${slot}-item`,
+        // O menu fecha no clique; a confirmação, se houver, abre em seguida.
+        onClick: () => void runAction(action),
+        "aria-busy": action.loading || undefined,
+        "aria-labelledby": labelId,
+        "aria-describedby": reason ? reasonId : undefined,
+        className,
+      })}
     >
       {content}
     </DropdownMenuItem>

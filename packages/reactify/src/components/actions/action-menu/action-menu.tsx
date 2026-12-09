@@ -20,9 +20,9 @@ import { useKit } from "../../../lib/kit-provider";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
-import type { ClassNames } from "../../../lib/customization";
+import type { ClassNames, StateAttribute } from "../../../lib/customization";
 import type { KitRounded } from "../../../foundations/vocabulary";
-import { visibleActions, type ActionConfig } from "./action-config";
+import { visibleActions, type ActionConfig, type ActionItemPropsFn } from "./action-config";
 import { ActionMenuItems } from "./action-menu-items";
 
 // A forma da ação mora em `action-config.ts` (sem ciclo com os itens); a API
@@ -32,6 +32,8 @@ export {
   disabledReason,
   visibleActions,
   type ActionConfig,
+  type ActionItemPropsFn,
+  type ActionItemState,
   type ActionOverflow,
   type ActionPriority,
 } from "./action-config";
@@ -44,6 +46,24 @@ export {
  */
 export const actionMenuParts = ["popup", "item", "icon", "reason", "separator"] as const;
 export type ActionMenuPart = (typeof actionMenuParts)[number];
+
+/**
+ * Os atributos `data-*` estáveis do menu (`StateAttribute`), no item. O
+ * `data-highlighted` (o item em foco) vem do Base UI.
+ */
+export const actionMenuStates = [
+  {
+    part: "item",
+    attr: "data-variant",
+    values: ["default", "destructive"],
+    when: "`destructive`: a ação apaga ou interrompe (`destructive`); `default`: as demais.",
+  },
+  {
+    part: "item",
+    attr: "data-disabled",
+    when: "A ação não roda: `disabled` (com ou sem motivo) ou `loading`.",
+  },
+] as const satisfies readonly StateAttribute<ActionMenuPart>[];
 
 /**
  * As props nativas do botão (`id`, `data-*`, `aria-*`, handlers) vão ao
@@ -77,6 +97,21 @@ export interface ActionMenuProps
    * do rótulo), `destructive?`, `loading?` e `confirm?` (pergunta antes de rodar).
    */
   actions: ReadonlyArray<ActionConfig>;
+  /**
+   * Props do elemento de cada item (`ActionItemPropsFn`): eventos, `data-*`,
+   * `aria-*`, `className` e `style`. O kit vence no estado do item; classes
+   * somam; o clique do kit (o `onSelect`, a confirmação) roda antes do seu.
+   *
+   * @example
+   * itemProps={(action) => ({ "data-testid": `acao-${action.id}` })}
+   */
+  itemProps?: ActionItemPropsFn;
+  /** Menu aberto (controlado). Sem ele, o menu guarda o próprio estado. */
+  open?: boolean;
+  /** Começa aberto (não controlado). Padrão: `false`. */
+  defaultOpen?: boolean;
+  /** Pedido de abrir ou fechar (o ativador, um item escolhido, Esc, clique fora). */
+  onOpenChange?: (open: boolean) => void;
   /**
    * Nome acessível do ativador; vence o `aria-label` passado ao `ActionMenu`.
    * No botão de reticências, sem ele, vale o `moreActions` das mensagens. Com
@@ -116,6 +151,10 @@ function elementHasOwnName(element: HTMLElement): boolean {
 export function ActionMenu(allProps: ActionMenuProps) {
   const {
     actions,
+    itemProps,
+    open,
+    defaultOpen,
+    onOpenChange,
     trigger,
     label,
     rounded,
@@ -220,13 +259,19 @@ export function ActionMenu(allProps: ActionMenuProps) {
   }
 
   return (
-    <DropdownMenu>
+    <DropdownMenu open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger render={activator} />
       <DropdownMenuContent
+        data-slot="action-menu-popup"
         align="end"
         className={cn("w-auto max-w-80 min-w-52", classNames?.popup)}
       >
-        <ActionMenuItems actions={actions} classNames={classNames} />
+        <ActionMenuItems
+          slot="action-menu"
+          actions={actions}
+          classNames={classNames}
+          itemProps={itemProps}
+        />
       </DropdownMenuContent>
     </DropdownMenu>
   );

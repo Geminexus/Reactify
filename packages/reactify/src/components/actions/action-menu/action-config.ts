@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 
+import type { ItemDomProps } from "../../../lib/customization";
 import { disabledReasonText } from "../../../lib/disabled-reason";
 import type { KitIcons } from "../../../lib/icons";
+import { textOf } from "../../../lib/item-text";
 import type { ConfirmOptions } from "../../feedback/confirm-dialog/confirm-dialog";
 
 // A forma da ação e as leituras dela, sem componente: o menu, os itens, a
@@ -11,8 +13,22 @@ import type { ConfirmOptions } from "../../feedback/confirm-dialog/confirm-dialo
 interface ActionBase {
   /** Chave estável da ação na lista. */
   id: string;
-  /** Verbo do que acontece ("Duplicar", "Exportar"); é o nome acessível. */
-  label: string;
+  /**
+   * Verbo do que acontece ("Duplicar", "Exportar"): o texto do item ou do
+   * botão e o nome acessível. Aceita nó (`<>Exportar <Badge>novo</Badge></>`);
+   * nó que não é texto pede `textValue`, usado onde o kit precisa de texto.
+   */
+  label: ReactNode;
+  /**
+   * O texto do `label` quando ele é nó: o verbo padrão do botão de confirmar
+   * (`confirm` sem `confirmLabel`), a medida do recolher na `ActionBar` e a
+   * busca da `CommandPalette`. Sem ele, com `label` em nó, o kit avisa em dev.
+   * Com `label` em texto, não precisa.
+   *
+   * @example
+   * { id: "export", label: <>Exportar <Badge>novo</Badge></>, textValue: "Exportar", onSelect }
+   */
+  textValue?: string;
   /** Ícone (elemento de qualquer biblioteca). Ação destrutiva sem ícone recebe o de alerta. */
   icon?: ReactNode;
   /** `false` tira a ação da tela (sem permissão, sem sentido no contexto). */
@@ -83,6 +99,48 @@ export function visibleActions(actions: ReadonlyArray<ActionConfig>): ActionConf
 /** Motivo de uma ação desabilitada, quando `disabled` é texto não vazio. */
 export function disabledReason(action: Omit<ActionConfig, "id">): string | undefined {
   return disabledReasonText(action.disabled);
+}
+
+/**
+ * O texto do `label` da ação (`textOf`): ele mesmo em texto, senão o
+ * `textValue`. Sem os dois, `undefined` e, com `where`, o aviso em dev de que
+ * falta o `textValue`.
+ */
+export function actionText(
+  action: Pick<ActionConfig, "label" | "textValue">,
+  where: string | undefined,
+): string | undefined {
+  return textOf(action.label, action.textValue, where);
+}
+
+/** O estado de uma ação que o `itemProps` recebe. */
+export interface ActionItemState {
+  /** Desabilitada (`disabled`, com ou sem motivo) ou em andamento (`loading`). */
+  disabled: boolean;
+}
+
+/**
+ * Props do elemento interativo de cada ação (o item do menu, o botão da
+ * barra, o comando da paleta): pré-carregar o destino no hover, marcar para
+ * teste, medir. O kit vence nos atributos que ele mesmo põe (`role`,
+ * `aria-*` de estado, `tabIndex`, `data-*` dos `States`); `className` e
+ * `style` somam; os eventos encadeiam, o do kit primeiro (o `onSelect` e a
+ * confirmação rodam antes do seu `onClick`). Na ação com `href`, as props
+ * chegam ao `linkRenderer`.
+ *
+ * @example
+ * itemProps={(action) => ({ "data-testid": `acao-${action.id}` })}
+ */
+export type ActionItemPropsFn = (
+  action: ActionConfig,
+  state: ActionItemState,
+) => ItemDomProps | undefined;
+
+/** O estado do `itemProps` de uma ação: desabilitada também em andamento. */
+export function actionItemState(
+  action: Pick<ActionConfig, "disabled" | "loading">,
+): ActionItemState {
+  return { disabled: Boolean(action.disabled) || action.loading === true };
 }
 
 /** Ícone a desenhar: a destrutiva nunca fica só no texto (ganha o `warning` do kit). */

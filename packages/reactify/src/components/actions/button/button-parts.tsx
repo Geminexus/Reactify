@@ -12,7 +12,8 @@ import {
   type ReactNode,
 } from "react";
 
-import { Tooltip } from "../../overlay/tooltip/tooltip";
+import { Tooltip, type TooltipProps } from "../../overlay/tooltip/tooltip";
+import { mergeSlotProps } from "../../../lib/customization";
 import { cn } from "../../../lib/utils";
 import { useKit } from "../../../lib/kit-provider";
 import { KitIcon } from "../../../lib/kit-icon";
@@ -171,6 +172,9 @@ export function useSuccessVisible(
 
 type ButtonElement = ReactElement<{ onPointerUp?: PointerEventHandler<HTMLElement> }>;
 
+/** As props do tooltip do motivo que quem desenha o item deixa trocar (`slotProps.tooltip`). */
+export type ReasonTooltipProps = Pick<TooltipProps, "side" | "align" | "className" | "classNames">;
+
 /**
  * O tooltip do motivo, controlado. Abre no mouse e no foco (como todo
  * tooltip) e também no toque, onde não há hover: o Base UI barra o
@@ -184,6 +188,7 @@ export function ReasonTooltip({
   side,
   disabled,
   touch = true,
+  tooltipProps,
 }: {
   reason: string;
   children: ButtonElement;
@@ -193,6 +198,8 @@ export function ReasonTooltip({
   disabled?: boolean;
   /** `false`: o toque não abre a dica (dica só de mouse e foco). */
   touch?: boolean;
+  /** Props da dica (`slotProps.tooltip` da peça); vencem o lado dado e somam as classes. */
+  tooltipProps?: Partial<ReasonTooltipProps>;
 }) {
   const [open, setOpen] = useState(false);
   const trigger = cloneElement(children, {
@@ -201,15 +208,18 @@ export function ReasonTooltip({
       if (touch && event.pointerType !== "mouse") setOpen(true);
     },
   });
+  // `text-balance`: o motivo longo quebra em linhas parelhas, sem viúva.
+  const look = mergeSlotProps<ReasonTooltipProps>(
+    { side, className: "text-meta text-balance" },
+    tooltipProps,
+  );
   return (
-    // `text-balance`: o motivo longo quebra em linhas parelhas, sem viúva.
     <Tooltip
+      {...look}
       content={reason}
-      side={side}
       disabled={disabled}
       open={disabled ? false : open}
       onOpenChange={setOpen}
-      className="text-meta text-balance"
     >
       {trigger}
     </Tooltip>
@@ -277,14 +287,22 @@ export function ButtonSiblings({
   button,
   reason,
   reasonId,
+  tooltipProps,
 }: {
   button: ButtonElement;
   reason: string | undefined;
   reasonId: string;
+  tooltipProps?: Partial<ReasonTooltipProps>;
 }) {
   return (
     <>
-      {reason === undefined ? button : <ReasonTooltip reason={reason}>{button}</ReasonTooltip>}
+      {reason === undefined ? (
+        button
+      ) : (
+        <ReasonTooltip reason={reason} tooltipProps={tooltipProps}>
+          {button}
+        </ReasonTooltip>
+      )}
       {/* O tooltip só existe aberto; a descrição acessível fica sempre. */}
       {reason !== undefined && (
         <span id={reasonId} className="sr-only">

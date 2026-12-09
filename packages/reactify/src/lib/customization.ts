@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 
 import { mergePartClass } from "./part-class";
 import { cn } from "./utils";
@@ -134,6 +134,20 @@ export function renderSlot<V>(
  * slotProps={{ confirmButton: { variant: "tonal" }, dialog: { size: "md" } }}
  */
 export type SlotProps<M> = { [K in keyof M]?: Partial<M[K]> };
+
+/**
+ * Props do elemento interativo de um item (a aba, o item do menu, o botão da
+ * barra), que o `itemProps` de uma peça devolve: eventos, `data-*`, `aria-*`,
+ * `className` e `style`. O kit vence nos atributos que ele mesmo põe (`role`,
+ * `aria-*` de estado, `tabIndex`, os `data-*` dos `States`); `className` e
+ * `style` somam; os eventos encadeiam, o do kit primeiro e o seu depois.
+ *
+ * @example
+ * itemProps={(action) => ({ "data-testid": `acao-${action.id}`, onPointerEnter: preload })}
+ */
+export type ItemDomProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
+  [key: `data-${string}`]: string | undefined;
+};
 
 const isHandlerKey = (key: string) => /^on[A-Z]/.test(key);
 

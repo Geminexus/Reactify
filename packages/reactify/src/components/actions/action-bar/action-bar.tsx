@@ -1,6 +1,13 @@
-import { useEffect, useId, useState, type HTMLAttributes, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useState,
+  type ComponentPropsWithRef,
+  type ReactNode,
+} from "react";
 
-import { ActionButton } from "./action-button";
+import { ActionButton, type ActionButtonSlotProps } from "./action-button";
 import { fitActions, type FitItem } from "./fit-actions";
 import { Button } from "../button/button";
 import { buttonHeights } from "../button/button-sizes";
@@ -9,16 +16,24 @@ import {
   actionIcon,
   visibleActions,
   type ActionConfig,
+  type ActionItemPropsFn,
+  type ActionMenuProps,
   type ActionOverflow,
 } from "../action-menu/action-menu";
+import { actionItemState, actionText } from "../action-menu/action-config";
 import { TruncatedText } from "../../content/truncated-text/truncated-text";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
-import { hasContent, type ClassNames, type StateAttribute } from "../../../lib/customization";
+import {
+  hasContent,
+  mergeSlotProps,
+  type ClassNames,
+  type SlotProps,
+  type StateAttribute,
+} from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
 import { contentWidth, hasBox, useElementMeasure } from "../../../lib/resize-store";
 import { cn } from "../../../lib/utils";
-import type { KitRounded } from "../../../foundations/vocabulary";
 
 /**
  * Superfície da barra. `plain`: solta, sem fundo, para o cabeçalho de uma
@@ -43,11 +58,31 @@ export type ActionBarPart = (typeof actionBarParts)[number];
 export const actionBarStates = [
   {
     part: "root",
+    attr: "data-variant",
+    values: ["plain", "bar"],
+    when: "A superfície em vigor (`variant`).",
+  },
+  {
+    part: "root",
     attr: "data-overflow",
     values: ["none", "partial", "collapsed"],
     when: "`none`: toda ação `auto` à vista (também no servidor e antes de medir); `partial`: parte delas foi para “Mais ações” por falta de largura; `collapsed`: abaixo de `overflowBelow`, só a primária e as `never` à vista.",
   },
 ] as const satisfies readonly StateAttribute<ActionBarPart>[];
+
+/**
+ * As subpeças do kit que a barra desenha, para o `slotProps`. Somam às do kit
+ * (a primária `flat`, as demais `outlined`, o raio aninhado da `bar`) e
+ * vencem os padrões do `Button` e do `ActionMenu`.
+ */
+export interface ActionBarSlotProps {
+  /** O botão da `primaryAction`: `variant`, `color`, `rounded`, `className`, `classNames`. */
+  primaryButton: ActionButtonSlotProps;
+  /** O botão de cada ação comum à vista: `variant`, `color`, `rounded`, `className`, `classNames`. */
+  button: ActionButtonSlotProps;
+  /** O menu "Mais ações": `rounded`, `className` (o botão de reticências) e `classNames`. */
+  overflowMenu: Pick<ActionMenuProps, "rounded" | "className" | "classNames">;
+}
 
 /** O `overflow` em vigor: a destrutiva vai sempre para o menu. */
 function resolveOverflow(action: ActionConfig): ActionOverflow {
@@ -71,7 +106,8 @@ const noButtonSize: { size?: keyof typeof buttonHeights } = {};
 /** Largura da barra, em px, abaixo da qual ela recolhe quando `overflowBelow` não vem. */
 const defaultOverflowBelow = 360;
 
-export interface ActionBarProps extends HTMLAttributes<HTMLDivElement>, KitCommonProps {
+export interface ActionBarProps
+  extends Omit<ComponentPropsWithRef<"div">, "children">, KitCommonProps {
   /**
    * Conteúdo do início da barra, à esquerda ("3 selecionados", um filtro).
    * Encolhe antes das ações. Texto solto (string ou número) corta com o texto
@@ -101,6 +137,24 @@ export interface ActionBarProps extends HTMLAttributes<HTMLDivElement>, KitCommo
    * `Card`, o `false` já vem por padrão.
    */
   overflowBelow?: number | false;
+  /**
+   * Props do elemento de cada ação (`ActionItemPropsFn`): o botão à vista, a
+   * primária e o item de "Mais ações". O kit vence no estado; classes somam;
+   * o clique do kit (o `onSelect`, a confirmação) roda antes do seu.
+   *
+   * @example
+   * itemProps={(action) => ({ "data-testid": `acao-${action.id}` })}
+   */
+  itemProps?: ActionItemPropsFn;
+  /**
+   * Props das subpeças do kit (`ActionBarSlotProps`): `primaryButton`,
+   * `button` e `overflowMenu`. Aceita padrão pelo `KitDefaults` (chave
+   * `ActionBar`); a instância vence.
+   *
+   * @example
+   * <ActionBar primaryAction={send} slotProps={{ primaryButton: { variant: "tonal" } }} />
+   */
+  slotProps?: SlotProps<ActionBarSlotProps>;
 }
 
 /**
@@ -131,10 +185,11 @@ function startWidth(start: Element): number {
  * @example
  * <ActionBar primaryAction={{ id: "send", label: "Enviar fatura", onSelect: send }} />
  *
- * `variant`, `overflowBelow`, `className` e `classNames` aceitam padrão pelo
- * `KitProvider` e pelo `KitDefaults` (chave `ActionBar`). Os botões da barra
- * têm variante e cor fixas (primária `flat`, demais `outlined`): os padrões
- * de `variant` e `color` do `Button` não os alcançam.
+ * `variant`, `overflowBelow`, `className`, `classNames` e `slotProps` aceitam
+ * padrão pelo `KitProvider` e pelo `KitDefaults` (chave `ActionBar`). Os
+ * botões da barra são `flat` na primária e `outlined` nas demais: os padrões
+ * de `variant` e `color` do `Button` não os alcançam; troque-os pelo
+ * `slotProps` (`primaryButton`, `button`).
  */
 export function ActionBar(allProps: ActionBarProps) {
   const {
@@ -145,10 +200,22 @@ export function ActionBar(allProps: ActionBarProps) {
     overflowBelow = defaultOverflowBelow,
     className,
     classNames,
+    slotProps,
+    itemProps,
+    ref,
     ...props
   } = useKitDefaults("ActionBar", allProps);
   // Ref por estado: a barra pode nascer vazia (null) e aparecer depois.
   const [bar, setBar] = useState<HTMLDivElement | null>(null);
+  // A barra se mede pelo estado; a `ref` do app recebe o mesmo elemento.
+  const barRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      setBar(node);
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref],
+  );
   const [start, setStart] = useState<HTMLDivElement | null>(null);
   // Os botões da barra seguem o `size` dos padrões do `Button`; o início acompanha.
   const { size: buttonSize = "md" } = useKitDefaults("Button", noButtonSize);
@@ -168,10 +235,15 @@ export function ActionBar(allProps: ActionBarProps) {
   const [ghost, setGhost] = useState<HTMLDivElement | null>(null);
   const ghostId = useId();
   // O que muda a largura dos botões sem mudar a caixa do molde: refaz a medida.
-  const ghostKey = [
-    ...candidates.map(({ action }) => `${action.label}:${String(action.loading ?? false)}`),
-    primaryAction?.label,
-  ].join("\u0000");
+  // O texto do rótulo em nó sai do `textValue` (sem ele, avisa em dev).
+  const ghostKey = withGhost
+    ? [
+        ...candidates.map(
+          ({ action }) => `${actionText(action, "ActionBar")}:${String(action.loading ?? false)}`,
+        ),
+        primaryAction && actionText(primaryAction, "ActionBar"),
+      ].join("\u0000")
+    : "";
   // O que muda o recolher sem mudar largura nenhuma: refaz a conta.
   const fitKey = resolved
     .map(({ action, overflow }) => `${action.id}:${overflow}:${action.priority ?? ""}`)
@@ -228,6 +300,29 @@ export function ActionBar(allProps: ActionBarProps) {
   // Raio aninhado: dentro da barra (`lg`, 14px, com `p-1`), os botões ficam
   // com 14 − 4 = 10px (`sm`); a borda de carregamento acompanha o raio.
   const innerRounded = variant === "bar" ? "sm" : undefined;
+  // O estilo de cada subpeça: o do kit, somado ao `slotProps` (que vence).
+  const buttonLook = mergeSlotProps<ActionButtonSlotProps>(
+    { variant: "outlined", color: "neutral", rounded: innerRounded, className: classNames?.action },
+    slotProps?.button,
+  );
+  const primaryLook = mergeSlotProps<ActionButtonSlotProps>(
+    {
+      variant: "flat",
+      color: primaryAction?.destructive ? "destructive" : "primary",
+      rounded: innerRounded,
+      // Recolhida no celular, a primária ocupa a linha (alvo grande no polegar).
+      className: cn(collapsed && "max-sm:flex-1", classNames?.primary),
+    },
+    slotProps?.primaryButton,
+  );
+  const menuProps = {
+    ...mergeSlotProps<ActionBarSlotProps["overflowMenu"]>(
+      { rounded: innerRounded },
+      slotProps?.overflowMenu,
+    ),
+    itemProps,
+  };
+  const domOf = (action: ActionConfig) => itemProps?.(action, actionItemState(action));
   const hasActions = showPrimary || visible.length > 0;
   // Recolhida só com a primária, ela e "Mais ações" ficam na mesma linha; com
   // `never` à vista, a linha pode quebrar.
@@ -261,7 +356,7 @@ export function ActionBar(allProps: ActionBarProps) {
       // Com nome, a barra é um grupo; um `role` explícito vence.
       role={props["aria-label"] || props["aria-labelledby"] ? "group" : undefined}
       {...props}
-      ref={setBar}
+      ref={barRef}
       data-slot="action-bar"
       data-variant={variant}
       data-overflow={overflowState}
@@ -336,25 +431,24 @@ export function ActionBar(allProps: ActionBarProps) {
               action={action}
               variant="outlined"
               color="neutral"
-              rounded={innerRounded}
-              className={classNames?.action}
+              buttonProps={buttonLook}
+              itemProps={domOf(action)}
             />
           ))}
-          {!onlyPrimary && <ActionMenu actions={overflow} rounded={innerRounded} />}
+          {!onlyPrimary && <ActionMenu actions={overflow} {...menuProps} />}
           {showPrimary && (
             <ActionButton
               action={primaryAction}
               variant="flat"
-              color={primaryAction.destructive ? "destructive" : "primary"}
-              rounded={innerRounded}
-              // Recolhida no celular, a primária ocupa a linha (alvo grande no polegar).
-              className={cn(collapsed && "max-sm:flex-1", classNames?.primary)}
+              color="primary"
+              buttonProps={primaryLook}
+              itemProps={domOf(primaryAction)}
             />
           )}
           {/* Recolhida só com a primária, "Mais ações" vai ao fim, na mesma linha
               dela. Com `never` à vista, fica antes dela: sem lugar, a primária
               desce sozinha e ocupa a linha. */}
-          {onlyPrimary && <ActionMenu actions={overflow} rounded={innerRounded} />}
+          {onlyPrimary && <ActionMenu actions={overflow} {...menuProps} />}
         </div>
       )}
       {showGhost && (
@@ -375,29 +469,24 @@ export function ActionBar(allProps: ActionBarProps) {
         >
           <div ref={setGhost} className="flex w-max items-center">
             {candidates.map(({ action }) => (
-              <GhostButton
-                key={action.id}
-                action={action}
-                variant="outlined"
-                color="neutral"
-                rounded={innerRounded}
-                className={classNames?.action}
-              />
+              <GhostButton key={action.id} action={action} look={buttonLook} />
             ))}
             {showPrimary && (
               <GhostButton
                 action={primaryAction}
-                variant="flat"
-                color={primaryAction.destructive ? "destructive" : "primary"}
-                rounded={innerRounded}
-                className={classNames?.primary}
+                // Sem o `max-sm:flex-1` da primária recolhida: o molde mede a largura natural.
+                look={{
+                  ...primaryLook,
+                  className: cn(classNames?.primary, slotProps?.primaryButton?.className),
+                }}
               />
             )}
             <Button
               variant="text"
               color="neutral"
               size="icon"
-              rounded={innerRounded}
+              rounded={menuProps.rounded}
+              className={menuProps.className}
               // Nome vazio, que aponta para uma caixa vazia: o botão fica sem
               // nome a consultar (e o `Button` não avisa da falta dele).
               aria-label=""
@@ -417,32 +506,33 @@ export function ActionBar(allProps: ActionBarProps) {
  * O botão de uma ação no molde de medida: a mesma caixa do `ActionButton`
  * (ícone, carregando, variante, raio e classes), com o rótulo só em conteúdo
  * gerado pelo CSS. Sem texto no DOM, nenhuma consulta por texto o acha; sem
- * motivo do desabilitado, não há a descrição duplicada.
+ * motivo do desabilitado, não há a descrição duplicada. O rótulo em nó entra
+ * pelo `textValue`; sem ele, o próprio nó, inerte, dá a largura.
  */
 function GhostButton({
   action,
-  variant,
-  color,
-  rounded,
-  className,
+  look,
 }: {
   action: ActionConfig;
-  variant: "flat" | "outlined";
-  color: "primary" | "neutral" | "destructive";
-  rounded?: KitRounded;
-  className?: string;
+  look: Partial<ActionButtonSlotProps>;
 }) {
   const { icons } = useKit();
+  const text = actionText(action, undefined);
   return (
     <Button
-      variant={variant}
-      color={color}
-      rounded={rounded}
+      variant={look.variant}
+      color={look.color}
+      rounded={look.rounded}
+      classNames={look.classNames}
       loading={action.loading}
       prependIcon={actionIcon(action, icons)}
-      className={className}
+      className={look.className}
     >
-      <span data-label={action.label} className="before:content-[attr(data-label)]" />
+      {text === undefined ? (
+        action.label
+      ) : (
+        <span data-label={text} className="before:content-[attr(data-label)]" />
+      )}
     </Button>
   );
 }

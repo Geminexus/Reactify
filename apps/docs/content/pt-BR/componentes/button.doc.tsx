@@ -103,7 +103,7 @@ export default defineComponentDoc({
       },
       {
         title: "Desabilitado com motivo",
-        text: "Passe o motivo como texto em `disabled`: o botão continua focável, mostra a dica no mouse, no foco e no toque, e o motivo vira a descrição acessível.",
+        text: "Passe o motivo como texto em `disabled`: o botão continua focável, mostra a dica no mouse, no foco e no toque, e o motivo vira a descrição acessível. `slotProps.tooltip` ajusta a dica (`side`, `align`, classes).",
         example: exampleRef("button-desabilitado-com-motivo", {
           "desabilitado-com-motivo.tsx": desabilitado,
         }),

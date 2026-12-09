@@ -2,6 +2,7 @@ import type { ReactElement, ReactNode } from "react";
 
 import type { LinkRenderer, LinkRenderProps } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
+import { mergeItemProps } from "../../../lib/item-props";
 import { useReasonDescription } from "./nav-menu-items";
 import {
   disabledReason,
@@ -17,21 +18,17 @@ import {
 
 type Dict = Record<string, unknown>;
 
+// O estado do item é só do kit: o app não marca `aria-current` nem `data-*` de estado.
 const kitOwnedKeys = ["aria-current", "data-active", "data-disabled"] as const;
 
-function isHandlerKey(key: string): boolean {
-  return /^on[A-Z]/.test(key);
-}
-
 /**
- * Junta as props do kit às do `itemProps` do app: o kit vence nos atributos
- * que ele põe; `className` e `style` somam; os eventos encadeiam, o do kit
- * primeiro. `undefined` do kit não apaga o valor do app.
+ * Junta as props do kit às do `itemProps` do app (`mergeItemProps` do kit),
+ * com o `onSelect` do item no meio da cadeia do clique: depois do evento do
+ * kit e antes do `onClick` do app.
  */
-export function mergeItemProps<K extends Dict>(
+function mergeNavItemProps<K extends Dict>(
   kit: K,
   user: Dict | undefined,
-  /** O `onSelect` do item: roda no clique depois do evento do kit e antes do `onClick` do app. */
   select?: () => void,
 ): K & NavItemDomProps {
   const own: Dict = { ...kit };
@@ -42,23 +39,7 @@ export function mergeItemProps<K extends Dict>(
       select();
     };
   }
-  if (!user) return own as K & NavItemDomProps;
-  const merged: Dict = { ...user };
-  // O estado do item é só do kit: o app não marca `aria-current` nem `data-*` de estado.
-  for (const key of kitOwnedKeys) delete merged[key];
-  for (const [key, value] of Object.entries(own)) {
-    const mine = user[key];
-    if (value === undefined) continue;
-    if (key === "className") merged.className = cn(value as string, mine as string | undefined);
-    else if (key === "style") merged.style = { ...(mine as object), ...(value as object) };
-    else if (isHandlerKey(key) && typeof value === "function" && typeof mine === "function") {
-      merged[key] = (...args: unknown[]) => {
-        (value as (...a: unknown[]) => void)(...args);
-        (mine as (...a: unknown[]) => void)(...args);
-      };
-    } else merged[key] = value;
-  }
-  return merged as K & NavItemDomProps;
+  return mergeItemProps(own, user, kitOwnedKeys) as K & NavItemDomProps;
 }
 
 /** As props do `itemProps` para o item, já mescladas às do kit. */
@@ -71,7 +52,7 @@ export function withItemProps<K extends Dict>(
   // O `onSelect` do link (não o da ação, que o botão chama) entra no meio da cadeia.
   const select =
     !isNavAction(item) && !item.disabled && "onSelect" in item ? item.onSelect : undefined;
-  return mergeItemProps(kit, itemProps?.(item, state) as Dict | undefined, select);
+  return mergeNavItemProps(kit, itemProps?.(item, state) as Dict | undefined, select);
 }
 
 /**

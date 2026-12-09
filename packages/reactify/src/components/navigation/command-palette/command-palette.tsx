@@ -362,7 +362,8 @@ function arrangeCommands(
   };
 }
 
-const commandSearchKeys = ["label", "keywords", "description"];
+// O `textValue` é o texto do rótulo em nó (o `label` em texto já basta).
+const commandSearchKeys = ["label", "textValue", "keywords", "description"];
 
 /**
  * Os comandos que passam na busca. O padrão é a busca do motor de dados
@@ -382,7 +383,9 @@ function filterCommands(
   if (filter === false || search.trim() === "") return items;
   if (typeof filter === "function") return items.filter((item) => filter(item, search));
   const found = searchItems(items, search, { locale, search: { keys: commandSearchKeys } });
-  const byLabel = new Set(searchItems(found, search, { locale, search: { keys: ["label"] } }));
+  const byLabel = new Set(
+    searchItems(found, search, { locale, search: { keys: ["label", "textValue"] } }),
+  );
   return [
     ...found.filter((item) => byLabel.has(item)),
     ...found.filter((item) => !byLabel.has(item)),

@@ -104,6 +104,65 @@ describe("ActionMenu", () => {
     await waitFor(() => expect(onDelete).toHaveBeenCalledTimes(1));
   });
 
+  it("com rótulo em nó, o botão de confirmar se chama pelo textValue", async () => {
+    const user = userEvent.setup();
+    const onDelete = vi.fn();
+    render(
+      <KitProvider>
+        <ActionMenu
+          actions={[
+            {
+              id: "delete",
+              label: (
+                <>
+                  Excluir <strong>pedido</strong>
+                </>
+              ),
+              textValue: "Excluir pedido",
+              destructive: true,
+              confirm: { title: "Excluir o pedido #1042?" },
+              onSelect: onDelete,
+            },
+          ]}
+        />
+      </KitProvider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Mais ações" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Excluir pedido" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Excluir o pedido #1042?" });
+    await user.click(within(dialog).getByRole("button", { name: "Excluir pedido" }));
+    await waitFor(() => expect(onDelete).toHaveBeenCalledTimes(1));
+  });
+
+  it("itemProps põe atributos no item e o clique do app roda depois do onSelect", async () => {
+    const user = userEvent.setup();
+    const calls: string[] = [];
+    render(
+      <ActionMenu
+        actions={[
+          { id: "duplicate", label: "Duplicar", onSelect: () => calls.push("onSelect") },
+          { id: "export", label: "Exportar", disabled: "Sem dados", onSelect: vi.fn() },
+        ]}
+        itemProps={(action, { disabled }) => ({
+          "data-testid": `acao-${action.id}`,
+          "data-disabled": "app",
+          className: disabled ? "acao-off" : "acao-on",
+          onClick: () => calls.push("app"),
+        })}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Mais ações" }));
+    const item = await screen.findByTestId("acao-duplicate");
+    expect(item).toHaveClass("acao-on");
+    // O estado do item é do kit: o `data-disabled` do app não chega.
+    expect(item).not.toHaveAttribute("data-disabled");
+    expect(screen.getByTestId("acao-export")).toHaveClass("acao-off");
+    await user.click(item);
+    expect(calls).toEqual(["onSelect", "app"]);
+  });
+
   it("ação em andamento fica ocupada e desabilitada", async () => {
     const user = userEvent.setup();
     render(
