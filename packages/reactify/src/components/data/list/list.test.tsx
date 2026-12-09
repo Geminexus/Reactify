@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { KitDefaults } from "../../../lib/kit-defaults";
 import { List, type ListProps } from "./list";
 import { ListItem } from "./list-item";
-import { ListItemDescription, ListItemTitle } from "./list-item-parts";
+import { ListItemActions, ListItemDescription, ListItemTitle } from "./list-item-parts";
 
 interface Row {
   id: string;
@@ -288,6 +288,44 @@ describe("List composta e config", () => {
 
     expect(names()).toEqual(["Padaria CentralCliente cl_1", "Livraria do BairroCliente cl_2"]);
     expect(items().map((item) => item.getAttribute("aria-current"))).toEqual([null, "true"]);
+  });
+
+  it("renderItem com ListItemActions recebe o slotProps.actionMenu da List", () => {
+    render(
+      <List
+        label="Clientes"
+        items={[padaria]}
+        getItemId={(row) => row.id}
+        renderItem={(row) => (
+          <ListItem textValue={row.name}>
+            <ListItemTitle>{row.name}</ListItemTitle>
+            <ListItemActions actions={[{ id: "edit", label: "Editar", onSelect: () => {} }]} />
+          </ListItem>
+        )}
+        slotProps={{ actionMenu: { className: "menu-da-lista" } }}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Ações de Padaria Central" })).toHaveClass(
+      "menu-da-lista",
+    );
+  });
+
+  it("renderItem que não devolve um ListItem avisa em dev", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <List
+        label="Clientes"
+        items={[padaria]}
+        getItemId={(row) => row.id}
+        renderItem={(row) => <li>{row.name}</li>}
+      />,
+    );
+
+    expect(error).toHaveBeenCalledWith(
+      expect.stringContaining("`renderItem` deve devolver um `ListItem`"),
+    );
+    error.mockRestore();
   });
 
   it("itemProps recebe o item e o estado, e o foco do link chega ao li", async () => {

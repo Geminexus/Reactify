@@ -1,4 +1,4 @@
-import type { ComponentPropsWithRef, ReactNode } from "react";
+import { useEffect, type ComponentPropsWithRef, type ReactNode } from "react";
 import { cva } from "class-variance-authority";
 import { AnimatePresence } from "motion/react";
 
@@ -13,7 +13,6 @@ import { normalizeResponsive, type Responsive } from "../../../lib/breakpoints";
 import { gridColumnsClass } from "../../../lib/grid-columns";
 import type { DataStateInput } from "../../../lib/data-state";
 import { warnOnce } from "../../../lib/dev-warning";
-import { textOf } from "../../../lib/item-text";
 import { useKit } from "../../../lib/kit-provider";
 import { resolveDataState } from "../../../lib/resolve-data-state";
 import { cn } from "../../../lib/utils";
@@ -212,7 +211,7 @@ interface ListBaseProps<R>
   /**
    * Classes por parte (`listParts`): `list` (o `ul`/`ol`), `item` (cada `li`,
    * a linha ou o cartão) e as partes do item (`position`, `media`, `title`,
-   * `description`, `details`, `meta`, `status`, `actions`). A parte que não
+   * `description`, `reason`, `details`, `meta`, `status`, `actions`). A parte que não
    * aparece não recebe classe.
    */
   classNames?: ClassNames<ListPart>;
@@ -453,37 +452,42 @@ export function List<R>(allProps: ListProps<R>) {
       : cn(rowsClass[divider], density === undefined && listRowDensityClass);
   const rowClassName: ListRowContextValue["rowClassName"] = ({ selected, interactive }) =>
     itemVariants({ layout, divider, interactive, selected });
-  const rows = items.map((item, index) => {
-    const state: ListItemRenderState = { index, position: start + index, layout };
-    const content = render?.(item, state);
-    const id = getItemId?.(item) ?? content?.id;
-    const row: ListRowContextValue = {
-      layout,
-      divider,
-      density: itemDensity,
-      position: ordered ? state.position : undefined,
-      itemProps: itemProps?.(item, state),
-      classNames,
-      onOpen: onItemClick && (() => onItemClick(item)),
-      rowClassName,
-    };
-    return (
-      <ListRowContext key={id ?? index} value={row}>
-        {content ? (
-          <ListContentItem
-            content={content}
-            ordered={ordered}
-            mediaSize={mediaSize}
-            mediaFrame={mediaFrame}
-            actionMenu={slotProps?.actionMenu}
-            layout={layout}
-          />
-        ) : (
-          renderItem?.(item, state)
-        )}
-      </ListRowContext>
-    );
-  });
+  const buildRows = () =>
+    items.map((item, index) => {
+      const state: ListItemRenderState = { index, position: start + index, layout };
+      const content = render?.(item, state);
+      const id = getItemId?.(item) ?? content?.id;
+      const claimed = { current: false };
+      const row: ListRowContextValue = {
+        layout,
+        divider,
+        density: itemDensity,
+        position: ordered ? state.position : undefined,
+        itemProps: itemProps?.(item, state),
+        classNames,
+        onOpen: onItemClick && (() => onItemClick(item)),
+        rowClassName,
+        actionMenu: slotProps?.actionMenu,
+        claimed,
+      };
+      return (
+        <ListRowContext key={id ?? index} value={row}>
+          {content ? (
+            <ListContentItem
+              content={content}
+              ordered={ordered}
+              mediaSize={mediaSize}
+              mediaFrame={mediaFrame}
+              layout={layout}
+            />
+          ) : (
+            renderItem && (
+              <RenderItemGuard claimed={claimed}>{renderItem(item, state)}</RenderItemGuard>
+            )
+          )}
+        </ListRowContext>
+      );
+    });
   const listProps = {
     role: "list",
     "aria-label": label,
@@ -516,7 +520,7 @@ export function List<R>(allProps: ListProps<R>) {
       >
         {() => {
           // Item novo entra e item removido sai; a primeira renderização não anima.
-          const presence = <AnimatePresence initial={false}>{rows}</AnimatePresence>;
+          const presence = <AnimatePresence initial={false}>{buildRows()}</AnimatePresence>;
           return ordered ? (
             <ol {...listProps} start={start}>
               {presence}
@@ -530,34 +534,48 @@ export function List<R>(allProps: ListProps<R>) {
   );
 }
 
+// Em dev, avisa o `renderItem` que não devolveu um `ListItem`: nenhum consumiu a linha.
+function RenderItemGuard({
+  claimed,
+  children,
+}: {
+  claimed: { current: boolean };
+  children: ReactNode;
+}) {
+  useEffect(() => {
+    if (!claimed.current) {
+      warnOnce(
+        "List: `renderItem` deve devolver um `ListItem` (ou um componente que o renderize); sem ele o item não vira um `li` da lista.",
+      );
+    }
+  });
+  return children;
+}
+
 // O item montado da config: as partes do `ListItem` na ordem da grade.
 function ListContentItem({
   content,
   ordered,
   mediaSize,
   mediaFrame,
-  actionMenu,
   layout,
 }: {
   content: ListItemContent;
   ordered: boolean;
   mediaSize: ListMediaSize | undefined;
   mediaFrame: ListMediaFrame | undefined;
-  actionMenu: ActionMenuSlotProps | undefined;
   layout: ListLayout;
 }) {
   const { title, description, media, accent, details, status, actions, selected, disabled } =
     content;
   const hasActions = actions !== undefined && visibleActions(actions).length > 0;
-  // O nome do menu de ações; com título em nó e sem `textValue`, avisa.
-  const textValue = hasActions ? textOf(title, content.textValue, "List") : content.textValue;
   return (
     <ListItem
       href={content.href}
       onClick={content.onClick}
       selected={selected}
       disabled={disabled}
-      textValue={textValue}
+      textValue={content.textValue}
     >
       {ordered && <ListItemPosition />}
       {layout !== "simple" && media !== undefined && (
@@ -569,7 +587,7 @@ function ListContentItem({
       {description ? <ListItemDescription>{description}</ListItemDescription> : null}
       {details ? <ListItemDetails>{details}</ListItemDetails> : null}
       {status ? <ListItemStatus>{status}</ListItemStatus> : null}
-      {hasActions && <ListItemActions actions={actions} menuProps={actionMenu} />}
+      {hasActions && <ListItemActions actions={actions} />}
     </ListItem>
   );
 }
