@@ -709,6 +709,47 @@ describe("Tabs com motivo, nó e props nativas", () => {
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
+  it("o motivo abre numa dica ao focar com o teclado, e Espaço também não troca a aba", async () => {
+    const user = userEvent.setup();
+    render(<Tabs label="Seções" tabs={reasonTabs} />);
+
+    await user.tab();
+    await user.keyboard("{ArrowRight}");
+    expect(await screen.findByText("Disponível após a confirmação")).toBeInTheDocument();
+    await user.keyboard(" ");
+    expect(screen.getByRole("tab", { name: "Pagamento" })).toHaveAttribute(
+      "aria-selected",
+      "false",
+    );
+  });
+
+  it("slotProps.tooltip chega à dica do motivo", async () => {
+    const user = userEvent.setup();
+    render(
+      <Tabs
+        label="Seções"
+        tabs={reasonTabs}
+        slotProps={{ tooltip: { className: "dica-do-app" } }}
+      />,
+    );
+    await user.tab();
+    await user.keyboard("{ArrowRight}");
+    const tip = await screen.findByText("Disponível após a confirmação");
+    expect(tip.closest(".dica-do-app")).not.toBeNull();
+  });
+
+  it("slotProps.scrollButton chega ao botão de rolar", () => {
+    stubListMetrics({ clientWidth: 390, scrollWidth: 800 });
+    render(
+      <Tabs
+        label="Seções"
+        tabs={orderTabs}
+        slotProps={{ scrollButton: { className: "rolar-do-app" } }}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Próximas abas" })).toHaveClass("rolar-do-app");
+  });
+
   it("aba com motivo e href não navega", () => {
     render(
       <Tabs

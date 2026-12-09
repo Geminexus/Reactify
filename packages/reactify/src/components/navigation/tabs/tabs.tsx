@@ -17,6 +17,7 @@ import { mergeItemProps } from "../../../lib/item-props";
 import { textOf } from "../../../lib/item-text";
 import { useControllableState } from "../../../lib/use-controllable-state";
 
+import { ScrollButton, TabTrigger } from "./tabs-parts";
 import { Tabs as TabsRoot, TabsContent, TabsList, TabsTrigger } from "../../../primitives/tabs";
 import { Button, type ButtonProps } from "../../actions/button/button";
 import {
@@ -195,8 +196,8 @@ interface TabsOwnProps extends KitCommonProps {
  * As props das Tabs: as próprias mais as nativas da raiz (`id`, `data-*`,
  * eventos, `ref`), que chegam ao elemento raiz.
  */
-export type TabsProps = TabsOwnProps &
-  Omit<ComponentPropsWithRef<"div">, keyof TabsOwnProps | "children">;
+export interface TabsProps
+  extends TabsOwnProps, Omit<ComponentPropsWithRef<"div">, keyof TabsOwnProps | "children"> {}
 
 /** As partes das Tabs que aceitam classe em `classNames`. */
 export const tabsParts = ["list", "tab", "count", "panel", "indicator", "scrollButton"] as const;
@@ -439,127 +440,6 @@ function assignRef<T>(ref: Ref<T> | undefined, node: T | null) {
 }
 
 /**
- * O nome acessível próprio da aba, quando o conteúdo não o dá certo: com
- * contagem, o texto do rótulo e o número ("Itens, 12"); com `label` em nó, o
- * `textValue`. `undefined` deixa o nome sair do conteúdo.
- */
-function tabName(
-  tab: TabConfig,
-  count: string | undefined,
-  withCount: (label: string, count: string) => string,
-) {
-  if (count !== undefined) {
-    const text = textOf(tab.label, tab.textValue, "Tabs");
-    return text === undefined ? undefined : withCount(text, count);
-  }
-  return textOf(tab.label, undefined, undefined) === undefined ? tab.textValue : undefined;
-}
-
-// Os atributos do estado da aba, que o `itemProps` do app não sobrescreve.
-const OWNED_TAB_ATTRS = [
-  "role",
-  "aria-selected",
-  "aria-controls",
-  "aria-describedby",
-  "tabIndex",
-  "data-active",
-  "data-disabled",
-  "data-orientation",
-  "data-slot",
-] as const;
-
-interface TabTriggerProps {
-  tab: TabConfig;
-  active: boolean;
-  grow: boolean;
-  slots: TabsProps["slots"];
-  itemProps: TabsProps["itemProps"];
-  tooltipProps: Partial<ReasonTooltipProps> | undefined;
-  className: string | undefined;
-  countClassName: string | undefined;
-}
-
-/**
- * Uma aba: o gatilho do Base UI (ou o link do app, com `href`), o nome
- * acessível e, com motivo, a dica e a descrição "Indisponível: <motivo>".
- */
-function TabTrigger({
-  tab,
-  active,
-  grow,
-  slots,
-  itemProps,
-  tooltipProps,
-  className,
-  countClassName,
-}: TabTriggerProps) {
-  const { messages, linkRenderer: renderLink } = useKit();
-  const { formatCount } = useFormat();
-  const reasonId = useId();
-  const reason = disabledReasonText(tab.disabled);
-  const count = tab.count === undefined ? undefined : formatCount(tab.count);
-  // Aba desabilitada com `href` volta ao botão: não navega.
-  const link = tab.disabled ? undefined : tab.href;
-  const own = mergeItemProps(
-    {
-      // Com contagem, o nome diz os dois com pausa ("Itens, 12"): o texto
-      // colado do rótulo e do número sairia "Itens12".
-      "aria-label": tabName(tab, count, messages.tabWithCount),
-      ...reasonItemProps(reason, reasonId),
-      "data-slot": "tabs-tab",
-      className: cn(
-        "h-11 px-3 text-ui md:h-9",
-        grow ? "flex-1" : "flex-none",
-        reason !== undefined && reasonItemClass(active),
-        className,
-      ),
-    },
-    itemProps?.(tab, { active, disabled: Boolean(tab.disabled) }),
-    OWNED_TAB_ATTRS,
-  );
-  const trigger = (
-    <TabsTrigger
-      value={tab.value}
-      // Com motivo, a aba fica fora do `disabled` nativo para seguir focável
-      // pelas setas; a escolha é recusada no `onValueChange` da raiz.
-      disabled={tab.disabled === true}
-      // Com `href`, o gatilho é o link do app (`linkRenderer`), que mantém o
-      // `role="tab"` e os ouvintes do Base UI. O link não é botão nativo: o
-      // Base UI cuida do Espaço e não acusa erro.
-      nativeButton={!link}
-      render={
-        link
-          ? (triggerProps) =>
-              // As props do Base UI (ref, role, ouvintes, `aria-*`) são as de
-              // um elemento HTML; o cast duplo só ajusta o tipo, que o Base UI
-              // declara como `HTMLProps` genérico, ao `LinkRenderProps` (sem
-              // `ref`).
-              renderLink(link, triggerProps.children, triggerProps as unknown as LinkRenderProps)
-          : undefined
-      }
-      {...own}
-    >
-      {renderSlot(slots?.tab, { tab, active }, () => (
-        <TabLabel tab={tab} count={count} countClassName={countClassName} />
-      ))}
-    </TabsTrigger>
-  );
-  if (reason === undefined) return trigger;
-  return (
-    <>
-      <ReasonTooltip reason={reason} tooltipProps={tooltipProps}>
-        {trigger}
-      </ReasonTooltip>
-      {/* `aria-hidden`: a lista só tem abas; a descrição é lida pelo
-          `aria-describedby` da aba, que alcança o elemento escondido. */}
-      <span id={reasonId} aria-hidden className="sr-only">
-        {messages.unavailableReason(reason)}
-      </span>
-    </>
-  );
-}
-
-/**
  * O estado das classes por função, com os nomes dos `data-*` do Base UI: o da
  * lista inteira (`list`, `scrollButton`) e o de cada aba (`tab`, `count`,
  * `panel`).
@@ -578,36 +458,6 @@ function classStates(
   });
   const scrollButtonClass = resolvePartClass(classNames?.scrollButton, listState);
   return { listState, tabState, scrollButtonClass };
-}
-
-/** O conteúdo padrão da aba: ícone, rótulo e contagem já formatada. */
-function TabLabel({
-  tab,
-  count,
-  countClassName,
-}: {
-  tab: TabConfig;
-  count: string | undefined;
-  countClassName?: string;
-}) {
-  return (
-    <>
-      {tab.icon && <IconSlot>{tab.icon}</IconSlot>}
-      {tab.label}
-      {/* O espaço não aparece (some entre itens flex), mas separa as
-          palavras do texto visível: sem ele o texto seria "Itens12",
-          fora do nome acessível, e quem aciona por voz não acha a aba. */}
-      {count !== undefined && " "}
-      {count !== undefined && (
-        <span
-          data-slot="tabs-count"
-          className={cn("text-meta tabular-nums text-muted-foreground", countClassName)}
-        >
-          {count}
-        </span>
-      )}
-    </>
-  );
 }
 
 /**
@@ -722,33 +572,4 @@ function useActiveTab(
     else setValue(next);
   };
   return [displayed, select];
-}
-
-/**
- * Botão de rolar de uma ponta. Fica fora da ordem do Tab: no teclado, as setas
- * já percorrem as abas e a ativa entra na vista; e o botão some ao chegar à
- * ponta, o que derrubaria o foco.
- */
-function ScrollButton({
-  label,
-  className,
-  slotProps,
-  onClick,
-  children,
-}: {
-  label: string;
-  className?: string;
-  slotProps?: Partial<TabsSlotProps["scrollButton"]>;
-  onClick: () => void;
-  children: ReactNode;
-}) {
-  const look = mergeSlotProps<TabsSlotProps["scrollButton"]>(
-    { variant: "text", color: "neutral", className: cn("shrink-0", className) },
-    slotProps,
-  );
-  return (
-    <Button {...look} size="icon" aria-label={label} tabIndex={-1} onClick={onClick}>
-      {children}
-    </Button>
-  );
 }
