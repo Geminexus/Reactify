@@ -68,6 +68,7 @@ const meta = preview.meta({
           nav: undefined,
           activeId: undefined,
           mainRef: { current: null },
+          scroll: "main",
         }}
       >
         <div className="h-48">

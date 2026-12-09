@@ -40,6 +40,7 @@ function MobileShell({ children }: { children: React.ReactNode }) {
         nav: undefined,
         activeId: undefined,
         mainRef: { current: null },
+        scroll: "main",
       }}
     >
       {children}

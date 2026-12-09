@@ -65,6 +65,7 @@ function shellState(overrides: Partial<AppShellState> = {}): AppShellState {
     nav: undefined,
     activeId: undefined,
     mainRef: { current: null },
+    scroll: "main",
     ...overrides,
   };
 }
