@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, render, renderHook } from "@testing-library/react";
+import { act, render, renderHook, screen } from "@testing-library/react";
 
-import { matchesWidth } from "../test/match-media";
+import { matchesWidth, stubMatchMedia } from "../test/match-media";
 import { Dialog } from "../components/overlay/dialog/dialog";
 import { useAnnounce } from "./announcer";
 import { KitProvider } from "./kit-provider";
@@ -15,6 +15,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllGlobals();
   // Cada teste começa sem regiões, como num documento novo.
   document.querySelectorAll("[data-kit-announcer]").forEach((region) => region.remove());
 });
@@ -25,16 +26,17 @@ describe("useAnnounce", () => {
     expect(polite()).toHaveAttribute("aria-atomic", "true");
     expect(assertive()).toHaveAttribute("aria-atomic", "true");
     expect(document.querySelectorAll('[data-kit-announcer="polite"]')).toHaveLength(1);
+    expect(document.querySelectorAll('[data-kit-announcer="assertive"]')).toHaveLength(1);
   });
 
-  it("o mesmo texto duas vezes gera dois nós", () => {
+  it("o segundo anúncio igual entra como nó novo e a região fica com um nó só", () => {
     const { result } = renderHook(() => useAnnounce());
-    act(() => {
-      result.current("Nenhum resultado");
-      result.current("Nenhum resultado");
-    });
-    expect(polite().children).toHaveLength(2);
-    expect(polite().textContent).toBe("Nenhum resultadoNenhum resultado");
+    act(() => result.current("Nenhum resultado"));
+    const first = polite().firstElementChild;
+    act(() => result.current("Nenhum resultado"));
+    expect(polite().children).toHaveLength(1);
+    expect(polite().firstElementChild).not.toBe(first);
+    expect(polite().textContent).toBe("Nenhum resultado");
   });
 
   it("assertive vai para a outra região", () => {
@@ -68,16 +70,12 @@ describe("useAnnounce", () => {
   });
 
   it("sob um Dialog modal aberto, a região fica sem aria-hidden", () => {
-    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-      matches: matchesWidth(query, 1280),
-      addEventListener: () => {},
-      removeEventListener: () => {},
-    })) as unknown as typeof window.matchMedia;
+    stubMatchMedia((query) => matchesWidth(query, 1280));
     function Probe() {
       useAnnounce();
       return null;
     }
-    render(
+    const { container } = render(
       <KitProvider>
         <Probe />
         <Dialog defaultOpen title="Excluir a fatura?">
@@ -85,6 +83,9 @@ describe("useAnnounce", () => {
         </Dialog>
       </KitProvider>,
     );
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    // Controle positivo: o Base UI escondeu o app, mas não as regiões.
+    expect(container.closest("[aria-hidden='true'], [data-base-ui-inert]")).not.toBeNull();
     for (const region of [polite(), assertive()]) {
       for (let node: Element | null = region; node; node = node.parentElement) {
         expect(node).not.toHaveAttribute("aria-hidden");
