@@ -1,0 +1,86 @@
+import type { ReactNode } from "react";
+import { describe, expect, it } from "vitest";
+
+import { collectPieceViolations, describePieceContract, type RootProbe } from "./piece-contract";
+
+const states = [{ part: "root", attr: "data-loading", when: "Em andamento." }] as const;
+
+function Fixture({
+  probe,
+  rootProps = {},
+  children,
+}: {
+  probe: RootProbe;
+  rootProps?: Record<string, string>;
+  children?: ReactNode;
+}) {
+  const { ref, ...rest } = probe;
+  return (
+    <section ref={ref as never} data-slot="order-card" {...rest} {...rootProps}>
+      {children}
+    </section>
+  );
+}
+
+const base = {
+  name: "OrderCard",
+  slot: "order-card",
+  parts: ["prependIcon", "title"],
+  states,
+  subpieceSlots: ["order-card-line"],
+} as const;
+
+describePieceContract({
+  ...base,
+  render: (probe) => (
+    <Fixture probe={probe} rootProps={{ "data-loading": "" }}>
+      <span data-slot="order-card-prepend-icon" />
+      <span data-slot="order-card-title" data-loading="" />
+      <div data-slot="order-card-line" data-anything="x" />
+      <div data-slot="button" data-variant="flat" />
+    </Fixture>
+  ),
+});
+
+describe("guarda de contrato: violações", () => {
+  it("lista slot desconhecido, data-* fora de States e raiz sem props", () => {
+    const violations = collectPieceViolations({
+      ...base,
+      render: (probe) => (
+        <section data-testid={probe["data-testid"]} data-slot="order-card">
+          <span data-slot="order-card-footer" />
+          <span data-slot="order-card-title" data-mood="x" />
+        </section>
+      ),
+    });
+    const text = violations.join("\n");
+    expect(text).toContain("o className não chegou");
+    expect(text).toContain("a ref não aponta");
+    expect(text).toContain("onPointerEnter foi chamado 0");
+    expect(text).toContain('data-slot "order-card-footer"');
+    expect(text).toContain("data-mood");
+  });
+
+  it("aceita internalSlots e internalAttrs", () => {
+    const violations = collectPieceViolations({
+      ...base,
+      internalSlots: ["order-card-frame"],
+      internalAttrs: ["data-order-id"],
+      render: (probe) => (
+        <Fixture probe={probe}>
+          <span data-slot="order-card-frame" data-order-id="1" />
+        </Fixture>
+      ),
+    });
+    expect(violations).toEqual([]);
+  });
+
+  it("confere as fixtures extra", () => {
+    const violations = collectPieceViolations({
+      ...base,
+      render: (probe) => <Fixture probe={probe} />,
+      extra: [() => <div data-slot="order-card-empty" />],
+    });
+    expect(violations.join("\n")).toContain("extra[0]");
+  });
+});
