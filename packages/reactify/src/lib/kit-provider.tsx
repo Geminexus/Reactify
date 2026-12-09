@@ -20,6 +20,7 @@ import { TooltipGroup } from "../components/overlay/tooltip/tooltip-group";
 // Sem renderer: `<a href>` comum, que recarrega a página.
 import { anchorLink } from "./anchor-link";
 import { AnnouncerHost } from "./announcer";
+import { warnOnce } from "./dev-warning";
 import { KitNonceContext } from "./csp-context";
 import type { KitDensity } from "../foundations/vocabulary";
 import type { KitBreakpoint } from "./breakpoints";
@@ -324,10 +325,10 @@ export interface KitProviderProps {
  * ActionMenu, CommandPalette) desenham o link pelo `linkRenderer`.
  *
  * O tema vai como classe (`.light` ou `.dark`) no `<html>`; `useTheme` lê e
- * troca. Para a primeira pintura já sair no tema gravado, sem piscar, ponha
- * `themeScript()` (de `lib/theme`, com a mesma `storageKey` do provider) num
- * `<script>` do `<head>`: ele aplica a classe antes do React. O `KitScript`,
- * que chega em seguida, fará o mesmo para a config visual e as preferências.
+ * troca. Para a primeira pintura sair no tema, no tamanho, na densidade e na
+ * marca certos, ponha o `KitScript` (de `lib/theme`), com a mesma config, no
+ * `<head>`. Sob CSP, use o `nonce` ou o arquivo `kit-init.js`. O `themeScript()`
+ * segue valendo, só para o tema.
  *
  * `kit` (de `createKit`) traz a config do app numa vez só; `preferences`
  * guarda as escolhas da pessoa; `useKitConfig()` troca a config em tempo de
@@ -372,6 +373,9 @@ export function KitProvider({
   // `themeStorageKey`).
   const parentTheme = useOptionalTheme();
   const isRoot = !parentTheme;
+  if (!isRoot && nonce !== undefined) {
+    warnOnce("KitProvider: `nonce` só vale no provider da raiz; o aninhado o ignora.");
+  }
   // A config em vigor por chave: troca do `updateConfig` > prop solta > `kit`.
   const configState = useKitConfigState({
     kit,
