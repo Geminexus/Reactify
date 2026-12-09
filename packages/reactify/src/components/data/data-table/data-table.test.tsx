@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -588,6 +588,12 @@ describe("DataTable: itens por página", () => {
   });
 });
 
+const announced = () => document.querySelector('[data-kit-announcer="polite"]')?.textContent ?? "";
+
+afterEach(() => {
+  document.querySelectorAll("[data-kit-announcer]").forEach((region) => region.remove());
+});
+
 describe("DataTable: carregamento", () => {
   interface InvoiceRow {
     id: string;
@@ -692,17 +698,11 @@ describe("DataTable: carregamento", () => {
         query={query(isFetching)}
       />
     );
-    const announced = () =>
-      document.querySelector('[data-kit-announcer="polite"]')?.textContent ?? "";
-    try {
-      const { rerender } = render(table(false));
-      expect(announced()).toBe("");
+    const { rerender } = render(table(false));
+    expect(announced()).toBe("");
 
-      rerender(table(true));
-      expect(announced()).toBe("Atualizando");
-    } finally {
-      document.querySelectorAll("[data-kit-announcer]").forEach((region) => region.remove());
-    }
+    rerender(table(true));
+    expect(announced()).toBe("Atualizando");
   });
 
   it("sem recarga não há barra de progresso", () => {

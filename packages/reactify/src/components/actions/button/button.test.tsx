@@ -11,6 +11,12 @@ import { KitDefaults } from "../../../lib/kit-defaults";
 import { ResponsiveScopeProvider } from "../../../lib/responsive-scope";
 import { matchesWidth, stubMatchMedia } from "../../../test/match-media";
 
+const announced = () => document.querySelector('[data-kit-announcer="polite"]')?.textContent ?? "";
+
+afterEach(() => {
+  document.querySelectorAll("[data-kit-announcer]").forEach((region) => region.remove());
+});
+
 /**
  * Carregando, o botão bloqueia novo clique mas segue no foco e com o nome:
  * quem estava no meio do formulário não perde o lugar, e o leitor de tela
@@ -121,12 +127,6 @@ describe("Button carregando", () => {
     await user.click(screen.getByRole("button", { name: "Salvar" }));
     expect(onClick).toHaveBeenCalledTimes(1);
   });
-});
-
-const announced = () => document.querySelector('[data-kit-announcer="polite"]')?.textContent ?? "";
-
-afterEach(() => {
-  document.querySelectorAll("[data-kit-announcer]").forEach((region) => region.remove());
 });
 
 /**
