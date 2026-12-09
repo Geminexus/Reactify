@@ -103,19 +103,72 @@ describe("Tabs", () => {
     expect(screen.getByRole("tab", { name: "Itens, 1.284" })).toBeInTheDocument();
   });
 
-  it("trocar de aba traz a aba ativa para a vista só na horizontal mais próxima", async () => {
+  it("traz a aba ativa para a vista rolando só a lista, sem scrollIntoView", async () => {
+    stubListMetrics({ clientWidth: 390, scrollWidth: 800 });
     const scrollIntoView = vi.fn();
     Element.prototype.scrollIntoView = scrollIntoView;
+    const scrollBy = vi.fn();
+    HTMLElement.prototype.scrollBy = scrollBy;
+    // Lista de 0 a 390; "Histórico" começa depois da borda direita.
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: Element,
+    ) {
+      const isHistory = this.getAttribute("role") === "tab" && this.textContent === "Histórico";
+      const [left, right] =
+        this.getAttribute("role") === "tablist" ? [0, 390] : isHistory ? [500, 600] : [0, 100];
+      return {
+        left,
+        right,
+        top: 0,
+        bottom: 0,
+        width: right - left,
+        height: 0,
+        x: left,
+        y: 0,
+        toJSON() {},
+      };
+    });
     const user = userEvent.setup();
     render(<Tabs label="Seções do pedido" tabs={orderTabs} />);
-    expect(scrollIntoView).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole("tab", { name: "Histórico" }));
 
-    expect(scrollIntoView).toHaveBeenCalledWith({ inline: "nearest", block: "nearest" });
-    expect(scrollIntoView.mock.contexts.at(-1)).toBe(
-      screen.getByRole("tab", { name: "Histórico" }),
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    expect(scrollBy).toHaveBeenLastCalledWith({ left: 600 - 390 });
+    expect(scrollBy.mock.contexts.at(-1)).toBe(
+      screen.getByRole("tablist", { name: "Seções do pedido" }),
     );
+  });
+
+  it("revela a aba ativa na montagem, sem scrollIntoView", () => {
+    stubListMetrics({ clientWidth: 390, scrollWidth: 800 });
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    const scrollBy = vi.fn();
+    HTMLElement.prototype.scrollBy = scrollBy;
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: Element,
+    ) {
+      const selected = this.getAttribute("aria-selected") === "true";
+      const [left, right] =
+        this.getAttribute("role") === "tablist" ? [0, 390] : selected ? [500, 600] : [0, 100];
+      return {
+        left,
+        right,
+        top: 0,
+        bottom: 0,
+        width: right - left,
+        height: 0,
+        x: left,
+        y: 0,
+        toJSON() {},
+      };
+    });
+
+    render(<Tabs label="Seções do pedido" tabs={orderTabs} />);
+
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    expect(scrollBy).toHaveBeenCalledWith({ left: 210 });
   });
 });
 

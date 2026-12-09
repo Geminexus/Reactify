@@ -59,3 +59,29 @@ export function useOverflowEdges(
   }, [element, measure, content]);
   return { edges, measure };
 }
+
+/** Lê um `scroll-padding` computado em px; sem valor (ou `auto`), a margem é 0. */
+function scrollPaddingPx(value: string): number {
+  const parsed = Number.parseFloat(value);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+/**
+ * Traz `target` para a vista da faixa rolando só a faixa, nunca a página ou um
+ * ancestral (o `scrollIntoView` rola todos, e escondia a aba sob a `AppBar`).
+ * Rola o mínimo, na horizontal, para o alvo ficar a uma margem da ponta; a
+ * margem é o `scroll-padding-inline-start`/`-end` computado da faixa (sem
+ * valor, 0). Sem estouro na horizontal, ou com o alvo já à vista, não faz nada.
+ */
+export function revealInline(scroller: HTMLElement, target: HTMLElement): void {
+  if (!overflowsInline(scroller)) return;
+  const style = getComputedStyle(scroller);
+  const marginStart = scrollPaddingPx(style.scrollPaddingInlineStart);
+  const marginEnd = scrollPaddingPx(style.scrollPaddingInlineEnd);
+  const view = scroller.getBoundingClientRect();
+  const item = target.getBoundingClientRect();
+  const hiddenBefore = view.left + marginStart - item.left;
+  const hiddenAfter = item.right - (view.right - marginEnd);
+  if (hiddenBefore > 0) scroller.scrollBy({ left: -hiddenBefore });
+  else if (hiddenAfter > 0) scroller.scrollBy({ left: hiddenAfter });
+}
