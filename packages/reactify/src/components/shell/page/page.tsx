@@ -12,6 +12,7 @@ import type { ActionConfig } from "../../actions/action-menu/action-menu";
 import { Alert, type AlertProps } from "../../feedback/alert/alert";
 import { SaveBar, useSaveBarPlacement, type SaveBarProps } from "../../feedback/save-bar/save-bar";
 import { Tabs, type TabsProps } from "../../navigation/tabs/tabs";
+import { gutterClass } from "../../../lib/page-gutter";
 import { Container, type ContainerWidth } from "../row/row";
 import { cn } from "../../../lib/utils";
 import { hasContent, type ClassNames, type Slots } from "../../../lib/customization";
@@ -71,14 +72,14 @@ export interface PageProps
   header?: "plain" | "surface";
   /**
    * Largura do conteúdo: toda, até `max-w-6xl` ou até `max-w-3xl`, centrado.
-   * O limite vale para o conteúdo; as calhas da Page (`px-4 md:px-8`) ficam
+   * O limite vale para o conteúdo; as calhas da Page (`--page-gutter`: 16px, 32px a partir de `md`) ficam
    * fora dele: a Page inteira fica até 64px mais larga que o limite no desktop.
    */
   width?: ContainerWidth;
   /**
    * Cabeçalho preso ao topo do contêiner que rola (o `main` do `AppShell`).
-   * No `headerVariant="plain"`, o fundo preso sangra até as calhas (os mesmos
-   * `px-4 md:px-8` da `Page`: um `className` que mude esse `px` muda também
+   * No `headerVariant="plain"`, o fundo preso sangra até as calhas (`--page-gutter`, as mesmas
+   * da `Page`): um `className` que mude o `px` muda também
    * o `classNames.header`) e tem respiro no topo. Com a `saveBar` em
    * `placement="top"`, a barra fica por cima do cabeçalho.
    */
@@ -228,7 +229,8 @@ export function Page(allProps: PageProps) {
       ref={setRoot}
       style={{ ...style, [HEADER_HEIGHT_VAR]: `${headerHeight}px` } as CSSProperties}
       className={cn(
-        "w-full min-w-0 px-4 py-5 md:px-8 md:py-7",
+        gutterClass,
+        "w-full min-w-0 py-5 md:py-7",
         fill && "h-full min-h-0",
         className,
       )}
