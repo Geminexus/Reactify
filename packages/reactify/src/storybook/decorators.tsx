@@ -1,6 +1,12 @@
 import type { Decorator } from "@storybook/react-vite";
 import { KitProvider, type LinkRenderer } from "../lib/kit-provider";
+import { allowConcurrentRootLayers } from "../lib/root-layers";
 import { toolbarDensity, toolbarLocale, toolbarTheme } from "./globals";
+
+// O Storybook monta um root React por story (e o do container na página de
+// docs), cada um com o seu `KitProvider` raiz, todos com a mesma config: ali
+// várias raízes ao mesmo tempo não são engano, e o aviso se cala.
+allowConcurrentRootLayers("KitProvider");
 
 // Na vitrine não há router: o link do kit (`KitProvider`) não sai da página
 // do exemplo, para um clique não trocar o quadro por uma rota inexistente. O

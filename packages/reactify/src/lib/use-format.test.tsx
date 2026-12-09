@@ -41,9 +41,11 @@ describe("useFormat", () => {
 
   it("ordena texto pelo locale do provider", () => {
     const names = ["Zoe", "Åsa"];
+    // Uma raiz por vez: duas `KitProvider` raiz juntas avisam.
     const en = renderHook(() => useFormat(), { wrapper: withKit({ locale: "en-US" }) });
-    const sv = renderHook(() => useFormat(), { wrapper: withKit({ locale: "sv-SE" }) });
     expect([...names].sort(en.result.current.compareText)).toEqual(["Åsa", "Zoe"]);
+    en.unmount();
+    const sv = renderHook(() => useFormat(), { wrapper: withKit({ locale: "sv-SE" }) });
     expect([...names].sort(sv.result.current.compareText)).toEqual(["Zoe", "Åsa"]);
   });
 

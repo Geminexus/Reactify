@@ -11,7 +11,7 @@ import { useKitConfig, type KitConfigValue } from "./kit-config-state";
 import { KitDefaults } from "./kit-defaults";
 import { KitProvider } from "./kit-provider";
 import { useKitPreferences, type KitPreferencesValue } from "./preferences";
-import { KIT_INIT_RECORD } from "./root-layers";
+import { allowConcurrentRootLayers, KIT_INIT_RECORD } from "./root-layers";
 
 const html = document.documentElement;
 
@@ -147,21 +147,20 @@ describe("o provider preserva o que o app escreveu no html", () => {
   });
 });
 
+// O aviso sai por `warnOnce` (uma vez por módulo): estes são os únicos testes
+// do arquivo que montam duas raízes juntas, e os que não avisam rodam antes.
 describe("duas raízes no mesmo documento", () => {
-  it("avisam, vale a última montada e desmontar volta a anterior", () => {
+  it("dono liberado (blocos do Storybook) não avisa", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    allowConcurrentRootLayers("KitProvider");
     try {
-      const first = render(<KitProvider kit={createKit({ brand: "#e11d48" })}>a</KitProvider>);
-      const second = render(<KitProvider kit={createKit({ brand: "#0ea5e9" })}>b</KitProvider>);
-      expect(error.mock.calls.map(([message]) => String(message))).toContainEqual(
-        expect.stringContaining("dois `KitProvider` raiz no mesmo documento"),
+      render(<KitProvider>a</KitProvider>);
+      render(<KitProvider>b</KitProvider>);
+      expect(error.mock.calls.map(([message]) => String(message))).not.toContainEqual(
+        expect.stringContaining("dois `KitProvider` raiz"),
       );
-      expect(html.style.getPropertyValue("--brand")).toBe("#0ea5e9");
-      second.unmount();
-      expect(html.style.getPropertyValue("--brand")).toBe("#e11d48");
-      first.unmount();
-      expect(html.style.getPropertyValue("--brand")).toBe("");
     } finally {
+      allowConcurrentRootLayers("KitProvider", false);
       error.mockRestore();
     }
   });
@@ -177,6 +176,24 @@ describe("duas raízes no mesmo documento", () => {
       expect(error.mock.calls.map(([message]) => String(message))).not.toContainEqual(
         expect.stringContaining("dois `KitProvider` raiz"),
       );
+    } finally {
+      error.mockRestore();
+    }
+  });
+
+  it("avisam, vale a última montada e desmontar volta a anterior", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const first = render(<KitProvider kit={createKit({ brand: "#e11d48" })}>a</KitProvider>);
+      const second = render(<KitProvider kit={createKit({ brand: "#0ea5e9" })}>b</KitProvider>);
+      expect(error.mock.calls.map(([message]) => String(message))).toContainEqual(
+        expect.stringContaining("dois `KitProvider` raiz no mesmo documento"),
+      );
+      expect(html.style.getPropertyValue("--brand")).toBe("#0ea5e9");
+      second.unmount();
+      expect(html.style.getPropertyValue("--brand")).toBe("#e11d48");
+      first.unmount();
+      expect(html.style.getPropertyValue("--brand")).toBe("");
     } finally {
       error.mockRestore();
     }

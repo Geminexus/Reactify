@@ -92,7 +92,13 @@ describe("claimRootLayer", () => {
     // Escrito pelo app, fora do registro: é o original.
     html.setAttribute("data-density", "compact");
 
-    const layer = claimRootLayer("KitProvider");
+    // Camada sem `consumeInit` (a casca, filha, aplica antes do provider) não toca no registro.
+    const shell = claimRootLayer("AppShell");
+    shell.apply({ vars: { "--shell-top": "64px" } });
+    expect(KIT_INIT_RECORD in html).toBe(true);
+    expect(brand()).toBe("#zzz");
+
+    const layer = claimRootLayer("KitProvider", { consumeInit: true });
     layer.apply({ attrs: { "data-radius": "lg", "data-density": "comfortable" } });
     expect(KIT_INIT_RECORD in html).toBe(false);
     expect(brand()).toBe("");
@@ -101,8 +107,19 @@ describe("claimRootLayer", () => {
     expect(html).toHaveAttribute("data-density", "comfortable");
 
     layer.release();
+    shell.release();
     // Das chaves do script, o original é "ausente"; a do app volta.
     expect(html).not.toHaveAttribute("data-radius");
     expect(html).toHaveAttribute("data-density", "compact");
+  });
+
+  it("o original volta com a prioridade (`!important`)", () => {
+    html.style.setProperty("--brand", "#111", "important");
+    const layer = claimRootLayer("pedidos");
+    layer.apply({ vars: { "--brand": "#e11d48" } });
+    expect(brand()).toBe("#e11d48");
+    layer.release();
+    expect(brand()).toBe("#111");
+    expect(html.style.getPropertyPriority("--brand")).toBe("important");
   });
 });

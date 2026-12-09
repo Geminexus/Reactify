@@ -3,9 +3,15 @@ import { DocsContainer } from "@storybook/addon-docs/blocks";
 import { addons } from "storybook/preview-api";
 import { create } from "storybook/theming";
 import { KitProvider } from "../lib/kit-provider";
+import { allowConcurrentRootLayers } from "../lib/root-layers";
 import "./docs.css";
 import { toolbarLocale } from "./globals";
 import { FONT_BASE, FONT_CODE, THEME_HEX } from "./theme-colors";
+
+// O Storybook monta um root React por story (e o do container na página de
+// docs), cada um com o seu `KitProvider` raiz, todos com a mesma config: ali
+// várias raízes ao mesmo tempo não são engano, e o aviso se cala.
+allowConcurrentRootLayers("KitProvider");
 
 type Props = ComponentProps<typeof DocsContainer>;
 type ThemeName = "claro" | "escuro";
