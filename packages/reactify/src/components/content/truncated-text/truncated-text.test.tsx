@@ -79,4 +79,12 @@ describe("TruncatedText", () => {
     const tooltip = await screen.findByText("Caneca esmaltada", { selector: "div" });
     expect(tooltip).toHaveClass("custom-tip-defaults", "custom-tip-instance");
   });
+
+  it("honra o data-slot de quem usa a peça e mantém o padrão sem ele", () => {
+    const { rerender } = render(<TruncatedText text="Mercado Central" />);
+    expect(screen.getByText("Mercado Central")).toHaveAttribute("data-slot", "truncated-text");
+
+    rerender(<TruncatedText text="Mercado Central" {...{ "data-slot": "minha-peca-texto" }} />);
+    expect(screen.getByText("Mercado Central")).toHaveAttribute("data-slot", "minha-peca-texto");
+  });
 });

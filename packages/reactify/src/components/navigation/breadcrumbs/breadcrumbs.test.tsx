@@ -257,4 +257,70 @@ describe("Breadcrumbs: rótulo em nó e itemProps", () => {
     expect(screen.getByText("Pedidos")).toHaveAttribute("aria-current", "page");
     expect(screen.getByText("Pedidos")).toHaveAttribute("data-current");
   });
+
+  it("o onPointerEnter do itemProps roda no hover e o tooltip do corte segue abrindo", async () => {
+    vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(400);
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(100);
+    const onPointerEnter = vi.fn();
+    render(
+      <Breadcrumbs
+        items={[
+          { label: "Clientes com nome muito longo", href: "/clientes" },
+          { label: "Pedidos" },
+        ]}
+        itemProps={() => ({ onPointerEnter })}
+      />,
+    );
+
+    await userEvent.hover(screen.getByRole("link", { name: "Clientes com nome muito longo" }));
+
+    expect(onPointerEnter).toHaveBeenCalled();
+    expect(
+      await screen.findByText("Clientes com nome muito longo", { selector: "div" }),
+    ).toBeInTheDocument();
+    vi.restoreAllMocks();
+  });
+
+  it("os data-slot das partes chegam aos elementos, inclusive o link e a página atual", () => {
+    render(
+      <Breadcrumbs
+        items={[{ label: "Início", href: "/", icon: <span>i</span> }, { label: "Pedidos" }]}
+      />,
+    );
+
+    expect(screen.getByRole("link", { name: "Início" })).toHaveAttribute(
+      "data-slot",
+      "breadcrumbs-link",
+    );
+    expect(screen.getByText("Pedidos")).toHaveAttribute("data-slot", "breadcrumbs-current");
+    expect(document.querySelector("[data-slot=breadcrumbs-icon]")).not.toBeNull();
+  });
+
+  it("rótulo em nó sem textValue avisa, sem tooltip vazio, e o nível continua visível", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <Breadcrumbs items={[{ label: <b>Início</b>, href: "/" }, { label: <i>Pedidos</i> }]} />,
+    );
+
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("textValue"));
+    expect(screen.getByText("Início")).toBeInTheDocument();
+    error.mockRestore();
+  });
+
+  it("nível sem href no menu do … leva o nome acessível pelo textValue", async () => {
+    render(
+      <Breadcrumbs
+        maxItems={2}
+        items={[
+          { label: "Clientes", href: "/clientes" },
+          { label: <b>Seção</b>, textValue: "Seção de clientes" },
+          { label: "Pedidos", href: "/pedidos" },
+          { label: "Pedido" },
+        ]}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: /ocultos/ }));
+    expect(await screen.findByRole("menuitem", { name: "Seção de clientes" })).toBeInTheDocument();
+  });
 });

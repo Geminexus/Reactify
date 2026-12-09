@@ -1,15 +1,24 @@
+import { useEffect, type ReactNode } from "react";
 import { HouseIcon } from "lucide-react";
 
 import { describePieceContract } from "../../../test/piece-contract";
 import { Breadcrumbs, breadcrumbsParts, breadcrumbsStates } from "./breadcrumbs";
+
+/** Abre o menu do `…` ao montar (a trilha não tem `defaultOpen`). */
+function OpenEllipsis({ children }: { children: ReactNode }) {
+  useEffect(() => {
+    document.querySelector<HTMLElement>("[data-slot=breadcrumbs-ellipsis]")?.click();
+  }, []);
+  return children;
+}
 
 describePieceContract({
   name: "Breadcrumbs",
   slot: "breadcrumbs",
   parts: breadcrumbsParts,
   states: breadcrumbsStates,
-  // O texto cortado e o ícone são peças do kit, com guarda e `data-slot` próprios.
-  subpieceSlots: ["truncated-text", "icon-slot"],
+  // A seta decorativa dentro do botão `…` é moldura do botão, sem classe própria.
+  internalSlots: ["breadcrumbs-ellipsis-icon"],
   internalAttrs: ["data-base-ui-focusable", "data-base-ui-tooltip-trigger", "data-rootownerid"],
   render: (probe) => (
     <Breadcrumbs
@@ -25,6 +34,21 @@ describePieceContract({
     />
   ),
   extra: [
+    // O menu do `…` aberto, com `itemProps`.
+    () => (
+      <OpenEllipsis>
+        <Breadcrumbs
+          maxItems={2}
+          items={[
+            { label: "Clientes", href: "/clientes" },
+            { label: "Seção sem página" },
+            { label: "Pedidos", href: "/pedidos" },
+            { label: "Pedido PED-1042" },
+          ]}
+          itemProps={() => ({ "aria-describedby": "x" })}
+        />
+      </OpenEllipsis>
+    ),
     () => (
       <Breadcrumbs
         items={[

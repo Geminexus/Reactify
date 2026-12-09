@@ -16,11 +16,8 @@ export default function PropsPerLevel() {
         },
         { label: "Pedido PED-1042" },
       ]}
-      // Pré-carregar a rota ao passar o mouse; o `data-level` marca cada nível.
-      itemProps={(item, { index }) => ({
-        "data-level": String(index),
-        onPointerEnter: () => console.info("prefetch", index),
-      })}
+      // O `data-level` marca cada nível; no seu app, `onPointerEnter` pré-carrega a rota.
+      itemProps={(_item, { index }) => ({ "data-level": String(index) })}
     />
   );
 }
