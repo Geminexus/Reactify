@@ -134,7 +134,7 @@ describe("CodeBlock: classNames", () => {
       </KitDefaults>,
     );
 
-    expect(container.querySelector("[data-slot=kit-code-block]")).toHaveClass("custom-root");
+    expect(container.querySelector("[data-slot=code-block]")).toHaveClass("custom-root");
     const header = container.querySelector("[data-slot=code-block-header]");
     expect(header).toHaveClass("custom-head");
     expect(header).toHaveClass("custom-own-head");

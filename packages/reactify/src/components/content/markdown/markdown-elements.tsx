@@ -378,7 +378,7 @@ function MarkdownCode({ node }: ElementProps) {
 function MarkdownTable({ children }: ElementProps) {
   const { slots, classNames } = useContext(MarkdownCustomizationContext);
   return renderSlot(slots?.table, { children }, () => (
-    <ScrollFrame>
+    <ScrollFrame className={classNames?.tableFrame}>
       <table className={cn("w-full border-collapse text-left text-meta", classNames?.table)}>
         {children}
       </table>
@@ -390,7 +390,7 @@ function MarkdownTable({ children }: ElementProps) {
 // setas rolam), uma região com nome, para o teclado alcançar o que não cabe.
 // A ponta que esconde coluna esmaece (a máscara do ButtonToggle) e se marca em
 // `data-scroll-start` e `data-scroll-end`.
-function ScrollFrame({ children }: { children: ReactNode }) {
+function ScrollFrame({ children, className }: { children: ReactNode; className?: string }) {
   const { messages } = useKit();
   const [frame, setFrame] = useState<HTMLDivElement | null>(null);
   const { edges, measure } = useOverflowEdges(frame, children);
@@ -406,7 +406,10 @@ function ScrollFrame({ children }: { children: ReactNode }) {
         aria-label={scrolls ? messages.scrollableTable : undefined}
         data-scroll-start={edges.start || undefined}
         data-scroll-end={edges.end || undefined}
-        className="max-w-full overflow-x-auto rounded-xl [--fade-end:0px] [--fade-start:0px] [mask-image:linear-gradient(to_right,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)] focus-visible:focus-outline-inset data-scroll-end:[--fade-end:--spacing(6)] data-scroll-start:[--fade-start:--spacing(6)]"
+        className={cn(
+          "max-w-full overflow-x-auto rounded-xl [--fade-end:0px] [--fade-start:0px] [mask-image:linear-gradient(to_right,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)] focus-visible:focus-outline-inset data-scroll-end:[--fade-end:--spacing(6)] data-scroll-start:[--fade-start:--spacing(6)]",
+          className,
+        )}
       >
         {children}
       </div>
