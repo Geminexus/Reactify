@@ -115,12 +115,6 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
     slots: false,
   },
   Collection: { where: "useCollection", parts: null, root: false, slots: false },
-  Timing: {
-    where: "useDebouncedValue, useCopy e peças com espera",
-    parts: null,
-    root: false,
-    slots: false,
-  },
   CommandPalette: { where: "CommandPalette", parts: commandPaletteParts, root: true, slots: false },
   Confirmation: {
     where: "confirm() e o Descartar do Dialog",
@@ -177,6 +171,12 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
   SwitchField: { where: "campo switch", parts: switchFieldParts, root: false, slots: false },
   TableFilters: { where: "TableFilters", parts: tableFiltersParts, root: true, slots: true },
   Tabs: { where: "Tabs", parts: tabsParts, root: true, slots: true },
+  Timing: {
+    where: "useDebouncedValue e useDebouncedCallback",
+    parts: null,
+    root: false,
+    slots: false,
+  },
   Toast: { where: "Toast", parts: toastParts, root: true, slots: false },
   Tooltip: { where: "Tooltip (o balão)", parts: tooltipParts, root: true, slots: false },
   TruncatedText: { where: "TruncatedText", parts: truncatedTextParts, root: true, slots: false },

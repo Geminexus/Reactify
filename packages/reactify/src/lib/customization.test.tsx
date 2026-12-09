@@ -182,10 +182,28 @@ describe("mergeSlotProps", () => {
     expect(object.current).toBe(element);
   });
 
+  it("ref única volta idêntica; a limpeza composta chama as limpezas", () => {
+    const single = createRef<HTMLElement>();
+    expect(mergeSlotProps<ChipLikeProps>(undefined, { ref: single }).ref).toBe(single);
+    const cleaned: string[] = [];
+    const object = createRef<HTMLElement>();
+    const composed = mergeSlotProps<ChipLikeProps>(
+      {
+        ref: () => () => {
+          cleaned.push("a");
+        },
+      },
+      { ref: object },
+    ).ref as (element: HTMLElement | null) => () => void;
+    const cleanup = composed(document.createElement("span"));
+    cleanup();
+    expect(cleaned).toEqual(["a"]);
+    expect(object.current).toBeNull();
+  });
+
   it("subpeça fora do mapa não compila", () => {
     // @ts-expect-error `dialog` não está no mapa
     const props: SlotProps<{ pagination: { density: string } }> = { dialog: {} };
     void props;
-    expect(true).toBe(true);
   });
 });

@@ -320,13 +320,6 @@ export interface KitComponentDefaults {
     TabsProps,
     "variant" | "keepMounted" | "direction" | "align" | "className" | "classNames" | "slots"
   >;
-  Toast: PickDefaults<ToastOptions, "className" | "classNames">;
-  /**
-   * O `delay` vale também para o grupo de dicas que o `KitProvider` monta
-   * (inclusive as dicas do primitivo); o `KitProvider` aninhado monta um
-   * grupo próprio para a subárvore, com o `delay` dele.
-   */
-  Tooltip: PickDefaults<TooltipProps, "delay" | "align" | "className" | "classNames">;
   /**
    * Tempos que a pessoa percebe, em ms. Valem para as peças do kit e para os
    * hooks públicos. A instância vence (o `delay` do `useDebouncedCallback`, o
@@ -347,6 +340,13 @@ export interface KitComponentDefaults {
      */
     success?: number;
   };
+  Toast: PickDefaults<ToastOptions, "className" | "classNames">;
+  /**
+   * O `delay` vale também para o grupo de dicas que o `KitProvider` monta
+   * (inclusive as dicas do primitivo); o `KitProvider` aninhado monta um
+   * grupo próprio para a subárvore, com o `delay` dele.
+   */
+  Tooltip: PickDefaults<TooltipProps, "delay" | "align" | "className" | "classNames">;
   TruncatedText: PickDefaults<TruncatedTextProps, "className" | "classNames">;
 }
 
@@ -379,7 +379,7 @@ export type KitComponentName = keyof KitComponentDefaults;
  * `slots` substituem parte a parte, como as props de valor: vence o nível mais
  * específico que define a parte (`undefined` conta como não passado; `null`
  * é "sem conteúdo" e vence). Os `slotProps` somam subpeça a subpeça, pelas
- * regras do `mergeSlotProps` (a instância por último). A `global` não leva classes nem slots.
+ * regras do `mergeSlotProps` (a instância por último). A `global` não leva classes, slots nem `slotProps`.
  */
 export type KitDefaults = {
   global?: Partial<VocabularyDefaults>;
