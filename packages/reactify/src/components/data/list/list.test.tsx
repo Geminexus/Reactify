@@ -612,6 +612,61 @@ describe("List com rolagem infinita", () => {
     expect(screen.queryByText("Não há mais itens.")).not.toBeInTheDocument();
   });
 
+  it("scrollRoot vira o root do observer da sentinela", () => {
+    const { observing } = stubIntersectionObserver();
+    const panel = document.createElement("div");
+    render(<OrderList hasMore scrollRoot={panel} onEndReached={() => {}} />);
+
+    expect(observing(sentinel()).map((fake) => fake.root)).toEqual([panel]);
+  });
+
+  it("slots.end troca o fim, sem carga automática, e o retry chama onEndReached", async () => {
+    const { intersect } = stubIntersectionObserver();
+    const onEndReached = vi.fn();
+    render(
+      <OrderList
+        hasMore
+        onEndReached={onEndReached}
+        slotProps={{ end: { "aria-label": "Fim da lista" } }}
+        slots={{
+          end: ({ hasMore, retry }) =>
+            hasMore && (
+              <button type="button" onClick={retry}>
+                Carregar mais
+              </button>
+            ),
+        }}
+      />,
+    );
+    const button = screen.getByRole("button", { name: "Carregar mais" });
+    // Sem o `renderDefault`, não há sentinela: nada carrega sozinho.
+    const area = button.closest('[data-slot="list-end"]') as Element;
+    expect(area).toHaveAttribute("aria-label", "Fim da lista");
+    for (const element of document.querySelectorAll("[aria-hidden]")) intersect(element, true);
+    expect(onEndReached).not.toHaveBeenCalled();
+
+    await userEvent.click(button);
+    expect(onEndReached).toHaveBeenCalledTimes(1);
+  });
+
+  it("slots.end com renderDefault mantém a carga automática", () => {
+    const { intersect } = stubIntersectionObserver();
+    const onEndReached = vi.fn();
+    render(
+      <OrderList
+        hasMore
+        onEndReached={onEndReached}
+        slots={{
+          end: (_vars, renderDefault) => <div data-testid="meu-fim">{renderDefault()}</div>,
+        }}
+      />,
+    );
+    const mine = screen.getByTestId("meu-fim");
+    intersect(mine.firstElementChild as Element, true);
+
+    expect(onEndReached).toHaveBeenCalledTimes(1);
+  });
+
   it("hasMore sem onEndReached avisa em dev", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     render(<OrderList hasMore />);

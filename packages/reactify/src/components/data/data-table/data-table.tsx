@@ -1,8 +1,13 @@
-import { useMemo, type ReactNode } from "react";
+import { useMemo, type ComponentPropsWithRef, type ReactNode } from "react";
 import type { RowData } from "@tanstack/react-table";
 import type { FieldValues } from "react-hook-form";
 
-import type { ActionConfig } from "../../actions/action-menu/action-menu";
+import type { ActionConfig, ActionMenuProps } from "../../actions/action-menu/action-menu";
+import type { ActionBarProps } from "../../actions/action-bar/action-bar";
+import type { ChipProps, ChipVariant } from "../../content/chip/chip";
+import type { TruncatedTextProps } from "../../content/truncated-text/truncated-text";
+import type { ProgressProps } from "../../feedback/progress/progress";
+import type { PaginationProps } from "../../navigation/pagination/pagination";
 import type { ColumnConfig } from "./columns";
 import { isColumnSortable } from "./column-rules";
 import { useDataTableModel } from "./use-data-table-model";
@@ -14,12 +19,23 @@ import { TableView, nameColumnOf } from "./table-view";
 import { warnOnce } from "../../../lib/dev-warning";
 import { TableFilters, type FilterFieldConfig, type TableFiltersProps } from "../table-filters";
 import type { KitDensity } from "../../../foundations/vocabulary";
-import { QueryState, type EmptyConfig } from "../../feedback/query-state/query-state";
+import {
+  QueryState,
+  type EmptyConfig,
+  type QueryStateProps,
+} from "../../feedback/query-state/query-state";
 import type { DataStateInput } from "../../../lib/data-state";
 import { useKit } from "../../../lib/kit-provider";
 import type { KitMessages } from "../../../lib/messages";
 import { cn } from "../../../lib/utils";
-import type { ClassNames, StateAttribute } from "../../../lib/customization";
+import {
+  mergeSlotProps,
+  type ClassNames,
+  type ItemDomProps,
+  type SlotProps,
+  type Slots,
+  type StateAttribute,
+} from "../../../lib/customization";
 import { tableTextVars, tableTexts, type TableTextSlots, type TableTextVars } from "./table-texts";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { BulkBar, PageFooter, StickyBottom } from "./table-parts";
@@ -347,7 +363,99 @@ interface DataTableBaseProps<R> extends KitCommonProps {
    * "Colunas". A variante da paginação do rodapé vem só dos padrões
    * (`KitDefaults.Pagination`), não de uma prop da tabela.
    */
-  slots?: TableTextSlots;
+  slots?: DataTableSlots<R>;
+  /**
+   * Eventos e atributos de cada linha (o `<tr>` na tabela e o cartão abaixo
+   * de `@2xl`): preload, `data-*`, `aria-*`. O kit vence nos atributos que
+   * põe (`aria-selected`, `tabIndex`, `data-selected`, `data-expanded`);
+   * `className` e `style` somam (com o `rowClassName`); os eventos encadeiam,
+   * o do kit primeiro.
+   *
+   * @example
+   * rowProps={(order) => ({ onPointerEnter: () => prefetchOrder(order.id) })}
+   */
+  rowProps?: (item: R, state: DataTableRowState) => ItemDomProps | undefined;
+  /**
+   * Props das subpeças do kit que a tabela desenha (`DataTableSlotProps`):
+   * `pagination`, `actionMenu`, `bulkBar`, `statusChip`, `truncatedText`,
+   * `tableFilters`, `progress` e `queryState`. Somam ao padrão da tabela (a
+   * instância vence) e aceitam padrão pelo `KitDefaults.DataTable`.
+   *
+   * @example
+   * slotProps={{ pagination: { layout: "compact" }, statusChip: { variant: "tonal" } }}
+   */
+  slotProps?: SlotProps<DataTableSlotProps>;
+}
+
+/** O estado de uma linha para o `rowProps`. */
+export interface DataTableRowState {
+  /** A posição na página, a partir de 0. */
+  index: number;
+  selected: boolean;
+  expanded: boolean;
+}
+
+/** O que o slot `headerCell` recebe. */
+export interface DataTableHeaderCellVars<R> {
+  column: ColumnConfig<R>;
+  /** O conteúdo padrão: o `header` da coluna (a `hint` fica do kit, ao lado). */
+  children: ReactNode;
+  sorted: false | "asc" | "desc";
+}
+
+/**
+ * Os slots da `DataTable`: `summary` e `pageInfo` (os textos do topo e do
+ * rodapé) e `headerCell`, o desenho de todo cabeçalho de coluna. O
+ * `headerCell` recebe o conteúdo padrão (`children`, o `header`) e a coluna;
+ * o botão de ordenar, o indicador de ordem e a `hint` seguem do kit em volta.
+ * Aceita padrão pelo `KitDefaults.DataTable`.
+ *
+ * @example
+ * slots={{ headerCell: ({ column, children }) => <>{icons[column.id]}{children}</> }}
+ */
+export type DataTableSlots<R> = TableTextSlots & Slots<{ headerCell: DataTableHeaderCellVars<R> }>;
+
+/**
+ * As subpeças do kit que a `DataTable` desenha, para o `slotProps`. Somam ao
+ * que a tabela passa por dentro e vencem os padrões da chave da subpeça.
+ */
+export interface DataTableSlotProps {
+  /** A paginação do rodapé: `layout`, `siblings`, `boundaries`, `showEdges`, `density`, `rounded`, classes e `slots`. */
+  pagination: Pick<
+    PaginationProps,
+    | "layout"
+    | "siblings"
+    | "boundaries"
+    | "showEdges"
+    | "density"
+    | "rounded"
+    | "className"
+    | "classNames"
+    | "slots"
+  >;
+  /** O menu de ações de cada linha (coluna `actions`): `rounded`, `className`, `classNames`. */
+  actionMenu: Pick<ActionMenuProps, "rounded" | "className" | "classNames">;
+  /** As ações em lote (`ActionBar` da faixa): `variant`, classes e `slotProps`. */
+  bulkBar: Pick<ActionBarProps, "variant" | "className" | "classNames" | "slotProps">;
+  /** O selo das colunas `status` (`Chip`): `variant`, `density`, `className`, `classNames`. */
+  statusChip: Pick<ChipProps, "density" | "className" | "classNames"> & {
+    /** O estilo do selo (o padrão é `stamp`); `plain` não vale no chip estático. */
+    variant?: Exclude<ChipVariant, "plain">;
+  };
+  /** O texto cortado das colunas de texto (`TruncatedText`): `lines`, `className`, `classNames`. */
+  truncatedText: Pick<TruncatedTextProps, "lines" | "className" | "classNames">;
+  /** Os filtros acima da tabela (`TableFilters`); somam ao `filterOptions`. */
+  tableFilters: Pick<
+    TableFiltersProps<FieldValues>,
+    "collapse" | "fieldColumns" | "slots" | "className" | "classNames"
+  >;
+  /** A barra de "atualizando" sob o cabeçalho (`Progress`): `color`, `className`, `classNames`. */
+  progress: Pick<ProgressProps, "color" | "className" | "classNames">;
+  /** O carregando, vazio e erro (`QueryState`): `skeleton`, `slots`, `errorMessage` e classes. */
+  queryState: Pick<
+    QueryStateProps<unknown>,
+    "skeleton" | "slots" | "errorMessage" | "className" | "classNames"
+  >;
 }
 
 export type { TableTextVars };
@@ -368,6 +476,11 @@ export const dataTableParts = [
   "totals",
   "bottom",
   "footer",
+  "bulkCount",
+  "hint",
+  "cardLabel",
+  "cardSort",
+  "cardSelectAll",
 ] as const;
 export type DataTablePart = (typeof dataTableParts)[number];
 
@@ -376,6 +489,31 @@ export const dataTableStates = [
   { part: "row", attr: "data-selected", when: "Linha marcada (seleção ou a linha atual)." },
   { part: "row", attr: "data-expanded", when: "Linha com o detalhe aberto (`expanded`)." },
 ] as const satisfies readonly StateAttribute<DataTablePart>[];
+
+// As chaves próprias da tabela, fora das props nativas da raiz.
+type DataTableOwnKey<R> =
+  | keyof DataTableBaseProps<R>
+  | "mode"
+  | "state"
+  | "defaultState"
+  | "onStateChange"
+  | "total"
+  | "getItemId"
+  | "children";
+
+/** As props nativas da raiz (a `div`), com a `ref`. */
+export type DataTableRootProps<R> = Omit<ComponentPropsWithRef<"div">, DataTableOwnKey<R>>;
+
+// A forma achatada das props (a união dos modos e o `getItemId` condicional).
+type FlatDataTableProps<R> = DataTableBaseProps<R> &
+  DataTableRootProps<R> & {
+    mode?: "client" | "server";
+    state?: TableState;
+    defaultState?: Partial<TableState>;
+    onStateChange?: (state: TableState) => void;
+    total?: number;
+    getItemId?: (item: R) => string;
+  };
 
 /** Opções padrão do seletor de itens por página. */
 export const defaultPageSizeOptions: readonly number[] = [10, 25, 50, 100];
@@ -389,6 +527,7 @@ export const defaultPageSizeOptions: readonly number[] = [10, 25, 50, 100];
  * página 1) e o estado é sempre do app.
  */
 export type DataTableProps<R> = DataTableBaseProps<R> &
+  DataTableRootProps<R> &
   ItemIdProp<R> &
   (
     | {
@@ -476,6 +615,17 @@ export type DataTableProps<R> = DataTableBaseProps<R> &
  *   `contents` e quem prende é a própria faixa;
  * - `footer`: o rodapé, numa linha: itens por página, o intervalo (slot
  *   `pageInfo`) e a paginação à direita (abaixo de `@2xl` pode quebrar).
+ * - `bulkCount`: a contagem dos marcados, na faixa de lote;
+ * - `hint`: o "?" da ajuda da coluna (`hint`), no cabeçalho e no cartão;
+ * - `cardLabel`: o rótulo da coluna no cartão (prioridade 2); soma o
+ *   `headerClassName` da coluna;
+ * - `cardSort`: o seletor de ordem acima dos cartões;
+ * - `cardSelectAll`: o "Selecionar todas desta página" do cartão.
+ *
+ * Por coluna, `headerClassName` e `cellClassName` somam a `headerCell` e
+ * `cell`; o slot `headerCell` troca o desenho de todo cabeçalho (o botão de
+ * ordenar segue do kit). Subpeças por `slotProps` (`DataTableSlotProps`) e
+ * eventos por linha por `rowProps`; as props nativas vão à raiz.
  *
  * As linhas de esqueleto da primeira carga não recebem `row` nem `cell`. Os
  * filtros seguem a chave `TableFilters` dos padrões, não uma parte daqui.
@@ -484,7 +634,12 @@ export type DataTableProps<R> = DataTableBaseProps<R> &
  * <DataTable items={orders} columns={orderColumns} />
  */
 export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
-  const props = useKitDefaults("DataTable", allProps);
+  // O `R` da instância não cabe no `DataTableProps<never>` dos padrões (o slot
+  // `headerCell` recebe a coluna): a mescla é pelo formato, sem o `R`.
+  const props = useKitDefaults(
+    "DataTable",
+    allProps as unknown as DataTableProps<never>,
+  ) as unknown as FlatDataTableProps<R>;
   const {
     mode = "client",
     items,
@@ -503,9 +658,24 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
     renderExpanded,
     itemHref,
     rowClassName,
+    rowProps,
     className,
     classNames,
     slots,
+    slotProps,
+    // Lidas de `props` abaixo; saem aqui para não chegar à raiz.
+    query: _query,
+    loading: _loading,
+    empty: _empty,
+    onItemClick: _onItemClick,
+    state: _state,
+    defaultState: _defaultState,
+    onStateChange: _onStateChange,
+    hiddenColumns: _hiddenColumns,
+    defaultHiddenColumns: _defaultHiddenColumns,
+    onHiddenColumnsChange: _onHiddenColumnsChange,
+    getItemId: _getItemId,
+    ...rest
   } = props;
   const cellDensity = useCellDensity(density);
   // Os dois abrem a linha: o link vence, para o destino continuar real.
@@ -523,8 +693,7 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
     items,
     query: props.query,
     loading: props.loading,
-    // O `getItemId` mora num tipo condicional sobre `R`: lido pelo formato comum.
-    getItemId: (props as { getItemId?: (item: R) => string }).getItemId,
+    getItemId: props.getItemId,
   });
   const loaded = query.status === "success";
   // O `filter` de cada campo vira o `filterBy` do motor; `keys` e `match` da
@@ -646,6 +815,9 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
     onItemClick,
     itemHref,
     rowClassName,
+    rowProps,
+    headerCellSlot: slots?.headerCell,
+    slotProps,
     hidden: hiddenColumns,
     onHiddenChange: setHiddenColumns,
     classNames,
@@ -659,6 +831,8 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
       actions={selection.bulkActions(selectedIds, { clear: clearSelection })}
       onClear={() => clearSelection()}
       className={classNames?.bulkBar}
+      countClassName={classNames?.bulkCount}
+      actionBar={slotProps?.bulkBar}
     />
   );
   // Primeira carga: a mesma tabela, com o cabeçalho real (e a ordenação) e as
@@ -677,12 +851,16 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
     // Um grupo por tabela: os tooltips dos textos cortados dividem o atraso.
     <TruncatedTextGroup>
       <div
+        {...rest}
         data-slot="data-table"
         className={cn("@container flex w-full min-w-0 flex-col gap-3", className)}
       >
         {stripFields.length > 0 && (
           <TableFilters
-            {...filterOptions}
+            {...mergeSlotProps<DataTableSlotProps["tableFilters"]>(
+              filterOptions,
+              slotProps?.tableFilters,
+            )}
             fields={stripFields}
             values={stripValues}
             onChange={setFilters}
@@ -696,17 +874,19 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
             columns={sortableColumns}
             sort={state.sort}
             onSortChange={(sort) => changeState({ ...state, page: 1, sort })}
+            className={classNames?.cardSort}
           />
         )}
 
         <QueryState
+          {...slotProps?.queryState}
           // O "atualizando" da tabela é a barra sob o cabeçalho, sem linha extra que
           // empurra a lista; por isso o `isFetching` não chega ao `QueryState`.
           query={{ ...query, isFetching: false }}
           isEmpty={() => filteredCount === 0}
           empty={emptyConfig}
-          errorMessage={errorMessage}
-          skeleton={skeleton}
+          errorMessage={slotProps?.queryState?.errorMessage ?? errorMessage}
+          skeleton={slotProps?.queryState?.skeleton ?? skeleton}
         >
           {() => (
             <TableView
@@ -728,6 +908,7 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
                   }
                   onPageSizeChange={(pageSize) => changeState({ ...state, page: 1, pageSize })}
                   className={classNames?.footer}
+                  pagination={slotProps?.pagination}
                 />
               }
             />

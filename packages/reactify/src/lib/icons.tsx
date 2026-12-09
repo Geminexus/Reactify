@@ -15,6 +15,7 @@ import {
   ChevronUpIcon,
   CircleAlertIcon,
   CircleCheckIcon,
+  CircleHelpIcon,
   Columns3Icon,
   CopyIcon,
   EllipsisIcon,
@@ -149,6 +150,8 @@ export const kitIconNames = [
   "trendFlat",
   /** Sem acesso (QueryState). */
   "forbidden",
+  /** Ajuda de um rótulo, com o texto num tooltip: `hint` da coluna da DataTable. */
+  "hint",
 ] as const;
 
 /** O papel de um ícone do kit (um dos `kitIconNames`). */
@@ -207,4 +210,5 @@ export const defaultIcons: KitIcons = {
   trendDown: <ArrowDownRightIcon aria-hidden />,
   trendFlat: <MinusIcon aria-hidden />,
   forbidden: <LockIcon aria-hidden />,
+  hint: <CircleHelpIcon aria-hidden />,
 };

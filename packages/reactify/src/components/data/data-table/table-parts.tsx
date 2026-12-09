@@ -3,7 +3,10 @@ import { useId, type ReactNode } from "react";
 import { ActionBar } from "../../actions/action-bar/action-bar";
 import type { ActionConfig } from "../../actions/action-menu/action-menu";
 import { Button } from "../../actions/button/button";
-import type { ColumnConfig } from "./columns";
+import { ColumnHeaderText, columnText, type ColumnConfig } from "./columns";
+import type { DataTableHeaderCellVars, DataTableSlotProps } from "./data-table";
+import { Tooltip } from "../../overlay/tooltip/tooltip";
+import { hasContent, mergeSlotProps, renderSlot, type Slot } from "../../../lib/customization";
 import { alignClass, columnAlign } from "./column-rules";
 import { Pagination } from "../../navigation/pagination/pagination";
 import { useKit } from "../../../lib/kit-provider";
@@ -40,12 +43,18 @@ export function BulkBar({
   actions,
   onClear,
   className,
+  countClassName,
+  actionBar,
 }: {
   count: number;
   actions: ActionConfig[];
   onClear: () => void;
   /** A parte `bulkBar` da `DataTable`. */
   className?: string;
+  /** A parte `bulkCount` (a contagem). */
+  countClassName?: string;
+  /** O `slotProps.bulkBar` (a `ActionBar` das ações). */
+  actionBar?: Partial<DataTableSlotProps["bulkBar"]>;
 }) {
   const { messages, icons } = useKit();
   const island = useOptionalTheme()?.resolvedTheme === "dark" ? "light" : "dark";
@@ -64,7 +73,10 @@ export function BulkBar({
         data-slot="data-table-bulk-count"
         // Alvo do foco quando o "Selecionar os N" some (ver `SelectFilteredButton`).
         tabIndex={-1}
-        className="rounded-xs text-ui font-medium tabular-nums outline-none focus-visible:focus-outline"
+        className={cn(
+          "rounded-xs text-ui font-medium tabular-nums outline-none focus-visible:focus-outline",
+          countClassName,
+        )}
         aria-live="polite"
       >
         {messages.selectedCount(count)}
@@ -84,7 +96,7 @@ export function BulkBar({
           para a linha de baixo em vez de espremer e encavalar os botões. */}
       <div className="ml-auto min-w-0 flex-1 basis-48">
         {/* As ações do lote ficam à vista: descem de linha em vez de recolher. */}
-        <ActionBar actions={actions} overflowBelow={false} />
+        <ActionBar {...actionBar} actions={actions} overflowBelow={false} />
       </div>
     </div>
   );
@@ -152,12 +164,51 @@ export function SelectFilteredButton({ count, select }: { count: number; select:
   );
 }
 
+/** A coluna tem ajuda (`hint`) a mostrar. */
+export function hasHint<R>(column: ColumnConfig<R>): boolean {
+  return hasContent(column.hint);
+}
+
+/**
+ * A ajuda da coluna (`hint`): o "?" ao lado do cabeçalho, com o texto num
+ * tooltip que abre no mouse, no foco e no toque. Parte `hint`.
+ */
+export function ColumnHint<R>({
+  column,
+  className,
+}: {
+  column: ColumnConfig<R>;
+  className?: string;
+}) {
+  const { messages } = useKit();
+  if (!hasHint(column)) return null;
+  return (
+    <Tooltip content={column.hint} openOnClick>
+      <button
+        type="button"
+        data-slot="data-table-hint"
+        aria-label={messages.columnHint(columnText(column))}
+        // Fora do clique da linha e do cartão; alvo de 44px no toque.
+        data-row-click="ignore"
+        className={cn(
+          "relative inline-flex size-5 shrink-0 items-center justify-center rounded-full align-middle font-normal text-muted-foreground normal-case outline-none hover:text-foreground focus-visible:focus-outline after:absolute after:-inset-3 sm:after:-inset-1 [&_svg]:size-3.5",
+          className,
+        )}
+      >
+        <KitIcon name="hint" />
+      </button>
+    </Tooltip>
+  );
+}
+
 export function HeaderCell<R>({
   column,
   canSort,
   sorted,
   onToggleSort,
   className,
+  hintClassName,
+  slot,
 }: {
   column: ColumnConfig<R>;
   canSort: boolean;
@@ -165,10 +216,26 @@ export function HeaderCell<R>({
   onToggleSort?: (event: unknown) => void;
   /** A parte `headerCell` da `DataTable`. */
   className?: string;
+  /** A parte `hint`. */
+  hintClassName?: string;
+  /** O slot `headerCell` da `DataTable`. */
+  slot?: Slot<DataTableHeaderCellVars<R>>;
 }) {
   const sortIcon =
     sorted === "asc" ? "sortAscending" : sorted === "desc" ? "sortDescending" : "sortable";
   const ariaSort = sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined;
+  const label = <ColumnHeaderText column={column} />;
+  // O slot troca o conteúdo; o botão de ordenar, o indicador e a ajuda seguem do kit.
+  const content = renderSlot(slot, { column, children: label, sorted }, () => label);
+  const withHint = (node: ReactNode) =>
+    hasHint(column) ? (
+      <span className="inline-flex items-center gap-1">
+        {node}
+        <ColumnHint column={column} className={hintClassName} />
+      </span>
+    ) : (
+      node
+    );
   return (
     <th
       scope="col"
@@ -178,24 +245,27 @@ export function HeaderCell<R>({
         alignClass[columnAlign(column)],
         column.type === "actions" && "w-12",
         className,
+        column.headerClassName,
       )}
     >
       {column.type === "actions" ? (
-        <span className="sr-only">{column.header}</span>
+        <span className="sr-only">{columnText(column)}</span>
       ) : canSort ? (
-        <Button
-          variant="text"
-          color="neutral"
-          size="sm"
-          // A mesma tinta apagada dos cabeçalhos fixos; o ícone diz que ordena.
-          className="-mx-3 text-meta font-semibold tracking-wide text-muted-foreground uppercase hover:not-data-disabled:text-foreground"
-          onClick={onToggleSort}
-        >
-          {column.header}
-          <KitIcon name={sortIcon} className={cn("[&_svg]:size-3.5!", !sorted && "opacity-50")} />
-        </Button>
+        withHint(
+          <Button
+            variant="text"
+            color="neutral"
+            size="sm"
+            // A mesma tinta apagada dos cabeçalhos fixos; o ícone diz que ordena.
+            className="-mx-3 text-meta font-semibold tracking-wide text-muted-foreground uppercase hover:not-data-disabled:text-foreground"
+            onClick={onToggleSort}
+          >
+            {content}
+            <KitIcon name={sortIcon} className={cn("[&_svg]:size-3.5!", !sorted && "opacity-50")} />
+          </Button>,
+        )
       ) : (
-        column.header
+        withHint(content)
       )}
     </th>
   );
@@ -219,6 +289,7 @@ export function PageFooter({
   pageSizeOptions,
   onPageSizeChange,
   className,
+  pagination,
 }: {
   /** O intervalo ("1–10 de 40"; o slot `pageInfo` da `DataTable`). */
   pageInfo: ReactNode;
@@ -231,6 +302,8 @@ export function PageFooter({
   onPageSizeChange: (pageSize: number) => void;
   /** A parte `footer` da `DataTable`. */
   className?: string;
+  /** O `slotProps.pagination`. */
+  pagination?: Partial<DataTableSlotProps["pagination"]>;
 }) {
   const { messages } = useKit();
   const labelId = useId();
@@ -283,10 +356,13 @@ export function PageFooter({
           não cabe, a Pagination cai no resumo. A paginação fica à direita. */}
       <div className="ml-auto flex min-w-0 grow items-center">
         <Pagination
+          {...mergeSlotProps<DataTableSlotProps["pagination"]>(
+            { className: "justify-end" },
+            pagination,
+          )}
           page={page}
           pageCount={pageCount}
           onPageChange={onPageChange}
-          className="justify-end"
         />
       </div>
     </div>
@@ -320,14 +396,25 @@ export function SelectionHeader({ className }: { className?: string }) {
  * o "Selecionar os N" (`strategy: "filtered"`) aparece ao lado, como na
  * tabela larga.
  */
-export function CardPageCheckbox(props: {
+export function CardPageCheckbox({
+  className,
+  ...props
+}: {
   checked: boolean;
   indeterminate: boolean;
   onCheckedChange: (checked: boolean) => void;
+  /** A parte `cardSelectAll`. */
+  className?: string;
 }) {
   const { messages } = useKit();
   return (
-    <label className="hidden min-h-11 cursor-pointer items-center gap-3 ps-3.25 pe-2 text-ui @max-2xl:inline-flex">
+    <label
+      data-slot="data-table-card-select-all"
+      className={cn(
+        "hidden min-h-11 cursor-pointer items-center gap-3 ps-3.25 pe-2 text-ui @max-2xl:inline-flex",
+        className,
+      )}
+    >
       <Checkbox {...props} />
       {messages.selectAllOnPage}
     </label>

@@ -41,8 +41,19 @@ import { useAnnounceWhenSlow } from "../../../lib/announcer";
 import { useKit } from "../../../lib/kit-provider";
 import { tableHeaderBottomClass } from "../../../lib/table-header";
 import { cn } from "../../../lib/utils";
-import type { ClassNames } from "../../../lib/customization";
-import type { DataTablePart } from "./data-table";
+import {
+  mergeSlotProps,
+  type ClassNames,
+  type ItemDomProps,
+  type Slot,
+  type SlotProps,
+} from "../../../lib/customization";
+import type {
+  DataTableHeaderCellVars,
+  DataTablePart,
+  DataTableRowState,
+  DataTableSlotProps,
+} from "./data-table";
 
 // A tabela com dado na tela: total e menu de colunas no topo, a barra da
 // recarga, as linhas (ou cartões) e o rodapé. Uso interno da `DataTable`.
@@ -189,6 +200,12 @@ export interface TableViewProps<R extends RowData> {
   loadingRows?: number;
   /** As classes por parte da `DataTable`. */
   classNames?: ClassNames<DataTablePart>;
+  /** O `rowProps` da `DataTable`. */
+  rowProps?: (item: R, state: DataTableRowState) => ItemDomProps | undefined;
+  /** O slot `headerCell` da `DataTable`. */
+  headerCellSlot?: Slot<DataTableHeaderCellVars<R>>;
+  /** O `slotProps` da `DataTable` (as subpeças das células e a barra da recarga). */
+  slotProps?: SlotProps<DataTableSlotProps>;
 }
 
 export function TableView<R extends RowData>({
@@ -213,6 +230,9 @@ export function TableView<R extends RowData>({
   totalsItems,
   loadingRows,
   classNames,
+  rowProps,
+  headerCellSlot,
+  slotProps,
 }: TableViewProps<R>) {
   const { messages } = useKit();
   // "Atualizando" sai pela região viva única do kit, só se a recarga passar de 400 ms.
@@ -291,7 +311,7 @@ export function TableView<R extends RowData>({
         ) : (
           <div className="flex flex-wrap items-center gap-x-1">
             {selection.mode === "multiple" && rows.length > 0 && (
-              <CardPageCheckbox {...pageSelection} />
+              <CardPageCheckbox {...pageSelection} className={classNames?.cardSelectAll} />
             )}
             <div className="text-meta text-muted-foreground tabular-nums">{summary}</div>
             {selectFiltered && <SelectFilteredButton {...selectFiltered} />}
@@ -310,7 +330,14 @@ export function TableView<R extends RowData>({
           posição absoluta: aparecer e sumir não muda a altura de nada. */}
       <div className="relative">
         {refreshing && (
-          <Progress label={messages.refreshing} hideLabel className={refreshBarClass} />
+          <Progress
+            {...mergeSlotProps<DataTableSlotProps["progress"]>(
+              { className: refreshBarClass },
+              slotProps?.progress,
+            )}
+            label={messages.refreshing}
+            hideLabel
+          />
         )}
         <div
           aria-busy={refreshing || loading || undefined}
@@ -347,6 +374,8 @@ export function TableView<R extends RowData>({
               expandable={!!renderExpanded}
               sticky={stickyHeader}
               cellClassName={classNames?.headerCell}
+              hintClassName={classNames?.hint}
+              slot={headerCellSlot}
             />
             {loading ? (
               <tbody aria-hidden className={cardBodyClass}>
@@ -360,7 +389,7 @@ export function TableView<R extends RowData>({
               </tbody>
             ) : (
               <tbody className={cardBodyClass}>
-                {rows.map((row) => {
+                {rows.map((row, index) => {
                   const onOpen = openOf(row.original);
                   return (
                     <RowCard
@@ -387,6 +416,9 @@ export function TableView<R extends RowData>({
                       hasActions={rowHasActions(row.original)}
                       fixedLayout={fixedLayout}
                       classNames={classNames}
+                      index={index}
+                      rowProps={rowProps}
+                      slotProps={slotProps}
                     />
                   );
                 })}
@@ -419,6 +451,8 @@ function TableHead<R extends RowData>({
   expandable,
   sticky,
   cellClassName,
+  hintClassName,
+  slot,
 }: {
   table: DataTableModel<R>["table"];
   columns: readonly ColumnConfig<R>[];
@@ -429,6 +463,10 @@ function TableHead<R extends RowData>({
   sticky: boolean;
   /** A parte `headerCell`, em toda célula do cabeçalho. */
   cellClassName?: string;
+  /** A parte `hint`. */
+  hintClassName?: string;
+  /** O slot `headerCell`. */
+  slot?: Slot<DataTableHeaderCellVars<R>>;
 }) {
   return (
     <thead className={cn(cardHeadClass, sticky && stickyHeadClass)}>
@@ -448,6 +486,8 @@ function TableHead<R extends RowData>({
               sorted={tableColumn?.getIsSorted() ?? false}
               onToggleSort={tableColumn?.getToggleSortingHandler()}
               className={cellClassName}
+              hintClassName={hintClassName}
+              slot={slot}
             />
           );
         })}

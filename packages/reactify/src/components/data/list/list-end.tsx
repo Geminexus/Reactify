@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import { Button } from "../../actions/button/button";
 import { Skeleton } from "../../feedback/skeleton/skeleton";
@@ -8,7 +8,8 @@ import { errorDetail } from "../../../lib/error-detail";
 import { useKit } from "../../../lib/kit-provider";
 import { useInView } from "../../../lib/use-in-view";
 import { cn } from "../../../lib/utils";
-import type { ListBaseProps, ListLayout } from "./list";
+import { hasContent, mergeSlotProps, renderSlot, type Slot } from "../../../lib/customization";
+import type { ListBaseProps, ListEndSlotVars, ListLayout, ListSlotProps } from "./list";
 
 // A antecipação da carga: meia altura do rolador abaixo da área visível.
 // Geometria interna, não um tempo que a pessoa percebe (fica fora do `KitDefaults`).
@@ -32,7 +33,7 @@ const gridEndSkeletonClass = "auto-rows-[0] grid-rows-[auto] gap-y-0 overflow-hi
 /** As props da rolagem infinita da `List`. */
 export type ListEndProps = Pick<
   ListBaseProps<unknown>,
-  "hasMore" | "onEndReached" | "loadingMore" | "loadMoreError" | "endLabel"
+  "hasMore" | "onEndReached" | "loadingMore" | "loadMoreError" | "endLabel" | "scrollRoot"
 >;
 
 // A rolagem infinita: observa a sentinela, chama `onEndReached` uma vez por
@@ -53,7 +54,12 @@ export function useListEnd(props: ListEndProps, count: number) {
   }
   const { messages } = useKit();
   const [sentinel, setSentinel] = useState<HTMLDivElement | null>(null);
-  const inView = useInView(sentinel, { rootMargin: END_ROOT_MARGIN, enabled: paged && hasMore });
+  // Sem `scrollRoot`, o rolador da casca (ou a tela); com ele, o rolador próprio.
+  const inView = useInView(sentinel, {
+    root: props.scrollRoot,
+    rootMargin: END_ROOT_MARGIN,
+    enabled: paged && hasMore,
+  });
   const hasError = paged && loadMoreError != null;
   const detail = hasError ? errorDetail(loadMoreError) : undefined;
   const canLoad = paged && hasMore && !loadingMore && !hasError;
@@ -126,6 +132,16 @@ export function useListEnd(props: ListEndProps, count: number) {
     // Sem itens, o fim não aparece: a lista vazia já diz que não há nada.
     endLabel: count > 0 ? endLabel : false,
     onRetry: () => onEndReachedRef.current?.(),
+    error: loadMoreError,
+    // O `retry` do slot: se o foco está na área do fim, volta ao item novo
+    // (ou à lista) quando o botão some.
+    retry: () => {
+      const area = endRef.current;
+      if (area && area.contains(area.ownerDocument.activeElement)) {
+        pendingFocus.current = { from: countRef.current, loaded: false };
+      }
+      onEndReachedRef.current?.();
+    },
     // O anel de foco do kit no `ul`, quando recebe o foco devolvido.
     listClassName: paged ? "outline-none focus-visible:focus-outline-inset" : undefined,
     /** O que vai no `ul`/`ol`: `aria-busy` e o alvo do foco devolvido. */
@@ -194,16 +210,34 @@ export function ListEnd({
   layout,
   gridClassName,
   className,
+  slot,
+  slotProps,
 }: {
   end: ListEndState;
   layout: ListLayout;
   /** As classes da grade da lista (colunas), para o esqueleto em cartões. */
   gridClassName: string | undefined;
   className: string | undefined;
+  /** O slot `end` da `List`. */
+  slot?: Slot<ListEndSlotVars>;
+  /** O `slotProps.end` da `List`. */
+  slotProps?: Partial<ListSlotProps["end"]>;
 }) {
   const { messages } = useKit();
   const { loadingMore, endLabel } = end;
   if (!end.paged) return null;
+  // A área do fim: o kit vence no `data-slot`, nos estados e na `ref`.
+  const area = (content: ReactNode) => (
+    <div
+      {...mergeSlotProps<ListSlotProps["end"]>({ className: cn("mt-2", className) }, slotProps)}
+      ref={end.endRef}
+      data-slot="list-end"
+      data-loading={loadingMore || undefined}
+      data-error={end.hasError || undefined}
+    >
+      {content}
+    </div>
+  );
   const content = end.hasError ? (
     <div className="flex flex-col items-center gap-2 py-3 text-center">
       <div>
@@ -234,21 +268,32 @@ export function ListEnd({
       {endLabel ?? messages.listEnd}
     </p>
   ) : null;
-  return (
-    <>
-      {/* A sentinela: fora do Tab e do leitor de tela, inerte no HTML do servidor. */}
-      <div ref={end.setSentinel} aria-hidden className="h-px w-full" />
-      {content && (
-        <div
-          ref={end.endRef}
-          data-slot="list-end"
-          data-loading={loadingMore || undefined}
-          data-error={end.hasError || undefined}
-          className={cn("mt-2", className)}
-        >
-          {content}
-        </div>
-      )}
-    </>
+  // A sentinela: fora do Tab e do leitor de tela, inerte no HTML do servidor.
+  const sentinel = <div ref={end.setSentinel} aria-hidden className="h-px w-full" />;
+  if (slot === undefined) {
+    return (
+      <>
+        {sentinel}
+        {content && area(content)}
+      </>
+    );
+  }
+  // Com slot, o padrão traz a sentinela (a carga automática) e o conteúdo; o
+  // que o slot desenha fica dentro da área do fim, onde o foco é devolvido.
+  const rendered = renderSlot(
+    slot,
+    {
+      loadingMore,
+      error: end.hasError ? end.error : undefined,
+      retry: end.retry,
+      hasMore: end.hasMore,
+    },
+    () => (
+      <>
+        {sentinel}
+        {content}
+      </>
+    ),
   );
+  return hasContent(rendered) ? area(rendered) : null;
 }

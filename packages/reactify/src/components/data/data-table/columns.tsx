@@ -5,13 +5,49 @@ import { Chip, type ChipAppearance } from "../../content/chip/chip";
 import type { DateFormat, NumberFormat } from "../../../lib/format";
 import { TruncatedText } from "../../content/truncated-text/truncated-text";
 import { useKit } from "../../../lib/kit-provider";
+import { textOf } from "../../../lib/item-text";
+import { cn } from "../../../lib/utils";
+import { mergeSlotProps, type SlotProps } from "../../../lib/customization";
 import { useFormat } from "../../../lib/use-format";
 import { rowActionsAttribute, rowIdAttribute } from "./use-row-focus";
+import type { DataTableSlotProps } from "./data-table";
 
 interface ColumnBase<R> {
   /** Chave estável da coluna; no modo cliente, também a chave do filtro que a filtra. */
   id: string;
-  header: string;
+  /**
+   * O cabeçalho: texto ou nó (ícone, selo). O botão de ordenar e o indicador
+   * de ordem seguem do kit em volta. Nó que não é texto pede `textValue`.
+   *
+   * @example
+   * { id: "total", header: <><ReceiptIcon aria-hidden /> Total</>, textValue: "Total" }
+   */
+  header: ReactNode;
+  /**
+   * O texto do cabeçalho quando `header` é nó: o seletor de ordem do cartão, o
+   * menu "Colunas" e o nome do botão de ordenar. Sem ele (e com `header` que
+   * não é texto), avisa em dev e usa o `id`.
+   */
+  textValue?: string;
+  /**
+   * Ajuda da coluna: um ícone de "?" ao lado do cabeçalho, com o texto num
+   * tooltip (abre no mouse, no foco e no toque). No cartão do celular, ao
+   * lado do rótulo.
+   *
+   * @example
+   * { id: "margin", header: "Margem", type: "number", hint: "Preço menos o custo, sem impostos" }
+   */
+  hint?: ReactNode;
+  /** Classes do cabeçalho desta coluna (o `th` e o rótulo do cartão). Soma ao `classNames.headerCell`. */
+  headerClassName?: string;
+  /**
+   * Classes das células desta coluna. Função para variar por linha. Soma ao
+   * `classNames.cell`.
+   *
+   * @example
+   * cellClassName: (invoice) => (invoice.overdue ? "text-destructive" : undefined)
+   */
+  cellClassName?: string | ((row: R) => string | undefined);
   /** Valor da célula; sem ele, `row[id]`. É o que ordena e filtra. */
   accessor?: (row: R) => unknown;
   /**
@@ -127,6 +163,42 @@ export type ColumnConfig<R> =
 
 export type ColumnType = NonNullable<ColumnConfig<unknown>["type"]>;
 
+/**
+ * O texto do cabeçalho: o `header` em texto, senão o `textValue`; sem os
+ * dois, avisa em dev e usa o `id`.
+ */
+export function columnText(column: { id: string; header: ReactNode; textValue?: string }): string {
+  return textOf(column.header, column.textValue, `DataTable (coluna "${column.id}")`) ?? column.id;
+}
+
+/**
+ * O `header` desenhado. Em nó com `textValue`, o nome acessível é o
+ * `textValue`: o nó fica fora da árvore de acessibilidade (um selo "novo" ao
+ * lado não entra no nome) e o texto vai num `sr-only`.
+ *
+ * @internal
+ */
+export function ColumnHeaderText<R>({ column }: { column: ColumnConfig<R> }) {
+  const { header, textValue } = column;
+  if (typeof header === "string" || typeof header === "number" || textValue === undefined) {
+    return <>{header}</>;
+  }
+  return (
+    <>
+      <span aria-hidden className="inline-flex items-center gap-1">
+        {header}
+      </span>
+      <span className="sr-only">{textValue}</span>
+    </>
+  );
+}
+
+/** As classes da célula da coluna nesta linha (`cellClassName`). */
+export function columnCellClass<R>(column: ColumnConfig<R>, row: R): string | undefined {
+  const own = column.cellClassName;
+  return typeof own === "function" ? own(row) : own;
+}
+
 /** Valor bruto da célula: o `accessor` ou a propriedade de mesmo `id`. */
 export function cellValue<R>(column: ColumnConfig<R>, row: R): unknown {
   if (column.accessor) return column.accessor(row);
@@ -168,9 +240,12 @@ export function CellContent<R>({
   row,
   rowLabel,
   itemHref,
+  slotProps,
 }: {
   column: ColumnConfig<R>;
   row: R;
+  /** As subpeças da célula (`actionMenu`, `statusChip`, `truncatedText`). */
+  slotProps?: SlotProps<Pick<DataTableSlotProps, "actionMenu" | "statusChip" | "truncatedText">>;
   /** Nome da linha, para o nome acessível do menu de ações. */
   rowLabel: string;
   /**
@@ -190,6 +265,7 @@ export function CellContent<R>({
     case "actions":
       return (
         <ActionMenu
+          {...slotProps?.actionMenu}
           actions={column.actions(row)}
           label={messages.actionsOf(rowLabel)}
           // O gatilho fica fora do Tab (a linha é a parada): → na linha leva até ele.
@@ -207,8 +283,20 @@ export function CellContent<R>({
         throw new Error(`DataTable: status "${key}" fora do mapa da coluna "${column.id}".`);
       }
       const { label, color, icon, loading } = column.statuses[key];
+      const look = mergeSlotProps<DataTableSlotProps["statusChip"]>(
+        { variant: "stamp", density: "compact" },
+        slotProps?.statusChip,
+      );
       return (
-        <Chip variant="stamp" density="compact" color={color} prependIcon={icon} loading={loading}>
+        <Chip
+          variant={look.variant}
+          density={look.density}
+          className={look.className}
+          classNames={look.classNames}
+          color={color}
+          prependIcon={icon}
+          loading={loading}
+        >
           {label}
         </Chip>
       );
@@ -240,8 +328,12 @@ export function CellContent<R>({
       const href = own ? column.href?.(row) : itemHref;
       return (
         <TruncatedText
+          {...slotProps?.truncatedText}
           text={text}
-          className={href === undefined ? undefined : linkClass}
+          className={cn(
+            href === undefined ? undefined : linkClass,
+            slotProps?.truncatedText?.className,
+          )}
           render={
             href === undefined
               ? undefined

@@ -1,4 +1,9 @@
-import { useEffect, type ComponentPropsWithRef, type ReactNode } from "react";
+import {
+  useEffect,
+  type ComponentPropsWithoutRef,
+  type ComponentPropsWithRef,
+  type ReactNode,
+} from "react";
 import { cva } from "class-variance-authority";
 import { AnimatePresence } from "motion/react";
 
@@ -20,6 +25,7 @@ import {
   mergeSlotProps,
   type ClassNames,
   type SlotProps,
+  type Slots,
   type StateAttribute,
 } from "../../../lib/customization";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
@@ -131,7 +137,42 @@ export interface ListSlotProps {
   >;
   /** O menu de ações de cada item (a config `actions`). */
   actionMenu: ActionMenuSlotProps;
+  /**
+   * A área do fim da rolagem infinita (a parte `end`): atributos, eventos,
+   * `className` e `style`. O kit vence no `data-slot` e nos `data-*` de estado.
+   */
+  end: Omit<ComponentPropsWithoutRef<"div">, "children">;
 }
+
+/** O que o slot `end` da `List` recebe (o fim da rolagem infinita). */
+export interface ListEndSlotVars {
+  /** Carregando a próxima parte (`loadingMore`). */
+  loadingMore: boolean;
+  /** O erro da próxima parte (`loadMoreError`); `undefined` sem erro. O texto sai do `errorDetail`. */
+  error: unknown;
+  /**
+   * Pede a próxima parte (chama o `onEndReached`): o "Tentar de novo" e o
+   * "Carregar mais". Chamado com o foco na área do fim, o kit leva o foco,
+   * quando a carga termina, ao primeiro item novo (ou à lista; com erro de
+   * novo, ao primeiro botão da área).
+   */
+  retry: () => void;
+  /** Há mais itens (`hasMore`). */
+  hasMore: boolean;
+}
+
+/**
+ * Os slots da `List`. `end` troca o fim da rolagem infinita inteiro; o padrão
+ * (`renderDefault`) traz a sentinela da carga automática e o esqueleto, o erro
+ * ou o `endLabel`. Sem chamar o `renderDefault`, não há carga automática: o
+ * slot desenha o próprio "Carregar mais" com o `retry`. O anúncio ao leitor de
+ * tela e a devolução do foco seguem do kit.
+ *
+ * @example
+ * slots={{ end: ({ hasMore, loadingMore, retry }) =>
+ *   hasMore && <Button loading={loadingMore} onClick={retry}>Carregar mais</Button> }}
+ */
+export type ListSlots = Slots<{ end: ListEndSlotVars }>;
 
 export interface ListBaseProps<R>
   extends Omit<ComponentPropsWithRef<"div">, "children" | "className">, KitCommonProps {
@@ -223,6 +264,18 @@ export interface ListBaseProps<R>
    * vence).
    */
   slotProps?: SlotProps<ListSlotProps>;
+  /** Conteúdo trocável por parte (`ListSlots`): `end`, o fim da rolagem infinita. */
+  slots?: ListSlots;
+  /**
+   * O rolador da lista quando não é o `main` da casca nem a tela (painel com
+   * rolagem, corpo de um `Dialog`): com ele, a carga antecipa meia altura do
+   * rolador. Sem ele, num rolador próprio a lista carrega quando o fim aparece.
+   *
+   * @example
+   * const [panel, setPanel] = useState<HTMLDivElement | null>(null);
+   * <div ref={setPanel} className="overflow-auto"><List scrollRoot={panel} … /></div>
+   */
+  scrollRoot?: Element | null;
   /** Há mais itens para carregar no fim (rolagem infinita). Use com `onEndReached`. */
   hasMore?: boolean;
   /**
@@ -442,6 +495,8 @@ export function List<R>(allProps: ListProps<R>) {
     loadingMore: _loadingMore,
     loadMoreError: _loadMoreError,
     endLabel: _endLabel,
+    scrollRoot: _scrollRoot,
+    slots,
     ...rest
   } = useKitDefaults("List", allProps, {
     density: layoutDensity(layout),
@@ -557,6 +612,8 @@ export function List<R>(allProps: ListProps<R>) {
                 layout={layout}
                 gridClassName={layout === "grid" ? listClass : undefined}
                 className={classNames?.end}
+                slot={slots?.end}
+                slotProps={slotProps?.end}
               />
             </>
           );

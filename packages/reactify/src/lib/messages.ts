@@ -215,6 +215,8 @@ export interface KitMessages {
   columns: string;
   /** Motivo da coluna do nome travada no menu "Colunas" (a linha abre por ela). */
   columnLockedName: string;
+  /** Nome do botão "?" da ajuda de uma coluna da DataTable (`hint`). */
+  columnHint: (column: string) => string;
   /** Rótulo da linha de total (`footer` das colunas) e título do cartão dela no celular. */
   totals: string;
   /** Nome acessível do botão que expande a linha; recebe o nome da linha. */
@@ -555,6 +557,7 @@ export const defaultMessages: KitMessages = {
   },
   columns: "Colunas",
   columnLockedName: "Abre o item: fica sempre à vista.",
+  columnHint: (column) => `Sobre ${column}`,
   totals: "Totais",
   rowDetails: (label) => `Detalhes de ${label}`,
   rowDetailsShort: "Detalhes",
