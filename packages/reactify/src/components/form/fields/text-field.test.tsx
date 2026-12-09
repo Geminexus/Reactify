@@ -130,7 +130,7 @@ describe("props comuns do campo de texto", () => {
     const user = typing();
     render(<TextField label="Título" counter={3} />);
     const input = screen.getByRole("textbox", { name: "Título" });
-    const live = () => document.querySelector("[aria-live=polite]");
+    const live = () => document.querySelector("[aria-live=polite]:not([data-kit-announcer])");
 
     await user.type(input, "abc");
     expect(live()).toHaveTextContent("");

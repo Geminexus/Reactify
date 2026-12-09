@@ -123,40 +123,58 @@ describe("Button carregando", () => {
   });
 });
 
+const announced = () => document.querySelector('[data-kit-announcer="polite"]')?.textContent ?? "";
+
+afterEach(() => {
+  document.querySelectorAll("[data-kit-announcer]").forEach((region) => region.remove());
+});
+
 /**
  * Sucesso: o botão troca o conteúdo pelo ✓ e um rótulo curto e anuncia esse
  * rótulo ao leitor de tela; carregando sempre vence, porque a ação ainda não
  * terminou.
  */
 describe("Button em sucesso", () => {
-  it("mostra e anuncia o rótulo padrão", () => {
+  it("montar já com sucesso mostra o rótulo e não anuncia", () => {
     render(<Button success>Salvar</Button>);
 
-    const button = screen.getByRole("button", { name: "Salvo" });
-    const status = screen.getByRole("status");
-    expect(status).toHaveTextContent("Salvo");
-    // Dentro do botão, a região vira filho apresentacional e o anúncio se perde.
-    expect(button).not.toContainElement(status);
+    expect(screen.getByRole("button", { name: "Salvo" })).toBeInTheDocument();
+    expect(announced()).toBe("");
+    // A região é a do kit; o Button não põe irmão `status` ao lado.
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
   it("anuncia só quando o sucesso chega, não antes", () => {
     const { rerender } = render(<Button success={false}>Salvar</Button>);
     expect(screen.getByRole("button", { name: "Salvar" })).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("");
+    expect(announced()).toBe("");
 
     rerender(<Button success>Salvar</Button>);
-    expect(screen.getByRole("status")).toHaveTextContent("Salvo");
+    expect(announced()).toBe("Salvo");
+  });
+
+  it("anuncia também quando success passa de undefined a true", () => {
+    const { rerender } = render(<Button>Salvar</Button>);
+    expect(announced()).toBe("");
+
+    rerender(<Button success>Salvar</Button>);
+    expect(announced()).toBe("Salvo");
   });
 
   it("successLabel troca o texto", () => {
-    render(
+    const { rerender } = render(
+      <Button success={false} successLabel="Publicado">
+        Publicar
+      </Button>,
+    );
+    rerender(
       <Button success successLabel="Publicado">
         Publicar
       </Button>,
     );
 
     expect(screen.getByRole("button", { name: "Publicado" })).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("Publicado");
+    expect(announced()).toBe("Publicado");
   });
 
   it("com loading junto, fica só o carregando", () => {
@@ -168,7 +186,7 @@ describe("Button em sucesso", () => {
 
     const button = screen.getByRole("button", { name: "Salvando" });
     expect(button).toHaveAttribute("aria-busy", "true");
-    expect(screen.getByRole("status")).toHaveTextContent("");
+    expect(announced()).toBe("");
   });
 
   it("success volta sozinho e chama onSuccessEnd", () => {
@@ -185,7 +203,6 @@ describe("Button em sucesso", () => {
       act(() => vi.advanceTimersByTime(SUCCESS_VISIBLE_MS));
 
       expect(screen.getByRole("button", { name: "Salvar" })).toBeInTheDocument();
-      expect(screen.getByRole("status")).toHaveTextContent("");
       expect(onSuccessEnd).toHaveBeenCalledTimes(1);
     } finally {
       vi.useRealTimers();
@@ -298,14 +315,19 @@ describe("Button em sucesso", () => {
   });
 
   it('com size="icon", mantém o aria-label e anuncia o sucesso', () => {
-    render(
+    const { rerender } = render(
+      <Button size="icon" aria-label="Salvar rascunho" success={false}>
+        <SaveIcon aria-hidden />
+      </Button>,
+    );
+    rerender(
       <Button size="icon" aria-label="Salvar rascunho" success>
         <SaveIcon aria-hidden />
       </Button>,
     );
 
     expect(screen.getByRole("button", { name: "Salvar rascunho" })).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("Salvo");
+    expect(announced()).toBe("Salvo");
   });
 });
 

@@ -674,6 +674,37 @@ describe("DataTable: carregamento", () => {
     expect(screen.getByRole("progressbar", { name: "Atualizando" })).toBeInTheDocument();
   });
 
+  it("ao passar a recarregar, anuncia Atualizando pela região única do kit", () => {
+    const query = (isFetching: boolean): DataTableProps<InvoiceRow>["query"] => ({
+      status: "success",
+      error: null,
+      isFetching,
+      refetch: vi.fn(),
+    });
+    const table = (isFetching: boolean) => (
+      <DataTable<InvoiceRow>
+        mode="client"
+        items={invoices}
+        columns={invoiceColumns}
+        state={initialState}
+        onStateChange={() => {}}
+        getItemId={(row) => row.id}
+        query={query(isFetching)}
+      />
+    );
+    const announced = () =>
+      document.querySelector('[data-kit-announcer="polite"]')?.textContent ?? "";
+    try {
+      const { rerender } = render(table(false));
+      expect(announced()).toBe("");
+
+      rerender(table(true));
+      expect(announced()).toBe("Atualizando");
+    } finally {
+      document.querySelectorAll("[data-kit-announcer]").forEach((region) => region.remove());
+    }
+  });
+
   it("sem recarga não há barra de progresso", () => {
     renderInvoices(invoices, successQuery);
 

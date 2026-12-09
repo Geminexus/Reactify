@@ -333,18 +333,16 @@ export function ReasonItem({
 
 /**
  * O botão com o que fica ao lado dele: o tooltip e a descrição do motivo do
- * desabilitado, e a região de anúncio do sucesso.
+ * desabilitado.
  */
 export function ButtonSiblings({
   button,
   reason,
   reasonId,
-  announcement,
 }: {
   button: ButtonElement;
   reason: string | undefined;
   reasonId: string;
-  announcement: string | undefined;
 }) {
   return (
     <>
@@ -353,13 +351,6 @@ export function ButtonSiblings({
       {reason !== undefined && (
         <span id={reasonId} className="sr-only">
           {reason}
-        </span>
-      )}
-      {/* A região de anúncio fica fora do botão: dentro dele seria filho
-          apresentacional e o leitor de tela não a anunciaria. */}
-      {announcement !== undefined && (
-        <span role="status" aria-live="polite" className="sr-only">
-          {announcement}
         </span>
       )}
     </>
