@@ -7,6 +7,8 @@ import estados from "../../../examples/list/estados.example.tsx?raw";
 import listItem from "../../../examples/list/list-item.example.tsx?raw";
 import produtosEmGrade from "../../../examples/list/produtos-em-grade.example.tsx?raw";
 import produtosPorCodigo from "../../../examples/list/produtos-por-codigo.example.tsx?raw";
+import rolagemInfinita from "../../../examples/list/rolagem-infinita.example.tsx?raw";
+import rolagemInfinitaGrade from "../../../examples/list/rolagem-infinita-grade.example.tsx?raw";
 import { tasks, type Task } from "../../../examples/list/tarefas";
 import tarefasDados from "../../../examples/list/tarefas.ts?raw";
 import tarefasDaEquipe from "../../../examples/list/tarefas-da-equipe.example.tsx?raw";
@@ -154,6 +156,24 @@ export default defineComponentDoc({
           "list-produtos-por-codigo",
           { "produtos-por-codigo.tsx": produtosPorCodigo },
           "wide",
+        ),
+      },
+      {
+        title: "Rolagem infinita",
+        text: "`hasMore` e `onEndReached` carregam o resto conforme a pessoa rola: o kit chama `onEndReached` quando o fim chega a meia altura do rolador (o `main` da casca; fora dela, a tela), no máximo uma vez por estado. `loadingMore` desenha o esqueleto no fim, e `loadMoreError` troca o esqueleto pelo aviso com **Tentar de novo**, que chama `onEndReached`. Sem mais itens, `endLabel` (padrão: `messages.listEnd`; `false` some) fecha a lista. Aqui cada parte leva 1,2 s e a 2ª falha uma vez.",
+        example: exampleRef(
+          "list-rolagem-infinita",
+          { "rolagem-infinita.tsx": rolagemInfinita },
+          { layout: "app", width: "tablet" },
+        ),
+      },
+      {
+        title: "Rolagem infinita em grade",
+        text: 'Em `layout="grid"` o esqueleto do fim ocupa uma fileira inteira de cartões, nas mesmas colunas da lista. A parte `end` (`classNames.end`) e os `data-loading` e `data-error` dela estilizam a área do fim.',
+        example: exampleRef(
+          "list-rolagem-infinita-grade",
+          { "rolagem-infinita-grade.tsx": rolagemInfinitaGrade },
+          { layout: "app", width: "tablet" },
         ),
       },
       {

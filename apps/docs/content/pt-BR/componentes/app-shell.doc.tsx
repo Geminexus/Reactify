@@ -164,6 +164,15 @@ export default defineComponentDoc({
           { layout: "app", width: "mobile" },
         ),
       },
+      {
+        title: "Rolagem, restauração e variáveis",
+        text: "O `main` rola; `restoreScroll` (padrão `true`, também no `KitDefaults.AppShell`) faz o voltar e o avançar do navegador devolverem a posição de cada `scrollKey`, e a navegação nova vai ao topo. A troca é sempre instantânea (ignora o `scroll-behavior: smooth`), vale enquanto a casca vive (remontar o `AppShell` por página perde a restauração) e, com o documento rolando no celular, fica com o navegador. A casca publica no `:root` `--shell-top`, `--shell-bottom`, `--shell-left` e `--shell-right` (a app bar, o rodapé preso e a `mobileNav`, no mínimo a área segura do aparelho): use `var(--shell-bottom)` para fugir da `BottomNav` e deixe `scroll-padding` por conta do kit. `useShellGeometry()` (em `helpers`) dá os mesmos números e o `scroller`, o `scrollMode`, o `inShell` e o `scrollToTop()` do botão de voltar ao topo. Com `viewport-fit=cover` no `meta viewport`, a `AppBar`, a `BottomNav`, o link de pular e a `Drawer` temporária respeitam a área segura. Troque de página e volte no exemplo do celular.",
+        example: exampleRef(
+          "app-shell-celular",
+          { "celular.tsx": celular, "loja.tsx": loja },
+          { layout: "app", width: "mobile" },
+        ),
+      },
     ],
     examples: [
       {

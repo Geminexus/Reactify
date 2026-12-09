@@ -154,6 +154,7 @@ export default defineComponentDoc({
       "Cada tom tem ícone e texto (o neutro, só texto): a cor nunca é a única pista.",
       "O X fica visível, além do gesto de arrastar para o lado; `dismissible: false` tira os dois.",
       "Abaixo de 600px, o toast ocupa a largura da tela (menos a margem), e só vale o lado de cima ou de baixo de `position`.",
+      '`position` aceita um valor por breakpoint (`{ base: "bottom-center", md: "top-right" }`). O `offset` conta a partir da borda livre: o kit soma a app bar, a `BottomNav` e a área segura, então o toast nunca fica sob elas.',
     ],
   },
   // O Uso desenha um cartão parado; o código que o app escreve é o `toast()`
