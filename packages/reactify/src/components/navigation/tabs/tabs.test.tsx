@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { createRef, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -681,5 +681,90 @@ describe("Tabs com estado nas classes", () => {
     expect(screen.getByRole("tab", { name: /Entregas/ })).toHaveClass("aba-ativa");
     expect(screen.getByText("2")).toHaveClass("contagem-ativa");
     expect(screen.getByRole("tabpanel", { name: /Entregas/ })).toHaveClass("painel-ativo");
+  });
+});
+
+describe("Tabs com motivo, nó e props nativas", () => {
+  const reasonTabs: TabConfig[] = [
+    { value: "summary", label: "Resumo" },
+    { value: "payment", label: "Pagamento", disabled: "Disponível após a confirmação" },
+    { value: "shipping", label: "Entrega" },
+  ];
+
+  it("aba com motivo fica nas setas, é descrita pelo motivo e não troca no clique nem no Enter", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(<Tabs label="Seções" tabs={reasonTabs} onValueChange={onValueChange} />);
+
+    const payment = screen.getByRole("tab", { name: "Pagamento" });
+    expect(payment).toHaveAccessibleDescription("Indisponível: Disponível após a confirmação");
+    await user.click(payment);
+    expect(payment).toHaveAttribute("aria-selected", "false");
+
+    await user.click(screen.getByRole("tab", { name: "Resumo" }));
+    await user.keyboard("{ArrowRight}");
+    expect(payment).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(payment).toHaveAttribute("aria-selected", "false");
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it("aba com motivo e href não navega", () => {
+    render(
+      <Tabs
+        label="Seções"
+        tabs={[
+          { value: "a", label: "A", href: "/a" },
+          { value: "b", label: "B", href: "/b", disabled: "Sem acesso" },
+        ]}
+      />,
+    );
+    expect(screen.getByRole("tab", { name: "B" })).not.toHaveAttribute("href");
+  });
+
+  it("label em nó com textValue dá o nome acessível e entra no nome com contagem", () => {
+    render(
+      <Tabs
+        label="Seções"
+        tabs={[
+          { value: "a", label: <b>Itens</b>, textValue: "Itens", count: 3 },
+          { value: "b", label: <i>Notas</i>, textValue: "Notas do pedido" },
+        ]}
+      />,
+    );
+    expect(screen.getByRole("tab", { name: "Itens, 3" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Notas do pedido" })).toBeInTheDocument();
+  });
+
+  it("itemProps chega à aba, soma a classe e encadeia o clique depois do kit", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    const onValueChange = vi.fn();
+    render(
+      <Tabs
+        label="Seções"
+        tabs={orderTabs}
+        onValueChange={onValueChange}
+        itemProps={(tab, state) => ({
+          "data-testid": `tab-${tab.value}-${state.active ? "on" : "off"}`,
+          className: "app-tab",
+          role: "button",
+          onClick,
+        })}
+      />,
+    );
+    const items = screen.getByTestId("tab-items-off");
+    expect(items).toHaveClass("app-tab");
+    expect(items).toHaveAttribute("role", "tab");
+    await user.click(items);
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(onValueChange).toHaveBeenCalledWith("items");
+  });
+
+  it("props nativas e ref chegam à raiz", () => {
+    const ref = createRef<HTMLDivElement>();
+    render(<Tabs label="Seções" tabs={orderTabs} id="abas" data-testid="raiz" ref={ref} />);
+    expect(screen.getByTestId("raiz")).toHaveAttribute("id", "abas");
+    expect(ref.current).toBe(screen.getByTestId("raiz"));
   });
 });
