@@ -240,3 +240,49 @@ describe("geometria da casca", () => {
     }
   });
 });
+
+describe("sonda e região", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("a sonda existe só enquanto há leitor dos números", () => {
+    stubMatchMedia(desktop);
+    const probe = () => document.querySelector(".kit-viewport-probe");
+    expect(probe()).toBeNull();
+
+    const first = render(<Geometry />, { wrapper: Wrapper });
+    const second = render(<Geometry />, { wrapper: Wrapper });
+    expect(document.querySelectorAll(".kit-viewport-probe")).toHaveLength(1);
+    expect(probe()).toHaveAttribute("aria-hidden", "true");
+
+    first.unmount();
+    expect(probe()).not.toBeNull();
+    second.unmount();
+    expect(probe()).toBeNull();
+  });
+
+  it("a casca aninhada numa região de outra não herda a região de fora", () => {
+    stubMatchMedia(phone);
+    const sheet = document.createElement("style");
+    sheet.textContent = ".kit-viewport-probe { padding: 64px 4px 80px 2px; }";
+    document.head.appendChild(sheet);
+    function Pad({ name }: { name: string }) {
+      const { top, right, bottom, left } = useCollisionPadding();
+      return <output aria-label={name}>{[top, right, bottom, left].join(" ")}</output>;
+    }
+    try {
+      render(
+        <Shell
+          appBar={
+            <Shell label="Prévia">
+              <Pad name="prévia" />
+            </Shell>
+          }
+        />,
+        { wrapper: Wrapper },
+      );
+      expect(screen.getByLabelText("prévia")).toHaveTextContent("69 9 85 7");
+    } finally {
+      sheet.remove();
+    }
+  });
+});
