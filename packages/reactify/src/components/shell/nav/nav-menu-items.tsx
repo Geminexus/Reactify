@@ -69,6 +69,8 @@ export function testId(item: { "data-testid"?: string }) {
   return item["data-testid"] ? { "data-testid": item["data-testid"] } : {};
 }
 
+type ItemTipChild = { onPointerUp?: PointerEventHandler<HTMLElement> };
+
 /**
  * A dica do item. Com motivo (desabilitado), o `ReasonTooltip` do kit: abre
  * no mouse, no foco e no toque. Sem motivo, só o rail recolhido tem dica (o
@@ -83,13 +85,13 @@ export function ItemTip({
   reason: string | undefined;
   railText?: string;
   collapsed?: boolean;
-  children: ReactElement<{ onPointerUp?: PointerEventHandler<HTMLElement> }>;
+  children: ReactElement;
 }) {
   if (reason !== undefined) {
     // No rail o rótulo não aparece: a dica o traz junto do motivo.
     return (
       <ReasonTooltip reason={collapsed && railText ? `${railText}: ${reason}` : reason}>
-        {children}
+        {children as ReactElement<ItemTipChild>}
       </ReasonTooltip>
     );
   }
