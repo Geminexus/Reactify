@@ -134,13 +134,29 @@ export interface AppShellProps extends Omit<ComponentProps<"div">, "children">, 
   scroll?: AppShellScroll;
   /**
    * Chave da página aberta: quando muda (depois da montagem), o conteúdo volta
-   * ao topo (o `main`, ou o documento com `scroll="document"` no celular).
+   * ao topo (o `main`, ou o documento com `scroll="document"` no celular); no
+   * voltar e no avançar do navegador, à posição guardada (`restoreScroll`).
    * Padrão: o caminho do `currentPath` do `KitProvider`, sem `?query` nem
    * `#hash` (paginar, filtrar ou ir a uma âncora não rola; o `currentPath`
    * chegar depois de `undefined` também não). Para rolar por query, passe um
    * `scrollKey` próprio; `null` desliga a rolagem.
    */
   scrollKey?: string | number | null;
+  /**
+   * Ao voltar ou avançar no histórico do navegador para uma página já vista, o
+   * `main` volta à posição em que estava, guardada por `scrollKey`; numa
+   * navegação nova, vai ao topo. Com o documento rolando (`scroll="document"`
+   * no celular), o voltar e o avançar ficam com o navegador ou o roteador, e só
+   * a navegação nova vai ao topo. `false`: toda troca de `scrollKey` vai ao
+   * topo, como antes. `scrollKey={null}` segue desligando tudo. A troca é
+   * sempre instantânea (ignora o `scroll-behavior: smooth` do app) e feita uma
+   * vez: se o conteúdo chega depois e é mais curto naquele instante, a posição
+   * fica limitada ao fim dele. Aceita padrão pelo `KitDefaults` (chave
+   * `AppShell`).
+   *
+   * @default true
+   */
+  restoreScroll?: boolean;
   /**
    * Classes extras da raiz. A raiz reserva embaixo a folga da `mobileNav`
    * com `pb-(--shell-bottom-inset)`: um `p-*` ou `pb-*` aqui substitui essa
@@ -249,7 +265,7 @@ const layoutClass: Record<AppShellLayout, string> = {
  * outra não publica; entre cascas irmãs vale a última montada, e desmontá-la
  * devolve a anterior.
  *
- * `layout`, `mobileBreakpoint`, `scroll`, `className` e `classNames` aceitam
+ * `layout`, `mobileBreakpoint`, `scroll`, `restoreScroll`, `className` e `classNames` aceitam
  * padrão pelo `KitDefaults` (chave `AppShell`).
  */
 export function AppShell(allProps: AppShellProps) {
@@ -267,6 +283,7 @@ export function AppShell(allProps: AppShellProps) {
     mobileBreakpoint: ownBreakpoint,
     scroll = "main",
     scrollKey,
+    restoreScroll = true,
     className,
     classNames,
     style,
@@ -301,6 +318,7 @@ export function AppShell(allProps: AppShellProps) {
   const { mainRef, mainElement, setMain } = useShellMain(
     scrollKey === undefined && currentPath !== undefined ? normalizePath(currentPath) : scrollKey,
     documentScroll,
+    restoreScroll,
   );
   const [appBarElement, setAppBarElement] = useState<HTMLElement | null>(null);
   const [footerElement, setFooterElement] = useState<HTMLElement | null>(null);

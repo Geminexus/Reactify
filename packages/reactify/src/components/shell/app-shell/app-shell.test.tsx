@@ -45,6 +45,9 @@ function RouterLinks({ children }: { children: ReactNode }) {
   return <KitProvider linkRenderer={renderLink}>{children}</KitProvider>;
 }
 
+// A troca de página rola sempre sem animação.
+const TOP = { top: 0, behavior: "instant" };
+
 const desktop = () => true;
 const phone = () => false;
 
@@ -404,7 +407,7 @@ describe("AppShell: rolagem ao topo e breakpoint de celular", () => {
 
     rerender(shellAt({ path: "/pedidos", scrollKey: "b" }));
 
-    expect(mainScroll).toHaveBeenCalledWith(0, 0);
+    expect(mainScroll).toHaveBeenCalledWith(TOP);
   });
 
   it("sem scrollKey, o currentPath novo do provider volta o main ao topo", () => {
@@ -414,7 +417,7 @@ describe("AppShell: rolagem ao topo e breakpoint de celular", () => {
     rerender(shellAt({ path: "/clientes" }));
 
     expect(mainScroll).toHaveBeenCalledTimes(1);
-    expect(mainScroll).toHaveBeenCalledWith(0, 0);
+    expect(mainScroll).toHaveBeenCalledWith(TOP);
   });
 
   it("mudar só a query ou o hash do currentPath não rola", () => {
@@ -469,7 +472,7 @@ describe("AppShell: rolagem ao topo e breakpoint de celular", () => {
       </KitProvider>,
     );
 
-    expect(windowScroll).toHaveBeenCalledWith(0, 0);
+    expect(windowScroll).toHaveBeenCalledWith(TOP);
     expect(mainScroll).not.toHaveBeenCalled();
     windowScroll.mockRestore();
   });
@@ -527,5 +530,122 @@ describe("AppShell: rolagem ao topo e breakpoint de celular", () => {
 
     expect(screen.getByTestId("casca")).toHaveAttribute("data-scroll", "main");
     expect(screen.getByRole("navigation", { name: "Atalhos" })).toBeInTheDocument();
+  });
+});
+
+describe("AppShell: restoreScroll no voltar e avançar", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    window.history.replaceState(null, "", "/");
+  });
+
+  // Endereço e `popstate` como o navegador faz no voltar/avançar.
+  const goBackTo = (url: string) => {
+    window.history.replaceState(null, "", url);
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  };
+  const navigateTo = (url: string) => window.history.pushState(null, "", url);
+
+  const shellAt = (path: string, props: ShellProps = {}) => (
+    <KitProvider currentPath={path}>
+      <Shell {...props} />
+    </KitProvider>
+  );
+
+  // O `main` do jsdom não rola: a posição vem de um `scrollTop` falso, e o
+  // quadro de animação roda na hora.
+  function renderAt(path: string, props: ShellProps = {}) {
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
+      callback(0);
+      return 1;
+    });
+    vi.stubGlobal("cancelAnimationFrame", () => {});
+    window.history.replaceState(null, "", path);
+    const view = render(shellAt(path, props));
+    const main = screen.getByRole("main");
+    const mainScroll = vi.fn();
+    main.scrollTo = mainScroll as unknown as typeof main.scrollTo;
+    const scrollMainTo = (top: number) => {
+      Object.defineProperty(main, "scrollTop", { configurable: true, value: top });
+      main.dispatchEvent(new Event("scroll"));
+    };
+    return { ...view, main, mainScroll, scrollMainTo };
+  }
+
+  it("navegação nova vai ao topo", () => {
+    stubMatchMedia(desktop);
+    const { rerender, mainScroll, scrollMainTo } = renderAt("/pedidos");
+    scrollMainTo(320);
+
+    navigateTo("/clientes");
+    rerender(shellAt("/clientes"));
+
+    expect(mainScroll).toHaveBeenCalledExactlyOnceWith(TOP);
+  });
+
+  it("popstate e troca de chave com o mesmo endereço restauram o main", () => {
+    stubMatchMedia(desktop);
+    const { rerender, mainScroll, scrollMainTo } = renderAt("/pedidos");
+    scrollMainTo(320);
+    navigateTo("/clientes");
+    rerender(shellAt("/clientes"));
+    scrollMainTo(80);
+    mainScroll.mockClear();
+
+    goBackTo("/pedidos");
+    rerender(shellAt("/pedidos"));
+    expect(mainScroll).toHaveBeenCalledExactlyOnceWith({ top: 320, behavior: "instant" });
+
+    // Avançar volta à posição da outra página.
+    goBackTo("/clientes");
+    rerender(shellAt("/clientes"));
+    expect(mainScroll).toHaveBeenLastCalledWith({ top: 80, behavior: "instant" });
+  });
+
+  it("um popstate só de #hash seguido de navegação nova vai ao topo", () => {
+    stubMatchMedia(desktop);
+    const { rerender, mainScroll, scrollMainTo } = renderAt("/pedidos");
+    scrollMainTo(320);
+    navigateTo("/clientes");
+    rerender(shellAt("/clientes"));
+    goBackTo("/clientes#resumo");
+    mainScroll.mockClear();
+
+    navigateTo("/pedidos");
+    rerender(shellAt("/pedidos"));
+
+    expect(mainScroll).toHaveBeenCalledExactlyOnceWith(TOP);
+  });
+
+  it("com o documento rolando, popstate não chama window.scrollTo", () => {
+    stubMatchMedia(phone);
+    const windowScroll = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    const { rerender, mainScroll } = renderAt("/pedidos", { scroll: "document" });
+    navigateTo("/clientes");
+    rerender(shellAt("/clientes", { scroll: "document" }));
+    expect(windowScroll).toHaveBeenCalledExactlyOnceWith(TOP);
+    windowScroll.mockClear();
+
+    goBackTo("/pedidos");
+    rerender(shellAt("/pedidos", { scroll: "document" }));
+
+    expect(windowScroll).not.toHaveBeenCalled();
+    expect(mainScroll).not.toHaveBeenCalled();
+    windowScroll.mockRestore();
+  });
+
+  it("restoreScroll={false} sempre vai ao topo", () => {
+    stubMatchMedia(desktop);
+    const off = { restoreScroll: false };
+    const { rerender, mainScroll, scrollMainTo } = renderAt("/pedidos", off);
+    scrollMainTo(320);
+    navigateTo("/clientes");
+    rerender(shellAt("/clientes", off));
+    mainScroll.mockClear();
+
+    goBackTo("/pedidos");
+    rerender(shellAt("/pedidos", off));
+
+    expect(mainScroll).toHaveBeenCalledExactlyOnceWith(TOP);
   });
 });
