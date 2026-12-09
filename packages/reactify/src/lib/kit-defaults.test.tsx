@@ -4,6 +4,8 @@ import { render, renderHook, screen, within } from "@testing-library/react";
 import { z } from "zod";
 
 import {
+  DEFAULT_DEBOUNCE_MS,
+  DEFAULT_SUCCESS_MS,
   KitDefaults,
   useKitDefaults,
   type KitCommonProps,
@@ -717,6 +719,42 @@ describe("hide nos padrões", () => {
       wrapper: Wrapper,
     }).result.current;
     expect(resolved).toEqual({ className: "max-lg:hidden" });
+  });
+});
+
+describe("slotProps nos padrões", () => {
+  // Nenhuma peça declara `slotProps` ainda: o cast simula a que declara.
+  function resolveSlotProps(slotProps: unknown, wrapper?: ReturnType<typeof tree>) {
+    const props = { slotProps } as Record<string, unknown>;
+    return renderHook(() => useKitDefaults("Card", props), { wrapper }).result.current
+      .slotProps as unknown;
+  }
+
+  it("junta provider, KitDefaults e instância por subpeça; a instância vence o valor", () => {
+    const wrapper = tree(
+      { Card: { slotProps: { pagination: { className: "p-2", density: "compact" } } } } as never,
+      {
+        Card: { slotProps: { pagination: { className: "mt-4" }, dialog: { size: "sm" } } },
+      } as never,
+    );
+    expect(
+      resolveSlotProps({ pagination: { className: "mb-2", density: "default" } }, wrapper),
+    ).toEqual({
+      pagination: { className: "p-2 mt-4 mb-2", density: "default" },
+      dialog: { size: "sm" },
+    });
+  });
+
+  it("sem slotProps nos níveis, devolve a referência da instância", () => {
+    const given = { pagination: { density: "compact" } };
+    expect(resolveSlotProps(given, tree({ Card: { variant: "flat" } }))).toBe(given);
+  });
+
+  it("lê a chave Timing como padrão", () => {
+    const wrapper = tree({ Timing: { debounce: 500 } }, { Timing: { success: 1000 } });
+    const resolved = renderHook(() => useKitDefaults("Timing", {}), { wrapper }).result.current;
+    expect(resolved).toEqual({ debounce: 500, success: 1000 });
+    expect([DEFAULT_DEBOUNCE_MS, DEFAULT_SUCCESS_MS]).toEqual([300, 2000]);
   });
 });
 

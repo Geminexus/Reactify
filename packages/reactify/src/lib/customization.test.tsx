@@ -1,7 +1,15 @@
+import { createRef, type CSSProperties, type Ref } from "react";
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 
-import { renderSlot, resolvePartClass, type ClassNames, type Slot } from "./customization";
+import {
+  mergeSlotProps,
+  renderSlot,
+  resolvePartClass,
+  type ClassNames,
+  type Slot,
+  type SlotProps,
+} from "./customization";
 
 interface InvoiceVars {
   number: string;
@@ -69,5 +77,115 @@ describe("resolvePartClass", () => {
     };
     void plain;
     expect(resolvePartClass(stateful.row, { late: true })).toBe("late");
+  });
+});
+
+describe("mergeSlotProps", () => {
+  interface ChipLikeProps {
+    variant?: "flat" | "tonal";
+    size?: string | null;
+    className?: string;
+    classNames?: Record<string, string | ((state: { late: boolean }) => string | undefined)>;
+    slots?: Record<string, unknown>;
+    style?: CSSProperties;
+    ref?: Ref<HTMLElement>;
+    onClick?: (label: string) => void;
+  }
+
+  it("sem camada definida, devolve objeto vazio; com uma só, devolve a própria camada", () => {
+    const only = { variant: "tonal" } as const;
+    expect(mergeSlotProps<ChipLikeProps>(undefined, undefined)).toEqual({});
+    expect(mergeSlotProps<ChipLikeProps>(undefined, only)).toBe(only);
+  });
+
+  it("valor: vence a camada mais forte que define; undefined não conta, null conta", () => {
+    expect(
+      mergeSlotProps<ChipLikeProps>(
+        { variant: "flat", size: "md" },
+        { variant: "tonal", size: null },
+        { variant: undefined, size: undefined },
+      ),
+    ).toEqual({ variant: "tonal", size: null });
+  });
+
+  it("className soma pelo cn, a mais forte por último", () => {
+    expect(
+      mergeSlotProps<ChipLikeProps>({ className: "p-2 text-body" }, { className: "p-6" }),
+    ).toEqual({ className: "text-body p-6" });
+  });
+
+  it("classNames soma parte a parte, strings pelo cn", () => {
+    expect(
+      mergeSlotProps<ChipLikeProps>(
+        { classNames: { label: "px-2", icon: "size-4" } },
+        { classNames: { label: "px-4" } },
+      ).classNames,
+    ).toEqual({ label: "px-4", icon: "size-4" });
+  });
+
+  it("classNames com função em qualquer camada vira função que avalia cada camada", () => {
+    const merged = mergeSlotProps<ChipLikeProps>(
+      {
+        classNames: { label: ({ late }: { late: boolean }) => (late ? "text-danger" : undefined) },
+      },
+      { classNames: { label: "font-bold" } },
+    ).classNames?.label;
+    expect(typeof merged).toBe("function");
+    expect((merged as (state: { late: boolean }) => string)({ late: true })).toBe(
+      "text-danger font-bold",
+    );
+    expect((merged as (state: { late: boolean }) => string)({ late: false })).toBe("font-bold");
+  });
+
+  it("slots: parte a parte, vence a mais forte que define, null conta", () => {
+    expect(
+      mergeSlotProps<ChipLikeProps>(
+        { slots: { icon: "A", title: "T" } },
+        { slots: { icon: null, title: undefined } },
+      ).slots,
+    ).toEqual({ icon: null, title: "T" });
+  });
+
+  it("on…: encadeadas, a camada mais forte primeiro, todas rodam", () => {
+    const calls: string[] = [];
+    const merged = mergeSlotProps<ChipLikeProps>(
+      { onClick: (label) => calls.push(`fraca:${label}`) },
+      { onClick: (label) => calls.push(`forte:${label}`) },
+    );
+    merged.onClick?.("x");
+    expect(calls).toEqual(["forte:x", "fraca:x"]);
+  });
+
+  it("style: raso por propriedade, vence a mais forte", () => {
+    expect(
+      mergeSlotProps<ChipLikeProps>(
+        { style: { color: "red", margin: 1 } },
+        { style: { color: "blue" } },
+      ).style,
+    ).toEqual({ color: "blue", margin: 1 });
+  });
+
+  it("ref: composta, todas recebem o elemento (função e objeto)", () => {
+    const received: Array<HTMLElement | null> = [];
+    const object = createRef<HTMLElement>();
+    const ref = mergeSlotProps<ChipLikeProps>(
+      {
+        ref: (element) => {
+          received.push(element);
+        },
+      },
+      { ref: object },
+    ).ref as (element: HTMLElement | null) => void;
+    const element = document.createElement("span");
+    ref(element);
+    expect(received).toEqual([element]);
+    expect(object.current).toBe(element);
+  });
+
+  it("subpeça fora do mapa não compila", () => {
+    // @ts-expect-error `dialog` não está no mapa
+    const props: SlotProps<{ pagination: { density: string } }> = { dialog: {} };
+    void props;
+    expect(true).toBe(true);
   });
 });
