@@ -28,6 +28,7 @@ import {
   useResponsiveClasses,
   type ResponsiveTables,
 } from "../../../lib/responsive-classes";
+import { gutterClass } from "../../../lib/page-gutter";
 import { useResponsiveScope } from "../../../lib/responsive-scope";
 import { cn } from "../../../lib/utils";
 
@@ -56,7 +57,7 @@ const containerWidthClass = {
 export interface ContainerProps extends useRender.ComponentProps<"div">, KitCommonProps {
   /** Largura máxima: toda, até `max-w-6xl` ou até `max-w-3xl`. Padrão: `contained`. */
   width?: ContainerWidth;
-  /** Calhas laterais `px-4 md:px-8`. Padrão: `true`. */
+  /** Calhas laterais (`--page-gutter`: 16px, 32px a partir de `md`). Padrão: `true`. */
   gutters?: boolean;
 }
 
@@ -78,7 +79,7 @@ export function Container(allProps: ContainerProps) {
     defaultTagName: "div",
     props: mergeProps<"div">(
       {
-        className: cn("min-w-0", containerWidthClass[width], gutters && "px-4 md:px-8", className),
+        className: cn("min-w-0", containerWidthClass[width], gutters && gutterClass, className),
       },
       rest,
     ),

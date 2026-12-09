@@ -266,7 +266,7 @@ interface DataTableBaseProps<R> extends KitCommonProps {
   pageSizeOptions?: readonly number[];
   /**
    * Cabeçalho fixo: a tabela rola por dentro até `--data-table-max-height`
-   * (padrão `70dvh`; troque pelo `className`, como
+   * (padrão: 70% da área visível do `main` da casca, `70dvh` fora dela e num `Dialog`; troque pelo `className`, como
    * `[--data-table-max-height:32rem]`) e o cabeçalho fica no topo, com o
    * fundo do contêiner. No cartão do celular não muda nada.
    */

@@ -61,14 +61,14 @@ const refreshBarClass = cn(
 
 /**
  * Cabeçalho fixo: a área da tabela rola por dentro até
- * `--data-table-max-height` (padrão: 70% da altura da tela), e o cabeçalho
+ * `--data-table-max-height` (padrão: 70% da área visível do `main` da casca; fora dela, 70% da tela), e o cabeçalho
  * fica no topo dela, com o fundo do contêiner (`bg-surface`, o do `Card` ou o
  * da página). O fio de baixo vira sombra por dentro: a borda de uma tabela
  * colapsada não acompanha a célula fixa. No cartão não há cabeçalho nem
  * altura máxima.
  */
 const stickyScrollClass =
-  "max-h-[var(--data-table-max-height,70dvh)] overflow-y-auto @max-2xl:max-h-none @max-2xl:overflow-y-visible";
+  "max-h-[var(--data-table-max-height,calc(var(--shell-main-height,100dvh)*0.7))] overflow-y-auto @max-2xl:max-h-none @max-2xl:overflow-y-visible";
 const stickyHeadClass =
   "sticky top-0 z-10 bg-surface [&_th]:shadow-[inset_0_-1px_0_var(--color-border)]";
 
