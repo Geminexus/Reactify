@@ -1,5 +1,5 @@
 {
-  "shadcn": { "cli": "4.23.1", "style": "base-vega", "syncedAt": "2026-12-07" },
+  "shadcn": { "cli": "4.23.1", "style": "base-vega", "syncedAt": "2026-12-09" },
   "primitives": {
     "alert-dialog": { "status": "legacy" },
     "attachment": { "status": "legacy" },
@@ -26,12 +26,45 @@
     "checkbox": { "status": "legacy" },
     "code-block": { "status": "legacy" },
     "collapsible": { "status": "legacy" },
-    "combobox": { "status": "legacy" },
+    "combobox": {
+      "status": "converted",
+      "hash": "sha256-f7099c48007241cc78ee211fa92d1ff5383db16007e7ff4e3590a7f8183ada2d",
+      "remounted": [
+        "ComboboxTrigger",
+        "ComboboxClear",
+        "ComboboxInput",
+        "ComboboxContent",
+        "ComboboxItem",
+        "ComboboxChip"
+      ]
+    },
     "command": { "status": "legacy" },
-    "context-menu": { "status": "legacy" },
+    "context-menu": {
+      "status": "converted",
+      "hash": "sha256-20310f0e8dfb5d844f59a8e0769e858f0787bb5047d9a4eb9494e8de1d4df119",
+      "remounted": [
+        "ContextMenuTrigger",
+        "ContextMenuContent",
+        "ContextMenuItem",
+        "ContextMenuGroup",
+        "ContextMenuLabel",
+        "ContextMenuSeparator"
+      ]
+    },
     "dialog": { "status": "legacy" },
     "drawer": { "status": "legacy" },
-    "dropdown-menu": { "status": "legacy" },
+    "dropdown-menu": {
+      "status": "converted",
+      "hash": "sha256-15122dbe31727483505c1a6d259a07ea326e9b0f5160abfceb8c142e8381ff46",
+      "remounted": [
+        "DropdownMenuPortal",
+        "DropdownMenuContent",
+        "DropdownMenuSubTrigger",
+        "DropdownMenuSubContent",
+        "DropdownMenuCheckboxItem",
+        "DropdownMenuRadioItem"
+      ]
+    },
     "empty": { "status": "legacy" },
     "field": { "status": "legacy" },
     "input": {
@@ -58,7 +91,11 @@
     },
     "message-scroller": { "status": "legacy" },
     "pagination": { "status": "legacy" },
-    "popover": { "status": "legacy" },
+    "popover": {
+      "status": "converted",
+      "hash": "sha256-0723e397229b50cfd3e789971a5013f0090f431d14d1252ffaebbd22ccafc41a",
+      "remounted": ["PopoverContent"]
+    },
     "progress": { "status": "legacy" },
     "questionnaire": { "status": "legacy" },
     "radio-group": { "status": "legacy" },
@@ -67,7 +104,17 @@
       "hash": "sha256-d2fc87f1e0ce0de1320e9042269934357f28cfeae18e4a0826c07316e591241d",
       "remounted": ["ScrollArea"]
     },
-    "select": { "status": "legacy" },
+    "select": {
+      "status": "converted",
+      "hash": "sha256-9d4817df92ac38bf16abdd5db225621b6ef092cef4fff534c3a2d4ba5b9f3748",
+      "remounted": [
+        "SelectTrigger",
+        "SelectContent",
+        "SelectItem",
+        "SelectScrollUpButton",
+        "SelectScrollDownButton"
+      ]
+    },
     "separator": {
       "status": "converted",
       "hash": "sha256-4745f2c83491436448e2022552276e4a8f07d9681fe443b31360e086ac4ae7c4"
@@ -96,7 +143,11 @@
       "hash": "sha256-11b737eb6b31d5d87b6822aeae2dbb05080d0b142dfef3e090ddf8d704fb08f7"
     },
     "toggle-group": { "status": "legacy" },
-    "tooltip": { "status": "legacy" },
+    "tooltip": {
+      "status": "converted",
+      "hash": "sha256-72618ef4a0c4ab93a601219626c2f97458ed24f2ab0ea19ec3ae2c59b1fbacef",
+      "remounted": ["TooltipContent"]
+    },
     "trace": { "status": "legacy" }
   }
 }

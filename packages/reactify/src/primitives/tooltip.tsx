@@ -1,13 +1,18 @@
 "use client";
 
+// Camada do kit sobre a cópia do shadcn (`src/vendor/shadcn/tooltip.tsx`,
+// gerada pelo `make primitives:sync`; não se edita). O `TooltipContent` é
+// remontado aqui (degrau 3 da escada, `remounted` no registro): o
+// `PortalScope` em volta do posicionador, o movimento do kit (`motion-pop`),
+// os raios de token e a seta com classe própria em `classNames`. O
+// `make primitives:check` avisa quando o shadcn mexe neste arquivo: confira
+// a remontagem.
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
+
 import type { ClassNames } from "../lib/customization";
 import { cn } from "../lib/utils";
 import { PortalScope } from "../lib/responsive-scope";
-
-function TooltipProvider({ delay = 0, ...props }: TooltipPrimitive.Provider.Props) {
-  return <TooltipPrimitive.Provider data-slot="tooltip-provider" delay={delay} {...props} />;
-}
+import { Tooltip as ShadcnTooltip } from "../vendor/shadcn/tooltip";
 
 /**
  * Primitivo: tooltip do Base UI por partes (`TooltipTrigger`,
@@ -15,13 +20,7 @@ function TooltipProvider({ delay = 0, ...props }: TooltipPrimitive.Provider.Prop
  * `components/overlay/tooltip`, e o `TruncatedText` para texto cortado; use
  * o primitivo quando precisar das partes uma a uma.
  */
-function Tooltip({ ...props }: TooltipPrimitive.Root.Props) {
-  return <TooltipPrimitive.Root data-slot="tooltip" {...props} />;
-}
-
-function TooltipTrigger({ ...props }: TooltipPrimitive.Trigger.Props) {
-  return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />;
-}
+export const Tooltip = ShadcnTooltip;
 
 /** O elemento interno do `TooltipContent` que aceita classe em `classNames`: a seta. */
 export const tooltipContentParts = ["arrow"] as const;
@@ -73,4 +72,6 @@ function TooltipContent({
   );
 }
 
-export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider };
+export { TooltipContent };
+
+export { TooltipProvider, TooltipTrigger } from "../vendor/shadcn/tooltip";

@@ -1,6 +1,19 @@
+// Camada do kit sobre a cópia do shadcn (`src/vendor/shadcn/context-menu.tsx`,
+// gerada pelo `make primitives:sync`; não se edita). Remontados aqui (degrau
+// 3 da escada, `remounted` no registro): o `ContextMenuTrigger` (sem o
+// `select-none` da cópia), o `ContextMenuContent` (`PortalScope` em volta do
+// posicionador, os padrões de posição do Base UI, movimento `motion-pop` e
+// raio `rounded-lg`) e os itens, o grupo, o rótulo e o separador, que são os
+// do menu suspenso do kit (`./dropdown-menu`), com a mesma aparência. O
+// `ContextMenuLinkItem` é parte do kit, sem par na cópia. O
+// `make primitives:check` avisa quando o shadcn mexe neste arquivo: confira
+// a remontagem.
 import * as React from "react";
 import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu";
+
 import { cn } from "../lib/utils";
+import { PortalScope } from "../lib/responsive-scope";
+import { ContextMenu as ShadcnContextMenu } from "../vendor/shadcn/context-menu";
 import {
   DropdownMenuGroup,
   DropdownMenuItem,
@@ -8,7 +21,6 @@ import {
   DropdownMenuLinkItem,
   DropdownMenuSeparator,
 } from "./dropdown-menu";
-import { PortalScope } from "../lib/responsive-scope";
 
 /**
  * Primitivo: menu de contexto do Base UI, aberto pelo clique direito ou pelo
@@ -17,9 +29,7 @@ import { PortalScope } from "../lib/responsive-scope";
  * um registro, prefira o `ContextMenu` de `components/actions/context-menu`,
  * que recebe as ações por config e põe a destrutiva no fim.
  */
-function ContextMenu({ ...props }: ContextMenuPrimitive.Root.Props) {
-  return <ContextMenuPrimitive.Root data-slot="context-menu" {...props} />;
-}
+export const ContextMenu = ShadcnContextMenu;
 
 function ContextMenuTrigger({ ...props }: ContextMenuPrimitive.Trigger.Props) {
   return <ContextMenuPrimitive.Trigger data-slot="context-menu-trigger" {...props} />;
@@ -84,7 +94,6 @@ function ContextMenuSeparator(props: React.ComponentProps<typeof DropdownMenuSep
 }
 
 export {
-  ContextMenu,
   ContextMenuTrigger,
   ContextMenuContent,
   ContextMenuItem,

@@ -1,14 +1,30 @@
 "use client";
 
-import * as React from "react";
+// Camada do kit sobre a cópia do shadcn (`src/vendor/shadcn/combobox.tsx`,
+// gerada pelo `make primitives:sync`; não se edita). Remontados aqui (degrau
+// 3 da escada, `remounted` no registro): o `ComboboxTrigger` (ícone
+// `dropdown` do kit), o `ComboboxClear` (ícone `clear`, rótulo de
+// `messages` e alvo de 44px no celular), o `ComboboxInput` (usa os dois
+// acima, com o rótulo `openOptions`), o `ComboboxContent` (`PortalScope` em
+// volta do posicionador, movimento `motion-pop`, raio `rounded-lg`), o
+// `ComboboxItem` (ícone `check`) e o `ComboboxChip` (forma de pílula e ícone
+// `close`). O `ComboboxChips` só troca classes na raiz (`withClasses`). O
+// `make primitives:check` avisa quando o shadcn mexe neste arquivo: confira
+// a remontagem.
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
+
 import { cn } from "../lib/utils";
 import { useKit } from "../lib/kit-provider";
-
-import { Button } from "./button";
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./input-group";
 import { KitIcon } from "../lib/kit-icon";
 import { PortalScope } from "../lib/responsive-scope";
+import { withClasses } from "../lib/with-classes";
+import {
+  Combobox as ShadcnCombobox,
+  ComboboxChips as ShadcnComboboxChips,
+  ComboboxList as ShadcnComboboxList,
+} from "../vendor/shadcn/combobox";
+import { Button } from "./button";
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./input-group";
 
 /**
  * Primitivo: combobox do Base UI (campo de busca com lista de opções), com
@@ -17,11 +33,7 @@ import { PortalScope } from "../lib/responsive-scope";
  * do FormBuilder (`components/form/fields/autocomplete-field`), que busca no
  * backend e mostra erro; use o primitivo para uma busca fora de formulário.
  */
-const Combobox = ComboboxPrimitive.Root;
-
-function ComboboxValue({ ...props }: ComboboxPrimitive.Value.Props) {
-  return <ComboboxPrimitive.Value data-slot="combobox-value" {...props} />;
-}
+export const Combobox = ShadcnCombobox;
 
 function ComboboxTrigger({ className, children, ...props }: ComboboxPrimitive.Trigger.Props) {
   return (
@@ -133,18 +145,7 @@ function ComboboxContent({
  * `aria-label`: o Base UI não liga o rótulo à lista, e a isenção que vem do
  * `aria-controls` do input some ao fechar, enquanto a saída ainda anima.
  */
-function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
-  return (
-    <ComboboxPrimitive.List
-      data-slot="combobox-list"
-      className={cn(
-        "no-scrollbar max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] scroll-py-1 overflow-y-auto overscroll-contain p-1 data-empty:p-0",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
+export const ComboboxList = ShadcnComboboxList;
 
 function ComboboxItem({ className, children, ...props }: ComboboxPrimitive.Item.Props) {
   const { icons } = useKit();
@@ -169,64 +170,10 @@ function ComboboxItem({ className, children, ...props }: ComboboxPrimitive.Item.
   );
 }
 
-function ComboboxGroup({ className, ...props }: ComboboxPrimitive.Group.Props) {
-  return (
-    <ComboboxPrimitive.Group data-slot="combobox-group" className={cn(className)} {...props} />
-  );
-}
-
-function ComboboxLabel({ className, ...props }: ComboboxPrimitive.GroupLabel.Props) {
-  return (
-    <ComboboxPrimitive.GroupLabel
-      data-slot="combobox-label"
-      className={cn("px-2 py-1.5 text-xs text-muted-foreground", className)}
-      {...props}
-    />
-  );
-}
-
-function ComboboxCollection({ ...props }: ComboboxPrimitive.Collection.Props) {
-  return <ComboboxPrimitive.Collection data-slot="combobox-collection" {...props} />;
-}
-
-function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
-  return (
-    <ComboboxPrimitive.Empty
-      data-slot="combobox-empty"
-      className={cn(
-        "hidden w-full justify-center py-2 text-center text-sm text-muted-foreground group-data-empty/combobox-content:flex",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
-
-function ComboboxSeparator({ className, ...props }: ComboboxPrimitive.Separator.Props) {
-  return (
-    <ComboboxPrimitive.Separator
-      data-slot="combobox-separator"
-      className={cn("-mx-1 my-1 h-px bg-border", className)}
-      {...props}
-    />
-  );
-}
-
-function ComboboxChips({
-  className,
-  ...props
-}: React.ComponentPropsWithRef<typeof ComboboxPrimitive.Chips> & ComboboxPrimitive.Chips.Props) {
-  return (
-    <ComboboxPrimitive.Chips
-      data-slot="combobox-chips"
-      className={cn(
-        "flex min-h-9 flex-wrap items-center gap-1.5 rounded-sm border border-input bg-transparent bg-clip-padding px-2.5 py-1.5 text-sm shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 focus-within:focus-outline-flush has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 has-data-[slot=combobox-chip]:px-1.5 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
+export const ComboboxChips = withClasses(
+  ShadcnComboboxChips,
+  "rounded-sm focus-within:focus-outline-flush",
+);
 
 function ComboboxChip({
   className,
@@ -260,35 +207,15 @@ function ComboboxChip({
   );
 }
 
-function ComboboxChipsInput({ className, ...props }: ComboboxPrimitive.Input.Props) {
-  return (
-    <ComboboxPrimitive.Input
-      data-slot="combobox-chip-input"
-      className={cn("min-w-16 flex-1 outline-none", className)}
-      {...props}
-    />
-  );
-}
-
-function useComboboxAnchor() {
-  return React.useRef<HTMLDivElement | null>(null);
-}
+export { ComboboxChip, ComboboxContent, ComboboxInput, ComboboxItem, ComboboxTrigger };
 
 export {
-  Combobox,
-  ComboboxInput,
-  ComboboxContent,
-  ComboboxList,
-  ComboboxItem,
-  ComboboxGroup,
-  ComboboxLabel,
+  ComboboxChipsInput,
   ComboboxCollection,
   ComboboxEmpty,
+  ComboboxGroup,
+  ComboboxLabel,
   ComboboxSeparator,
-  ComboboxChips,
-  ComboboxChip,
-  ComboboxChipsInput,
-  ComboboxTrigger,
   ComboboxValue,
   useComboboxAnchor,
-};
+} from "../vendor/shadcn/combobox";

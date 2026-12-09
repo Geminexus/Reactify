@@ -1,9 +1,17 @@
 "use client";
 
-import * as React from "react";
+// Camada do kit sobre a cópia do shadcn (`src/vendor/shadcn/popover.tsx`,
+// gerada pelo `make primitives:sync`; não se edita). O `PopoverContent` é
+// remontado aqui (degrau 3 da escada, `remounted` no registro): o
+// `PortalScope` em volta do posicionador, o `anchor` repassado, o movimento
+// do kit (`motion-pop`) e o raio `rounded-lg`. O `PopoverClose` é parte do
+// kit, sem par na cópia. O `make primitives:check` avisa quando o shadcn
+// mexe neste arquivo: confira a remontagem.
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
+
 import { cn } from "../lib/utils";
 import { PortalScope } from "../lib/responsive-scope";
+import { Popover as ShadcnPopover } from "../vendor/shadcn/popover";
 
 /**
  * Primitivo: popover do Base UI (`PopoverTrigger`, `PopoverContent`,
@@ -12,13 +20,7 @@ import { PortalScope } from "../lib/responsive-scope";
  * `Popover` de `components/overlay/popover`; use o primitivo quando precisar
  * das partes do Base UI (posição, foco, `render`) uma a uma.
  */
-function Popover({ ...props }: PopoverPrimitive.Root.Props) {
-  return <PopoverPrimitive.Root data-slot="popover" {...props} />;
-}
-
-function PopoverTrigger({ ...props }: PopoverPrimitive.Trigger.Props) {
-  return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />;
-}
+export const Popover = ShadcnPopover;
 
 function PopoverContent({
   className,
@@ -63,42 +65,11 @@ function PopoverClose({ ...props }: PopoverPrimitive.Close.Props) {
   return <PopoverPrimitive.Close data-slot="popover-close" {...props} />;
 }
 
-function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="popover-header"
-      className={cn("flex flex-col gap-1 text-sm", className)}
-      {...props}
-    />
-  );
-}
-
-function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
-  return (
-    <PopoverPrimitive.Title
-      data-slot="popover-title"
-      className={cn("font-medium", className)}
-      {...props}
-    />
-  );
-}
-
-function PopoverDescription({ className, ...props }: PopoverPrimitive.Description.Props) {
-  return (
-    <PopoverPrimitive.Description
-      data-slot="popover-description"
-      className={cn("text-muted-foreground", className)}
-      {...props}
-    />
-  );
-}
+export { PopoverClose, PopoverContent };
 
 export {
-  Popover,
-  PopoverClose,
-  PopoverContent,
   PopoverDescription,
   PopoverHeader,
   PopoverTitle,
   PopoverTrigger,
-};
+} from "../vendor/shadcn/popover";
