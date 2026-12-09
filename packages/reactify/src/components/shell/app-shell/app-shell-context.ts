@@ -1,13 +1,19 @@
 import { createContext, useContext, type RefObject } from "react";
 
 import type { NavConfig } from "../nav/nav";
-import type { AppShellScroll } from "./app-shell";
 
 /**
  * Acabamento da casca: `flat` (regiões coladas, separadas por filetes) ou
  * `inset` (regiões viram painéis com borda e raio sobre um fundo neutro).
  */
 export type AppShellVariant = "flat" | "inset";
+
+/**
+ * Quem rola no celular: `main` (só o conteúdo; a raiz fica na altura da tela)
+ * ou `document` (a página inteira, para a barra de endereço do navegador
+ * recolher). No desktop só o `main` rola nos dois.
+ */
+export type AppShellScroll = "main" | "document";
 
 /**
  * O estado que o `AppShell` compartilha com as peças dentro dele: se a tela é
