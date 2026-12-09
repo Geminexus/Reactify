@@ -195,4 +195,61 @@ describe("ListItem composto", () => {
     expect(screen.getByText("21")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Mais vendido" })).toBeInTheDocument();
   });
+
+  it("item solto com href tem a raiz posicionada, para o link esticado não cobrir o ancestral", () => {
+    render(<ListItem title="Pedido 1042" href="/pedidos/1042" data-testid="item" />);
+    expect(screen.getByTestId("item")).toHaveClass("relative");
+  });
+
+  it("título em texto puro com actions nomeia o menu sem console.error", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <ListItem>
+        <ListItemTitle>Cadeira de escritório</ListItemTitle>
+        <ListItemActions actions={[{ id: "edit", label: "Editar", onSelect: () => {} }]} />
+      </ListItem>,
+    );
+    expect(
+      screen.getByRole("button", { name: "Ações de Cadeira de escritório" }),
+    ).toBeInTheDocument();
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+
+  it("o ListItem aninhado não herda a linha: é uma div, não um li", () => {
+    render(
+      <ListRowContext value={{ layout: "simple", divider: "none" }}>
+        <ul>
+          <ListItem data-testid="outer">
+            <ListItemTitle>Externo</ListItemTitle>
+            <ListItem title="Interno" data-testid="inner" />
+          </ListItem>
+        </ul>
+      </ListRowContext>,
+    );
+    expect(screen.getByTestId("outer").tagName).toBe("LI");
+    expect(screen.getByTestId("inner").tagName).toBe("DIV");
+  });
+
+  it("disabled sem motivo na forma composta, dentro da linha, avisa em dev", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <ListRowContext value={{ layout: "simple", divider: "none" }}>
+        <ul>
+          <ListItem disabled>
+            <ListItemTitle>Cadeira</ListItemTitle>
+          </ListItem>
+        </ul>
+      </ListRowContext>,
+    );
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("disabled"));
+    error.mockRestore();
+  });
+
+  it("classNames.reason chega no motivo do desabilitado", () => {
+    render(
+      <ListItem title="Cadeira" disabled="Sem estoque" classNames={{ reason: "motivo-custom" }} />,
+    );
+    expect(screen.getByText("Sem estoque")).toHaveClass("motivo-custom");
+  });
 });

@@ -13,13 +13,13 @@ import {
   ActionMenu,
   visibleActions,
   type ActionConfig,
+  type ActionMenuProps,
 } from "../../actions/action-menu/action-menu";
 import { Button } from "../../actions/button/button";
 import type { KitDensity } from "../../../foundations/vocabulary";
 import type { Responsive } from "../../../lib/breakpoints";
 import type { ClassNames } from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
-import { textOf } from "../../../lib/item-text";
 import { useKit } from "../../../lib/kit-provider";
 import { useFormat } from "../../../lib/use-format";
 import { cn } from "../../../lib/utils";
@@ -62,26 +62,43 @@ export interface ListRowContextValue {
   rowClassName?: (state: { selected: boolean; interactive: boolean }) => string;
 }
 
+/** As props do `ActionMenu` do item que a List deixa trocar (`slotProps.actionMenu`). */
+export type ActionMenuSlotProps = Pick<ActionMenuProps, "rounded" | "className" | "classNames">;
+
 /** O contexto da linha: a `List` o provê em volta do `ListItem` de cada item. */
 export const ListRowContext = createContext<ListRowContextValue | null>(null);
 
 export interface ListItemContextValue {
-  /** O `title` por props (forma por props), para o nome do menu de ações. */
+  /** O `title` por props (forma por props). */
   title: ReactNode;
+  /** O texto do título, que o `ListItemTitle` registra (nome do menu de ações). */
+  titleText: string | undefined;
+  setTitleText: (text: string | undefined) => void;
   textValue: string | undefined;
+  /** A linha da List (`null` fora dela): as partes leem a posição e o `onOpen` daqui. */
+  row: ListRowContextValue | null;
   href: string | undefined;
   onClick: (() => void) | undefined;
   disabled: boolean;
-  /** Registra o `ListItemTitle` (o aviso de `href` sem título, na forma composta). */
-  titleSeen: { current: boolean };
+  /**
+   * O que as partes registram para os avisos de dev, que o `ListItem` confere
+   * depois de montar: o título (e se ele é um nó), a descrição e o menu de `actions`.
+   */
+  seen: { title: boolean; titleIsNode: boolean; description: boolean; actionsConfig: boolean };
   /** A classe da parte: `classNames` do item somada à da List. */
   partClass: (name: ListItemPartName) => string | undefined;
-  /** Dentro da List (o item é o `li` da linha). */
-  inList: boolean;
 }
 
 export type ListItemPartName =
-  "position" | "media" | "title" | "description" | "details" | "meta" | "status" | "actions";
+  | "position"
+  | "media"
+  | "title"
+  | "description"
+  | "reason"
+  | "details"
+  | "meta"
+  | "status"
+  | "actions";
 
 /** O contexto do item: o `ListItem` o provê às suas partes. */
 export const ListItemContext = createContext<ListItemContextValue | null>(null);
@@ -100,7 +117,7 @@ type ListItemPartProps = HTMLAttributes<HTMLElement> & { ref?: Ref<HTMLElement> 
 // Linhas da grade do item. Cada linha vazia tem altura 0; a última (`1fr`) fica
 // com a sobra de uma mídia alta, e o título e a descrição ficam colados.
 export const listItemGridClass =
-  "grid w-full min-w-0 grid-cols-[auto_auto_minmax(0,1fr)_auto_auto_auto] grid-rows-[auto_auto_auto_auto_auto_auto_1fr] items-start";
+  "relative grid w-full min-w-0 grid-cols-[auto_auto_minmax(0,1fr)_auto_auto_auto] grid-rows-[auto_auto_auto_auto_auto_auto_1fr] items-start";
 
 // Texto da coluna do meio até a borda: descrição, motivo, detalhes e o extra.
 const textSpan = "col-start-3 col-end-[-1]";
@@ -118,7 +135,7 @@ export function ListItemPosition({
   ...rest
 }: ListItemPartProps): ReactElement | null {
   const item = useItem("ListItemPosition");
-  const row = useContext(ListRowContext);
+  const row = item?.row;
   const { formatNumber } = useFormat();
   const content =
     children ?? (row?.position !== undefined ? formatNumber("integer", row.position) : null);
@@ -225,11 +242,18 @@ export function ListItemTitle({
 }: ListItemPartProps): ReactElement | null {
   const item = useItem("ListItemTitle");
   const { linkRenderer: renderLink } = useKit();
-  const row = useContext(ListRowContext);
-  const seen = item?.titleSeen;
+  const row = item?.row;
+  const seen = item?.seen;
+  const setTitleText = item?.setTitleText;
+  // Registra o título no item: o nome do menu de ações sai dele, e o `ListItem`
+  // confere o aviso de `href` sem título e o de título em nó.
+  const text = plainText(children);
   useEffect(() => {
-    if (seen) seen.current = true;
-  }, [seen]);
+    if (!seen || !setTitleText) return;
+    seen.title = true;
+    seen.titleIsNode = text === undefined && children !== undefined && children !== null;
+    setTitleText(text);
+  });
   if (!item) return null;
   const node = children;
   const onClick = item.onClick ?? row?.onOpen;
@@ -268,6 +292,10 @@ export function ListItemDescription({
   ...rest
 }: ListItemPartProps): ReactElement | null {
   const item = useItem("ListItemDescription");
+  const seen = item?.seen;
+  useEffect(() => {
+    if (seen) seen.description = true;
+  });
   if (!item) return null;
   return (
     <span
@@ -361,30 +389,36 @@ export function ListItemStatus({
  */
 export function ListItemActions({
   actions,
+  menuProps,
   children,
   className,
   ref,
   ...rest
-}: ListItemPartProps & { actions?: ReadonlyArray<ActionConfig> }): ReactElement | null {
+}: ListItemPartProps & {
+  actions?: ReadonlyArray<ActionConfig>;
+  /** Props do `ActionMenu` das `actions` (raio, classes); vem do `slotProps.actionMenu` da List. */
+  menuProps?: ActionMenuSlotProps;
+}): ReactElement | null {
   const item = useItem("ListItemActions");
   const { messages, icons } = useKit();
+  const seen = item?.seen;
+  const configured = actions !== undefined;
+  useEffect(() => {
+    if (seen) seen.actionsConfig = configured;
+  });
   if (!item) return null;
   let content: ReactNode = children;
   if (actions !== undefined) {
     if (visibleActions(actions).length === 0) return null;
-    const name = textOf(item.title, item.textValue, "ListItem");
-    if (name === undefined && item.title === undefined && item.textValue === undefined) {
-      warnOnce(
-        "ListItemActions: o menu de `actions` pede o nome do item; passe `textValue` ao `ListItem`.",
-      );
-    }
+    // O texto do título; `textValue` só quando o título não é texto.
+    const name = item.titleText ?? item.textValue;
     const label = name === undefined ? messages.moreActions : messages.actionsOf(name);
     content = item.disabled ? (
       <Button variant="text" color="neutral" size="icon" disabled aria-label={label}>
         {icons.more}
       </Button>
     ) : (
-      <ActionMenu actions={actions} label={label} />
+      <ActionMenu {...menuProps} actions={actions} label={label} />
     );
   }
   return (
@@ -410,14 +444,26 @@ export function ListItemActions({
 }
 
 /** O motivo do desabilitado: linha de apoio depois da descrição (interno do `ListItem`). */
-export function ListItemReason({ children }: { children: string }): ReactElement {
+export function ListItemReason({ children }: { children: string }): ReactElement | null {
+  const item = useItem("ListItemReason");
+  if (!item) return null;
   return (
-    // Moldura interna: não é parte nem API, só o texto do `disabled="motivo"`.
     <span
       data-slot="list-item-reason"
-      className={cn(textSpan, "row-start-3 mt-0.5 text-meta text-muted-foreground")}
+      className={cn(
+        textSpan,
+        "row-start-3 mt-0.5 text-meta text-muted-foreground",
+        item.partClass("reason"),
+      )}
     >
       {children}
     </span>
   );
+}
+
+/** O texto de um título que é texto puro (string ou número); `undefined` para um nó. */
+export function plainText(label: ReactNode): string | undefined {
+  if (typeof label === "string") return label;
+  if (typeof label === "number") return String(label);
+  return undefined;
 }

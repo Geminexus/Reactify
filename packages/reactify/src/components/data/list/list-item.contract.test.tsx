@@ -19,8 +19,8 @@ describePieceContract({
   slot: "list-item",
   parts: listItemParts,
   states: listItemStates,
-  // Moldura interna: o texto do `disabled="motivo"` e o extra da forma por props.
-  internalSlots: ["list-item-reason", "list-item-extra"],
+  // Moldura interna: o extra (`children`) da forma por props.
+  internalSlots: ["list-item-extra"],
   render: (probe) => (
     <ListItem
       {...probe}

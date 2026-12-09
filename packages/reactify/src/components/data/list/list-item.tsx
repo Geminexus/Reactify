@@ -1,8 +1,8 @@
 import {
   useEffect,
   useContext,
-  useMemo,
   useRef,
+  useState,
   type ComponentProps,
   type HTMLAttributes,
   type ReactNode,
@@ -33,6 +33,7 @@ import {
   ListItemMedia,
   ListItemMeta,
   ListItemReason,
+  plainText,
   ListItemStatus,
   ListItemTitle,
   ListRowContext,
@@ -147,6 +148,7 @@ export const listItemParts = [
   "media",
   "title",
   "description",
+  "reason",
   "details",
   "meta",
   "status",
@@ -199,20 +201,9 @@ export const listItemStates = [
  */
 export function ListItem(allProps: ListItemProps) {
   const row = useContext(ListRowContext);
-  // Dentro da List, a densidade da lista vale onde o item não diz nada.
-  const withRowDensity = useMemo(
-    () => ({ ...allProps, density: allProps.density ?? row?.density }),
-    [allProps, row?.density],
-  );
   const {
-    icon,
-    media,
     title,
     description,
-    details,
-    meta,
-    status,
-    actions,
     children,
     textValue,
     href,
@@ -223,61 +214,81 @@ export function ListItem(allProps: ListItemProps) {
     className,
     classNames,
     ref,
+    // As partes da forma por props saem de `allProps`; aqui só as da raiz.
+    icon: _icon,
+    media: _media,
+    details: _details,
+    meta: _meta,
+    status: _status,
+    actions: _actions,
     ...rest
-  } = useKitDefaults("ListItem", withRowDensity, { density: SUBTREE_DENSITY });
+  } = useKitDefaults(
+    "ListItem",
+    // Dentro da List, a densidade da lista vale onde o item não diz nada.
+    { ...allProps, density: allProps.density ?? row?.density },
+    { density: SUBTREE_DENSITY },
+  );
   const densityClassName = useDensityClass(density, "row", "ListItem.density");
   const disabled = Boolean(disabledProp);
   const reason = disabledReasonText(disabledProp);
   const composed = title === undefined;
   const open = onClick ?? row?.onOpen;
   const state: ListItemClassState = { selected, disabled };
-  const titleSeen = useRef(false);
-  if (href !== undefined && onClick !== undefined) {
-    warnOnce(
-      "ListItem: `href` e `onClick` juntos; vale o `href`. Use um só: `href` para ir a outra página, `onClick` para abrir algo na mesma tela.",
-    );
-  }
-  if (row && disabled && !reason && !description && !composed) {
-    warnOnce(
-      'ListItem: item com `disabled` sem motivo nem `description`; diga o motivo (`disabled="Sem estoque"`), que fica legível e é lido pelo leitor de tela.',
-    );
-  }
-  // Na forma composta, sem `ListItemTitle` não há onde pôr o link nem o botão.
-  const needsTitle = composed && (href !== undefined || open !== undefined) && !disabled;
-  useEffect(() => {
-    if (needsTitle && !titleSeen.current) {
-      warnOnce(
-        "ListItem: `href` ou `onClick` sem `ListItemTitle`; ponha um `ListItemTitle` nos filhos, que leva o link ou o botão.",
-      );
-    }
+  const seen = useRef({
+    title: false,
+    titleIsNode: false,
+    description: false,
+    actionsConfig: false,
+  }).current;
+  const [titleText, setTitleText] = useState(() => plainText(title));
+  useItemWarnings({
+    seen,
+    composed,
+    row: row !== null,
+    disabled,
+    reason,
+    href,
+    onClick,
+    open,
+    textValue,
+    hasDescription: description !== undefined && description !== null && description !== false,
   });
   const context: ListItemContextValue = {
     title,
+    titleText,
+    setTitleText,
     textValue,
+    row,
     href: disabled ? undefined : href,
     onClick: disabled || href !== undefined ? undefined : onClick,
     disabled,
-    titleSeen,
-    inList: row !== null,
+    seen,
     partClass: (name: ListItemPartName) =>
       cn(
         name === "title" && selected && "font-semibold",
         resolvePartClass(classNames?.[name], state),
-        // As `classNames` da List somam às partes que ela também nomeia.
-        name === "media" || name === "actions" || name === "details"
-          ? row?.classNames?.[name]
-          : undefined,
+        // As `classNames` da List somam às mesmas partes do item.
+        row?.classNames?.[name],
       ) || undefined,
   };
   const interactive = !disabled && (href !== undefined || open !== undefined);
-
   const rootProps = mergeSlotProps<ComponentProps<"div">>(
     row?.itemProps as Partial<ComponentProps<"div">> | undefined,
     rest as Partial<ComponentProps<"div">>,
   );
   const rootClass = cn(
     listItemGridClass,
-    row && "group/list-item relative",
+    row && "group/list-item",
+    // O foco do link ou do botão esticado do título acende o item inteiro, para
+    // dentro (`-inset`): as linhas se encostam. Só o do título: um link de
+    // `details` tem o próprio anel.
+    "has-[[data-slot=list-item-title]_a:focus-visible]:focus-outline-inset has-[[data-slot=list-item-title]_button:focus-visible]:focus-outline-inset",
+    // O fio recuado: um pseudo-elemento de grade, da coluna do texto até a borda
+    // direita do item, colado embaixo. Começa onde o texto começa, qualquer que
+    // seja a mídia, sem depender do padding.
+    row?.divider === "inset" &&
+      row.layout !== "grid" &&
+      "before:pointer-events-none before:absolute before:inset-x-0 before:bottom-0 before:col-start-3 before:border-b before:border-border before:content-[''] last:before:hidden",
     row?.rowClassName?.({ selected, interactive }),
     densityClassName,
     row?.classNames?.item,
@@ -285,56 +296,13 @@ export function ListItem(allProps: ListItemProps) {
     className,
   );
   const body = (
-    <ListItemContext value={context}>
-      {composed ? (
-        children
-      ) : (
-        <>
-          {media ? (
-            <ListItemMedia size="auto" frame="none">
-              {media}
-            </ListItemMedia>
-          ) : icon ? (
-            <IconSlot
-              className={cn(
-                "col-start-2 row-[1/-1] mr-3 h-lh text-ui",
-                selected ? "text-foreground" : "text-muted-foreground",
-                disabled && "opacity-50",
-                context.partClass("media"),
-              )}
-            >
-              {icon}
-            </IconSlot>
-          ) : null}
-          {/* Escolhido: o título vai ao peso 600, na cor do texto (a cor da marca
-              num título leria como link). */}
-          <ListItemTitle>{title}</ListItemTitle>
-          {description ? <ListItemDescription>{description}</ListItemDescription> : null}
-          {details ? <ListItemDetails>{details}</ListItemDetails> : null}
-          {meta ? <ListItemMeta>{meta}</ListItemMeta> : null}
-          {status ? <ListItemStatus>{status}</ListItemStatus> : null}
-          {actions ? <ListItemActions>{actions}</ListItemActions> : null}
-          {children ? (
-            // Moldura interna do extra da forma por props.
-            <div
-              data-slot="list-item-extra"
-              className="col-start-3 col-end-[-1] row-start-5 mt-0.5 flex min-w-0 flex-col gap-0.5"
-            >
-              {children}
-            </div>
-          ) : null}
-        </>
-      )}
-      {reason ? <ListItemReason>{reason}</ListItemReason> : null}
-      {row?.divider === "inset" && row.layout !== "grid" ? (
-        // O fio recuado: começa onde o texto começa, qualquer que seja a mídia, e
-        // desce até a borda do item (a sobra do respiro vertical).
-        <span
-          aria-hidden
-          className="pointer-events-none col-start-3 col-end-[-1] row-start-7 -mr-3 -mb-(--density-row-padding-y) self-end border-b border-border group-last/list-item:hidden"
-        />
-      ) : null}
-    </ListItemContext>
+    // O contexto da linha não passa adiante: um `ListItem` aninhado é uma `div`.
+    <ListRowContext value={null}>
+      <ListItemContext value={context}>
+        {composed ? children : <ListItemPropsBody {...allProps} selected={selected} />}
+        {reason ? <ListItemReason>{reason}</ListItemReason> : null}
+      </ListItemContext>
+    </ListRowContext>
   );
   const common = {
     ...rootProps,
@@ -345,9 +313,14 @@ export function ListItem(allProps: ListItemProps) {
     "data-disabled": disabled || undefined,
   };
   if (row) {
+    // O motion interpreta `onDrag*` e `onAnimation*` com outra assinatura que o DOM:
+    // no `li` da linha eles não valem (use o `itemProps` só para eventos de ponteiro e foco).
+    const domProps = Object.fromEntries(
+      Object.entries(common).filter(([key]) => !motionHandlers.has(key)),
+    );
     return (
       <motion.li
-        {...(common as object)}
+        {...(domProps as object)}
         {...listItemPresence()}
         aria-current={selected ? "true" : undefined}
       >
@@ -356,4 +329,100 @@ export function ListItem(allProps: ListItemProps) {
     );
   }
   return <div {...(common as ComponentProps<"div">)}>{body}</div>;
+}
+
+const motionHandlers = new Set([
+  "onDrag",
+  "onDragStart",
+  "onDragEnd",
+  "onAnimationStart",
+  "onAnimationEnd",
+]);
+
+// Os avisos de dev, depois de montar: as partes já se registraram em `seen`.
+function useItemWarnings(input: {
+  seen: ListItemContextValue["seen"];
+  composed: boolean;
+  row: boolean;
+  disabled: boolean;
+  reason: string | undefined;
+  href: string | undefined;
+  onClick: (() => void) | undefined;
+  open: (() => void) | undefined;
+  textValue: string | undefined;
+  hasDescription: boolean;
+}) {
+  const { seen, composed, row, disabled, reason, href, onClick, open, textValue, hasDescription } =
+    input;
+  if (href !== undefined && onClick !== undefined) {
+    warnOnce(
+      "ListItem: `href` e `onClick` juntos; vale o `href`. Use um só: `href` para ir a outra página, `onClick` para abrir algo na mesma tela.",
+    );
+  }
+  useEffect(() => {
+    if (composed && (href !== undefined || open !== undefined) && !disabled && !seen.title) {
+      warnOnce(
+        "ListItem: `href` ou `onClick` sem `ListItemTitle`; ponha um `ListItemTitle` nos filhos, que leva o link ou o botão.",
+      );
+    }
+    if (row && disabled && !reason && !hasDescription && !seen.description) {
+      warnOnce(
+        'ListItem: item com `disabled` sem motivo nem descrição; diga o motivo (`disabled="Sem estoque"`), que fica legível e é lido pelo leitor de tela.',
+      );
+    }
+    if (seen.actionsConfig && seen.titleIsNode && textValue === undefined) {
+      warnOnce(
+        "ListItem: título que não é texto e menu de `actions` sem nome; passe `textValue` (o menu usa `messages.moreActions` até lá).",
+      );
+    }
+    if (seen.actionsConfig && !seen.title && textValue === undefined) {
+      warnOnce(
+        "ListItemActions: o menu de `actions` pede o nome do item; passe `textValue` ao `ListItem`.",
+      );
+    }
+  });
+}
+
+// A forma por props (com `title`): cada prop vira a parte dela.
+function ListItemPropsBody(props: ListItemProps) {
+  const { icon, media, title, description, details, meta, status, actions, children, selected } =
+    props;
+  const item = useContext(ListItemContext);
+  return (
+    <>
+      {media ? (
+        <ListItemMedia size="auto" frame="none">
+          {media}
+        </ListItemMedia>
+      ) : icon ? (
+        <IconSlot
+          className={cn(
+            "col-start-2 row-[1/-1] mr-3 h-lh text-ui",
+            selected ? "text-foreground" : "text-muted-foreground",
+            item?.disabled && "opacity-50",
+            item?.partClass("media"),
+          )}
+        >
+          {icon}
+        </IconSlot>
+      ) : null}
+      {/* Escolhido: o título vai ao peso 600, na cor do texto (a cor da marca
+          num título leria como link). */}
+      <ListItemTitle>{title}</ListItemTitle>
+      {description ? <ListItemDescription>{description}</ListItemDescription> : null}
+      {details ? <ListItemDetails>{details}</ListItemDetails> : null}
+      {meta ? <ListItemMeta>{meta}</ListItemMeta> : null}
+      {status ? <ListItemStatus>{status}</ListItemStatus> : null}
+      {actions ? <ListItemActions>{actions}</ListItemActions> : null}
+      {children ? (
+        // Moldura interna do extra da forma por props.
+        <div
+          data-slot="list-item-extra"
+          className="col-start-3 col-end-[-1] row-start-5 mt-0.5 flex min-w-0 flex-col gap-0.5"
+        >
+          {children}
+        </div>
+      ) : null}
+    </>
+  );
 }
