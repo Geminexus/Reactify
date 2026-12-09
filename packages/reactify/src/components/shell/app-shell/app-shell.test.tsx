@@ -634,6 +634,29 @@ describe("AppShell: restoreScroll no voltar e avançar", () => {
     windowScroll.mockRestore();
   });
 
+  it("navegação nova com o main já no topo zera a posição guardada da chave", () => {
+    stubMatchMedia(desktop);
+    const { rerender, mainScroll, scrollMainTo } = renderAt("/pedidos");
+    scrollMainTo(500);
+    navigateTo("/clientes");
+    rerender(shellAt("/clientes"));
+    // O `main` já está em 0: o `scrollTo` da navegação nova não dispara `scroll`.
+    Object.defineProperty(screen.getByRole("main"), "scrollTop", {
+      configurable: true,
+      value: 0,
+    });
+    navigateTo("/pedidos");
+    rerender(shellAt("/pedidos"));
+    navigateTo("/faturas");
+    rerender(shellAt("/faturas"));
+    mainScroll.mockClear();
+
+    goBackTo("/pedidos");
+    rerender(shellAt("/pedidos"));
+
+    expect(mainScroll).toHaveBeenCalledExactlyOnceWith(TOP);
+  });
+
   it("restoreScroll={false} sempre vai ao topo", () => {
     stubMatchMedia(desktop);
     const off = { restoreScroll: false };

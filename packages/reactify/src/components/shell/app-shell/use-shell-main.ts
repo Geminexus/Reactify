@@ -93,6 +93,8 @@ export function useShellMain(
     keyRef.current = scrollKey;
     // `undefined` para um valor é o router assíncrono chegando, não troca de página.
     if (scrollKey == null || previous === undefined) return;
+    // Limite aceito: um `popstate` só de `#hash`, sem navegação depois, seguido
+    // de uma troca de `scrollKey` que não muda o endereço, conta como voltar.
     const history = lastPop.seq !== handledPop.current && lastPop.href === window.location.href;
     handledPop.current = lastPop.seq;
     if (documentScroll) {
@@ -102,6 +104,9 @@ export function useShellMain(
     }
     const top = history && restoreScroll ? (positions.current.get(scrollKey) ?? 0) : 0;
     mainRef.current?.scrollTo({ top, behavior: "instant" });
+    // Rolar para onde o `main` já está não dispara `scroll`: grava aqui, ou a
+    // chave ficaria com a posição de uma visita antiga.
+    positions.current.set(scrollKey, top);
   }, [scrollKey, documentScroll, restoreScroll]);
 
   return { mainRef, mainElement, setMain };
