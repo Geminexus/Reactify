@@ -108,6 +108,20 @@ export default defineComponentDoc({
       { prop: "layout", kind: "segment", options: ["appBarFirst", "drawerFirst"] },
     ],
   },
+  // O Uso só desenha a casca; o guia do agente ensina também o que ela faz na rolagem.
+  agent: {
+    usage: `<AppShell
+  nav={navegacao}
+  appBar={<AppBar brand={<Marca />} actions={<AcoesDaBarra />} />}
+  start={<Drawer footer={<Conta />} />}
+  // Voltar e avançar restauram a rolagem do main (padrão); false vai sempre ao topo.
+  restoreScroll
+>
+  <Tela caminho="/pedidos" />
+</AppShell>
+// Botão de voltar ao topo: const { scrollToTop } = useShellGeometry() (de helpers).
+// Elemento fixo próprio: use var(--shell-top) e var(--shell-bottom) para não cobrir a barra.`,
+  },
   api: ["AppShell"],
   anatomy: {
     parts: appShellParts,
@@ -166,7 +180,7 @@ export default defineComponentDoc({
       },
       {
         title: "Rolagem, restauração e variáveis",
-        text: "O `main` rola; `restoreScroll` (padrão `true`, também no `KitDefaults.AppShell`) faz o voltar e o avançar do navegador devolverem a posição de cada `scrollKey`, e a navegação nova vai ao topo. A troca é sempre instantânea (ignora o `scroll-behavior: smooth`), vale enquanto a casca vive (remontar o `AppShell` por página perde a restauração) e, com o documento rolando no celular, fica com o navegador. A casca publica no `:root` `--shell-top`, `--shell-bottom`, `--shell-left` e `--shell-right` (a app bar, o rodapé preso e a `mobileNav`, no mínimo a área segura do aparelho): use `var(--shell-bottom)` para fugir da `BottomNav` e deixe `scroll-padding` por conta do kit. `useShellGeometry()` (em `helpers`) dá os mesmos números e o `scroller`, o `scrollMode`, o `inShell` e o `scrollToTop()` do botão de voltar ao topo. Com `viewport-fit=cover` no `meta viewport`, a `AppBar`, a `BottomNav`, o link de pular e a `Drawer` temporária respeitam a área segura. Troque de página e volte no exemplo do celular.",
+        text: "O `main` rola; `restoreScroll` (padrão `true`, também no `KitDefaults.AppShell`) faz o voltar e o avançar do navegador devolverem a posição de cada `scrollKey`, e a navegação nova vai ao topo. A troca é sempre instantânea (ignora o `scroll-behavior: smooth`), vale enquanto a casca vive (remontar o `AppShell` por página perde a restauração) e, com o documento rolando no celular, fica com o navegador. A casca publica no `:root` `--shell-top`, `--shell-bottom`, `--shell-left` e `--shell-right` (a app bar, o rodapé preso e a `mobileNav`, no mínimo a área segura do aparelho): use `var(--shell-bottom)` para fugir da `BottomNav` e deixe `scroll-padding` por conta do kit. `useShellGeometry()` (em `helpers`) dá os mesmos números e o `scroller`, o `scrollMode`, o `inShell` e o `scrollToTop()` do botão de voltar ao topo. Com `viewport-fit=cover` no `meta viewport`, a `AppBar`, a `BottomNav`, o link de pular e a `Drawer` temporária respeitam a área segura.",
         example: exampleRef(
           "app-shell-celular",
           { "celular.tsx": celular, "loja.tsx": loja },

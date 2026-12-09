@@ -490,10 +490,13 @@ import { AppBar, AppShell, Drawer } from "@geminexus/reactify";
   nav={navegacao}
   appBar={<AppBar brand={<Marca />} actions={<AcoesDaBarra />} />}
   start={<Drawer footer={<Conta />} />}
-  variant="inset"
+  // Voltar e avançar restauram a rolagem do main (padrão); false vai sempre ao topo.
+  restoreScroll
 >
   <Tela caminho="/pedidos" />
 </AppShell>
+// Botão de voltar ao topo: const { scrollToTop } = useShellGeometry() (de helpers).
+// Elemento fixo próprio: use var(--shell-top) e var(--shell-bottom) para não cobrir a barra.
 ```
 
 #### BottomNav
@@ -732,11 +735,14 @@ import { KitProvider } from "@geminexus/reactify";
 import { List } from "@geminexus/reactify";
 
 <List
-  label="Tarefas da equipe"
-  items={tasks}
-  render={taskItem}
-  layout="media"
-  divider="line"
+  label="Pedidos"
+  items={orders}
+  render={(o) => ({ id: o.id, title: o.customer })}
+  // Rolagem infinita: carrega a próxima parte quando o fim se aproxima.
+  hasMore={hasMore}
+  onEndReached={loadMore}
+  loadingMore={isLoadingMore}
+  loadMoreError={loadError}
 />
 ```
 
