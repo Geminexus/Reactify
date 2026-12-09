@@ -20,6 +20,7 @@ import type { KitDensity } from "../../../foundations/vocabulary";
 import type { Responsive } from "../../../lib/breakpoints";
 import { mergeSlotProps, type ClassNames } from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
+import { textOf } from "../../../lib/item-text";
 import { useKit } from "../../../lib/kit-provider";
 import { useFormat } from "../../../lib/use-format";
 import { cn } from "../../../lib/utils";
@@ -251,7 +252,7 @@ export function ListItemTitle({
   const setTitleText = item?.setTitleText;
   // Registra o título no item: o nome do menu de ações sai dele, e o `ListItem`
   // confere o aviso de `href` sem título e o de título em nó.
-  const text = plainText(children);
+  const text = textOf(children, undefined, undefined);
   useEffect(() => {
     if (!seen || !setTitleText) return;
     seen.title = true;
@@ -467,11 +468,4 @@ export function ListItemReason({ children }: { children: string }): ReactElement
       {children}
     </span>
   );
-}
-
-/** O texto de um título que é texto puro (string ou número); `undefined` para um nó. */
-export function plainText(label: ReactNode): string | undefined {
-  if (typeof label === "string") return label;
-  if (typeof label === "number") return String(label);
-  return undefined;
 }

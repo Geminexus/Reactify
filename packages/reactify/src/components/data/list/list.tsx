@@ -132,7 +132,7 @@ export interface ListSlotProps {
   actionMenu: ActionMenuSlotProps;
 }
 
-interface ListBaseProps<R>
+export interface ListBaseProps<R>
   extends Omit<ComponentPropsWithRef<"div">, "children" | "className">, KitCommonProps {
   /**
    * `simple`: linhas de texto. `media`: linhas com ícone, avatar ou

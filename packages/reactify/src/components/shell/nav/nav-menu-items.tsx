@@ -1,4 +1,10 @@
-import { useId, type PointerEventHandler, type ReactElement, type ReactNode } from "react";
+import {
+  useId,
+  type ComponentPropsWithRef,
+  type PointerEventHandler,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 
 import { ReasonTooltip } from "../../actions/button/button-parts";
 
@@ -50,9 +56,73 @@ export const flyoutItemClass = "min-h-11 text-ui md:min-h-9";
 // item focado seguir distinto do atual.
 export const activeFlyoutClass = "bg-accent/60 font-semibold text-accent-foreground";
 
-/** O texto do rótulo de um item (`textOf`), com o aviso de `textValue` ausente. */
-export function itemText(item: { label: ReactNode; textValue?: string }): string | undefined {
-  return textOf(item.label, item.textValue, "NavList");
+/** A peça que desenha o item: nomeia o aviso de `textValue` e decide o marcador interno. */
+export type NavWhere = "NavList" | "BottomNav";
+
+/** O texto do rótulo de um item (`textOf`), com o aviso de `textValue` ausente na peça `where`. */
+export function itemText(
+  item: { label: ReactNode; textValue?: string },
+  where: NavWhere,
+): string | undefined {
+  return textOf(item.label, item.textValue, where);
+}
+
+/**
+ * O motivo do desabilitado como descrição acessível: o `id` para o
+ * `aria-describedby` e o texto oculto (`hidden`: descreve o item, mas não
+ * entra no nome dele) que o `id` aponta.
+ */
+export function useReasonDescription(reason: string | undefined) {
+  const id = useId();
+  return {
+    describedBy: reason ? id : undefined,
+    text: reason ? (
+      <span id={id} hidden>
+        {reason}
+      </span>
+    ) : null,
+  };
+}
+
+/**
+ * A ação como `button`. Desabilitada, segue focável (a dica abre no foco),
+ * descrita pelo motivo, e não chama o `onSelect`. Componente (e não elemento
+ * solto) para ter o `useId` do motivo e receber do Tooltip a ref e os
+ * ouvintes. O kit chama o `onSelect` primeiro; o `onClick` do `itemProps` vem
+ * depois. O `slot` é o `data-slot` interno (que a Drawer temporária lê para
+ * fechar no clique), só no habilitado.
+ */
+export function ActionButton({
+  action,
+  reason,
+  body,
+  slot,
+  onClick,
+  ...rest
+}: ComponentPropsWithRef<"button"> & {
+  action: NavAction;
+  reason: string | undefined;
+  body: ReactNode;
+  slot?: string;
+}) {
+  const description = useReasonDescription(reason);
+  const disabled = Boolean(action.disabled);
+  return (
+    <button
+      type="button"
+      {...rest}
+      {...(slot !== undefined ? { "data-slot": disabled ? undefined : slot } : {})}
+      aria-disabled={disabled || undefined}
+      aria-describedby={disabled ? description.describedBy : undefined}
+      onClick={(event) => {
+        if (!disabled) action.onSelect();
+        onClick?.(event);
+      }}
+    >
+      {body}
+      {disabled && description.text}
+    </button>
+  );
 }
 
 /** As marcas de estado do item (`navListStates`), presentes só quando verdadeiras. */
@@ -85,7 +155,7 @@ export function ItemTip({
   reason: string | undefined;
   railText?: string;
   collapsed?: boolean;
-  /** De que lado abre a dica do rail (a do motivo abre por cima). Padrão: `right`. */
+  /** Lado da dica (rail e motivo). Padrão: `right`; a BottomNav usa `top`. */
   side?: "top" | "right";
   children: ReactElement;
 }) {
@@ -110,14 +180,22 @@ export interface MenuItemProps {
   activeId: string | undefined;
   classNames: NavListProps["classNames"];
   itemProps: NavItemPropsFn | undefined;
+  /** A peça dona do menu. Padrão: `NavList`. */
+  where?: NavWhere;
 }
 
-export function ChildContent({ child }: { child: NavChildLink | NavAction | NavChildGroup }) {
+export function ChildContent({
+  child,
+  where = "NavList",
+}: {
+  child: NavChildLink | NavAction | NavChildGroup;
+  where?: NavWhere;
+}) {
   return (
     <>
       <NavItemLabel
         label={child.label}
-        text={itemText(child)}
+        text={itemText(child, where)}
         badge={child.badge}
         className={labelClass}
       />
@@ -146,9 +224,10 @@ export function FlyoutLink({
   activeId,
   classNames,
   itemProps,
+  where = "NavList",
 }: MenuItemProps & { child: NavChildLink; level: 2 | 3 }) {
   const { linkRenderer: renderLink } = useKit();
-  const content = <ChildContent child={child} />;
+  const content = <ChildContent child={child} where={where} />;
   if (child.disabled) {
     return (
       <DisabledFlyoutItem
@@ -193,14 +272,15 @@ export function FlyoutLink({
 }
 
 // A ação no flyout: item de menu que chama o `onSelect` e fecha o menu. O
-// marcador interno é o que a Drawer temporária lê para fechar também.
+// marcador interno (só na NavList) é o que a Drawer temporária lê para fechar também.
 export function FlyoutAction({
   action,
   level,
   classNames,
   itemProps,
+  where = "NavList",
 }: Omit<MenuItemProps, "activeId"> & { action: NavAction; level: 2 | 3 }) {
-  const content = <ChildContent child={action} />;
+  const content = <ChildContent child={action} where={where} />;
   if (action.disabled) {
     return (
       <DisabledFlyoutItem
@@ -217,7 +297,11 @@ export function FlyoutAction({
   }
   const state = { active: false, disabled: false, level };
   const props = withItemProps(
-    { onClick: () => action.onSelect(), "data-slot": "nav-list-action" },
+    {
+      onClick: () => action.onSelect(),
+      // O marcador é da NavList/Drawer; o menu da BottomNav não o leva.
+      ...(where === "NavList" ? { "data-slot": "nav-list-action" } : {}),
+    },
     itemProps,
     action,
     state,
@@ -256,11 +340,12 @@ export function FlyoutSubgroup({
   activeId,
   classNames,
   itemProps,
+  where = "NavList",
 }: MenuItemProps & { group: NavChildGroup }) {
   const active = groupContains(group, activeId);
   const disabled = Boolean(group.disabled);
   const state = { active, disabled };
-  const content = <ChildContent child={group} />;
+  const content = <ChildContent child={group} where={where} />;
   if (disabled) {
     return (
       <DisabledFlyoutItem
@@ -303,6 +388,7 @@ export function FlyoutSubgroup({
             activeId={activeId}
             classNames={classNames}
             itemProps={itemProps}
+            where={where}
           />
         ))}
       </DropdownMenuSubContent>
@@ -325,14 +411,13 @@ export function DisabledFlyoutItem({
   className: string;
   itemProps: NavItemPropsFn | undefined;
 }) {
-  const reasonId = useId();
   const reason = disabledReason(item.disabled);
-  const props = withItemProps(
-    { "aria-describedby": reason ? reasonId : undefined },
-    itemProps,
-    item,
-    { active: false, disabled: true, level },
-  );
+  const description = useReasonDescription(reason);
+  const props = withItemProps({ "aria-describedby": description.describedBy }, itemProps, item, {
+    active: false,
+    disabled: true,
+    level,
+  });
   return (
     <DropdownMenuItem
       {...props}
@@ -341,11 +426,7 @@ export function DisabledFlyoutItem({
       className={cn(className, props.className as string | undefined)}
     >
       {content}
-      {reason && (
-        <span id={reasonId} hidden>
-          {reason}
-        </span>
-      )}
+      {description.text}
     </DropdownMenuItem>
   );
 }

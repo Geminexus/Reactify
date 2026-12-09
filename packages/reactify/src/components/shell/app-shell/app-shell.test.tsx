@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { renderToString } from "react-dom/server";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -283,6 +283,42 @@ function DetailsShell() {
     </AppShell>
   );
 }
+
+describe("AppShell, navItemProps", () => {
+  it("um navItemProps que muda por estado chega aos itens no mesmo render", async () => {
+    stubMatchMedia(phone);
+    const user = userEvent.setup();
+    function Screen() {
+      const [count, setCount] = useState(0);
+      return (
+        <AppShell
+          nav={nav}
+          navItemProps={() => ({ "data-count": String(count) })}
+          mobileNav={<BottomNav label="Atalhos" />}
+        >
+          <button type="button" onClick={() => setCount((value) => value + 1)}>
+            Somar
+          </button>
+        </AppShell>
+      );
+    }
+    render(
+      <RouterLinks>
+        <Screen />
+      </RouterLinks>,
+    );
+    const bottom = screen.getByRole("navigation", { name: "Atalhos" });
+    expect(within(bottom).getByRole("link", { name: "Pedidos" })).toHaveAttribute(
+      "data-count",
+      "0",
+    );
+    await user.click(screen.getByRole("button", { name: "Somar" }));
+    expect(within(bottom).getByRole("link", { name: "Pedidos" })).toHaveAttribute(
+      "data-count",
+      "1",
+    );
+  });
+});
 
 describe("AppShell, drawer end", () => {
   afterEach(() => vi.unstubAllGlobals());

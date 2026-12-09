@@ -31,7 +31,13 @@ import {
 import { resolvePartClass, type ClassNames, type StateAttribute } from "../../../lib/customization";
 import { renderNavLink, withItemProps } from "../nav/render-nav-link";
 import { NavIconBadge, NavItemLabel } from "../nav/nav-badge";
-import { FlyoutChild, ItemTip, testId } from "../nav/nav-menu-items";
+import {
+  ActionButton,
+  FlyoutChild,
+  ItemTip,
+  testId,
+  useReasonDescription,
+} from "../nav/nav-menu-items";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
@@ -281,50 +287,8 @@ function ActionEntry({ action, classNames, itemProps }: EntryProps & { action: N
   );
   return (
     <ItemTip reason={reason} side="top">
-      <ActionButton {...props} action={action} reason={reason} />
+      <ActionButton {...props} action={action} reason={reason} body={<ItemBody item={action} />} />
     </ItemTip>
-  );
-}
-
-// O motivo do desabilitado como descrição acessível: o `id` para o
-// `aria-describedby` e o texto oculto que o `id` aponta.
-function useReasonDescription(reason: string | undefined) {
-  const id = useId();
-  return {
-    describedBy: reason ? id : undefined,
-    text: reason ? (
-      <span id={id} hidden>
-        {reason}
-      </span>
-    ) : null,
-  };
-}
-
-// Componente (e não elemento solto) para ter o `useId` do motivo e receber do
-// Tooltip a ref e os ouvintes. O kit chama o `onSelect` primeiro; o `onClick`
-// do `itemProps` vem depois.
-function ActionButton({
-  action,
-  reason,
-  onClick,
-  ...rest
-}: ComponentPropsWithRef<"button"> & { action: NavAction; reason: string | undefined }) {
-  const description = useReasonDescription(reason);
-  const disabled = Boolean(action.disabled);
-  return (
-    <button
-      type="button"
-      {...rest}
-      aria-disabled={disabled || undefined}
-      aria-describedby={disabled ? description.describedBy : undefined}
-      onClick={(event) => {
-        if (!disabled) action.onSelect();
-        onClick?.(event);
-      }}
-    >
-      <ItemBody item={action} />
-      {disabled && description.text}
-    </button>
   );
 }
 
@@ -376,6 +340,7 @@ function GroupEntry({ group, activeId, classNames, itemProps }: EntryProps & { g
             // O `item` da barra não vale para o menu; só o `submenu` desce.
             classNames={{ submenu: classNames?.submenu }}
             itemProps={itemProps}
+            where="BottomNav"
           />
         ))}
       </DropdownMenuContent>

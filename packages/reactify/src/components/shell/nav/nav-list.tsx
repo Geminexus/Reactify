@@ -43,11 +43,13 @@ import {
   type NavLink,
 } from "./nav";
 import {
+  ActionButton,
   ChildContent,
   Count,
   ItemTip,
   FlyoutChild,
   itemText,
+  useReasonDescription,
   labelClass,
   stateMarks,
   testId,
@@ -232,7 +234,7 @@ function NavLinkEntry({
   const active = item.id === activeId && !item.disabled;
   const state = { active, disabled: Boolean(item.disabled) };
   const reason = disabledReason(item.disabled);
-  const text = itemText(item);
+  const text = itemText(item, "NavList");
   const link = renderNavLink(
     renderLink,
     item,
@@ -286,7 +288,7 @@ function ActionEntry({
   itemProps,
 }: Omit<EntryProps, "activeId"> & { item: NavAction; level: 1 | 2 | 3 }) {
   const { messages } = useKit();
-  const text = itemText(item);
+  const text = itemText(item, "NavList");
   const reason = disabledReason(item.disabled);
   const disabled = Boolean(item.disabled);
   const state = { active: false, disabled };
@@ -315,6 +317,7 @@ function ActionEntry({
         {...props}
         action={item}
         reason={reason}
+        slot="nav-list-action"
         body={
           level === 1 ? (
             <ItemContent
@@ -330,44 +333,6 @@ function ActionEntry({
         }
       />
     </ItemTip>
-  );
-}
-
-// Componente (e não elemento solto) para ter o `useId` do motivo e receber do
-// Tooltip a ref e os ouvintes. O kit chama o `onSelect` primeiro; o `onClick`
-// do `itemProps` vem depois.
-function ActionButton({
-  action,
-  reason,
-  body,
-  onClick,
-  ...rest
-}: ComponentPropsWithRef<"button"> & {
-  action: NavAction;
-  reason: string | undefined;
-  body: ReactNode;
-}) {
-  const reasonId = useId();
-  const disabled = Boolean(action.disabled);
-  return (
-    <button
-      type="button"
-      {...rest}
-      data-slot={disabled ? undefined : "nav-list-action"}
-      aria-disabled={disabled || undefined}
-      aria-describedby={disabled && reason ? reasonId : undefined}
-      onClick={(event) => {
-        if (!disabled) action.onSelect();
-        onClick?.(event);
-      }}
-    >
-      {body}
-      {disabled && reason && (
-        <span id={reasonId} hidden>
-          {reason}
-        </span>
-      )}
-    </button>
   );
 }
 
@@ -387,7 +352,7 @@ function AccordionGroup({
   const active = groupContains(group, activeId);
   const disabled = Boolean(group.disabled);
   const reason = disabledReason(group.disabled);
-  const reasonId = useId();
+  const description = useReasonDescription(reason);
   const state = { active, disabled };
   const [open, setOpen] = useState(active);
   // O ativo passou a ser filho deste grupo (navegação por fora da lista): abre,
@@ -397,14 +362,14 @@ function AccordionGroup({
     setWasActive(active);
     if (active) setOpen(true);
   }
-  const text = itemText(group);
+  const text = itemText(group, "NavList");
   const props = withItemProps(
     {
       "data-nav-id": group.id,
       ...stateMarks(state),
       ...testId(group),
       ...(disabled ? { "aria-disabled": "true" as const } : {}),
-      ...(disabled && reason ? { "aria-describedby": reasonId } : {}),
+      ...(disabled && reason ? { "aria-describedby": description.describedBy } : {}),
       className: cn(
         "group/nav-group",
         itemClass,
@@ -432,11 +397,7 @@ function AccordionGroup({
             name="expand"
             className="transition-transform duration-(--duration-fast) group-data-panel-open/nav-group:rotate-180 motion-reduce:transition-none"
           />
-          {disabled && reason && (
-            <span id={reasonId} hidden>
-              {reason}
-            </span>
-          )}
+          {disabled && description.text}
         </CollapsibleTrigger>
       </ItemTip>
       <CollapsibleContent className={resolvePartClass(classNames?.submenu, state)}>
@@ -528,9 +489,9 @@ function FlyoutGroup({
   const active = groupContains(group, activeId);
   const disabled = Boolean(group.disabled);
   const reason = disabledReason(group.disabled);
-  const reasonId = useId();
+  const description = useReasonDescription(reason);
   const state = { active, disabled };
-  const text = itemText(group);
+  const text = itemText(group, "NavList");
   const items = group.children.map((child) => (
     <FlyoutChild
       key={child.id}
@@ -550,7 +511,7 @@ function FlyoutGroup({
       // No kit (e não no JSX): o `onPointerEnter` do `itemProps` encadeia depois.
       onPointerEnter: hover.cancel,
       ...(disabled ? { "aria-disabled": "true" as const } : {}),
-      ...(disabled && reason ? { "aria-describedby": reasonId } : {}),
+      ...(disabled && reason ? { "aria-describedby": description.describedBy } : {}),
       ...(collapsed && text !== undefined
         ? { "aria-label": navItemName(text, group.badge, messages) }
         : {}),
@@ -592,11 +553,7 @@ function FlyoutGroup({
             collapsed={collapsed}
           />
           {!collapsed && <KitIcon name="submenu" />}
-          {disabled && reason && (
-            <span id={reasonId} hidden>
-              {reason}
-            </span>
-          )}
+          {disabled && description.text}
         </DropdownMenuTrigger>
       </ItemTip>
       <DropdownMenuContent

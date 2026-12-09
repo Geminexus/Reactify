@@ -167,6 +167,19 @@ describe("ListItem composto", () => {
     ).toBeInTheDocument();
   });
 
+  it("título em lista de texto e número nomeia o menu de ações, sem aviso", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <ListItem>
+        <ListItemTitle>Pedido {1042}</ListItemTitle>
+        <ListItemActions actions={[{ id: "edit", label: "Editar", onSelect: () => {} }]} />
+      </ListItem>,
+    );
+    expect(screen.getByRole("button", { name: "Ações de Pedido 1042" })).toBeInTheDocument();
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+
   it("href sem ListItemTitle na forma composta avisa em dev", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     render(
