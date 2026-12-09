@@ -67,7 +67,7 @@ export default defineComponentDoc({
       },
       {
         title: "Desabilitado",
-        text: "Com `disabled`, o clique direito volta a abrir o menu do navegador. Sem ação visível, o menu também não abre.",
+        text: "Com `disabled`, o clique direito volta a abrir o menu do navegador. Sem ação visível, o menu também não abre. As ações e o `itemProps` são os mesmos do `ActionMenu`.",
         example: exampleRef("context-menu-desabilitado", {
           "desabilitado.tsx": desabilitado,
           "acoes.tsx": acoes,

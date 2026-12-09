@@ -180,7 +180,8 @@ export function ConfirmHost() {
         }}
         title={pending?.title ?? ""}
         description={pending?.description}
-        confirmLabel={pending?.confirmLabel ?? ""}
+        // Sem verbo (a ação de rótulo em nó sem `textValue`), o padrão das mensagens.
+        confirmLabel={pending?.confirmLabel || messages.yes}
         cancelLabel={pending?.cancelLabel ?? messages.cancel}
         destructive={pending?.destructive ?? false}
         onConfirm={runConfirm}

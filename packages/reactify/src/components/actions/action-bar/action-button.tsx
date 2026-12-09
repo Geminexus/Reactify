@@ -1,7 +1,9 @@
-import { Button } from "../button/button";
+import { Button, type ButtonProps } from "../button/button";
 import { actionIcon, type ActionConfig } from "../action-menu/action-menu";
 import { runAction } from "../action-menu/run-action";
 import { useKit } from "../../../lib/kit-provider";
+import { mergeSlotProps, type ItemDomProps } from "../../../lib/customization";
+import { mergeItemProps } from "../../../lib/item-props";
 import type { DistributiveOmit } from "../../../lib/distributive-omit";
 import type { KitRounded } from "../../../foundations/vocabulary";
 
@@ -9,10 +11,34 @@ import type { KitRounded } from "../../../foundations/vocabulary";
 export type IdlessAction = DistributiveOmit<ActionConfig, "id"> & { id?: string };
 
 /**
+ * As props do botão de uma ação que a peça deixa trocar (`slotProps` da
+ * `ActionBar`): estilo, cor, raio e classes.
+ */
+export type ActionButtonSlotProps = Pick<
+  ButtonProps,
+  "variant" | "color" | "rounded" | "className" | "classNames"
+>;
+
+// O estado do botão é do kit: o `itemProps` não o troca.
+const buttonOwnedKeys = [
+  "role",
+  "tabIndex",
+  "aria-disabled",
+  "aria-busy",
+  "data-variant",
+  "data-color",
+  "data-loading",
+  "data-success",
+  "data-disabled",
+] as const;
+
+/**
  * Botão de uma `ActionConfig`: ícone (a destrutiva ganha o do kit), link com
  * `href`, motivo do desabilitado (o `disabled` em texto, que o `Button`
  * mostra em tooltip e na descrição acessível), carregando e confirmação
- * (pelo `runAction`). Interno.
+ * (pelo `runAction`). `buttonProps` (o `slotProps` da peça) vence o estilo
+ * dado e soma as classes; `itemProps` (o do app, já avaliado) põe eventos e
+ * atributos no botão, com o clique do kit antes. Interno.
  */
 export function ActionButton({
   action,
@@ -21,6 +47,8 @@ export function ActionButton({
   rounded,
   size,
   className,
+  buttonProps,
+  itemProps,
 }: {
   action: ActionConfig | IdlessAction;
   variant: "flat" | "outlined";
@@ -28,23 +56,34 @@ export function ActionButton({
   rounded?: KitRounded;
   size?: "sm" | "md" | "lg";
   className?: string;
+  buttonProps?: Partial<ActionButtonSlotProps>;
+  itemProps?: ItemDomProps;
 }) {
   const { icons } = useKit();
+  const look = mergeSlotProps<ActionButtonSlotProps>(
+    { variant, color, rounded, className },
+    buttonProps,
+  );
+  // Com `confirm`, pergunta antes; sem ele, roda na hora.
+  const dom = mergeItemProps(
+    { onClick: () => void runAction(action), className: look.className },
+    itemProps,
+    buttonOwnedKeys,
+  );
   // Com `href`, o `Button` é o link do app (papel de link, não de botão);
   // desabilitado, vira botão, porque link não tem estado desabilitado.
   return (
     <Button
+      {...(dom as Omit<ButtonProps, "size" | "aria-label">)}
       href={action.href}
-      variant={variant}
-      color={color}
-      rounded={rounded}
+      variant={look.variant}
+      color={look.color}
+      rounded={look.rounded}
+      classNames={look.classNames}
       size={size}
       disabled={action.disabled}
       loading={action.loading}
       prependIcon={actionIcon(action, icons)}
-      // Com `confirm`, pergunta antes; sem ele, roda na hora.
-      onClick={() => void runAction(action)}
-      className={className}
     >
       {action.label}
     </Button>

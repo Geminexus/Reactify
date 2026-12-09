@@ -1,8 +1,11 @@
 import { confirm } from "../../feedback/confirm-dialog/confirm-dialog";
 import { warnOnce } from "../../../lib/dev-warning";
-import type { ActionConfig } from "./action-config";
+import { actionText, type ActionConfig } from "./action-config";
 
-type RunnableAction = Pick<ActionConfig, "label" | "onSelect" | "confirm" | "destructive" | "href">;
+type RunnableAction = Pick<
+  ActionConfig,
+  "label" | "textValue" | "onSelect" | "confirm" | "destructive" | "href"
+>;
 
 /**
  * Se a ação pergunta antes de rodar. Link não pergunta: o tipo já barra
@@ -23,7 +26,8 @@ export function asksConfirm(action: RunnableAction): boolean {
 /**
  * Roda uma `ActionConfig`: com `confirm`, abre a confirmação do kit (a
  * destrutiva herda o `destructive` da ação, e o botão de confirmar, sem
- * `confirmLabel`, se chama como a ação) e só chama o `onSelect` se a
+ * `confirmLabel`, se chama como a ação: o texto do `label` ou o `textValue`;
+ * sem os dois, avisa em dev e vale o `yes` das mensagens) e só chama o `onSelect` se a
  * pessoa confirmar. Sem `confirm` (ou com `href`), chama o `onSelect` na hora,
  * ainda dentro do gesto (o clique sintético de um link continua valendo).
  * Devolve se rodou. Interno: a barra, o menu e a paleta passam por aqui.
@@ -36,7 +40,8 @@ export function runAction(action: RunnableAction): Promise<boolean> {
   }
   return confirm({
     ...options,
-    confirmLabel: options.confirmLabel ?? action.label,
+    // Vazio, a caixa usa o padrão das mensagens.
+    confirmLabel: options.confirmLabel ?? actionText(action, "ActionConfig.confirm") ?? "",
     destructive: action.destructive,
   }).then((confirmed) => {
     if (confirmed) action.onSelect?.();

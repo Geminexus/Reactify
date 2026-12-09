@@ -63,7 +63,7 @@ export default defineComponentDoc({
     props: [
       {
         title: "Motivo, ação oculta e destrutiva",
-        text: "Com texto em `disabled`, o motivo aparece abaixo do rótulo; `show: false` tira a ação do menu (sem permissão, sem sentido no contexto). A `destructive` vai para o fim, separada, e com `confirm` pergunta antes de rodar.",
+        text: "Com texto em `disabled`, o motivo aparece abaixo do rótulo; `show: false` tira a ação do menu (sem permissão, sem sentido no contexto). A `destructive` vai para o fim, separada, e com `confirm` pergunta antes de rodar. O `label` aceita nó (um selo ao lado do verbo) com `textValue`, o texto que o botão de confirmar repete; `itemProps` põe eventos e `data-*` em cada item.",
         example: exampleRef("action-menu-motivo-e-oculta", {
           "motivo-e-oculta.tsx": motivoEOculta,
           "acoes-do-pedido.tsx": acoesDoPedidoSource,

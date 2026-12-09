@@ -402,4 +402,47 @@ describe("ActionBar medida sem cópia à vista das consultas", () => {
     rerender(<ActionBar primaryAction={primary} actions={actionsWith(1)} />);
     expect(screen.getByRole("button", { name: "Arquivar" })).toBeInTheDocument();
   });
+
+  it("rótulo em nó sem textValue avisa em dev: a medida do recolher pede o texto", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <ActionBar
+        actions={[
+          {
+            id: "export",
+            label: (
+              <>
+                Exportar <strong>CSV</strong>
+              </>
+            ),
+            onSelect: vi.fn(),
+          },
+        ]}
+      />,
+    );
+
+    expect(error).toHaveBeenCalledWith(
+      expect.stringContaining("ActionBar: rótulo que não é texto pede `textValue`"),
+    );
+    error.mockRestore();
+  });
+
+  it("itemProps chega ao botão de cada ação e à primária, depois do clique do kit", async () => {
+    const user = userEvent.setup();
+    const calls: string[] = [];
+    render(
+      <ActionBar
+        primaryAction={{ id: "send", label: "Enviar fatura", onSelect: () => calls.push("send") }}
+        actions={[{ id: "duplicate", label: "Duplicar", onSelect: vi.fn() }]}
+        itemProps={(action) => ({
+          "data-testid": `acao-${action.id}`,
+          onClick: () => calls.push(`app:${action.id}`),
+        })}
+      />,
+    );
+
+    expect(screen.getByTestId("acao-duplicate")).toHaveAccessibleName("Duplicar");
+    await user.click(screen.getByTestId("acao-send"));
+    expect(calls).toEqual(["send", "app:send"]);
+  });
 });

@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import type { ComponentPropsWithRef, ReactElement } from "react";
 
 import {
   ContextMenu as ContextMenuRoot,
@@ -7,8 +7,12 @@ import {
 } from "../../../primitives/context-menu";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
-import type { ClassNames } from "../../../lib/customization";
-import { visibleActions, type ActionConfig } from "../action-menu/action-config";
+import type { ClassNames, StateAttribute } from "../../../lib/customization";
+import {
+  visibleActions,
+  type ActionConfig,
+  type ActionItemPropsFn,
+} from "../action-menu/action-config";
 import { ActionMenuItems } from "../action-menu/action-menu-items";
 
 /**
@@ -21,7 +25,33 @@ import { ActionMenuItems } from "../action-menu/action-menu-items";
 export const contextMenuParts = ["popup", "item", "icon", "reason", "separator"] as const;
 export type ContextMenuPart = (typeof contextMenuParts)[number];
 
-export interface ContextMenuProps extends KitCommonProps {
+/**
+ * Os atributos `data-*` estáveis do menu de contexto (`StateAttribute`), os
+ * mesmos do `ActionMenu`, no item. O `data-popup-open` da área aberta e o
+ * `data-highlighted` do item em foco vêm do Base UI.
+ */
+export const contextMenuStates = [
+  {
+    part: "item",
+    attr: "data-variant",
+    values: ["default", "destructive"],
+    when: "`destructive`: a ação apaga ou interrompe (`destructive`); `default`: as demais.",
+  },
+  {
+    part: "item",
+    attr: "data-disabled",
+    when: "A ação não roda: `disabled` (com ou sem motivo) ou `loading`.",
+  },
+] as const satisfies readonly StateAttribute<ContextMenuPart>[];
+
+/**
+ * As props nativas (`id`, `data-*`, `aria-*`, eventos, `ref`) vão à área que
+ * abre o menu, somadas às do próprio `children`.
+ */
+export interface ContextMenuProps
+  extends
+    Omit<ComponentPropsWithRef<"div">, "children" | "className" | "onSelect">,
+    KitCommonProps {
   /**
    * Ações do menu, no mesmo formato do `ActionMenu` (`ActionConfig`): `show`,
    * `disabled` com motivo, `destructive` (no fim, separada), `loading`,
@@ -40,6 +70,21 @@ export interface ContextMenuProps extends KitCommonProps {
    * tire o `tabIndex` dela, para não somar duas paradas de Tab por linha.
    */
   children: ReactElement;
+  /**
+   * Props do elemento de cada item (`ActionItemPropsFn`), como no
+   * `ActionMenu`: o kit vence no estado do item; classes somam; o clique do
+   * kit roda antes do seu.
+   *
+   * @example
+   * itemProps={(action) => ({ "data-testid": `acao-${action.id}` })}
+   */
+  itemProps?: ActionItemPropsFn;
+  /** Menu aberto (controlado). Sem ele, o menu guarda o próprio estado. */
+  open?: boolean;
+  /** Começa aberto (não controlado). Padrão: `false`. */
+  defaultOpen?: boolean;
+  /** Pedido de abrir ou fechar (o ativador, um item escolhido, Esc, clique fora). */
+  onOpenChange?: (open: boolean) => void;
   /** Desliga o menu: o clique direito volta a abrir o menu do navegador. */
   disabled?: boolean;
   /** Classes extras na área que abre o menu. */
@@ -62,17 +107,43 @@ export interface ContextMenuProps extends KitCommonProps {
  * `ContextMenu`).
  */
 export function ContextMenu(allProps: ContextMenuProps) {
-  const { actions, children, disabled, className, classNames } = useKitDefaults(
-    "ContextMenu",
-    allProps,
-  );
+  const {
+    actions,
+    children,
+    disabled,
+    className,
+    classNames,
+    itemProps,
+    open,
+    defaultOpen,
+    onOpenChange,
+    ...nativeProps
+  } = useKitDefaults("ContextMenu", allProps);
   const empty = visibleActions(actions).length === 0;
 
   return (
-    <ContextMenuRoot disabled={disabled || empty}>
-      <ContextMenuTrigger render={children} className={className} />
-      <ContextMenuContent className={cn("w-auto max-w-80 min-w-52", classNames?.popup)}>
-        <ActionMenuItems actions={actions} classNames={classNames} />
+    <ContextMenuRoot
+      disabled={disabled || empty}
+      open={open}
+      defaultOpen={defaultOpen}
+      onOpenChange={onOpenChange}
+    >
+      <ContextMenuTrigger
+        {...nativeProps}
+        data-slot="context-menu"
+        render={children}
+        className={className}
+      />
+      <ContextMenuContent
+        data-slot="context-menu-popup"
+        className={cn("w-auto max-w-80 min-w-52", classNames?.popup)}
+      >
+        <ActionMenuItems
+          slot="context-menu"
+          actions={actions}
+          classNames={classNames}
+          itemProps={itemProps}
+        />
       </ContextMenuContent>
     </ContextMenuRoot>
   );

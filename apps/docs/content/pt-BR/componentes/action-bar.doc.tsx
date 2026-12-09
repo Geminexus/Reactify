@@ -101,7 +101,7 @@ export default defineComponentDoc({
       },
       {
         title: "Motivo e carregando",
-        text: "Toda ação é uma `ActionConfig`: com texto em `disabled`, a primária diz por que está bloqueada; com `loading`, fica desabilitada com o indicador. Num contêiner do tamanho do conteúdo, `overflowBelow={false}` desliga o recolher.",
+        text: "Toda ação é uma `ActionConfig`: com texto em `disabled`, a primária diz por que está bloqueada; com `loading`, fica desabilitada com o indicador. Num contêiner do tamanho do conteúdo, `overflowBelow={false}` desliga o recolher. `slotProps` troca o estilo dos botões (`primaryButton`, `button`) e do “Mais ações” (`overflowMenu`); `itemProps` põe eventos e `data-*` no elemento de cada ação.",
         example: exampleRef(
           "action-bar-primaria-com-estado",
           { "primaria-com-estado.tsx": primariaComEstado },

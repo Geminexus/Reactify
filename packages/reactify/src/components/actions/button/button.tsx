@@ -9,6 +9,7 @@ import {
   SUCCESS_VISIBLE_MS,
   SuccessLayers,
   useSuccessVisible,
+  type ReasonTooltipProps,
 } from "./button-parts";
 import { buttonHeights, buttonPillRadiusTables, type ButtonSizeName } from "./button-sizes";
 import { cn } from "../../../lib/utils";
@@ -18,7 +19,12 @@ import { warnOnce } from "../../../lib/dev-warning";
 import { disabledReasonText } from "../../../lib/disabled-reason";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { IconSlot } from "../../../lib/icon-slot";
-import { resolvePartClass, type ClassNames, type StateAttribute } from "../../../lib/customization";
+import {
+  resolvePartClass,
+  type ClassNames,
+  type SlotProps,
+  type StateAttribute,
+} from "../../../lib/customization";
 import { resolveResponsive, withoutBreakpoints, type Responsive } from "../../../lib/breakpoints";
 import { useResponsiveClasses } from "../../../lib/responsive-classes";
 import { useResponsiveValue } from "../../../lib/use-container-display";
@@ -121,6 +127,17 @@ export type ButtonPart = (typeof buttonParts)[number];
  * os testes de quem usa. `data-disabled` vem do Base UI.
  */
 export const buttonStates = [
+  {
+    part: "root",
+    attr: "data-variant",
+    values: ["flat", "tonal", "outlined", "text", "plain"],
+    when: "O estilo da superfície em vigor (`variant`).",
+  },
+  {
+    part: "root",
+    attr: "data-color",
+    when: "O papel em vigor (`color`): um tom do kit ou a cor livre dada.",
+  },
   { part: "root", attr: "data-loading", when: "Em andamento (`loading`)." },
   { part: "root", attr: "data-success", when: "O sucesso à vista (`success`)." },
   {
@@ -148,6 +165,15 @@ export interface ButtonClassState {
   loading: boolean;
   success: boolean;
   disabled: boolean;
+}
+
+/** As subpeças do kit que o Button desenha, para o `slotProps`. */
+export interface ButtonSlotProps {
+  /**
+   * A dica do motivo do desabilitado (`disabled` em texto): lado, alinhamento
+   * e classes do balão (`side`, `align`, `className`, `classNames`).
+   */
+  tooltip: ReasonTooltipProps;
 }
 
 interface ButtonOwnProps
@@ -253,6 +279,15 @@ interface ButtonOwnProps
    * `{ spinner: ({ loading }) => (loading ? "text-primary" : undefined) }`.
    */
   classNames?: ClassNames<ButtonPart, ButtonClassState>;
+  /**
+   * Props das subpeças do kit (`ButtonSlotProps`): `tooltip`, a dica do
+   * motivo do desabilitado. Somam às do kit e às dos padrões (`KitDefaults`,
+   * chave `Button`); a instância vence.
+   *
+   * @example
+   * <Button disabled="Sem estoque" slotProps={{ tooltip: { side: "bottom" } }}>Vender</Button>
+   */
+  slotProps?: SlotProps<ButtonSlotProps>;
 }
 
 interface TextButtonProps extends ButtonOwnProps {
@@ -329,6 +364,7 @@ export function Button(allProps: ButtonProps) {
     focusableWhenDisabled,
     className,
     classNames,
+    slotProps,
     style,
     children,
     href,
@@ -459,7 +495,14 @@ export function Button(allProps: ButtonProps) {
     </ButtonPrimitive>
   );
   if (reason === undefined) return button;
-  return <ButtonSiblings button={button} reason={reason} reasonId={reasonId} />;
+  return (
+    <ButtonSiblings
+      button={button}
+      reason={reason}
+      reasonId={reasonId}
+      tooltipProps={slotProps?.tooltip}
+    />
+  );
 }
 
 // O conteúdo: ícones, rótulo e, carregando, o indicador. Cada parte passa
