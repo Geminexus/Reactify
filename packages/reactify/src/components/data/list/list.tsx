@@ -1,18 +1,29 @@
-import { useEffect, type ComponentPropsWithRef, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentPropsWithRef,
+  type ReactNode,
+} from "react";
 import { cva } from "class-variance-authority";
 import { AnimatePresence } from "motion/react";
 
 import { visibleActions, type ActionConfig } from "../../actions/action-menu/action-menu";
+import { Button } from "../../actions/button/button";
 import {
   QueryState,
   type EmptyConfig,
   type QueryStateProps,
 } from "../../feedback/query-state/query-state";
+import { Skeleton } from "../../feedback/skeleton/skeleton";
 import type { KitDensity } from "../../../foundations/vocabulary";
 import { normalizeResponsive, type Responsive } from "../../../lib/breakpoints";
 import { gridColumnsClass } from "../../../lib/grid-columns";
 import type { DataStateInput } from "../../../lib/data-state";
+import { useAnnounce } from "../../../lib/announcer";
 import { warnOnce } from "../../../lib/dev-warning";
+import { errorDetail } from "../../../lib/error-detail";
 import { useKit } from "../../../lib/kit-provider";
 import { resolveDataState } from "../../../lib/resolve-data-state";
 import { cn } from "../../../lib/utils";
@@ -24,6 +35,7 @@ import {
 } from "../../../lib/customization";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useResponsiveValue } from "../../../lib/use-container-display";
+import { useInView } from "../../../lib/use-in-view";
 import { ListItem, listItemParts } from "./list-item";
 import {
   ListItemActions,
@@ -222,6 +234,34 @@ export interface ListBaseProps<R>
    * vence).
    */
   slotProps?: SlotProps<ListSlotProps>;
+  /** Há mais itens para carregar no fim (rolagem infinita). Use com `onEndReached`. */
+  hasMore?: boolean;
+  /**
+   * Chamada quando o fim da lista chega a meia altura do rolador da área
+   * visível, com `hasMore` e sem `loadingMore` nem `loadMoreError`. É chamada
+   * no máximo uma vez por estado: de novo só quando algo muda (o fim sai e
+   * volta à vista, uma carga termina, o erro some, `items` cresce). O
+   * "Tentar de novo" do erro também a chama.
+   *
+   * @example
+   * <List label="Pedidos" items={pages.items} render={toItem}
+   *   hasMore={pages.hasMore} onEndReached={pages.loadMore}
+   *   loadingMore={pages.loading} loadMoreError={pages.error} />
+   */
+  onEndReached?: () => void;
+  /** Carregando a próxima parte: esqueleto no fim e `aria-busy` na lista. */
+  loadingMore?: boolean;
+  /**
+   * Falha ao carregar a próxima parte: o aviso no fim, com o texto do
+   * `errorDetail` e o botão "Tentar de novo" (`messages.retry`), que chama
+   * `onEndReached`. `null` e `undefined` são "sem erro".
+   */
+  loadMoreError?: unknown;
+  /**
+   * O que aparece no fim quando `hasMore` é `false` (só com `onEndReached` e
+   * algum item). Padrão: `messages.listEnd`. `false` não mostra nada.
+   */
+  endLabel?: ReactNode | false;
 }
 
 export type ListProps<R> = ListBaseProps<R> &
@@ -244,20 +284,35 @@ export type ListProps<R> = ListBaseProps<R> &
 
 /**
  * As partes da List que aceitam classe em `classNames`: `list` é o `ul`/`ol`,
- * `item` o `li` e o resto são as partes do item (`listItemParts`).
+ * `item` o `li`, `end` a área do fim da rolagem infinita (esqueleto, erro ou
+ * `endLabel`) e o resto são as partes do item (`listItemParts`).
  */
-export const listParts = ["list", "item", ...listItemParts] as const;
+export const listParts = ["list", "item", "end", ...listItemParts] as const;
 export type ListPart = (typeof listParts)[number];
 
-/** Os atributos `data-*` estáveis da List (`StateAttribute`), em cada `item`. */
+/** Os atributos `data-*` estáveis da List (`StateAttribute`), em cada `item` e no `end`. */
 export const listStates = [
   { part: "item", attr: "data-selected", when: "O item atual (`selected`)." },
   { part: "item", attr: "data-disabled", when: "Item indisponível (`disabled`)." },
+  { part: "end", attr: "data-loading", when: "Carregando a próxima parte (`loadingMore`)." },
+  { part: "end", attr: "data-error", when: "A próxima parte falhou (`loadMoreError`)." },
 ] as const satisfies readonly StateAttribute<ListPart>[];
 
 // As colunas da grade seguem a largura da própria lista (`gridColumnsClass`,
 // variantes `@kit-md:`). Só CSS: sem salto na primeira pintura.
 const defaultColumns: Responsive<ListColumns> = { base: 1, sm: 2, md: 3 };
+
+// A antecipação da carga: meia altura do rolador abaixo da área visível.
+// Geometria interna, não um tempo que a pessoa percebe (fica fora do `KitDefaults`).
+const END_ROOT_MARGIN = "0px 0px 50% 0px";
+
+// O que recebe o foco no item novo, quando o "Tentar de novo" some com ele.
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+// O cartão do esqueleto na grade: uma fileira só, com as colunas da lista. As
+// fileiras implícitas ficam com altura zero e são cortadas.
+const gridEndSkeletonClass = "auto-rows-[0] grid-rows-[auto] gap-y-0 overflow-hidden";
 
 /** As props da List que aceitam valor por breakpoint. */
 export const listResponsiveProps = ["density", "columns", "layout"] as const;
@@ -405,6 +460,11 @@ export function List<R>(allProps: ListProps<R>) {
     className,
     classNames,
     slotProps,
+    hasMore,
+    onEndReached,
+    loadingMore = false,
+    loadMoreError,
+    endLabel,
     ...rest
   } = useKitDefaults("List", allProps, {
     density: layoutDensity(layout),
@@ -443,6 +503,22 @@ export function List<R>(allProps: ListProps<R>) {
       "List: passe `render` (config por item) ou `renderItem` (composição com `ListItem`); sem um deles nenhum item aparece.",
     );
   }
+  if (
+    onEndReached === undefined &&
+    (hasMore !== undefined || allProps.loadingMore !== undefined || loadMoreError != null)
+  ) {
+    warnOnce(
+      "List: `hasMore`, `loadingMore` e `loadMoreError` são da rolagem infinita e só valem com `onEndReached`; sem ela nada carrega no fim. Passe `onEndReached` (a função que carrega a próxima parte).",
+    );
+  }
+  const end = useListEnd({
+    paged: onEndReached !== undefined,
+    hasMore: hasMore === true,
+    loadingMore,
+    loadMoreError,
+    onEndReached,
+    count: items.length,
+  });
   const listClass =
     layout === "grid"
       ? cn(
@@ -493,7 +569,52 @@ export function List<R>(allProps: ListProps<R>) {
     "aria-label": label,
     "data-slot": "list-list",
     className: cn(listClass, classNames?.list),
+    "aria-busy": (end.paged && loadingMore) || undefined,
+    // Recebe o foco quando o "Tentar de novo" some e não há item novo focável.
+    tabIndex: end.paged ? -1 : undefined,
+    ref: end.listRef,
   };
+  // A área do fim: o erro (com o botão em `loading` enquanto carrega de novo),
+  // o esqueleto ou o `endLabel`.
+  const endContent = !end.paged ? null : end.hasError ? (
+    <div className="flex flex-col items-center gap-2 py-3 text-center">
+      <div>
+        <p className="text-body">{messages.loadMoreFailed}</p>
+        {end.detail && <p className="text-meta text-muted-foreground">{end.detail}</p>}
+      </div>
+      <EndRetry
+        loading={loadingMore}
+        onRetry={() => onEndReached?.()}
+        onRemovedWithFocus={end.focusAfterRetry}
+      />
+    </div>
+  ) : loadingMore ? (
+    layout === "grid" ? (
+      <div
+        aria-hidden
+        className={cn(
+          gridClass,
+          gridColumnsClass(columns, defaultColumns, display.mobileBreakpoint, "List.columns"),
+          gridEndSkeletonClass,
+        )}
+      >
+        {Array.from({ length: 4 }, (_, index) => (
+          <Skeleton key={index} className="h-28 rounded-xl" />
+        ))}
+      </div>
+    ) : (
+      <Skeleton
+        preset="list"
+        rows={2}
+        avatar={layout !== "simple"}
+        aria-label={messages.loadingMore}
+      />
+    )
+  ) : !hasMore && endLabel !== false && items.length > 0 ? (
+    <p className="py-3 text-center text-meta text-muted-foreground">
+      {endLabel ?? messages.listEnd}
+    </p>
+  ) : null;
   const queryProps = mergeSlotProps<QueryStateProps<ReadonlyArray<R>>>(
     {
       skeleton: {
@@ -521,16 +642,162 @@ export function List<R>(allProps: ListProps<R>) {
         {() => {
           // Item novo entra e item removido sai; a primeira renderização não anima.
           const presence = <AnimatePresence initial={false}>{buildRows()}</AnimatePresence>;
-          return ordered ? (
+          const list = ordered ? (
             <ol {...listProps} start={start}>
               {presence}
             </ol>
           ) : (
             <ul {...listProps}>{presence}</ul>
           );
+          if (!end.paged) return list;
+          return (
+            <>
+              {list}
+              {/* A sentinela: fora do Tab e do leitor de tela, inerte no HTML do servidor. */}
+              <div ref={end.setSentinel} aria-hidden className="h-px w-full" />
+              {endContent && (
+                <div
+                  ref={end.endRef}
+                  data-slot="list-end"
+                  data-loading={loadingMore || undefined}
+                  data-error={end.hasError || undefined}
+                  className={cn("mt-2", classNames?.end)}
+                >
+                  {endContent}
+                </div>
+              )}
+            </>
+          );
         }}
       </QueryState>
     </div>
+  );
+}
+
+interface ListEndInput {
+  paged: boolean;
+  hasMore: boolean;
+  loadingMore: boolean;
+  loadMoreError: unknown;
+  onEndReached: (() => void) | undefined;
+  count: number;
+}
+
+// A rolagem infinita: observa a sentinela, chama `onEndReached` uma vez por
+// estado, anuncia a carga e o erro e devolve o foco quando o "Tentar de novo"
+// some com ele.
+function useListEnd({
+  paged,
+  hasMore,
+  loadingMore,
+  loadMoreError,
+  onEndReached,
+  count,
+}: ListEndInput) {
+  const { messages } = useKit();
+  const [sentinel, setSentinel] = useState<HTMLDivElement | null>(null);
+  const inView = useInView(sentinel, { rootMargin: END_ROOT_MARGIN, enabled: paged && hasMore });
+  const hasError = paged && loadMoreError != null;
+  const detail = hasError ? errorDetail(loadMoreError) : undefined;
+  const canLoad = paged && hasMore && !loadingMore && !hasError;
+  // A sentinela some fora do ramo de sucesso: o último valor do `useInView` não conta.
+  const reached = inView && sentinel !== null;
+
+  // Chamada única por estado: só quando a assinatura muda. O `StrictMode`
+  // repete o efeito com a mesma assinatura e não chama de novo.
+  const onEndReachedRef = useRef(onEndReached);
+  useLayoutEffect(() => {
+    onEndReachedRef.current = onEndReached;
+  });
+  const signatureRef = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    const signature = `${reached}|${canLoad}|${count}`;
+    if (signature === signatureRef.current) return;
+    signatureRef.current = signature;
+    if (reached && canLoad) onEndReachedRef.current?.();
+  }, [reached, canLoad, count]);
+
+  // O anúncio pela região viva do kit, na subida da carga e na do erro.
+  const announce = useAnnounce();
+  const announced = useRef({ loading: false, error: false });
+  const loadingNow = paged && loadingMore;
+  useEffect(() => {
+    if (loadingNow && !announced.current.loading) announce(messages.loadingMore);
+    if (hasError && !announced.current.error) {
+      announce(detail ? `${messages.loadMoreFailed} ${detail}` : messages.loadMoreFailed);
+    }
+    announced.current = { loading: loadingNow, error: hasError };
+  }, [loadingNow, hasError, detail, announce, messages]);
+
+  // O foco do "Tentar de novo" que sumiu: guarda quantos itens havia e, quando
+  // a carga termina, vai ao primeiro item novo focável, ao botão do erro que
+  // voltou ou, sem nenhum, ao `ul`.
+  const listRef = useRef<HTMLElement | null>(null);
+  const endRef = useRef<HTMLDivElement | null>(null);
+  const countRef = useRef(count);
+  useLayoutEffect(() => {
+    countRef.current = count;
+  });
+  const pendingFocus = useRef<number | null>(null);
+  useEffect(() => {
+    const from = pendingFocus.current;
+    if (from === null || loadingMore) return;
+    pendingFocus.current = null;
+    const retry = hasError ? endRef.current?.querySelector<HTMLElement>("button") : null;
+    const list = listRef.current;
+    const fresh = list?.children[from]?.querySelector<HTMLElement>(FOCUSABLE);
+    (retry ?? fresh ?? list)?.focus();
+  }, [loadingMore, hasError, count]);
+
+  return {
+    paged,
+    hasError,
+    detail,
+    setSentinel,
+    endRef,
+    listRef: (node: HTMLElement | null) => {
+      listRef.current = node;
+    },
+    focusAfterRetry: () => {
+      pendingFocus.current = countRef.current;
+    },
+  };
+}
+
+// O "Tentar de novo" da área do fim. Ao sair do DOM com o foco, avisa a lista
+// para devolvê-lo: a limpeza do efeito de layout roda antes de o nó sair.
+function EndRetry({
+  loading,
+  onRetry,
+  onRemovedWithFocus,
+}: {
+  loading: boolean;
+  onRetry: () => void;
+  onRemovedWithFocus: () => void;
+}) {
+  const { messages } = useKit();
+  const ref = useRef<HTMLButtonElement | null>(null);
+  const onRemovedRef = useRef(onRemovedWithFocus);
+  useLayoutEffect(() => {
+    onRemovedRef.current = onRemovedWithFocus;
+  });
+  useLayoutEffect(() => {
+    const button = ref.current;
+    return () => {
+      if (button && button.ownerDocument.activeElement === button) onRemovedRef.current();
+    };
+  }, []);
+  return (
+    <Button
+      ref={ref}
+      variant="outlined"
+      color="neutral"
+      size="sm"
+      loading={loading}
+      onClick={onRetry}
+    >
+      {messages.retry}
+    </Button>
   );
 }
 

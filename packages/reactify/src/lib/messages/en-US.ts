@@ -22,6 +22,9 @@ export const enUSMessages: KitMessages = {
   loadError: "Could not load",
   actionFailed: "Could not complete",
   emptyTitle: "No items",
+  loadingMore: "Loading more items…",
+  loadMoreFailed: "Couldn't load more items.",
+  listEnd: "No more items.",
   noAccessTitle: "No access",
   noAccessDescription:
     "You don't have permission to see this. Ask whoever manages this space for access.",

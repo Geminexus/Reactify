@@ -21,6 +21,12 @@ export interface KitMessages {
   noAccessDescription: string;
   /** Título do vazio quando o `QueryState` não recebe `empty`. */
   emptyTitle: string;
+  /** Rolagem infinita da `List`: o anúncio e o esqueleto enquanto carrega a próxima parte. */
+  loadingMore: string;
+  /** Rolagem infinita da `List`: a próxima parte falhou (o botão reusa `retry`). */
+  loadMoreFailed: string;
+  /** Rolagem infinita da `List`: o fim, sem mais itens (`endLabel`). */
+  listEnd: string;
 
   // Ações comuns.
   cancel: string;
@@ -359,6 +365,9 @@ export const defaultMessages: KitMessages = {
   loadError: "Não foi possível carregar",
   actionFailed: "Não foi possível concluir",
   emptyTitle: "Nenhum item",
+  loadingMore: "Carregando mais itens…",
+  loadMoreFailed: "Não foi possível carregar mais itens.",
+  listEnd: "Não há mais itens.",
   noAccessTitle: "Sem acesso",
   noAccessDescription:
     "Você não tem permissão para ver isto. Peça acesso a quem administra o espaço.",

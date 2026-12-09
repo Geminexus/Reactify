@@ -57,5 +57,36 @@ describePieceContract({
         )}
       />
     ),
+    // A área do fim da rolagem infinita: carregando mais, o erro e o fim.
+    () => (
+      <List
+        label="Clientes"
+        layout="grid"
+        items={customers}
+        render={(row) => ({ id: row.id, title: row.name })}
+        hasMore
+        loadingMore
+        onEndReached={() => {}}
+      />
+    ),
+    () => (
+      <List
+        label="Clientes"
+        items={customers}
+        render={(row) => ({ id: row.id, title: row.name })}
+        hasMore
+        loadMoreError={new Error("falhou")}
+        onEndReached={() => {}}
+      />
+    ),
+    () => (
+      <List
+        label="Clientes"
+        items={customers}
+        render={(row) => ({ id: row.id, title: row.name })}
+        hasMore={false}
+        onEndReached={() => {}}
+      />
+    ),
   ],
 });
