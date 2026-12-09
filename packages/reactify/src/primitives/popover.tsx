@@ -11,6 +11,7 @@ import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 
 import { cn } from "../lib/utils";
 import { PortalScope } from "../lib/responsive-scope";
+import { CollisionPadding } from "../lib/collision-padding";
 import { Popover as ShadcnPopover } from "../vendor/shadcn/popover";
 
 /**
@@ -29,32 +30,38 @@ function PopoverContent({
   side = "bottom",
   sideOffset = 4,
   anchor,
+  collisionPadding,
   ...props
 }: PopoverPrimitive.Popup.Props &
   Pick<
     PopoverPrimitive.Positioner.Props,
-    "align" | "alignOffset" | "side" | "sideOffset" | "anchor"
+    "align" | "alignOffset" | "side" | "sideOffset" | "anchor" | "collisionPadding"
   >) {
   return (
     <PopoverPrimitive.Portal>
       <PortalScope>
-        <PopoverPrimitive.Positioner
-          anchor={anchor}
-          align={align}
-          alignOffset={alignOffset}
-          side={side}
-          sideOffset={sideOffset}
-          className="isolate z-50"
-        >
-          <PopoverPrimitive.Popup
-            data-slot="popover-content"
-            className={cn(
-              "motion-pop z-50 flex w-72 flex-col gap-4 rounded-lg bg-popover p-4 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden",
-              className,
-            )}
-            {...props}
-          />
-        </PopoverPrimitive.Positioner>
+        <CollisionPadding value={collisionPadding}>
+          {(padding) => (
+            <PopoverPrimitive.Positioner
+              collisionPadding={padding}
+              anchor={anchor}
+              align={align}
+              alignOffset={alignOffset}
+              side={side}
+              sideOffset={sideOffset}
+              className="isolate z-50"
+            >
+              <PopoverPrimitive.Popup
+                data-slot="popover-content"
+                className={cn(
+                  "motion-pop z-50 flex w-72 flex-col gap-4 rounded-lg bg-popover p-4 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden",
+                  className,
+                )}
+                {...props}
+              />
+            </PopoverPrimitive.Positioner>
+          )}
+        </CollisionPadding>
       </PortalScope>
     </PopoverPrimitive.Portal>
   );

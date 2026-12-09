@@ -17,6 +17,7 @@ import { cn } from "../lib/utils";
 import { KitIcon } from "../lib/kit-icon";
 import { useKit } from "../lib/kit-provider";
 import { PortalScope } from "../lib/responsive-scope";
+import { CollisionPadding } from "../lib/collision-padding";
 import { DropdownMenu as ShadcnDropdownMenu } from "../vendor/shadcn/dropdown-menu";
 
 /**
@@ -43,28 +44,37 @@ function DropdownMenuContent({
   side = "bottom",
   sideOffset = 4,
   className,
+  collisionPadding,
   ...props
 }: MenuPrimitive.Popup.Props &
-  Pick<MenuPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset">) {
+  Pick<
+    MenuPrimitive.Positioner.Props,
+    "align" | "alignOffset" | "side" | "sideOffset" | "collisionPadding"
+  >) {
   return (
     <MenuPrimitive.Portal>
       <PortalScope>
-        <MenuPrimitive.Positioner
-          className="isolate z-50 outline-none"
-          align={align}
-          alignOffset={alignOffset}
-          side={side}
-          sideOffset={sideOffset}
-        >
-          <MenuPrimitive.Popup
-            data-slot="dropdown-menu-content"
-            className={cn(
-              "motion-pop z-50 max-h-(--available-height) w-(--anchor-width) min-w-32 overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none data-closed:overflow-hidden",
-              className,
-            )}
-            {...props}
-          />
-        </MenuPrimitive.Positioner>
+        <CollisionPadding value={collisionPadding}>
+          {(padding) => (
+            <MenuPrimitive.Positioner
+              collisionPadding={padding}
+              className="isolate z-50 outline-none"
+              align={align}
+              alignOffset={alignOffset}
+              side={side}
+              sideOffset={sideOffset}
+            >
+              <MenuPrimitive.Popup
+                data-slot="dropdown-menu-content"
+                className={cn(
+                  "motion-pop z-50 max-h-(--available-height) w-(--anchor-width) min-w-32 overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none data-closed:overflow-hidden",
+                  className,
+                )}
+                {...props}
+              />
+            </MenuPrimitive.Positioner>
+          )}
+        </CollisionPadding>
       </PortalScope>
     </MenuPrimitive.Portal>
   );
