@@ -92,7 +92,7 @@ export default defineComponentDoc({
       },
       {
         title: "Só ícone por breakpoint",
-        text: "`iconOnly={{ mobile: true }}` mostra só os ícones abaixo de 768px (`md`) e os rótulos acima. O `label` de cada item vira o nome acessível e a dica. A troca é por JS: no servidor vale a `base`, e os rótulos mudam na hidratação. Troque a largura na barra do quadro.",
+        text: "`iconOnly={{ mobile: true }}` mostra só os ícones abaixo de 768px (`md`) e os rótulos acima; `itemProps` põe eventos e `data-*` no botão de cada item. O texto do `label` de cada item vira o nome acessível e a dica (com um nó no `label`, passe o `textValue`). A troca é por JS: no servidor vale a `base`, e os rótulos mudam na hidratação. Troque a largura na barra do quadro.",
         example: exampleRef(
           "button-toggle-status-por-breakpoint",
           { "status-por-breakpoint.tsx": statusPorBreakpoint },

@@ -91,7 +91,7 @@ export default defineComponentDoc({
       },
       {
         title: "Muitos chips",
-        text: "Os chips quebram de linha quando não cabem, em qualquer largura: nenhum fica escondido nem cortado.",
+        text: "Os chips quebram de linha quando não cabem, em qualquer largura: nenhum fica escondido nem cortado. O `label` aceita nó (um contador ao lado do nome) com `textValue` como nome acessível; `itemProps` põe eventos e `data-*` em cada botão e `slotProps.chip` ajusta o `Chip` de dentro.",
         example: exampleRef("chip-group-categorias", { "categorias.tsx": categorias }),
       },
     ],

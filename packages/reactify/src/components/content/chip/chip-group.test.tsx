@@ -175,4 +175,52 @@ describe("ChipGroup", () => {
     expect(screen.getByRole("button", { name: "Pago" })).toHaveAttribute("aria-pressed", "false");
     expect(onValueChange).toHaveBeenCalledWith(["enviado"]);
   });
+
+  it("rótulo em nó leva o textValue como nome acessível", () => {
+    render(
+      <ChipGroup
+        label="Status do pedido"
+        items={[
+          {
+            value: "pago",
+            label: (
+              <span>
+                Pago <b>12</b>
+              </span>
+            ),
+            textValue: "Pago",
+          },
+        ]}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Pago" })).toBeInTheDocument();
+  });
+
+  it("itemProps chega ao botão; o kit vence no estado e os eventos encadeiam", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    render(
+      <ChipGroup
+        label="Status do pedido"
+        items={statuses}
+        itemProps={(item, state) => ({
+          "data-testid": `chip-${item.value}`,
+          "data-seen-pressed": String(state.pressed),
+          "aria-pressed": "true",
+          onClick,
+        })}
+      />,
+    );
+    const paid = screen.getByTestId("chip-pago");
+    expect(paid).toHaveAttribute("aria-pressed", "false");
+    await user.click(paid);
+    expect(paid).toHaveAttribute("aria-pressed", "true");
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(paid).toHaveAttribute("data-seen-pressed", "true");
+  });
+
+  it("slotProps.chip troca o estilo do chip solto", () => {
+    render(<ChipGroup label="Status" items={statuses} slotProps={{ chip: { variant: "text" } }} />);
+    expect(screen.getByRole("button", { name: "Pago" })).toHaveAttribute("data-variant", "text");
+  });
 });

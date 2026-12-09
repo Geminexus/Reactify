@@ -142,6 +142,7 @@ export default defineComponentDoc({
       "O chip estático não é parada de Tab: só o fechar é interativo.",
       'O filtro anuncia ligado ou desligado pelo `aria-pressed`; o fechar se chama "Remover" (ou a `closeLabel`).',
       "Os ícones são decorativos e ficam fora do nome acessível.",
+      "A raiz leva `ref` e as props nativas, e expõe `data-variant` e `data-color` (o estilo e o papel em vigor).",
       "No celular, a área de toque do fechar vai a 44px sem mudar o tamanho do chip.",
     ],
   },
