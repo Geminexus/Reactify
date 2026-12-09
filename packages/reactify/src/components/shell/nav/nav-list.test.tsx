@@ -606,7 +606,8 @@ describe("NavList: contagem formatada", () => {
 
     expect(screen.getByRole("link", { name: "Pedidos, 1.284 pendentes" })).toBeInTheDocument();
     expect(screen.getByText("99+")).toBeInTheDocument();
-    expect(screen.queryByText("1284")).not.toBeInTheDocument();
+    // O selo visível (não o `sr-only`) não leva o número sem teto.
+    expect(screen.getByText("99+").textContent).not.toContain("1.284");
   });
 
   it("até 99 mostra o número", () => {

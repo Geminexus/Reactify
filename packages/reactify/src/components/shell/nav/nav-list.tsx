@@ -25,7 +25,8 @@ import { KitIcon } from "../../../lib/kit-icon";
 import { useKit } from "../../../lib/kit-provider";
 import { useFormat } from "../../../lib/use-format";
 import { cn } from "../../../lib/utils";
-import { badgeText, NavIconBadge, NavItemLabel, navItemName, visibleCount } from "./nav-badge";
+import { NavIconBadge, NavItemLabel, navItemName, visibleCount } from "./nav-badge";
+import { badgeText } from "./nav-count";
 import {
   disabledReason,
   groupContains,

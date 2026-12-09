@@ -5,6 +5,7 @@ import { useKit } from "../../../lib/kit-provider";
 import type { KitMessages } from "../../../lib/messages";
 import { useFormat } from "../../../lib/use-format";
 import { cn } from "../../../lib/utils";
+import { badgeText } from "./nav-count";
 
 /*
  * Selo de contagem e nome acessível dos itens de navegação, iguais nos três
@@ -12,14 +13,6 @@ import { cn } from "../../../lib/utils";
  * no nome (`navItemWithCount`, "Pedidos, 3 pendentes"); o número visível é só
  * visual.
  */
-
-/** O teto do selo visível: acima dele, a contagem vira "99+". O nome acessível mantém o número exato. */
-export const NAV_BADGE_MAX = 99;
-
-/** O texto do selo: a contagem formatada pelo `locale`, com teto em `NAV_BADGE_MAX`. */
-export function badgeText(count: number, formatCount: (value: number) => string): string {
-  return count > NAV_BADGE_MAX ? `${formatCount(NAV_BADGE_MAX)}+` : formatCount(count);
-}
 
 /** A contagem que aparece: só a positiva. */
 export function visibleCount(badge: number | undefined): number | undefined {
