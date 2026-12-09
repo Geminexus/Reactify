@@ -77,6 +77,8 @@ export type { ContainerDisplay, ElementSize, ElementTarget } from "./lib/use-con
 export { listItemPresence } from "./lib/presence";
 export { useShellGeometry } from "./lib/shell-geometry";
 export type { ShellGeometry, ShellInsets, ShellScrollMode } from "./lib/shell-geometry";
+export { useInView } from "./lib/use-in-view";
+export type { InViewOptions } from "./lib/use-in-view";
 export { findActiveNavId } from "./components/shell/nav/nav";
 export { errorStatus, errorDetail } from "./lib/error-detail";
 export { useControllableState } from "./lib/use-controllable-state";
