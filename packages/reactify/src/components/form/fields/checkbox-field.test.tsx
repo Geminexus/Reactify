@@ -99,4 +99,54 @@ describe("campo checkbox: avisos", () => {
     expect(error).toHaveBeenCalledWith(expect.stringContaining('CheckboxField "invoiceInline"'));
     error.mockRestore();
   });
+
+  it("renderItem desenha o texto, a marca segue e o selected acompanha", async () => {
+    const onChange = vi.fn();
+    render(
+      <CheckboxField
+        label="Avisos por"
+        options={channels}
+        defaultValue={["sms"]}
+        onChange={onChange}
+        renderItem={(option, { selected, disabled }) => (
+          <span data-testid={`opcao-${option.value}`} data-escolhida={selected} data-off={disabled}>
+            {option.label}!
+          </span>
+        )}
+      />,
+    );
+    expect(screen.getByTestId("opcao-sms")).toHaveAttribute("data-escolhida", "true");
+    expect(screen.getByTestId("opcao-email")).toHaveAttribute("data-escolhida", "false");
+    expect(screen.getByTestId("opcao-push")).toHaveAttribute("data-off", "true");
+
+    await userEvent.click(screen.getByText("E-mail!"));
+    expect(onChange).toHaveBeenLastCalledWith(["email", "sms"]);
+
+    screen.getByRole("checkbox", { name: "E-mail!" }).focus();
+    await userEvent.keyboard(" ");
+    expect(onChange).toHaveBeenLastCalledWith(["sms"]);
+  });
+
+  it("rótulo em nó com textValue é o nome; o selo não entra", () => {
+    render(
+      <CheckboxField
+        label="Avisos por"
+        options={[
+          {
+            value: "whatsapp",
+            label: (
+              <>
+                WhatsApp <span>novo</span>
+              </>
+            ),
+            textValue: "WhatsApp",
+          },
+          { value: "push", label: "Push", disabled: "Instale o app" },
+        ]}
+      />,
+    );
+    expect(screen.getByRole("checkbox", { name: "WhatsApp" })).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: /Push/ })).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByText("Instale o app")).toBeVisible();
+  });
 });

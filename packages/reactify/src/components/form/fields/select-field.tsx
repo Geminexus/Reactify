@@ -1,5 +1,8 @@
 import {
+  createContext,
+  use,
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useState,
@@ -12,11 +15,20 @@ import type {
   FieldConfig,
   FieldOption,
   FieldOptionAccessors,
+  FieldOptionRender,
   FieldOptionValue,
   FieldOptions,
   FieldRendererProps,
 } from "../field-types";
-import { configOptions, findOption, optionKey, warnUnknownValue } from "../field-options";
+import {
+  configOptions,
+  findOption,
+  optionKey,
+  optionNameProps,
+  optionSupport,
+  optionText,
+  warnUnknownValue,
+} from "../field-options";
 import { useConventionalField, type ConventionalProps } from "./conventional";
 import {
   Select,
@@ -108,17 +120,70 @@ function sectionsOf(options: readonly FieldOption[]): OptionSection[] {
   return sections;
 }
 
-function OptionItem({ option, className }: { option: FieldOption; className?: string }) {
+/** O destaque da opção, que o Base UI dá no `render` do item; lido pelo `renderItem`. */
+const OptionHighlight = createContext(false);
+
+/** O conteúdo do `renderItem`, com o destaque lido do item que o envolve. */
+function RenderedOption({
+  option,
+  render,
+  selected,
+}: {
+  option: FieldOption;
+  render: FieldOptionRender;
+  selected: boolean;
+}) {
+  const active = use(OptionHighlight);
+  return <>{render(option, { selected, active, disabled: !!option.disabled })}</>;
+}
+
+function OptionItem({
+  option,
+  text,
+  selected,
+  renderItem,
+  className,
+}: {
+  option: FieldOption;
+  /** O texto da opção (`optionText`): a busca por letra do Base UI. */
+  text: string;
+  selected: boolean;
+  renderItem?: FieldOptionRender;
+  className?: string;
+}) {
+  const supportId = useId();
+  const support = optionSupport(option);
+  const reason = typeof option.disabled === "string";
   return (
     <SelectItem
       value={optionKey(option.value)}
-      disabled={option.disabled}
-      className={cn("min-h-11 md:min-h-8", className)}
+      label={text}
+      disabled={!!option.disabled}
+      // Com `renderItem`, a linha de apoio é dele: o nome não cita a do kit.
+      {...optionNameProps(option, !renderItem && support !== undefined ? supportId : undefined)}
+      className={cn(
+        "min-h-11 md:min-h-8",
+        // Com motivo, só o rótulo esmaece: o motivo segue legível.
+        reason && "data-disabled:opacity-100",
+        className,
+      )}
+      render={
+        renderItem &&
+        ((props, state) => (
+          <OptionHighlight value={state.highlighted}>
+            <div {...props} />
+          </OptionHighlight>
+        ))
+      }
     >
-      {option.description ? (
+      {renderItem ? (
+        <RenderedOption option={option} render={renderItem} selected={selected} />
+      ) : support !== undefined ? (
         <span className="flex min-w-0 flex-col py-0.5">
-          <span>{option.label}</span>
-          <span className="text-meta text-muted-foreground">{option.description}</span>
+          <span className={cn(reason && "opacity-50")}>{option.label}</span>
+          <span id={supportId} className="text-meta text-muted-foreground">
+            {support}
+          </span>
         </span>
       ) : (
         option.label
@@ -140,6 +205,11 @@ function OptionItem({ option, className }: { option: FieldOption; className?: st
  * Com `multiple`, o valor é a lista na ordem da escolha. Com `clearable`, o
  * "Limpar" da moldura esvazia o campo (`undefined` no formulário; `[]` com
  * `multiple`, como desmarcar uma a uma) e devolve o foco ao gatilho.
+ *
+ * O `renderItem` desenha o conteúdo de cada opção (com `option.item`, o
+ * objeto da API); o papel, o teclado e o ✓ da escolhida seguem do campo.
+ * Rótulo em nó pede `textValue` (gatilho e busca por letra). A opção com
+ * motivo no `disabled` mostra o motivo, legível, sob o rótulo.
  *
  * Partes: as da chave `Field` (`control` é o gatilho dentro da moldura) e as
  * próprias (`selectFieldParts`, chave `SelectField`): `popup` (a lista
@@ -191,7 +261,8 @@ export function SelectFieldRenderer({
   const fromKey = (key: string): FieldOptionValue | undefined =>
     options.find((option) => optionKey(option.value) === key)?.value;
 
-  const labels = chosen.map((option) => option.label);
+  const where = `SelectField "${name}"`;
+  const labels = chosen.map((option) => optionText(option, where));
   const rest = labels.length - VISIBLE_LABELS;
   const shown = labels.slice(0, VISIBLE_LABELS).join(", ");
   const summary: ReactNode =
@@ -234,20 +305,27 @@ export function SelectFieldRenderer({
     </SelectTrigger>
   );
 
+  const renderOption = (option: FieldOption) => (
+    <OptionItem
+      key={optionKey(option.value)}
+      option={option}
+      text={optionText(option, where)}
+      selected={chosen.includes(option)}
+      renderItem={config.renderItem}
+      className={own?.option}
+    />
+  );
+
   const content = (
     // Com `multiple`, a lista não se alinha à escolha (são várias).
     <SelectContent className={own?.popup} alignItemWithTrigger={!multiple}>
       {sectionsOf(options).map((section) =>
         section.group === undefined ? (
-          section.options.map((option) => (
-            <OptionItem key={optionKey(option.value)} option={option} className={own?.option} />
-          ))
+          section.options.map(renderOption)
         ) : (
           <SelectGroup key={`group:${section.group}`}>
             <SelectLabel className="text-meta font-medium">{section.group}</SelectLabel>
-            {section.options.map((option) => (
-              <OptionItem key={optionKey(option.value)} option={option} className={own?.option} />
-            ))}
+            {section.options.map(renderOption)}
           </SelectGroup>
         ),
       )}
@@ -264,6 +342,7 @@ export function SelectFieldRenderer({
       disabled={disabled}
       className={className}
       classNames={classNames}
+      slotProps={config.slotProps}
     >
       <FieldBox
         {...fieldBoxStyle(config)}
@@ -325,11 +404,24 @@ export function SelectFieldRenderer({
 }
 
 /** As props de opções do campo convencional, com o tipo do item inferido. */
-type OptionProps<T> = FieldOptionAccessors<T> & { options: FieldOptions<T> };
+type OptionProps<T> = FieldOptionAccessors<T> & {
+  options: FieldOptions<T>;
+  /**
+   * Desenha o conteúdo de cada opção; `option.item` é o objeto da API (com
+   * `optionLabel`/`optionValue`). Ver `FieldOptionRender`.
+   *
+   * @example
+   * renderItem={(option, { selected }) => (
+   *   <ListItem density="compact" media={<Avatar name={String(option.label)} size="sm" />}
+   *     title={option.label} description={option.item?.cidade} selected={selected} />
+   * )}
+   */
+  renderItem?: FieldOptionRender<T>;
+};
 
 type SelectBaseProps<V, T> = Omit<
   ConventionalProps<SelectFieldConfig, V>,
-  "options" | "optionLabel" | "optionValue" | "multiple"
+  "options" | "optionLabel" | "optionValue" | "multiple" | "renderItem"
 > &
   OptionProps<T>;
 

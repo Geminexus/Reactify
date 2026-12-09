@@ -1,20 +1,30 @@
-import { useEffect, useMemo, type ReactElement, type Ref } from "react";
+import { useEffect, useId, useMemo, type ReactElement, type Ref } from "react";
 
 import type {
   FieldConfig,
   FieldOptionAccessors,
+  FieldOptionRender,
   FieldOptionValue,
   FieldOptions,
   FieldRendererProps,
 } from "../field-types";
-import { configOptions, findOption, optionKey, warnUnknownValue } from "../field-options";
+import {
+  configOptions,
+  findOption,
+  optionKey,
+  optionNameProps,
+  optionSupport,
+  warnUnknownValue,
+} from "../field-options";
 import { useConventionalField, type ConventionalProps } from "./conventional";
 import { RadioGroup, RadioGroupItem } from "../../../primitives/radio-group";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
 import {
+  ChoiceOptionText,
   choiceListClass,
   choiceRowClass,
+  choiceRowDimClass,
   describedBy,
   FieldFrame,
   labelId,
@@ -28,7 +38,9 @@ export type RadioFieldConfig = Extract<FieldConfig, { type: "radio" }>;
  *
  * As `options` aceitam `FieldOption`, textos ou objetos da API (com
  * `optionLabel` e `optionValue`); o formulário guarda o `value` original (o
- * número continua número). Opção `disabled` não se escolhe. Valor guardado
+ * número continua número). Opção `disabled` não se escolhe; com motivo (texto),
+ * o motivo aparece legível sob o rótulo. O `renderItem` desenha o texto ao
+ * lado do botão (o botão, o `<label>` e o teclado seguem do campo). Valor guardado
  * que não está nas opções avisa em desenvolvimento e o grupo fica sem
  * escolha. O radio não agrupa: `group` vale só no `select`. Com `inline`, as
  * opções ficam em linha a partir de `md` (no celular seguem em coluna).
@@ -64,6 +76,7 @@ export function RadioFieldRenderer({
     [list, optionLabel, optionValue, name],
   );
   const chosen = findOption(options, value);
+  const baseId = useId();
   const unknown = value !== undefined && value !== null && value !== "" && !chosen;
 
   useEffect(() => {
@@ -81,6 +94,7 @@ export function RadioFieldRenderer({
       className={className}
       labelMode="group"
       classNames={classNames}
+      slotProps={config.slotProps}
     >
       <RadioGroup
         id={id}
@@ -98,31 +112,38 @@ export function RadioFieldRenderer({
         aria-describedby={describedBy(id, { hint: config.hint, error })}
         className={cn(choiceListClass(config.inline), disabled && "opacity-50")}
       >
-        {options.map((option) => {
-          const off = disabled || option.disabled;
+        {options.map((option, index) => {
+          const off = disabled || !!option.disabled;
+          const supportId = `${baseId}-${index}-support`;
           return (
             <label
               key={optionKey(option.value)}
+              data-slot="radio-field-option"
               className={cn(
                 choiceRowClass,
                 off && "cursor-not-allowed",
-                // O grupo desabilitado já esmaece inteiro; a opção sozinha esmaece a linha.
-                option.disabled && !disabled && "opacity-50",
+                choiceRowDimClass(option, disabled),
                 own?.option,
               )}
             >
               <RadioGroupItem
                 value={option.value}
-                disabled={option.disabled}
+                disabled={!!option.disabled}
                 onBlur={onBlur}
-                className="mt-0.5"
-              />
-              <span className="flex min-w-0 flex-col gap-0.5">
-                <span>{option.label}</span>
-                {option.description && (
-                  <span className="text-meta text-muted-foreground">{option.description}</span>
+                {...optionNameProps(
+                  option,
+                  !config.renderItem && optionSupport(option) !== undefined ? supportId : undefined,
                 )}
-              </span>
+                // Com motivo, a linha não esmaece: o botão esmaece sozinho.
+                className={cn("mt-0.5", typeof option.disabled === "string" && "opacity-50")}
+              />
+              <ChoiceOptionText
+                option={option}
+                supportId={supportId}
+                renderItem={config.renderItem}
+                selected={chosen === option}
+                disabled={off}
+              />
             </label>
           );
         })}
@@ -139,9 +160,13 @@ export function RadioFieldRenderer({
  */
 export type RadioFieldProps<T = unknown, V extends FieldOptionValue = FieldOptionValue> = Omit<
   ConventionalProps<RadioFieldConfig, V | null>,
-  "options" | "optionLabel" | "optionValue"
+  "options" | "optionLabel" | "optionValue" | "renderItem"
 > &
-  FieldOptionAccessors<T> & { options: FieldOptions<T> };
+  FieldOptionAccessors<T> & {
+    options: FieldOptions<T>;
+    /** Desenha o texto ao lado do botão de cada opção; `option.item` é o objeto da API. */
+    renderItem?: FieldOptionRender<T>;
+  };
 
 /**
  * Uma opção com todas à vista, fora do `FormBuilder`. O valor é o `value` da opção, com o tipo original (`null` sem escolha); controlado com `value`, não controlado com `defaultValue`.

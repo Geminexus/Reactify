@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -13,10 +14,12 @@ import type { BaseUIEvent } from "@base-ui/react/types";
 
 import type {
   AutocompleteFieldPart,
-  AutocompleteItemState,
+  AutocompleteFieldSlotProps,
   FieldConfig,
   FieldOption,
   FieldOptionAccessors,
+  FieldOptionRender,
+  FieldOptionState,
   FieldOptionValue,
   FieldOptions,
   FieldRendererProps,
@@ -25,11 +28,14 @@ import {
   configOptions,
   findOption,
   optionKey,
+  optionNameProps,
+  optionSupport,
+  optionText,
   sameOptionValue,
   warnUnknownValue,
 } from "../field-options";
 import { useConventionalField, type ConventionalProps } from "./conventional";
-import type { ClassNames } from "../../../lib/customization";
+import { mergeSlotProps, type ClassNames } from "../../../lib/customization";
 import {
   Combobox,
   ComboboxContent,
@@ -72,16 +78,24 @@ const typedReasons = new Set(["input-change", "input-clear", "clear-press"]);
 // partir de `md` e 44px no celular.
 const boxButtonClass = "mx-0.5 shrink-0 self-center md:size-8";
 
-function defaultRenderItem(option: FieldOption, { selected }: AutocompleteItemState): ReactNode {
+type ListItemSlot = AutocompleteFieldSlotProps["listItem"];
+
+/** A opção padrão: o `ListItem` compacto, somado ao `slotProps.listItem`. */
+function defaultRenderItem(
+  option: FieldOption,
+  { selected }: FieldOptionState,
+  listItem: Partial<ListItemSlot>,
+): ReactNode {
   return (
     <ListItem
-      density="compact"
+      {...listItem}
       title={option.label}
-      description={option.description}
+      // O motivo do `disabled` toma o lugar da descrição.
+      description={optionSupport(option)}
       meta={selected ? <KitIcon name="check" className="[&_svg]:size-4!" /> : undefined}
       selected={selected}
       // O `ListItem` esmaece só o título: a descrição (o motivo) fica legível.
-      disabled={option.disabled}
+      disabled={!!option.disabled}
     />
   );
 }
@@ -295,7 +309,10 @@ function useCreatableItems({
   remoteSearch,
   blocked,
   remember,
+  text,
 }: {
+  /** O texto de uma opção (`optionText`, com o nome do campo no aviso). */
+  text: (option: FieldOption) => string;
   found: readonly FieldOption[];
   typed: string;
   allowCreate: boolean;
@@ -309,10 +326,10 @@ function useCreatableItems({
     (option) =>
       !found.some((item) => sameOptionValue(item.value, option.value)) &&
       // Sem filtro local (`loadOptions`), só as criadas que combinam com o texto.
-      (!remoteSearch || plain(option.label).includes(plain(typed))),
+      (!remoteSearch || plain(text(option)).includes(plain(typed))),
   );
   const options: readonly FieldOption[] = [...found, ...kept];
-  const match = options.find((option) => compareText(option.label, typed) === 0);
+  const match = options.find((option) => compareText(text(option), typed) === 0);
   // A opção desabilitada não se escolhe pelo Enter, e o rótulo dela também
   // não vira tag nova (seria uma cópia em texto da opção travada).
   const exact = match?.disabled ? undefined : match;
@@ -378,26 +395,49 @@ function BoxAction({ clear, readonly }: { clear: boolean; readonly?: boolean }) 
 function OptionItem({
   option,
   renderItem,
+  listItem,
   className,
 }: {
   option: FieldOption;
-  renderItem: NonNullable<AutocompleteFieldConfig["renderItem"]>;
+  /** O desenho próprio; sem ele, o `ListItem` padrão. */
+  renderItem?: FieldOptionRender;
+  listItem: Partial<ListItemSlot>;
   className?: string;
 }) {
+  const supportId = useId();
+  const support = optionSupport(option);
+  // Com `textValue` (o nome da opção), a linha de apoio do item padrão segue
+  // lida pela descrição, numa cópia escondida (o `ListItem` não dá o `id`).
+  const describe = !renderItem && support !== undefined;
   return (
     <ComboboxPrimitive.Item
       value={option}
-      disabled={option.disabled}
+      disabled={!!option.disabled}
+      {...optionNameProps(option, describe ? supportId : undefined)}
       className={cn(
         "flex min-h-11 w-full cursor-default items-center rounded-sm px-2 outline-hidden select-none data-disabled:pointer-events-none data-highlighted:bg-accent data-highlighted:text-accent-foreground md:min-h-8",
         // O item padrão (`ListItem` com `disabled`) esmaece só o título e
         // deixa o motivo legível; um `renderItem` próprio esmaece inteiro.
-        renderItem !== defaultRenderItem && "data-disabled:opacity-50",
+        renderItem && "data-disabled:opacity-50",
         className,
       )}
       render={(props, state) => (
         <div {...props}>
-          {renderItem(option, { selected: state.selected, active: state.highlighted })}
+          {(() => {
+            const itemState = {
+              selected: state.selected,
+              active: state.highlighted,
+              disabled: !!option.disabled,
+            };
+            return renderItem
+              ? renderItem(option, itemState)
+              : defaultRenderItem(option, itemState, listItem);
+          })()}
+          {describe && option.textValue !== undefined && (
+            <span id={supportId} hidden>
+              {support}
+            </span>
+          )}
         </div>
       )}
     />
@@ -413,15 +453,18 @@ function ChosenChips({
   selected,
   maxChips,
   readonly,
-  chipClassName,
+  chip,
   onRemove,
+  text,
   children,
 }: {
   selected: readonly FieldOption[];
+  text: (option: FieldOption) => string;
+  /** As props de cada `Chip`: as do kit somadas ao `slotProps.chip`. */
+  chip: Partial<AutocompleteFieldSlotProps["chip"]>;
   /** Quantos chips aparecem; o resto vira o botão "+N" que abre a lista. */
   maxChips?: number;
   readonly?: boolean;
-  chipClassName?: string;
   onRemove: (option: FieldOption) => void;
   children: ReactNode;
 }) {
@@ -437,10 +480,9 @@ function ChosenChips({
           className="inline-flex max-w-full rounded-xl focus-visible:focus-outline"
         >
           <Chip
-            density="compact"
-            className={chipClassName}
+            {...chip}
             closable={!readonly}
-            closeLabel={messages.removeOption(option.label)}
+            closeLabel={messages.removeOption(text(option))}
             onClose={() => onRemove(option)}
           >
             {option.label}
@@ -473,13 +515,15 @@ function OptionsPopup({
   labelledBy,
   emptyText,
   renderItem,
+  listItem,
   classNames,
 }: {
   anchor: ReturnType<typeof useComboboxAnchor>;
   /** Id do rótulo do campo, que dá nome à lista. */
   labelledBy: string;
   emptyText: string;
-  renderItem: NonNullable<AutocompleteFieldConfig["renderItem"]>;
+  renderItem?: FieldOptionRender;
+  listItem: Partial<ListItemSlot>;
   classNames?: ClassNames<AutocompleteFieldPart>;
 }) {
   const { messages } = useKit();
@@ -496,8 +540,9 @@ function OptionsPopup({
               key={`create:${option.value}`}
               option={option}
               renderItem={() => (
-                <ListItem density="compact" title={messages.createOption(option.label)} />
+                <ListItem {...listItem} title={messages.createOption(String(option.label))} />
               )}
+              listItem={listItem}
               className={classNames?.option}
             />
           ) : (
@@ -505,6 +550,7 @@ function OptionsPopup({
               key={optionKey(option.value)}
               option={option}
               renderItem={renderItem}
+              listItem={listItem}
               className={classNames?.option}
             />
           )
@@ -542,6 +588,12 @@ function OptionsPopup({
  * (recebe a opção com `description`); com `loadOptions`, `minQueryLength`
  * segura a busca até o texto ter o tamanho dado. Com `multiple`, `maxChips`
  * limita os chips à vista e o resto vira o botão "+N", que abre a lista.
+ *
+ * O `renderItem` desenha cada opção (com `option.item`, o objeto da API).
+ * Rótulo em nó pede `textValue` (o texto do campo e o filtro); com ele, o
+ * `textValue` é o nome da opção. `slotProps` alcança o `ListItem` da opção
+ * padrão (`listItem`), o `Chip` das escolhas (`chip`) e o popover dos erros
+ * (`popover`).
  *
  * Partes: as da chave `Field` (`control` é o input da busca) e as próprias
  * (`autocompleteFieldParts`, chave `AutocompleteField`): `popup` (a lista
@@ -602,11 +654,14 @@ export function AutocompleteFieldRenderer({
   const typed = text.trim();
   const blocked = remote.status === "loading" || remote.status === "error";
   const creatable = { allowCreate: !!config.allowCreate, remoteSearch: !!config.loadOptions };
+  const where = `AutocompleteField "${config.name}"`;
+  const textOfOption = (option: FieldOption) => optionText(option, where);
   const { items, exact, lockedMatch, keep } = useCreatableItems({
     found,
     typed,
     blocked,
     remember,
+    text: textOfOption,
     ...creatable,
   });
   const isOpen = useRef(false);
@@ -661,7 +716,12 @@ export function AutocompleteFieldRenderer({
       );
     }
   }, [askedMaxChips, multiple, fieldName]);
-  const renderItem = config.renderItem ?? defaultRenderItem;
+  const renderItem = config.renderItem;
+  const listItem = mergeSlotProps<ListItemSlot>({ density: "compact" }, config.slotProps?.listItem);
+  const chip = mergeSlotProps<AutocompleteFieldSlotProps["chip"]>(
+    { density: "compact", className: own?.chip },
+    config.slotProps?.chip,
+  );
 
   const input = (
     <ComboboxPrimitive.Input
@@ -693,6 +753,7 @@ export function AutocompleteFieldRenderer({
       disabled={disabled}
       className={className}
       classNames={classNames}
+      slotProps={config.slotProps}
     >
       <FieldBox
         {...fieldBoxStyle(config)}
@@ -744,7 +805,7 @@ export function AutocompleteFieldRenderer({
           onItemHighlighted={(option: FieldOption | undefined) => {
             highlighted.current = option;
           }}
-          itemToStringLabel={(option: FieldOption) => option.label}
+          itemToStringLabel={textOfOption}
           isItemEqualToValue={(a: FieldOption, b: FieldOption) => sameOptionValue(a.value, b.value)}
           inputRef={inputRef as Ref<HTMLInputElement>}
           readOnly={readonly}
@@ -775,7 +836,8 @@ export function AutocompleteFieldRenderer({
                 selected={selected}
                 maxChips={maxChips}
                 readonly={readonly || disabled}
-                chipClassName={own?.chip}
+                chip={chip}
+                text={textOfOption}
                 onRemove={(option) => {
                   commit(selected.filter((item) => !sameOptionValue(item.value, option.value)));
                   localInput.current?.focus();
@@ -796,6 +858,7 @@ export function AutocompleteFieldRenderer({
             labelledBy={labelId(id)}
             emptyText={emptyText}
             renderItem={renderItem}
+            listItem={listItem}
             classNames={own}
           />
         </Combobox>
@@ -809,9 +872,13 @@ const noItems: FieldOptionValue[] = [];
 
 type AutocompleteBaseProps<V, T> = Omit<
   ConventionalProps<AutocompleteFieldConfig, V>,
-  "options" | "optionLabel" | "optionValue" | "multiple"
+  "options" | "optionLabel" | "optionValue" | "multiple" | "renderItem"
 > &
-  FieldOptionAccessors<T> & { options?: FieldOptions<T> };
+  FieldOptionAccessors<T> & {
+    options?: FieldOptions<T>;
+    /** Desenha cada opção da lista; `option.item` é o objeto da API. Ver `FieldOptionRender`. */
+    renderItem?: FieldOptionRender<T>;
+  };
 
 /**
  * Props do `AutocompleteField`: o valor é o `value` da opção (texto ou

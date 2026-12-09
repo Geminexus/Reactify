@@ -69,6 +69,7 @@ export function NumberFieldRenderer({
       disabled={disabled}
       className={className}
       classNames={classNames}
+      slotProps={config.slotProps}
     >
       <NumberFieldPrimitive.Root
         id={id}

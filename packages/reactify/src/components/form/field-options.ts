@@ -1,5 +1,8 @@
+import { isValidElement, type ReactNode } from "react";
+
 import type { FieldOption, FieldOptionValue, FieldOptions } from "./field-types";
 import { warnOnce } from "../../lib/dev-warning";
+import { textOf } from "../../lib/item-text";
 
 type Accessor<T, R> = keyof T | ((item: T) => R);
 
@@ -7,11 +10,22 @@ function read<T, R>(item: T, accessor: Accessor<T, R>): unknown {
   return typeof accessor === "function" ? accessor(item) : item[accessor];
 }
 
-/** Copia `description`, `disabled` e `group` do item, quando têm o tipo certo. */
+/** Nó que o kit desenha como conteúdo (texto, número ou elemento). */
+function isNode(value: unknown): value is ReactNode {
+  return typeof value === "string" || typeof value === "number" || isValidElement(value);
+}
+
+/**
+ * Copia `textValue`, `description`, `disabled` e `group` do item, quando têm
+ * o tipo certo.
+ */
 function extras(item: Record<string, unknown>): Partial<FieldOption> {
   const out: Partial<FieldOption> = {};
-  if (typeof item.description === "string") out.description = item.description;
-  if (typeof item.disabled === "boolean") out.disabled = item.disabled;
+  if (typeof item.textValue === "string") out.textValue = item.textValue;
+  if (isNode(item.description)) out.description = item.description;
+  if (typeof item.disabled === "boolean" || typeof item.disabled === "string") {
+    out.disabled = item.disabled;
+  }
   if (typeof item.group === "string") out.group = item.group;
   return out;
 }
@@ -19,8 +33,9 @@ function extras(item: Record<string, unknown>): Partial<FieldOption> {
 /**
  * Traduz as `options` de um campo para `FieldOption[]`: o texto vira valor e
  * rótulo; o objeto da API se lê por `optionLabel` e `optionValue` (chave ou
- * função); sem eles, o objeto segue o formato `FieldOption`, com
- * `description`, `disabled` e `group`. O valor mantém o tipo original.
+ * função), e o objeto vai inteiro em `item`; sem eles, o objeto segue o
+ * formato `FieldOption`, com `label` em nó, `textValue`, `description`,
+ * `disabled` e `group`. O valor mantém o tipo original.
  *
  * Objeto sem rótulo nem valor legível avisa em desenvolvimento e cai no
  * texto do próprio valor. `owner` diz no aviso de qual campo é a opção, no
@@ -43,7 +58,10 @@ export function normalizeOptions<T>(
         `${lead} sem valor: passe \`optionValue\` (chave ou função) para opções que não têm \`value\` em texto ou número.`,
       );
     }
-    if (typeof label !== "string") {
+    const own = optionLabel === undefined && optionValue === undefined;
+    // No formato do kit, o rótulo pode ser nó; lido da API, é texto.
+    const labelOk = own ? isNode(label) : typeof label === "string";
+    if (!labelOk) {
       warnOnce(
         `${lead} sem rótulo: passe \`optionLabel\` (chave ou função) para opções que não têm \`label\` em texto.`,
       );
@@ -51,12 +69,11 @@ export function normalizeOptions<T>(
     const safeValue = typeof value === "number" ? value : String(value);
     const base: FieldOption = {
       value: safeValue,
-      label: typeof label === "string" ? label : String(safeValue),
+      label: labelOk ? (label as ReactNode) : String(safeValue),
     };
-    // Com leitura própria, o objeto é da API: só o formato do kit traz os extras.
-    return optionLabel === undefined && optionValue === undefined
-      ? { ...base, ...extras(record) }
-      : base;
+    // Com leitura própria, o objeto é da API: ele vai em `item`, e só o
+    // formato do kit traz os extras.
+    return own ? { ...base, ...extras(record) } : { ...base, item };
   });
 }
 
@@ -81,6 +98,38 @@ export function configOptions(
     config.optionValue as Accessor<object, FieldOptionValue> | undefined,
     { component, name },
   );
+}
+
+/**
+ * O texto de uma opção: o `label` em texto ou o `textValue`. Rótulo em nó
+ * sem `textValue` avisa em dev (`where` diz o campo) e cai no texto do valor.
+ * O select o usa no gatilho e na busca por letra; o autocomplete, no texto do
+ * campo e no filtro.
+ */
+export function optionText(option: FieldOption, where: string): string {
+  return textOf(option.label, option.textValue, where) ?? String(option.value);
+}
+
+/**
+ * A linha de apoio da opção: o motivo do `disabled` (texto), que toma o lugar
+ * da `description`, ou a própria `description`.
+ */
+export function optionSupport(option: FieldOption): ReactNode {
+  return typeof option.disabled === "string" ? option.disabled : option.description;
+}
+
+/**
+ * Props de nome da opção: com `textValue`, ele é o nome acessível
+ * (`aria-label`), e o resto do nó (um selo) não entra; a linha de apoio
+ * (descrição ou motivo) segue lida, pela descrição (`aria-describedby`).
+ * Sem `textValue`, o nome é o texto que a opção desenha, e nada muda.
+ */
+export function optionNameProps(
+  option: FieldOption,
+  supportId: string | undefined,
+): { "aria-label"?: string; "aria-describedby"?: string } {
+  if (option.textValue === undefined) return {};
+  return { "aria-label": option.textValue, "aria-describedby": supportId };
 }
 
 /**

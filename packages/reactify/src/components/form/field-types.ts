@@ -3,9 +3,12 @@ import type { FieldValues, Path } from "react-hook-form";
 
 import type { KitDensity, KitRounded } from "../../foundations/vocabulary";
 import type { Responsive } from "../../lib/breakpoints";
-import type { ClassNames, StateAttribute } from "../../lib/customization";
+import type { ClassNames, SlotProps, StateAttribute } from "../../lib/customization";
 import type { MaskPattern } from "../../lib/masks";
 import { sliderParts } from "../../primitives/slider";
+import type { ChipProps, ChipVariant } from "../content/chip/chip";
+import type { ListItemProps } from "../data/list/list-item";
+import type { PopoverProps } from "../overlay/popover/popover";
 
 /**
  * Partes da moldura de todo campo (`FieldFrame` e `FieldBox`), chave `Field`
@@ -30,12 +33,24 @@ export type FieldPart = (typeof fieldParts)[number];
 
 /**
  * Os atributos `data-*` estáveis dos campos (`StateAttribute`): na raiz do
- * campo (rótulo, caixa, ajuda e erro) e na `box`, a caixa do controle.
+ * campo (rótulo, caixa, ajuda e erro), na `box`, a caixa do controle, e no
+ * `counter`.
  */
 export const fieldStates = [
   { part: "root", attr: "data-invalid", when: "Campo com erro à vista." },
   { part: ["root", "box"], attr: "data-disabled", when: "Campo desabilitado (`disabled`)." },
   { part: "box", attr: "data-readonly", when: "Campo somente leitura (`readonly`)." },
+  {
+    part: "box",
+    attr: "data-variant",
+    values: ["outlined", "filled"],
+    when: "O estilo da moldura em vigor (`variant`, da config ou dos padrões).",
+  },
+  {
+    part: "counter",
+    attr: "data-over",
+    when: "O texto passou do limite do `counter` (número).",
+  },
 ] as const satisfies readonly StateAttribute<FieldPart>[];
 
 /** Partes próprias do `select` (chave `SelectField`): a lista aberta e cada opção. */
@@ -56,6 +71,16 @@ export type DateFieldPart = (typeof dateFieldParts)[number];
 /** Partes próprias do `file` (chave `FileField`): a área de soltar e cada arquivo da lista. */
 export const fileFieldParts = ["dropzone", "file"] as const;
 export type FileFieldPart = (typeof fileFieldParts)[number];
+
+/** Os atributos `data-*` estáveis do `file`, na área de soltar. */
+export const fileFieldStates = [
+  { part: "dropzone", attr: "data-readonly", when: "Campo somente leitura (`readonly`)." },
+  {
+    part: "dropzone",
+    attr: "data-dragging",
+    when: "Há arquivo sendo arrastado sobre a área (e ela aceita soltar).",
+  },
+] as const satisfies readonly StateAttribute<FileFieldPart>[];
 
 /**
  * Parte própria do `otp` (chave `OtpField`): a moldura de cada casa, depois
@@ -105,21 +130,76 @@ export type ColSpan = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
  */
 export type FieldOptionValue = string | number;
 
-/** Opção de select, radio e autocomplete. O `value` é o que vai no formulário. */
-export interface FieldOption {
+/**
+ * Opção de select, radio, checkbox e autocomplete. O `value` é o que vai no
+ * formulário. `T` é o objeto da API de onde a opção saiu (`item`).
+ */
+export interface FieldOption<T = unknown> {
   value: FieldOptionValue;
-  label: string;
+  /**
+   * Rótulo da opção; aceita nó (ícone, selo, ênfase). Quando não é texto, dê
+   * o `textValue`: o select o usa no gatilho e na busca por letra, e o
+   * autocomplete, no texto do campo e no filtro.
+   */
+  label: ReactNode;
+  /**
+   * O texto da opção quando o `label` é nó. Vira também o nome acessível da
+   * opção: o que mais o nó desenha (um selo "novo") não entra no nome.
+   */
+  textValue?: string;
   /** Texto de apoio sob o rótulo da opção, em `text-meta`. */
-  description?: string;
-  /** Não se escolhe: a opção aparece esmaecida, com `aria-disabled`. */
-  disabled?: boolean;
+  description?: ReactNode;
+  /**
+   * Não se escolhe: a opção aparece esmaecida, com `aria-disabled`. Um texto
+   * é o motivo, que aparece legível como a linha de apoio da opção (no lugar
+   * da `description`) e é lido junto com o nome.
+   */
+  disabled?: boolean | string;
   /**
    * Cabeçalho do grupo na lista do `select`: as opções do mesmo grupo ficam
    * juntas num `role="group"` com esse nome, na ordem da primeira aparição.
    * O radio e o autocomplete não agrupam.
    */
   group?: string;
+  /**
+   * O objeto original da API, quando as `options` são lidas por
+   * `optionLabel`/`optionValue`: o `renderItem` chega ao avatar e aos dados
+   * dele. Vazio nas opções no formato do kit e nos textos.
+   */
+  item?: T;
 }
+
+/**
+ * Estado de uma opção para o `renderItem` (select, radio, checkbox e
+ * autocomplete).
+ */
+export interface FieldOptionState {
+  /** A opção está no valor do campo. */
+  selected: boolean;
+  /**
+   * Destaque do teclado ou do ponteiro (select e autocomplete): Enter a
+   * escolhe. No radio e no checkbox, sempre `false`.
+   */
+  active: boolean;
+  /** A opção não se escolhe (`disabled` da opção ou do campo). */
+  disabled: boolean;
+}
+
+/**
+ * Desenha o conteúdo de uma opção (ícone, avatar, componente próprio); o
+ * padrão é o desenho do kit. O papel de opção, o teclado e a escolha seguem
+ * do campo; no radio e no checkbox, o controle e o `<label>` também (o nó
+ * é o texto ao lado do controle).
+ *
+ * @example
+ * renderItem: (option, { selected }) => (
+ *   <ListItem density="compact" title={option.label} selected={selected} />
+ * )
+ */
+export type FieldOptionRender<T = unknown> = (
+  option: FieldOption<T>,
+  state: FieldOptionState,
+) => ReactNode;
 
 /**
  * Opções como lista de objetos do kit (`FieldOption`), de textos (`"Pago"` é
@@ -148,8 +228,42 @@ interface OptionsConfig extends FieldOptionAccessors {
   options: FieldOptions<object>;
 }
 
-/** `P`: as partes próprias do tipo do campo, além das da moldura (`FieldPart`). */
-interface FieldBase<V extends FieldValues, P extends string = never> {
+interface RenderItemConfig {
+  /**
+   * Desenha o conteúdo de cada opção (ver `FieldOptionRender`). O padrão é o
+   * desenho do kit: o rótulo e, sob ele, a descrição ou o motivo.
+   */
+  renderItem?: FieldOptionRender;
+}
+
+/**
+ * As subpeças do kit que a moldura de todo campo desenha, para o `slotProps`
+ * da config. Somam às do kit e vencem os padrões da subpeça (`Popover`).
+ */
+export interface FieldSlotProps {
+  /** O popover dos demais erros (o selo "+N"): `side`, `align`, `className`, `classNames`. */
+  popover: Pick<PopoverProps, "side" | "align" | "className" | "classNames">;
+}
+
+/**
+ * As subpeças do `autocomplete`, além das da moldura: o `ListItem` da opção
+ * padrão (sem `renderItem`) e o `Chip` de cada escolha do `multiple`.
+ */
+export interface AutocompleteFieldSlotProps extends FieldSlotProps {
+  /** O `ListItem` da opção padrão: `density`, `className`, `classNames`. */
+  listItem: Pick<ListItemProps, "density" | "className" | "classNames">;
+  /** O `Chip` de cada escolha do `multiple`: `variant`, `color`, `density`, `className`, `classNames`. */
+  chip: Pick<ChipProps, "color" | "density" | "className" | "classNames"> & {
+    /** O chip das escolhas fecha: `plain` (sem fundo nem fio) não vale nele. */
+    variant?: Exclude<ChipVariant, "plain">;
+  };
+}
+
+/**
+ * `P`: as partes próprias do tipo do campo, além das da moldura (`FieldPart`).
+ * `S`: as subpeças do `slotProps`.
+ */
+interface FieldBase<V extends FieldValues, P extends string = never, S = FieldSlotProps> {
   name: Path<V>;
   /** Classes da célula do campo na grade do `FormBuilder`. */
   className?: string;
@@ -159,6 +273,14 @@ interface FieldBase<V extends FieldValues, P extends string = never> {
    * Somam às do kit e às dos padrões; no conflito, vence a da config.
    */
   classNames?: ClassNames<FieldPart | P>;
+  /**
+   * Props das subpeças do kit que o campo desenha (`FieldSlotProps`; no
+   * `autocomplete`, `AutocompleteFieldSlotProps`). Somam às do kit; no
+   * conflito, vence a da config.
+   *
+   * @example slotProps: { popover: { align: "start" } }
+   */
+  slotProps?: SlotProps<S>;
   /**
    * Rótulo do campo; aceita componente (ícone, ênfase, link). Continua ligado
    * ao controle: o nome acessível é o texto que ele renderiza.
@@ -402,13 +524,8 @@ export interface ExistingFile {
 /** Um item do valor do campo de arquivo: um `File` escolhido agora ou um `ExistingFile`. */
 export type FileFieldItem = File | ExistingFile;
 
-/** Estado da opção que o `renderItem` do autocomplete recebe. */
-export interface AutocompleteItemState {
-  /** A opção está no valor do campo. */
-  selected: boolean;
-  /** A opção está destacada (teclado ou ponteiro): Enter a escolhe. */
-  active: boolean;
-}
+/** O estado da opção no `renderItem` do autocomplete: o mesmo das demais (`FieldOptionState`). */
+export type AutocompleteItemState = FieldOptionState;
 
 /**
  * De onde vêm as opções do autocomplete: uma lista fixa, filtrada no próprio
@@ -542,7 +659,8 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
   | (FieldBase<V, SelectFieldPart> &
       FieldBoxStyle &
       ClearableConfig &
-      OptionsConfig & {
+      OptionsConfig &
+      RenderItemConfig & {
         type: "select";
         /**
          * Várias escolhas: o valor vira a lista dos `value`, na ordem em que
@@ -552,7 +670,7 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
          */
         multiple?: boolean;
       })
-  | (FieldBase<V, AutocompleteFieldPart> &
+  | (FieldBase<V, AutocompleteFieldPart, AutocompleteFieldSlotProps> &
       FieldBoxStyle &
       ClearableConfig &
       AutocompleteSource & {
@@ -573,7 +691,7 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
          * padrão é um `ListItem` com o rótulo, a descrição e um ✓ na escolhida.
          * O papel de opção e a escolha pelo teclado continuam do campo.
          */
-        renderItem?: (option: FieldOption, state: AutocompleteItemState) => ReactNode;
+        renderItem?: FieldOptionRender;
         /**
          * Aceita valor novo (tags): com um texto que não é rótulo de nenhuma
          * opção (sem caixa nem acento), a lista mostra por último o item
@@ -585,7 +703,8 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
         allowCreate?: boolean;
       })
   | (FieldBase<V, CheckboxFieldPart> &
-      Partial<OptionsConfig> & {
+      Partial<OptionsConfig> &
+      RenderItemConfig & {
         type: "checkbox";
         /**
          * Em grupo (com `options`), as opções em linha a partir de `md`; no
@@ -595,7 +714,8 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
       })
   | (FieldBase<V, SwitchFieldPart> & { type: "switch" })
   | (FieldBase<V, RadioFieldPart> &
-      OptionsConfig & {
+      OptionsConfig &
+      RenderItemConfig & {
         type: "radio";
         /** As opções em linha a partir de `md`; no celular seguem em coluna. */
         inline?: boolean;

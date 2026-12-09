@@ -7,7 +7,7 @@ import { Card, type CardProps } from "../content/card/card";
 import { useInsideCard } from "../content/card/card-context";
 import { Chip } from "../content/chip/chip";
 import type { DateRangeValue, FieldConfig, FieldOptionValue } from "../form/field-types";
-import { configOptions, findOption } from "../form/field-options";
+import { configOptions, findOption, optionText } from "../form/field-options";
 import { rendererFor } from "../form/field-registry";
 import { noUploads } from "../form/fields/conventional";
 import { filtersSignature, isEmptyFilter } from "../../lib/collection";
@@ -162,16 +162,20 @@ function valueLabel(
     field.options
       ? configOptions({ ...field, options: field.options }, "TableFilters", field.name)
       : undefined;
-  const label = (raw: unknown) =>
-    (options && findOption(options, raw)?.label) ??
+  const label = (raw: unknown) => {
+    const option = options && findOption(options, raw);
+    return option ? optionText(option, `TableFilters "${field.name}"`) : undefined;
+  };
+  const text = (raw: unknown) =>
+    label(raw) ??
     (field.type === "autocomplete" && isOptionValue(raw)
       ? resolved.get(labelKey(field.name, raw))
       : undefined) ??
     String(raw);
-  if (Array.isArray(value)) return value.map(label).join(", ");
+  if (Array.isArray(value)) return value.map(text).join(", ");
   if (value === true) return messages.yes;
   if (value instanceof Date) return date(value);
-  return label(value);
+  return text(value);
 }
 
 function isDateRange(value: unknown): value is DateRangeValue {
@@ -220,7 +224,9 @@ function useAutocompleteLabels(
       asked.current.add(key);
       loadOption(value).then(
         (option) => {
-          if (option) setLabels((previous) => new Map(previous).set(key, option.label));
+          if (!option) return;
+          const text = optionText(option, "TableFilters");
+          setLabels((previous) => new Map(previous).set(key, text));
         },
         // Sem rótulo, a pílula mostra o valor; o erro não derruba a lista.
         (error: unknown) => console.error("Falha ao buscar o rótulo do filtro.", error),

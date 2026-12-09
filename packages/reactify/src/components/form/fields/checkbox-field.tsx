@@ -1,21 +1,31 @@
-import { useEffect, useMemo, type ReactElement, type Ref } from "react";
+import { useEffect, useId, useMemo, type ReactElement, type Ref } from "react";
 
 import type {
   FieldConfig,
   FieldOptionAccessors,
+  FieldOptionRender,
   FieldOptionValue,
   FieldOptions,
   FieldRendererProps,
 } from "../field-types";
-import { configOptions, optionKey, sameOptionValue, warnUnknownValue } from "../field-options";
+import {
+  configOptions,
+  optionKey,
+  optionNameProps,
+  optionSupport,
+  sameOptionValue,
+  warnUnknownValue,
+} from "../field-options";
 import { useConventionalField, type ConventionalProps } from "./conventional";
 import { Checkbox } from "../../../primitives/checkbox";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { warnOnce } from "../../../lib/dev-warning";
 import { cn } from "../../../lib/utils";
 import {
+  ChoiceOptionText,
   choiceListClass,
   choiceRowClass,
+  choiceRowDimClass,
   describedBy,
   FieldFrame,
   FieldLabelText,
@@ -43,7 +53,9 @@ function toValues(value: unknown): FieldOptionValue[] {
  * desenvolvimento e fica na lista, na frente, ao marcar ou desmarcar outra
  * opção. As `options` aceitam as mesmas formas do `radio`
  * (`FieldOption`, textos, objetos da API com `optionLabel` e `optionValue`);
- * opção `disabled` não se marca. O grupo usa o layout do radio: coluna e, com
+ * opção `disabled` não se marca (com motivo, o motivo aparece legível sob o
+ * rótulo). O `renderItem` desenha o texto ao lado da caixa de cada opção. O
+ * grupo usa o layout do radio: coluna e, com
  * `inline`, linha a partir de `md`.
  *
  * Partes: da chave `Field`, `label` (a linha que envolve a caixa e o texto),
@@ -95,6 +107,7 @@ function SingleCheckboxRenderer({
       className={className}
       labelMode="none"
       classNames={classNames}
+      slotProps={config.slotProps}
     >
       <label
         className={cn(
@@ -146,6 +159,7 @@ function CheckboxGroupRenderer({
     [list, optionLabel, optionValue, name],
   );
   const checked = toValues(value);
+  const baseId = useId();
   const unknown = checked.filter(
     (item) => !options.some((option) => sameOptionValue(option.value, item)),
   );
@@ -183,6 +197,7 @@ function CheckboxGroupRenderer({
       className={className}
       labelMode="group"
       classNames={classNames}
+      slotProps={config.slotProps}
     >
       <div
         id={id}
@@ -193,15 +208,17 @@ function CheckboxGroupRenderer({
         className={cn("grid w-full", choiceListClass(config.inline), disabled && "opacity-50")}
       >
         {options.map((option, index) => {
-          const off = disabled || option.disabled;
+          const off = disabled || !!option.disabled;
+          const on = checked.some((item) => sameOptionValue(item, option.value));
+          const supportId = `${baseId}-${index}-support`;
           return (
             <label
               key={optionKey(option.value)}
+              data-slot="checkbox-field-option"
               className={cn(
                 choiceRowClass,
                 off && "cursor-not-allowed",
-                // O grupo desabilitado já esmaece inteiro; a opção sozinha esmaece a linha.
-                option.disabled && !disabled && "opacity-50",
+                choiceRowDimClass(option, disabled),
                 own?.option,
               )}
             >
@@ -209,22 +226,27 @@ function CheckboxGroupRenderer({
                 name={name}
                 // O envio nativo do `<form>` leva o valor da opção, não a chave.
                 value={String(option.value)}
-                checked={checked.some((item) => sameOptionValue(item, option.value))}
-                onCheckedChange={(on) => toggle(option.value, on)}
+                checked={on}
+                onCheckedChange={(next) => toggle(option.value, next)}
                 onBlur={onBlur}
                 // O foco de erro vai à primeira caixa.
                 inputRef={index === 0 ? (inputRef as Ref<HTMLInputElement>) : undefined}
                 disabled={off}
                 readOnly={readonly}
                 aria-invalid={!!error || undefined}
+                {...optionNameProps(
+                  option,
+                  !config.renderItem && optionSupport(option) !== undefined ? supportId : undefined,
+                )}
                 className={cn("mt-0.5", own?.control)}
               />
-              <span className="flex min-w-0 flex-col gap-0.5">
-                <span>{option.label}</span>
-                {option.description && (
-                  <span className="text-meta text-muted-foreground">{option.description}</span>
-                )}
-              </span>
+              <ChoiceOptionText
+                option={option}
+                supportId={supportId}
+                renderItem={config.renderItem}
+                selected={on}
+                disabled={off}
+              />
             </label>
           );
         })}
@@ -235,7 +257,7 @@ function CheckboxGroupRenderer({
 
 type CheckboxBaseProps<V> = Omit<
   ConventionalProps<CheckboxFieldConfig, V>,
-  "options" | "optionLabel" | "optionValue"
+  "options" | "optionLabel" | "optionValue" | "renderItem"
 >;
 
 /**
@@ -251,8 +273,14 @@ export type CheckboxFieldProps<T = unknown, V extends FieldOptionValue = FieldOp
       options?: never;
       optionLabel?: never;
       optionValue?: never;
+      renderItem?: never;
     })
-  | (CheckboxBaseProps<V[]> & FieldOptionAccessors<T> & { options: FieldOptions<T> });
+  | (CheckboxBaseProps<V[]> &
+      FieldOptionAccessors<T> & {
+        options: FieldOptions<T>;
+        /** Desenha o texto ao lado da caixa de cada opção; `option.item` é o objeto da API. */
+        renderItem?: FieldOptionRender<T>;
+      });
 
 // Vazio estável do modo em grupo: o mesmo array a cada render.
 const noItems: FieldOptionValue[] = [];

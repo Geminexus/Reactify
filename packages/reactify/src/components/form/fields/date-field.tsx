@@ -387,6 +387,7 @@ export function DateFieldRenderer({
       disabled={disabled}
       className={className}
       classNames={classNames}
+      slotProps={config.slotProps}
     >
       <Popover
         open={open}

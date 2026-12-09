@@ -22,6 +22,7 @@ import desabilitado from "../../../examples/campos-de-escolha/desabilitado.examp
 import descontoMaximo from "../../../examples/campos-de-escolha/desconto-maximo.example.tsx?raw";
 import descontoMaximoFormulario from "../../../examples/campos-de-escolha/desconto-maximo-formulario.example.tsx?raw";
 import erro from "../../../examples/campos-de-escolha/erro.example.tsx?raw";
+import fornecedor from "../../../examples/campos-de-escolha/fornecedor.example.tsx?raw";
 import formaDeEntrega from "../../../examples/campos-de-escolha/forma-de-entrega.example.tsx?raw";
 import formaDeEntregaFormulario from "../../../examples/campos-de-escolha/forma-de-entrega-formulario.example.tsx?raw";
 import notaPorEmail from "../../../examples/campos-de-escolha/nota-por-email.example.tsx?raw";
@@ -237,9 +238,16 @@ export default defineComponentDoc({
       },
       {
         title: "Opção desenhada",
-        text: "`renderItem(option, { selected, active })` desenha cada opção da lista: aqui, um `ListItem` com o ícone do canal e a descrição; `selected` marca a escolhida. O papel de opção, o teclado e a escolha continuam do campo.",
+        text: "`renderItem(option, { selected, active, disabled })` desenha cada opção da lista: aqui, um `ListItem` com o ícone do canal e a descrição; `selected` marca a escolhida. O papel de opção, o teclado e a escolha continuam do campo. Vale no `AutocompleteField`, no `SelectField`, no `RadioField` e no `CheckboxField` (nos dois últimos, o texto ao lado do controle).",
         example: exampleRef("campos-de-escolha-canais-de-venda", {
           "canais-de-venda.tsx": canaisDeVenda,
+        }),
+      },
+      {
+        title: "Objeto da API e motivo da opção",
+        text: "Com `optionLabel` e `optionValue`, o objeto da API vai em `option.item`, e o `renderItem` chega aos dados dele. A opção com `disabled` em texto mostra o motivo, legível, sob o rótulo. O `label` da opção aceita nó (ícone, selo): dê o `textValue`, que vira o nome acessível e o texto do gatilho e da busca.",
+        example: exampleRef("campos-de-escolha-fornecedor", {
+          "fornecedor.tsx": fornecedor,
         }),
       },
       {
