@@ -75,7 +75,7 @@ type Listener = () => void;
 
 // --- Estado da casca -------------------------------------------------------
 
-interface ShellState {
+export interface ShellState {
   scroller: HTMLElement | null;
   scrollMode: ShellScrollMode;
   inShell: boolean;
@@ -124,6 +124,15 @@ function subscribeState(listener: Listener): () => void {
 
 const getState = (): ShellState => stateSnapshot;
 const getServerState = (): ShellState => OUTSIDE;
+
+/**
+ * O estado da casca (interno): `scroller`, `scrollMode` e `inShell`. Assina só
+ * o estado, sem criar a sonda das medidas (o `useInView` usa este). No
+ * servidor e na hidratação, fora da casca.
+ */
+export function useShellState(): ShellState {
+  return useSyncExternalStore(subscribeState, getState, getServerState);
+}
 
 // --- Números (sonda) -------------------------------------------------------
 
@@ -320,7 +329,7 @@ function scrollToTop() {
  * <ThirdPartyPopover collisionPadding={{ top: insets.top + 8, bottom: insets.bottom + 8 }} />
  */
 export function useShellGeometry(): ShellGeometry {
-  const state = useSyncExternalStore(subscribeState, getState, getServerState);
+  const state = useShellState();
   const insets = useSyncExternalStore(subscribeInsets, getInsets, getServerInsets);
   return useMemo(() => ({ ...state, insets, scrollToTop }), [state, insets]);
 }

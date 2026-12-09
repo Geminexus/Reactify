@@ -51,6 +51,7 @@ describe("fronteira pública de helpers", () => {
       "useDraft",
       "useElementSize",
       "useFormat",
+      "useInView",
       "useMediaQuery",
       "useResponsiveClasses",
       "useResponsiveScope",
