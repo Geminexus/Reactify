@@ -157,36 +157,6 @@ export function resolveRootState(input: RootStateInput): RootState {
 }
 
 /**
- * Tudo o que `resolveRootState` pode escrever no `<html>` (valores vazios): o
- * `previous` da primeira aplicação do provider, que assim assume o documento e
- * tira o que o script da primeira pintura escreveu e a config do cliente não
- * tem (uma cor que o navegador recusa, um valor que saiu). Fora das três
- * funções autocontidas: só o provider o lê.
- */
-export const rootStateFootprint: RootState = {
-  vars: Object.fromEntries(
-    [
-      ...["base", "sm", "md", "lg", "xl"].map((name) => "--kit-scale-" + name),
-      "--brand",
-      "--brand-accent",
-      "--font-sans",
-      "--font-mono",
-      "--font-display",
-      "--kit-radius-factor",
-    ].map((name) => [name, ""]),
-  ),
-  attrs: Object.fromEntries(
-    [
-      "data-radius",
-      "data-kit-density",
-      ...["sm", "md", "lg", "xl"].map((name) => "data-kit-density-" + name),
-      "data-size",
-      "data-density",
-    ].map((name) => [name, ""]),
-  ),
-};
-
-/**
  * Aplica o estado ao `<html>`: tira o que estava no `previous` e saiu do novo,
  * escreve o resto e só troca a classe do tema quando o estado tem tema.
  */
@@ -279,4 +249,10 @@ export function kitInit(
     density: density as KitDensity | undefined,
   });
   apply(state, undefined, document.documentElement);
+  // Registra o que escreveu (sem o tema, que é do `ThemeProvider`): a primeira
+  // camada do provider (`lib/root-layers.ts`) consome o registro e tira o que a
+  // config do cliente não tem. A chave repete `KIT_INIT_RECORD` por extenso.
+  (document.documentElement as unknown as Record<symbol, unknown>)[
+    Symbol.for("@geminexus/reactify/init")
+  ] = { vars: state.vars, attrs: state.attrs };
 }
