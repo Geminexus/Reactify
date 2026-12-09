@@ -407,7 +407,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `FormSubmitError` | O erro do envio: lançado no `onSubmit`, mostra a falha do servidor no campo de mesmo `name` ou no topo do formulário. | `@geminexus/reactify` |
 | `KitDefaults` | Padrões de props para uma área da tela: uma barra de ações compacta, um formulário com campos `outlined`. | `@geminexus/reactify` |
 | `KitProvider` | A fronteira do kit com o app: idioma, moeda, link do router, rota ativa, tela do celular e padrões de props, num provider só na raiz. | `@geminexus/reactify` |
-| `List` | Registros em linhas ou em grade de cartões, com mídia, carimbo, ações e destino, e os estados de carregando, vazio e erro. | `@geminexus/reactify` |
+| `List` | Registros em linhas ou em grade de cartões, com mídia, carimbo, ações e destino, os estados de carregando, vazio e erro e a rolagem infinita (`hasMore` e `onEndReached`). | `@geminexus/reactify` |
 | `ListItem` | Um item de lista: ícone ou mídia, título, descrição, `meta` e ações. | `@geminexus/reactify` |
 | `Markdown` | O renderizador de Markdown do kit, com tabelas, listas de tarefa e código. Aguenta texto em stream sem piscar e não executa HTML cru. | `@geminexus/reactify` |
 | `Metric` | Um número com nome, em algarismos tabulares, com a variação contra o período anterior dita em texto e não só na cor. | `@geminexus/reactify` |
@@ -442,6 +442,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `Tooltip` | Dica curta ao passar o mouse ou focar com o teclado: nomeia um botão só de ícone ou mostra o atalho de uma ação. | `@geminexus/reactify` |
 | `TruncatedText` | Texto que corta com reticências quando não cabe, em uma linha ou em várias. Cortado, abre o texto inteiro num tooltip no mouse e no foco. | `@geminexus/reactify` |
 | `TruncatedTextGroup` | Envolve vários textos cortados na mesma área (as células de uma tabela): os tooltips dividem o atraso, e passar de um nome ao outro abre na hora. | `@geminexus/reactify` |
+| `useShellGeometry` | A casca restaura a rolagem do `main` no voltar e no avançar (`restoreScroll`, padrão `true`); `useShellGeometry()` dá `scrollToTop()` e as bordas cobertas, e o CSS fixo do app usa `var(--shell-top)` e `var(--shell-bottom)` para não cobrir a barra. | `@geminexus/reactify` |
 
 ### Exemplo mínimo por peça
 
@@ -490,13 +491,10 @@ import { AppBar, AppShell, Drawer } from "@geminexus/reactify";
   nav={navegacao}
   appBar={<AppBar brand={<Marca />} actions={<AcoesDaBarra />} />}
   start={<Drawer footer={<Conta />} />}
-  // Voltar e avançar restauram a rolagem do main (padrão); false vai sempre ao topo.
-  restoreScroll
+  variant="inset"
 >
   <Tela caminho="/pedidos" />
 </AppShell>
-// Botão de voltar ao topo: const { scrollToTop } = useShellGeometry() (de helpers).
-// Elemento fixo próprio: use var(--shell-top) e var(--shell-bottom) para não cobrir a barra.
 ```
 
 #### BottomNav
@@ -735,14 +733,11 @@ import { KitProvider } from "@geminexus/reactify";
 import { List } from "@geminexus/reactify";
 
 <List
-  label="Pedidos"
-  items={orders}
-  render={(o) => ({ id: o.id, title: o.customer })}
-  // Rolagem infinita: carrega a próxima parte quando o fim se aproxima.
-  hasMore={hasMore}
-  onEndReached={loadMore}
-  loadingMore={isLoadingMore}
-  loadMoreError={loadError}
+  label="Tarefas da equipe"
+  items={tasks}
+  render={taskItem}
+  layout="media"
+  divider="line"
 />
 ```
 
@@ -944,6 +939,14 @@ import { Button, Tooltip } from "@geminexus/reactify";
 import { TruncatedText } from "@geminexus/reactify";
 
 <TruncatedText text={cliente.nome} className="max-w-64 text-ui" />
+```
+
+#### useShellGeometry
+
+```tsx
+import { useShellGeometry } from "@geminexus/reactify";
+
+const { scrollToTop } = useShellGeometry();
 ```
 
 <!-- guia-do-agente:fim -->
