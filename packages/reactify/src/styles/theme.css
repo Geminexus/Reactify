@@ -7,6 +7,10 @@
    `data-open:`, `data-checked:` etc. Sem este import elas viram seletores de
    atributo que o Base UI não emite. */
 @import "shadcn/tailwind.css";
+/* Folha do sonner (posição, pilha, animação). O sonner a injeta num `<style>` sem
+   `nonce` ao ser importado, o que a CSP estrita barra; aqui ela entra no build, sem
+   layer, como a injetada, para os `!` do primitivo continuarem vencendo. */
+@import "sonner/dist/styles.css";
 /* Cor, tipografia, raio, sombra e movimento. */
 @import "../foundations/tokens.css";
 /* Escala da UI (`--kit-scale`) por breakpoint, maior no celular. */
@@ -22,3 +26,12 @@
 /* Onde o Tailwind do app procura as classes do kit: a pasta acima de `styles`,
    o `dist` inteiro (o caminho é relativo a este arquivo). */
 @source "../";
+/* O Base UI esconde a barra de rolagem da viewport do `ScrollArea` e do `Select`
+   com um `<style>` inline; o `KitProvider` desliga esse `<style>` (CSP) e a regra
+   passa a vir daqui. */
+.base-ui-disable-scrollbar {
+  scrollbar-width: none;
+}
+.base-ui-disable-scrollbar::-webkit-scrollbar {
+  display: none;
+}
