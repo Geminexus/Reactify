@@ -379,6 +379,14 @@ com layout próprio e cabeçalho da página inteiro trocável. A regra que as
 une: quem troca o desenho mantém o comportamento do kit (ordem, posição,
 tempo, fixar no topo, acessibilidade), sem fork.
 
+Toda task desta entrega faz a mesma passada nas peças que toca, para cada
+parte visível: dá para mudar uma instância só (prop no item ou na coluna)?
+Todas de uma vez (slot ou `KitDefaults`)? Acrescentar conteúdo (ícone, dica,
+selo) sem perder o comportamento? Trocar o desenho inteiro mantendo o
+comportamento (slot com `renderDefault`)? Só os casos úteis e frequentes:
+nada de prop por detalhe. Lacuna achada entra na task ou vira apontamento na
+revisão.
+
 ### 11.1 `DataTable`: estilo por coluna
 
 ```ts
@@ -392,6 +400,37 @@ headerClassName?: string;
  */
 cellClassName?: string | ((row: R) => string | undefined);
 ```
+
+```ts
+// Column (columns.tsx)
+/**
+ * Ajuda da coluna: um ícone de "?" ao lado do cabeçalho, com o texto num
+ * tooltip (abre no foco e no toque). No cartão do celular, ao lado do rótulo.
+ */
+hint?: ReactNode;
+
+// DataTableProps.slots (data-table.tsx)
+/**
+ * Desenho de todo cabeçalho de coluna. Recebe o conteúdo padrão (`children`:
+ * o `header` e a `hint`) e a coluna; o botão de ordenar e o indicador de
+ * ordem seguem do kit em volta. Aceita padrão pelo `KitDefaults.DataTable`.
+ *
+ * @example
+ * slots={{ headerCell: ({ column, children }) => <>{icons[column.id]}{children}</> }}
+ */
+headerCell: { column: Column<R>; children: ReactNode; sorted: false | "asc" | "desc" };
+```
+
+Casos de uso cobertos:
+
+| Quero                                         | Como                                                      |
+| --------------------------------------------- | --------------------------------------------------------- |
+| Ícone ou selo num cabeçalho                   | `header` em nó, na coluna                                 |
+| Ícone em todos os cabeçalhos                  | `slots.headerCell` (ou o mesmo no `KitDefaults`)          |
+| "?" com explicação num cabeçalho              | `hint` na coluna                                          |
+| Tooltip próprio, outro desenho de ajuda       | `header` em nó com o `Tooltip` do kit, ou `slots.headerCell` |
+| Estilo de um cabeçalho / de uma coluna        | `headerClassName` / `cellClassName`                       |
+| Estilo de todos                               | `classNames.headerCell` / `classNames.cell`               |
 
 - O conteúdo do cabeçalho já vira nó (`header` em `ReactNode` com
   `textValue`, §2); o botão de ordenar segue do kit, em volta do nó.
@@ -454,7 +493,9 @@ header: {
 ### Testes (11)
 
 - `DataTable`: `headerClassName` no `th` e no rótulo do cartão;
-  `cellClassName` em função da linha.
+  `cellClassName` em função da linha; `hint` abre o tooltip no foco;
+  `slots.headerCell` envolve todo cabeçalho e o botão de ordenar segue
+  funcionando.
 - `toast.custom`: o conteúdo aparece sem o cartão do kit; `close()` fecha e
   chama o `onClose` com `"dismiss"`; mesmo `id` substitui.
 - `Page`: `slots.header` sem `title` monta o cabeçalho; com `stickyHeader`
@@ -644,7 +685,8 @@ O `kit-defaults.tsx` não entra em nenhuma task: o `PickDefaults` da E2 pega o
      `row-card.tsx`, `table-view.tsx`, `row-radio.tsx`):
      - `header` em nó e `textValue`, `rowProps`, props nativas e `slotProps`
        (§8);
-     - `headerClassName` e `cellClassName` na coluna (§11.1);
+     - `headerClassName`, `cellClassName` e `hint` na coluna e
+       `slots.headerCell` (§11.1);
      - partes e internos (`table-parts.tsx:64`, `:330`; `row-card.tsx:89`,
        `:117`) e `States` (`row-card.tsx:449`, `:451`; `row-radio.tsx:38`);
    - contrato e `data-table.doc.tsx`.
