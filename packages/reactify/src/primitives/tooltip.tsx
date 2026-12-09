@@ -12,7 +12,7 @@ import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 import type { ClassNames } from "../lib/customization";
 import { cn } from "../lib/utils";
 import { PortalScope } from "../lib/responsive-scope";
-import { CollisionPadding } from "../lib/collision-padding";
+import { WithCollisionPadding } from "../lib/with-collision-padding";
 import { Tooltip as ShadcnTooltip } from "../vendor/shadcn/tooltip";
 
 /**
@@ -47,7 +47,7 @@ function TooltipContent({
   return (
     <TooltipPrimitive.Portal>
       <PortalScope>
-        <CollisionPadding value={collisionPadding}>
+        <WithCollisionPadding value={collisionPadding}>
           {(padding) => (
             <TooltipPrimitive.Positioner
               collisionPadding={padding}
@@ -76,7 +76,7 @@ function TooltipContent({
               </TooltipPrimitive.Popup>
             </TooltipPrimitive.Positioner>
           )}
-        </CollisionPadding>
+        </WithCollisionPadding>
       </PortalScope>
     </TooltipPrimitive.Portal>
   );

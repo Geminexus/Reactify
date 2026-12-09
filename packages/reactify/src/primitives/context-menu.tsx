@@ -13,7 +13,7 @@ import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu
 
 import { cn } from "../lib/utils";
 import { PortalScope } from "../lib/responsive-scope";
-import { CollisionPadding } from "../lib/collision-padding";
+import { WithCollisionPadding } from "../lib/with-collision-padding";
 import { ContextMenu as ShadcnContextMenu } from "../vendor/shadcn/context-menu";
 import {
   DropdownMenuGroup,
@@ -57,7 +57,7 @@ function ContextMenuContent({
   return (
     <ContextMenuPrimitive.Portal>
       <PortalScope>
-        <CollisionPadding value={collisionPadding}>
+        <WithCollisionPadding value={collisionPadding}>
           {(padding) => (
             <ContextMenuPrimitive.Positioner
               collisionPadding={padding}
@@ -77,7 +77,7 @@ function ContextMenuContent({
               />
             </ContextMenuPrimitive.Positioner>
           )}
-        </CollisionPadding>
+        </WithCollisionPadding>
       </PortalScope>
     </ContextMenuPrimitive.Portal>
   );

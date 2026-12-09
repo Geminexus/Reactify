@@ -17,7 +17,7 @@ import { cn } from "../lib/utils";
 import { useKit } from "../lib/kit-provider";
 import { KitIcon } from "../lib/kit-icon";
 import { PortalScope } from "../lib/responsive-scope";
-import { CollisionPadding } from "../lib/collision-padding";
+import { WithCollisionPadding } from "../lib/with-collision-padding";
 import { withClasses } from "../lib/with-classes";
 import {
   Combobox as ShadcnCombobox,
@@ -119,7 +119,7 @@ function ComboboxContent({
   return (
     <ComboboxPrimitive.Portal>
       <PortalScope>
-        <CollisionPadding value={collisionPadding}>
+        <WithCollisionPadding value={collisionPadding}>
           {(padding) => (
             <ComboboxPrimitive.Positioner
               collisionPadding={padding}
@@ -141,7 +141,7 @@ function ComboboxContent({
               />
             </ComboboxPrimitive.Positioner>
           )}
-        </CollisionPadding>
+        </WithCollisionPadding>
       </PortalScope>
     </ComboboxPrimitive.Portal>
   );

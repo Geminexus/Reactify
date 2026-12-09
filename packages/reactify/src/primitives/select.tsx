@@ -14,7 +14,7 @@ import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { cn } from "../lib/utils";
 import { useKit } from "../lib/kit-provider";
 import { PortalScope } from "../lib/responsive-scope";
-import { CollisionPadding } from "../lib/collision-padding";
+import { WithCollisionPadding } from "../lib/with-collision-padding";
 import { Select as ShadcnSelect } from "../vendor/shadcn/select";
 
 /**
@@ -71,7 +71,7 @@ function SelectContent({
   return (
     <SelectPrimitive.Portal>
       <PortalScope>
-        <CollisionPadding value={collisionPadding}>
+        <WithCollisionPadding value={collisionPadding}>
           {(padding) => (
             <SelectPrimitive.Positioner
               collisionPadding={padding}
@@ -97,7 +97,7 @@ function SelectContent({
               </SelectPrimitive.Popup>
             </SelectPrimitive.Positioner>
           )}
-        </CollisionPadding>
+        </WithCollisionPadding>
       </PortalScope>
     </SelectPrimitive.Portal>
   );

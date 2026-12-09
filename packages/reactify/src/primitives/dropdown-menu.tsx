@@ -17,7 +17,7 @@ import { cn } from "../lib/utils";
 import { KitIcon } from "../lib/kit-icon";
 import { useKit } from "../lib/kit-provider";
 import { PortalScope } from "../lib/responsive-scope";
-import { CollisionPadding } from "../lib/collision-padding";
+import { WithCollisionPadding } from "../lib/with-collision-padding";
 import { DropdownMenu as ShadcnDropdownMenu } from "../vendor/shadcn/dropdown-menu";
 
 /**
@@ -54,7 +54,7 @@ function DropdownMenuContent({
   return (
     <MenuPrimitive.Portal>
       <PortalScope>
-        <CollisionPadding value={collisionPadding}>
+        <WithCollisionPadding value={collisionPadding}>
           {(padding) => (
             <MenuPrimitive.Positioner
               collisionPadding={padding}
@@ -74,7 +74,7 @@ function DropdownMenuContent({
               />
             </MenuPrimitive.Positioner>
           )}
-        </CollisionPadding>
+        </WithCollisionPadding>
       </PortalScope>
     </MenuPrimitive.Portal>
   );
