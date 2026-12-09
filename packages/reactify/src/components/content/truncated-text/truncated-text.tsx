@@ -138,7 +138,8 @@ export function TruncatedText(allProps: TruncatedTextProps) {
       <TooltipTrigger
         {...rest}
         ref={setRef}
-        data-slot="truncated-text"
+        // Quem desenha o texto dentro de outra peça pode dar o `data-slot` dela.
+        data-slot={(rest as { "data-slot"?: string })["data-slot"] ?? "truncated-text"}
         render={render ?? <span />}
         // Cortado, vira parada de Tab (o link já é; o `<span>` passa a ser).
         tabIndex={clipped ? 0 : undefined}

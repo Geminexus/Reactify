@@ -1,4 +1,10 @@
-import { Fragment, type ComponentProps, type ReactNode } from "react";
+import {
+  cloneElement,
+  Fragment,
+  type ComponentProps,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 
 import {
   Breadcrumb,
@@ -97,7 +103,15 @@ export interface BreadcrumbsProps extends Omit<ComponentProps<"nav">, "children"
    * separador) e o padrão, que é `icons.separator` (o mesmo ícone da seta do
    * Stepper).
    */
-  slots?: Slots<{ separator: { index: number } }>;
+  slots?: Slots<{
+    separator: {
+      index: number;
+      /** O nível que o separador fecha; `undefined` quando fecha o grupo do `…`. */
+      item?: BreadcrumbConfig;
+      /** O próximo nível é a página atual. */
+      current: boolean;
+    };
+  }>;
   /**
    * Props do elemento de cada nível (o link, a página atual ou o texto sem
    * link) e dos links do menu do `…`: eventos, `data-*`, `aria-*`, `className`.
@@ -207,7 +221,15 @@ export function Breadcrumbs(allProps: BreadcrumbsProps) {
                     aria-hidden
                     className={cn("shrink-0 [&>svg]:size-3.5", classNames?.separator)}
                   >
-                    {renderSlot(slots?.separator, { index }, () => icons.separator)}
+                    {renderSlot(
+                      slots?.separator,
+                      {
+                        index,
+                        item: entry.kind === "item" ? entry.item : undefined,
+                        current: index === entries.length - 2,
+                      },
+                      () => icons.separator,
+                    )}
                   </span>
                 )}
               </BreadcrumbItem>
@@ -252,6 +274,23 @@ function levelProps(
 // `overflow` arredonda para o pixel e comia a última letra ("AppShell").
 const levelClass = "ms-0 ps-0 pe-px rounded-sm focus-visible:focus-outline";
 
+/**
+ * O elemento do nível com o corte e o tooltip do texto inteiro; sem texto
+ * (rótulo em nó sem `textValue`), o elemento sai sem tooltip.
+ */
+function truncated(text: string | undefined, className: string, render: ReactElement) {
+  if (text === undefined) {
+    return cloneElement(render as ReactElement<{ className?: string }>, {
+      className: cn(
+        render.props && (render.props as { className?: string }).className,
+        "min-w-0 truncate",
+        className,
+      ),
+    });
+  }
+  return <TruncatedText text={text} className={className} render={render} />;
+}
+
 /** Um nível da trilha: ícone e o rótulo, como link ou como página atual. */
 function Level({ item, index, isLast, classNames, itemProps }: LevelProps) {
   const { linkRenderer: renderLink } = useKit();
@@ -260,25 +299,23 @@ function Level({ item, index, isLast, classNames, itemProps }: LevelProps) {
   // O ícone vai dentro do elemento do nível (link ou página atual): o clique
   // no ícone navega e o nome acessível segue o rótulo.
   const icon = item.icon && (
-    <IconSlot className={cn("me-1.5 align-middle", classNames?.icon)}>{item.icon}</IconSlot>
+    <IconSlot slot="breadcrumbs-icon" className={cn("me-1.5 align-middle", classNames?.icon)}>
+      {item.icon}
+    </IconSlot>
   );
   if (isLast) {
     // Sem teto próprio: a página atual só corta quando não cabe na linha
     // (a trilha quebra antes de cortar).
-    return (
-      <TruncatedText
-        text={text ?? ""}
-        className={cn(levelClass, "max-w-full", classNames?.current)}
-        render={
-          <BreadcrumbPage
-            data-slot="breadcrumbs-current"
-            {...levelProps(item, text, state, itemProps, { "data-current": "" })}
-          >
-            {icon}
-            {item.label}
-          </BreadcrumbPage>
-        }
-      />
+    return truncated(
+      text,
+      cn(levelClass, "max-w-full", classNames?.current),
+      <BreadcrumbPage
+        data-slot="breadcrumbs-current"
+        {...levelProps(item, text, state, itemProps, { "data-current": "" })}
+      >
+        {icon}
+        {item.label}
+      </BreadcrumbPage>,
     );
   }
   if (!item.href) {
@@ -286,38 +323,28 @@ function Level({ item, index, isLast, classNames, itemProps }: LevelProps) {
     // `aria-current` nem papel; só a última posição é a página atual. Herda o
     // tom da lista (o dos links em repouso) e a cor de `classNames.item`; não
     // tem hover nem cursor de link, para não parecer clicável.
-    return (
-      <TruncatedText
-        text={text ?? ""}
-        className={cn(levelClass, "max-w-48")}
-        render={
-          <span {...levelProps(item, text, state, itemProps)}>
-            {icon}
-            {item.label}
-          </span>
-        }
-      />
+    return truncated(
+      text,
+      cn(levelClass, "max-w-48"),
+      <span {...levelProps(item, text, state, itemProps)}>
+        {icon}
+        {item.label}
+      </span>,
     );
   }
   // O link é o próprio texto cortado: trunca, recebe o foco e abre o tooltip
   // com o nome inteiro.
-  return (
-    <TruncatedText
-      text={text ?? ""}
-      className={cn(
-        levelClass,
-        "max-w-48 transition-colors hover:text-foreground",
-        classNames?.link,
-      )}
-      render={renderLink(
-        item.href,
-        <>
-          {icon}
-          {item.label}
-        </>,
-        { "data-slot": "breadcrumbs-link", ...levelProps(item, text, state, itemProps) },
-      )}
-    />
+  return truncated(
+    text,
+    cn(levelClass, "max-w-48 transition-colors hover:text-foreground", classNames?.link),
+    renderLink(
+      item.href,
+      <>
+        {icon}
+        {item.label}
+      </>,
+      { "data-slot": "breadcrumbs-link", ...levelProps(item, text, state, itemProps) },
+    ),
   );
 }
 
@@ -336,6 +363,7 @@ function HiddenLevels({ items, classNames, itemProps }: HiddenLevelsProps) {
         render={
           <button
             type="button"
+            data-slot="breadcrumbs-ellipsis"
             aria-label={messages.breadcrumbsHidden(items.length)}
             className={cn(
               // Alvo de 24px no botão; abaixo de `md`, a área de toque cresce por fora (`after:`).
@@ -345,7 +373,7 @@ function HiddenLevels({ items, classNames, itemProps }: HiddenLevelsProps) {
           />
         }
       >
-        <BreadcrumbEllipsis data-slot="breadcrumbs-ellipsis" />
+        <BreadcrumbEllipsis data-slot="breadcrumbs-ellipsis-icon" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-auto max-w-80 min-w-44">
         {items.map(({ item, index }) => {
@@ -363,7 +391,11 @@ function HiddenLevels({ items, classNames, itemProps }: HiddenLevelsProps) {
               {item.label}
             </DropdownMenuLinkItem>
           ) : (
-            <DropdownMenuItem key={index} disabled>
+            <DropdownMenuItem
+              key={index}
+              disabled
+              {...levelProps(item, text, { index, current: false }, itemProps)}
+            >
               {item.label}
             </DropdownMenuItem>
           );
