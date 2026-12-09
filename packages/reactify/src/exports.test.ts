@@ -250,6 +250,8 @@ describe("fronteira do pacote (dist)", () => {
     const internalNames = [
       "DEFAULT_DEBOUNCE_MS",
       "DEFAULT_SUCCESS_MS",
+      "NAV_BADGE_MAX",
+      "badgeText",
       "TextFieldRenderer",
       "TextareaFieldRenderer",
       "NumberFieldRenderer",
