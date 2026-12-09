@@ -1,4 +1,5 @@
 import type { DayPickerLocale } from "react-day-picker";
+import { CSPProvider } from "@base-ui/react/csp-provider";
 import {
   cloneElement,
   createContext,
@@ -19,6 +20,7 @@ import { TooltipGroup } from "../components/overlay/tooltip/tooltip-group";
 // Sem renderer: `<a href>` comum, que recarrega a página.
 import { anchorLink } from "./anchor-link";
 import { AnnouncerHost } from "./announcer";
+import { KitNonceContext } from "./csp-context";
 import type { KitDensity } from "../foundations/vocabulary";
 import type { KitBreakpoint } from "./breakpoints";
 import { defaultIcons, type KitIcons } from "./icons";
@@ -302,6 +304,15 @@ export interface KitProviderProps {
    * `onChange`. Vence `kit.preferences`. Só vale no provider da raiz.
    */
   preferences?: KitPreferencesConfig;
+  /**
+   * O `nonce` da requisição (CSP com `script-src 'nonce-…'`). Chega aos
+   * scripts do Base UI e ao `KitScript` de dentro do provider; os `<style>` do
+   * Base UI ficam desligados (a regra vem no `theme.css`). Só vale no provider
+   * da raiz: o aninhado herda. Não entra no `createKit`, pois muda a cada
+   * requisição. Não monte um `CSPProvider` do Base UI por fora: o do kit o
+   * substitui.
+   */
+  nonce?: string;
   children: ReactNode;
 }
 
@@ -351,6 +362,7 @@ export function KitProvider({
   kit,
   onConfigChange,
   preferences: preferencesProp,
+  nonce,
   children,
 }: KitProviderProps) {
   // Aninhado, o ponto de partida é o provider de fora; na raiz, os padrões.
@@ -471,7 +483,10 @@ export function KitProvider({
               theme={theme}
               themeStorageKey={themeStorageKey}
             >
-              {content}
+              {/* Raiz: o `nonce` e os `<style>` do Base UI desligados (a regra está no theme.css). */}
+              <CSPProvider nonce={nonce} disableStyleElements>
+                <KitNonceContext.Provider value={nonce}>{content}</KitNonceContext.Provider>
+              </CSPProvider>
             </AppPreferences>
           </VisualConfigProvider>
         ) : (

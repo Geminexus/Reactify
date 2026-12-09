@@ -11,6 +11,7 @@ import {
 } from "react";
 
 import { kitBreakpoints } from "./breakpoints";
+import { KitNonceContext } from "./csp-context";
 import { warnOnce } from "./dev-warning";
 // Ciclo com `kit-config.ts` (que importa `kitThemes` daqui): seguro porque os
 // valores dele só são lidos dentro de funções, nunca no topo do módulo.
@@ -241,7 +242,10 @@ export interface KitScriptProps extends KitScriptOptions {
  * @example
  * <head><KitScript nonce={nonce} config={kit} /></head>
  */
-export function KitScript({ nonce, ...options }: KitScriptProps): ReactElement {
+export function KitScript({ nonce: nonceProp, ...options }: KitScriptProps): ReactElement {
+  // O `nonce` próprio vence o do `KitProvider` de fora.
+  const providerNonce = useContext(KitNonceContext);
+  const nonce = nonceProp ?? providerNonce;
   // O navegador esconde o `nonce` depois do parse (o atributo lido vira vazio), então
   // o React veria uma diferença que não é erro: sem o `suppressHydrationWarning`, a
   // hidratação avisa em todo app que usa CSP com nonce. Também cobre o corpo do

@@ -199,6 +199,23 @@ describe("kitScript", () => {
 });
 
 describe("KitScript", () => {
+  it("usa o nonce do KitProvider e o nonce próprio vence", () => {
+    expect(
+      renderToString(
+        <KitProvider nonce="n1">
+          <KitScript />
+        </KitProvider>,
+      ),
+    ).toContain('nonce="n1"');
+    const own = renderToString(
+      <KitProvider nonce="n1">
+        <KitScript nonce="n2" />
+      </KitProvider>,
+    );
+    expect(own).toContain('nonce="n2"');
+    expect(own).not.toContain('nonce="n1"');
+  });
+
   it("leva o nonce no HTML renderizado", () => {
     expect(renderToString(<KitScript nonce="abc" />)).toContain('nonce="abc"');
   });
