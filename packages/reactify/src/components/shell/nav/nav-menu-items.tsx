@@ -79,11 +79,14 @@ export function ItemTip({
   reason,
   railText,
   collapsed = false,
+  side = "right",
   children,
 }: {
   reason: string | undefined;
   railText?: string;
   collapsed?: boolean;
+  /** De que lado abre a dica do rail (a do motivo abre por cima). Padrão: `right`. */
+  side?: "top" | "right";
   children: ReactElement;
 }) {
   // Um invólucro só: a dica liga e desliga sem recriar o elemento (o foco fica).
@@ -93,7 +96,7 @@ export function ItemTip({
   return (
     <ReasonTooltip
       reason={text ?? ""}
-      side="right"
+      side={side}
       disabled={text === undefined || (reason === undefined && !collapsed)}
       touch={reason !== undefined}
     >

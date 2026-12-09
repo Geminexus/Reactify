@@ -17,25 +17,14 @@ import { cn } from "../../../lib/utils";
 import { useKit } from "../../../lib/kit-provider";
 import { KitIcon } from "../../../lib/kit-icon";
 import type { ResponsiveTables } from "../../../lib/responsive-classes";
+import { buttonHeights, buttonPillRadiusTables, type ButtonSizeName } from "./button-sizes";
+
+export { buttonHeights, buttonPillRadiusTables, type ButtonSizeName };
 
 /*
  * Peças internas do `Button`: o motivo do desabilitado, o sucesso que volta
  * sozinho e o conteúdo carregando. Nada daqui sai pela raiz do pacote.
  */
-
-/**
- * Altura de cada tamanho de botão com texto (a do celular e a de mesa): a
- * `height` vai no `Button`, a `minHeight` em quem se alinha a ele (o início
- * da `ActionBar`). Uma tabela só: mudar a altura de um tamanho muda os dois.
- */
-export const buttonHeights = {
-  sm: { height: "h-8", minHeight: "min-h-8" },
-  md: { height: "h-11 sm:h-9", minHeight: "min-h-11 sm:min-h-9" },
-  lg: { height: "h-12 sm:h-10", minHeight: "min-h-12 sm:min-h-10" },
-} as const;
-
-/** Os tamanhos do botão: `sm`, `md` e `lg` com texto; `icon`, só o ícone. */
-export type ButtonSizeName = "sm" | "md" | "lg" | "icon";
 
 /**
  * As classes de cada tamanho num breakpoint, para o `size` por breakpoint (o
@@ -110,78 +99,6 @@ export const buttonSizeTables: ResponsiveTables<ButtonSizeName> = {
       md: "@kit-xl:h-9 @kit-xl:px-4 @kit-xl:aspect-auto @kit-xl:text-ui",
       lg: "@kit-xl:h-10 @kit-xl:px-5 @kit-xl:aspect-auto @kit-xl:text-title",
       icon: "@kit-xl:h-9 @kit-xl:px-0 @kit-xl:aspect-square",
-    },
-  },
-};
-
-// O raio da pílula na base (e no tamanho fixo): metade da altura de cada
-// tamanho, a do celular e, de `sm:` para cima, a de mesa.
-const pillRadiusBase: Record<ButtonSizeName, string> = {
-  sm: "[--loading-radius:calc(var(--spacing)*4)]",
-  md: "[--loading-radius:calc(var(--spacing)*5.5)] sm:[--loading-radius:calc(var(--spacing)*4.5)]",
-  lg: "[--loading-radius:calc(var(--spacing)*6)] sm:[--loading-radius:calc(var(--spacing)*5)]",
-  icon: "[--loading-radius:calc(var(--spacing)*5.5)] sm:[--loading-radius:calc(var(--spacing)*4.5)]",
-};
-
-/**
- * O raio do traço da borda de carregamento na pílula (`rounded="full"`) com o
- * `size` por breakpoint: metade da altura de cada tamanho na faixa, a do
- * celular na base e a de mesa nos breakpoints acima (como `buttonSizeTables`).
- */
-export const buttonPillRadiusTables: ResponsiveTables<ButtonSizeName> = {
-  screen: {
-    base: pillRadiusBase,
-    sm: {
-      sm: "sm:[--loading-radius:calc(var(--spacing)*4)]",
-      md: "sm:[--loading-radius:calc(var(--spacing)*4.5)]",
-      lg: "sm:[--loading-radius:calc(var(--spacing)*5)]",
-      icon: "sm:[--loading-radius:calc(var(--spacing)*4.5)]",
-    },
-    md: {
-      sm: "md:[--loading-radius:calc(var(--spacing)*4)]",
-      md: "md:[--loading-radius:calc(var(--spacing)*4.5)]",
-      lg: "md:[--loading-radius:calc(var(--spacing)*5)]",
-      icon: "md:[--loading-radius:calc(var(--spacing)*4.5)]",
-    },
-    lg: {
-      sm: "lg:[--loading-radius:calc(var(--spacing)*4)]",
-      md: "lg:[--loading-radius:calc(var(--spacing)*4.5)]",
-      lg: "lg:[--loading-radius:calc(var(--spacing)*5)]",
-      icon: "lg:[--loading-radius:calc(var(--spacing)*4.5)]",
-    },
-    xl: {
-      sm: "xl:[--loading-radius:calc(var(--spacing)*4)]",
-      md: "xl:[--loading-radius:calc(var(--spacing)*4.5)]",
-      lg: "xl:[--loading-radius:calc(var(--spacing)*5)]",
-      icon: "xl:[--loading-radius:calc(var(--spacing)*4.5)]",
-    },
-  },
-  // A base segue a tela, como a altura de toque em `buttonSizeTables`.
-  container: {
-    base: pillRadiusBase,
-    sm: {
-      sm: "@kit-sm:[--loading-radius:calc(var(--spacing)*4)]",
-      md: "@kit-sm:[--loading-radius:calc(var(--spacing)*4.5)]",
-      lg: "@kit-sm:[--loading-radius:calc(var(--spacing)*5)]",
-      icon: "@kit-sm:[--loading-radius:calc(var(--spacing)*4.5)]",
-    },
-    md: {
-      sm: "@kit-md:[--loading-radius:calc(var(--spacing)*4)]",
-      md: "@kit-md:[--loading-radius:calc(var(--spacing)*4.5)]",
-      lg: "@kit-md:[--loading-radius:calc(var(--spacing)*5)]",
-      icon: "@kit-md:[--loading-radius:calc(var(--spacing)*4.5)]",
-    },
-    lg: {
-      sm: "@kit-lg:[--loading-radius:calc(var(--spacing)*4)]",
-      md: "@kit-lg:[--loading-radius:calc(var(--spacing)*4.5)]",
-      lg: "@kit-lg:[--loading-radius:calc(var(--spacing)*5)]",
-      icon: "@kit-lg:[--loading-radius:calc(var(--spacing)*4.5)]",
-    },
-    xl: {
-      sm: "@kit-xl:[--loading-radius:calc(var(--spacing)*4)]",
-      md: "@kit-xl:[--loading-radius:calc(var(--spacing)*4.5)]",
-      lg: "@kit-xl:[--loading-radius:calc(var(--spacing)*5)]",
-      icon: "@kit-xl:[--loading-radius:calc(var(--spacing)*4.5)]",
     },
   },
 };
