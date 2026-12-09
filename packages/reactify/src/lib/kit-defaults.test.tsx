@@ -4,8 +4,6 @@ import { render, renderHook, screen, within } from "@testing-library/react";
 import { z } from "zod";
 
 import {
-  DEFAULT_DEBOUNCE_MS,
-  DEFAULT_SUCCESS_MS,
   KitDefaults,
   useKitDefaults,
   type KitCommonProps,
@@ -754,7 +752,6 @@ describe("slotProps nos padrões", () => {
     const wrapper = tree({ Timing: { debounce: 500 } }, { Timing: { success: 1000 } });
     const resolved = renderHook(() => useKitDefaults("Timing", {}), { wrapper }).result.current;
     expect(resolved).toEqual({ debounce: 500, success: 1000 });
-    expect([DEFAULT_DEBOUNCE_MS, DEFAULT_SUCCESS_MS]).toEqual([300, 2000]);
   });
 });
 

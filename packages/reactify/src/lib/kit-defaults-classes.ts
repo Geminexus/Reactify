@@ -1,4 +1,5 @@
-import { mergePartClass, type ClassNameValue } from "./customization";
+import type { ClassNameValue } from "./customization";
+import { mergePartClass } from "./part-class";
 import { warnOnce } from "./dev-warning";
 import { cn } from "./utils";
 import type { KitComponentName, KitDefaults } from "./kit-defaults";

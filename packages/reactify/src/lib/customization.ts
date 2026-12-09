@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { mergePartClass } from "./part-class";
 import { cn } from "./utils";
 
 /**
@@ -134,21 +135,6 @@ export function renderSlot<V>(
  */
 export type SlotProps<M> = { [K in keyof M]?: Partial<M[K]> };
 
-/**
- * Soma o valor de uma parte de `classNames` em várias camadas, da mais fraca
- * para a mais forte: só strings saem string (pelo `cn`); com função em
- * alguma camada, sai uma função que avalia cada camada com o estado.
- *
- * @internal
- */
-export function mergePartClass(values: readonly unknown[]): ClassNameValue<unknown> {
-  if (!values.some((value) => typeof value === "function")) {
-    return cn(...values.filter((value): value is string => typeof value === "string"));
-  }
-  return (state) =>
-    cn(...values.map((value) => resolvePartClass(value as ClassNameValue<unknown>, state)));
-}
-
 const isHandlerKey = (key: string) => /^on[A-Z]/.test(key);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -175,10 +161,21 @@ function mergeSlotPropValue(key: string, values: unknown[]): unknown {
   if (key === "style") return Object.assign({}, ...values.filter(isRecord));
   if (key === "ref") {
     return (element: unknown) => {
-      for (const ref of values) {
-        if (typeof ref === "function") ref(element);
-        else if (isRecord(ref)) ref.current = element;
-      }
+      const cleanups = values.map((ref) => {
+        if (typeof ref === "function") return ref(element) as unknown;
+        if (isRecord(ref)) ref.current = element;
+        return undefined;
+      });
+      // Limpeza (React 19): chama a de cada ref; a função sem limpeza recebe
+      // `null` e a ref objeto é zerada.
+      return () => {
+        values.forEach((ref, index) => {
+          const cleanup = cleanups[index];
+          if (typeof cleanup === "function") cleanup();
+          else if (typeof ref === "function") ref(null);
+          else if (isRecord(ref)) ref.current = null;
+        });
+      };
     };
   }
   if (isHandlerKey(key) && values.every((value) => typeof value === "function")) {
@@ -206,7 +203,9 @@ function mergeSlotPropValue(key: string, values: unknown[]): unknown {
  * - `slots`: parte a parte, vence a mais forte que define (`null` conta);
  * - `on…` (função): encadeadas, a mais forte primeiro, todas rodam;
  * - `style`: raso, por propriedade, vence a mais forte;
- * - `ref`: composta, todas recebem o elemento (função ou objeto).
+ * - `ref`: composta, todas recebem o elemento (função ou objeto) e a limpeza
+ *   chama a de cada uma. A composta é uma função nova a cada chamada: a peça
+ *   estabiliza o resultado (`useMemo`) quando houver `ref`.
  *
  * @example
  * <Pagination {...mergeSlotProps<PaginationProps>({ density: "compact" }, slotProps?.pagination)} page={page} />
@@ -224,8 +223,7 @@ export function mergeSlotProps<P extends object>(
       .map((layer) => (layer as Record<string, unknown>)[key])
       .filter((value) => value !== undefined);
     if (values.length === 0) continue;
-    merged[key] =
-      values.length === 1 && key !== "ref" ? values[0] : mergeSlotPropValue(key, values);
+    merged[key] = values.length === 1 ? values[0] : mergeSlotPropValue(key, values);
   }
   return merged as Partial<P>;
 }
