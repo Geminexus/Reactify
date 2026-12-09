@@ -1,17 +1,26 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  type ComponentProps,
+  type ComponentPropsWithRef,
+  type ReactNode,
+} from "react";
 import { Command as CommandPrimitive } from "cmdk";
 
 import { Button } from "../../actions/button/button";
 import {
   actionIcon,
+  actionItemState,
+  actionName,
+  actionText,
   disabledReason,
   type ActionConfig,
-} from "../../actions/action-menu/action-menu";
-import { ListItem } from "../../data/list/list-item";
+  type ActionItemPropsFn,
+} from "../../actions/action-menu/action-config";
+import { ListItem, type ListItemProps } from "../../data/list/list-item";
 import { Skeleton } from "../../feedback/skeleton/skeleton";
 import {
   Command,
-  CommandDialog,
   CommandEmpty,
   CommandGroup,
   CommandInput,
@@ -19,11 +28,24 @@ import {
 } from "../../../primitives/command";
 import { asksConfirm, runAction } from "../../actions/action-menu/run-action";
 import { KitIcon } from "../../../lib/kit-icon";
-import { DialogClose } from "../../../primitives/dialog";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "../../../primitives/dialog";
 import { Kbd, KbdGroup } from "../../../primitives/kbd";
 import { cn } from "../../../lib/utils";
 import { searchItems } from "../../../lib/collection";
-import type { ClassNames } from "../../../lib/customization";
+import {
+  mergeSlotProps,
+  type ClassNames,
+  type SlotProps,
+  type StateAttribute,
+} from "../../../lib/customization";
+import { mergeItemProps } from "../../../lib/item-props";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
@@ -57,11 +79,20 @@ export type CommandItemConfig = ActionConfig & {
 export interface CommandGroupConfig {
   /** Chave estável do grupo. */
   id: string;
-  label: string;
+  /** Título do grupo: texto ou nó (ícone, contagem). Só o nó dispensa o `textValue`: o grupo não entra na busca. */
+  label: ReactNode;
   items: ReadonlyArray<CommandItemConfig>;
 }
 
-export interface CommandPaletteProps {
+/**
+ * As subpeças do kit que a paleta desenha, para o `slotProps`.
+ */
+export interface CommandPaletteSlotProps {
+  /** O conteúdo de cada comando: `density` e `classNames` do `ListItem`. */
+  listItem: Pick<ListItemProps, "density" | "classNames">;
+}
+
+interface CommandPaletteOwnProps {
   /** Grupos de comandos. O `id` de cada comando é único na paleta inteira. */
   groups: ReadonlyArray<CommandGroupConfig>;
   /**
@@ -125,7 +156,34 @@ export interface CommandPaletteProps {
    * (640px): para vencer, use a mesma variante (`md:top-8`).
    */
   classNames?: ClassNames<CommandPalettePart>;
+  /**
+   * Props do elemento de cada comando (a opção da lista): eventos, `data-*`,
+   * `aria-*`, `className`. O kit vence no estado (`role`, `aria-*`, `data-*`
+   * dos `States`); `className` soma; o clique do kit roda antes do seu. Com
+   * `href`, vão para a opção, não para o link escondido.
+   *
+   * @example
+   * itemProps={(command) => ({ "data-testid": `comando-${command.id}` })}
+   */
+  itemProps?: ActionItemPropsFn;
+  /**
+   * Props das subpeças do kit (`CommandPaletteSlotProps`): `listItem`. Aceita
+   * padrão pelo `KitDefaults` (chave `CommandPalette`); a instância vence.
+   *
+   * @example
+   * <CommandPalette groups={groups} slotProps={{ listItem: { density: "default" } }} />
+   */
+  slotProps?: SlotProps<CommandPaletteSlotProps>;
 }
+
+/**
+ * As props da CommandPalette. Props nativas de `div` e a `ref` vão ao quadro
+ * do diálogo (o popup, onde o `className` já entra).
+ */
+export interface CommandPaletteProps
+  extends
+    Omit<ComponentPropsWithRef<"div">, keyof CommandPaletteOwnProps | "children">,
+    CommandPaletteOwnProps {}
 
 /** As partes da CommandPalette que aceitam classe em `classNames`. */
 export const commandPaletteParts = [
@@ -138,6 +196,18 @@ export const commandPaletteParts = [
   "shortcut",
 ] as const;
 export type CommandPalettePart = (typeof commandPaletteParts)[number];
+
+/** Os atributos `data-*` estáveis da CommandPalette (`StateAttribute`), no comando. */
+export const commandPaletteStates = [
+  {
+    part: "item",
+    attr: "data-variant",
+    values: ["default", "destructive"],
+    when: "`destructive`: o comando apaga ou interrompe (`destructive`); `default`: os demais.",
+  },
+  { part: "item", attr: "data-selected", when: "Comando ativo (a seta ou o ponteiro o marcou)." },
+  { part: "item", attr: "data-disabled", when: "Comando desabilitado ou em andamento." },
+] as const satisfies readonly StateAttribute<CommandPalettePart>[];
 
 /**
  * Paleta de comandos: busca e executa ações de qualquer ponto. Abre e fecha
@@ -183,6 +253,9 @@ export function CommandPalette(allProps: CommandPaletteProps) {
     shortcut = true,
     className,
     classNames,
+    itemProps,
+    slotProps,
+    ...rootProps
   } = useKitDefaults("CommandPalette", allProps);
   const { messages, icons, locale } = useKit();
   if (givenOpen === undefined && defaultOpen === undefined && !trigger && !shortcut) {
@@ -213,100 +286,114 @@ export function CommandPalette(allProps: CommandPaletteProps) {
   return (
     <>
       {trigger && withOpenOnClick(trigger, () => setOpen(true), open)}
-      <CommandDialog
+      <Dialog
         open={open}
         onOpenChange={setOpen}
         // Limpa depois da saída: a lista não pisca inteira enquanto fecha.
         onOpenChangeComplete={(isOpen) => {
           if (!isOpen && !searchControlled) setSearch("");
         }}
-        title={messages.commandPaletteTitle}
-        description={messages.commandPaletteDescription}
-        className={cn("top-4 sm:max-w-xl md:top-1/3", className)}
       >
-        {/* A paleta filtra por conta própria (`shouldFilter={false}`): os
-            grupos e os comandos ficam na ordem em que vieram, e o `value` do
-            item (o id, interno) nunca casa com o que se digita. Sem os atalhos
-            de vim do cmdk: o Ctrl+K dele (item anterior) engolia o Ctrl+K que
-            fecha a paleta. */}
-        <Command className="p-0" shouldFilter={false} vimBindings={false}>
-          {/* O Fechar fica sempre à vista: no toque e no leitor de tela não há
+        <DialogHeader className="sr-only">
+          <DialogTitle>{messages.commandPaletteTitle}</DialogTitle>
+          <DialogDescription>{messages.commandPaletteDescription}</DialogDescription>
+        </DialogHeader>
+        <DialogContent
+          {...(rootProps as Omit<ComponentProps<typeof DialogContent>, "children">)}
+          data-slot="command-palette"
+          showCloseButton={false}
+          className={cn(
+            "top-4 translate-y-0 overflow-hidden rounded-xl! p-0 sm:max-w-xl md:top-1/3",
+            className,
+          )}
+        >
+          <Command className="p-0" shouldFilter={false} vimBindings={false}>
+            {/* O Fechar fica sempre à vista: no toque e no leitor de tela não há
               Esc garantido, e o fundo não recebe foco. */}
-          <div className="flex items-start">
-            <div className="min-w-0 flex-1">
-              <CommandInput
-                value={search}
-                onValueChange={setSearch}
-                placeholder={placeholder ?? messages.commandPalettePlaceholder}
-                className={classNames?.input}
-              />
-            </div>
-            <DialogClose
-              render={
-                <Button
-                  variant="text"
-                  color="neutral"
-                  size="icon"
-                  aria-label={messages.close}
-                  className={cn("mt-2 mr-2 sm:size-11 md:size-9", classNames?.close)}
+            <div className="flex items-start">
+              <div className="min-w-0 flex-1">
+                <CommandInput
+                  value={search}
+                  onValueChange={setSearch}
+                  placeholder={placeholder ?? messages.commandPalettePlaceholder}
+                  data-slot="command-palette-input"
+                  className={classNames?.input}
                 />
-              }
-            >
-              {icons.close}
-            </DialogClose>
-          </div>
-          {/* Carregando, a lista fica vazia e ocupada (`aria-busy`), e o
+              </div>
+              <DialogClose
+                render={
+                  <Button
+                    variant="text"
+                    color="neutral"
+                    size="icon"
+                    aria-label={messages.close}
+                    className={cn("mt-2 mr-2 sm:size-11 md:size-9", classNames?.close)}
+                  />
+                }
+              >
+                {icons.close}
+              </DialogClose>
+            </div>
+            {/* Carregando, a lista fica vazia e ocupada (`aria-busy`), e o
               esqueleto anuncia "Carregando" logo abaixo do campo. */}
-          {loading && <Skeleton preset="list" density="compact" rows={4} className="px-4 py-2" />}
-          <CommandList
-            label={messages.commandPaletteSuggestions}
-            aria-busy={loading || undefined}
-            // Vazia enquanto carrega: sem o recuo, o fundo da caixa fica no do esqueleto.
-            className={cn(loading && "p-0", classNames?.list)}
-          >
-            {!loading && (
-              <>
-                <CommandEmpty className={classNames?.empty}>
-                  {messages.commandPaletteEmpty}
-                </CommandEmpty>
-                {shownRecent.length > 0 && (
-                  <CommandGroup
-                    heading={messages.commandPaletteRecent}
-                    className={classNames?.group}
-                  >
-                    {shownRecent.map((item) => (
-                      <CommandPaletteItem
-                        key={item.id}
-                        item={item}
-                        onDone={done}
-                        classNames={classNames}
-                      />
-                    ))}
-                  </CommandGroup>
-                )}
-                {shownGroups.map((group) =>
-                  group.items.length === 0 ? null : (
+            {loading && <Skeleton preset="list" density="compact" rows={4} className="px-4 py-2" />}
+            <CommandList
+              data-slot="command-palette-list"
+              label={messages.commandPaletteSuggestions}
+              aria-busy={loading || undefined}
+              // Vazia enquanto carrega: sem o recuo, o fundo da caixa fica no do esqueleto.
+              className={cn(loading && "p-0", classNames?.list)}
+            >
+              {!loading && (
+                <>
+                  <CommandEmpty data-slot="command-palette-empty" className={classNames?.empty}>
+                    {messages.commandPaletteEmpty}
+                  </CommandEmpty>
+                  {shownRecent.length > 0 && (
                     <CommandGroup
-                      key={group.id}
-                      heading={group.label}
+                      heading={messages.commandPaletteRecent}
+                      data-slot="command-palette-group"
                       className={classNames?.group}
                     >
-                      {group.items.map((item) => (
+                      {shownRecent.map((item) => (
                         <CommandPaletteItem
                           key={item.id}
                           item={item}
                           onDone={done}
                           classNames={classNames}
+                          itemProps={itemProps}
+                          listItemProps={slotProps?.listItem}
                         />
                       ))}
                     </CommandGroup>
-                  ),
-                )}
-              </>
-            )}
-          </CommandList>
-        </Command>
-      </CommandDialog>
+                  )}
+                  {shownGroups.map((group) =>
+                    group.items.length === 0 ? null : (
+                      <CommandGroup
+                        key={group.id}
+                        heading={group.label}
+                        data-slot="command-palette-group"
+                        className={classNames?.group}
+                      >
+                        {group.items.map((item) => (
+                          <CommandPaletteItem
+                            key={item.id}
+                            item={item}
+                            onDone={done}
+                            classNames={classNames}
+                            itemProps={itemProps}
+                            listItemProps={slotProps?.listItem}
+                          />
+                        ))}
+                      </CommandGroup>
+                    ),
+                  )}
+                </>
+              )}
+            </CommandList>
+          </Command>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
@@ -354,12 +441,22 @@ function arrangeCommands(
   const recentItems = [...new Set(recent)].flatMap((id) => byId.get(id) ?? []);
   const recentIds = new Set(recentItems.map((item) => item.id));
   return {
-    shownRecent: select(recentItems),
+    shownRecent: destructiveLast(select(recentItems)),
     shownGroups: visibleGroups.map((group) => ({
       ...group,
-      items: select(group.items.filter((item) => !recentIds.has(item.id))),
+      items: destructiveLast(select(group.items.filter((item) => !recentIds.has(item.id)))),
     })),
   };
+}
+
+/** Os comandos destrutivos vão para o fim da lista, como no menu; a ordem dada se mantém. */
+function destructiveLast(
+  items: ReadonlyArray<CommandItemConfig>,
+): ReadonlyArray<CommandItemConfig> {
+  return [
+    ...items.filter((item) => !item.destructive),
+    ...items.filter((item) => item.destructive),
+  ];
 }
 
 // O `textValue` é o texto do rótulo em nó (o `label` em texto já basta).
@@ -391,6 +488,20 @@ function filterCommands(
     ...found.filter((item) => !byLabel.has(item)),
   ];
 }
+
+// O estado do comando é do kit: o `itemProps` não o troca.
+const commandOwnedKeys = [
+  "role",
+  "id",
+  "aria-selected",
+  "aria-disabled",
+  "aria-busy",
+  "aria-keyshortcuts",
+  "data-variant",
+  "data-selected",
+  "data-disabled",
+  "data-value",
+] as const;
 
 /** Nomes de tecla do `aria-keyshortcuts`; as demais teclas seguem como vieram. */
 const ariaKeyNames: Record<string, string> = {
@@ -428,10 +539,14 @@ function CommandPaletteItem({
   item,
   onDone,
   classNames,
+  itemProps,
+  listItemProps,
 }: {
   item: CommandItemConfig;
   onDone: () => void;
   classNames?: ClassNames<CommandPalettePart>;
+  itemProps?: ActionItemPropsFn;
+  listItemProps?: CommandPaletteSlotProps["listItem"];
 }) {
   const { linkRenderer: renderLink, icons } = useKit();
   const linkHost = useRef<HTMLSpanElement>(null);
@@ -439,9 +554,22 @@ function CommandPaletteItem({
   // Em andamento (`loading`), o comando fica desabilitado como na barra e no menu.
   const disabled = Boolean(item.disabled) || item.loading === true;
   const href = disabled ? undefined : item.href;
+  // Rótulo em nó sem `textValue`: avisa em dev (a busca e o nome precisam do texto).
+  actionText(item, "CommandPalette");
+  const name = actionName(item);
+  // O destrutivo leva o tom de erro no ícone e no título (o par AA do menu).
+  const listItem = mergeSlotProps<ListItemProps>(
+    {
+      density: "compact",
+      classNames: item.destructive
+        ? { media: "text-destructive", title: "text-destructive" }
+        : undefined,
+    },
+    listItemProps,
+  );
   const content = (
     <ListItem
-      density="compact"
+      {...listItem}
       // Em andamento, o indicador do kit (parado com movimento reduzido) no lugar do ícone.
       icon={
         item.loading ? (
@@ -469,9 +597,18 @@ function CommandPaletteItem({
     />
   );
 
+  const appProps = itemProps?.(item, actionItemState(item));
   return (
     <CommandPrimitive.Item
-      data-slot="command-item"
+      {...mergeItemProps(
+        {
+          "aria-label": name,
+          "data-variant": item.destructive ? "destructive" : "default",
+        },
+        appProps,
+        commandOwnedKeys,
+      )}
+      data-slot="command-palette-item"
       value={item.id}
       disabled={disabled}
       aria-keyshortcuts={keys.length > 0 ? ariaKeyShortcuts(keys) : undefined}
@@ -495,6 +632,7 @@ function CommandPaletteItem({
       // menos o recuo (Raio Aninhado). 44px de toque no celular.
       className={cn(
         "flex min-h-11 cursor-default items-center rounded-[calc(var(--radius-xl)---spacing(2))] px-2 outline-hidden select-none data-[disabled=true]:pointer-events-none data-[selected=true]:bg-accent md:min-h-9",
+        appProps?.className,
         classNames?.item,
       )}
     >
