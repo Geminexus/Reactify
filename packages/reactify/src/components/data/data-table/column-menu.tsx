@@ -1,7 +1,7 @@
 import { useId } from "react";
 
 import { Button } from "../../actions/button/button";
-import type { ColumnConfig } from "./columns";
+import { ColumnHeaderText, columnText, type ColumnConfig } from "./columns";
 import { useKit } from "../../../lib/kit-provider";
 import {
   DropdownMenu,
@@ -69,6 +69,8 @@ export function ColumnMenu<R>({
               checked={visible}
               disabled={locked || (visible && visibleCount === 1)}
               onCheckedChange={(checked) => toggle(column.id, checked)}
+              // O texto da busca por letra (typeahead), também com o `header` em nó.
+              label={columnText(column)}
               aria-describedby={locked ? reasonId : undefined}
               // A mesma altura de toque do menu de ações; o item travado
               // fica legível (sem a opacidade do primitivo).
@@ -76,14 +78,14 @@ export function ColumnMenu<R>({
             >
               {locked ? (
                 <span className="flex flex-col py-1">
-                  {column.header}
+                  <ColumnHeaderText column={column} />
                   {/* Fora do nome acessível: entra como descrição do item. */}
                   <span id={reasonId} aria-hidden className="text-meta">
                     {messages.columnLockedName}
                   </span>
                 </span>
               ) : (
-                column.header
+                <ColumnHeaderText column={column} />
               )}
             </DropdownMenuCheckboxItem>
           );

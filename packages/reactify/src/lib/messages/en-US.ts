@@ -197,6 +197,7 @@ export const enUSMessages: KitMessages = {
   },
   columns: "Columns",
   columnLockedName: "Opens the item: always shown.",
+  columnHint: (column) => `About ${column}`,
   totals: "Totals",
   rowDetails: (label) => `Details of ${label}`,
   rowDetailsShort: "Details",

@@ -2,6 +2,7 @@ import { DataTable, dataTableParts, type DataTableProps } from "@geminexus/react
 
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
 import { orderColumns } from "../../../examples/data-table/colunas";
+import cabecalhoECelulas from "../../../examples/data-table/cabecalho-e-celulas.example.tsx?raw";
 import colunas from "../../../examples/data-table/colunas.tsx?raw";
 import estoqueDados from "../../../examples/data-table/estoque.ts?raw";
 import estoque from "../../../examples/data-table/estoque.example.tsx?raw";
@@ -82,6 +83,11 @@ export default defineComponentDoc({
       totals: "Linha de total",
       bottom: "Grupo preso à base (lote e rodapé)",
       footer: "Rodapé com a paginação",
+      bulkCount: "Contagem dos marcados",
+      hint: "Ajuda da coluna (?)",
+      cardLabel: "Rótulo da coluna no cartão",
+      cardSort: "Seletor de ordem do cartão",
+      cardSelectAll: "Marcar a página, no cartão",
     },
     // 52rem: a largura em que a DataTable desenha a tabela, não o cartão.
     width: 832,
@@ -103,6 +109,15 @@ export default defineComponentDoc({
           "data-table-faturas-no-celular",
           { "faturas-no-celular.tsx": faturasNoCelular, "faturas.ts": faturasDados },
           { layout: "wide", width: "mobile" },
+        ),
+      },
+      {
+        title: "Cabeçalho, células e linhas",
+        text: "O `header` aceita nó (ícone, selo) com `textValue`, que dá o nome acessível. `hint` põe um ? com a explicação num tooltip; `headerClassName` e `cellClassName` (função da linha) estilizam uma coluna. Para todas, `classNames.headerCell` e `classNames.cell`; para trocar o desenho de todo cabeçalho, `slots.headerCell`. `rowProps` leva eventos e atributos a cada linha, e `slotProps` alcança as subpeças (`pagination`, `statusChip`, `actionMenu`, `bulkBar`…).",
+        example: exampleRef(
+          "data-table-cabecalho-e-celulas",
+          { "cabecalho-e-celulas.tsx": cabecalhoECelulas, "faturas.ts": faturasDados },
+          "wide",
         ),
       },
       {

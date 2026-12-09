@@ -503,6 +503,7 @@ export const ptBR: SiteMessages = {
         trendDown: "Variação para baixo (Metric).",
         trendFlat: "Sem variação (Metric).",
         forbidden: "Sem acesso (QueryState).",
+        hint: "Ajuda de um rótulo, num tooltip: hint da coluna da DataTable.",
       },
     },
     motion: { token: "Token", value: "Valor" },

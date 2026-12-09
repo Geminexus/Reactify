@@ -1,14 +1,22 @@
 import { useId, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 
-import { CellContent, type ColumnConfig } from "./columns";
+import {
+  CellContent,
+  ColumnHeaderText,
+  columnCellClass,
+  columnText,
+  type ColumnConfig,
+} from "./columns";
+import { ColumnHint, hasHint } from "./table-parts";
 import { alignClass, columnAlign } from "./column-rules";
 import { ExpandCell, ExpandedRow, clickableRowClass, rowInteractionProps } from "./row-expansion";
 import { RowRadio } from "./row-radio";
 import type { CellDensity } from "./cell-density";
 import { rowIdAttribute, type useRowFocus } from "./use-row-focus";
 import { cn } from "../../../lib/utils";
-import type { ClassNames } from "../../../lib/customization";
-import type { DataTablePart } from "./data-table";
+import type { ClassNames, ItemDomProps, SlotProps } from "../../../lib/customization";
+import { mergeItemProps } from "../../../lib/item-props";
+import type { DataTablePart, DataTableSlotProps } from "./data-table";
 import { useKit } from "../../../lib/kit-provider";
 import { useFormat } from "../../../lib/use-format";
 import { Checkbox } from "../../../primitives/checkbox";
@@ -83,11 +91,32 @@ export function cardMenuColumn<R>(
   );
 }
 
-/** Rótulo da coluna dentro do cartão (prioridade 2); na tabela larga, o cabeçalho cumpre o papel. */
-export function CardLabel({ header }: { header: string }) {
+/**
+ * Rótulo da coluna dentro do cartão (prioridade 2), com a ajuda (`hint`) ao
+ * lado; na tabela larga, o cabeçalho cumpre o papel. Parte `cardLabel`, mais
+ * o `headerClassName` da coluna.
+ */
+export function CardLabel<R>({
+  column,
+  className,
+  hintClassName,
+}: {
+  column: ColumnConfig<R>;
+  className?: string;
+  hintClassName?: string;
+}) {
   return (
-    <span className="hidden shrink-0 text-meta text-muted-foreground @max-2xl:inline">
-      {header}
+    <span
+      data-slot="data-table-card-label"
+      className={cn(
+        "hidden shrink-0 text-meta text-muted-foreground @max-2xl:inline",
+        hasHint(column) && "@max-2xl:inline-flex @max-2xl:items-center @max-2xl:gap-1",
+        className,
+        column.headerClassName,
+      )}
+    >
+      <ColumnHeaderText column={column} />
+      <ColumnHint column={column} className={hintClassName} />
     </span>
   );
 }
@@ -95,26 +124,31 @@ export function CardLabel({ header }: { header: string }) {
 const noSort = "none";
 
 export interface CardSortSelectProps {
-  columns: ReadonlyArray<{ id: string; header: string }>;
+  columns: ReadonlyArray<{ id: string; header: ReactNode; textValue?: string }>;
   sort?: { id: string; desc: boolean };
   onSortChange: (sort: { id: string; desc: boolean } | undefined) => void;
+  /** A parte `cardSort`. */
+  className?: string;
 }
 
 /** No cartão não há cabeçalho: a ordenação vai para um seletor acima da lista. */
-export function CardSortSelect({ columns, sort, onSortChange }: CardSortSelectProps) {
+export function CardSortSelect({ columns, sort, onSortChange, className }: CardSortSelectProps) {
   const { messages } = useKit();
   const items = [
     { value: noSort, label: messages.noSort },
     ...columns.flatMap((column) => [
-      { value: `${column.id}:asc`, label: messages.sortAscending(column.header) },
-      { value: `${column.id}:desc`, label: messages.sortDescending(column.header) },
+      { value: `${column.id}:asc`, label: messages.sortAscending(columnText(column)) },
+      { value: `${column.id}:desc`, label: messages.sortDescending(columnText(column)) },
     ]),
   ];
   const value = sort ? `${sort.id}:${sort.desc ? "desc" : "asc"}` : noSort;
   const labelId = useId();
 
   return (
-    <div className="hidden flex-wrap items-center gap-x-2 gap-y-1 @max-2xl:flex">
+    <div
+      data-slot="data-table-card-sort"
+      className={cn("hidden flex-wrap items-center gap-x-2 gap-y-1 @max-2xl:flex", className)}
+    >
       <span id={labelId} className="shrink-0 text-ui text-muted-foreground">
         {messages.sortBy}
       </span>
@@ -302,7 +336,7 @@ export function TotalsRow<R>({
               {footer && (
                 <>
                   <span className="hidden text-meta font-normal text-muted-foreground @max-2xl:inline">
-                    {column.header}
+                    <ColumnHeaderText column={column} />
                   </span>
                   <FooterValue column={column} items={items} />
                 </>
@@ -342,6 +376,9 @@ export function RowCard<R>({
   hasActions,
   fixedLayout,
   classNames,
+  index,
+  rowProps,
+  slotProps,
 }: {
   row: R;
   columns: readonly ColumnConfig<R>[];
@@ -380,50 +417,66 @@ export function RowCard<R>({
   hasActions: boolean;
   /** Tabela em layout fixo (`width` em toda coluna de dados): o texto usa a coluna inteira. */
   fixedLayout?: boolean;
-  /** As partes `row`, `card`, `cell` e `expanded` da `DataTable`. */
+  /** As partes `row`, `card`, `cell`, `expanded`, `cardLabel` e `hint` da `DataTable`. */
   classNames?: ClassNames<DataTablePart>;
+  /** A posição da linha na página (o `index` do `rowProps`). */
+  index: number;
+  /** O `rowProps` da `DataTable`. */
+  rowProps?: (
+    item: R,
+    state: { index: number; selected: boolean; expanded: boolean },
+  ) => ItemDomProps | undefined;
+  /** As subpeças das células. */
+  slotProps?: SlotProps<Pick<DataTableSlotProps, "actionMenu" | "statusChip" | "truncatedText">>;
 }) {
   const panelId = useId();
   const colSpan = columns.length + (selectionMode ? 1 : 0) + (renderExpanded ? 1 : 0);
   const menuColumn = cardMenuColumn(columns);
   const isExpanded = !!renderExpanded && expanded;
   const isSelected = !!selectionMode && selected;
+  const kitRowProps = {
+    [rowIdAttribute]: rowId,
+    "aria-selected": selectionMode ? selected : undefined,
+    "data-selected": isSelected || undefined,
+    "data-expanded": isExpanded || undefined,
+    ...rowInteractionProps({
+      onOpen,
+      onToggle: selectionMode && !locked ? onToggleSelected : undefined,
+      // Travada, o clique na linha só abre.
+      selecting: selecting && !locked,
+      hintId: clickHintId,
+      navigable: hasActions,
+      tabIndex: focus.tabIndexOf(rowId),
+      onFocus: () => focus.onRowFocus(rowId),
+      onNavigate: (event) => focus.onRowKeyDown(event, rowId),
+    }),
+    className: cn(
+      "border-b border-border last:border-b-0 @max-2xl:last:border-b hover:bg-muted/50",
+      // Expandida, a linha e o conteúdo formam um bloco só: sem fio entre os
+      // dois na tabela; no cartão, os cantos de baixo passam para o conteúdo.
+      "data-expanded:border-b-0 @max-2xl:data-expanded:rounded-b-none @max-2xl:data-expanded:border-b-0",
+      (onOpen || (selectionMode && !locked)) && clickableRowClass,
+      hasActions && "focus-visible:focus-outline-inset",
+      // A marcada vem antes de `row`: a classe `data-selected:` da instância vence a do
+      // kit. O tingido do cartão vence o `@max-2xl:bg-card` de baixo pela ordem do CSS
+      // (variantes diferentes, o merge mantém as duas).
+      selectionMode && selectedRowClass[selectionMode],
+      rowClassName,
+      classNames?.row,
+      // O cartão vem depois da linha: a classe `@max-2xl:` de `card` vence a do kit.
+      cardRowClass,
+      classNames?.card,
+    ),
+  };
+  // O `rowProps` do app: o kit vence no que põe (o estado e o foco); classes e eventos somam.
+  const trProps = mergeItemProps(
+    kitRowProps,
+    rowProps?.(row, { index, selected: isSelected, expanded: isExpanded }),
+    [rowIdAttribute, "aria-selected", "data-selected", "data-expanded", "tabIndex"],
+  );
   return (
     <>
-      <tr
-        {...{ [rowIdAttribute]: rowId }}
-        aria-selected={selectionMode ? selected : undefined}
-        data-selected={isSelected || undefined}
-        data-expanded={isExpanded || undefined}
-        {...rowInteractionProps({
-          onOpen,
-          onToggle: selectionMode && !locked ? onToggleSelected : undefined,
-          // Travada, o clique na linha só abre.
-          selecting: selecting && !locked,
-          hintId: clickHintId,
-          navigable: hasActions,
-          tabIndex: focus.tabIndexOf(rowId),
-          onFocus: () => focus.onRowFocus(rowId),
-          onNavigate: (event) => focus.onRowKeyDown(event, rowId),
-        })}
-        className={cn(
-          "border-b border-border last:border-b-0 @max-2xl:last:border-b hover:bg-muted/50",
-          // Expandida, a linha e o conteúdo formam um bloco só: sem fio entre os
-          // dois na tabela; no cartão, os cantos de baixo passam para o conteúdo.
-          "data-expanded:border-b-0 @max-2xl:data-expanded:rounded-b-none @max-2xl:data-expanded:border-b-0",
-          (onOpen || (selectionMode && !locked)) && clickableRowClass,
-          hasActions && "focus-visible:focus-outline-inset",
-          // A marcada vem antes de `row`: a classe `data-selected:` da instância vence a do
-          // kit. O tingido do cartão vence o `@max-2xl:bg-card` de baixo pela ordem do CSS
-          // (variantes diferentes, o merge mantém as duas).
-          selectionMode && selectedRowClass[selectionMode],
-          rowClassName,
-          classNames?.row,
-          // O cartão vem depois da linha: a classe `@max-2xl:` de `card` vence a do kit.
-          cardRowClass,
-          classNames?.card,
-        )}
-      >
+      <tr {...trProps}>
         {selectionMode && (
           <SelectionCell
             mode={selectionMode}
@@ -469,16 +522,22 @@ export function RowCard<R>({
                 ? cn("w-12", density.actions, cardActionsCellClass)
                 : cn(density.cell, cardDataCellClass(column, column === menuColumn)),
               classNames?.cell,
+              columnCellClass(column, row),
             )}
           >
             {(column.priority ?? 3) === 2 && column.type !== "actions" && (
-              <CardLabel header={column.header} />
+              <CardLabel
+                column={column}
+                className={classNames?.cardLabel}
+                hintClassName={classNames?.hint}
+              />
             )}
             <CellContent
               column={column}
               row={row}
               rowLabel={label}
               itemHref={column.id === nameColumnId ? itemHref : undefined}
+              slotProps={slotProps}
             />
           </td>
         ))}
