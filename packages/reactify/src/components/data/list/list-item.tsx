@@ -1,39 +1,120 @@
-import type { ReactNode } from "react";
+import {
+  useEffect,
+  useContext,
+  useMemo,
+  useRef,
+  type ComponentProps,
+  type HTMLAttributes,
+  type ReactNode,
+  type Ref,
+} from "react";
+import { motion } from "motion/react";
 
 import type { KitDensity } from "../../../foundations/vocabulary";
 import type { Responsive } from "../../../lib/breakpoints";
+import { disabledReasonText } from "../../../lib/disabled-reason";
+import { warnOnce } from "../../../lib/dev-warning";
 import { SUBTREE_DENSITY, useDensityClass } from "../../../lib/use-density-class";
 import { IconSlot } from "../../../lib/icon-slot";
+import { listItemPresence } from "../../../lib/presence";
 import { cn } from "../../../lib/utils";
-import { resolvePartClass, type ClassNames, type StateAttribute } from "../../../lib/customization";
+import {
+  mergeSlotProps,
+  resolvePartClass,
+  type ClassNames,
+  type StateAttribute,
+} from "../../../lib/customization";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
+import {
+  ListItemActions,
+  ListItemContext,
+  ListItemDescription,
+  ListItemDetails,
+  ListItemMedia,
+  ListItemMeta,
+  ListItemReason,
+  ListItemStatus,
+  ListItemTitle,
+  ListRowContext,
+  listItemGridClass,
+  type ListItemContextValue,
+  type ListItemPartName,
+} from "./list-item-parts";
 
 /** As props do ListItem que aceitam valor por breakpoint. */
 export const listItemResponsiveProps = ["density"] as const;
 
-export interface ListItemProps extends KitCommonProps {
+export interface ListItemProps
+  extends Omit<HTMLAttributes<HTMLElement>, "title" | "children" | "onClick">, KitCommonProps {
+  /** A raiz: uma `div` solta, ou o `li` da linha dentro da `List`. */
+  ref?: Ref<HTMLElement>;
+  /**
+   * Título do item, em UI; quebra linha inteiro, sem corte. Com `title`, o
+   * item é montado por props (e os `children` são o conteúdo extra sob o
+   * texto); sem ele, os `children` são as partes (`ListItemTitle`,
+   * `ListItemDescription`…) e cada uma se posiciona sozinha na grade.
+   */
+  title?: ReactNode;
+  /**
+   * Texto de apoio na linha de baixo: começa na coluna do título e vai até a
+   * borda direita. Quebra inteiro: nunca é cortado.
+   */
+  description?: ReactNode;
+  /** Terceira linha: dados secundários (cliente, data, valor). */
+  details?: ReactNode;
   /** Ícone antes do texto, alinhado à primeira linha do título. Decorativo. */
   icon?: ReactNode;
   /**
    * Mídia antes do texto (avatar, miniatura, placa com ícone), no topo do
    * item. Não é escondida do leitor de tela: um texto `sr-only` dentro dela é
-   * lido. Com `media`, o `icon` não aparece.
+   * lido. Com `media`, o `icon` não aparece. Na forma por props, entra sem
+   * placa nem tamanho; para controlá-los, componha com `ListItemMedia`.
    */
   media?: ReactNode;
-  /** Título do item, em UI; quebra linha inteiro, sem corte. */
-  title: ReactNode;
-  /**
-   * Texto de apoio na linha de baixo: começa na coluna do título e vai até a
-   * borda direita, por baixo do `meta` e das ações. Quebra inteiro: nunca
-   * é cortado.
-   */
-  description?: ReactNode;
-  /** Dado curto à direita do título (data, contagem, indicador), antes das ações. */
+  /** Dado curto à direita do título (data, contagem, indicador), antes das ações; nunca desce. */
   meta?: ReactNode;
+  /**
+   * Situação do registro, em geral um `Chip`. De `sm` do contêiner para cima
+   * fica na ponta, na linha do título; abaixo, em linha própria sob o texto.
+   */
+  status?: ReactNode;
   /** Botões do item, na ponta direita. */
   actions?: ReactNode;
-  /** Conteúdo extra sob a descrição, na mesma largura dela (linha de dados, carimbo). */
+  /** Com `title`: conteúdo extra sob o texto. Sem `title`: as partes do item. */
   children?: ReactNode;
+  /**
+   * O nome do item quando o título não é texto. Com o título em nó e as
+   * `actions` em config (`ListItemActions`), é o nome do menu; sem ele, avisa
+   * em dev e o menu usa `messages.moreActions`.
+   */
+  textValue?: string;
+  /**
+   * Destino ao abrir o item: o título vira o link do `linkRenderer`, e o item
+   * todo é a área de clique. Com `onClick` junto, vale o `href` (aviso em dev).
+   */
+  href?: string;
+  /**
+   * Abre o item na mesma tela: o título vira um botão esticado (Enter e Espaço
+   * abrem). Não é o clique nativo da raiz, que pegaria o das ações e dos links
+   * de dentro.
+   */
+  onClick?: () => void;
+  /**
+   * Item escolhido: o título vai ao peso 600 e o ícone, à cor do texto. Só
+   * isso não basta como sinal: o pai soma um segundo (o fundo e o fio da
+   * linha da List, o visto à direita da opção do Autocomplete). O item
+   * só marca o estado (`data-selected`) para o estilo; na `List`, a linha leva
+   * `aria-current="true"`.
+   */
+  selected?: boolean;
+  /**
+   * Item indisponível: sem link nem clique, as ações inertes, e a mídia, o
+   * título e as ações esmaecem. Com texto, ele é o motivo: aparece como linha
+   * de apoio depois da descrição e é lido pelo leitor de tela. A descrição e
+   * o `meta` ficam com o contraste normal. Na `List`, sem motivo nem
+   * descrição, avisa em dev.
+   */
+  disabled?: boolean | string;
   /**
    * Respiro vertical, na escala de linha. Sem a prop nem padrão (`KitDefaults`), segue o `data-density`
    * do ancestral (`default` sem nenhum). Aceita valor por breakpoint (`{ base:
@@ -41,29 +122,11 @@ export interface ListItemProps extends KitCommonProps {
    * acima do celular volta ao padrão.
    */
   density?: Responsive<KitDensity>;
-  /**
-   * Item escolhido: o título vai ao peso 600 e o ícone, à cor do texto. Só
-   * isso não basta como sinal: o pai soma um segundo (o fundo e o fio da
-   * linha da List, o visto à direita da opção do Autocomplete). O item
-   * só marca o estado (`data-selected`) para o estilo; quem diz a escolha ao
-   * leitor de tela é o pai (a opção do Autocomplete, a linha da List), dono
-   * do papel.
-   */
-  selected?: boolean;
-  /**
-   * Item indisponível: esmaece a mídia, o título e as ações, e as ações ficam
-   * inertes (fora do Tab e do ponteiro). A descrição, o `meta` e o
-   * conteúdo extra (onde vai o motivo) ficam com o contraste normal,
-   * legíveis. O bloqueio do resto da interação (link, clique, opção) é do pai.
-   */
-  disabled?: boolean;
   /** Classes extras na raiz do item. */
   className?: string;
   /**
-   * Classes por parte (`listItemParts`): `media` (a casa da mídia ou do
-   * ícone), `title`, `description`, `meta` e `actions`. A parte que não
-   * aparece não recebe classe. Cada parte aceita texto ou função do estado
-   * (`ListItemClassState`):
+   * Classes por parte (`listItemParts`). A parte que não aparece não recebe
+   * classe. Cada parte aceita texto ou função do estado (`ListItemClassState`):
    * `{ title: ({ selected }) => (selected ? "text-primary" : undefined) }`.
    */
   classNames?: ClassNames<ListItemPart, ListItemClassState>;
@@ -79,7 +142,16 @@ export interface ListItemClassState {
 }
 
 /** As partes do ListItem que aceitam classe em `classNames`. */
-export const listItemParts = ["media", "title", "description", "meta", "actions"] as const;
+export const listItemParts = [
+  "position",
+  "media",
+  "title",
+  "description",
+  "details",
+  "meta",
+  "status",
+  "actions",
+] as const;
 export type ListItemPart = (typeof listItemParts)[number];
 
 /** Os atributos `data-*` estáveis do ListItem (`StateAttribute`), na raiz. */
@@ -89,151 +161,199 @@ export const listItemStates = [
 ] as const satisfies readonly StateAttribute<ListItemPart>[];
 
 /**
- * Conteúdo de um item de lista: ícone ou mídia, título, descrição, `meta`
- * e ações. É só apresentação, sem papel ARIA: a peça que o usa (opção do
- * Autocomplete, linha da List, comando da CommandPalette) dá o papel e o
- * comportamento.
+ * Conteúdo de um item de lista: posição, mídia, título, descrição, detalhes,
+ * `meta`, `status` e ações, numa grade de seis colunas (posição, mídia, texto,
+ * meta, status, ações). Sem papel ARIA próprio: a peça que o usa (opção do
+ * Autocomplete, linha da List, comando da CommandPalette) dá o papel; dentro da
+ * `List`, a raiz é o `li` da linha.
  *
- * Duas linhas numa grade de três colunas (mídia | título | ponta). Na
- * primeira, a mídia, o título e, na ponta, o `meta` e as ações. Na
- * segunda, a descrição e o conteúdo extra, da coluna do título até a borda
- * direita, por baixo da ponta. O ícone e a mídia ficam no topo, na altura da
- * primeira linha do título, em qualquer largura, e a descrição longa quebra
- * quantas linhas precisar.
+ * Duas formas sobre o mesmo desenho. Por props (com `title`), os `children`
+ * são o conteúdo extra sob o texto. Composta (sem `title`), os `children` são
+ * as partes, cada uma posicionada sozinha: `ListItemPosition`, `ListItemMedia`,
+ * `ListItemTitle`, `ListItemDescription`, `ListItemDetails`, `ListItemMeta`,
+ * `ListItemStatus` e `ListItemActions`. Props nativas e eventos chegam à raiz.
  *
- * Desabilitado (`disabled`) esmaece a mídia, o título e as ações, que ficam
- * inertes; a descrição, onde costuma ir o motivo, fica legível.
+ * A mídia ocupa todas as linhas, e a sobra de uma mídia alta vai para a última
+ * linha: o título e a descrição ficam colados em qualquer altura de mídia.
+ *
+ * `href` ou `onClick` fazem o título virar link ou botão esticado (o item todo
+ * é a área de clique). Desabilitado (`disabled`, com ou sem motivo) tira o link
+ * e o clique e esmaece a mídia, o título e as ações.
  *
  * `density` aceita padrão pelo `KitProvider` e pelo `KitDefaults` (chave
  * `ListItem`, ou a `global`); a prop ou o padrão vencem o `data-density` do
  * ancestral. Na mesma chave, `className` e `classNames` somam às da
  * instância.
  *
- * Partes (`listItemParts`): `media` (a casa da mídia ou, sem ela, do ícone),
- * `title`, `description`, `meta` e `actions`. A raiz segue no `className`.
+ * @example
+ * <ListItem title="Pedido 1042" description="Entrega prevista para sexta" meta="há 2 dias" />
+ *
+ * @example
+ * <ListItem href="/produtos/42" textValue="Cadeira de escritório">
+ *   <ListItemMedia size="auto" frame="none" className="w-12 font-mono">CAD-042</ListItemMedia>
+ *   <ListItemTitle>Cadeira de escritório</ListItemTitle>
+ *   <ListItemDescription>Móveis Alfa, Móveis Beta</ListItemDescription>
+ *   <ListItemStatus>Em estoque</ListItemStatus>
+ *   <ListItemActions actions={actions} />
+ * </ListItem>
  */
 export function ListItem(allProps: ListItemProps) {
+  const row = useContext(ListRowContext);
+  // Dentro da List, a densidade da lista vale onde o item não diz nada.
+  const withRowDensity = useMemo(
+    () => ({ ...allProps, density: allProps.density ?? row?.density }),
+    [allProps, row?.density],
+  );
   const {
     icon,
     media,
     title,
     description,
+    details,
     meta,
+    status,
     actions,
     children,
+    textValue,
+    href,
+    onClick,
     density,
     selected = false,
-    disabled = false,
+    disabled: disabledProp = false,
     className,
     classNames,
-  } = useKitDefaults("ListItem", allProps, { density: SUBTREE_DENSITY });
+    ref,
+    ...rest
+  } = useKitDefaults("ListItem", withRowDensity, { density: SUBTREE_DENSITY });
   const densityClassName = useDensityClass(density, "row", "ListItem.density");
-  // Desabilitado esmaece só estas partes: o motivo (na descrição) fica legível (AA).
-  const faded = disabled && "opacity-50";
-  // O estado das classes por função, com os nomes dos `data-*` da raiz.
+  const disabled = Boolean(disabledProp);
+  const reason = disabledReasonText(disabledProp);
+  const composed = title === undefined;
+  const open = onClick ?? row?.onOpen;
   const state: ListItemClassState = { selected, disabled };
-  const part = (name: ListItemPart) => resolvePartClass(classNames?.[name], state);
-  return (
-    // Sem `gap-x`: coluna vazia (sem mídia, sem ponta) não deixa vão. O
-    // espaço entre as colunas é margem da mídia e da ponta.
-    <div
-      data-slot="list-item"
-      data-selected={selected || undefined}
-      data-disabled={disabled || undefined}
-      className={cn(
-        "grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-start",
-        densityClassName,
-        className,
-      )}
-    >
-      {/* A mídia ocupa as duas linhas: a altura dela não empurra a descrição. */}
-      {media ? (
-        <div
-          data-slot="list-item-media"
-          className={cn("col-start-1 row-span-2 row-start-1 mr-3", faded, part("media"))}
-        >
-          {media}
-        </div>
-      ) : icon ? (
-        <IconSlot
-          className={cn(
-            "col-start-1 row-span-2 row-start-1 mr-3 h-lh text-ui",
-            selected ? "text-foreground" : "text-muted-foreground",
-            faded,
-            part("media"),
-          )}
-        >
-          {icon}
-        </IconSlot>
-      ) : null}
-      {/* Escolhido: o título vai ao peso 600, na cor do texto (a cor da marca
-          num título leria como link). O fundo é do pai, que também pinta o
-          destaque do teclado e não deve brigar com ele. */}
-      <span
-        data-slot="list-item-title"
-        className={cn(
-          "col-start-2 row-start-1 text-ui text-foreground [overflow-wrap:anywhere]",
-          selected && "font-semibold",
-          faded,
-          part("title"),
-        )}
-      >
-        {title}
-      </span>
-      {/* A ponta tem a altura de uma linha do título e centra nela o
-          `meta` e as ações: o botão mais alto que a linha transborda para
-          cima e para baixo, sem empurrar a descrição para longe do título. */}
-      {meta || actions ? (
-        <div
-          data-slot="list-item-end"
-          className="col-start-3 row-start-1 ml-3 flex h-lh items-center gap-3 text-ui"
-        >
-          {meta ? (
-            <span
-              data-slot="list-item-meta"
+  const titleSeen = useRef(false);
+  if (href !== undefined && onClick !== undefined) {
+    warnOnce(
+      "ListItem: `href` e `onClick` juntos; vale o `href`. Use um só: `href` para ir a outra página, `onClick` para abrir algo na mesma tela.",
+    );
+  }
+  if (row && disabled && !reason && !description && !composed) {
+    warnOnce(
+      'ListItem: item com `disabled` sem motivo nem `description`; diga o motivo (`disabled="Sem estoque"`), que fica legível e é lido pelo leitor de tela.',
+    );
+  }
+  // Na forma composta, sem `ListItemTitle` não há onde pôr o link nem o botão.
+  const needsTitle = composed && (href !== undefined || open !== undefined) && !disabled;
+  useEffect(() => {
+    if (needsTitle && !titleSeen.current) {
+      warnOnce(
+        "ListItem: `href` ou `onClick` sem `ListItemTitle`; ponha um `ListItemTitle` nos filhos, que leva o link ou o botão.",
+      );
+    }
+  });
+  const context: ListItemContextValue = {
+    title,
+    textValue,
+    href: disabled ? undefined : href,
+    onClick: disabled || href !== undefined ? undefined : onClick,
+    disabled,
+    titleSeen,
+    inList: row !== null,
+    partClass: (name: ListItemPartName) =>
+      cn(
+        name === "title" && selected && "font-semibold",
+        resolvePartClass(classNames?.[name], state),
+        // As `classNames` da List somam às partes que ela também nomeia.
+        name === "media" || name === "actions" || name === "details"
+          ? row?.classNames?.[name]
+          : undefined,
+      ) || undefined,
+  };
+  const interactive = !disabled && (href !== undefined || open !== undefined);
+
+  const rootProps = mergeSlotProps<ComponentProps<"div">>(
+    row?.itemProps as Partial<ComponentProps<"div">> | undefined,
+    rest as Partial<ComponentProps<"div">>,
+  );
+  const rootClass = cn(
+    listItemGridClass,
+    row && "group/list-item relative",
+    row?.rowClassName?.({ selected, interactive }),
+    densityClassName,
+    row?.classNames?.item,
+    rootProps.className,
+    className,
+  );
+  const body = (
+    <ListItemContext value={context}>
+      {composed ? (
+        children
+      ) : (
+        <>
+          {media ? (
+            <ListItemMedia size="auto" frame="none">
+              {media}
+            </ListItemMedia>
+          ) : icon ? (
+            <IconSlot
               className={cn(
-                "flex h-lh shrink-0 items-center text-meta text-muted-foreground tabular-nums",
-                part("meta"),
+                "col-start-2 row-[1/-1] mr-3 h-lh text-ui",
+                selected ? "text-foreground" : "text-muted-foreground",
+                disabled && "opacity-50",
+                context.partClass("media"),
               )}
             >
-              {meta}
-            </span>
+              {icon}
+            </IconSlot>
           ) : null}
-          {actions ? (
+          {/* Escolhido: o título vai ao peso 600, na cor do texto (a cor da marca
+              num título leria como link). */}
+          <ListItemTitle>{title}</ListItemTitle>
+          {description ? <ListItemDescription>{description}</ListItemDescription> : null}
+          {details ? <ListItemDetails>{details}</ListItemDetails> : null}
+          {meta ? <ListItemMeta>{meta}</ListItemMeta> : null}
+          {status ? <ListItemStatus>{status}</ListItemStatus> : null}
+          {actions ? <ListItemActions>{actions}</ListItemActions> : null}
+          {children ? (
+            // Moldura interna do extra da forma por props.
             <div
-              data-slot="list-item-actions"
-              // Desabilitado: as ações ficam inertes (fora do Tab e do ponteiro)
-              // e esmaecem uma vez só: o botão do kit já desabilitado não soma
-              // a própria opacidade à da ponta.
-              inert={disabled || undefined}
-              className={cn(
-                "flex shrink-0 items-center gap-1",
-                disabled && "opacity-50 [&_[data-disabled]]:opacity-100!",
-                part("actions"),
-              )}
+              data-slot="list-item-extra"
+              className="col-start-3 col-end-[-1] row-start-5 mt-0.5 flex min-w-0 flex-col gap-0.5"
             >
-              {actions}
+              {children}
             </div>
           ) : null}
-        </div>
+        </>
+      )}
+      {reason ? <ListItemReason>{reason}</ListItemReason> : null}
+      {row?.divider === "inset" && row.layout !== "grid" ? (
+        // O fio recuado: começa onde o texto começa, qualquer que seja a mídia, e
+        // desce até a borda do item (a sobra do respiro vertical).
+        <span
+          aria-hidden
+          className="pointer-events-none col-start-3 col-end-[-1] row-start-7 -mr-3 -mb-(--density-row-padding-y) self-end border-b border-border group-last/list-item:hidden"
+        />
       ) : null}
-      {/* A linha de baixo: da coluna do título até a borda direita, por baixo da ponta. */}
-      {description || children ? (
-        <div className="col-span-2 col-start-2 row-start-2 mt-0.5 flex min-w-0 flex-col gap-0.5">
-          {description ? (
-            <span
-              data-slot="list-item-description"
-              className={cn(
-                "text-meta [overflow-wrap:anywhere] text-pretty text-muted-foreground",
-                part("description"),
-              )}
-            >
-              {description}
-            </span>
-          ) : null}
-          {children}
-        </div>
-      ) : null}
-    </div>
+    </ListItemContext>
   );
+  const common = {
+    ...rootProps,
+    ref,
+    className: rootClass,
+    "data-slot": "list-item",
+    "data-selected": selected || undefined,
+    "data-disabled": disabled || undefined,
+  };
+  if (row) {
+    return (
+      <motion.li
+        {...(common as object)}
+        {...listItemPresence()}
+        aria-current={selected ? "true" : undefined}
+      >
+        {body}
+      </motion.li>
+    );
+  }
+  return <div {...(common as ComponentProps<"div">)}>{body}</div>;
 }

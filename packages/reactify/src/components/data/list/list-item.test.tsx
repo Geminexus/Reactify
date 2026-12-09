@@ -4,6 +4,13 @@ import userEvent from "@testing-library/user-event";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
 import { ListItem, type ListItemProps } from "./list-item";
+import {
+  ListItemActions,
+  ListItemDescription,
+  ListItemPosition,
+  ListItemTitle,
+  ListRowContext,
+} from "./list-item-parts";
 
 const longDescription =
   "Concilia os contratos de manutenção predial de março com as notas fiscais recebidas, aponta divergências de valor e abre um chamado para cada fornecedor com pendência.";
@@ -73,5 +80,119 @@ describe("ListItem com estado nas classes", () => {
     );
     expect(screen.getByText("Pedido 1042")).toHaveClass("titulo-escolhido");
     expect(actionsBox()).toHaveClass("acoes-inertes");
+  });
+});
+
+describe("ListItem composto", () => {
+  it("href no item composto vira o link do título, com o nome do título", () => {
+    render(
+      <ListItem href="/produtos/42" textValue="Cadeira de escritório">
+        <ListItemTitle>Cadeira de escritório</ListItemTitle>
+        <ListItemDescription>Móveis Alfa</ListItemDescription>
+      </ListItem>,
+    );
+    expect(screen.getByRole("link", { name: "Cadeira de escritório" })).toHaveAttribute(
+      "href",
+      "/produtos/42",
+    );
+  });
+
+  it("onClick abre pelo clique e pelo Enter no botão esticado", async () => {
+    const onClick = vi.fn();
+    render(
+      <ListItem onClick={onClick}>
+        <ListItemTitle>Pedido 1042</ListItemTitle>
+      </ListItem>,
+    );
+    const button = screen.getByRole("button", { name: "Pedido 1042" });
+    await userEvent.click(button);
+    expect(onClick).toHaveBeenCalledTimes(1);
+    button.focus();
+    await userEvent.keyboard("{Enter}");
+    expect(onClick).toHaveBeenCalledTimes(2);
+  });
+
+  it("onClick por props e props nativas chegam à raiz, sem tomar o clique da raiz", async () => {
+    const onClick = vi.fn();
+    const onPointerEnter = vi.fn();
+    render(
+      <ListItem
+        title="Pedido 1042"
+        onClick={onClick}
+        data-testid="item"
+        onPointerEnter={onPointerEnter}
+      />,
+    );
+    await userEvent.hover(screen.getByTestId("item"));
+    expect(onPointerEnter).toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Pedido 1042" }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('disabled="Sem estoque" mostra o motivo e não navega nem abre', async () => {
+    const onClick = vi.fn();
+    render(
+      <ListItem title="Cadeira" disabled="Sem estoque" onClick={onClick} href="/produtos/42" />,
+    );
+    expect(screen.getByText("Sem estoque")).toBeInTheDocument();
+    expect(screen.queryByRole("link")).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+    await userEvent.click(screen.getByText("Cadeira"));
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("título em nó com actions em config e sem textValue gera console.error", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <ListItem>
+        <ListItemTitle>
+          <strong>Cadeira</strong>
+        </ListItemTitle>
+        <ListItemActions actions={[{ id: "edit", label: "Editar", onSelect: () => {} }]} />
+      </ListItem>,
+    );
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("textValue"));
+    expect(screen.getByRole("button", { name: "Mais ações" })).toBeInTheDocument();
+    error.mockRestore();
+  });
+
+  it("textValue nomeia o menu de ações quando o título é um nó", () => {
+    render(
+      <ListItem title={<strong>Cadeira</strong>} textValue="Cadeira de escritório">
+        <ListItemActions actions={[{ id: "edit", label: "Editar", onSelect: () => {} }]} />
+      </ListItem>,
+    );
+    expect(
+      screen.getByRole("button", { name: "Ações de Cadeira de escritório" }),
+    ).toBeInTheDocument();
+  });
+
+  it("href sem ListItemTitle na forma composta avisa em dev", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <ListItem href="/produtos/42">
+        <ListItemDescription>Sem título</ListItemDescription>
+      </ListItem>,
+    );
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("ListItemTitle"));
+    error.mockRestore();
+  });
+
+  it("dentro da List a raiz é o li, com aria-current e a posição do contexto", () => {
+    render(
+      <ListRowContext value={{ layout: "simple", divider: "none", position: 21, onOpen: () => {} }}>
+        <ul>
+          <ListItem selected>
+            <ListItemPosition />
+            <ListItemTitle>Mais vendido</ListItemTitle>
+          </ListItem>
+        </ul>
+      </ListRowContext>,
+    );
+    const li = screen.getByRole("listitem");
+    expect(li).toHaveAttribute("aria-current", "true");
+    expect(li).toHaveAttribute("data-slot", "list-item");
+    expect(screen.getByText("21")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Mais vendido" })).toBeInTheDocument();
   });
 });
