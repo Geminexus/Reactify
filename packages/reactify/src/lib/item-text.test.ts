@@ -11,6 +11,10 @@ describe("textOf", () => {
     expect(textOf(12, undefined, "X")).toBe("12");
   });
 
+  it("junta lista de texto e número", () => {
+    expect(textOf(["Pedidos ", 3], undefined, "X")).toBe("Pedidos 3");
+  });
+
   it("usa o textValue quando o rótulo não é texto", () => {
     expect(textOf(createElement("b", null, "Novo"), "Novo", "X")).toBe("Novo");
   });

@@ -14,6 +14,13 @@ export function textOf(
 ): string | undefined {
   if (typeof label === "string") return label;
   if (typeof label === "number") return String(label);
+  // Lista só de texto e número (JSX `Pedidos {n}`): vira o texto juntado.
+  if (
+    Array.isArray(label) &&
+    label.every((part) => typeof part === "string" || typeof part === "number")
+  ) {
+    return label.join("");
+  }
   if (textValue !== undefined) return textValue;
   // Vazio (sem rótulo) não é erro de uso: não há texto a pedir.
   if (label === null || label === undefined || typeof label === "boolean") return undefined;
