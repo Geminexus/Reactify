@@ -1,11 +1,12 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
-import { List, type ListProps } from "./list";
+import { List, type ListBaseProps, type ListItemContent, type ListProps } from "./list";
 import { ListItem } from "./list-item";
 import { ListItemActions, ListItemDescription, ListItemTitle } from "./list-item-parts";
+import { stubIntersectionObserver } from "../../../test/intersection-observer";
 
 interface Row {
   id: string;
@@ -441,6 +442,135 @@ describe("List composta e config", () => {
     expect(screen.getByText("Sem estoque")).toBeInTheDocument();
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
     expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+});
+
+describe("List com rolagem infinita", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const orders = Array.from({ length: 3 }, (_, index) => ({
+    id: `pd_${index + 1}`,
+    name: `Pedido ${index + 1}`,
+  }));
+
+  type OrderListProps = Partial<ListBaseProps<Row>> & {
+    render?: (row: Row) => ListItemContent;
+  };
+
+  function OrderList({ render: toItem, ...props }: OrderListProps) {
+    return (
+      <List
+        label="Pedidos"
+        items={orders}
+        render={toItem ?? ((row) => ({ id: row.id, title: row.name }))}
+        {...props}
+      />
+    );
+  }
+
+  // A sentinela é o irmão logo depois do `ul`.
+  function sentinel() {
+    return screen.getByRole("list", { name: "Pedidos" }).nextElementSibling as Element;
+  }
+
+  it("chama onEndReached com a sentinela à vista, uma vez por estado", () => {
+    const { intersect } = stubIntersectionObserver();
+    const onEndReached = vi.fn();
+    const { rerender } = render(<OrderList hasMore onEndReached={onEndReached} />);
+
+    expect(onEndReached).not.toHaveBeenCalled();
+    intersect(sentinel(), true);
+    expect(onEndReached).toHaveBeenCalledTimes(1);
+    // Renderizar de novo no mesmo estado não chama outra vez.
+    rerender(<OrderList hasMore onEndReached={onEndReached} />);
+    expect(onEndReached).toHaveBeenCalledTimes(1);
+    // Sair e voltar à vista é estado novo.
+    intersect(sentinel(), false);
+    intersect(sentinel(), true);
+    expect(onEndReached).toHaveBeenCalledTimes(2);
+  });
+
+  it("não chama com loadingMore, com loadMoreError nem sem hasMore", () => {
+    const { intersect } = stubIntersectionObserver();
+    const onEndReached = vi.fn();
+    const { rerender } = render(<OrderList hasMore loadingMore onEndReached={onEndReached} />);
+    intersect(sentinel(), true);
+
+    rerender(<OrderList hasMore loadMoreError={new Error("x")} onEndReached={onEndReached} />);
+    rerender(<OrderList hasMore={false} onEndReached={onEndReached} />);
+
+    expect(onEndReached).not.toHaveBeenCalled();
+  });
+
+  it("chama de novo quando a carga termina com a sentinela ainda à vista", () => {
+    const { intersect } = stubIntersectionObserver();
+    const onEndReached = vi.fn();
+    const { rerender } = render(<OrderList hasMore onEndReached={onEndReached} />);
+    intersect(sentinel(), true);
+    expect(onEndReached).toHaveBeenCalledTimes(1);
+
+    rerender(<OrderList hasMore loadingMore onEndReached={onEndReached} />);
+    expect(screen.getByRole("list", { name: "Pedidos" })).toHaveAttribute("aria-busy", "true");
+    const more = [...orders, { id: "pd_4", name: "Pedido 4" }];
+    rerender(<OrderList items={more} hasMore onEndReached={onEndReached} />);
+
+    expect(onEndReached).toHaveBeenCalledTimes(2);
+  });
+
+  it("o erro mostra o detalhe e o Tentar de novo chama onEndReached", async () => {
+    stubIntersectionObserver();
+    const onEndReached = vi.fn();
+    render(
+      <OrderList
+        hasMore
+        loadMoreError={{ detail: "O servidor demorou demais." }}
+        onEndReached={onEndReached}
+      />,
+    );
+
+    expect(screen.getByText("O servidor demorou demais.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
+    expect(onEndReached).toHaveBeenCalledTimes(1);
+  });
+
+  it("o foco do Tentar de novo que some vai ao primeiro item novo", async () => {
+    stubIntersectionObserver();
+    const error = new Error("x");
+    const ItemsWithLinks = (props: OrderListProps) => (
+      <OrderList
+        render={(row) => ({ id: row.id, title: row.name, href: `/pedidos/${row.id}` })}
+        {...props}
+      />
+    );
+    const { rerender } = render(
+      <ItemsWithLinks hasMore loadMoreError={error} onEndReached={() => {}} />,
+    );
+    screen.getByRole("button", { name: "Tentar de novo" }).focus();
+
+    rerender(<ItemsWithLinks hasMore loadingMore onEndReached={() => {}} />);
+    const more = [...orders, { id: "pd_4", name: "Pedido 4" }];
+    rerender(<ItemsWithLinks items={more} hasMore onEndReached={() => {}} />);
+
+    expect(screen.getByRole("link", { name: "Pedido 4" })).toHaveFocus();
+  });
+
+  it("endLabel aparece com hasMore={false} e false não mostra nada", () => {
+    stubIntersectionObserver();
+    const { rerender } = render(<OrderList hasMore={false} onEndReached={() => {}} />);
+    expect(screen.getByText("Não há mais itens.")).toBeInTheDocument();
+
+    rerender(<OrderList hasMore={false} endLabel={false} onEndReached={() => {}} />);
+    expect(screen.queryByText("Não há mais itens.")).not.toBeInTheDocument();
+  });
+
+  it("hasMore sem onEndReached avisa em dev", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<OrderList hasMore />);
+
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("`onEndReached`"));
     error.mockRestore();
   });
 });
