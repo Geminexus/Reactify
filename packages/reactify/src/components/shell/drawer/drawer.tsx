@@ -64,6 +64,12 @@ export const drawerStates = [
     values: ["temporary", "permanent", "rail"],
     when: "O modo em uso (`mode`, já resolvido por breakpoint).",
   },
+  {
+    part: "root",
+    attr: "data-location",
+    values: ["start", "end"],
+    when: "O lado da tela (`location`).",
+  },
   { part: "root", attr: "data-expanded", when: "Rail aberto: fixado ou com o ponteiro em cima." },
   {
     part: ["root", "railToggle"],
@@ -355,6 +361,7 @@ export function Drawer(allProps: DrawerProps) {
           // do conteúdo mais o `px-3` do item). Recolhido, centraliza como o
           // botão do rail.
           <div
+            data-slot="drawer-header"
             className={cn(
               "flex shrink-0 items-center gap-2 py-3",
               collapsed ? "justify-center px-0" : "px-5",
@@ -366,6 +373,7 @@ export function Drawer(allProps: DrawerProps) {
           </div>
         )}
         <div
+          data-slot="drawer-content"
           className={cn(
             "min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-2",
             // Aberta, a barra fina tem o espaço reservado: quando a lista passa
@@ -395,6 +403,7 @@ export function Drawer(allProps: DrawerProps) {
         {toggle}
         {hasContent(footerNode) && (
           <div
+            data-slot="drawer-footer"
             className={cn(
               "flex shrink-0 flex-col justify-center border-t border-sidebar-border py-3",
               collapsed ? "items-center px-0" : "px-5",
@@ -650,6 +659,7 @@ function DrawerRail({
     <div className="shrink-0 p-2">
       <button
         type="button"
+        data-slot="drawer-rail-toggle"
         // O nome troca entre fixar e soltar; sem `aria-pressed`, que duplicaria
         // o estado que o nome já diz. O visual sai do `data-pinned`.
         data-pinned={pinned || undefined}

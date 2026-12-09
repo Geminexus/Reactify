@@ -200,7 +200,9 @@ export const Estreita = meta.story({
     actions: [],
   },
   play: async ({ canvasElement }) => {
-    const container = canvasElement.querySelector("[data-slot='page'] > [data-slot='container']");
+    const container = canvasElement.querySelector(
+      "[data-slot='page'] > [data-slot='page-container']",
+    );
     if (!container) throw new Error("contêiner da página não encontrado");
     // 768px: o `max-w-3xl`; a vitrine em desktop é mais larga que isso.
     await expect(container.getBoundingClientRect().width).toBe(768);

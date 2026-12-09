@@ -1,7 +1,13 @@
 import { useEffect, type ComponentProps, type ReactNode } from "react";
 
 import { useAppShell } from "../app-shell/app-shell-context";
-import { hasContent, renderSlot, type ClassNames, type Slots } from "../../../lib/customization";
+import {
+  hasContent,
+  renderSlot,
+  type ClassNames,
+  type Slots,
+  type StateAttribute,
+} from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { KitIcon } from "../../../lib/kit-icon";
@@ -24,6 +30,16 @@ export const appBarParts = [
   "endButton",
 ] as const;
 export type AppBarPart = (typeof appBarParts)[number];
+
+/** Os atributos `data-*` estáveis da AppBar (`StateAttribute`), na raiz. */
+export const appBarStates = [
+  {
+    part: "root",
+    attr: "data-variant",
+    values: ["docked", "floating", "inset"],
+    when: "O acabamento em vigor: o `variant` dado ou, sem ele, `inset` dentro de um `AppShell` `inset` (no desktop) e `docked` no resto.",
+  },
+] as const satisfies readonly StateAttribute<AppBarPart>[];
 
 /** O que o slot `menuButton` recebe: o estado da drawer `start` do shell. */
 export interface AppBarMenuButtonVars {
@@ -194,6 +210,7 @@ export function AppBar(allProps: AppBarProps) {
         renderSlot(slots?.menuButton, { open: menuOpen, setOpen: setMenuOpen }, () => (
           <button
             type="button"
+            data-slot="app-bar-menu-button"
             aria-label={messages.openMenu}
             aria-haspopup={target === "temporary" ? "dialog" : undefined}
             aria-expanded={menuOpen}
@@ -209,6 +226,7 @@ export function AppBar(allProps: AppBarProps) {
         ))}
       {hasContent(brand) && (
         <div
+          data-slot="app-bar-brand"
           className={cn(
             "shrink-0 items-center gap-2 text-ui font-semibold",
             // Com o botão de menu, abaixo de `sm` a marca sai e o título fica
@@ -246,6 +264,7 @@ export function AppBar(allProps: AppBarProps) {
       )}
       {hasContent(actions) && (
         <div
+          data-slot="app-bar-actions"
           className={cn(
             "flex shrink-0 items-center gap-2",
             !hasContent(title) && !hasContent(children) && "ms-auto",

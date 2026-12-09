@@ -534,3 +534,90 @@ describe("ToastCard", () => {
     expect(onDismiss).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("toast.custom", () => {
+  it("desenha o conteúdo do app sem o cartão do kit", async () => {
+    render(<Toaster />);
+
+    act(() => {
+      toast.custom(() => <div>Recibo do pedido PED-1042</div>);
+    });
+
+    const content = await screen.findByText("Recibo do pedido PED-1042");
+    expect(content.closest("[data-slot=toast]")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Fechar notificação" })).not.toBeInTheDocument();
+  });
+
+  it("close() fecha o toast e chama o onClose com dismiss", async () => {
+    const onClose = vi.fn();
+    render(<Toaster />);
+
+    act(() => {
+      toast.custom(({ close }) => <button onClick={close}>Abrir recibo</button>, { onClose });
+    });
+
+    fireEvent.click(await screen.findByRole("button", { name: "Abrir recibo" }));
+
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Abrir recibo" })).not.toBeInTheDocument(),
+    );
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledWith("dismiss");
+  });
+
+  it("o render recebe o id, e o mesmo id substitui o toast na tela", async () => {
+    render(<Toaster />);
+    let received: unknown;
+
+    act(() => {
+      toast.custom(
+        ({ id }) => {
+          received = id;
+          return <div>Enviando a fatura</div>;
+        },
+        { id: "fatura" },
+      );
+    });
+    expect(await screen.findByText("Enviando a fatura")).toBeInTheDocument();
+    expect(received).toBe("fatura");
+
+    act(() => {
+      toast.custom(() => <div>Fatura enviada</div>, { id: "fatura" });
+    });
+
+    expect(await screen.findByText("Fatura enviada")).toBeInTheDocument();
+    expect(screen.queryByText("Enviando a fatura")).not.toBeInTheDocument();
+  });
+
+  it("com title, o anúncio é o título e o conteúdo sai do anúncio", async () => {
+    render(<Toaster />);
+
+    act(() => {
+      toast.custom(() => <div>PED-1042 · R$ 120,00</div>, { title: "Pedido pago" });
+    });
+
+    const content = await screen.findByText("PED-1042 · R$ 120,00");
+    expect(content.closest("[aria-live=off]")).not.toBeNull();
+    expect(screen.getByText("Pedido pago")).toHaveClass("sr-only");
+  });
+});
+
+describe("Toast: ação com rótulo em nó", () => {
+  it("o nome do botão é o textValue", async () => {
+    render(<Toaster />);
+
+    act(() => {
+      toast("Pedido arquivado", {
+        action: {
+          label: <strong>Desfazer</strong>,
+          textValue: "Desfazer arquivamento",
+          onSelect: () => {},
+        },
+      });
+    });
+
+    expect(
+      await screen.findByRole("button", { name: "Desfazer arquivamento" }),
+    ).toBeInTheDocument();
+  });
+});

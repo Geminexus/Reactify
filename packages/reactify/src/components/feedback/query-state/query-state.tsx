@@ -1,4 +1,10 @@
-import { cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
+import {
+  cloneElement,
+  isValidElement,
+  type ComponentPropsWithRef,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 
 import { ActionButton, type IdlessAction } from "../../actions/action-bar/action-button";
 import { Button } from "../../actions/button/button";
@@ -6,7 +12,13 @@ import { Alert } from "../alert/alert";
 import { Skeleton, type SkeletonProps } from "../skeleton/skeleton";
 import { LoadingRegion } from "../skeleton/loading-region";
 import type { DataStateInput } from "../../../lib/data-state";
-import { hasContent, renderSlot, type ClassNames, type Slots } from "../../../lib/customization";
+import {
+  hasContent,
+  renderSlot,
+  type ClassNames,
+  type Slots,
+  type StateAttribute,
+} from "../../../lib/customization";
 import type { DistributiveOmit } from "../../../lib/distributive-omit";
 import { useAnnounceWhenSlow } from "../../../lib/announcer";
 import { warnOnce } from "../../../lib/dev-warning";
@@ -60,7 +72,13 @@ export type QueryStateSlots = Slots<{
   forbidden: { error: unknown };
 }>;
 
-export interface QueryStateProps<T> extends KitCommonProps {
+/**
+ * As props do QueryState. As nativas de `div` (`id`, `data-*`, eventos, `ref`)
+ * vão à raiz do estado em tela, como o `className`; num estado desenhado por
+ * slot, a um invólucro sem caixa (`display: contents`) em volta do slot.
+ */
+export interface QueryStateProps<T>
+  extends Omit<ComponentPropsWithRef<"div">, "children" | "className">, KitCommonProps {
   /**
    * Estado da busca (`DataStateInput`): o resultado do TanStack Query serve
    * direto. Só `status` é obrigatório; sem `refetch`, o erro não oferece
@@ -93,14 +111,33 @@ export interface QueryStateProps<T> extends KitCommonProps {
    * Classes por parte (`queryStateParts`) dos estados de vazio e de erro:
    * `icon`, `title`, `description` e `action`. No erro com o dado antigo em
    * tela, `title` e `action` vão ao aviso e ao botão de tentar de novo, e
-   * `description` ao detalhe.
+   * `description` ao detalhe. `refreshing` é a marca "Atualizando" sobre o
+   * conteúdo, durante uma nova busca.
    */
   classNames?: ClassNames<QueryStatePart>;
 }
 
 /** As partes do QueryState que aceitam classe em `classNames`. */
-export const queryStateParts = ["icon", "title", "description", "action"] as const;
+export const queryStateParts = ["icon", "title", "description", "action", "refreshing"] as const;
 export type QueryStatePart = (typeof queryStateParts)[number];
+
+/** Os `data-*` de estado do QueryState, na raiz do estado em tela. */
+export const queryStateStates = [
+  {
+    part: "root",
+    attr: "data-status",
+    values: ["pending", "error", "forbidden", "empty", "success"],
+    when: "O estado em tela: carregando, erro, sem acesso (403), vazio ou o conteúdo.",
+  },
+  {
+    part: "root",
+    attr: "data-fetching",
+    when: "Nova busca em andamento com o conteúdo em tela (`isFetching`).",
+  },
+] as const satisfies readonly StateAttribute<QueryStatePart>[];
+
+type QueryStateStatus = (typeof queryStateStates)[0]["values"][number];
+type RootProps = Omit<ComponentPropsWithRef<"div">, "children" | "className">;
 
 // Objeto de preset x nó: um array de nós também é `object`, e um elemento
 // também; só o objeto simples com `preset` é preset.
@@ -129,9 +166,9 @@ function defaultIsEmpty(data: unknown): boolean {
   return data === null || data === undefined || (Array.isArray(data) && data.length === 0);
 }
 
-function DefaultSkeleton({ className }: { className?: string }) {
+function DefaultSkeleton({ className, ...props }: RootProps & { className?: string }) {
   return (
-    <LoadingRegion className={cn("flex flex-col gap-3", className)}>
+    <LoadingRegion {...props} className={cn("flex flex-col gap-3", className)}>
       <div className="flex flex-col gap-3">
         <Skeleton className="h-6 w-1/3" />
         <Skeleton className="h-4 w-full" />
@@ -145,29 +182,32 @@ function EmptyView({
   config,
   className,
   classNames,
-}: {
+  ...props
+}: RootProps & {
   config: EmptyConfig;
   className?: string;
   classNames?: ClassNames<QueryStatePart>;
 }) {
   const { action } = config;
   return (
-    <Empty className={cn("motion-fade-in border", className)}>
-      <EmptyHeader>
+    <Empty {...props} className={cn("motion-fade-in border", className)}>
+      <EmptyHeader data-slot="query-state-header">
         {config.icon && (
-          <EmptyMedia variant="icon" className={classNames?.icon}>
+          <EmptyMedia data-slot="query-state-icon" variant="icon" className={classNames?.icon}>
             <IconSlot className="[&_svg:not([class*='size-'])]:size-6">{config.icon}</IconSlot>
           </EmptyMedia>
         )}
-        <EmptyTitle className={classNames?.title}>{config.title}</EmptyTitle>
+        <EmptyTitle data-slot="query-state-title" className={classNames?.title}>
+          {config.title}
+        </EmptyTitle>
         {config.description && (
-          <EmptyDescription className={classNames?.description}>
+          <EmptyDescription data-slot="query-state-description" className={classNames?.description}>
             {config.description}
           </EmptyDescription>
         )}
       </EmptyHeader>
       {action && action.show !== false && (
-        <EmptyContent>
+        <EmptyContent data-slot="query-state-content">
           <ActionButton
             action={action}
             variant="flat"
@@ -205,11 +245,28 @@ function RetryButton({
   );
 }
 
-// O estado desenhado por slot com a classe do `hide` num invólucro; `contents`
-// não cria caixa, então fora da faixa escondida o layout não muda.
-function withSlotHide(slot: unknown, hidden: string, node: ReactNode): ReactNode {
-  if (slot === undefined || !hidden || node == null) return node;
-  return <div className={cn("contents", hidden)}>{node}</div>;
+// O estado desenhado por slot com a classe do `hide` e as props nativas num
+// invólucro; `contents` não cria caixa, então fora da faixa escondida o layout
+// não muda. Sem nenhum dos dois, o slot entra sem invólucro.
+function withSlotRoot(
+  slot: unknown,
+  hidden: string,
+  native: RootProps,
+  status: QueryStateStatus,
+  node: ReactNode,
+): ReactNode {
+  if (slot === undefined || node == null) return node;
+  if (!hidden && Object.keys(native).length === 0) return node;
+  return (
+    <div
+      {...native}
+      data-slot="query-state"
+      data-status={status}
+      className={cn("contents", hidden)}
+    >
+      {node}
+    </div>
+  );
 }
 
 /**
@@ -229,8 +286,10 @@ function withSlotHide(slot: unknown, hidden: string, node: ReactNode): ReactNode
  * `slots` troca o conteúdo de cada estado (`loading`, `empty`, `error`,
  * `forbidden`); com `slots.loading` em nó e `skeleton` juntos, o slot vence e
  * o aviso sai no console. `className` é a raiz do estado em tela; as partes
- * (`queryStateParts`) são `icon`, `title`, `description` e `action`. Ambos
- * somam aos dos padrões (chave `QueryState` do `KitDefaults`).
+ * (`queryStateParts`) são `icon`, `title`, `description`, `action` e
+ * `refreshing`. Ambos somam aos dos padrões (chave `QueryState` do
+ * `KitDefaults`). As props nativas e a `ref` vão à mesma raiz; o estado em
+ * tela sai em `data-status` (`queryStateStates`).
  */
 export function QueryState<T>(allProps: QueryStateProps<T>) {
   const {
@@ -243,12 +302,17 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
     children,
     className: ownClassName,
     classNames,
+    ...native
   } = useKitDefaults("QueryState", { ...allProps, hide: false });
   // O `hide` à parte: vai à raiz de cada estado e, no estado desenhado por
   // slot (que não recebe `className`), a um invólucro.
   const hidden = useHideFromDefaults("QueryState", allProps.hide);
   const className = cn(ownClassName, hidden) || undefined;
-  const bySlot = (slot: unknown, node: ReactNode) => withSlotHide(slot, hidden, node);
+  const bySlot = (slot: unknown, status: QueryStateStatus, node: ReactNode) =>
+    withSlotRoot(slot, hidden, native, status, node);
+  // A raiz de cada estado: as props nativas, o `data-slot` e o estado.
+  const root = (status: QueryStateStatus) =>
+    ({ ...native, "data-slot": "query-state", "data-status": status }) as RootProps;
   const { status, data, error, isFetching = false, refetch } = query;
   const { messages, icons } = useKit();
   const errorTitle = errorMessage ?? messages.loadError;
@@ -266,29 +330,42 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
     // Slot em nó também é o lugar do carregando: fica na região que anuncia.
     if (slotNode) {
       return hasContent(loadingSlot) ? (
-        <LoadingRegion hideContent={false} className={className}>
+        <LoadingRegion {...root("pending")} hideContent={false} className={className}>
           {loadingSlot}
         </LoadingRegion>
       ) : null;
     }
     return bySlot(
       loadingSlot,
+      "pending",
       <>
         {renderSlot(loadingSlot, {}, () => {
-          if (skeleton === undefined) return <DefaultSkeleton className={className} />;
+          if (skeleton === undefined) {
+            return <DefaultSkeleton {...root("pending")} className={className} />;
+          }
+          // O esqueleto do kit é a raiz: fica com o `data-slot` dele.
           if (isSkeletonPreset(skeleton)) {
-            return <Skeleton {...skeleton} className={cn(className, skeleton.className)} />;
+            return (
+              <Skeleton
+                {...skeleton}
+                {...native}
+                data-status="pending"
+                className={cn(className, skeleton.className)}
+              />
+            );
           }
           // `null` e `false` pedem sem esqueleto: nada é desenhado.
           if (!hasContent(skeleton)) return null;
           // O `<Skeleton preset>` do kit já anuncia: embrulhar daria duas regiões.
           if (isPresetElement(skeleton)) {
             return cloneElement(skeleton, {
+              ...native,
+              "data-status": "pending",
               className: cn(className, skeleton.props.className),
-            });
+            } as Partial<SkeletonProps>);
           }
           return (
-            <LoadingRegion hideContent={false} className={className}>
+            <LoadingRegion {...root("pending")} hideContent={false} className={className}>
               {skeleton}
             </LoadingRegion>
           );
@@ -303,7 +380,7 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
     // Refetch em segundo plano que falhou: o dado antigo continua em tela, com aviso.
     if (data !== undefined && !forbidden) {
       return (
-        <div className={cn("flex flex-col gap-3", className)}>
+        <div {...root("error")} className={cn("flex flex-col gap-3", className)}>
           <Alert
             tone="danger"
             title={errorTitle}
@@ -321,14 +398,20 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
     if (forbidden) {
       return bySlot(
         slots?.forbidden,
+        "forbidden",
         renderSlot(slots?.forbidden, { error }, () => (
-          <Empty className={cn("border", className)} role="alert">
-            <EmptyHeader>
-              <EmptyMedia variant="icon" className={classNames?.icon}>
+          <Empty {...root("forbidden")} className={cn("border", className)} role="alert">
+            <EmptyHeader data-slot="query-state-header">
+              <EmptyMedia data-slot="query-state-icon" variant="icon" className={classNames?.icon}>
                 {icons.forbidden}
               </EmptyMedia>
-              <EmptyTitle className={classNames?.title}>{messages.noAccessTitle}</EmptyTitle>
-              <EmptyDescription className={classNames?.description}>
+              <EmptyTitle data-slot="query-state-title" className={classNames?.title}>
+                {messages.noAccessTitle}
+              </EmptyTitle>
+              <EmptyDescription
+                data-slot="query-state-description"
+                className={classNames?.description}
+              >
                 {messages.noAccessDescription}
               </EmptyDescription>
             </EmptyHeader>
@@ -338,19 +421,31 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
     }
     return bySlot(
       slots?.error,
+      "error",
       renderSlot(slots?.error, { error, detail, refetch }, () => (
-        <Empty className={cn("border", className)} role="alert">
-          <EmptyHeader>
-            <EmptyMedia variant="icon" className={cn("text-destructive", classNames?.icon)}>
+        <Empty {...root("error")} className={cn("border", className)} role="alert">
+          <EmptyHeader data-slot="query-state-header">
+            <EmptyMedia
+              data-slot="query-state-icon"
+              variant="icon"
+              className={cn("text-destructive", classNames?.icon)}
+            >
               {icons.danger}
             </EmptyMedia>
-            <EmptyTitle className={classNames?.title}>{errorTitle}</EmptyTitle>
+            <EmptyTitle data-slot="query-state-title" className={classNames?.title}>
+              {errorTitle}
+            </EmptyTitle>
             {detail && (
-              <EmptyDescription className={classNames?.description}>{detail}</EmptyDescription>
+              <EmptyDescription
+                data-slot="query-state-description"
+                className={classNames?.description}
+              >
+                {detail}
+              </EmptyDescription>
             )}
           </EmptyHeader>
           {refetch && (
-            <EmptyContent>
+            <EmptyContent data-slot="query-state-content">
               <RetryButton refetch={refetch} className={classNames?.action} />
             </EmptyContent>
           )}
@@ -364,8 +459,14 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
     const config = empty ?? { title: messages.emptyTitle };
     return bySlot(
       slots?.empty,
+      "empty",
       renderSlot(slots?.empty, { config }, () => (
-        <EmptyView config={config} className={className} classNames={classNames} />
+        <EmptyView
+          {...root("empty")}
+          config={config}
+          className={className}
+          classNames={classNames}
+        />
       )),
     );
   }
@@ -373,11 +474,19 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
   // Montar aqui é a troca do esqueleto pelo conteúdo: entra com fade curto.
   // Numa nova busca o nó fica o mesmo, e o conteúdo não pisca de novo.
   return (
-    <div className={cn("motion-fade-in flex flex-col gap-2", className)}>
+    <div
+      {...root("success")}
+      data-fetching={isFetching || undefined}
+      className={cn("motion-fade-in flex flex-col gap-2", className)}
+    >
       {isFetching && (
         <p
           aria-hidden
-          className="flex items-center gap-1.5 self-end text-meta text-muted-foreground"
+          data-slot="query-state-refreshing"
+          className={cn(
+            "flex items-center gap-1.5 self-end text-meta text-muted-foreground",
+            classNames?.refreshing,
+          )}
         >
           <KitIcon
             name="loading"

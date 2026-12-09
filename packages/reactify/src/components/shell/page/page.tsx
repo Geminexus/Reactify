@@ -9,13 +9,20 @@ import {
 
 import { PageHeader, hasPageHeader } from "./page-header";
 import type { ActionConfig } from "../../actions/action-menu/action-menu";
+import type { ActionBarProps } from "../../actions/action-bar/action-bar";
 import { Alert, type AlertProps } from "../../feedback/alert/alert";
 import { SaveBar, useSaveBarPlacement, type SaveBarProps } from "../../feedback/save-bar/save-bar";
 import { Tabs, type TabsProps } from "../../navigation/tabs/tabs";
 import { gutterClass } from "../../../lib/page-gutter";
 import { Container, type ContainerWidth } from "../row/row";
 import { cn } from "../../../lib/utils";
-import { hasContent, type ClassNames, type Slots } from "../../../lib/customization";
+import {
+  hasContent,
+  type ClassNames,
+  type SlotProps,
+  type Slots,
+  type StateAttribute,
+} from "../../../lib/customization";
 import { warnRenamedProp } from "../../../lib/dev-warning";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { observeResize } from "../../../lib/resize-store";
@@ -48,6 +55,60 @@ export const pageParts = [
   "content",
 ] as const;
 export type PagePart = (typeof pageParts)[number];
+
+/** Os atributos `data-*` estáveis da Page (`StateAttribute`). */
+export const pageStates = [
+  {
+    part: "root",
+    attr: "data-width",
+    values: ["full", "contained", "narrow"],
+    when: "A largura do conteúdo (`width`).",
+  },
+  {
+    part: "header",
+    attr: "data-header-variant",
+    values: ["plain", "surface"],
+    when: "A aparência do cabeçalho (`headerVariant`).",
+  },
+  {
+    part: "header",
+    attr: "data-stuck",
+    when: "Com `stickyHeader`, o cabeçalho está preso no topo agora (o conteúdo rolou por baixo dele).",
+  },
+] as const satisfies readonly StateAttribute<PagePart>[];
+
+/**
+ * As subpeças do kit que a Page desenha, para o `slotProps`. Somam às do kit e
+ * vencem os padrões da `ActionBar`.
+ */
+export interface PageSlotProps {
+  /**
+   * A barra de ações do cabeçalho (`actions` e `primaryAction`): `variant`,
+   * `overflowBelow`, `className`, `classNames`, `itemProps` e `slotProps`.
+   */
+  actionBar: Pick<
+    ActionBarProps,
+    "variant" | "overflowBelow" | "className" | "classNames" | "itemProps" | "slotProps"
+  >;
+}
+
+/** O que o slot `header` recebe: as partes do cabeçalho e o padrão. */
+export interface PageHeaderSlotVars {
+  /** O cabeçalho padrão do kit, para envolver ou reaproveitar. */
+  renderDefault: () => ReactNode;
+  title?: ReactNode;
+  description?: ReactNode;
+  /**
+   * A trilha que vai dentro do cabeçalho (`breadcrumbsPlacement="bottom"`).
+   * Com `top`, a trilha fica acima do cabeçalho, fora do slot, e aqui vem
+   * `undefined`.
+   */
+  breadcrumbs?: ReactNode;
+  /** As ações já resolvidas (a barra do kit ou o `slots.actions`); `null` sem ações. */
+  renderActions: () => ReactNode;
+  /** Se o cabeçalho está preso no topo agora (com `stickyHeader`). */
+  stuck: boolean;
+}
 
 export interface PageProps
   extends Omit<ComponentProps<"div">, "title" | "children">, KitCommonProps {
@@ -88,13 +149,37 @@ export interface PageProps
   classNames?: ClassNames<PagePart>;
   /**
    * Conteúdo das partes: `title` e `description` recebem o texto e o padrão
-   * (`renderDefault`); `actions` recebe `renderActions`.
+   * (`renderDefault`); `actions` recebe `renderActions`. `header` troca o
+   * conteúdo do cabeçalho inteiro (`PageHeaderSlotVars`) e o kit mantém o
+   * `<header>` em volta: preso com `stickyHeader`, a altura em
+   * `--page-header-height`, o lugar da `saveBar`, a sangria até as calhas e
+   * a aparência do `headerVariant` (troque-a por `classNames.header`). Vale
+   * mesmo sem `title`. Os slots `title`, `description` e `actions` seguem
+   * valendo dentro do `renderDefault`.
+   *
+   * @example
+   * slots={{ header: ({ title, renderActions, stuck }) => (
+   *   <div className="flex items-center gap-3">
+   *     <h1 className={stuck ? "text-ui" : "text-heading"}>{title}</h1>
+   *     {renderActions()}
+   *   </div>
+   * ) }}
    */
   slots?: Slots<{
     title: { title: ReactNode };
     description: { description: ReactNode };
     actions: { renderActions: () => ReactNode };
+    header: PageHeaderSlotVars;
   }>;
+  /**
+   * Props das subpeças do kit (`PageSlotProps`): `actionBar`, a barra de
+   * ações do cabeçalho. Aceita padrão pelo `KitDefaults` (chave `Page`); a
+   * instância vence.
+   *
+   * @example
+   * <Page title="Pedidos" actions={actions} slotProps={{ actionBar: { overflowBelow: false } }} />
+   */
+  slotProps?: SlotProps<PageSlotProps>;
   /**
    * Linha de identificação ao lado do título: o código curto do registro
    * ("Nº 4F2A9C", em mono tabular) e o carimbo de estado. A tela monta; o kit
@@ -143,7 +228,7 @@ function useStickyHeaderHeight(root: HTMLElement | null, enabled: boolean): numb
   useLayoutEffect(() => {
     const header = enabled
       ? root?.querySelector<HTMLElement>(
-          ":scope > [data-slot='container'] > [data-slot='page-header']",
+          ":scope > [data-slot='page-container'] > [data-slot='page-header']",
         )
       : null;
     if (!header) {
@@ -184,6 +269,7 @@ export function Page(allProps: PageProps) {
     className,
     classNames,
     slots,
+    slotProps,
     children,
     style,
     ref: forwardedRef,
@@ -219,6 +305,7 @@ export function Page(allProps: PageProps) {
     stickyHeader,
     classNames,
     slots,
+    slotProps,
   };
 
   return (
@@ -235,7 +322,9 @@ export function Page(allProps: PageProps) {
         className,
       )}
     >
+      {/* Moldura interna: o `Container` com a largura (interno, sem parte). */}
       <Container
+        data-slot="page-container"
         width={width}
         gutters={false}
         className={cn("flex flex-col gap-5", fill && "h-full min-h-0")}
@@ -249,12 +338,14 @@ export function Page(allProps: PageProps) {
           />
         )}
         {breadcrumbsPlacement === "top" && hasContent(breadcrumbs) && (
-          <div className={classNames?.breadcrumbs}>{breadcrumbs}</div>
+          <div data-slot="page-breadcrumbs" className={classNames?.breadcrumbs}>
+            {breadcrumbs}
+          </div>
         )}
         {hasPageHeader(headerProps) && <PageHeader {...headerProps} />}
 
         {alerts && alerts.length > 0 && (
-          <div className={cn("flex flex-col gap-2", classNames?.alerts)}>
+          <div data-slot="page-alerts" className={cn("flex flex-col gap-2", classNames?.alerts)}>
             {alerts.map(({ id, ...alert }) => (
               <Alert key={id} {...alert} />
             ))}
@@ -262,12 +353,15 @@ export function Page(allProps: PageProps) {
         )}
 
         {tabs && (
-          <div className={classNames?.tabs}>
+          <div data-slot="page-tabs" className={classNames?.tabs}>
             <Tabs {...tabs} />
           </div>
         )}
 
-        <div className={cn("min-w-0", fill && "flex min-h-0 flex-1 flex-col", classNames?.content)}>
+        <div
+          data-slot="page-content"
+          className={cn("min-w-0", fill && "flex min-h-0 flex-1 flex-col", classNames?.content)}
+        >
           {children}
         </div>
 

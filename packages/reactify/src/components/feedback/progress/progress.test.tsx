@@ -92,8 +92,8 @@ describe("Progress classNames", () => {
     );
 
     const bar = screen.getByRole("progressbar", { name: "Importando pedidos" });
-    expect(bar.querySelector("circle:not([data-slot])")).toHaveClass("custom-track");
-    expect(bar.querySelector("[data-slot=progress-ring-indicator]")).toHaveClass(
+    expect(bar.querySelector("circle[data-slot=progress-track]")).toHaveClass("custom-track");
+    expect(bar.querySelector("circle[data-slot=progress-indicator]")).toHaveClass(
       "custom-indicator",
     );
   });

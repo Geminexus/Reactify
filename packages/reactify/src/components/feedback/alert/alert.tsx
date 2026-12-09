@@ -1,7 +1,9 @@
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
+  type ComponentPropsWithRef,
   type CSSProperties,
   type PointerEvent,
   type ReactNode,
@@ -24,7 +26,7 @@ import {
 import { IconSlot } from "../../../lib/icon-slot";
 import { withoutBreakpoints, type Responsive } from "../../../lib/breakpoints";
 import { useResponsiveClasses, type ResponsiveTables } from "../../../lib/responsive-classes";
-import type { ClassNames } from "../../../lib/customization";
+import type { ClassNames, StateAttribute } from "../../../lib/customization";
 import { cn } from "../../../lib/utils";
 import { useKit } from "../../../lib/kit-provider";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
@@ -364,7 +366,43 @@ function useExitOnClose({
 export const alertParts = ["icon", "title", "content", "actions", "close"] as const;
 export type AlertPart = (typeof alertParts)[number];
 
-export interface AlertProps extends KitCommonProps {
+/** Os `data-*` de estado do Alert, para estilo por CSS. */
+export const alertStates = [
+  {
+    part: "root",
+    attr: "data-tone",
+    values: ["info", "success", "warning", "danger"],
+    when: "O tom em vigor (`tone`).",
+  },
+  {
+    part: "root",
+    attr: "data-variant",
+    values: ["tonal", "outlined", "flat"],
+    when: "A superfície em vigor (`variant`).",
+  },
+] as const satisfies readonly StateAttribute<AlertPart>[];
+
+// O que a raiz (`motion.div`) controla: o arrasto e a animação são do kit, e
+// `title`, `color` e `children` são props do aviso, não atributos nativos.
+type AlertNativeProps = Omit<
+  ComponentPropsWithRef<"div">,
+  | "title"
+  | "color"
+  | "children"
+  | "className"
+  | "onDrag"
+  | "onDragStart"
+  | "onDragEnd"
+  | "onAnimationStart"
+  | "onAnimationEnd"
+  | "onAnimationIteration"
+>;
+
+/**
+ * As props do Alert. As nativas de `div` (`id`, `data-*`, `aria-*`, eventos,
+ * `ref`) chegam à raiz; o arrasto e a animação ficam com o kit.
+ */
+export interface AlertProps extends AlertNativeProps, KitCommonProps {
   /**
    * Tom do aviso: escolhe o ícone padrão, a cor e o anúncio (`danger` e
    * `warning` são anunciados na hora). Padrão: `info`.
@@ -453,6 +491,7 @@ export interface AlertProps extends KitCommonProps {
  *
  * Partes (`alertParts`): `icon`, `title`, `content`, `actions` e `close`.
  * `className` é o aviso; `className` e `classNames` somam aos dos padrões.
+ * As props nativas de `div` e a `ref` chegam à raiz; estados em `alertStates`.
  */
 export function Alert(allProps: AlertProps) {
   const {
@@ -474,6 +513,10 @@ export function Alert(allProps: AlertProps) {
     onOpenChange,
     onExited,
     dismissLabel,
+    ref,
+    style,
+    onPointerDown,
+    ...rest
   } = useKitDefaults("Alert", allProps, { density: SUBTREE_DENSITY });
   const accepted = alertResponsiveProps;
   const variant = withoutBreakpoints(variantProp, "Alert.variant", accepted) ?? "tonal";
@@ -508,6 +551,16 @@ export function Alert(allProps: AlertProps) {
   // Ícone padrão de cada tom (`icons` do kit): a cor nunca é a única pista do tom.
   const iconNode = icon === false ? null : (icon ?? icons[tone]);
   const [scope, animate] = useAnimate<HTMLDivElement>();
+  // A animação mede e move a raiz pelo `scope`; a `ref` do app recebe o mesmo elemento.
+  const rootRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      // O `scope` do motion tipa o `current` como só leitura; ele é a ref da raiz.
+      (scope as { current: HTMLDivElement | null }).current = node;
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    },
+    [scope, ref],
+  );
   const dragControls = useDragControls();
   const [dragging, setDragging] = useState(false);
 
@@ -526,7 +579,8 @@ export function Alert(allProps: AlertProps) {
   }
 
   function startDrag(event: PointerEvent<HTMLDivElement>) {
-    if (!open) return;
+    onPointerDown?.(event);
+    if (!closable || !open || event.defaultPrevented) return;
     if (event.target instanceof Element && event.target.closest(INTERACTIVE_SELECTOR)) return;
     dragControls.start(event);
   }
@@ -552,9 +606,13 @@ export function Alert(allProps: AlertProps) {
 
   return (
     <motion.div
-      ref={scope}
       role={tone === "danger" || tone === "warning" ? "alert" : "status"}
-      style={{ ...surface.style, ...accent }}
+      data-slot="alert"
+      data-tone={tone}
+      data-variant={variant}
+      {...rest}
+      ref={rootRef}
+      style={{ ...surface.style, ...accent, ...style }}
       className={cn(
         "flex w-full items-start border text-ui",
         boxDensity,
@@ -573,16 +631,30 @@ export function Alert(allProps: AlertProps) {
       dragListener={false}
       dragControls={dragControls}
       dragMomentum={false}
-      onPointerDown={closable ? startDrag : undefined}
+      onPointerDown={closable || onPointerDown ? startDrag : undefined}
       onDragStart={() => setDragging(true)}
       onDragEnd={handleDragEnd}
     >
       {iconNode && <IconSlot className={cn("h-5", classNames?.icon)}>{iconNode}</IconSlot>}
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        {title && <div className={cn("font-semibold break-words", classNames?.title)}>{title}</div>}
-        {children && <div className={cn("break-words", classNames?.content)}>{children}</div>}
+        {title && (
+          <div
+            data-slot="alert-title"
+            className={cn("font-semibold break-words", classNames?.title)}
+          >
+            {title}
+          </div>
+        )}
+        {children && (
+          <div data-slot="alert-content" className={cn("break-words", classNames?.content)}>
+            {children}
+          </div>
+        )}
         {actions && (
-          <div className={cn("mt-2 flex flex-wrap items-center gap-2", classNames?.actions)}>
+          <div
+            data-slot="alert-actions"
+            className={cn("mt-2 flex flex-wrap items-center gap-2", classNames?.actions)}
+          >
             {typeof actions === "function" ? actions({ close: () => requestClose() }) : actions}
           </div>
         )}

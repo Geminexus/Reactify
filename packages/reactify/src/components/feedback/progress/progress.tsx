@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { ComponentPropsWithRef, CSSProperties } from "react";
 import { Progress as ProgressRoot } from "@base-ui/react/progress";
 
 import {
@@ -9,7 +9,7 @@ import {
 } from "../../../primitives/progress";
 import { progressToneTokens } from "../../../foundations/progress-colors";
 import { isKitTone, type KitColor } from "../../../foundations/vocabulary";
-import type { ClassNames } from "../../../lib/customization";
+import type { ClassNames, StateAttribute } from "../../../lib/customization";
 import { cn } from "../../../lib/utils";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
@@ -35,7 +35,14 @@ const sizePixels = {
 // Abaixo desse diâmetro a porcentagem não cabe dentro do anel.
 const RING_VALUE_MIN = 56;
 
-export interface ProgressProps extends KitCommonProps {
+/**
+ * As props do Progress. As nativas de `div` (`id`, `data-*`, eventos, `ref`)
+ * chegam à raiz; o valor, o `role` e os `aria-value*` são do kit.
+ */
+export interface ProgressProps
+  extends
+    Omit<ComponentPropsWithRef<"div">, "children" | "color" | "className" | "defaultValue">,
+    KitCommonProps {
   /**
    * O que está andando ("Importando pedidos"); é o nome acessível. Sem ele, o
    * nome é `messages.loading` ("Carregando") e o rótulo fica oculto.
@@ -91,6 +98,31 @@ export interface ProgressProps extends KitCommonProps {
 export const progressParts = ["label", "track", "indicator", "value"] as const;
 export type ProgressPart = (typeof progressParts)[number];
 
+/** Os `data-*` de estado do Progress (escritos pelo Base UI), para estilo por CSS. */
+export const progressStates = [
+  {
+    part: ["root", "label", "track", "indicator", "value"],
+    attr: "data-indeterminate",
+    when: "Sem `value`: não se sabe quanto falta.",
+  },
+  {
+    part: ["root", "label", "track", "indicator", "value"],
+    attr: "data-progressing",
+    when: "Com `value` abaixo de `max`.",
+  },
+  {
+    part: ["root", "label", "track", "indicator", "value"],
+    attr: "data-complete",
+    when: "`value` chegou a `max`.",
+  },
+  {
+    part: "root",
+    attr: "data-type",
+    values: ["linear", "circular"],
+    when: "A forma em vigor (`type`): barra ou anel.",
+  },
+] as const satisfies readonly StateAttribute<ProgressPart>[];
+
 // O tom vira o token de `progressToneTokens`, o mesmo que `contrast.test.ts`
 // confere a 3:1 contra o trilho e as superfícies nos dois temas.
 function strokeStyle(color: KitColor): CSSProperties & { "--progress-color": string } {
@@ -128,6 +160,7 @@ function Ring({
         r={RING.radius}
         fill="none"
         strokeWidth={RING.stroke}
+        data-slot="progress-track"
         className={cn("stroke-border", classNames?.track)}
       />
       <circle
@@ -140,7 +173,7 @@ function Ring({
         pathLength={100}
         strokeDasharray={100}
         strokeDashoffset={value === null ? undefined : 100 - Math.min(100, Math.max(0, value))}
-        data-slot="progress-ring-indicator"
+        data-slot="progress-indicator"
         className={cn(
           "stroke-(--progress-color)",
           value === null
@@ -163,6 +196,7 @@ function Ring({
  *
  * Partes (`progressParts`): `label`, `track`, `indicator` e `value`.
  * `className` é a raiz; `className` e `classNames` somam aos dos padrões.
+ * As props nativas de `div` e a `ref` chegam à raiz; estados em `progressStates`.
  */
 export function Progress(allProps: ProgressProps) {
   const { messages } = useKit();
@@ -179,6 +213,8 @@ export function Progress(allProps: ProgressProps) {
     color = "progress",
     className,
     classNames,
+    style: styleProp,
+    ...rest
   } = useKitDefaults("Progress", allProps);
   const label = labelProp ?? messages.loading;
   const hideLabel = hideLabelProp ?? labelProp === undefined;
@@ -206,9 +242,11 @@ export function Progress(allProps: ProgressProps) {
   };
   const customText = formatValue !== undefined || max !== 100;
   const rootProps = {
+    ...rest,
     value: current,
     max,
     "data-slot": "progress",
+    "data-type": type,
     // Indeterminado: sem texto próprio, fica o padrão do Base UI (nunca vazio).
     getAriaValueText:
       customText && current !== null
@@ -222,6 +260,7 @@ export function Progress(allProps: ProgressProps) {
     ...strokeStyle(color),
     "--progress-ring-default": `${ringPixels}px`,
     "--progress-track-height": `${trackPixels}px`,
+    ...styleProp,
   };
 
   if (circular) {

@@ -1,7 +1,12 @@
 import { useState, type ComponentProps, type CSSProperties } from "react";
 
 import { Button } from "../../actions/button/button";
-import { renderSlot, type ClassNames, type Slots } from "../../../lib/customization";
+import {
+  renderSlot,
+  type ClassNames,
+  type Slots,
+  type StateAttribute,
+} from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
@@ -15,6 +20,17 @@ export const saveBarParts = ["indicator", "text", "actions", "discard", "save"] 
 export type SaveBarPart = (typeof saveBarParts)[number];
 
 export type SaveBarPlacement = "bottom" | "bottom-start" | "bottom-end" | "top";
+
+/** Os `data-*` de estado da SaveBar, para estilo por CSS. */
+export const saveBarStates = [
+  {
+    part: "root",
+    attr: "data-placement",
+    values: ["bottom", "bottom-start", "bottom-end", "top"],
+    when: "A posição em vigor (`placement`).",
+  },
+  { part: "root", attr: "data-saving", when: "Gravando (`saving` ou a `Promise` do `onSave`)." },
+] as const satisfies readonly StateAttribute<SaveBarPart>[];
 
 // Alinhamento na coluna do conteúdo, por posição.
 const alignClasses: Record<SaveBarPlacement, string> = {
@@ -162,6 +178,7 @@ export function SaveBar(allProps: SaveBarProps) {
       aria-label={messages.unsavedChangesLabel}
       data-slot="save-bar"
       data-placement={placement}
+      data-saving={saving || undefined}
       {...rest}
       style={{ ...offsetStyles[placement], ...style }}
       className={cn(
@@ -173,6 +190,7 @@ export function SaveBar(allProps: SaveBarProps) {
       {renderSlot(slots?.indicator, vars, () => (
         <span
           aria-hidden
+          data-slot="save-bar-indicator"
           className={cn(
             "size-2 shrink-0 rounded-full bg-state-warning-solid",
             classNames?.indicator,
@@ -184,11 +202,17 @@ export function SaveBar(allProps: SaveBarProps) {
         // (`flex-wrap`). O texto parte de uma base de 10rem e cresce: o
         // indicador fica ao lado da primeira linha, nunca órfão, e o texto
         // longo quebra dentro da própria coluna.
-        <p className={cn("min-w-0 flex-1 basis-40 text-ui text-foreground", classNames?.text)}>
+        <p
+          data-slot="save-bar-text"
+          className={cn("min-w-0 flex-1 basis-40 text-ui text-foreground", classNames?.text)}
+        >
           {messages.unsavedChanges}
         </p>
       ))}
-      <div className={cn("ms-auto flex shrink-0 items-center gap-2", classNames?.actions)}>
+      <div
+        data-slot="save-bar-actions"
+        className={cn("ms-auto flex shrink-0 items-center gap-2", classNames?.actions)}
+      >
         {renderSlot(slots?.discard, vars, () => (
           <Button
             variant="text"

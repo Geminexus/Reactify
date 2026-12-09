@@ -64,15 +64,18 @@ export {
   toast,
   Toaster,
   toastParts,
+  toastStates,
   type ToastAction,
   type ToastApi,
   type ToastCloseReason,
+  type ToastCustomOptions,
   type ToastId,
   type ToastOptions,
   type ToastPart,
   type ToastPosition,
   type ToasterProps,
   type ToastPromiseMessages,
+  type ToastRenderApi,
   type ToastTone,
 } from "./components/feedback/toast/toast";
 

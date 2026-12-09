@@ -413,7 +413,11 @@ export function Pagination(allProps: PaginationProps) {
             onClick={() => setPage(page - 1)}
           />
         </PaginationItem>
-        <PaginationItem className={cn(summaryClass, classNames?.summary)} aria-live="polite">
+        <PaginationItem
+          data-slot="pagination-summary"
+          className={cn(summaryClass, classNames?.summary)}
+          aria-live="polite"
+        >
           {renderSlot(slots?.summary, { page, pageCount }, summaryText)}
         </PaginationItem>
         {isNumbers &&
