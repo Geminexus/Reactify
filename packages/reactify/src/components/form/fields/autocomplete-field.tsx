@@ -643,12 +643,8 @@ export function AutocompleteFieldRenderer({
   };
 
   const busy = config.loading || remote.status === "loading";
-  const emptyText = emptyMessage(
-    messages,
-    remote.status,
-    config.minQueryLength ?? 0,
-    formatCount(config.minQueryLength ?? 0),
-  );
+  const minQuery = config.minQueryLength ?? 0;
+  const emptyText = emptyMessage(messages, remote.status, minQuery, formatCount(minQuery));
   // `maxChips` só vale com `multiple` e a partir de 1; inválido = sem limite.
   const maxChips =
     multiple && config.maxChips !== undefined && config.maxChips >= 1 ? config.maxChips : undefined;

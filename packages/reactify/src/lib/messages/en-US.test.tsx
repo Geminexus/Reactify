@@ -115,6 +115,11 @@ describe("enUSMessages", () => {
   it("o catálogo pt-BR usa o singular", () => {
     expect(defaultMessages.searchTooShort("1", 1)).toBe("Digite ao menos 1 letra para buscar.");
     expect(defaultMessages.counterOver(1)).toBe("Acima do limite de 1 caractere");
+    expect(defaultMessages.counterOver(5)).toBe("Acima do limite de 5 caracteres");
+    expect(defaultMessages.counterOver(0)).toBe("Acima do limite de 0 caracteres");
+    expect(defaultMessages.maxLength("0", 0)).toBe("Use no máximo 0 caracteres.");
+    expect(defaultMessages.maxItems("0", 0)).toBe("Escolha no máximo 0 opções.");
+    expect(defaultMessages.searchTooShort("3", 3)).toBe("Digite ao menos 3 letras para buscar.");
     expect(defaultMessages.minLength("1", 1)).toBe("Use ao menos 1 caractere.");
     expect(defaultMessages.minItems("1", 1)).toBe("Escolha ao menos 1 opção.");
   });
