@@ -21,7 +21,7 @@ export default defineComponentDoc({
   slug: "bottom-nav",
   category: "casca",
   summary:
-    "A navegação do celular: uma pílula fixa no pé da tela com os links `mobile` da mesma config da Drawer.",
+    "A navegação do celular: uma pílula fixa no pé da tela com os links, ações e grupos `mobile` da mesma config da Drawer.",
   // Na miniatura, a barra sai do `fixed` e fica no fluxo, com largura de celular.
   thumbnail: <BottomNav nav={navegacao} activeId="pedidos" className="static w-[24rem]" />,
   thumbnailScale: 0.6,
@@ -31,7 +31,7 @@ export default defineComponentDoc({
     props: [
       {
         title: "No AppShell, com o Mais",
-        text: "Na `mobileNav` do `AppShell`, a barra lê a `nav` da casca e aparece só abaixo do `mobileBreakpoint` (768px, `md`). Os links sem `mobile: true` ficam no botão Mais, que abre a drawer `start`. O quadro abre na largura Celular.",
+        text: "Na `mobileNav` do `AppShell`, a barra lê a `nav` da casca e aparece só abaixo do `mobileBreakpoint` (768px, `md`). Os links sem `mobile: true` ficam no botão Mais, que abre a drawer `start`. Ação e grupo também entram na barra com `mobile: true`: a ação roda o `onSelect`, e o grupo abre o menu para cima. O item desabilitado com motivo segue focável e diz o motivo (mouse, foco e toque). `itemProps` põe eventos e `data-*` em cada item. O quadro abre na largura Celular.",
         example: exampleRef(
           "bottom-nav-mais-na-casca",
           { "mais-na-casca.tsx": maisNaCasca, "loja.tsx": loja },

@@ -6,6 +6,7 @@ import entregasDoDia from "../../../examples/list/entregas-do-dia.example.tsx?ra
 import estados from "../../../examples/list/estados.example.tsx?raw";
 import listItem from "../../../examples/list/list-item.example.tsx?raw";
 import produtosEmGrade from "../../../examples/list/produtos-em-grade.example.tsx?raw";
+import produtosPorCodigo from "../../../examples/list/produtos-por-codigo.example.tsx?raw";
 import { tasks, type Task } from "../../../examples/list/tarefas";
 import tarefasDados from "../../../examples/list/tarefas.ts?raw";
 import tarefasDaEquipe from "../../../examples/list/tarefas-da-equipe.example.tsx?raw";
@@ -136,6 +137,15 @@ export default defineComponentDoc({
         ),
       },
       {
+        title: "Código à esquerda, preload e numeração",
+        text: '`mediaSize="auto"` e `mediaFrame="none"` deixam o código do produto ocupar a mídia, em fonte mono por `classNames.media`. `itemProps` põe eventos e `data-*` no `li` de cada item: aqui o ponteiro dispara o preload. `ordered` numera a lista (`start` muda o primeiro número, útil na página 2). Para um item próprio, `renderItem` com `getItemId` devolve um `ListItem` composto com `ListItemTitle`, `ListItemDescription`, `ListItemDetails` e as outras partes.',
+        example: exampleRef(
+          "list-produtos-por-codigo",
+          { "produtos-por-codigo.tsx": produtosPorCodigo },
+          "wide",
+        ),
+      },
+      {
         title: "Carregando, vazio e erro",
         text: "`loading` sem itens desenha o esqueleto; com itens, eles ficam e aparece a marca Atualizando. `empty` diz o que falta e a ação que resolve, e a `query` com erro oferece Tentar de novo.",
         example: exampleRef(
@@ -154,6 +164,7 @@ export default defineComponentDoc({
     ],
     notes: [
       "A lista tem o nome do `label`; cada item é um `li`.",
+      "Na `List`, o `ListItem` é o próprio `li`; `ordered` usa `ol`, e a raiz é uma `div` que recebe `className` e as props nativas.",
       'O item atual (`selected`) marca `aria-current="true"`.',
       "O item desabilitado não abre e o menu dele sai do Tab; diga o motivo na `description`.",
     ],

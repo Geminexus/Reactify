@@ -380,7 +380,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `AppBar` | A barra do topo da casca: botão de menu, marca, título, uma busca no meio e as ações à direita. | `@geminexus/reactify` |
 | `AppShell` | A casca da tela: barra do topo, painéis laterais, conteúdo e a navegação do celular, numa grade só. | `@geminexus/reactify` |
 | `AutocompleteField` | Busca entre muitas opções enquanto digita, sem caixa nem acento. | `@geminexus/reactify` |
-| `BottomNav` | A navegação do celular: uma pílula fixa no pé da tela com os links `mobile` da mesma config da Drawer. | `@geminexus/reactify` |
+| `BottomNav` | A navegação do celular: uma pílula fixa no pé da tela com os links, ações e grupos `mobile` da mesma config da Drawer. | `@geminexus/reactify` |
 | `Breadcrumbs` | A trilha até a página atual, a partir de links prontos. Recolhe o meio num menu quando é longa e mostra o nome inteiro do nível cortado. | `@geminexus/reactify` |
 | `Button` | Dispara uma ação ou leva a outra página. Diz por que está desabilitado, mostra o carregando e confirma antes de destruir. | `@geminexus/reactify` |
 | `ButtonToggle` | Botões que ficam marcados: a forma de ver uma lista, o período de um relatório, o estilo do texto. Um ou vários, com o motivo do item bloqueado. | `@geminexus/reactify` |
@@ -413,7 +413,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `Metric` | Um número com nome, em algarismos tabulares, com a variação contra o período anterior dita em texto e não só na cor. | `@geminexus/reactify` |
 | `NavIconBadge` | O ícone com o selo da contagem no canto, como no rail e na `BottomNav`. | `@geminexus/reactify` |
 | `NavItemLabel` | O rótulo de um item próprio com a contagem: o número aparece, e o leitor de tela ouve o nome inteiro. | `@geminexus/reactify` |
-| `NavList` | A lista que a `Drawer` desenha, para pôr a mesma navegação noutro painel: seções com rótulo, grupos em acordeão ou flyout, contagem, item desabilitado com o motivo e o ativo pela rota. | `@geminexus/reactify` |
+| `NavList` | A lista que a `Drawer` desenha, para pôr a mesma navegação noutro painel: seções com rótulo, grupos em acordeão ou flyout, contagem, item desabilitado com o motivo (focável, dito na dica e na descrição acessível), ação em qualquer nível (`onSelect`, `badge`, `disabled`), `itemProps` com eventos e `data-*` por item (preload) e o ativo pela rota. | `@geminexus/reactify` |
 | `NumberField` | Um número exato, com − e + nas pontas e as setas do teclado, parando em `min` e `max`. | `@geminexus/reactify` |
 | `OtpField` | Um código curto, uma casa por dígito; colar preenche todas. | `@geminexus/reactify` |
 | `Page` | A estrutura de uma página do app: trilha, cabeçalho com título e ações, avisos, abas, conteúdo e a barra de salvar. | `@geminexus/reactify` |
@@ -1286,8 +1286,22 @@ começo. Para ligar o estado à URL, use `state` + `onStateChange`. O
 
 O `render` converte o registro no item: `title`, `description`, `media`,
 `details` (a linha de dados sob a descrição), `status` (o carimbo),
-`actions`, `href` ou `onClick`, `selected` e `disabled`. O item desabilitado
-não abre e tem as ações inertes; diga o motivo na `description`.
+`actions`, `href` ou `onClick`, `selected` e `disabled`. O `title` e a `description`
+aceitam `ReactNode` (passe `textValue` com o texto puro, que nomeia o menu de
+ações). O item desabilitado não abre e tem as ações inertes; `disabled` aceita
+o motivo em texto, mostrado sob a descrição.
+
+- A raiz é uma `div` (props nativas, `ref` e `className` vão nela); o `ul` (ou
+  `ol`) fica em `classNames.list`, e cada item é o próprio `li`.
+- `itemProps(item, state)` põe eventos e `data-*` no `li` (preload no
+  `onPointerEnter`). `ordered` numera (`start` muda o primeiro número).
+  `mediaSize` e `mediaFrame` ajustam a mídia (código no lugar do ícone:
+  `mediaSize="auto" mediaFrame="none"`).
+- Item próprio: `renderItem` com `getItemId`, devolvendo um `ListItem`
+  composto com `ListItemTitle`, `ListItemDescription`, `ListItemDetails`,
+  `ListItemMedia`, `ListItemMeta`, `ListItemStatus` e `ListItemActions`.
+- `slotProps.queryState` e `slotProps.actionMenu` configuram o esqueleto, o
+  vazio e o menu de ações.
 
 - `onItemClick(item)` abre na mesma tela o item sem `href` nem `onClick`
   próprios.
