@@ -417,7 +417,7 @@ export function AppShell(allProps: AppShellProps) {
           className={cn(
             // A folga da `mobileNav` fica na raiz: o grid inteiro, rodapé
             // incluído, termina acima da navegação fixa.
-            "grid w-full grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[auto_minmax(0,1fr)_auto] bg-background pb-(--shell-bottom-inset)",
+            "grid w-full grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[auto_minmax(0,1fr)_auto] bg-background pb-[max(var(--shell-bottom-inset),env(safe-area-inset-bottom,0px))]",
             // Com o documento rolando, a raiz cresce com o conteúdo (no mínimo a
             // tela); senão fica na altura da tela e só o `main` rola.
             documentScroll ? "min-h-dvh" : "h-dvh overflow-hidden",
@@ -432,7 +432,7 @@ export function AppShell(allProps: AppShellProps) {
           <a
             href="#conteudo"
             className={cn(
-              "sr-only z-50 rounded-md bg-background px-3 py-2 text-ui focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:focus-outline",
+              "sr-only z-50 rounded-md bg-background px-3 py-2 text-ui focus:not-sr-only focus:fixed focus:top-[max(--spacing(2),env(safe-area-inset-top,0px))] focus:start-[max(--spacing(2),env(safe-area-inset-left,0px))] focus:focus-outline",
               classNames?.skipLink,
             )}
           >
@@ -516,7 +516,12 @@ export function AppShell(allProps: AppShellProps) {
             // do conteúdo, que reserva a folga embaixo. A `BottomNav` também é
             // fixa; a caixa segue fixa para valer com uma `mobileNav` qualquer e
             // para `classNames.mobileNav` mover a posição e o `z-index`.
-            <div className={cn("fixed inset-x-0 bottom-0 z-30", classNames?.mobileNav)}>
+            <div
+              className={cn(
+                "fixed inset-x-0 bottom-0 z-30 pb-[env(safe-area-inset-bottom,0px)] ps-[env(safe-area-inset-left,0px)] pe-[env(safe-area-inset-right,0px)]",
+                classNames?.mobileNav,
+              )}
+            >
               <ShellRegionContext.Provider value="mobileNav">
                 {mobileNav}
               </ShellRegionContext.Provider>

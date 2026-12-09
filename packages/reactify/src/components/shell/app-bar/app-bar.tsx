@@ -95,7 +95,9 @@ const menuButtonWarnings = {
 } as const;
 
 const variantClass = {
-  docked: "min-h-14 border-b border-border bg-card px-4",
+  // Com `viewport-fit=cover` o fundo desce sob o entalhe e o conteúdo fica nos 56px de baixo.
+  docked:
+    "min-h-[calc(3.5rem+env(safe-area-inset-top,0px))] border-b border-border bg-card pt-[env(safe-area-inset-top,0px)] ps-[max(--spacing(4),env(safe-area-inset-left,0px))] pe-[max(--spacing(4),env(safe-area-inset-right,0px))]",
   floating: "min-h-14 rounded-full border border-border bg-card px-3 shadow-sm",
   inset: "min-h-14 rounded-xl border border-border bg-card px-4",
 } as const;
@@ -182,7 +184,9 @@ export function AppBar(allProps: AppBarProps) {
         "flex items-center gap-3 text-card-foreground",
         variantClass[resolved],
         // Dentro do inset a região já dá o espaço de 8px: sem margem própria.
-        resolved === "floating" && shell?.variant !== "inset" && "mx-2 mt-2",
+        resolved === "floating" &&
+          shell?.variant !== "inset" &&
+          "mt-[calc(--spacing(2)+env(safe-area-inset-top,0px))] ms-[calc(--spacing(2)+env(safe-area-inset-left,0px))] me-[calc(--spacing(2)+env(safe-area-inset-right,0px))]",
         className,
       )}
     >

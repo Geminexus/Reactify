@@ -166,7 +166,7 @@ export function BottomNav(allProps: BottomNavProps) {
       aria-label={label ?? messages.mainNavigation}
       {...rest}
       className={cn(
-        "fixed inset-x-[min(calc(var(--spacing)*2),calc(0.5rem*var(--kit-scale-app)))] bottom-[calc(min(calc(var(--spacing)*2),calc(0.5rem*var(--kit-scale-app)))+env(safe-area-inset-bottom))] z-30 flex items-stretch gap-[min(calc(var(--spacing)*0.5),calc(0.125rem*var(--kit-scale-app)))]",
+        "fixed left-[max(min(calc(var(--spacing)*2),calc(0.5rem*var(--kit-scale-app))),env(safe-area-inset-left,0px))] right-[max(min(calc(var(--spacing)*2),calc(0.5rem*var(--kit-scale-app))),env(safe-area-inset-right,0px))] bottom-[calc(min(calc(var(--spacing)*2),calc(0.5rem*var(--kit-scale-app)))+env(safe-area-inset-bottom))] z-30 flex items-stretch gap-[min(calc(var(--spacing)*0.5),calc(0.125rem*var(--kit-scale-app)))]",
         "rounded-full border border-border bg-card p-[min(calc(var(--spacing)*1.5),calc(0.375rem*var(--kit-scale-app)))] text-card-foreground shadow-lg",
         className,
       )}
