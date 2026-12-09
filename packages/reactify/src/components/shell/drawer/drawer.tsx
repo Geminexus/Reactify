@@ -161,7 +161,8 @@ export interface DrawerProps
   /**
    * Props do elemento interativo de cada item da `nav` (o link, o botão do
    * grupo ou da ação): pré-carregar a rota no hover, marcar para teste. Vai
-   * à `NavList` (ver `NavItemPropsFn`).
+   * à `NavList` (ver `NavItemPropsFn`). Sem ele, vale o `navItemProps` do
+   * `AppShell` (quando a `nav` vem dele).
    *
    * @example
    * itemProps={(item) => ({ onPointerEnter: () => preload(item.id) })}
@@ -248,7 +249,7 @@ export function Drawer(allProps: DrawerProps) {
     nav: ownNav,
     activeId: ownActiveId,
     submenu,
-    itemProps,
+    itemProps: ownItemProps,
     label,
     className,
     classNames,
@@ -263,7 +264,8 @@ export function Drawer(allProps: DrawerProps) {
   const shell = useAppShell();
   // A `nav` do AppShell só serve à drawer `start` sem `children`: a `end` e a
   // de conteúdo livre não são a navegação do app.
-  const { nav, activeId } = useNavActive(ownNav, ownActiveId, {
+  const { nav, activeId, itemProps } = useNavActive(ownNav, ownActiveId, {
+    itemProps: ownItemProps,
     useShellNav: location === "start" && !hasContent(children),
   });
   const ownMode = useResolvedMode(responsiveMode);

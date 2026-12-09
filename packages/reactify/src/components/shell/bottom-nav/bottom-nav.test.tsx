@@ -165,6 +165,183 @@ describe("BottomNav", () => {
     expect(screen.getByRole("link", { name: "Pedidos, 3 pendentes" })).toBeInTheDocument();
   });
 
+  it("o rótulo aparece uma vez só no DOM (a reserva do negrito é CSS)", () => {
+    setup(<BottomNav nav={nav} />, null);
+    expect(screen.getAllByText("Pedidos")).toHaveLength(1);
+  });
+
+  it("ação mobile vira botão na barra e chama o onSelect", async () => {
+    const onSelect = vi.fn();
+    const withAction: NavConfig = [
+      {
+        id: "main",
+        items: [
+          { type: "action", id: "scan", label: "Escanear", onSelect, mobile: true },
+          { id: "orders", label: "Pedidos", href: "/pedidos", mobile: true },
+        ],
+      },
+    ];
+    setup(<BottomNav nav={withAction} />, null);
+    await userEvent.click(screen.getByRole("button", { name: "Escanear" }));
+    expect(onSelect).toHaveBeenCalledTimes(1);
+  });
+
+  it("ação desabilitada com motivo não chama o onSelect e é descrita pelo motivo", async () => {
+    const onSelect = vi.fn();
+    const disabledNav: NavConfig = [
+      {
+        id: "main",
+        items: [
+          {
+            type: "action",
+            id: "scan",
+            label: "Escanear",
+            onSelect,
+            mobile: true,
+            disabled: "Sem leitor conectado",
+          },
+        ],
+      },
+    ];
+    setup(<BottomNav nav={disabledNav} />, null);
+    const button = screen.getByRole("button", { name: "Escanear" });
+    expect(button).toHaveAttribute("aria-disabled", "true");
+    expect(button).toHaveAccessibleDescription("Sem leitor conectado");
+    await userEvent.click(button);
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it("o grupo mobile abre o menu com os filhos e a ação do menu roda", async () => {
+    const onSelect = vi.fn();
+    const withGroup: NavConfig = [
+      {
+        id: "main",
+        items: [
+          {
+            id: "catalog",
+            label: "Cadastros",
+            mobile: true,
+            children: [
+              { id: "products", label: "Produtos", href: "/produtos" },
+              { type: "action", id: "export", label: "Exportar", onSelect },
+            ],
+          },
+        ],
+      },
+    ];
+    setup(<BottomNav nav={withGroup} activeId="products" />, null);
+    const trigger = screen.getByRole("button", { name: "Cadastros" });
+    expect(trigger).toHaveAttribute("aria-haspopup", "menu");
+    expect(trigger).toHaveAttribute("data-active");
+    await userEvent.click(trigger);
+    expect(await screen.findByRole("menuitem", { name: "Produtos" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("menuitem", { name: "Exportar" }));
+    expect(onSelect).toHaveBeenCalledTimes(1);
+  });
+
+  it("o grupo desabilitado não abre e é descrito pelo motivo", async () => {
+    const disabledGroup: NavConfig = [
+      {
+        id: "main",
+        items: [
+          {
+            id: "catalog",
+            label: "Cadastros",
+            mobile: true,
+            disabled: "Sem permissão",
+            children: [{ id: "products", label: "Produtos", href: "/produtos" }],
+          },
+        ],
+      },
+    ];
+    setup(<BottomNav nav={disabledGroup} />, null);
+    const trigger = screen.getByRole("button", { name: "Cadastros" });
+    expect(trigger).toHaveAccessibleDescription("Sem permissão");
+    await userEvent.click(trigger);
+    expect(screen.queryByRole("menuitem")).not.toBeInTheDocument();
+  });
+
+  it("o Mais aparece com sobra de qualquer tipo (ação sem mobile)", () => {
+    const leftover: NavConfig = [
+      {
+        id: "main",
+        items: [
+          { id: "orders", label: "Pedidos", href: "/pedidos", mobile: true },
+          { type: "action", id: "logout", label: "Sair", onSelect: () => {} },
+        ],
+      },
+    ];
+    setup(<BottomNav nav={leftover} />, shellState());
+    expect(screen.getByRole("button", { name: "Mais" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Sair" })).not.toBeInTheDocument();
+  });
+
+  it("o link desabilitado com motivo tem a descrição e não navega", () => {
+    const disabledLink: NavConfig = [
+      {
+        id: "main",
+        items: [
+          {
+            id: "invoices",
+            label: "Faturas",
+            href: "/faturas",
+            mobile: true,
+            disabled: "Plano básico",
+          },
+        ],
+      },
+    ];
+    setup(<BottomNav nav={disabledLink} />, null);
+    const link = screen.getByRole("link", { name: "Faturas" });
+    expect(link).toHaveAttribute("aria-disabled", "true");
+    expect(link).toHaveAccessibleDescription("Plano básico");
+  });
+
+  it("itemProps chega ao link, ao botão da ação e ao do grupo, com o estado", async () => {
+    const onPointerEnter = vi.fn();
+    const itemProps = vi.fn((item: { id: string }) => ({
+      "data-testid": `bn-${item.id}`,
+      onPointerEnter: () => onPointerEnter(item.id),
+    }));
+    const all: NavConfig = [
+      {
+        id: "main",
+        items: [
+          { id: "orders", label: "Pedidos", href: "/pedidos", mobile: true },
+          { type: "action", id: "scan", label: "Escanear", onSelect: () => {}, mobile: true },
+          {
+            id: "catalog",
+            label: "Cadastros",
+            mobile: true,
+            children: [{ id: "products", label: "Produtos", href: "/produtos" }],
+          },
+        ],
+      },
+    ];
+    setup(<BottomNav nav={all} activeId="orders" itemProps={itemProps} />, null);
+    await userEvent.hover(screen.getByTestId("bn-orders"));
+    await userEvent.hover(screen.getByTestId("bn-scan"));
+    await userEvent.hover(screen.getByTestId("bn-catalog"));
+    expect(onPointerEnter).toHaveBeenCalledWith("orders");
+    expect(onPointerEnter).toHaveBeenCalledWith("scan");
+    expect(onPointerEnter).toHaveBeenCalledWith("catalog");
+    expect(itemProps).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "orders" }),
+      expect.objectContaining({ active: true, level: 1 }),
+    );
+  });
+
+  it("sem itemProps próprio, usa o navItemProps do shell; o da peça vence", () => {
+    const fromShell = vi.fn(() => ({ "data-testid": "do-shell" }));
+    const own = vi.fn(() => ({ "data-testid": "da-peca" }));
+    const state = shellState({ nav, navItemProps: fromShell });
+    const { unmount } = setup(<BottomNav />, state);
+    expect(screen.getAllByTestId("do-shell")).toHaveLength(2);
+    unmount();
+    setup(<BottomNav itemProps={own} />, state);
+    expect(screen.getAllByTestId("da-peca")).toHaveLength(2);
+  });
+
   it("exporta a folga que o shell reserva", () => {
     expect(BOTTOM_NAV_INSET).toBe("calc(var(--spacing) * 20 + env(safe-area-inset-bottom))");
   });

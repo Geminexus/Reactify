@@ -14,7 +14,7 @@ import {
   type AppShellVariant,
 } from "./app-shell-context";
 import { BOTTOM_NAV_INSET } from "../bottom-nav/bottom-nav";
-import type { NavConfig } from "../nav/nav";
+import type { NavConfig, NavItemPropsFn } from "../nav/nav";
 import { useNavActive } from "../nav/use-nav-active";
 import { useShellMain } from "./use-shell-main";
 import type { KitBreakpoint } from "../../../lib/breakpoints";
@@ -84,6 +84,16 @@ export interface AppShellProps extends Omit<ComponentProps<"div">, "children">, 
    * vence.
    */
   nav?: NavConfig;
+  /**
+   * Props do elemento interativo de cada item da `nav` (o link, o botão do
+   * grupo ou da ação), para a `Drawer` e a `BottomNav` que leem a `nav`
+   * daqui: pré-carregar a rota no hover, marcar para teste. Um `itemProps`
+   * escrito na peça vence. Ver `NavItemPropsFn`.
+   *
+   * @example
+   * <AppShell nav={nav} navItemProps={(item) => ({ onPointerEnter: () => preload(item.id) })} />
+   */
+  navItemProps?: NavItemPropsFn;
   /**
    * `id` do item da página aberta. Sem ele, vale o item da `nav` cujo `href`
    * casa o `currentPath` do `KitProvider`.
@@ -233,6 +243,7 @@ export function AppShell(allProps: AppShellProps) {
     end,
     mobileNav,
     nav,
+    navItemProps,
     activeId: ownActiveId,
     footer,
     variant: ownVariant = "flat",
@@ -302,6 +313,7 @@ export function AppShell(allProps: AppShellProps) {
       endOpen,
       setEndOpen,
       nav,
+      navItemProps,
       activeId,
       scroll: scrollMode,
       mainRef,
@@ -319,6 +331,7 @@ export function AppShell(allProps: AppShellProps) {
       hasEnd,
       endOpen,
       nav,
+      navItemProps,
       activeId,
     ],
   );
