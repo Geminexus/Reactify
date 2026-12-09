@@ -179,6 +179,7 @@ const pluralRulesCache = new Map<string, Intl.PluralRules>();
  * locale (`formatCount`). A chave numérica (`0`, `1`) casa a contagem exata
  * e vence a categoria do idioma; sem ela, vale a categoria do
  * `Intl.PluralRules`, e `other` é o fallback.
+ * Todo `#` vira a contagem; não há `#` literal.
  */
 export type PluralForms = {
   other: string;
