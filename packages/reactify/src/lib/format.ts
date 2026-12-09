@@ -171,6 +171,45 @@ export function formatCount(value: number, locale: string): string {
   return numberFormatter("count", locale).format(value);
 }
 
+// Um `Intl.PluralRules` por locale, criado uma vez.
+const pluralRulesCache = new Map<string, Intl.PluralRules>();
+
+/**
+ * As formas de uma mensagem com contagem. `#` vira a contagem formatada no
+ * locale (`formatCount`). A chave numérica (`0`, `1`) casa a contagem exata
+ * e vence a categoria do idioma; sem ela, vale a categoria do
+ * `Intl.PluralRules`, e `other` é o fallback.
+ */
+export type PluralForms = {
+  other: string;
+  zero?: string;
+  one?: string;
+  two?: string;
+  few?: string;
+  many?: string;
+  [count: number]: string;
+};
+
+/**
+ * A forma de `forms` para `count` no `locale`, com `#` trocado pela contagem.
+ * Atenção: em português o `Intl` põe o 0 em `one` ("0 pedido"); passe a chave
+ * `0` quando a contagem pode ser zero.
+ *
+ * @example
+ * formatPlural(3, { one: "# pedido", other: "# pedidos" }, "pt-BR"); // "3 pedidos"
+ * formatPlural(0, { 0: "Nenhum pedido", one: "# pedido", other: "# pedidos" }, "pt-BR");
+ * // "Nenhum pedido"
+ */
+export function formatPlural(count: number, forms: PluralForms, locale: string): string {
+  let rules = pluralRulesCache.get(locale);
+  if (!rules) {
+    rules = new Intl.PluralRules(locale);
+    pluralRulesCache.set(locale, rules);
+  }
+  const template = forms[count] ?? forms[rules.select(count)] ?? forms.other;
+  return template.replaceAll("#", formatCount(count, locale));
+}
+
 // Um comparador por locale, criado uma vez.
 const collatorCache = new Map<string, Intl.Collator>();
 
