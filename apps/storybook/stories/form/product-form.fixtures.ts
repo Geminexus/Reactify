@@ -56,7 +56,10 @@ const people: FieldOption[] = [
 export async function searchPeople(query: string): Promise<FieldOption[]> {
   await new Promise((resolve) => setTimeout(resolve, 400));
   const needle = query.trim().toLocaleLowerCase("pt-BR");
-  return people.filter((person) => person.label.toLocaleLowerCase("pt-BR").includes(needle));
+  // O rótulo é nó (`ReactNode`): o texto da busca é o `textValue` ou o rótulo em texto.
+  return people.filter((person) =>
+    (person.textValue ?? String(person.label)).toLocaleLowerCase("pt-BR").includes(needle),
+  );
 }
 
 /** Rótulo fictício de um valor já salvo, para o autocomplete abrir a edição com o nome. */

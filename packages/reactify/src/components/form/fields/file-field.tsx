@@ -478,6 +478,7 @@ export function FileFieldRenderer({
   readonly,
   required,
   className,
+  rootProps,
 }: FieldRendererProps<FileFieldConfig>) {
   const { messages } = useKit();
   const classNames = useFieldClassNames(config.classNames);
@@ -512,6 +513,7 @@ export function FileFieldRenderer({
       labelMode="group"
       classNames={classNames}
       slotProps={config.slotProps}
+      rootProps={rootProps}
     >
       {inputLayout ? (
         <FileInputBox

@@ -43,6 +43,7 @@ export function SecretFieldRenderer({
   readonly,
   required,
   className,
+  rootProps,
 }: FieldRendererProps<SecretFieldConfig>) {
   const { messages, icons } = useKit();
   // Só a exibição: o valor é o mesmo à vista ou oculto.
@@ -60,6 +61,7 @@ export function SecretFieldRenderer({
       className={className}
       classNames={classNames}
       slotProps={config.slotProps}
+      rootProps={rootProps}
     >
       <FieldBox
         {...fieldBoxStyle(config)}

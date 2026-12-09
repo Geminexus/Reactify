@@ -78,6 +78,7 @@ export function SliderFieldRenderer({
   readonly,
   required,
   className,
+  rootProps,
 }: FieldRendererProps<SliderFieldConfig>) {
   const { messages } = useKit();
   const { formatCount } = useFormat();
@@ -136,6 +137,7 @@ export function SliderFieldRenderer({
       labelMode="group"
       classNames={classNames}
       slotProps={config.slotProps}
+      rootProps={rootProps}
     >
       {/* A régua e o polegar já esmaecem pelo primitivo. */}
       <div

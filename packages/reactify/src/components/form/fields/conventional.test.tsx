@@ -1,6 +1,6 @@
 import { createRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { render, renderHook, screen } from "@testing-library/react";
+import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { useConventionalField } from "./conventional";
@@ -106,5 +106,28 @@ describe("camada dos campos convencionais", () => {
 
     rerender({ value: undefined });
     expect(result.current.value).toBeUndefined();
+  });
+
+  it("props nativas e eventos chegam à raiz do campo; a ref e a config, ao controle", () => {
+    const onPointerEnter = vi.fn();
+    const ref = createRef<HTMLElement>();
+    render(
+      <TextField
+        label="Pedido"
+        data-testid="campo-pedido"
+        onPointerEnter={onPointerEnter}
+        style={{ maxWidth: 320 }}
+        placeholder="Número do pedido"
+        ref={ref}
+      />,
+    );
+    const root = screen.getByTestId("campo-pedido");
+    const input = screen.getByRole("textbox", { name: "Pedido" });
+    expect(root).toContainElement(input);
+    expect(root).toHaveStyle({ maxWidth: "320px" });
+    fireEvent.pointerEnter(root);
+    expect(onPointerEnter).toHaveBeenCalledTimes(1);
+    expect(ref.current).toBe(input);
+    expect(input).toHaveAttribute("placeholder", "Número do pedido");
   });
 });

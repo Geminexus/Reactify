@@ -5,6 +5,7 @@ import type {
   FieldOption,
   FieldOptionRender,
   FieldPart,
+  FieldRootProps,
   FieldSlotProps,
   FieldVariant,
 } from "../field-types";
@@ -40,9 +41,10 @@ export const choiceRowClass =
 
 /**
  * O texto ao lado do controle de uma opção à vista (radio e checkbox em
- * grupo): o `renderItem` ou o rótulo com a linha de apoio (a descrição ou o
- * motivo do `disabled`). Com motivo, só o rótulo esmaece: o motivo segue
- * legível. `supportId` vai na linha de apoio, para o controle citá-la.
+ * grupo): o `renderItem` ou o ícone e o rótulo com a linha de apoio (a
+ * descrição ou o motivo do `disabled`). Com motivo, só o rótulo esmaece: o
+ * motivo segue legível. `supportId` vai na linha de apoio, para o controle
+ * citá-la; `classNames` traz as partes `optionLabel` e `optionDescription`.
  */
 export function ChoiceOptionText({
   option,
@@ -50,6 +52,8 @@ export function ChoiceOptionText({
   renderItem,
   selected,
   disabled,
+  groupDisabled,
+  classNames,
 }: {
   option: FieldOption;
   supportId: string;
@@ -57,6 +61,9 @@ export function ChoiceOptionText({
   selected: boolean;
   /** A opção não se escolhe (a dela ou o campo inteiro). */
   disabled: boolean;
+  /** O campo inteiro está desabilitado: o grupo já esmaece, a opção não soma. */
+  groupDisabled: boolean;
+  classNames?: ClassNames<"optionLabel" | "optionDescription">;
 }) {
   if (renderItem) {
     return (
@@ -68,11 +75,21 @@ export function ChoiceOptionText({
   const support = optionSupport(option);
   return (
     <span className="flex min-w-0 flex-col gap-0.5">
-      <span className={cn(typeof option.disabled === "string" && "opacity-50")}>
-        {option.label}
+      <span
+        className={cn(
+          "flex min-w-0 items-start gap-2",
+          reasonDimClass(option, groupDisabled),
+          classNames?.optionLabel,
+        )}
+      >
+        {option.icon && <IconSlot className="h-lh text-muted-foreground">{option.icon}</IconSlot>}
+        <span className="min-w-0">{option.label}</span>
       </span>
       {support !== undefined && (
-        <span id={supportId} className="text-meta text-muted-foreground">
+        <span
+          id={supportId}
+          className={cn("text-meta text-muted-foreground", classNames?.optionDescription)}
+        >
           {support}
         </span>
       )}
@@ -83,10 +100,18 @@ export function ChoiceOptionText({
 /**
  * Esmaecimento da linha de uma opção à vista desabilitada sozinha (o grupo
  * desabilitado já esmaece inteiro). Com motivo, a linha não esmaece: o
- * `ChoiceOptionText` esmaece só o rótulo e o controle esmaece pelo primitivo.
+ * rótulo e o controle esmaecem sozinhos (`reasonDimClass`).
  */
 export function choiceRowDimClass(option: FieldOption, groupDisabled: boolean): string | false {
   return option.disabled === true && !groupDisabled && "opacity-50";
+}
+
+/**
+ * Esmaecimento do rótulo e do controle da opção com motivo, quando o grupo
+ * não está desabilitado (aí ele já esmaece inteiro, e somar dobraria).
+ */
+export function reasonDimClass(option: FieldOption, groupDisabled: boolean): string | false {
+  return typeof option.disabled === "string" && !groupDisabled && "opacity-50";
 }
 
 export const hintId = (id: string) => `${id}-hint`;
@@ -227,6 +252,8 @@ export function FieldBox(
     disabled?: boolean;
     onClear?: () => void;
     className?: string;
+    /** O `data-slot` da moldura: `field-box`, ou a parte própria do campo (`otp-field-cell`). */
+    slot?: string;
     children: ReactNode;
   },
 ) {
@@ -242,12 +269,13 @@ export function FieldBox(
     disabled,
     onClear,
     className,
+    slot = "field-box",
     children,
   } = useKitDefaults("Field", allProps);
   const { messages, icons } = useKit();
   return (
     <div
-      data-slot="field-box"
+      data-slot={slot}
       data-variant={variant}
       data-readonly={readonly || undefined}
       data-disabled={disabled || undefined}
@@ -295,7 +323,7 @@ export function FieldBox(
           // Cabe na moldura compacta (32px) a partir de `md`; 44px no celular.
           className="mx-0.5 self-center md:size-8"
           onClick={(event) => {
-            const box = event.currentTarget.closest("[data-slot=field-box]");
+            const box = event.currentTarget.closest(`[data-slot="${slot}"]`);
             onClear();
             box?.querySelector<HTMLElement>("[data-field-control]")?.focus();
           }}
@@ -520,6 +548,8 @@ interface FieldFrameProps {
   classNames?: ClassNames<FieldPart>;
   /** As subpeças da moldura (`FieldSlotProps`): o `popover` dos demais erros. */
   slotProps?: SlotProps<FieldSlotProps>;
+  /** Props nativas e eventos da raiz (o campo convencional repassa as dele). */
+  rootProps?: FieldRootProps;
 }
 
 /**
@@ -551,6 +581,7 @@ export function FieldFrame({
   className,
   classNames,
   slotProps,
+  rootProps,
 }: FieldFrameProps) {
   const { messages } = useKit();
   const hintText = hint && (
@@ -567,6 +598,7 @@ export function FieldFrame({
   );
   return (
     <Field
+      {...rootProps}
       data-invalid={!!error || undefined}
       data-disabled={disabled || undefined}
       className={cn("gap-2", className)}

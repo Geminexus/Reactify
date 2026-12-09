@@ -1,14 +1,17 @@
 import { describeFieldContract } from "../../../test/field-contract";
-import { otpFieldParts } from "../field-types";
+import { otpFieldParts, otpFieldStates } from "../field-types";
 import { OtpField } from "./otp-field";
 
 describeFieldContract({
   name: "OtpField",
   slot: "otp-field",
   parts: otpFieldParts,
+  states: otpFieldStates,
+  // A marca do controle dentro da casa (foco e anel da moldura).
+  internalAttrs: ["data-field-control"],
   render: (probe) => (
     <OtpField
-      className={probe.className}
+      {...probe}
       label="Código"
       length={6}
       defaultValue="123"

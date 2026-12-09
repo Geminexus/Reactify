@@ -7,13 +7,7 @@ describeFieldContract({
   slot: "switch-field",
   parts: switchFieldParts,
   render: (probe) => (
-    <SwitchField
-      className={probe.className}
-      label="Ativo"
-      hint="Aparece na loja"
-      defaultValue
-      error="Confirme"
-    />
+    <SwitchField {...probe} label="Ativo" hint="Aparece na loja" defaultValue error="Confirme" />
   ),
   extra: [() => <SwitchField label="Ativo" disabled readonly />],
 });

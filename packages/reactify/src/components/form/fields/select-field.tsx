@@ -19,6 +19,8 @@ import type {
   FieldOptionValue,
   FieldOptions,
   FieldRendererProps,
+  SelectFieldPart,
+  SelectFieldSlotProps,
 } from "../field-types";
 import {
   configOptions,
@@ -50,6 +52,8 @@ import {
   useFieldClearable,
 } from "./field-frame";
 import { cn } from "../../../lib/utils";
+import { mergeSlotProps, type ClassNames } from "../../../lib/customization";
+import { ListItem } from "../../data/list/list-item";
 import { useKit } from "../../../lib/kit-provider";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useFormat } from "../../../lib/use-format";
@@ -137,11 +141,14 @@ function RenderedOption({
   return <>{render(option, { selected, active, disabled: !!option.disabled })}</>;
 }
 
+type ListItemSlot = SelectFieldSlotProps["listItem"];
+
 function OptionItem({
   option,
   text,
   selected,
   renderItem,
+  listItem,
   className,
 }: {
   option: FieldOption;
@@ -149,46 +156,115 @@ function OptionItem({
   text: string;
   selected: boolean;
   renderItem?: FieldOptionRender;
+  /** As props do `ListItem` padrão: as do kit somadas ao `slotProps.listItem`. */
+  listItem: Partial<ListItemSlot>;
   className?: string;
 }) {
   const supportId = useId();
   const support = optionSupport(option);
-  const reason = typeof option.disabled === "string";
+  // Com `textValue` (o nome), a linha de apoio do item padrão segue lida pela
+  // descrição, numa cópia escondida (o `ListItem` não dá o `id`).
+  const describe = !renderItem && support !== undefined && option.textValue !== undefined;
   return (
     <SelectItem
       value={optionKey(option.value)}
       label={text}
       disabled={!!option.disabled}
-      // Com `renderItem`, a linha de apoio é dele: o nome não cita a do kit.
-      {...optionNameProps(option, !renderItem && support !== undefined ? supportId : undefined)}
+      {...optionNameProps(option, describe ? supportId : undefined)}
+      data-slot="select-field-option"
       className={cn(
         "min-h-11 md:min-h-8",
-        // Com motivo, só o rótulo esmaece: o motivo segue legível.
-        reason && "data-disabled:opacity-100",
+        // O texto da opção quebra a linha (o motivo longo não estoura em 390px).
+        "[&>span:first-child]:min-w-0 [&>span:first-child]:whitespace-normal",
+        // O item padrão (`ListItem` com `disabled`) esmaece só o título e deixa
+        // o motivo legível; um `renderItem` próprio esmaece inteiro.
+        !renderItem && "data-disabled:opacity-100",
         className,
       )}
-      render={
-        renderItem &&
-        ((props, state) => (
-          <OptionHighlight value={state.highlighted}>
-            <div {...props} />
-          </OptionHighlight>
-        ))
-      }
+      render={(props, state) => (
+        <OptionHighlight value={state.highlighted}>
+          <div {...props} />
+        </OptionHighlight>
+      )}
     >
       {renderItem ? (
         <RenderedOption option={option} render={renderItem} selected={selected} />
-      ) : support !== undefined ? (
-        <span className="flex min-w-0 flex-col py-0.5">
-          <span className={cn(reason && "opacity-50")}>{option.label}</span>
-          <span id={supportId} className="text-meta text-muted-foreground">
-            {support}
-          </span>
-        </span>
       ) : (
-        option.label
+        <>
+          <ListItem
+            {...listItem}
+            icon={option.icon}
+            title={option.label}
+            description={support}
+            disabled={!!option.disabled}
+          />
+          {describe && (
+            <span id={supportId} hidden>
+              {support}
+            </span>
+          )}
+        </>
       )}
     </SelectItem>
+  );
+}
+
+/** A lista aberta: as opções sem grupo e os grupos, com as partes de cada um. */
+function SelectOptions({
+  options,
+  chosen,
+  multiple,
+  where,
+  config,
+  classNames,
+}: {
+  options: readonly FieldOption[];
+  chosen: readonly FieldOption[];
+  multiple: boolean;
+  /** O campo, no aviso de rótulo sem texto. */
+  where: string;
+  config: SelectFieldConfig;
+  classNames?: ClassNames<SelectFieldPart>;
+}) {
+  const listItem = mergeSlotProps<ListItemSlot>({ density: "compact" }, config.slotProps?.listItem);
+  const renderOption = (option: FieldOption) => (
+    <OptionItem
+      key={optionKey(option.value)}
+      option={option}
+      text={optionText(option, where)}
+      selected={chosen.includes(option)}
+      renderItem={config.renderItem}
+      listItem={listItem}
+      className={classNames?.option}
+    />
+  );
+  return (
+    // Com `multiple`, a lista não se alinha à escolha (são várias).
+    <SelectContent
+      data-slot="select-field-popup"
+      className={classNames?.popup}
+      alignItemWithTrigger={!multiple}
+    >
+      {sectionsOf(options).map((section) =>
+        section.group === undefined ? (
+          section.options.map(renderOption)
+        ) : (
+          <SelectGroup
+            key={`group:${section.group}`}
+            data-slot="select-field-group"
+            className={classNames?.group}
+          >
+            <SelectLabel
+              data-slot="select-field-group-label"
+              className={cn("text-meta font-medium", classNames?.groupLabel)}
+            >
+              {section.group}
+            </SelectLabel>
+            {section.options.map(renderOption)}
+          </SelectGroup>
+        ),
+      )}
+    </SelectContent>
   );
 }
 
@@ -213,7 +289,9 @@ function OptionItem({
  *
  * Partes: as da chave `Field` (`control` é o gatilho dentro da moldura) e as
  * próprias (`selectFieldParts`, chave `SelectField`): `popup` (a lista
- * aberta) e `option` (cada opção). A opção tem 44px de altura mínima abaixo
+ * aberta), `option` (cada opção), `group` e `groupLabel` (o grupo e o
+ * cabeçalho dele). A opção padrão é um `ListItem` compacto (ícone, rótulo e
+ * a descrição ou o motivo), que o `slotProps.listItem` alcança. A opção tem 44px de altura mínima abaixo
  * de 768px (`md`) e 32px a partir dele: para trocar a de cima, use `md:`.
  *
  * Interno: usado pelo `FormBuilder` e pelo `TableFilters`.
@@ -232,6 +310,7 @@ export function SelectFieldRenderer({
   readonly,
   required,
   className,
+  rootProps,
 }: FieldRendererProps<SelectFieldConfig>) {
   const { messages } = useKit();
   const { formatCount } = useFormat();
@@ -273,10 +352,11 @@ export function SelectFieldRenderer({
         : shown;
 
   const keys = chosen.map((option) => optionKey(option.value));
-  const rootProps = {
+  const selectProps = {
     disabled,
     readOnly: readonly,
     inputRef: inputRef as Ref<HTMLInputElement>,
+    defaultOpen: !!config.defaultOpen && !readonly && !disabled,
   };
 
   const trigger = (
@@ -305,31 +385,15 @@ export function SelectFieldRenderer({
     </SelectTrigger>
   );
 
-  const renderOption = (option: FieldOption) => (
-    <OptionItem
-      key={optionKey(option.value)}
-      option={option}
-      text={optionText(option, where)}
-      selected={chosen.includes(option)}
-      renderItem={config.renderItem}
-      className={own?.option}
-    />
-  );
-
   const content = (
-    // Com `multiple`, a lista não se alinha à escolha (são várias).
-    <SelectContent className={own?.popup} alignItemWithTrigger={!multiple}>
-      {sectionsOf(options).map((section) =>
-        section.group === undefined ? (
-          section.options.map(renderOption)
-        ) : (
-          <SelectGroup key={`group:${section.group}`}>
-            <SelectLabel className="text-meta font-medium">{section.group}</SelectLabel>
-            {section.options.map(renderOption)}
-          </SelectGroup>
-        ),
-      )}
-    </SelectContent>
+    <SelectOptions
+      options={options}
+      chosen={chosen}
+      multiple={multiple}
+      where={where}
+      config={config}
+      classNames={own}
+    />
   );
 
   return (
@@ -343,6 +407,7 @@ export function SelectFieldRenderer({
       className={className}
       classNames={classNames}
       slotProps={config.slotProps}
+      rootProps={rootProps}
     >
       <FieldBox
         {...fieldBoxStyle(config)}
@@ -358,7 +423,7 @@ export function SelectFieldRenderer({
       >
         {multiple ? (
           <Select
-            {...rootProps}
+            {...selectProps}
             multiple
             value={keys}
             onValueChange={(next) =>
@@ -387,7 +452,7 @@ export function SelectFieldRenderer({
           </Select>
         ) : (
           <Select
-            {...rootProps}
+            {...selectProps}
             name={config.name}
             // O envio nativo do `<form>` leva o valor da opção, não a chave interna.
             itemToStringValue={(key: string) => String(fromKey(key) ?? key)}

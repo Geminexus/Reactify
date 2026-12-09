@@ -32,6 +32,7 @@ export function SwitchFieldRenderer({
   readonly,
   required,
   className,
+  rootProps,
 }: FieldRendererProps<SwitchFieldConfig>) {
   const classNames = useFieldClassNames(config.classNames);
   const own = useKitDefaults("SwitchField", { classNames: config.classNames }).classNames;
@@ -46,6 +47,7 @@ export function SwitchFieldRenderer({
       labelMode="none"
       classNames={classNames}
       slotProps={config.slotProps}
+      rootProps={rootProps}
     >
       <label
         className={cn(

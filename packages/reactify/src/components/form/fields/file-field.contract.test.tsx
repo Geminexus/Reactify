@@ -10,14 +10,7 @@ describeFieldContract({
   parts: fileFieldParts,
   states: fileFieldStates,
   render: (probe) => (
-    <FileField
-      className={probe.className}
-      label="Anexos"
-      multiple
-      readonly
-      loading
-      defaultValue={[contract]}
-    />
+    <FileField {...probe} label="Anexos" multiple readonly loading defaultValue={[contract]} />
   ),
   extra: [() => <FileField label="Anexo" layout="input" defaultValue={[contract]} disabled />],
 });

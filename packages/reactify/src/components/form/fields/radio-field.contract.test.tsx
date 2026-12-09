@@ -8,7 +8,7 @@ describeFieldContract({
   parts: radioFieldParts,
   render: (probe) => (
     <RadioField
-      className={probe.className}
+      {...probe}
       label="Entrega"
       defaultValue="normal"
       error="Escolha a entrega"
