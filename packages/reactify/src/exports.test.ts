@@ -422,7 +422,7 @@ describe("fronteira do pacote (dist)", () => {
     // A folha do sonner e a regra do Base UI vêm no build, sem `<style>` injetado (CSP).
     expect(theme).toContain("[data-sonner-toaster]");
     expect(theme).toContain(".base-ui-disable-scrollbar");
-    // O conteúdo dos dois veio embutido, e as diretivas do Tailwind seguem cruas.
+    // O conteúdo dos pacotes de terceiros veio embutido, e as diretivas do Tailwind seguem cruas.
     expect(theme).toContain("@custom-variant data-open");
     expect(theme).toContain("@property --tw-animation-delay");
     expect(theme).toContain('@import "../foundations/tokens.css";');
