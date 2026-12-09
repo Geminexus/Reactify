@@ -257,9 +257,14 @@ function isOptionValue(value: unknown): value is FieldOptionValue {
 }
 
 /** Texto da lista vazia: buscando, erro, texto curto demais ou nada. */
-function emptyMessage(messages: KitMessages, status: SearchStatus, minLength: string): string {
+function emptyMessage(
+  messages: KitMessages,
+  status: SearchStatus,
+  minLength: number,
+  formatted: string,
+): string {
   if (status === "loading") return messages.searching;
-  if (status === "short") return messages.searchTooShort(minLength);
+  if (status === "short") return messages.searchTooShort(formatted, minLength);
   if (status === "error") return messages.searchError;
   return messages.nothingFound;
 }
@@ -638,7 +643,12 @@ export function AutocompleteFieldRenderer({
   };
 
   const busy = config.loading || remote.status === "loading";
-  const emptyText = emptyMessage(messages, remote.status, formatCount(config.minQueryLength ?? 0));
+  const emptyText = emptyMessage(
+    messages,
+    remote.status,
+    config.minQueryLength ?? 0,
+    formatCount(config.minQueryLength ?? 0),
+  );
   // `maxChips` só vale com `multiple` e a partir de 1; inválido = sem limite.
   const maxChips =
     multiple && config.maxChips !== undefined && config.maxChips >= 1 ? config.maxChips : undefined;

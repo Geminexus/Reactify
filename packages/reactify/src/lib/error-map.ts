@@ -62,10 +62,14 @@ export function createKitErrorMap(messages: KitMessages, locale: string): z.core
     if (issue.code === "too_small") {
       const min = formatNumber(issue.minimum, locale);
       if (issue.origin === "string") {
-        return Number(issue.minimum) <= 1 ? messages.required : messages.minLength(min);
+        return Number(issue.minimum) <= 1
+          ? messages.required
+          : messages.minLength(min, Number(issue.minimum));
       }
       if (issue.origin === "array") {
-        return Number(issue.minimum) <= 1 ? messages.chooseAtLeastOne : messages.minItems(min);
+        return Number(issue.minimum) <= 1
+          ? messages.chooseAtLeastOne
+          : messages.minItems(min, Number(issue.minimum));
       }
       if (issue.origin === "number") {
         return issue.inclusive ? messages.minValue(min) : messages.greaterThan(min);
@@ -73,8 +77,8 @@ export function createKitErrorMap(messages: KitMessages, locale: string): z.core
     }
     if (issue.code === "too_big") {
       const max = formatNumber(issue.maximum, locale);
-      if (issue.origin === "string") return messages.maxLength(max);
-      if (issue.origin === "array") return messages.maxItems(max);
+      if (issue.origin === "string") return messages.maxLength(max, Number(issue.maximum));
+      if (issue.origin === "array") return messages.maxItems(max, Number(issue.maximum));
       if (issue.origin === "number") {
         return issue.inclusive ? messages.maxValue(max) : messages.lessThan(max);
       }

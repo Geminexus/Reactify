@@ -1,6 +1,6 @@
 import type { $ZodErrorMap } from "zod/v4/core";
 
-import { formatCount } from "./format";
+import { formatCount, formatPlural } from "./format";
 import { builtInZodFallback } from "./zod-fallback";
 
 /**
@@ -65,12 +65,12 @@ export interface KitMessages {
   chooseAtLeastOne: string;
   mustCheck: string;
   chooseOneOption: string;
-  minLength: (min: string) => string;
-  minItems: (min: string) => string;
+  minLength: (min: string, count: number) => string;
+  minItems: (min: string, count: number) => string;
   minValue: (min: string) => string;
   greaterThan: (min: string) => string;
-  maxLength: (max: string) => string;
-  maxItems: (max: string) => string;
+  maxLength: (max: string, count: number) => string;
+  maxItems: (max: string, count: number) => string;
   maxValue: (max: string) => string;
   lessThan: (max: string) => string;
 
@@ -112,7 +112,7 @@ export interface KitMessages {
   /** Botão "+N" do autocomplete com `maxChips`: abre a lista com as escolhas que não cabem. */
   moreChosen: (count: string) => string;
   /** Lista do autocomplete com `minQueryLength`, enquanto o texto é curto demais para buscar. */
-  searchTooShort: (count: string) => string;
+  searchTooShort: (count: string, rawCount: number) => string;
   clearInput: string;
   /** Marca do campo não obrigatório (`requiredMark: "optional"`), depois do rótulo. */
   optionalMark: string;
@@ -394,12 +394,32 @@ export const defaultMessages: KitMessages = {
   chooseAtLeastOne: "Escolha ao menos uma opção.",
   mustCheck: "Marque para continuar.",
   chooseOneOption: "Escolha uma das opções.",
-  minLength: (min) => `Use ao menos ${min} caracteres.`,
-  minItems: (min) => `Escolha ao menos ${min} opções.`,
+  minLength: (min, count) =>
+    formatPlural(
+      count,
+      { one: `Use ao menos ${min} caractere.`, other: `Use ao menos ${min} caracteres.` },
+      "pt-BR",
+    ),
+  minItems: (min, count) =>
+    formatPlural(
+      count,
+      { one: `Escolha ao menos ${min} opção.`, other: `Escolha ao menos ${min} opções.` },
+      "pt-BR",
+    ),
   minValue: (min) => `Use um valor a partir de ${min}.`,
   greaterThan: (min) => `Use um valor maior que ${min}.`,
-  maxLength: (max) => `Use no máximo ${max} caracteres.`,
-  maxItems: (max) => `Escolha no máximo ${max} opções.`,
+  maxLength: (max, count) =>
+    formatPlural(
+      count,
+      { one: `Use no máximo ${max} caractere.`, other: `Use no máximo ${max} caracteres.` },
+      "pt-BR",
+    ),
+  maxItems: (max, count) =>
+    formatPlural(
+      count,
+      { one: `Escolha no máximo ${max} opção.`, other: `Escolha no máximo ${max} opções.` },
+      "pt-BR",
+    ),
   maxValue: (max) => `Use um valor até ${max}.`,
   lessThan: (max) => `Use um valor menor que ${max}.`,
 
@@ -431,11 +451,24 @@ export const defaultMessages: KitMessages = {
   createOption: (text) => `Criar “${text}”`,
   removeOption: (label) => `Remover ${label}`,
   moreChosen: (count) => `+${count}, mostrar mais escolhas`,
-  searchTooShort: (count) => `Digite ao menos ${count} letras para buscar.`,
+  searchTooShort: (count, rawCount) =>
+    formatPlural(
+      rawCount,
+      {
+        one: `Digite ao menos ${count} letra para buscar.`,
+        other: `Digite ao menos ${count} letras para buscar.`,
+      },
+      "pt-BR",
+    ),
   clearInput: "Limpar",
   optionalMark: "opcional",
   characterCount: (count, max) => (max === undefined ? ptBR(count) : `${ptBR(count)}/${ptBR(max)}`),
-  counterOver: (max) => `Acima do limite de ${ptBR(max)} caracteres`,
+  counterOver: (max) =>
+    formatPlural(
+      max,
+      { one: "Acima do limite de # caractere", other: "Acima do limite de # caracteres" },
+      "pt-BR",
+    ),
   openOptions: "Abrir opções",
   decrease: "Diminuir",
   increase: "Aumentar",
