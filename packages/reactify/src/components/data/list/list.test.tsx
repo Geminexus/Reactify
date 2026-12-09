@@ -1,3 +1,4 @@
+import { StrictMode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -555,6 +556,51 @@ describe("List com rolagem infinita", () => {
     rerender(<ItemsWithLinks items={more} hasMore onEndReached={() => {}} />);
 
     expect(screen.getByRole("link", { name: "Pedido 4" })).toHaveFocus();
+  });
+
+  it("no StrictMode chama onEndReached uma vez só", () => {
+    const { intersect } = stubIntersectionObserver();
+    const onEndReached = vi.fn();
+    render(
+      <StrictMode>
+        <OrderList hasMore onEndReached={onEndReached} />
+      </StrictMode>,
+    );
+
+    intersect(sentinel(), true);
+
+    expect(onEndReached).toHaveBeenCalledTimes(1);
+  });
+
+  it("o foco volta ao Tentar de novo quando a nova tentativa falha", () => {
+    stubIntersectionObserver();
+    const error = new Error("x");
+    const { rerender } = render(
+      <OrderList hasMore loadMoreError={error} onEndReached={() => {}} />,
+    );
+    screen.getByRole("button", { name: "Tentar de novo" }).focus();
+
+    rerender(<OrderList hasMore loadingMore onEndReached={() => {}} />);
+    rerender(<OrderList hasMore loadMoreError={error} onEndReached={() => {}} />);
+
+    expect(screen.getByRole("button", { name: "Tentar de novo" })).toHaveFocus();
+  });
+
+  it("sem item novo, o foco vai ao ul só depois da carga terminar", () => {
+    stubIntersectionObserver();
+    const { rerender } = render(
+      <OrderList hasMore loadMoreError={new Error("x")} onEndReached={() => {}} />,
+    );
+    screen.getByRole("button", { name: "Tentar de novo" }).focus();
+    const list = screen.getByRole("list", { name: "Pedidos" });
+
+    // O erro some sem carga: ainda não decide.
+    rerender(<OrderList hasMore onEndReached={() => {}} />);
+    expect(list).not.toHaveFocus();
+    rerender(<OrderList hasMore loadingMore onEndReached={() => {}} />);
+    rerender(<OrderList hasMore={false} onEndReached={() => {}} />);
+
+    expect(list).toHaveFocus();
   });
 
   it("endLabel aparece com hasMore={false} e false não mostra nada", () => {

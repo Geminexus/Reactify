@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { Button } from "../../actions/button/button";
 import { Skeleton } from "../../feedback/skeleton/skeleton";
-import { useAnnounce } from "../../../lib/announcer";
+import { useAnnounce, useAnnounceWhenSlow } from "../../../lib/announcer";
 import { warnOnce } from "../../../lib/dev-warning";
 import { errorDetail } from "../../../lib/error-detail";
 import { useKit } from "../../../lib/kit-provider";
@@ -15,8 +15,15 @@ import type { ListBaseProps, ListLayout } from "./list";
 const END_ROOT_MARGIN = "0px 0px 50% 0px";
 
 // O que recebe o foco no item novo, quando o "Tentar de novo" some com ele.
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE = [
+  "a[href]",
+  "button:not([disabled])",
+  "input:not([disabled])",
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  '[contenteditable]:not([contenteditable="false"])',
+  '[tabindex]:not([tabindex="-1"])',
+].join(", ");
 
 // O cartão do esqueleto na grade: uma fileira só, com as colunas da lista. As
 // fileiras implícitas ficam com altura zero e são cortadas.
@@ -67,36 +74,49 @@ export function useListEnd(props: ListEndProps, count: number) {
     if (reached && canLoad) onEndReachedRef.current?.();
   }, [reached, canLoad, count]);
 
-  // O anúncio pela região viva do kit, na subida da carga e na do erro.
-  const announce = useAnnounce();
-  const announced = useRef({ loading: false, error: false });
+  // O anúncio pela região viva do kit. A carga só fala quando demora (a
+  // página rápida fica muda); o erro fala ao aparecer e de novo quando uma
+  // nova tentativa termina e ele continua.
   const loadingNow = paged && loadingMore;
+  useAnnounceWhenSlow(loadingNow, messages.loadingMore);
+  const announce = useAnnounce();
+  const previous = useRef({ loading: false, error: false });
   useEffect(() => {
-    if (loadingNow && !announced.current.loading) announce(messages.loadingMore);
-    if (hasError && !announced.current.error) {
+    const failedAgain = hasError && previous.current.loading && !loadingNow;
+    if (hasError && (!previous.current.error || failedAgain)) {
       announce(detail ? `${messages.loadMoreFailed} ${detail}` : messages.loadMoreFailed);
     }
-    announced.current = { loading: loadingNow, error: hasError };
+    previous.current = { loading: loadingNow, error: hasError };
   }, [loadingNow, hasError, detail, announce, messages]);
 
-  // O foco do "Tentar de novo" que sumiu: guarda quantos itens havia e, quando
-  // a carga termina, vai ao primeiro item novo focável, ao botão do erro que
-  // voltou ou, sem nenhum, ao `ul`.
+  // O foco do "Tentar de novo" que sumiu: guarda quantos itens havia e vai ao
+  // botão do erro que voltou, ao primeiro item novo focável ou, depois de uma
+  // carga que terminou sem item novo, ao `ul`. O erro que some sem carga
+  // ainda não decide: espera a carga começar e terminar.
   const listRef = useRef<HTMLElement | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
   const countRef = useRef(count);
   useLayoutEffect(() => {
     countRef.current = count;
   });
-  const pendingFocus = useRef<number | null>(null);
+  const pendingFocus = useRef<{ from: number; loaded: boolean } | null>(null);
   useEffect(() => {
-    const from = pendingFocus.current;
-    if (from === null || loadingMore) return;
-    pendingFocus.current = null;
-    const retry = hasError ? endRef.current?.querySelector<HTMLElement>("button") : null;
+    const pending = pendingFocus.current;
+    if (pending === null) return;
+    if (loadingMore) {
+      pending.loaded = true;
+      return;
+    }
     const list = listRef.current;
-    const fresh = list?.children[from]?.querySelector<HTMLElement>(FOCUSABLE);
-    (retry ?? fresh ?? list)?.focus();
+    const retry = hasError ? endRef.current?.querySelector<HTMLElement>("button") : null;
+    const fresh =
+      count > pending.from
+        ? list?.children[pending.from]?.querySelector<HTMLElement>(FOCUSABLE)
+        : null;
+    const target = retry ?? fresh ?? (pending.loaded ? list : null);
+    if (!target) return;
+    pendingFocus.current = null;
+    target.focus();
   }, [loadingMore, hasError, count]);
 
   return {
@@ -106,6 +126,8 @@ export function useListEnd(props: ListEndProps, count: number) {
     // Sem itens, o fim não aparece: a lista vazia já diz que não há nada.
     endLabel: count > 0 ? endLabel : false,
     onRetry: () => onEndReachedRef.current?.(),
+    // O anel de foco do kit no `ul`, quando recebe o foco devolvido.
+    listClassName: paged ? "outline-none focus-visible:focus-outline-inset" : undefined,
     /** O que vai no `ul`/`ol`: `aria-busy` e o alvo do foco devolvido. */
     listProps: {
       "aria-busy": (paged && loadingMore) || undefined,
@@ -120,7 +142,7 @@ export function useListEnd(props: ListEndProps, count: number) {
     setSentinel,
     endRef,
     focusAfterRetry: () => {
-      pendingFocus.current = countRef.current;
+      pendingFocus.current = { from: countRef.current, loaded: false };
     },
   };
 }
@@ -202,12 +224,10 @@ export function ListEnd({
         ))}
       </div>
     ) : (
-      <Skeleton
-        preset="list"
-        rows={2}
-        avatar={layout !== "simple"}
-        aria-label={messages.loadingMore}
-      />
+      // Mudo: quem fala é o anúncio da carga, não a região do `Skeleton`.
+      <div aria-hidden>
+        <Skeleton preset="list" rows={2} avatar={layout !== "simple"} />
+      </div>
     )
   ) : !end.hasMore && endLabel !== false ? (
     <p className="py-3 text-center text-meta text-muted-foreground">

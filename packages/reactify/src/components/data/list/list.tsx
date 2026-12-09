@@ -513,7 +513,7 @@ export function List<R>(allProps: ListProps<R>) {
     role: "list",
     "aria-label": label,
     "data-slot": "list-list",
-    className: cn(listClass, classNames?.list),
+    className: cn(listClass, end.listClassName, classNames?.list),
     ...end.listProps,
   };
   const queryProps = mergeSlotProps<QueryStateProps<ReadonlyArray<R>>>(
