@@ -18,6 +18,7 @@ import { ConfirmHost } from "../components/feedback/confirm-dialog/confirm-dialo
 import { TooltipGroup } from "../components/overlay/tooltip/tooltip-group";
 // Sem renderer: `<a href>` comum, que recarrega a página.
 import { anchorLink } from "./anchor-link";
+import { AnnouncerHost } from "./announcer";
 import type { KitDensity } from "../foundations/vocabulary";
 import type { KitBreakpoint } from "./breakpoints";
 import { defaultIcons, type KitIcons } from "./icons";
@@ -446,6 +447,9 @@ export function KitProvider({
           já registrado. Fica dentro dos padrões para os botões do confirm()
           seguirem `defaults` (ex.: `global.rounded`). */}
       {isRoot && <ConfirmHost />}
+      {/* Regiões vivas do useAnnounce(): únicas, na raiz, antes dos filhos para
+          existirem no primeiro anúncio. */}
+      {isRoot && <AnnouncerHost />}
       {/* Um `<Toaster />` do app dentro do provider se cala e avisa. */}
       <ToasterMountedContext.Provider value={mountsToaster || inheritedToaster}>
         {/* O provider das dicas: as do app formam um grupo (a vizinha abre
