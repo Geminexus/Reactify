@@ -1,5 +1,6 @@
 import { useCallback, useEffect } from "react";
 
+/** Urgência do anúncio: `polite` espera a fala atual; `assertive` a interrompe. */
 export type AnnouncePoliteness = "polite" | "assertive";
 
 /** Quanto tempo o nó do anúncio fica na região, em ms. */
@@ -37,10 +38,12 @@ function ensureRegions() {
 function announce(message: string, politeness: AnnouncePoliteness) {
   const region = ensureRegion(politeness);
   if (!region) return;
-  // Nó novo a cada anúncio: o mesmo texto duas vezes é lido duas vezes.
+  // Nó novo a cada anúncio (o mesmo texto duas vezes é lido duas vezes); os
+  // anteriores saem antes, porque a região é atômica e o leitor releria o
+  // texto velho junto com o novo.
   const node = document.createElement("div");
   node.textContent = message;
-  region.appendChild(node);
+  region.replaceChildren(node);
   setTimeout(() => node.remove(), ANNOUNCEMENT_LIFETIME);
 }
 
@@ -56,6 +59,9 @@ export function AnnouncerHost() {
   return null;
 }
 
+/** Função devolvida por `useAnnounce`. */
+export type Announce = (message: string, options?: { politeness?: AnnouncePoliteness }) => void;
+
 /**
  * Anuncia um texto ao leitor de tela pela região viva única do kit, montada
  * pelo `KitProvider` da raiz antes de qualquer anúncio. `assertive`
@@ -67,10 +73,7 @@ export function AnnouncerHost() {
  * announce("Nenhum resultado");
  * announce("Falha ao salvar a fatura", { politeness: "assertive" });
  */
-export function useAnnounce(): (
-  message: string,
-  options?: { politeness?: AnnouncePoliteness },
-) => void {
+export function useAnnounce(): Announce {
   useEffect(() => {
     ensureRegions();
   }, []);
