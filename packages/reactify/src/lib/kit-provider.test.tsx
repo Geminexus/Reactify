@@ -4,6 +4,7 @@ import { render, screen } from "@testing-library/react";
 import { enUS } from "react-day-picker/locale";
 
 import { Calendar } from "../primitives/calendar";
+import { ScrollArea } from "../primitives/scroll-area";
 import { KitProvider, useKit, type LinkRenderer, type LinkRenderProps } from "./kit-provider";
 import { useFormat } from "./use-format";
 import type { DataState } from "./data-state";
@@ -310,5 +311,17 @@ describe("KitProvider aninhado", () => {
     expect(screen.getByText("total: 1,234")).toBeInTheDocument();
     // O quadro em en-US usa o catálogo dele, não a troca em pt-BR de fora.
     expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
+  });
+});
+
+describe("KitProvider nonce e CSP do Base UI", () => {
+  it("o ScrollArea não injeta o <style> do Base UI e leva a classe que o theme.css esconde", () => {
+    const { container } = render(
+      <KitProvider>
+        <ScrollArea>conteúdo</ScrollArea>
+      </KitProvider>,
+    );
+    expect(document.querySelector('style[data-href="base-ui-disable-scrollbar"]')).toBeNull();
+    expect(container.querySelector(".base-ui-disable-scrollbar")).not.toBeNull();
   });
 });
