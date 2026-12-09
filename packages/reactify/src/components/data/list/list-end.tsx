@@ -113,6 +113,14 @@ export function useListEnd(props: ListEndProps, count: number) {
       pending.loaded = true;
       return;
     }
+    // O botão que pediu a carga segue na tela com o foco ("Carregar mais"):
+    // o foco fica onde está.
+    const area = endRef.current;
+    const active = area?.ownerDocument.activeElement;
+    if (area && active && active !== area.ownerDocument.body && area.contains(active)) {
+      pendingFocus.current = null;
+      return;
+    }
     const list = listRef.current;
     const retry = hasError ? endRef.current?.querySelector<HTMLElement>("button") : null;
     const fresh =
@@ -278,8 +286,10 @@ export function ListEnd({
       </>
     );
   }
-  // Com slot, o padrão traz a sentinela (a carga automática) e o conteúdo; o
+  // Com slot, o padrão (`renderDefault`) é o conteúdo de sempre e liga a
+  // sentinela (a carga automática), que fica fora da área, como sem slot. O
   // que o slot desenha fica dentro da área do fim, onde o foco é devolvido.
+  let usesDefault = false;
   const rendered = renderSlot(
     slot,
     {
@@ -288,12 +298,15 @@ export function ListEnd({
       retry: end.retry,
       hasMore: end.hasMore,
     },
-    () => (
-      <>
-        {sentinel}
-        {content}
-      </>
-    ),
+    () => {
+      usesDefault = true;
+      return content;
+    },
   );
-  return hasContent(rendered) ? area(rendered) : null;
+  return (
+    <>
+      {usesDefault && sentinel}
+      {hasContent(rendered) && area(rendered)}
+    </>
+  );
 }

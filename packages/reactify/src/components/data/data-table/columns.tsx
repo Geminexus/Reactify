@@ -10,7 +10,7 @@ import { cn } from "../../../lib/utils";
 import { mergeSlotProps, type SlotProps } from "../../../lib/customization";
 import { useFormat } from "../../../lib/use-format";
 import { rowActionsAttribute, rowIdAttribute } from "./use-row-focus";
-import type { DataTableSlotProps } from "./data-table";
+import type { DataTableSlotProps } from "./data-table-types";
 
 interface ColumnBase<R> {
   /** Chave estável da coluna; no modo cliente, também a chave do filtro que a filtra. */
@@ -178,7 +178,11 @@ export function columnText(column: { id: string; header: ReactNode; textValue?: 
  *
  * @internal
  */
-export function ColumnHeaderText<R>({ column }: { column: ColumnConfig<R> }) {
+export function ColumnHeaderText({
+  column,
+}: {
+  column: { header: ReactNode; textValue?: string };
+}) {
   const { header, textValue } = column;
   if (typeof header === "string" || typeof header === "number" || textValue === undefined) {
     return <>{header}</>;

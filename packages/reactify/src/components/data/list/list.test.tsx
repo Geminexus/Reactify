@@ -649,6 +649,33 @@ describe("List com rolagem infinita", () => {
     expect(onEndReached).toHaveBeenCalledTimes(1);
   });
 
+  it("o Carregar mais do slot que segue na tela mantém o foco depois da carga", async () => {
+    stubIntersectionObserver();
+    const more = [...orders, { id: "pd_4", name: "Pedido 4" }];
+    const slots = {
+      end: ({ retry }: { retry: () => void }) => (
+        <button type="button" onClick={retry}>
+          Carregar mais
+        </button>
+      ),
+    };
+    const { rerender } = render(<OrderList hasMore onEndReached={() => {}} slots={slots} />);
+    const button = screen.getByRole("button", { name: "Carregar mais" });
+    await userEvent.click(button);
+    rerender(<OrderList hasMore loadingMore onEndReached={() => {}} slots={slots} />);
+    rerender(
+      <OrderList
+        items={more}
+        hasMore
+        onEndReached={() => {}}
+        slots={slots}
+        render={(row) => ({ id: row.id, title: row.name, href: `/pedidos/${row.id}` })}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Carregar mais" })).toHaveFocus();
+  });
+
   it("slots.end com renderDefault mantém a carga automática", () => {
     const { intersect } = stubIntersectionObserver();
     const onEndReached = vi.fn();
@@ -657,12 +684,14 @@ describe("List com rolagem infinita", () => {
         hasMore
         onEndReached={onEndReached}
         slots={{
-          end: (_vars, renderDefault) => <div data-testid="meu-fim">{renderDefault()}</div>,
+          // Só a sentinela (nada à vista): a área do fim não aparece.
+          end: (_vars, renderDefault) => renderDefault(),
         }}
       />,
     );
-    const mine = screen.getByTestId("meu-fim");
-    intersect(mine.firstElementChild as Element, true);
+    expect(document.querySelector('[data-slot="list-end"]')).toBeNull();
+    // A sentinela fica fora da área do fim, logo depois da lista.
+    intersect(sentinel(), true);
 
     expect(onEndReached).toHaveBeenCalledTimes(1);
   });

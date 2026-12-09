@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, render, screen, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { DataTable } from "./data-table";
+import { KitDefaults } from "../../../lib/kit-defaults";
 import type { ColumnConfig } from "./columns";
 
 interface Invoice {
@@ -96,7 +97,12 @@ describe("DataTable: estilo e conteúdo por coluna", () => {
     const hint = within(head).getByRole("button", { name: "Sobre Valor" });
     act(() => hint.focus());
 
-    expect(await screen.findByText("Valor com impostos")).toBeInTheDocument();
+    // O texto também está no `sr-only` do rótulo de cada cartão: confere o balão.
+    await waitFor(() =>
+      expect(document.querySelector('[data-slot="tooltip-content"]')).toHaveTextContent(
+        "Valor com impostos",
+      ),
+    );
   });
 
   it("slots.headerCell envolve todo cabeçalho e o botão de ordenar segue funcionando", async () => {
@@ -114,11 +120,17 @@ describe("DataTable: estilo e conteúdo por coluna", () => {
       />,
     );
 
-    expect(screen.getByTestId("header-customer")).toHaveTextContent("Cliente");
-    expect(screen.getByTestId("header-amount")).toHaveAttribute("data-sorted", "false");
+    const head = () => screen.getAllByRole("rowgroup")[0];
+    expect(within(head()).getByTestId("header-customer")).toHaveTextContent("Cliente");
+    expect(within(head()).getByTestId("header-amount")).toHaveAttribute("data-sorted", "false");
+    // O rótulo do cartão (prioridade 2) passa pelo mesmo slot.
+    const [firstRow] = bodyRows();
+    expect(
+      firstRow.querySelector('[data-slot="data-table-card-label"] [data-testid="header-amount"]'),
+    ).not.toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "Cliente" }));
 
-    expect(screen.getByTestId("header-customer")).toHaveAttribute("data-sorted", "asc");
+    expect(within(head()).getByTestId("header-customer")).toHaveAttribute("data-sorted", "asc");
     expect(within(bodyRows()[0]).getAllByRole("cell")[0]).toHaveTextContent("Livraria do Bairro");
   });
 
@@ -154,5 +166,43 @@ describe("DataTable: estilo e conteúdo por coluna", () => {
     render(<DataTable items={invoices} columns={columns} data-testid="faturas" ref={ref} />);
 
     expect(ref.current).toBe(screen.getByTestId("faturas"));
+  });
+  it("a instância vence o slotProps dos padrões (errorMessage e filterOptions)", () => {
+    render(
+      <KitDefaults
+        value={{
+          DataTable: {
+            slotProps: {
+              queryState: { errorMessage: "Erro do padrão" },
+              tableFilters: { collapse: "always" },
+            },
+          },
+        }}
+      >
+        <DataTable
+          items={invoices}
+          columns={columns}
+          query={{ status: "error", error: new Error("x") }}
+          errorMessage="Erro da instância"
+          filterFields={[{ type: "text", name: "customer", label: "Cliente" }]}
+          filterOptions={{ collapse: false }}
+        />
+      </KitDefaults>,
+    );
+
+    expect(screen.getByText("Erro da instância")).toBeInTheDocument();
+    expect(screen.queryByText("Erro do padrão")).not.toBeInTheDocument();
+    // `collapse: false` da instância: o campo fica à vista, sem o painel.
+    expect(screen.getByRole("textbox", { name: "Cliente" })).toBeInTheDocument();
+  });
+
+  it("no cartão, o ? da hint fica fora do Tab e o texto vai com o rótulo", () => {
+    render(<DataTable items={invoices} columns={columns} />);
+
+    const label = bodyRows()[0].querySelector('[data-slot="data-table-card-label"]') as Element;
+    const hint = label.querySelector('[data-slot="data-table-hint"]');
+    expect(hint).toHaveAttribute("tabindex", "-1");
+    expect(hint).toHaveAttribute("aria-hidden", "true");
+    expect(label).toHaveTextContent("Valor com impostos");
   });
 });

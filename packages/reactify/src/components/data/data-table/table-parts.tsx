@@ -4,7 +4,11 @@ import { ActionBar } from "../../actions/action-bar/action-bar";
 import type { ActionConfig } from "../../actions/action-menu/action-menu";
 import { Button } from "../../actions/button/button";
 import { ColumnHeaderText, columnText, type ColumnConfig } from "./columns";
-import type { DataTableHeaderCellVars, DataTableSlotProps } from "./data-table";
+import type {
+  DataTableHeaderCellVars,
+  DataTableHeaderColumn,
+  DataTableSlotProps,
+} from "./data-table-types";
 import { Tooltip } from "../../overlay/tooltip/tooltip";
 import { hasContent, mergeSlotProps, renderSlot, type Slot } from "../../../lib/customization";
 import { alignClass, columnAlign } from "./column-rules";
@@ -176,18 +180,27 @@ export function hasHint<R>(column: ColumnConfig<R>): boolean {
 export function ColumnHint<R>({
   column,
   className,
+  inCard = false,
 }: {
   column: ColumnConfig<R>;
   className?: string;
+  /**
+   * No cartão: o "?" se repete em cada cartão, então fica fora do Tab e do
+   * leitor de tela (a linha é a parada) e o texto vai junto do rótulo, num
+   * `sr-only`. O toque e o mouse seguem abrindo a dica.
+   */
+  inCard?: boolean;
 }) {
   const { messages } = useKit();
   if (!hasHint(column)) return null;
-  return (
+  const button = (
     <Tooltip content={column.hint} openOnClick>
       <button
         type="button"
         data-slot="data-table-hint"
-        aria-label={messages.columnHint(columnText(column))}
+        aria-label={inCard ? undefined : messages.columnHint(columnText(column))}
+        aria-hidden={inCard || undefined}
+        tabIndex={inCard ? -1 : undefined}
         // Fora do clique da linha e do cartão; alvo de 44px no toque.
         data-row-click="ignore"
         className={cn(
@@ -199,7 +212,20 @@ export function ColumnHint<R>({
       </button>
     </Tooltip>
   );
+  if (!inCard) return button;
+  return (
+    <>
+      {button}
+      <span className="sr-only">{column.hint}</span>
+    </>
+  );
 }
+
+/**
+ * O cabeçalho de uma coluna fora do `th` (rótulo do cartão, cartão Totais):
+ * o `header` pelo slot `headerCell`, com a mesma ordem atual.
+ */
+export type RenderHeader = (column: DataTableHeaderColumn) => ReactNode;
 
 export function HeaderCell<R>({
   column,
@@ -219,7 +245,7 @@ export function HeaderCell<R>({
   /** A parte `hint`. */
   hintClassName?: string;
   /** O slot `headerCell` da `DataTable`. */
-  slot?: Slot<DataTableHeaderCellVars<R>>;
+  slot?: Slot<DataTableHeaderCellVars>;
 }) {
   const sortIcon =
     sorted === "asc" ? "sortAscending" : sorted === "desc" ? "sortDescending" : "sortable";
@@ -227,11 +253,16 @@ export function HeaderCell<R>({
   const label = <ColumnHeaderText column={column} />;
   // O slot troca o conteúdo; o botão de ordenar, o indicador e a ajuda seguem do kit.
   const content = renderSlot(slot, { column, children: label, sorted }, () => label);
+  // Depois do botão de ordenar, o "?" pula a margem negativa dele (`-mx-3`):
+  // fica 4px fora da área do hover, longe do ícone de ordem.
   const withHint = (node: ReactNode) =>
     hasHint(column) ? (
       <span className="inline-flex items-center gap-1">
         {node}
-        <ColumnHint column={column} className={hintClassName} />
+        <ColumnHint
+          column={column}
+          className={cn(canSort && column.type !== "actions" && "ms-3", hintClassName)}
+        />
       </span>
     ) : (
       node

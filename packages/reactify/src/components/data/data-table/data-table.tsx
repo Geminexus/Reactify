@@ -2,12 +2,6 @@ import { useMemo, type ComponentPropsWithRef, type ReactNode } from "react";
 import type { RowData } from "@tanstack/react-table";
 import type { FieldValues } from "react-hook-form";
 
-import type { ActionConfig, ActionMenuProps } from "../../actions/action-menu/action-menu";
-import type { ActionBarProps } from "../../actions/action-bar/action-bar";
-import type { ChipProps, ChipVariant } from "../../content/chip/chip";
-import type { TruncatedTextProps } from "../../content/truncated-text/truncated-text";
-import type { ProgressProps } from "../../feedback/progress/progress";
-import type { PaginationProps } from "../../navigation/pagination/pagination";
 import type { ColumnConfig } from "./columns";
 import { isColumnSortable } from "./column-rules";
 import { useDataTableModel } from "./use-data-table-model";
@@ -19,11 +13,7 @@ import { TableView, nameColumnOf } from "./table-view";
 import { warnOnce } from "../../../lib/dev-warning";
 import { TableFilters, type FilterFieldConfig, type TableFiltersProps } from "../table-filters";
 import type { KitDensity } from "../../../foundations/vocabulary";
-import {
-  QueryState,
-  type EmptyConfig,
-  type QueryStateProps,
-} from "../../feedback/query-state/query-state";
+import { QueryState, type EmptyConfig } from "../../feedback/query-state/query-state";
 import type { DataStateInput } from "../../../lib/data-state";
 import { useKit } from "../../../lib/kit-provider";
 import type { KitMessages } from "../../../lib/messages";
@@ -33,169 +23,40 @@ import {
   type ClassNames,
   type ItemDomProps,
   type SlotProps,
-  type Slots,
   type StateAttribute,
 } from "../../../lib/customization";
-import { tableTextVars, tableTexts, type TableTextSlots, type TableTextVars } from "./table-texts";
+import { tableTextVars, tableTexts, type TableTextVars } from "./table-texts";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { BulkBar, PageFooter, StickyBottom } from "./table-parts";
 import { TruncatedTextGroup } from "../../content/truncated-text/truncated-text";
-import type { CollectionState, QueryContext } from "../../../lib/collection";
+import type { QueryContext } from "../../../lib/collection";
 import { useCollectionCore } from "../../../lib/use-collection";
 import { useShallowStable } from "../../../lib/use-shallow-stable";
 import { useHiddenColumns } from "./use-hidden-columns";
-import type { DistributiveOmit } from "../../../lib/distributive-omit";
+import type {
+  DataTableFilterField,
+  DataTableRowState,
+  DataTableSearch,
+  DataTableSelection,
+  DataTableSlotProps,
+  DataTableSlots,
+  ItemIdProp,
+  TableState,
+} from "./data-table-types";
 
-/**
- * Estado de uma tabela; é o que o app consumidor liga à URL, se quiser. É o
- * `CollectionState` do motor de dados: no modo cliente, a chave de
- * `filters` é o `id` da coluna que filtra.
- */
-export type TableState = CollectionState;
-
-/** O que as ações em lote recebem além dos ids. */
-export interface BulkActionHelpers {
-  /** Desmarca tudo (por exemplo, depois que a ação terminou). */
-  clear: () => void;
-}
-
-/** Os ids marcados: internos (sem `selected`) ou do app (com `selected`). */
-type SelectionIds =
-  | {
-      /**
-       * Seleção controlada: o que aparece marcado. O kit só chama
-       * `onSelectedChange` com os próximos ids; sem o app atualizar, nada
-       * muda na tela. No `single`, mais de um id é erro (lança).
-       */
-      selected: readonly string[];
-      onSelectedChange: (ids: string[]) => void;
-    }
-  | {
-      selected?: undefined;
-      /** Avisa os ids marcados a cada mudança (a seleção fica na tabela). */
-      onSelectedChange?: (ids: string[]) => void;
-    };
-
-/**
- * A seleção de linhas da `DataTable`.
- *
- * Os ids marcados persistem ao trocar de página e de ordem, nos dois modos.
- * Trocar os filtros pela tabela poda: no modo `client`, ficam só os ids que
- * casam com os filtros novos (limpar o filtro depois não devolve os que
- * saíram); no `server`, que só conhece a página, a seleção se esvazia. O
- * texto filtrado fora do painel entra com uma pausa (debounce), e cada valor
- * que assenta poda: digitar e apagar perde o que não casou com o meio do
- * caminho.
- *
- * O que a barra conta e o que `bulkActions` recebe é o conjunto efetivo: no
- * `client`, os marcados que estão em `items` e passam nos filtros (inclusive
- * filtro trocado por fora, pela URL ou pelo voltar); no `server`, os
- * marcados, mesmo de outras páginas, e filtro trocado por fora também esvazia
- * a seleção (controlada: o kit chama `onSelectedChange([])`). No `server` a
- * tabela não sabe que uma linha foi apagada: a ação que apaga chama `helpers.clear()`.
- *
- * Na linha: com alguma linha marcada (ou sem `onItemClick` nem `itemHref`),
- * clicar nela marca ou desmarca; sem nenhuma marcada, o clique abre
- * (`onItemClick`, ou segue o `itemHref`).
- * Pelo teclado, a linha focada marca ou desmarca com Espaço e abre com Enter.
- * As linhas da página são uma parada de Tab só (a última focada; as setas,
- * Home e End andam entre elas), a caixa e o radio ficam fora do Tab, e cada
- * `<tr>` tem `aria-selected`. No cartão (abaixo de `@2xl`), onde não há
- * cabeçalho, "Selecionar todas desta página" fica no começo do resumo. A linha marcada no `multiple`
- * ganha o fundo do `tonal` da primária e um fio à esquerda
- * (`--data-table-selected-rail`, 3px); no `single`, contorno da primária e
- * elevação leve. A barra de lote é uma ilha do tema oposto, presa embaixo
- * enquanto a tabela passa da tela: 12px acima do rodapé fixo (e da
- * `mobileNav`, no celular).
- *
- * @example
- * selection={{ bulkActions: (ids) => [{ id: "archive", label: "Arquivar", onSelect: () => archive(ids) }] }}
- */
-export type DataTableSelection<R = unknown> = SelectionIds & {
-  /** Os ids marcados de início, sem controlar (ignorado com `selected`). */
-  defaultSelected?: readonly string[];
-  /**
-   * Quais linhas se marcam (padrão: todas). A linha travada tem a caixa (ou o
-   * radio) desabilitada, o clique nela não marca, e o "Selecionar todas desta
-   * página" e o "Selecionar os N" a deixam de fora. Um id travado que já
-   * vem em `selected` ou `defaultSelected` continua marcado e vai ao lote; só
-   * o "Limpar seleção" (ou o app) o tira.
-   */
-  isSelectable?: (item: R) => boolean;
-  /**
-   * Até onde vai o "Selecionar todas desta página" (padrão `"page"`). Com
-   * `"filtered"`, depois de marcar a página inteira, o resumo do topo oferece
-   * "Selecionar os N": marca todas as linhas que passam nos filtros e na
-   * busca, de todas as páginas (só as que se marcam). Só no modo `client`: no
-   * `server` a tabela não conhece as outras páginas, avisa no console e fica
-   * na página.
-   */
-  strategy?: "page" | "filtered";
-  /**
-   * Com linha marcada, ou sem `onItemClick`, clicar na linha marca ou desmarca
-   * em vez de chamar o `onItemClick` (padrão `true`). `false` deixa o clique
-   * sempre abrir (sem `onItemClick`, o clique não faz nada); o Espaço continua
-   * marcando.
-   */
-  selectOnRowClick?: boolean;
-} & (
-    | {
-        /** Uma linha por vez: marcar outra troca; marcar a mesma desmarca. Sem barra de lote. */
-        mode: "single";
-        bulkActions?: never;
-      }
-    | {
-        /** Várias linhas, com a barra de lote (o padrão). */
-        mode?: "multiple";
-        /** As ações da barra, com o conjunto efetivo de ids. */
-        bulkActions: (ids: string[], helpers: BulkActionHelpers) => ActionConfig[];
-      }
-  );
-
-// Sem distribuir: `R` nu distribuiria sobre `never`, e o `DataTableProps<never>`
-// do `KitComponentDefaults.DataTable` viraria `never`.
-type ItemIdProp<R> = [R] extends [{ id: string | number }]
-  ? {
-      /** Id estável do item: chave do React e valor da seleção. Padrão: `String(item.id)`. */
-      getItemId?: (item: R) => string;
-    }
-  : {
-      /** Id estável do item: chave do React e valor da seleção (o item não tem `id`). */
-      getItemId: (item: R) => string;
-    };
-
-/**
- * Um campo de filtro da `DataTable`: o `name` é a chave em `state.filters`.
- * Sem `filter`, a chave é o `id` de uma coluna e vale a regra do tipo dela
- * (filtro sem coluna é ignorado, com aviso em dev).
- *
- * Aqui `filter` é o filtro das linhas: no `autocomplete`, ele toma o lugar do
- * `filter` das opções do campo, que a tabela não aceita (o padrão do campo,
- * por trecho sem caixa nem acento, continua valendo).
- */
-export type DataTableFilterField<R> = DistributiveOmit<FilterFieldConfig, "filter"> & {
-  /**
-   * Vence a regra padrão; com ele, a chave não precisa de coluna.
-   *
-   * @example
-   * { type: "number", name: "below", label: "Estoque abaixo de", filter: (p, v) => p.stock < Number(v) }
-   */
-  filter?: (item: R, value: unknown) => boolean;
-};
-
-/**
- * A busca da `DataTable`: `true` liga com o padrão (procura nas colunas de
- * texto, sem caixa nem acento, por trecho). `keys` troca onde procura (o `id`
- * de uma coluna ou uma propriedade do item) e `match`, como casa (recebe o
- * texto e a busca crus).
- */
-export type DataTableSearch =
-  | boolean
-  | {
-      placeholder?: string;
-      keys?: readonly string[];
-      match?: (text: string, query: string) => boolean;
-    };
+// Os tipos moram em `data-table-types.ts` (o arquivo da peça fica no tamanho).
+export type {
+  BulkActionHelpers,
+  DataTableFilterField,
+  DataTableHeaderCellVars,
+  DataTableHeaderColumn,
+  DataTableRowState,
+  DataTableSearch,
+  DataTableSelection,
+  DataTableSlotProps,
+  DataTableSlots,
+  TableState,
+} from "./data-table-types";
 
 // A chave do campo de busca entre os filtros (o campo e a pílula); no estado,
 // o texto vai a `state.search`, fora de `filters`.
@@ -363,7 +224,7 @@ interface DataTableBaseProps<R> extends KitCommonProps {
    * "Colunas". A variante da paginação do rodapé vem só dos padrões
    * (`KitDefaults.Pagination`), não de uma prop da tabela.
    */
-  slots?: DataTableSlots<R>;
+  slots?: DataTableSlots;
   /**
    * Eventos e atributos de cada linha (o `<tr>` na tabela e o cartão abaixo
    * de `@2xl`): preload, `data-*`, `aria-*`. O kit vence nos atributos que
@@ -385,77 +246,6 @@ interface DataTableBaseProps<R> extends KitCommonProps {
    * slotProps={{ pagination: { layout: "compact" }, statusChip: { variant: "tonal" } }}
    */
   slotProps?: SlotProps<DataTableSlotProps>;
-}
-
-/** O estado de uma linha para o `rowProps`. */
-export interface DataTableRowState {
-  /** A posição na página, a partir de 0. */
-  index: number;
-  selected: boolean;
-  expanded: boolean;
-}
-
-/** O que o slot `headerCell` recebe. */
-export interface DataTableHeaderCellVars<R> {
-  column: ColumnConfig<R>;
-  /** O conteúdo padrão: o `header` da coluna (a `hint` fica do kit, ao lado). */
-  children: ReactNode;
-  sorted: false | "asc" | "desc";
-}
-
-/**
- * Os slots da `DataTable`: `summary` e `pageInfo` (os textos do topo e do
- * rodapé) e `headerCell`, o desenho de todo cabeçalho de coluna. O
- * `headerCell` recebe o conteúdo padrão (`children`, o `header`) e a coluna;
- * o botão de ordenar, o indicador de ordem e a `hint` seguem do kit em volta.
- * Aceita padrão pelo `KitDefaults.DataTable`.
- *
- * @example
- * slots={{ headerCell: ({ column, children }) => <>{icons[column.id]}{children}</> }}
- */
-export type DataTableSlots<R> = TableTextSlots & Slots<{ headerCell: DataTableHeaderCellVars<R> }>;
-
-/**
- * As subpeças do kit que a `DataTable` desenha, para o `slotProps`. Somam ao
- * que a tabela passa por dentro e vencem os padrões da chave da subpeça.
- */
-export interface DataTableSlotProps {
-  /** A paginação do rodapé: `layout`, `siblings`, `boundaries`, `showEdges`, `density`, `rounded`, classes e `slots`. */
-  pagination: Pick<
-    PaginationProps,
-    | "layout"
-    | "siblings"
-    | "boundaries"
-    | "showEdges"
-    | "density"
-    | "rounded"
-    | "className"
-    | "classNames"
-    | "slots"
-  >;
-  /** O menu de ações de cada linha (coluna `actions`): `rounded`, `className`, `classNames`. */
-  actionMenu: Pick<ActionMenuProps, "rounded" | "className" | "classNames">;
-  /** As ações em lote (`ActionBar` da faixa): `variant`, classes e `slotProps`. */
-  bulkBar: Pick<ActionBarProps, "variant" | "className" | "classNames" | "slotProps">;
-  /** O selo das colunas `status` (`Chip`): `variant`, `density`, `className`, `classNames`. */
-  statusChip: Pick<ChipProps, "density" | "className" | "classNames"> & {
-    /** O estilo do selo (o padrão é `stamp`); `plain` não vale no chip estático. */
-    variant?: Exclude<ChipVariant, "plain">;
-  };
-  /** O texto cortado das colunas de texto (`TruncatedText`): `lines`, `className`, `classNames`. */
-  truncatedText: Pick<TruncatedTextProps, "lines" | "className" | "classNames">;
-  /** Os filtros acima da tabela (`TableFilters`); somam ao `filterOptions`. */
-  tableFilters: Pick<
-    TableFiltersProps<FieldValues>,
-    "collapse" | "fieldColumns" | "slots" | "className" | "classNames"
-  >;
-  /** A barra de "atualizando" sob o cabeçalho (`Progress`): `color`, `className`, `classNames`. */
-  progress: Pick<ProgressProps, "color" | "className" | "classNames">;
-  /** O carregando, vazio e erro (`QueryState`): `skeleton`, `slots`, `errorMessage` e classes. */
-  queryState: Pick<
-    QueryStateProps<unknown>,
-    "skeleton" | "slots" | "errorMessage" | "className" | "classNames"
-  >;
 }
 
 export type { TableTextVars };
@@ -634,12 +424,8 @@ export type DataTableProps<R> = DataTableBaseProps<R> &
  * <DataTable items={orders} columns={orderColumns} />
  */
 export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
-  // O `R` da instância não cabe no `DataTableProps<never>` dos padrões (o slot
-  // `headerCell` recebe a coluna): a mescla é pelo formato, sem o `R`.
-  const props = useKitDefaults(
-    "DataTable",
-    allProps as unknown as DataTableProps<never>,
-  ) as unknown as FlatDataTableProps<R>;
+  // A forma achatada: a união dos modos e o `getItemId` condicional num tipo só.
+  const props: FlatDataTableProps<R> = useKitDefaults("DataTable", allProps);
   const {
     mode = "client",
     items,
@@ -857,9 +643,11 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
       >
         {stripFields.length > 0 && (
           <TableFilters
+            // O `filterOptions` é da instância: vence o `slotProps.tableFilters`
+            // (que pode vir dos padrões).
             {...mergeSlotProps<DataTableSlotProps["tableFilters"]>(
-              filterOptions,
               slotProps?.tableFilters,
+              filterOptions,
             )}
             fields={stripFields}
             values={stripValues}
@@ -885,7 +673,10 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
           query={{ ...query, isFetching: false }}
           isEmpty={() => filteredCount === 0}
           empty={emptyConfig}
-          errorMessage={slotProps?.queryState?.errorMessage ?? errorMessage}
+          // A instância vence; depois o `slotProps.queryState` e, por fim, o padrão.
+          errorMessage={
+            allProps.errorMessage ?? slotProps?.queryState?.errorMessage ?? errorMessage
+          }
           skeleton={slotProps?.queryState?.skeleton ?? skeleton}
         >
           {() => (
