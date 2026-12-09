@@ -219,7 +219,7 @@ interface ButtonOwnProps
    * `SUCCESS_VISIBLE_MS` e chama o `onSuccessEnd`. Para um novo sucesso, o app
    * passa `success` a `false` e depois a `true`: um novo ciclo de `loading`
    * com `success` parado em `true` não o mostra de novo. Montar já com `true`
-   * funciona. `loading` vence se os dois vierem, e o tempo só conta depois.
+   * mostra o sucesso, mas não anuncia (o sucesso veio antes do botão existir). `loading` vence se os dois vierem, e o tempo só conta depois.
    *
    * O anúncio sai pela região viva única do kit (`useAnnounce`), sem nó extra
    * ao lado do `<button>`.
