@@ -490,6 +490,21 @@ header: {
   parte só.
 - Aceita padrão pelo `KitDefaults.Page`, como os outros slots.
 
+### 11.4 `List`: fim da rolagem infinita (vindo da revisão final da E3)
+
+```ts
+// ListProps (list.tsx)
+/**
+ * O rolador da lista quando não é o `main` da casca nem a tela (painel com
+ * rolagem, corpo de um `Dialog`): com ele, a carga antecipa meia altura do
+ * rolador. Sem ele, num rolador próprio a lista carrega quando o fim aparece.
+ */
+scrollRoot?: Element | null;
+// slotProps.end: props da área do fim; slots.end: { renderDefault, loadingMore,
+// error, retry, hasMore } — troca o fim inteiro (ex.: botão "Carregar mais"
+// no lugar da carga automática, esqueleto próprio), mantendo o anúncio e o foco.
+```
+
 ### Testes (11)
 
 - `DataTable`: `headerClassName` no `th` e no rótulo do cartão;
@@ -500,6 +515,8 @@ header: {
   chama o `onClose` com `"dismiss"`; mesmo `id` substitui.
 - `Page`: `slots.header` sem `title` monta o cabeçalho; com `stickyHeader`
   segue preso e mede a altura; `renderDefault` devolve o padrão.
+- `List`: `scrollRoot` vira o `root` do `useInView`; `slots.end` troca o fim
+  e o `retry` chama o `onEndReached`.
 
 ## Mudanças de tipo potencialmente quebrantes
 
@@ -687,6 +704,7 @@ O `kit-defaults.tsx` não entra em nenhuma task: o `PickDefaults` da E2 pega o
        (§8);
      - `headerClassName`, `cellClassName` e `hint` na coluna e
        `slots.headerCell` (§11.1);
+     - `data/list/*`: `scrollRoot`, `slotProps.end` e `slots.end` (§11.4);
      - partes e internos (`table-parts.tsx:64`, `:330`; `row-card.tsx:89`,
        `:117`) e `States` (`row-card.tsx:449`, `:451`; `row-radio.tsx:38`);
    - contrato e `data-table.doc.tsx`.
