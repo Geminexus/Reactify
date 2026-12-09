@@ -201,3 +201,60 @@ describe("Breadcrumbs classNames", () => {
     expect(screen.getByRole("link", { name: "Clientes" }).closest("li")).toHaveClass("custom-item");
   });
 });
+
+describe("Breadcrumbs: rótulo em nó e itemProps", () => {
+  const nodeItems = [
+    { label: <b>Início</b>, textValue: "Página inicial", href: "/" },
+    { label: "Clientes", href: "/clientes" },
+    { label: <i>Pedido</i>, textValue: "Pedido PED-1042" },
+  ];
+
+  it("rótulo em nó dá o nome acessível pelo textValue", () => {
+    render(<Breadcrumbs items={nodeItems} />);
+
+    expect(screen.getByRole("link", { name: "Página inicial" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Pedido PED-1042" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  it("itemProps chega ao link, à página atual e ao link do menu, com o índice original", async () => {
+    const itemProps = vi.fn((item: { label: unknown }, state: { index: number }) => ({
+      "data-level": String(state.index),
+    }));
+    render(
+      <Breadcrumbs maxItems={2} items={[...items, { label: "Pedido" }]} itemProps={itemProps} />,
+    );
+
+    expect(screen.getByRole("link", { name: "Clientes" })).toHaveAttribute("data-level", "0");
+    expect(screen.getByText("Pedido")).toHaveAttribute("data-level", "3");
+    await userEvent.click(screen.getByRole("button", { name: /ocultos/ }));
+    expect(await screen.findByRole("menuitem", { name: "Mercado Central" })).toHaveAttribute(
+      "data-level",
+      "1",
+    );
+  });
+
+  it("itemProps soma classe e encadeia o evento, mas não muda aria-current", async () => {
+    const onClick = vi.fn();
+    render(
+      <Breadcrumbs
+        items={items}
+        itemProps={(_item, { current }) => ({
+          className: "do-app",
+          onClick,
+          "aria-current": current ? undefined : "page",
+        })}
+      />,
+    );
+
+    const link = screen.getByRole("link", { name: "Clientes" });
+    expect(link).toHaveClass("do-app");
+    expect(link).not.toHaveAttribute("aria-current");
+    await userEvent.click(link);
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("Pedidos")).toHaveAttribute("aria-current", "page");
+    expect(screen.getByText("Pedidos")).toHaveAttribute("data-current");
+  });
+});

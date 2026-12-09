@@ -6,6 +6,7 @@ import catalogo from "../../../examples/breadcrumbs/catalogo.ts?raw";
 import comIcones from "../../../examples/breadcrumbs/com-icones.example.tsx?raw";
 import navegarPelaTrilha from "../../../examples/breadcrumbs/navegar-pela-trilha.example.tsx?raw";
 import nivelSemLink from "../../../examples/breadcrumbs/nivel-sem-link.example.tsx?raw";
+import propsPorNivel from "../../../examples/breadcrumbs/props-por-nivel.example.tsx?raw";
 import recolhida from "../../../examples/breadcrumbs/recolhida.example.tsx?raw";
 import separador from "../../../examples/breadcrumbs/separador.example.tsx?raw";
 import textosLongos from "../../../examples/breadcrumbs/textos-longos.example.tsx?raw";
@@ -94,6 +95,13 @@ export default defineComponentDoc({
         title: "Textos longos",
         text: "Cada nível com link corta em 192px; a página atual só corta quando não cabe na linha, e a trilha quebra antes de cortar. O nível cortado abre o nome inteiro num tooltip no mouse e no foco.",
         example: exampleRef("breadcrumbs-textos-longos", { "textos-longos.tsx": textosLongos }),
+      },
+      {
+        title: "Rótulo em nó e props por nível",
+        text: "`label` aceita um nó (ícone, selo); passe `textValue` para o nome acessível e a dica do corte. `itemProps(item, { index, current })` põe eventos, `data-*` e classe no elemento de cada nível (pré-carregar a rota no hover); o `aria-current` continua do kit.",
+        example: exampleRef("breadcrumbs-props-por-nivel", {
+          "props-por-nivel.tsx": propsPorNivel,
+        }),
       },
     ],
     slots: [
