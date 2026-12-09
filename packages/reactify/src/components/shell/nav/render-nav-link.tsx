@@ -4,6 +4,7 @@ import type { LinkRenderer, LinkRenderProps } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
 import {
   disabledReason,
+  isNavAction,
   type NavChildItem,
   type NavChildLink,
   type NavItem,
@@ -14,6 +15,8 @@ import {
 } from "./nav";
 
 type Dict = Record<string, unknown>;
+
+const kitOwnedKeys = ["aria-current", "data-active", "data-disabled"] as const;
 
 function isHandlerKey(key: string): boolean {
   return /^on[A-Z]/.test(key);
@@ -27,10 +30,22 @@ function isHandlerKey(key: string): boolean {
 export function mergeItemProps<K extends Dict>(
   kit: K,
   user: Dict | undefined,
+  /** O `onSelect` do item: roda no clique depois do evento do kit e antes do `onClick` do app. */
+  select?: () => void,
 ): K & NavItemDomProps {
-  if (!user) return kit as K & NavItemDomProps;
+  const own: Dict = { ...kit };
+  if (select) {
+    const before = kit.onClick as ((...a: unknown[]) => void) | undefined;
+    own.onClick = (...args: unknown[]) => {
+      before?.(...args);
+      select();
+    };
+  }
+  if (!user) return own as K & NavItemDomProps;
   const merged: Dict = { ...user };
-  for (const [key, value] of Object.entries(kit)) {
+  // O estado do item é só do kit: o app não marca `aria-current` nem `data-*` de estado.
+  for (const key of kitOwnedKeys) delete merged[key];
+  for (const [key, value] of Object.entries(own)) {
     const mine = user[key];
     if (value === undefined) continue;
     if (key === "className") merged.className = cn(value as string, mine as string | undefined);
@@ -52,22 +67,24 @@ export function withItemProps<K extends Dict>(
   item: NavItem | NavChildItem,
   state: NavItemState,
 ): K & NavItemDomProps {
-  return mergeItemProps(kit, itemProps?.(item, state) as Dict | undefined);
+  // O `onSelect` do link (não o da ação, que o botão chama) entra no meio da cadeia.
+  const select =
+    !isNavAction(item) && !item.disabled && "onSelect" in item ? item.onSelect : undefined;
+  return mergeItemProps(kit, itemProps?.(item, state) as Dict | undefined, select);
 }
 
 /**
  * Desenha um `NavLink` ou `NavChildLink` (Drawer, rail e BottomNav): pelo
  * `linkRenderer` do kit, com `target` e o `rel` seguro de `_blank`. O
- * `onSelect` do item roda no clique, antes do `onClick` das `props`, e não
- * cancela a navegação.
+ * `onSelect` do item entra nas `props` por `withItemProps`.
  * Desabilitado, não chama o renderer: vira um `<a>` sem `href`, com
  * `aria-disabled="true"`, que segue focável (como manda o padrão de itens
- * desabilitados) e não navega nem chama o `onSelect`. Com o motivo em texto,
+ * desabilitados) e não navega (e o `withItemProps` não põe o `onSelect`). Com o motivo em texto,
  * o link o ganha como descrição acessível.
  */
 export function renderNavLink(
   renderLink: LinkRenderer,
-  link: Pick<NavLink | NavChildLink, "href" | "disabled" | "target" | "onSelect">,
+  link: Pick<NavLink | NavChildLink, "href" | "disabled" | "target">,
   content: ReactNode,
   props: LinkRenderProps,
 ): ReactElement {
@@ -78,18 +95,8 @@ export function renderNavLink(
       </DisabledNavLink>
     );
   }
-  const { onSelect } = link;
-  const { onClick } = props;
   return renderLink(link.href, content, {
     ...props,
-    ...(onSelect
-      ? {
-          onClick: (event) => {
-            onSelect();
-            onClick?.(event);
-          },
-        }
-      : {}),
     ...(link.target ? { target: link.target } : {}),
     ...(link.target === "_blank" ? { rel: "noopener noreferrer" } : {}),
   });

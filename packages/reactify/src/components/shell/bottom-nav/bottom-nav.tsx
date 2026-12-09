@@ -6,7 +6,7 @@ import { useAppShell } from "../app-shell/app-shell-context";
 import { isNavLink, type NavConfig, type NavLink } from "../nav/nav";
 import type { ClassNames, StateAttribute } from "../../../lib/customization";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
-import { renderNavLink } from "../nav/render-nav-link";
+import { renderNavLink, withItemProps } from "../nav/render-nav-link";
 import { NavIconBadge, NavItemLabel } from "../nav/nav-badge";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKit } from "../../../lib/kit-provider";
@@ -137,16 +137,22 @@ export function BottomNav(allProps: BottomNavProps) {
               badge={link.badge}
             />
           </>,
-          {
-            className: cn(
-              itemClass,
-              active && "bg-accent font-semibold text-foreground",
-              classNames?.item,
-            ),
-            ...(active ? { "aria-current": "page" as const, "data-active": "" } : {}),
-            ...(link.disabled ? { "data-disabled": "" } : {}),
-            ...(link["data-testid"] ? { "data-testid": link["data-testid"] } : {}),
-          },
+          // O `withItemProps` leva o `onSelect` do link ao clique.
+          withItemProps(
+            {
+              className: cn(
+                itemClass,
+                active && "bg-accent font-semibold text-foreground",
+                classNames?.item,
+              ),
+              ...(active ? { "aria-current": "page" as const, "data-active": "" } : {}),
+              ...(link.disabled ? { "data-disabled": "" } : {}),
+              ...(link["data-testid"] ? { "data-testid": link["data-testid"] } : {}),
+            },
+            undefined,
+            link,
+            { active, disabled: Boolean(link.disabled), level: 1 },
+          ),
         );
         return <Fragment key={link.id}>{element}</Fragment>;
       })}

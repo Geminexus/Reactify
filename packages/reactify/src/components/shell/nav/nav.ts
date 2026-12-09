@@ -135,8 +135,11 @@ export type NavItemDomProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
  * Props do elemento interativo de cada item (o link, o botão do grupo ou da
  * ação, o item do flyout): pré-carregar a rota no hover, marcar para teste.
  * O kit vence nos atributos que ele mesmo põe (`aria-current`, `aria-disabled`,
- * `role`, `tabIndex`, `data-active`, `data-disabled`); `className` e `style`
- * somam; os eventos encadeiam (o do kit, o `onSelect` do item, o seu).
+ * `role`, `tabIndex`, `data-active`, `data-disabled`; `aria-current`,
+ * `data-active` e `data-disabled` nunca vêm do app); `className` e `style`
+ * somam; os eventos encadeiam (o do kit, o `onSelect` do item, o seu). O seu
+ * `onClick` roda também no item desabilitado, que não age: confira
+ * `state.disabled` antes de fazer efeito.
  *
  * @example
  * itemProps={(item) => ({ onPointerEnter: () => preload(item.id) })}

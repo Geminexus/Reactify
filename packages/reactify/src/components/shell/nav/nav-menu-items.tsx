@@ -1,4 +1,7 @@
-import { useId, type ReactNode } from "react";
+import { useId, type PointerEventHandler, type ReactElement, type ReactNode } from "react";
+
+import { ReasonTooltip } from "../../actions/button/button-parts";
+import { Tooltip } from "../../overlay/tooltip/tooltip";
 
 import {
   DropdownMenuItem,
@@ -59,6 +62,42 @@ export function stateMarks({ active, disabled }: { active: boolean; disabled: bo
     ...(active ? { "data-active": "" } : {}),
     ...(disabled ? { "data-disabled": "" } : {}),
   };
+}
+
+/** O `data-testid` da config, só quando definido (não apaga o do `itemProps`). */
+export function testId(item: { "data-testid"?: string }) {
+  return item["data-testid"] ? { "data-testid": item["data-testid"] } : {};
+}
+
+/**
+ * A dica do item. Com motivo (desabilitado), o `ReasonTooltip` do kit: abre
+ * no mouse, no foco e no toque. Sem motivo, só o rail recolhido tem dica (o
+ * texto do rótulo); ela fica na árvore para não recriar o elemento ao expandir.
+ */
+export function ItemTip({
+  reason,
+  railText,
+  collapsed = false,
+  children,
+}: {
+  reason: string | undefined;
+  railText?: string;
+  collapsed?: boolean;
+  children: ReactElement<{ onPointerUp?: PointerEventHandler<HTMLElement> }>;
+}) {
+  if (reason !== undefined) {
+    // No rail o rótulo não aparece: a dica o traz junto do motivo.
+    return (
+      <ReasonTooltip reason={collapsed && railText ? `${railText}: ${reason}` : reason}>
+        {children}
+      </ReasonTooltip>
+    );
+  }
+  return (
+    <Tooltip content={railText} side="right" disabled={!collapsed}>
+      {children}
+    </Tooltip>
+  );
 }
 
 /** O que os itens de menu leem da lista. */
@@ -136,7 +175,7 @@ export function FlyoutLink({
         ),
       )}
       closeOnClick
-      data-testid={child["data-testid"]}
+      {...testId(child)}
       className={cn(
         flyoutItemClass,
         current && activeFlyoutClass,
@@ -181,7 +220,7 @@ export function FlyoutAction({
   return (
     <DropdownMenuItem
       {...props}
-      data-testid={action["data-testid"]}
+      {...testId(action)}
       className={cn(
         flyoutItemClass,
         resolvePartClass(classNames?.item, { active: false, disabled: false }),
@@ -238,7 +277,7 @@ export function FlyoutSubgroup({
     <DropdownMenuSub closeParentOnEsc={false}>
       <DropdownMenuSubTrigger
         {...props}
-        data-testid={group["data-testid"]}
+        {...testId(group)}
         className={cn(
           flyoutItemClass,
           active && activeFlyoutClass,
@@ -293,7 +332,7 @@ export function DisabledFlyoutItem({
     <DropdownMenuItem
       {...props}
       disabled
-      data-testid={item["data-testid"]}
+      {...testId(item)}
       className={cn(className, props.className as string | undefined)}
     >
       {content}

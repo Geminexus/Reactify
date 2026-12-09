@@ -169,6 +169,23 @@ describe("Drawer temporária", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
+  it("clicar numa ação desabilitada não chama onSelect nem fecha", async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    const withAction: NavConfig = [
+      {
+        id: "end",
+        items: [{ type: "action", id: "logout", label: "Sair", onSelect, disabled: "Sem sessão" }],
+      },
+    ];
+    render(<Drawer mode="temporary" defaultOpen nav={withAction} />, { wrapper: RouterLinks });
+
+    await user.click(screen.getByRole("button", { name: "Sair" }));
+
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
   it("Ctrl, ⌘ ou Shift + clique num link (nova aba ou janela) não fecha", () => {
     const onOpenChange = vi.fn();
     render(<Drawer mode="temporary" defaultOpen nav={nav} onOpenChange={onOpenChange} />, {
