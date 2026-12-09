@@ -90,12 +90,12 @@ export function PageHeader({
         // Preso abaixo da app bar quando o documento rola (`--shell-sticky-top`
         // do `AppShell`); `0px` quando o `main` rola ou fora do shell.
         stickyHeader && "sticky top-[var(--shell-sticky-top,0px)] z-10",
-        // Preso, o fundo sangra até as calhas da `Page` (mesmos `px` dela) e
+        // Preso, o fundo sangra até as calhas da `Page` (`--page-gutter`; sozinho, 16px e 32px a partir de `md`) e
         // ganha respiro no topo: o que rola por baixo não aparece ao lado
         // nem acima do título. A margem negativa de cima cabe no `gap-5`.
         stickyHeader &&
           headerVariant === "plain" &&
-          "-mx-4 -mt-3 bg-background px-4 pt-3 md:-mx-8 md:px-8",
+          "-mt-3 bg-background pt-3 -mx-[var(--page-gutter,1rem)] px-[var(--page-gutter,1rem)] md:-mx-[var(--page-gutter,2rem)] md:px-[var(--page-gutter,2rem)]",
         classNames?.header,
       )}
     >
