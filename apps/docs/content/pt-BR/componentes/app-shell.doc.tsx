@@ -108,19 +108,15 @@ export default defineComponentDoc({
       { prop: "layout", kind: "segment", options: ["appBarFirst", "drawerFirst"] },
     ],
   },
-  // O Uso só desenha a casca; o guia do agente ensina também o que ela faz na rolagem.
+  // O Uso é o caso comum; o guia do agente soma o que a casca faz na rolagem.
   agent: {
-    usage: `<AppShell
-  nav={navegacao}
-  appBar={<AppBar brand={<Marca />} actions={<AcoesDaBarra />} />}
-  start={<Drawer footer={<Conta />} />}
-  // Voltar e avançar restauram a rolagem do main (padrão); false vai sempre ao topo.
-  restoreScroll
->
-  <Tela caminho="/pedidos" />
-</AppShell>
-// Botão de voltar ao topo: const { scrollToTop } = useShellGeometry() (de helpers).
-// Elemento fixo próprio: use var(--shell-top) e var(--shell-bottom) para não cobrir a barra.`,
+    extras: [
+      {
+        name: "useShellGeometry",
+        text: "A casca restaura a rolagem do `main` no voltar e no avançar (`restoreScroll`, padrão `true`); `useShellGeometry()` dá `scrollToTop()` e as bordas cobertas, e o CSS fixo do app usa `var(--shell-top)` e `var(--shell-bottom)` para não cobrir a barra.",
+        usage: "const { scrollToTop } = useShellGeometry();",
+      },
+    ],
   },
   api: ["AppShell"],
   anatomy: {

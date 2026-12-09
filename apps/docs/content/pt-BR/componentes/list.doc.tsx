@@ -44,7 +44,7 @@ export default defineComponentDoc({
   slug: "list",
   category: "contencao",
   summary:
-    "Registros em linhas ou em grade de cartões, com mídia, carimbo, ações e destino, e os estados de carregando, vazio e erro.",
+    "Registros em linhas ou em grade de cartões, com mídia, carimbo, ações e destino, os estados de carregando, vazio e erro e a rolagem infinita (`hasMore` e `onEndReached`).",
   thumbnail: (
     <div className="w-[30rem]">
       <List
@@ -66,19 +66,6 @@ export default defineComponentDoc({
       { prop: "density", kind: "segment", options: ["compact", "default", "comfortable"] },
       { prop: "loading", kind: "switch" },
     ],
-  },
-  // O Uso desenha as tarefas; o guia do agente ensina também a rolagem infinita.
-  agent: {
-    usage: `<List
-  label="Pedidos"
-  items={orders}
-  render={(o) => ({ id: o.id, title: o.customer })}
-  // Rolagem infinita: carrega a próxima parte quando o fim se aproxima.
-  hasMore={hasMore}
-  onEndReached={loadMore}
-  loadingMore={isLoadingMore}
-  loadMoreError={loadError}
-/>`,
   },
   api: [
     "List",
