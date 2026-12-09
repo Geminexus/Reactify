@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { Page } from "./page";
 import { KitDefaults } from "../../../lib/kit-defaults";
 import { stubIntersectionObserver } from "../../../test/intersection-observer";
+import { stubMatchMedia } from "../../../test/match-media";
+import { AppShell } from "../app-shell/app-shell";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -298,5 +300,62 @@ describe("Page — slots.header", () => {
 
     expect(screen.getByTestId("t")).toHaveTextContent("preso");
     expect(header).toHaveAttribute("data-stuck");
+  });
+});
+
+describe("Page — slotProps e padrões do cabeçalho", () => {
+  it("slotProps.actionBar chega à barra: o itemProps marca cada ação", () => {
+    render(
+      <Page
+        title="Pedido 1042"
+        primaryAction={{ id: "ship", label: "Despachar", onSelect: () => {} }}
+        slotProps={{
+          actionBar: { itemProps: (action) => ({ "data-testid": `acao-${action.id}` }) },
+        }}
+      />,
+    );
+
+    expect(screen.getByTestId("acao-ship")).toHaveAccessibleName("Despachar");
+  });
+
+  it("slots.header pelo KitDefaults.Page vale em toda página", () => {
+    render(
+      <KitDefaults
+        value={{
+          Page: { slots: { header: ({ title }) => <h1 data-testid="padrao">{title}</h1> } },
+        }}
+      >
+        <Page title="Clientes" />
+      </KitDefaults>,
+    );
+
+    expect(screen.getByTestId("padrao")).toHaveTextContent("Clientes");
+  });
+
+  it("a geometria da casca muda sem o cabeçalho mudar: a faixa do stuck é refeita", () => {
+    const setMedia = stubMatchMedia(true);
+    const { observing } = stubIntersectionObserver();
+    // O `top` computado do cabeçalho: 0 com o `main` rolando, a app bar no documento.
+    let top = 0;
+    const original = window.getComputedStyle.bind(window);
+    vi.spyOn(window, "getComputedStyle").mockImplementation((element, pseudo) =>
+      element instanceof HTMLElement && element.dataset.slot === "page-header"
+        ? ({ top: `${top}px` } as CSSStyleDeclaration)
+        : original(element, pseudo),
+    );
+    const { container } = render(
+      <AppShell scroll="document">
+        <Page stickyHeader title="Faturas" />
+      </AppShell>,
+    );
+    const header = container.querySelector<HTMLElement>("[data-slot='page-header']")!;
+    const margins = () => observing(header).map((observer) => observer.rootMargin);
+    expect(margins()).toEqual(["-1px 0px 0px 0px"]);
+
+    // No celular, o documento rola e o cabeçalho fica abaixo da app bar presa.
+    top = 56;
+    act(() => setMedia(false));
+
+    expect(margins()).toEqual(["-57px 0px 0px 0px"]);
   });
 });

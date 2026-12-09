@@ -226,7 +226,7 @@ export default defineComponentDoc({
       },
       {
         title: "Cabeçalho preso",
-        text: "`stickyHeader` prende o cabeçalho no topo do contêiner que rola (no app, o `main` do `AppShell`) e o fundo cobre o que passa por baixo. Role a lista.",
+        text: "`stickyHeader` prende o cabeçalho no topo do contêiner que rola (no app, o `main` do `AppShell`) e o fundo cobre o que passa por baixo. Para trocar o cabeçalho inteiro, `slots.header` recebe o título, as ações e o `stuck` e mantém o fixar no topo e a medida da altura. Role a lista.",
         example: exampleRef(
           "page-cabecalho-preso",
           { "cabecalho-preso.tsx": cabecalhoPreso },

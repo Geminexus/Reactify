@@ -46,7 +46,8 @@ export function hasPageHeader({
 }: HeaderProps): boolean {
   return (
     // O `slots.header` sozinho já monta o cabeçalho; `null` é "sem conteúdo".
-    (slots?.header !== undefined && slots.header !== null) ||
+    typeof slots?.header === "function" ||
+    hasContent(slots?.header) ||
     hasContent(title) ||
     hasContent(meta) ||
     hasContent(description) ||
@@ -199,6 +200,8 @@ export function PageHeader({
           renderDefault,
           title,
           description,
+          meta,
+          icon,
           breadcrumbs: innerBreadcrumbs,
           // As ações já resolvidas: a barra do kit ou o `slots.actions`.
           renderActions: () => actionsNode,
