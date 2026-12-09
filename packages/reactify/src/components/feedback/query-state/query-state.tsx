@@ -75,7 +75,8 @@ export type QueryStateSlots = Slots<{
 /**
  * As props do QueryState. As nativas de `div` (`id`, `data-*`, eventos, `ref`)
  * vão à raiz do estado em tela, como o `className`; num estado desenhado por
- * slot, a um invólucro sem caixa (`display: contents`) em volta do slot.
+ * slot, a um invólucro sem caixa (`display: contents`) em volta do slot. Com
+ * `skeleton` de preset, a raiz do carregando é o próprio `Skeleton`.
  */
 export interface QueryStateProps<T>
   extends Omit<ComponentPropsWithRef<"div">, "children" | "className">, KitCommonProps {
@@ -127,7 +128,7 @@ export const queryStateStates = [
     part: "root",
     attr: "data-status",
     values: ["pending", "error", "forbidden", "empty", "success"],
-    when: "O estado em tela: carregando, erro, sem acesso (403), vazio ou o conteúdo.",
+    when: "O estado em tela: carregando, erro, sem acesso (403), vazio ou o conteúdo. Com `skeleton` de preset, o carregando é o `Skeleton` (com o `data-preset` dele), sem este atributo.",
   },
   {
     part: "root",
@@ -245,9 +246,9 @@ function RetryButton({
   );
 }
 
-// O estado desenhado por slot com a classe do `hide` e as props nativas num
-// invólucro; `contents` não cria caixa, então fora da faixa escondida o layout
-// não muda. Sem nenhum dos dois, o slot entra sem invólucro.
+// O estado desenhado por slot fica sempre num invólucro com o `data-status`, a
+// classe do `hide` e as props nativas; `contents` não cria caixa, então o
+// layout não muda.
 function withSlotRoot(
   slot: unknown,
   hidden: string,
@@ -256,7 +257,6 @@ function withSlotRoot(
   node: ReactNode,
 ): ReactNode {
   if (slot === undefined || node == null) return node;
-  if (!hidden && Object.keys(native).length === 0) return node;
   return (
     <div
       {...native}
@@ -343,15 +343,11 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
           if (skeleton === undefined) {
             return <DefaultSkeleton {...root("pending")} className={className} />;
           }
-          // O esqueleto do kit é a raiz: fica com o `data-slot` dele.
+          // O esqueleto do kit é a raiz: fica com o `data-slot` e o `data-preset`
+          // dele, sem o `data-status` (o carregando é o próprio esqueleto).
           if (isSkeletonPreset(skeleton)) {
             return (
-              <Skeleton
-                {...skeleton}
-                {...native}
-                data-status="pending"
-                className={cn(className, skeleton.className)}
-              />
+              <Skeleton {...skeleton} {...native} className={cn(className, skeleton.className)} />
             );
           }
           // `null` e `false` pedem sem esqueleto: nada é desenhado.
@@ -360,7 +356,6 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
           if (isPresetElement(skeleton)) {
             return cloneElement(skeleton, {
               ...native,
-              "data-status": "pending",
               className: cn(className, skeleton.props.className),
             } as Partial<SkeletonProps>);
           }

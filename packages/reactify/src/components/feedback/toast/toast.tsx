@@ -355,9 +355,15 @@ function show(tone: ToastTone, title: ReactNode, options: ToastOptions = {}): To
  * (`aria-live="off"`), sem sair da árvore de acessibilidade: os botões dele
  * seguem alcançáveis.
  */
+// Atrás da pilha recolhida o conteúdo do app some (como o do cartão do kit), e
+// o invólucro ganha a moldura do cartão (raio, contorno, fundo e sombra dos
+// tokens): a borda espia atrás do toast da frente, como nos outros tons.
+const behindFrame =
+  "group-data-[expanded=false]/toast:group-data-[front=false]/toast:rounded-xl group-data-[expanded=false]/toast:group-data-[front=false]/toast:border group-data-[expanded=false]/toast:group-data-[front=false]/toast:border-border group-data-[expanded=false]/toast:group-data-[front=false]/toast:bg-popover group-data-[expanded=false]/toast:group-data-[front=false]/toast:shadow-lg";
+
 function CustomToastContent({ title, children }: { title?: string; children: ReactNode }) {
   return (
-    <div className={cn("font-sans", stackClasses)}>
+    <div className={cn("font-sans", stackClasses, behindFrame)}>
       {title && <span className="sr-only">{title}</span>}
       <div aria-live={title ? "off" : undefined}>{children}</div>
     </div>
@@ -412,6 +418,11 @@ export interface ToastApi {
    * pilha, do gesto de arrastar, do anúncio ao leitor de tela e do `onClose`;
    * o app desenha o cartão, sem o fundo, a borda nem o ícone do kit. `close()`
    * fecha este toast (`onClose("dismiss")`); o mesmo `id` substitui o da tela.
+   * Atrás da pilha recolhida, o conteúdo some e fica a moldura do cartão do kit.
+   *
+   * O `render` roda ao desenhar o toast e devolve um elemento: não é um
+   * componente, então estado e hooks vão num componente do app
+   * (`toast.custom(({ close }) => <MeuCartao onClose={close} />)`).
    *
    * @example
    * toast.custom(({ close }) => <ReceiptCard onOpen={close} />, { duration: 8000 })

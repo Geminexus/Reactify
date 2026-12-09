@@ -416,6 +416,20 @@ describe("QueryState contrato da query", () => {
     expect(screen.getByRole("alert")).toHaveClass("max-md:hidden");
   });
 
+  it("o estado desenhado por slot sai em data-status, sem props nativas nem hide", () => {
+    render(
+      <QueryState
+        query={{ status: "success", data: [] }}
+        slots={{ empty: () => <p>Nenhum pedido no período</p> }}
+      >
+        {() => null}
+      </QueryState>,
+    );
+    const root = screen.getByText("Nenhum pedido no período").closest("[data-slot=query-state]");
+    expect(root).toHaveAttribute("data-status", "empty");
+    expect(root).toHaveClass("contents");
+  });
+
   it("skeleton null não desenha esqueleto nem região", () => {
     render(
       <QueryState query={{ status: "pending" }} skeleton={null}>
