@@ -62,7 +62,8 @@
         "DropdownMenuSubTrigger",
         "DropdownMenuSubContent",
         "DropdownMenuCheckboxItem",
-        "DropdownMenuRadioItem"
+        "DropdownMenuRadioItem",
+        "DropdownMenuLinkItem"
       ]
     },
     "empty": { "status": "legacy" },
