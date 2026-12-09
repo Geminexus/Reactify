@@ -218,6 +218,6 @@ describe("formatPlural", () => {
   });
 
   it("other sozinha serve para qualquer contagem", () => {
-    expect(formatPlural(1, { other: "# itens" }, "en-US")).toBe("1 itens");
+    expect(formatPlural(1, { other: "# items" }, "en-US")).toBe("1 items");
   });
 });
