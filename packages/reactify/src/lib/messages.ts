@@ -411,13 +411,21 @@ export const defaultMessages: KitMessages = {
   maxLength: (max, count) =>
     formatPlural(
       count,
-      { one: `Use no máximo ${max} caractere.`, other: `Use no máximo ${max} caracteres.` },
+      {
+        0: `Use no máximo ${max} caracteres.`,
+        one: `Use no máximo ${max} caractere.`,
+        other: `Use no máximo ${max} caracteres.`,
+      },
       "pt-BR",
     ),
   maxItems: (max, count) =>
     formatPlural(
       count,
-      { one: `Escolha no máximo ${max} opção.`, other: `Escolha no máximo ${max} opções.` },
+      {
+        0: `Escolha no máximo ${max} opções.`,
+        one: `Escolha no máximo ${max} opção.`,
+        other: `Escolha no máximo ${max} opções.`,
+      },
       "pt-BR",
     ),
   maxValue: (max) => `Use um valor até ${max}.`,
@@ -466,7 +474,11 @@ export const defaultMessages: KitMessages = {
   counterOver: (max) =>
     formatPlural(
       max,
-      { one: "Acima do limite de # caractere", other: "Acima do limite de # caracteres" },
+      {
+        0: "Acima do limite de # caracteres",
+        one: "Acima do limite de # caractere",
+        other: "Acima do limite de # caracteres",
+      },
       "pt-BR",
     ),
   openOptions: "Abrir opções",
