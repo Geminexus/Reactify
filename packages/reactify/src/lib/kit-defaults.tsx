@@ -256,7 +256,7 @@ export interface KitComponentDefaults {
   >;
   List: PickDefaults<
     ListProps<never>,
-    "density" | "columns" | "empty" | "className" | "classNames"
+    "density" | "columns" | "empty" | "mediaSize" | "mediaFrame" | "className" | "classNames"
   >;
   ListItem: PickDefaults<ListItemProps, "density" | "className" | "classNames">;
   Markdown: PickDefaults<MarkdownProps, "externalLinks" | "className" | "classNames" | "slots">;
@@ -542,7 +542,7 @@ const valueKeys: ValueKeys = {
   FileField: {},
   FormBuilder: { validateOn: false },
   FormDialog: { confirmOnClose: false, size: false, validateOn: false },
-  List: { density: true, columns: false, empty: false },
+  List: { density: true, columns: false, empty: false, mediaSize: false, mediaFrame: false },
   ListItem: { density: true },
   Markdown: { externalLinks: false },
   Metric: {},
