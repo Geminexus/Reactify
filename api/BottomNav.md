@@ -3,7 +3,11 @@
 Barra de navegação do celular, uma pílula flutuante com os links
 `mobile: true` da config. Dentro de um `AppShell` com drawer `start`, e
 sobrando item navegável sem `mobile` (link ou grupo), o último botão
-"Mais" abre a drawer. Fixa no fim da tela, respeitando a área segura.
+"Mais" abre a drawer. Fixa no fim da tela, respeitando a área segura. O
+rótulo segue a escala do breakpoint, mas não cresce com o degrau de tamanho
+da pessoa (`large` e `x-large` não o aumentam; `small` ainda o reduz), e
+quebra em até duas linhas. O espaçamento da barra (margem, respiro lateral,
+vão e distância do fim da tela) segue a mesma regra.
 `className` e `classNames` aceitam padrão pelo `KitDefaults` (chave
 `BottomNav`).
 

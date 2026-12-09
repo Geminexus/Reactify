@@ -1,6 +1,6 @@
 {
   "name": "KitProvider",
-  "description": "A fronteira do kit com o app: os textos, o tipo de link, o locale, os\nícones e o tema.\nMonte uma vez na raiz do app. Sem provider, o kit usa os padrões (pt-BR e\n`<a href>`). Drawer, BottomNav, List, Breadcrumbs e as ações com `href` (ActionBar,\nActionMenu, CommandPalette) desenham o link pelo `linkRenderer`.\n\nO tema vai como classe (`.light` ou `.dark`) no `<html>`; `useTheme` lê e\ntroca. Para a primeira pintura já sair no tema gravado, sem piscar, ponha\n`themeScript()` (de `lib/theme`, com a mesma `storageKey` do provider) num\n`<script>` do `<head>`: ele aplica a classe antes do React.\n\nAninha: um `KitProvider` dentro de outro herda dele cada campo que não\npassa (mensagens e ícones chave a chave) e vale só na própria subárvore,\ncomo um quadro em outro locale. O tema continua o do app (ver `theme`).\n\nMonta também o host do `confirm()`, só no provider da raiz (como o tema): o\n`confirm()` usa as mensagens e os ícones dele. Sem provider, `confirm()`\nrejeita. O `Toaster` também é montado aqui, só na raiz (configure por\n`toaster`; `false` não monta). E monta o provider das dicas: os `Tooltip`\nde dentro formam um grupo (depois de uma dica abrir, a vizinha abre sem\natraso). Os objetos (`messages`, `icons`, `defaults`,\n`display`, `toaster`) podem ir inline, desde que não tragam função inline\n(mensagem-função, callback): essas, e o `linkRenderer`, passe estáveis.",
+  "description": "A fronteira do kit com o app: os textos, o tipo de link, o locale, os\nícones e o tema.\nMonte uma vez na raiz do app. Sem provider, o kit usa os padrões (pt-BR e\n`<a href>`). Drawer, BottomNav, List, Breadcrumbs e as ações com `href` (ActionBar,\nActionMenu, CommandPalette) desenham o link pelo `linkRenderer`.\n\nO tema vai como classe (`.light` ou `.dark`) no `<html>`; `useTheme` lê e\ntroca. Para a primeira pintura já sair no tema gravado, sem piscar, ponha\n`themeScript()` (de `lib/theme`, com a mesma `storageKey` do provider) num\n`<script>` do `<head>`: ele aplica a classe antes do React. O `KitScript`,\nque chega em seguida, fará o mesmo para a config visual e as preferências.\n\n`kit` (de `createKit`) traz a config do app numa vez só; `preferences`\nguarda as escolhas da pessoa; `useKitConfig()` troca a config em tempo de\nexecução e `onConfigChange` avisa o app de cada troca.\n\nAninha: um `KitProvider` dentro de outro herda dele cada campo que não\npassa (mensagens e ícones chave a chave) e vale só na própria subárvore,\ncomo um quadro em outro locale. O tema continua o do app (ver `theme`).\n\nMonta também o host do `confirm()`, só no provider da raiz (como o tema): o\n`confirm()` usa as mensagens e os ícones dele. Sem provider, `confirm()`\nrejeita. O `Toaster` também é montado aqui, só na raiz (configure por\n`toaster`; `false` não monta). E monta o provider das dicas: os `Tooltip`\nde dentro formam um grupo (depois de uma dica abrir, a vizinha abre sem\natraso). Os objetos (`messages`, `icons`, `defaults`,\n`display`, `toaster`) podem ir inline, desde que não tragam função inline\n(mensagem-função, callback): essas, e o `linkRenderer`, passe estáveis.",
   "import": "@geminexus/reactify",
   "props": [
     {
@@ -79,22 +79,41 @@
     {
       "name": "toaster",
       "type": "ToasterProps | false",
-      "default": "{}",
       "description": "Configuração do `Toaster` que o provider da raiz monta (`position`,\n`duration` etc.; padrão `{}`). `false` não monta: o app monta o dele. Um\n`<Toaster />` do app dentro do provider não desenha nada e avisa no\nconsole. Ignorada no provider aninhado.",
+      "required": false
+    },
+    {
+      "name": "kit",
+      "type": "KitConfig",
+      "description": "A configuração do app escrita uma vez, de `createKit`. Cada chave dela\nvale como a prop solta de mesmo nome, que a vence; a troca feita por\n`useKitConfig().updateConfig` vence as duas (e é descartada quando muda o\nvalor-base efetivo da chave: a prop solta, ou o `kit` quando não há prop). As chaves visuais (`brand`, `radius`…)\nsó valem no provider da raiz; no aninhado avisam e são ignoradas.",
+      "required": false
+    },
+    {
+      "name": "preferences",
+      "type": "KitPreferencesConfig",
+      "description": "Como o kit lê e grava as preferências da pessoa (tema, tamanho do texto e\ndensidade): chave de armazenamento, padrões, forma controlada e\n`onChange`. Vence `kit.preferences`. Só vale no provider da raiz.",
       "required": false
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "name": "onConfigChange",
+      "type": "(config: KitConfig, changed: ReadonlyArray<keyof KitConfig>) => void",
+      "description": "Chamada pelo `updateConfig` e pelo `resetConfig` quando há chave trocada\n(patch vazio e reset sem trocas não chamam), com a config em vigor e as\nchaves trocadas. Não é chamada quando uma prop muda. A troca de uma chave\né descartada quando muda o valor-base efetivo dela (a prop solta, ou o\n`kit` quando não há prop)."
+    }
+  ],
   "slots": [],
   "parts": [],
   "states": [],
   "inherits": [],
   "types": [
     "KitBreakpoint",
+    "KitConfig",
     "KitDefaults",
     "KitIcons",
     "KitMessages",
     "KitMessagesByLocale",
+    "KitPreferencesConfig",
     "KitTheme",
     "LinkRenderer",
     "ToasterProps"

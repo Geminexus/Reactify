@@ -53,7 +53,7 @@
       "name": "density",
       "type": "Responsive<KitDensity>",
       "resolvedType": "KitDensity | Partial<Record<KitBreakpointName | \"mobile\", KitDensity>>",
-      "description": "Respiro vertical dos itens. Padrão: `comfortable` nas linhas, `default` na\ngrade. Aceita valor por breakpoint (`{ base: \"compact\", md: \"default\" }`),\nresolvido por CSS; com `{ mobile: v }`, acima do celular volta ao padrão.",
+      "description": "Respiro vertical dos itens. Sem a prop nem padrão (`KitDefaults`), segue a\ndensidade da subárvore (`data-density` num ancestral, `data-kit-density` do\n`<html>`); sem nenhuma, `comfortable` nas linhas e `default` na grade.\nAceita valor por breakpoint (`{ base: \"compact\", md: \"default\" }`),\nresolvido por CSS; com `{ mobile: v }`, acima do celular volta ao padrão.",
       "required": false,
       "responsive": true
     },

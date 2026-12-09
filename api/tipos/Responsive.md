@@ -54,6 +54,6 @@ Tipos do kit citados: [KitBreakpointName](https://geminexus.github.io/Reactify/a
 
 ## Citado pelos tipos
 
-[AlertProps](https://geminexus.github.io/Reactify/api/tipos/AlertProps.md), [CardProps](https://geminexus.github.io/Reactify/api/tipos/CardProps.md), [ContentEntry](https://geminexus.github.io/Reactify/api/tipos/ContentEntry.md), [FieldBase](https://geminexus.github.io/Reactify/api/tipos/FieldBase.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [TableFiltersProps](https://geminexus.github.io/Reactify/api/tipos/TableFiltersProps.md), [TabsProps](https://geminexus.github.io/Reactify/api/tipos/TabsProps.md)
+[AlertProps](https://geminexus.github.io/Reactify/api/tipos/AlertProps.md), [CardProps](https://geminexus.github.io/Reactify/api/tipos/CardProps.md), [ContentEntry](https://geminexus.github.io/Reactify/api/tipos/ContentEntry.md), [FieldBase](https://geminexus.github.io/Reactify/api/tipos/FieldBase.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [KitVisualConfig](https://geminexus.github.io/Reactify/api/tipos/KitVisualConfig.md), [TableFiltersProps](https://geminexus.github.io/Reactify/api/tipos/TableFiltersProps.md), [TabsProps](https://geminexus.github.io/Reactify/api/tipos/TabsProps.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/Responsive.json](https://geminexus.github.io/Reactify/api/types/Responsive.json).

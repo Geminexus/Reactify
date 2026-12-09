@@ -23,7 +23,7 @@ import { ButtonToggle } from "@geminexus/reactify";
 | `variant` | `ButtonToggleVariant` | `"outlined"` | Estilo do grupo. Padrão: `outlined`. |
 | `color` | `KitColor` | `"primary"` | Papel da cor do item marcado: um tom do kit ou uma cor livre. Padrão: `primary`. |
 | `rounded` | `KitRounded` | — | Raio do grupo no lugar do raio do botão. |
-| `density` (aceita breakpoint) | `Responsive<KitDensity>` | `"default"` | Altura: `compact` (32px), `default` (44px no celular, 36px na mesa) ou `comfortable`. Aceita valor por breakpoint (`{ base: "compact", md: "default" }`), resolvido por CSS. |
+| `density` (aceita breakpoint) | `Responsive<KitDensity>` | — | Altura: `compact` (32px), `default` (44px no celular, 36px na mesa) ou `comfortable`. Sem a prop nem padrão (`KitDefaults`), segue a densidade da subárvore (`data-density` num ancestral, `data-kit-density` do `<html>`; `default` sem nenhum). Aceita valor por breakpoint (`{ base: "compact", md: "default" }`), resolvido por CSS. |
 | `disabled` | `boolean` | — | Bloqueia o grupo todo. |
 | `className` | `string` | — | Classes do grupo (a raiz). |
 | `classNames` | `ClassNames<ButtonTogglePart>` | — | Classes por parte (`buttonToggleParts`): `item` (cada botão) e `icon` (a casa do ícone). |

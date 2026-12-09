@@ -1,0 +1,1 @@
+import"./api-doc-C5dQnGO9.js";import"./examples-Bh2j436i.js";function e(e){return e.replace(/([a-z0-9])([A-Z])/g,`$1-$2`).toLowerCase().replace(/[^a-z0-9]+/g,`-`).replace(/^-|-$/g,``)}function t(e){return e}export{e as n,t};

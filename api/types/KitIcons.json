@@ -16,5 +16,8 @@
       ]
     }
   ],
-  "usedByTypes": []
+  "usedByTypes": [
+    "KitConfig",
+    "KitProviderProps"
+  ]
 }

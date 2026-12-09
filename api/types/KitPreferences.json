@@ -1,0 +1,17 @@
+{
+  "id": "KitPreferences",
+  "name": "KitPreferences",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As preferências da pessoa: tema, tamanho do texto e densidade.",
+  "definition": "interface KitPreferences {\n  theme: KitTheme;\n  /** `undefined` segue o app. */\n  size: KitSize | undefined;\n  /** `undefined` segue o app. */\n  density: KitDensity | undefined;\n}",
+  "types": [
+    "KitDensity",
+    "KitSize",
+    "KitTheme"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "KitPreferencesConfig"
+  ]
+}

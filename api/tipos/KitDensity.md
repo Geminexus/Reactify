@@ -2,17 +2,19 @@
 
 Altura e espaçamento. `default` é o tamanho atual do kit.
 
-A densidade chega por duas vias:
-- **Padrões do React** (`KitProvider defaults` e `KitDefaults`): valem em
-  toda peça com `density`.
-- **`data-density` num ancestral** (`foundations/density.css`, sem React):
-  vale só nas peças que leem as variáveis de `densityClass` (campos com
-  moldura, `Card` e `ListItem`), quando nem a prop nem um padrão do React
-  definem a densidade. A prop ou o padrão vencem o atributo.
+Precedência, da mais forte à mais fraca: a prop `density` da peça; o
+`KitDefaults` da árvore (e os `defaults` de um `KitProvider` aninhado); a
+preferência da pessoa (`useKitPreferences`, `data-density` no `<html>`); a
+`density` do `createKit` e o `defaults.global.density` do `KitProvider` da
+raiz, que vão só por CSS (`data-kit-density` no `<html>`, sem render).
+Um `data-density` num ancestral (`foundations/density.css`) troca a
+subárvore, também sem React.
 
-`DataTable`, `Chip` e o esqueleto de tabela (`Skeleton`
-`preset="table"`) têm degraus próprios e seguem só a prop e os padrões do
-React; sem eles, ficam no padrão do componente.
+Sem prop nem `KitDefaults`, a peça lê as variáveis da subárvore: campos com
+moldura, `Card`, `List`, `ListItem`, `DataTable`, `Chip`, `ChipGroup`,
+`Alert`, `Pagination`, `ButtonToggle` e o `Skeleton preset="table"`. A
+`List` em linhas, sem densidade nenhuma, fica no `comfortable`. Os
+`Skeleton` `list` e `card` não seguem a subárvore: ficam no `default`.
 
 Nas peças, `density` aceita valor por breakpoint (`{ base: "compact", md:
 "default" }`, `{ mobile: "compact" }`), resolvido por CSS (`densityClass`).
@@ -52,6 +54,6 @@ type KitDensity = "default" | "comfortable" | "compact";
 
 ## Citado pelos tipos
 
-[AlertProps](https://geminexus.github.io/Reactify/api/tipos/AlertProps.md), [CardProps](https://geminexus.github.io/Reactify/api/tipos/CardProps.md), [FieldBoxStyle](https://geminexus.github.io/Reactify/api/tipos/FieldBoxStyle.md), [SkeletonProps](https://geminexus.github.io/Reactify/api/tipos/SkeletonProps.md)
+[AlertProps](https://geminexus.github.io/Reactify/api/tipos/AlertProps.md), [CardProps](https://geminexus.github.io/Reactify/api/tipos/CardProps.md), [FieldBoxStyle](https://geminexus.github.io/Reactify/api/tipos/FieldBoxStyle.md), [KitPreferences](https://geminexus.github.io/Reactify/api/tipos/KitPreferences.md), [KitVisualConfig](https://geminexus.github.io/Reactify/api/tipos/KitVisualConfig.md), [SkeletonProps](https://geminexus.github.io/Reactify/api/tipos/SkeletonProps.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/KitDensity.json](https://geminexus.github.io/Reactify/api/types/KitDensity.json).

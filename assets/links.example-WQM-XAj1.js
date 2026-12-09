@@ -1,3 +1,0 @@
-import{t as e}from"./markdown-Cipjo6UX.js";import{bn as t}from"./base-ui-D1DvZW_E.js";var n=t(),r=`O [pedido 2026-0457](/pedidos/2026-0457) segue com a fatura [FT-2026-1187](/faturas/FT-2026-1187).
-
-Acompanhe a entrega no [site da transportadora](https://rastreio.example.com/BR8812345) com o código **BR8812345**.`;function i(){return(0,n.jsx)(e,{className:`w-full max-w-xl`,children:r})}export{i as default};

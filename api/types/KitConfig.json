@@ -1,0 +1,30 @@
+{
+  "id": "KitConfig",
+  "name": "KitConfig",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "A configuração do kit do app, escrita uma vez. Estende a config visual\n(`brand`, `brandAccent`, `radius`, `font`, `scale`, `density`) com as chaves\ndo provider.",
+  "definition": "interface KitConfig extends KitVisualConfig {\n  locale?: string;\n  dateLocale?: DayPickerLocale;\n  currency?: string;\n  messages?: Partial<KitMessages> | KitMessagesByLocale;\n  icons?: Partial<KitIcons>;\n  defaults?: KitDefaults;\n  display?: KitProviderProps[\"display\"];\n  toaster?: ToasterProps | false;\n  preferences?: KitPreferencesConfig;\n}",
+  "types": [
+    "KitDefaults",
+    "KitIcons",
+    "KitMessages",
+    "KitMessagesByLocale",
+    "KitPreferencesConfig",
+    "KitProviderProps",
+    "KitVisualConfig",
+    "ToasterProps"
+  ],
+  "usedIn": [
+    {
+      "path": "KitProvider",
+      "members": [
+        "kit",
+        "onConfigChange"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "KitProviderProps"
+  ]
+}

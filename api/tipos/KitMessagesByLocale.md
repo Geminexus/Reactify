@@ -20,4 +20,8 @@ Tipos do kit citados: [KitMessages](https://geminexus.github.io/Reactify/api/tip
 
 - [KitProvider](https://geminexus.github.io/Reactify/api/KitProvider.md): `messages`
 
+## Citado pelos tipos
+
+[KitConfig](https://geminexus.github.io/Reactify/api/tipos/KitConfig.md), [KitProviderProps](https://geminexus.github.io/Reactify/api/tipos/KitProviderProps.md)
+
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/KitMessagesByLocale.json](https://geminexus.github.io/Reactify/api/types/KitMessagesByLocale.json).

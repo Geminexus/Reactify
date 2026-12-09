@@ -1,0 +1,1 @@
+import{t as e}from"./checkbox-CeNf3E-w.js";import{t}from"./label-CSJrzINr.js";import{bn as n}from"./base-ui-D1DvZW_E.js";var r=n();function i(){return(0,r.jsxs)(t,{className:`flex items-center gap-2`,children:[(0,r.jsx)(e,{defaultChecked:!0}),`Enviar a nota fiscal por e-mail`]})}export{i as default};

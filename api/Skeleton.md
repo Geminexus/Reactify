@@ -5,8 +5,9 @@ decorativo; os presets são o placeholder de uma região inteira e anunciam o
 carregamento com `messages.loading` (ou o `aria-label` recebido).
 
 O `density` dos presets `table`, `list` e `card` aceita padrão pelo `KitProvider` e pelo
-`KitDefaults` (chave `Skeleton`, ou a `global`). Não segue o
-`data-density` do ancestral: sem prop nem padrão, fica em `default`.
+`KitDefaults` (chave `Skeleton`, ou a `global`). Sem prop nem padrão, o preset
+`table` segue a densidade da subárvore (`data-density` do ancestral ou o
+`data-kit-density` do `<html>`; `default` sem nenhuma); `list` e `card` ficam em `default`.
 
 Partes (`skeletonParts`): `block`, cada forma que pulsa. `className` é a
 região; `className` e `classNames` somam aos dos padrões (chave `Skeleton`).

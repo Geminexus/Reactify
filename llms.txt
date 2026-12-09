@@ -12,7 +12,7 @@ Cada tipo do kit citado tem a definição em JSON em `https://geminexus.github.i
 
 ## Começar
 
-- [Instalação](https://geminexus.github.io/Reactify/comecar/instalacao.md): Instale o pacote, carregue o tema e monte o provider na raiz do app.
+- [Instalação](https://geminexus.github.io/Reactify/comecar/instalacao.md): Instale o pacote, carregue o tema, monte o provider e configure o kit na raiz do app.
 - [Primeira tela](https://geminexus.github.io/Reactify/comecar/primeira-tela.md): A casca do app, a lista de pedidos e o formulário de novo pedido, um passo de cada vez.
 - [Schema ou convencional](https://geminexus.github.io/Reactify/comecar/schema-ou-convencional.md): O mesmo cadastro de cliente montado por schema e com os campos soltos, e quando cada modo rende mais.
 - [Perguntas frequentes](https://geminexus.github.io/Reactify/comecar/perguntas-frequentes.md): Estilo que não aparece, idioma, marca, ícones, tema escuro e os navegadores que o kit pede.
@@ -33,6 +33,7 @@ Cada tipo do kit citado tem a definição em JSON em `https://geminexus.github.i
 
 - [Layout do app](https://geminexus.github.io/Reactify/recursos/layout-do-app.md): AppShell, Page, Container, Row e Col juntos, da casca do app à grade de cada tela.
 - [Tema](https://geminexus.github.io/Reactify/recursos/tema.md): Claro, escuro ou o do sistema, com troca ao vivo, primeira pintura sem piscar, tema numa subárvore e tema próprio com o contraste conferido.
+- [Configuração](https://geminexus.github.io/Reactify/recursos/configuracao.md): A marca, o raio, a fonte, a escala e a densidade do app num objeto tipado, a troca ao vivo, as preferências da pessoa e a primeira pintura sem piscar, também sob CSP.
 - [Padrões globais](https://geminexus.github.io/Reactify/recursos/padroes-globais.md): O que a peça usa quando o uso não diz, para o app inteiro ou para um trecho, com valor por breakpoint e a precedência em uma tabela.
 - [Ícones](https://geminexus.github.io/Reactify/recursos/icones.md): Os ícones que o kit desenha trocam por papel no provider; onde a tela passa um ícone, serve qualquer biblioteca, e o kit dá o tamanho.
 - [Idioma e formatação](https://geminexus.github.io/Reactify/recursos/idioma-e-formatacao.md): O locale e a moeda do provider mudam números, datas, ordem de texto e os textos do kit juntos; useFormat entrega os mesmos formatadores ao app.
@@ -223,17 +224,25 @@ Cada tipo do kit citado tem a definição em JSON em `https://geminexus.github.i
 - [KitBreakpointName](https://geminexus.github.io/Reactify/api/tipos/KitBreakpointName.md): Um breakpoint ou `base`, a faixa abaixo de `sm`.
 - [KitColor](https://geminexus.github.io/Reactify/api/tipos/KitColor.md): Um tom do kit ou uma cor CSS livre (`#3366ff`, `oklch(...)`, `var(--x)`, `currentColor`).
 - [KitCommonProps](https://geminexus.github.io/Reactify/api/tipos/KitCommonProps.md): As props que toda peça visível do kit aceita.
+- [KitConfig](https://geminexus.github.io/Reactify/api/tipos/KitConfig.md): A configuração do kit do app, escrita uma vez.
 - [KitDefaults](https://geminexus.github.io/Reactify/api/tipos/KitDefaults.md): Padrões de props para uma subárvore: uma seção de botões tonais, um formulário todo compacto.
 - [KitDefaultsProps](https://geminexus.github.io/Reactify/api/tipos/KitDefaultsProps.md)
 - [KitDensity](https://geminexus.github.io/Reactify/api/tipos/KitDensity.md): Altura e espaçamento.
+- [KitFontConfig](https://geminexus.github.io/Reactify/api/tipos/KitFontConfig.md)
 - [KitIconName](https://geminexus.github.io/Reactify/api/tipos/KitIconName.md): O papel de um ícone do kit (um dos `kitIconNames`).
 - [KitIcons](https://geminexus.github.io/Reactify/api/tipos/KitIcons.md): Um elemento por papel de ícone.
 - [KitMessages](https://geminexus.github.io/Reactify/api/tipos/KitMessages.md): Todo texto que o kit mostra por conta própria (rótulos, avisos, nomes acessíveis).
 - [KitMessagesByLocale](https://geminexus.github.io/Reactify/api/tipos/KitMessagesByLocale.md): Mensagens por locale: a chave é o locale ("es-ES") ou só a língua ("es"), e o valor troca as mensagens daquele idioma (as que faltam vêm do catálogo embutido do locale, ou do pt-BR).
+- [KitPreferences](https://geminexus.github.io/Reactify/api/tipos/KitPreferences.md): As preferências da pessoa: tema, tamanho do texto e densidade.
+- [KitPreferencesConfig](https://geminexus.github.io/Reactify/api/tipos/KitPreferencesConfig.md): Como o kit lê e grava as preferências da pessoa: chave de armazenamento, padrões, forma controlada e aviso de mudança.
+- [KitProviderProps](https://geminexus.github.io/Reactify/api/tipos/KitProviderProps.md)
+- [KitRadius](https://geminexus.github.io/Reactify/api/tipos/KitRadius.md)
 - [KitRounded](https://geminexus.github.io/Reactify/api/tipos/KitRounded.md): Papel da escala de raio (`--radius-*`), `none` (reto) ou `full` (pílula).
+- [KitSize](https://geminexus.github.io/Reactify/api/tipos/KitSize.md)
 - [KitTheme](https://geminexus.github.io/Reactify/api/tipos/KitTheme.md)
 - [KitTone](https://geminexus.github.io/Reactify/api/tipos/KitTone.md)
 - [KitVariant](https://geminexus.github.io/Reactify/api/tipos/KitVariant.md): Estilo da superfície.
+- [KitVisualConfig](https://geminexus.github.io/Reactify/api/tipos/KitVisualConfig.md): O subconjunto visual da config do app: o que chega ao `<html>`.
 - [LinkRenderer](https://geminexus.github.io/Reactify/api/tipos/LinkRenderer.md): Desenha um link com o router do app (o kit não conhece rotas).
 - [LinkRenderProps](https://geminexus.github.io/Reactify/api/tipos/LinkRenderProps.md): O que o kit entrega ao link além do destino: a aparência e o estado.
 - [ListAccent](https://geminexus.github.io/Reactify/api/tipos/ListAccent.md): Via de cor da placa da mídia.

@@ -1,6 +1,6 @@
 # Instalação
 
-Instale o pacote, carregue o tema e monte o provider na raiz do app.
+Instale o pacote, carregue o tema, monte o provider e configure o kit na raiz do app.
 
 ## Instale o pacote
 
@@ -68,15 +68,29 @@ export function Root({ children }: { children: ReactNode }) {
 
 O `currentPath` marca sozinho o item ativo da navegação. Os outros ajustes do provider (textos, padrões por peça, ícones) estão no [KitProvider](https://geminexus.github.io/Reactify/componentes/kit-provider.md).
 
-## Tema escuro sem piscar
+## Configure o kit
 
-O tema vai como classe no `<html>`. Para a página já abrir no tema escolhido, ponha o `themeScript()` no `<head>`; o `useTheme()` troca o tema depois.
+`createKit` junta a marca, o raio, a fonte, a escala e os padrões do provider num objeto tipado, que vai ao `KitProvider` em `kit`. O CSS da marca (`:root { --brand }`) continua valendo, e o estilo do `createKit` vence quando os dois existem.
 
 ```tsx
-import { themeScript } from "@geminexus/reactify";
+import { KitProvider, createKit } from "@geminexus/reactify";
+
+const kit = createKit({ brand: "#b45309", radius: "md", locale: "pt-BR", currency: "BRL" });
+
+<KitProvider kit={kit}>{children}</KitProvider>;
+```
+
+Veja [Configuração](https://geminexus.github.io/Reactify/recursos/configuracao.md).
+
+## Tema escuro sem piscar
+
+O tema vai como classe no `<html>`. Para a página já abrir no tema, no tamanho e na marca escolhidos, ponha o `<KitScript />` no `<head>`; o `useTheme()` e o `useKitPreferences()` trocam depois. Sob CSP estrita, passe o `nonce` ou sirva o arquivo `kit-init.js` (veja [Configuração](https://geminexus.github.io/Reactify/recursos/configuracao.md#primeira-pintura-sem-piscar)).
+
+```tsx
+import { KitScript } from "@geminexus/reactify";
 
 <head>
-  <script dangerouslySetInnerHTML={{ __html: themeScript() }} />
+  <KitScript />
 </head>;
 ```
 
@@ -6586,7 +6600,7 @@ Só o provider da raiz cuida do tema: um `KitProvider` aninhado ignora `theme` e
 
 ## Primeira pintura sem piscar
 
-O provider aplica a classe quando o React monta; até lá, a página pinta no claro. Para sair no tema gravado desde a primeira pintura, ponha o `themeScript()` num `<script>` do `<head>`, com a mesma chave do provider. O kit não injeta script: ele fica com o app.
+O provider aplica a classe quando o React monta; até lá, a página pinta no claro. Para sair no tema gravado desde a primeira pintura, ponha o `<KitScript />` no `<head>`, com a mesma chave do provider. O kit não injeta script: ele fica com o app.
 
 ```tsx
 const THEME_KEY = "pedidos-theme";
@@ -6596,7 +6610,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
     // O script muda a classe do `<html>` antes da hidratação: a diferença é esperada.
     <html lang="pt-BR" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript({ storageKey: THEME_KEY }) }} />
+        <KitScript themeStorageKey={THEME_KEY} />
       </head>
       <body>
         <KitProvider theme="system" themeStorageKey={THEME_KEY}>
@@ -6608,7 +6622,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
 }
 ```
 
-Sem opções, o script usa a chave `"kit-theme"` e o tema `"system"`, os mesmos padrões do provider; `defaultTheme` muda o tema de quando não há escolha gravada. Com renderização no servidor, marque o `<html>` com `suppressHydrationWarning`: o script troca a classe antes de o React hidratar.
+O `KitScript` aplica também o tamanho e a densidade da pessoa e a marca do app (veja [Configuração](https://geminexus.github.io/Reactify/recursos/configuracao.md#primeira-pintura-sem-piscar)), e aceita o `nonce` da CSP. Sem opções, usa a chave `"kit-theme"` e o tema `"system"`, os mesmos padrões do provider; `defaultTheme` muda o tema de quando não há escolha gravada. O `themeScript()` segue funcionando: é o mesmo script só com a chave e o tema. Com renderização no servidor, marque o `<html>` com `suppressHydrationWarning`: o script troca a classe antes de o React hidratar.
 
 ## Tema numa subárvore
 
@@ -6795,6 +6809,424 @@ export const failures = [
 ```
 
 Ponha a conferência num teste do app (`expect(failures).toEqual([])`): o tema que reprova não chega à tela.
+
+---
+
+# Configuração
+
+A marca, o raio, a fonte, a escala e a densidade do app num objeto tipado, a troca ao vivo, as preferências da pessoa e a primeira pintura sem piscar, também sob CSP.
+
+A configuração do kit mora num objeto, criado por `createKit` e passado ao `KitProvider`. Ela junta o visual (marca, acento, raio, fonte, escala, densidade) e o que o provider já aceita (idioma, moeda, textos, ícones, padrões). O CSS cru (`:root { --brand }`) continua valendo como porta avançada.
+
+## Criar a configuração
+
+```tsx
+// No bootstrap do app, uma vez: o que ele gravou vence o padrão.
+const kit = createKit({
+  ...base,
+  brand: "#b45309",
+  radius: "md",
+  scale: { mobile: 1.0667 },
+  preferences: {
+    storageKey: "kit",
+    defaults: { theme: "system" satisfies KitPreferences["theme"] },
+  },
+  ...readSaved(),
+});
+```
+
+`createKit` confere os valores em dev: cor que o navegador recusa, escala fora de 0,5 a 2, raio fora das opções ou breakpoint desconhecido geram `console.error` com a correção, e o valor inválido cai no padrão. A prop solta do `KitProvider` vence a mesma chave do `kit`; `linkRenderer` e `currentPath` seguem props, porque mudam a cada rota.
+
+| Chave         | O que muda                                                           |
+| ------------- | -------------------------------------------------------------------- |
+| `brand`       | A cor da marca; a primária, o contorno e o foco derivam dela.        |
+| `brandAccent` | A cor de acento.                                                     |
+| `radius`      | `none`, `sm`, `md`, `lg` ou `full`: multiplica todos os raios.       |
+| `font`        | `sans`, `mono` e `display`.                                          |
+| `scale`       | O tamanho da UI: um número ou um valor por breakpoint.               |
+| `density`     | `default`, `comfortable` ou `compact`, também por breakpoint.        |
+| `preferences` | Onde gravar as escolhas da pessoa e os padrões de quem não escolheu. |
+
+Só o provider da raiz aplica as chaves visuais; um `KitProvider` aninhado com elas avisa e as ignora.
+
+## Preferências da pessoa
+
+Tema, tamanho da interface e densidade são escolhas da pessoa: ficam gravadas no navegador e valem na primeira pintura. `useKitPreferences()` lê e troca. O tamanho **multiplica** a escala do app, sem apagá-la: `small` 0,9, `default` 1, `large` 1,125 e `x-large` 1,25.
+
+```tsx
+const { preferences, setPreference, resetPreferences } = useKitPreferences();
+```
+
+### Tema, tamanho e densidade
+
+```tsx title="preferencias.tsx"
+import {
+  Button,
+  ButtonToggle,
+  useKitPreferences,
+  type KitDensity,
+  type KitSize,
+  type KitTheme,
+} from "@geminexus/reactify";
+
+import type { ReactNode } from "react";
+
+import { PedidoCard } from "./pedido-card";
+
+const themes: { value: KitTheme; label: string }[] = [
+  { value: "light", label: "Claro" },
+  { value: "dark", label: "Escuro" },
+  { value: "system", label: "Sistema" },
+];
+
+const sizes: { value: KitSize; label: string }[] = [
+  { value: "small", label: "Menor" },
+  { value: "default", label: "Padrão" },
+  { value: "large", label: "Maior" },
+  { value: "x-large", label: "Muito maior" },
+];
+
+const densities: { value: KitDensity; label: string }[] = [
+  { value: "comfortable", label: "Confortável" },
+  { value: "default", label: "Padrão" },
+  { value: "compact", label: "Compacta" },
+];
+
+/** Um grupo de preferência com o nome visível em cima (o `label` do toggle é o nome acessível). */
+function Grupo({ nome, children }: { nome: string; children: ReactNode }) {
+  return (
+    <div className="flex min-w-0 max-w-full flex-col gap-1">
+      <span aria-hidden className="text-meta text-muted-foreground">
+        {nome}
+      </span>
+      {children}
+    </div>
+  );
+}
+
+function Preferencias() {
+  const { preferences, setPreference, resetPreferences } = useKitPreferences();
+  return (
+    <div className="flex w-full flex-col gap-4 p-4">
+      <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
+        <Grupo nome="Tema">
+          <ButtonToggle
+            label="Tema"
+            mandatory
+            items={themes}
+            value={[preferences.theme]}
+            onValueChange={([next]) => next && setPreference("theme", next as KitTheme)}
+          />
+        </Grupo>
+        <Grupo nome="Tamanho">
+          <ButtonToggle
+            label="Tamanho"
+            mandatory
+            items={sizes}
+            value={[preferences.size ?? "default"]}
+            onValueChange={([next]) => next && setPreference("size", next as KitSize)}
+          />
+        </Grupo>
+        <Grupo nome="Densidade">
+          <ButtonToggle
+            label="Densidade"
+            items={densities}
+            value={preferences.density ? [preferences.density] : []}
+            onValueChange={([next]) => next && setPreference("density", next as KitDensity)}
+          />
+        </Grupo>
+        <Button variant="text" onClick={resetPreferences}>
+          Voltar ao padrão
+        </Button>
+      </div>
+      <PedidoCard />
+    </div>
+  );
+}
+```
+
+```tsx title="pedido-card.tsx"
+import { Button, Card, Chip, TextField } from "@geminexus/reactify";
+
+/** O cartão que as telas da página usam para mostrar o efeito de cada escolha. */
+export function PedidoCard({ cliente = "Padaria Trigo Fino" }: { cliente?: string }) {
+  return (
+    <Card
+      headingLevel={3}
+      title="Pedido #4820"
+      subtitle={`${cliente} · 12 itens`}
+      actions={
+        <Chip variant="tonal" color="progress">
+          Em separação
+        </Chip>
+      }
+    >
+      <div className="flex flex-col gap-3">
+        <TextField label="Observação da entrega" defaultValue="Portaria até as 18h" />
+        <div className="flex flex-wrap items-center gap-2">
+          <Button>Confirmar coleta</Button>
+          <Button variant="outlined">Reagendar</Button>
+        </div>
+      </div>
+    </Card>
+  );
+}
+```
+
+Dentro do quadro do exemplo o tema segue o do site e não é gravado; o tamanho e a densidade escolhidos ali ficam gravados no navegador e valem para o site de docs inteiro ("Voltar ao padrão" desfaz). Num app, as três escolhas ficam gravadas. A escolha fica no `localStorage`, nas chaves `kit-theme`, `kit-size` e `kit-density` (o prefixo é o `storageKey` de `preferences`, padrão `kit`; quem já gravou o tema continua com ele). `storageKey: null` não grava nada. Para guardar no servidor, passe `preferences.value` e `preferences.onChange` com `storageKey: null`. `resetPreferences()` volta aos padrões e apaga as chaves.
+
+Quem vence a densidade
+
+Da mais forte à mais fraca:
+
+1. a prop `density` escrita na peça;
+2. os `KitDefaults` da subárvore;
+3. a preferência da pessoa;
+4. a `density` do `createKit` e o `defaults.global.density` do provider.
+
+As duas últimas chegam às peças só por CSS, pelo `data-density` e pelo `data-kit-density` do `<html>`, e por isso não piscam. Sem prop nem `KitDefaults`, seguem a densidade da subárvore os campos com moldura, `Card`, `List`, `ListItem`, `DataTable`, `Chip`, `ChipGroup`, `Alert`, `Pagination`, `ButtonToggle` e o `Skeleton` de tabela. A `List` em linhas, sem densidade nenhuma, fica no `comfortable`.
+
+## Trocar a configuração com o app rodando
+
+`useKitConfig()` devolve a config em vigor e `updateConfig`, que mescla o patch por chave. A troca vai direto ao `<html>`, sem recarregar e sem `nonce`: a marca de um cliente que chega da API depois do login, por exemplo.
+
+```tsx
+updateConfig({ brand: item.brand, radius: "lg" });
+```
+
+### Marca do cliente
+
+```tsx title="marca-do-cliente.tsx"
+import { Button, useKitConfig } from "@geminexus/reactify";
+
+import { PedidoCard } from "./pedido-card";
+
+const customers = [
+  { name: "Padaria Trigo Fino", brand: "#b45309" },
+  { name: "Mercado Boa Safra", brand: "#15803d" },
+  { name: "Ótica Lente Clara", brand: "#7c3aed" },
+];
+
+function MarcaDoCliente() {
+  const { config, updateConfig, resetConfig } = useKitConfig();
+  // O cliente em vigor sai da marca da config: o reset volta a nenhum.
+  const current = customers.find((item) => item.brand === config.brand);
+  return (
+    <div className="flex w-full flex-col gap-4 p-4">
+      <div className="flex flex-wrap items-center gap-2">
+        {customers.map((item) => (
+          <Button
+            key={item.name}
+            variant={item.name === current?.name ? "flat" : "outlined"}
+            onClick={() => {
+              updateConfig({ brand: item.brand, radius: "lg" });
+            }}
+          >
+            {item.name}
+          </Button>
+        ))}
+        <Button variant="text" onClick={resetConfig}>
+          Marca do kit
+        </Button>
+      </div>
+      <PedidoCard cliente={current?.name ?? "Marca padrão do kit"} />
+      <p className="m-0 text-meta text-muted-foreground">
+        marca em vigor <code className="font-mono">{config.brand ?? "padrão do kit"}</code>
+      </p>
+    </div>
+  );
+}
+```
+
+```tsx title="pedido-card.tsx"
+import { Button, Card, Chip, TextField } from "@geminexus/reactify";
+
+/** O cartão que as telas da página usam para mostrar o efeito de cada escolha. */
+export function PedidoCard({ cliente = "Padaria Trigo Fino" }: { cliente?: string }) {
+  return (
+    <Card
+      headingLevel={3}
+      title="Pedido #4820"
+      subtitle={`${cliente} · 12 itens`}
+      actions={
+        <Chip variant="tonal" color="progress">
+          Em separação
+        </Chip>
+      }
+    >
+      <div className="flex flex-col gap-3">
+        <TextField label="Observação da entrega" defaultValue="Portaria até as 18h" />
+        <div className="flex flex-wrap items-center gap-2">
+          <Button>Confirmar coleta</Button>
+          <Button variant="outlined">Reagendar</Button>
+        </div>
+      </div>
+    </Card>
+  );
+}
+```
+
+`updateConfig` aceita todas as chaves do `createKit`. A troca de uma chave vale até o valor-base efetivo dela mudar (a prop solta ou, sem prop, o `kit`); `undefined` no patch remove a troca da chave, e `resetConfig()` descarta todas.
+
+### Guardar a configuração do app
+
+O kit não grava a configuração do app: quem quer lembrar a marca do último cliente grava no próprio armazenamento. No bootstrap, o app lê o que gravou e passa ao `createKit`; o `onConfigChange` avisa cada troca, com a config resultante e as chaves trocadas. A config vem inteira, com os elementos React de `icons` e as funções: grave só as chaves visuais (`brand`, `brandAccent`, `radius`, `font`, `scale`, `density`).
+
+```tsx
+// O `onConfigChange` recebe a config inteira (com `icons`, `messages`, funções):
+// grave só as chaves visuais, que viram JSON sem perda.
+function saveVisual({ brand, brandAccent, radius, font, scale, density }: KitConfig) {
+  localStorage.setItem(
+    "app-kit",
+    JSON.stringify({ brand, brandAccent, radius, font, scale, density }),
+  );
+}
+
+export function Root({ children }: { children: ReactNode }) {
+  return (
+    <KitProvider kit={kit} onConfigChange={saveVisual}>
+      {children}
+    </KitProvider>
+  );
+}
+```
+
+Numa SPA isso não pisca: o provider escreve as variáveis antes da primeira pintura do React. Com HTML vindo do servidor, passe os mesmos valores ao script de inicialização (próxima seção).
+
+## Escala
+
+`scale` é um multiplicador, sem mexer no `font-size` do `html`: a fonte escolhida no navegador vale e os breakpoints não se movem. Ele escala `--spacing` (todo `p-*`, `gap-*` e `size-*`, **também no código do app**), os textos, as alturas de densidade e os raios. Não escala breakpoints, larguras máximas, bordas de 1px nem o contorno de foco.
+
+O padrão é `{ mobile: 1.0667 }`: abaixo do breakpoint do celular a UI fica cerca de 6,7% maior (o texto de 15px vira 16px). Para manter o tamanho anterior, `scale: 1`. Troque a escala no exemplo e mude a largura do quadro para ver o efeito.
+
+```tsx
+onValueChange={([next]) => next && updateConfig({ scale: { mobile: Number(next) } })}
+```
+
+### Escala no celular
+
+```tsx title="escala.tsx"
+import { ButtonToggle, Chip, useDisplay, useKitConfig } from "@geminexus/reactify";
+import { useEffect, useRef, useState } from "react";
+
+import { PedidoCard } from "./pedido-card";
+
+const steps = [
+  { value: "1", label: "Sem aumento (1)" },
+  { value: "1.0667", label: "Padrão (1,0667)" },
+  { value: "1.125", label: "Maior (1,125)" },
+];
+
+function Escala() {
+  const { config, updateConfig } = useKitConfig();
+  const display = useDisplay();
+  const paragraph = useRef<HTMLParagraphElement>(null);
+  const [fontSize, setFontSize] = useState<number | null>(null);
+  // Sem `scale` na config, vale o padrão do kit (`{ mobile: 1.0667 }`).
+  const { scale = { mobile: 1.0667 } } = config;
+  const mobileScale = typeof scale === "number" ? scale : (scale.mobile ?? 1);
+
+  // Mede o texto depois que o provider escreve a variável no `<html>`.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      if (paragraph.current) {
+        setFontSize(Number.parseFloat(getComputedStyle(paragraph.current).fontSize));
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [display.name, mobileScale]);
+
+  return (
+    <div className="flex w-full flex-col gap-4 p-4">
+      <ButtonToggle
+        label="Escala no celular"
+        mandatory
+        items={steps}
+        value={[String(mobileScale)]}
+        onValueChange={([next]) => next && updateConfig({ scale: { mobile: Number(next) } })}
+      />
+      <p ref={paragraph} className="m-0 text-body">
+        Breakpoint <Chip variant="tonal">{display.name}</Chip> · texto do corpo em{" "}
+        <span className="font-semibold tabular-nums">
+          {fontSize === null ? "…" : `${Number(fontSize.toFixed(2))}px`}
+        </span>
+      </p>
+      <PedidoCard />
+    </div>
+  );
+}
+```
+
+```tsx title="pedido-card.tsx"
+import { Button, Card, Chip, TextField } from "@geminexus/reactify";
+
+/** O cartão que as telas da página usam para mostrar o efeito de cada escolha. */
+export function PedidoCard({ cliente = "Padaria Trigo Fino" }: { cliente?: string }) {
+  return (
+    <Card
+      headingLevel={3}
+      title="Pedido #4820"
+      subtitle={`${cliente} · 12 itens`}
+      actions={
+        <Chip variant="tonal" color="progress">
+          Em separação
+        </Chip>
+      }
+    >
+      <div className="flex flex-col gap-3">
+        <TextField label="Observação da entrega" defaultValue="Portaria até as 18h" />
+        <div className="flex flex-wrap items-center gap-2">
+          <Button>Confirmar coleta</Button>
+          <Button variant="outlined">Reagendar</Button>
+        </div>
+      </div>
+    </Card>
+  );
+}
+```
+
+## Primeira pintura sem piscar
+
+O provider aplica tudo quando o React monta; até lá, a página pinta no padrão. Para sair já no tema, no tamanho, na densidade e na marca certos, ponha o script de inicialização no `<head>`, antes do CSS. Ele lê as preferências gravadas e aplica a config visual que receber. Três formas, todas do pacote:
+
+**1. `kitScript(options)`**, uma string para `<script>` inline (o `themeScript()` segue funcionando e vira um caso dele):
+
+```tsx
+import { kitScript } from "@geminexus/reactify";
+
+<script dangerouslySetInnerHTML={{ __html: kitScript({ config: kit }) }} />;
+```
+
+**2. `<KitScript />`**, o mesmo como componente, com o `nonce` da CSP:
+
+```tsx
+import { KitScript } from "@geminexus/reactify";
+
+<head>
+  <KitScript nonce={nonce} config={kit} />
+</head>;
+```
+
+**3. O arquivo `kit-init.js`**, para a CSP `script-src 'self'` sem `nonce`. É um script clássico que lê as opções dos `data-*` da própria tag:
+
+```html
+<script
+  src="/kit-init.js"
+  data-storage-key="kit"
+  data-default-size="default"
+  data-config='{"brand":"#b45309","radius":"md"}'
+></script>
+```
+
+No Vite, importe a URL com `import kitInitUrl from "@geminexus/reactify/kit-init.js?url"`; no Next, copie o arquivo de `node_modules/@geminexus/reactify/dist/kit-init.js` para `public/`. Valor inválido nos `data-*` é descartado em silêncio.
+
+`config` aceita a config do app inteira (`createKit`), mas só a parte visual vai ao script, junto da chave, dos padrões e do breakpoint do celular derivados de `preferences` e `display`; as opções explícitas (`storageKey`, `defaultTheme`, `defaultSize`, `defaultDensity`, `themeStorageKey`, `mobileBreakpoint`) vencem. Marque o `<html>` com `suppressHydrationWarning`: o script muda o elemento antes de o React hidratar.
+
+## Cuidados
+
+- **`--spacing` é redefinido.** O código do app que usa `p-4` ou `gap-2` cresce junto com a UI (é o desejado); layout do app medido em `px` fixo não acompanha.
+- **O estilo inline do `<html>` vence o `:root` do app.** Quem usa `createKit` para a marca não precisa mais do `--brand` no CSS; misturar os dois caminhos faz o `createKit` ganhar.
+- **`x-large` no celular** soma 1,25 à escala do app (cerca de 1,33 com o padrão): confira as peças densas, como tabelas e barras de ação, em 390px.
 
 ---
 
@@ -7561,6 +7993,10 @@ O kit tem quatro breakpoints, iguais para a tela e para o contêiner. Abaixo de 
 | `xl` | 1280px      | `xl:` | `@kit-xl:` |
 
 `mobile` é o aparelho: abaixo do `display.mobileBreakpoint` do `KitProvider` (padrão `md`). É ali que a casca troca a navegação lateral pela de baixo e o `Dialog` vira sheet.
+
+## A escala não move os breakpoints
+
+Abaixo do breakpoint do celular a UI fica cerca de 6,7% maior (a `scale` padrão, `{ mobile: 1.0667 }`), e a pessoa escolhe um degrau por cima. Os breakpoints não escalam: são rem lidos em relação à fonte inicial do navegador, não ao `font-size` do `html`, e a escala não mexe nele. Veja [Configuração](https://geminexus.github.io/Reactify/recursos/configuracao.md#escala).
 
 ## Três portas
 
@@ -8485,17 +8921,21 @@ Escolha pelo que o texto é, não pelo tamanho: `text-title` é o título de uma
 
 | Classe | Tamanho | Linha | Peso |
 | --- | --- | --- | --- |
-| `text-display` | `1.75rem` | `2.25rem` | `var(--font-weight-bold)` |
-| `text-heading` | `1.25rem` | `1.75rem` | `calc((var(--font-weight-semibold) + var(--font-weight-bold)) / 2)` |
-| `text-title` | `1rem` | `1.5rem` | `var(--font-weight-semibold)` |
-| `text-body` | `0.9375rem` | `1.5rem` | — |
-| `text-meta` | `0.875rem` | `1.25rem` | — |
-| `text-ui` | `0.875rem` | `1.25rem` | `var(--font-weight-medium)` |
-| `text-caption` | `0.8125rem` | `1.125rem` | `var(--font-weight-semibold)` |
+| `text-display` | `calc(1.75rem * var(--kit-scale))` | `calc(2.25rem * var(--kit-scale))` | `var(--font-weight-bold)` |
+| `text-heading` | `calc(1.25rem * var(--kit-scale))` | `calc(1.75rem * var(--kit-scale))` | `calc((var(--font-weight-semibold) + var(--font-weight-bold)) / 2)` |
+| `text-title` | `calc(1rem * var(--kit-scale))` | `calc(1.5rem * var(--kit-scale))` | `var(--font-weight-semibold)` |
+| `text-body` | `calc(0.9375rem * var(--kit-scale))` | `calc(1.5rem * var(--kit-scale))` | — |
+| `text-meta` | `calc(0.875rem * var(--kit-scale))` | `calc(1.25rem * var(--kit-scale))` | — |
+| `text-ui` | `calc(0.875rem * var(--kit-scale))` | `calc(1.25rem * var(--kit-scale))` | `var(--font-weight-medium)` |
+| `text-caption` | `calc(0.8125rem * var(--kit-scale))` | `calc(1.125rem * var(--kit-scale))` | `var(--font-weight-semibold)` |
 
 - Texto corrido tem 14px no mínimo (`text-meta` ou `text-body`).
 - `text-caption` é só para carimbo de estado e cabeçalho de coluna.
 - A escala não remapeia `text-xs` nem `text-sm` do Tailwind: use os papéis.
+
+## Escala da UI
+
+Os papéis seguem o tamanho da UI: abaixo do breakpoint do celular o texto cresce cerca de 6,7% (o `text-body` de 15px vira 16px) e a pessoa escolhe um degrau por cima (`small` a `x-large`). O Tailwind (`text-sm`, `text-lg`) escala junto, sem o `font-size` do `html` mudar. Veja [Configuração](https://geminexus.github.io/Reactify/recursos/configuracao.md#escala).
 
 ## Números
 
@@ -8507,7 +8947,7 @@ Valor, contagem, preço e duração usam `tabular-nums`: os dígitos têm a mesm
 
 A escala de espaço do kit, os raios por papel e a sombra curta que só o que flutua usa.
 
-O espaço segue a escala do Tailwind, de 4px em 4px (`p-4`, `gap-3`). As peças de layout falam numa escala menor, por nome: é o `SpaceToken`, que o `gap` da `Row` e da `Stack` recebe (`gap="md"`, ou um valor por breakpoint). Cada valor abaixo é medido na tela.
+O espaço segue a escala do Tailwind, de 4px em 4px (`p-4`, `gap-3`). A escala acompanha o tamanho da UI: `--spacing` é `0.25rem` vezes `--kit-scale`, então no celular (cerca de 6,7% maior) e nos degraus de tamanho da pessoa, `p-4` e `gap-3` crescem junto, também no código do app (`scale: 1` mantém o tamanho anterior). Breakpoints, larguras máximas e bordas de 1px não escalam. Veja [Configuração](https://geminexus.github.io/Reactify/recursos/configuracao.md#escala). As peças de layout falam numa escala menor, por nome: é o `SpaceToken`, que o `gap` da `Row` e da `Stack` recebe (`gap="md"`, ou um valor por breakpoint). Cada valor abaixo é medido na tela.
 
 | SpaceToken | --spacing | px |
 | --- | --- | --- |
@@ -8526,11 +8966,11 @@ Um raio por papel: `xs` no detalhe (checkbox, tecla), `sm` no campo e no item de
 
 | Classe | Valor |
 | --- | --- |
-| `rounded-xs` | `6px` |
-| `rounded-sm` | `10px` |
-| `rounded-md` | `12px` |
-| `rounded-lg` | `14px` |
-| `rounded-xl` | `16px` |
+| `rounded-xs` | `calc(0.375rem * var(--kit-scale) * var(--kit-radius-factor))` |
+| `rounded-sm` | `calc(0.625rem * var(--kit-scale) * var(--kit-radius-factor))` |
+| `rounded-md` | `calc(0.75rem * var(--kit-scale) * var(--kit-radius-factor))` |
+| `rounded-lg` | `calc(0.875rem * var(--kit-scale) * var(--kit-radius-factor))` |
+| `rounded-xl` | `calc(1rem * var(--kit-scale) * var(--kit-radius-factor))` |
 
 ## Sombra
 
@@ -10058,7 +10498,7 @@ function Celular() {
   const [breakpoint, setBreakpoint] = useState<KitBreakpoint>("md");
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-3 border-b border-border px-4 py-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border px-4 py-2">
         <code aria-hidden className="font-mono text-meta font-semibold">
           mobileBreakpoint
         </code>
@@ -10434,10 +10874,10 @@ function ListaDePedidos({
                 // No celular a drawer `end` é temporária: o clique a abre.
                 shell?.setEndOpen(true);
               }}
-              className="flex w-full items-center gap-4 px-4 py-3 text-start hover:bg-muted focus-visible:focus-outline-inset aria-pressed:bg-accent"
+              className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-start hover:bg-muted focus-visible:focus-outline-inset aria-pressed:bg-accent"
             >
               <span className="font-mono text-meta">#{pedido.codigo}</span>
-              <span className="min-w-0 flex-1 break-words text-body">{pedido.cliente.nome}</span>
+              <span className="min-w-32 flex-1 break-words text-body">{pedido.cliente.nome}</span>
               <span className="text-body tabular-nums">
                 {formatNumber("currency", pedido.total)}
               </span>
@@ -19527,7 +19967,7 @@ import { List, ListItem } from "@geminexus/reactify";
 | `loading` | `boolean` | — | Carregando: sem itens, o esqueleto; com itens, eles ficam e aparece a marca “Atualizando”. O `status: "error"` da `query` vence. |
 | `empty` | `EmptyConfig` | — | Lista vazia: o que falta e a ação que resolve. Padrão: `{ title: messages.emptyTitle }`. |
 | `label` (obrigatória) | `string` | — | Nome acessível da lista ("Clientes", "Faturas do mês"). |
-| `density` (aceita breakpoint) | `Responsive<KitDensity>` | — | Respiro vertical dos itens. Padrão: `comfortable` nas linhas, `default` na grade. Aceita valor por breakpoint (`{ base: "compact", md: "default" }`), resolvido por CSS; com `{ mobile: v }`, acima do celular volta ao padrão. |
+| `density` (aceita breakpoint) | `Responsive<KitDensity>` | — | Respiro vertical dos itens. Sem a prop nem padrão (`KitDefaults`), segue a densidade da subárvore (`data-density` num ancestral, `data-kit-density` do `<html>`); sem nenhuma, `comfortable` nas linhas e `default` na grade. Aceita valor por breakpoint (`{ base: "compact", md: "default" }`), resolvido por CSS; com `{ mobile: v }`, acima do celular volta ao padrão. |
 | `columns` (aceita breakpoint) | `Responsive<ListColumns>` | `{ base: 1, sm: 2, md: 3 }` | Colunas da grade (`layout="grid"`), pela largura da própria lista (o contêiner), não da tela. Padrão: `{ base: 1, sm: 2, md: 3 }` (duas a partir de 640px de contêiner, três a partir de 768px). Fora da grade é ignorada, com aviso em dev. Aceita valor por breakpoint, sempre da largura da lista, em qualquer escopo. `{ mobile: v }` é o aparelho: vale com a tela abaixo do breakpoint de celular do provider (`max-md:`); fora dele, o padrão em vigor pela largura da lista, com os degraus presos à tela (`md:@kit-sm:`). Para trocar por `className`, use a mesma variante (`max-md:grid-cols-2`, `md:@kit-sm:grid-cols-3`). |
 | `divider` | `ListDivider` | `"none"` | Separação entre as linhas; a grade a ignora. Padrão: `none`. |
 | `className` | `string` | — | Classes extras na lista (`ul`) e no esqueleto do carregamento. Para trocar as colunas da grade, prefira `columns`. |
@@ -21570,7 +22010,7 @@ import { Pagination } from "@geminexus/reactify";
 | `defaultPage` | `number` | `1` | Página inicial sem controlar (padrão 1). |
 | `pageCount` (obrigatória) | `number` | — | Total de páginas. |
 | `disabled` | `boolean` | — | Desabilita todos os botões (enquanto a página nova carrega, por exemplo); a página atual segue marcada e anunciada. |
-| `density` (aceita breakpoint) | `Responsive<KitDensity>` | `"default"` | Altura dos botões a partir de `sm` (640px): `compact` 32px, `default` 36px, `comfortable` 40px. Abaixo de `sm` o alvo de toque fica em 44px. Aceita valor por breakpoint (`{ base: "compact", lg: "default" }`), resolvido por CSS; com `{ mobile: v }`, acima do celular volta ao padrão. |
+| `density` (aceita breakpoint) | `Responsive<KitDensity>` | — | Altura dos botões a partir de `sm` (640px): `compact` 32px, `default` 36px, `comfortable` 40px. Abaixo de `sm` o alvo de toque fica em 44px. Sem a prop nem padrão (`KitDefaults`), segue a densidade da subárvore (`data-density` num ancestral, `data-kit-density` do `<html>`; `default` sem nenhum). Aceita valor por breakpoint (`{ base: "compact", lg: "default" }`), resolvido por CSS; com `{ mobile: v }`, acima do celular volta à da subárvore. |
 | `rounded` | `KitRounded` | — | Raio dos botões, no lugar do raio padrão do botão. |
 | `layout` (aceita breakpoint) | `Responsive<PaginationLayout>` | — | O desenho (padrão `numbers`): - `numbers`: janela de números com reticências a partir de `sm` (640px) de tela, se ela cabe na largura da peça; abaixo disso, ou numa coluna estreita, só anterior, "Página X de Y" e próxima. - `arrows`: só anterior e próxima; "Página X de Y" fica oculto, mas lido por leitor de tela (`aria-live`). - `edges`: primeira, anterior, "X de Y", próxima e última. - `compact`: anterior, "Página X de Y" e próxima. Sozinho, só `numbers` muda com a largura. Aceita valor por breakpoint (`{ mobile: "arrows" }`: só as setas no celular e, acima, o padrão), pela tela ou pelo contêiner em volta (cartão, painel). Resolvido por JS, porque troca os botões que existem: no servidor vale o da `base`, e a troca acontece na hidratação. Na DataTable, o rodapé usa a Pagination sem prop própria: o desenho vem dos padrões (`KitDefaults`, chave `Pagination`). |
 | `showEdges` | `boolean` | `false` | Só em `numbers`: primeira e última página (« e ») nas pontas. Seguem a visibilidade dos números: abaixo de `sm` somem com eles. |
@@ -30726,7 +31166,7 @@ import { ButtonToggle } from "@geminexus/reactify";
 | `variant` | `ButtonToggleVariant` | `"outlined"` | Estilo do grupo. Padrão: `outlined`. |
 | `color` | `KitColor` | `"primary"` | Papel da cor do item marcado: um tom do kit ou uma cor livre. Padrão: `primary`. |
 | `rounded` | `KitRounded` | — | Raio do grupo no lugar do raio do botão. |
-| `density` (aceita breakpoint) | `Responsive<KitDensity>` | `"default"` | Altura: `compact` (32px), `default` (44px no celular, 36px na mesa) ou `comfortable`. Aceita valor por breakpoint (`{ base: "compact", md: "default" }`), resolvido por CSS. |
+| `density` (aceita breakpoint) | `Responsive<KitDensity>` | — | Altura: `compact` (32px), `default` (44px no celular, 36px na mesa) ou `comfortable`. Sem a prop nem padrão (`KitDefaults`), segue a densidade da subárvore (`data-density` num ancestral, `data-kit-density` do `<html>`; `default` sem nenhum). Aceita valor por breakpoint (`{ base: "compact", md: "default" }`), resolvido por CSS. |
 | `disabled` | `boolean` | — | Bloqueia o grupo todo. |
 | `className` | `string` | — | Classes do grupo (a raiz). |
 | `classNames` | `ClassNames<ButtonTogglePart>` | — | Classes por parte (`buttonToggleParts`): `item` (cada botão) e `icon` (a casa do ícone). |
@@ -31459,7 +31899,7 @@ import { Alert } from "@geminexus/reactify";
 | `title` | `ReactNode` | — | Frase curta do que aconteceu, em destaque. |
 | `children` | `ReactNode` | — | Detalhe e próximo passo. |
 | `actions` | `ReactNode \| ((api: { close: () => void; }) => ReactNode)` | — | Ações do aviso, abaixo do texto (botões do kit, links). Para a ação herdar a cor do aviso em qualquer variante, use `color="currentColor"` no Button. |
-| `density` (aceita breakpoint) | `Responsive<KitDensity>` | `"default"` | Respiro e vão do aviso. Padrão: o desenho `default`. Aceita valor por breakpoint (`{ base: "compact", md: "default" }`), resolvido por CSS; com `{ mobile: v }`, acima do celular volta ao padrão. |
+| `density` (aceita breakpoint) | `Responsive<KitDensity>` | — | Respiro e vão do aviso. Sem a prop nem padrão (`KitDefaults`), segue a densidade da subárvore (`data-density` num ancestral, `data-kit-density` do `<html>`; `default` sem nenhum). Aceita valor por breakpoint (`{ base: "compact", md: "default" }`), resolvido por CSS; com `{ mobile: v }`, acima do celular volta à da subárvore. |
 | `rounded` | `KitRounded` | `"xl"` | Raio dos cantos. Padrão: `xl`. |
 | `border` | `"start"` | — | `start`: faixa de 4px na cor sólida do tom (a do traço do `Progress`) na borda inicial. Sem ela, o aviso só tem o contorno da variante. |
 | `className` | `string` | — | Classes extras na raiz do aviso (margem, largura). |
@@ -33398,11 +33838,15 @@ import { KitProvider, KitDefaults } from "@geminexus/reactify";
 | `icons` | `Partial<KitIcons>` | — | Ícones a trocar, por papel (`{ close: <XIcon /> }`); os que faltam ficam no padrão (lucide). O ícone precisa desenhar um `<svg>`: o kit o dimensiona por CSS em cada lugar, e o tamanho é decisão dele: o provider tira do `className` do ícone as classes de tamanho (`size-*`, `w-*`, `h-*`, com ou sem variante) e guarda as demais (cor, giro). Passe o ícone decorativo. As chaves e onde cada uma aparece estão no tipo `KitIcons` (`lib/icons`). O objeto pode ir inline. |
 | `currentPath` | `string` | — | O caminho da página aberta, do router do app (`/pedidos/42`; a query e o hash são ignorados). Com ele, a `Drawer`, a `BottomNav` e as `Tabs` por `href` marcam o item ativo sozinhos, sem `activeId`: vale o `href` mais longo que é o caminho ou um prefixo dele (`exact` no item exige o caminho inteiro). O `activeId` escrito no uso vence. Sem ele, o do provider de fora. |
 | `display` | `{ mobileBreakpoint?: KitBreakpoint; }` | — | A tela. `mobileBreakpoint` é o breakpoint do celular do app inteiro (padrão `md`, 768px): o `Dialog` abre como sheet abaixo dele, o `Sidebar` vira gaveta e o `AppShell` vira a casca de celular (a prop `mobileBreakpoint` do `AppShell` e o `KitDefaults` vencem). Sem ele, o do provider de fora. |
-| `toaster` | `ToasterProps \| false` | `{}` | Configuração do `Toaster` que o provider da raiz monta (`position`, `duration` etc.; padrão `{}`). `false` não monta: o app monta o dele. Um `<Toaster />` do app dentro do provider não desenha nada e avisa no console. Ignorada no provider aninhado. |
+| `toaster` | `ToasterProps \| false` | — | Configuração do `Toaster` que o provider da raiz monta (`position`, `duration` etc.; padrão `{}`). `false` não monta: o app monta o dele. Um `<Toaster />` do app dentro do provider não desenha nada e avisa no console. Ignorada no provider aninhado. |
+| `kit` | `KitConfig` | — | A configuração do app escrita uma vez, de `createKit`. Cada chave dela vale como a prop solta de mesmo nome, que a vence; a troca feita por `useKitConfig().updateConfig` vence as duas (e é descartada quando muda o valor-base efetivo da chave: a prop solta, ou o `kit` quando não há prop). As chaves visuais (`brand`, `radius`…) só valem no provider da raiz; no aninhado avisam e são ignoradas. |
+| `preferences` | `KitPreferencesConfig` | — | Como o kit lê e grava as preferências da pessoa (tema, tamanho do texto e densidade): chave de armazenamento, padrões, forma controlada e `onChange`. Vence `kit.preferences`. Só vale no provider da raiz. |
 
 #### Eventos
 
-Sem eventos próprios.
+| Nome | Tipo | Descrição |
+| --- | --- | --- |
+| `onConfigChange` | `(config: KitConfig, changed: ReadonlyArray<keyof KitConfig>) => void` | Chamada pelo `updateConfig` e pelo `resetConfig` quando há chave trocada (patch vazio e reset sem trocas não chamam), com a config em vigor e as chaves trocadas. Não é chamada quando uma prop muda. A troca de uma chave é descartada quando muda o valor-base efetivo dela (a prop solta, ou o `kit` quando não há prop). |
 
 #### Slots
 
@@ -33412,7 +33856,7 @@ Sem slots: o conteúdo entra por children e pelas props.
 
 Sem partes em classNames: o className vale na raiz.
 
-Tipos do kit citados: [KitBreakpoint](https://geminexus.github.io/Reactify/api/tipos/KitBreakpoint.md), [KitDefaults](https://geminexus.github.io/Reactify/api/tipos/KitDefaults.md), [KitIcons](https://geminexus.github.io/Reactify/api/tipos/KitIcons.md), [KitMessages](https://geminexus.github.io/Reactify/api/tipos/KitMessages.md), [KitMessagesByLocale](https://geminexus.github.io/Reactify/api/tipos/KitMessagesByLocale.md), [KitTheme](https://geminexus.github.io/Reactify/api/tipos/KitTheme.md), [LinkRenderer](https://geminexus.github.io/Reactify/api/tipos/LinkRenderer.md), [ToasterProps](https://geminexus.github.io/Reactify/api/tipos/ToasterProps.md).
+Tipos do kit citados: [KitBreakpoint](https://geminexus.github.io/Reactify/api/tipos/KitBreakpoint.md), [KitConfig](https://geminexus.github.io/Reactify/api/tipos/KitConfig.md), [KitDefaults](https://geminexus.github.io/Reactify/api/tipos/KitDefaults.md), [KitIcons](https://geminexus.github.io/Reactify/api/tipos/KitIcons.md), [KitMessages](https://geminexus.github.io/Reactify/api/tipos/KitMessages.md), [KitMessagesByLocale](https://geminexus.github.io/Reactify/api/tipos/KitMessagesByLocale.md), [KitPreferencesConfig](https://geminexus.github.io/Reactify/api/tipos/KitPreferencesConfig.md), [KitTheme](https://geminexus.github.io/Reactify/api/tipos/KitTheme.md), [LinkRenderer](https://geminexus.github.io/Reactify/api/tipos/LinkRenderer.md), [ToasterProps](https://geminexus.github.io/Reactify/api/tipos/ToasterProps.md).
 
 ### KitDefaults
 
@@ -34264,6 +34708,7 @@ function FaturaEmOutroIdioma() {
 
 Monte um `KitProvider` na raiz de todo app que usa o kit.
 
+- Para a marca, o raio, a fonte, a escala e as preferências da pessoa, crie a config com `createKit` e passe em `kit`; `useKitConfig()` troca a config com o app rodando e `onConfigChange` avisa cada troca (veja [Configuração](https://geminexus.github.io/Reactify/recursos/configuracao.md)).
 - Para mudar padrões de props numa área, prefira o **KitDefaults**.
 - Para um quadro em outro idioma ou moeda, aninhe outro `KitProvider` em volta dele.
 
@@ -39706,9 +40151,11 @@ interface AlertProps extends KitCommonProps {
    */
   actions?: ReactNode | ((api: { close: () => void }) => ReactNode);
   /**
-   * Respiro e vão do aviso. Padrão: o desenho `default`. Aceita valor por
-   * breakpoint (`{ base: "compact", md: "default" }`), resolvido por CSS; com
-   * `{ mobile: v }`, acima do celular volta ao padrão.
+   * Respiro e vão do aviso. Sem a prop nem padrão (`KitDefaults`), segue a
+   * densidade da subárvore (`data-density` num ancestral, `data-kit-density` do
+   * `<html>`; `default` sem nenhum). Aceita valor por breakpoint
+   * (`{ base: "compact", md: "default" }`), resolvido por CSS; com
+   * `{ mobile: v }`, acima do celular volta à da subárvore.
    */
   density?: Responsive<KitDensity>;
   /** Raio dos cantos. Padrão: `xl`. */
@@ -43298,7 +43745,7 @@ type KitBreakpoint = "sm" | "md" | "lg" | "xl";
 
 ## Citado pelos tipos
 
-[KitBreakpointName](https://geminexus.github.io/Reactify/api/tipos/KitBreakpointName.md), [TableFiltersProps](https://geminexus.github.io/Reactify/api/tipos/TableFiltersProps.md)
+[KitBreakpointName](https://geminexus.github.io/Reactify/api/tipos/KitBreakpointName.md), [KitProviderProps](https://geminexus.github.io/Reactify/api/tipos/KitProviderProps.md), [TableFiltersProps](https://geminexus.github.io/Reactify/api/tipos/TableFiltersProps.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/KitBreakpoint.json](https://geminexus.github.io/Reactify/api/types/KitBreakpoint.json).
 
@@ -43416,6 +43863,46 @@ A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/KitCommonPr
 
 ---
 
+# KitConfig
+
+A configuração do kit do app, escrita uma vez. Estende a config visual
+(`brand`, `brandAccent`, `radius`, `font`, `scale`, `density`) com as chaves
+do provider.
+
+```tsx
+import type { KitConfig } from "@geminexus/reactify";
+```
+
+## Definição
+
+```ts
+interface KitConfig extends KitVisualConfig {
+  locale?: string;
+  dateLocale?: DayPickerLocale;
+  currency?: string;
+  messages?: Partial<KitMessages> | KitMessagesByLocale;
+  icons?: Partial<KitIcons>;
+  defaults?: KitDefaults;
+  display?: KitProviderProps["display"];
+  toaster?: ToasterProps | false;
+  preferences?: KitPreferencesConfig;
+}
+```
+
+Tipos do kit citados: [KitDefaults](https://geminexus.github.io/Reactify/api/tipos/KitDefaults.md), [KitIcons](https://geminexus.github.io/Reactify/api/tipos/KitIcons.md), [KitMessages](https://geminexus.github.io/Reactify/api/tipos/KitMessages.md), [KitMessagesByLocale](https://geminexus.github.io/Reactify/api/tipos/KitMessagesByLocale.md), [KitPreferencesConfig](https://geminexus.github.io/Reactify/api/tipos/KitPreferencesConfig.md), [KitProviderProps](https://geminexus.github.io/Reactify/api/tipos/KitProviderProps.md), [KitVisualConfig](https://geminexus.github.io/Reactify/api/tipos/KitVisualConfig.md), [ToasterProps](https://geminexus.github.io/Reactify/api/tipos/ToasterProps.md).
+
+## Usado em
+
+- [KitProvider](https://geminexus.github.io/Reactify/api/KitProvider.md): `kit`, `onConfigChange`
+
+## Citado pelos tipos
+
+[KitProviderProps](https://geminexus.github.io/Reactify/api/tipos/KitProviderProps.md)
+
+A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/KitConfig.json](https://geminexus.github.io/Reactify/api/types/KitConfig.json).
+
+---
+
 # KitDefaults
 
 Padrões de props para uma subárvore: uma seção de botões tonais, um
@@ -43471,7 +43958,7 @@ Tipos do kit citados: [KitDefaultsProps](https://geminexus.github.io/Reactify/ap
 
 ## Citado pelos tipos
 
-[CardProps](https://geminexus.github.io/Reactify/api/tipos/CardProps.md), [KitDefaultsProps](https://geminexus.github.io/Reactify/api/tipos/KitDefaultsProps.md)
+[CardProps](https://geminexus.github.io/Reactify/api/tipos/CardProps.md), [KitConfig](https://geminexus.github.io/Reactify/api/tipos/KitConfig.md), [KitDefaultsProps](https://geminexus.github.io/Reactify/api/tipos/KitDefaultsProps.md), [KitProviderProps](https://geminexus.github.io/Reactify/api/tipos/KitProviderProps.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/KitDefaults.json](https://geminexus.github.io/Reactify/api/types/KitDefaults.json).
 
@@ -43511,17 +43998,19 @@ A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/KitDefaults
 
 Altura e espaçamento. `default` é o tamanho atual do kit.
 
-A densidade chega por duas vias:
-- **Padrões do React** (`KitProvider defaults` e `KitDefaults`): valem em
-  toda peça com `density`.
-- **`data-density` num ancestral** (`foundations/density.css`, sem React):
-  vale só nas peças que leem as variáveis de `densityClass` (campos com
-  moldura, `Card` e `ListItem`), quando nem a prop nem um padrão do React
-  definem a densidade. A prop ou o padrão vencem o atributo.
+Precedência, da mais forte à mais fraca: a prop `density` da peça; o
+`KitDefaults` da árvore (e os `defaults` de um `KitProvider` aninhado); a
+preferência da pessoa (`useKitPreferences`, `data-density` no `<html>`); a
+`density` do `createKit` e o `defaults.global.density` do `KitProvider` da
+raiz, que vão só por CSS (`data-kit-density` no `<html>`, sem render).
+Um `data-density` num ancestral (`foundations/density.css`) troca a
+subárvore, também sem React.
 
-`DataTable`, `Chip` e o esqueleto de tabela (`Skeleton`
-`preset="table"`) têm degraus próprios e seguem só a prop e os padrões do
-React; sem eles, ficam no padrão do componente.
+Sem prop nem `KitDefaults`, a peça lê as variáveis da subárvore: campos com
+moldura, `Card`, `List`, `ListItem`, `DataTable`, `Chip`, `ChipGroup`,
+`Alert`, `Pagination`, `ButtonToggle` e o `Skeleton preset="table"`. A
+`List` em linhas, sem densidade nenhuma, fica no `comfortable`. Os
+`Skeleton` `list` e `card` não seguem a subárvore: ficam no `default`.
 
 Nas peças, `density` aceita valor por breakpoint (`{ base: "compact", md:
 "default" }`, `{ mobile: "compact" }`), resolvido por CSS (`densityClass`).
@@ -43561,9 +44050,33 @@ type KitDensity = "default" | "comfortable" | "compact";
 
 ## Citado pelos tipos
 
-[AlertProps](https://geminexus.github.io/Reactify/api/tipos/AlertProps.md), [CardProps](https://geminexus.github.io/Reactify/api/tipos/CardProps.md), [FieldBoxStyle](https://geminexus.github.io/Reactify/api/tipos/FieldBoxStyle.md), [SkeletonProps](https://geminexus.github.io/Reactify/api/tipos/SkeletonProps.md)
+[AlertProps](https://geminexus.github.io/Reactify/api/tipos/AlertProps.md), [CardProps](https://geminexus.github.io/Reactify/api/tipos/CardProps.md), [FieldBoxStyle](https://geminexus.github.io/Reactify/api/tipos/FieldBoxStyle.md), [KitPreferences](https://geminexus.github.io/Reactify/api/tipos/KitPreferences.md), [KitVisualConfig](https://geminexus.github.io/Reactify/api/tipos/KitVisualConfig.md), [SkeletonProps](https://geminexus.github.io/Reactify/api/tipos/SkeletonProps.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/KitDensity.json](https://geminexus.github.io/Reactify/api/types/KitDensity.json).
+
+---
+
+# KitFontConfig
+
+```tsx
+import type { KitFontConfig } from "@geminexus/reactify";
+```
+
+## Definição
+
+```ts
+interface KitFontConfig {
+  sans?: string;
+  mono?: string;
+  display?: string;
+}
+```
+
+## Citado pelos tipos
+
+[KitVisualConfig](https://geminexus.github.io/Reactify/api/tipos/KitVisualConfig.md)
+
+A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/KitFontConfig.json](https://geminexus.github.io/Reactify/api/types/KitFontConfig.json).
 
 ---
 
@@ -43656,6 +44169,10 @@ Tipos do kit citados: [KitIconName](https://geminexus.github.io/Reactify/api/tip
 ## Usado em
 
 - [KitProvider](https://geminexus.github.io/Reactify/api/KitProvider.md): `icons`
+
+## Citado pelos tipos
+
+[KitConfig](https://geminexus.github.io/Reactify/api/tipos/KitConfig.md), [KitProviderProps](https://geminexus.github.io/Reactify/api/tipos/KitProviderProps.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/KitIcons.json](https://geminexus.github.io/Reactify/api/types/KitIcons.json).
 
@@ -44006,7 +44523,7 @@ interface KitMessages {
 
 ## Citado pelos tipos
 
-[KitMessagesByLocale](https://geminexus.github.io/Reactify/api/tipos/KitMessagesByLocale.md)
+[KitConfig](https://geminexus.github.io/Reactify/api/tipos/KitConfig.md), [KitMessagesByLocale](https://geminexus.github.io/Reactify/api/tipos/KitMessagesByLocale.md), [KitProviderProps](https://geminexus.github.io/Reactify/api/tipos/KitProviderProps.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/KitMessages.json](https://geminexus.github.io/Reactify/api/types/KitMessages.json).
 
@@ -44034,7 +44551,261 @@ Tipos do kit citados: [KitMessages](https://geminexus.github.io/Reactify/api/tip
 
 - [KitProvider](https://geminexus.github.io/Reactify/api/KitProvider.md): `messages`
 
+## Citado pelos tipos
+
+[KitConfig](https://geminexus.github.io/Reactify/api/tipos/KitConfig.md), [KitProviderProps](https://geminexus.github.io/Reactify/api/tipos/KitProviderProps.md)
+
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/KitMessagesByLocale.json](https://geminexus.github.io/Reactify/api/types/KitMessagesByLocale.json).
+
+---
+
+# KitPreferences
+
+As preferências da pessoa: tema, tamanho do texto e densidade.
+
+```tsx
+import type { KitPreferences } from "@geminexus/reactify";
+```
+
+## Definição
+
+```ts
+interface KitPreferences {
+  theme: KitTheme;
+  /** `undefined` segue o app. */
+  size: KitSize | undefined;
+  /** `undefined` segue o app. */
+  density: KitDensity | undefined;
+}
+```
+
+Tipos do kit citados: [KitDensity](https://geminexus.github.io/Reactify/api/tipos/KitDensity.md), [KitSize](https://geminexus.github.io/Reactify/api/tipos/KitSize.md), [KitTheme](https://geminexus.github.io/Reactify/api/tipos/KitTheme.md).
+
+## Citado pelos tipos
+
+[KitPreferencesConfig](https://geminexus.github.io/Reactify/api/tipos/KitPreferencesConfig.md)
+
+A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/KitPreferences.json](https://geminexus.github.io/Reactify/api/types/KitPreferences.json).
+
+---
+
+# KitPreferencesConfig
+
+Como o kit lê e grava as preferências da pessoa: chave de armazenamento, padrões, forma controlada e aviso de mudança.
+
+```tsx
+import type { KitPreferencesConfig } from "@geminexus/reactify";
+```
+
+## Definição
+
+```ts
+interface KitPreferencesConfig {
+  /** Chave do `localStorage` (padrão `"kit"`); `null` não grava nada. */
+  storageKey?: string | null;
+  /** Valores de quem ainda não escolheu. */
+  defaults?: Partial<KitPreferences>;
+  /** Forma controlada (use com `storageKey: null`). */
+  value?: Partial<KitPreferences>;
+  /** Chamada a cada mudança de preferência. */
+  onChange?: (preferences: KitPreferences) => void;
+}
+```
+
+Tipos do kit citados: [KitPreferences](https://geminexus.github.io/Reactify/api/tipos/KitPreferences.md).
+
+## Usado em
+
+- [KitProvider](https://geminexus.github.io/Reactify/api/KitProvider.md): `preferences`
+
+## Citado pelos tipos
+
+[KitConfig](https://geminexus.github.io/Reactify/api/tipos/KitConfig.md), [KitProviderProps](https://geminexus.github.io/Reactify/api/tipos/KitProviderProps.md)
+
+A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/KitPreferencesConfig.json](https://geminexus.github.io/Reactify/api/types/KitPreferencesConfig.json).
+
+---
+
+# KitProviderProps
+
+```tsx
+import type { KitProviderProps } from "@geminexus/reactify";
+```
+
+## Definição
+
+```ts
+interface KitProviderProps {
+  /**
+   * Mensagens a trocar. Sem `messages`, o `locale` escolhe o catálogo que o
+   * kit traz (pt-BR e en-US; outro locale fica em pt-BR, com um aviso no
+   * console). Um objeto parcial troca textos sobre o catálogo do `locale` (ou
+   * sobre as do provider de fora, sem `locale`). Um mapa por locale
+   * (`{ "es-ES": { retry: "Reintentar" } }`) usa a entrada do `locale` (a
+   * exata ou a da mesma língua) sobre o catálogo embutido do locale (o en-US
+   * para `en-*`); sem catálogo, o que falta cai em pt-BR. Mapa e objeto
+   * parcial não se misturam: em desenvolvimento, um objeto com chaves de
+   * mensagem e de locale juntas avisa.
+   *
+   * Num provider aninhado: sem `locale` novo, herda as mensagens de fora (o
+   * objeto parcial entra por cima). Com `locale` novo, vale o catálogo do novo
+   * locale (as trocas parciais de fora não passam), e o mapa por locale do
+   * provider de fora continua valendo, sobre o embutido daquele locale.
+   */
+  messages?: Partial<KitMessages> | KitMessagesByLocale;
+  /**
+   * Link do router do app; sem ele, o do provider de fora ou `<a href>` comum.
+   * Passe uma função estável (`useCallback` ou fora do componente): uma nova a
+   * cada render recria o contexto do kit e redesenha tudo que o lê.
+   */
+  linkRenderer?: LinkRenderer;
+  /**
+   * Locale da formatação (números, datas, ordenação). Sem ele, o do provider
+   * de fora ou `"pt-BR"`.
+   */
+  locale?: string;
+  /**
+   * Locale do calendário (`react-day-picker/locale`), para uma língua que o
+   * kit não traz. Vence o que o `locale` escolheria.
+   */
+  dateLocale?: DayPickerLocale;
+  /**
+   * Moeda (ISO 4217) do formato `currency` e do campo de moeda. Sem ela, a do
+   * provider de fora ou `"BRL"`.
+   */
+  currency?: string;
+  /**
+   * Tema do app quando não há escolha gravada. Padrão `system`, que segue o
+   * `prefers-color-scheme` e acompanha a troca do sistema. A escolha feita
+   * por `useTheme().setTheme` fica gravada e vence esta prop ao recarregar;
+   * trocar a prop depois de montar troca a escolha (sem gravar). Para a prop
+   * ser a única fonte (prop controlada: tema fixo, ou escolha guardada pelo
+   * app em outro lugar), passe `themeStorageKey={null}`.
+   *
+   * Só vale no provider da raiz: o aninhado ignora `theme` e
+   * `themeStorageKey` e segue o tema do app. Para outro tema numa subárvore,
+   * use `ThemeScope`.
+   *
+   * @default "system"
+   */
+  theme?: KitTheme;
+  /**
+   * Chave da escolha no `localStorage`. Padrão `"kit-theme"`. `null` não grava
+   * nem lê: a escolha vive só na memória (o app guarda em outro lugar, como o
+   * perfil da pessoa, e passa pela prop `theme`). Ignorada no provider
+   * aninhado.
+   *
+   * @default "kit-theme"
+   */
+  themeStorageKey?: string | null;
+  /**
+   * Padrões de props do app inteiro: `global` para o vocabulário comum
+   * (`variant`, `density`, `rounded`) e uma chave por componente
+   * (`{ Button: { variant: "tonal" } }`). Perdem para a prop escrita no uso e
+   * para todo `KitDefaults` da árvore; a precedência completa está no tipo
+   * `KitDefaults` (`lib/kit-defaults`).
+   *
+   * Na chave do componente cabem também `className` (a raiz) e `classNames`
+   * (as partes, `{ Card: { classNames: { title: "…" } } }`). Essas classes
+   * não são substituídas: somam às dos `KitDefaults` e às da instância, e no
+   * conflito vence a mais interna. As props de valor (`variant` etc.) e os
+   * `slots` são substituídos pelo nível mais específico que os define.
+   *
+   * Um `KitProvider` aninhado não recomeça os padrões: os `defaults` dele
+   * entram como mais um nível, dentro dos `KitDefaults` de fora, e os vencem.
+   * Para mudar padrões numa subárvore, prefira `KitDefaults`.
+   *
+   * O objeto pode ir inline: enquanto o conteúdo for igual (comparado em
+   * profundidade), o kit não redesenha nada. Função inline (um `render`, um
+   * callback) muda a cada render: passe-a estável.
+   */
+  defaults?: KitDefaults;
+  /**
+   * Ícones a trocar, por papel (`{ close: <XIcon /> }`); os que faltam ficam
+   * no padrão (lucide). O ícone precisa desenhar um `<svg>`: o kit o
+   * dimensiona por CSS em cada lugar, e o tamanho é decisão dele: o provider
+   * tira do `className` do ícone as classes de tamanho (`size-*`, `w-*`,
+   * `h-*`, com ou sem variante) e guarda as demais (cor, giro). Passe o ícone
+   * decorativo. As chaves e onde cada uma aparece estão no tipo `KitIcons`
+   * (`lib/icons`). O objeto pode ir inline.
+   */
+  icons?: Partial<KitIcons>;
+  /**
+   * O caminho da página aberta, do router do app (`/pedidos/42`; a query e o
+   * hash são ignorados). Com ele, a `Drawer`, a `BottomNav` e as `Tabs` por
+   * `href` marcam o item ativo sozinhos, sem `activeId`: vale o `href` mais
+   * longo que é o caminho ou um prefixo dele (`exact` no item exige o
+   * caminho inteiro). O `activeId` escrito no uso vence. Sem ele, o do
+   * provider de fora.
+   */
+  currentPath?: string;
+  /**
+   * A tela. `mobileBreakpoint` é o breakpoint do celular do app inteiro (padrão
+   * `md`, 768px): o `Dialog` abre como sheet abaixo dele, o `Sidebar` vira
+   * gaveta e o `AppShell` vira a casca de celular (a prop `mobileBreakpoint`
+   * do `AppShell` e o `KitDefaults` vencem). Sem ele, o do provider de fora.
+   */
+  display?: { mobileBreakpoint?: KitBreakpoint };
+  /**
+   * Configuração do `Toaster` que o provider da raiz monta (`position`,
+   * `duration` etc.; padrão `{}`). `false` não monta: o app monta o dele. Um
+   * `<Toaster />` do app dentro do provider não desenha nada e avisa no
+   * console. Ignorada no provider aninhado.
+   */
+  toaster?: ToasterProps | false;
+  /**
+   * A configuração do app escrita uma vez, de `createKit`. Cada chave dela
+   * vale como a prop solta de mesmo nome, que a vence; a troca feita por
+   * `useKitConfig().updateConfig` vence as duas (e é descartada quando muda o
+   * valor-base efetivo da chave: a prop solta, ou o `kit` quando não há prop). As chaves visuais (`brand`, `radius`…)
+   * só valem no provider da raiz; no aninhado avisam e são ignoradas.
+   */
+  kit?: KitConfig;
+  /**
+   * Chamada pelo `updateConfig` e pelo `resetConfig` quando há chave trocada
+   * (patch vazio e reset sem trocas não chamam), com a config em vigor e as
+   * chaves trocadas. Não é chamada quando uma prop muda. A troca de uma chave
+   * é descartada quando muda o valor-base efetivo dela (a prop solta, ou o
+   * `kit` quando não há prop).
+   */
+  onConfigChange?: (config: KitConfig, changed: ReadonlyArray<keyof KitConfig>) => void;
+  /**
+   * Como o kit lê e grava as preferências da pessoa (tema, tamanho do texto e
+   * densidade): chave de armazenamento, padrões, forma controlada e
+   * `onChange`. Vence `kit.preferences`. Só vale no provider da raiz.
+   */
+  preferences?: KitPreferencesConfig;
+  children: ReactNode;
+}
+```
+
+Tipos do kit citados: [KitBreakpoint](https://geminexus.github.io/Reactify/api/tipos/KitBreakpoint.md), [KitConfig](https://geminexus.github.io/Reactify/api/tipos/KitConfig.md), [KitDefaults](https://geminexus.github.io/Reactify/api/tipos/KitDefaults.md), [KitIcons](https://geminexus.github.io/Reactify/api/tipos/KitIcons.md), [KitMessages](https://geminexus.github.io/Reactify/api/tipos/KitMessages.md), [KitMessagesByLocale](https://geminexus.github.io/Reactify/api/tipos/KitMessagesByLocale.md), [KitPreferencesConfig](https://geminexus.github.io/Reactify/api/tipos/KitPreferencesConfig.md), [KitTheme](https://geminexus.github.io/Reactify/api/tipos/KitTheme.md), [LinkRenderer](https://geminexus.github.io/Reactify/api/tipos/LinkRenderer.md), [ToasterProps](https://geminexus.github.io/Reactify/api/tipos/ToasterProps.md).
+
+## Citado pelos tipos
+
+[KitConfig](https://geminexus.github.io/Reactify/api/tipos/KitConfig.md)
+
+A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/KitProviderProps.json](https://geminexus.github.io/Reactify/api/types/KitProviderProps.json).
+
+---
+
+# KitRadius
+
+```tsx
+import type { KitRadius } from "@geminexus/reactify";
+```
+
+## Definição
+
+```ts
+type KitRadius = "none" | "sm" | "md" | "lg" | "full";
+```
+
+## Citado pelos tipos
+
+[KitVisualConfig](https://geminexus.github.io/Reactify/api/tipos/KitVisualConfig.md)
+
+A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/KitRadius.json](https://geminexus.github.io/Reactify/api/types/KitRadius.json).
 
 ---
 
@@ -44078,6 +44849,26 @@ A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/KitRounded.
 
 ---
 
+# KitSize
+
+```tsx
+import type { KitSize } from "@geminexus/reactify";
+```
+
+## Definição
+
+```ts
+type KitSize = "small" | "default" | "large" | "x-large";
+```
+
+## Citado pelos tipos
+
+[KitPreferences](https://geminexus.github.io/Reactify/api/tipos/KitPreferences.md)
+
+A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/KitSize.json](https://geminexus.github.io/Reactify/api/types/KitSize.json).
+
+---
+
 # KitTheme
 
 ```tsx
@@ -44093,6 +44884,10 @@ type KitTheme = "light" | "dark" | "system";
 ## Usado em
 
 - [KitProvider](https://geminexus.github.io/Reactify/api/KitProvider.md): `theme`
+
+## Citado pelos tipos
+
+[KitPreferences](https://geminexus.github.io/Reactify/api/tipos/KitPreferences.md), [KitProviderProps](https://geminexus.github.io/Reactify/api/tipos/KitProviderProps.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/KitTheme.json](https://geminexus.github.io/Reactify/api/types/KitTheme.json).
 
@@ -44160,6 +44955,37 @@ A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/KitVariant.
 
 ---
 
+# KitVisualConfig
+
+O subconjunto visual da config do app: o que chega ao `<html>`.
+
+```tsx
+import type { KitVisualConfig } from "@geminexus/reactify";
+```
+
+## Definição
+
+```ts
+interface KitVisualConfig {
+  brand?: string;
+  brandAccent?: string;
+  radius?: KitRadius;
+  font?: KitFontConfig;
+  scale?: Responsive<number>;
+  density?: Responsive<KitDensity>;
+}
+```
+
+Tipos do kit citados: [KitDensity](https://geminexus.github.io/Reactify/api/tipos/KitDensity.md), [KitFontConfig](https://geminexus.github.io/Reactify/api/tipos/KitFontConfig.md), [KitRadius](https://geminexus.github.io/Reactify/api/tipos/KitRadius.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md).
+
+## Citado pelos tipos
+
+[KitConfig](https://geminexus.github.io/Reactify/api/tipos/KitConfig.md)
+
+A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/KitVisualConfig.json](https://geminexus.github.io/Reactify/api/types/KitVisualConfig.json).
+
+---
+
 # LinkRenderer
 
 Desenha um link com o router do app (o kit não conhece rotas). Espalhar
@@ -44188,6 +45014,10 @@ Tipos do kit citados: [LinkRenderProps](https://geminexus.github.io/Reactify/api
 ## Usado em
 
 - [KitProvider](https://geminexus.github.io/Reactify/api/KitProvider.md): `linkRenderer`
+
+## Citado pelos tipos
+
+[KitProviderProps](https://geminexus.github.io/Reactify/api/tipos/KitProviderProps.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/LinkRenderer.json](https://geminexus.github.io/Reactify/api/types/LinkRenderer.json).
 
@@ -45553,7 +46383,7 @@ Tipos do kit citados: [KitBreakpointName](https://geminexus.github.io/Reactify/a
 
 ## Citado pelos tipos
 
-[AlertProps](https://geminexus.github.io/Reactify/api/tipos/AlertProps.md), [CardProps](https://geminexus.github.io/Reactify/api/tipos/CardProps.md), [ContentEntry](https://geminexus.github.io/Reactify/api/tipos/ContentEntry.md), [FieldBase](https://geminexus.github.io/Reactify/api/tipos/FieldBase.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [TableFiltersProps](https://geminexus.github.io/Reactify/api/tipos/TableFiltersProps.md), [TabsProps](https://geminexus.github.io/Reactify/api/tipos/TabsProps.md)
+[AlertProps](https://geminexus.github.io/Reactify/api/tipos/AlertProps.md), [CardProps](https://geminexus.github.io/Reactify/api/tipos/CardProps.md), [ContentEntry](https://geminexus.github.io/Reactify/api/tipos/ContentEntry.md), [FieldBase](https://geminexus.github.io/Reactify/api/tipos/FieldBase.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [KitVisualConfig](https://geminexus.github.io/Reactify/api/tipos/KitVisualConfig.md), [TableFiltersProps](https://geminexus.github.io/Reactify/api/tipos/TableFiltersProps.md), [TabsProps](https://geminexus.github.io/Reactify/api/tipos/TabsProps.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/Responsive.json](https://geminexus.github.io/Reactify/api/types/Responsive.json).
 
@@ -46809,6 +47639,10 @@ Tipos do kit citados: [ToastPosition](https://geminexus.github.io/Reactify/api/t
 ## Usado em
 
 - [KitProvider](https://geminexus.github.io/Reactify/api/KitProvider.md): `toaster`
+
+## Citado pelos tipos
+
+[KitConfig](https://geminexus.github.io/Reactify/api/tipos/KitConfig.md), [KitProviderProps](https://geminexus.github.io/Reactify/api/tipos/KitProviderProps.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/ToasterProps.json](https://geminexus.github.io/Reactify/api/types/ToasterProps.json).
 

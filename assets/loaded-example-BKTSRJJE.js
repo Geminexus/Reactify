@@ -1,1 +1,0 @@
-import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import{Sn as t,bn as n}from"./base-ui-D1DvZW_E.js";import{r}from"./docs-B4mVewko.js";var i=e(t(),1),a=n();function o({example:e}){let{default:t}=(0,i.use)(r(e));return(0,a.jsx)(t,{})}export{o as t};

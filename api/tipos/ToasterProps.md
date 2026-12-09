@@ -23,4 +23,8 @@ Tipos do kit citados: [ToastPosition](https://geminexus.github.io/Reactify/api/t
 
 - [KitProvider](https://geminexus.github.io/Reactify/api/KitProvider.md): `toaster`
 
+## Citado pelos tipos
+
+[KitConfig](https://geminexus.github.io/Reactify/api/tipos/KitConfig.md), [KitProviderProps](https://geminexus.github.io/Reactify/api/tipos/KitProviderProps.md)
+
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/ToasterProps.json](https://geminexus.github.io/Reactify/api/types/ToasterProps.json).

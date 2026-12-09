@@ -1,1 +1,0 @@
-import{n as e}from"./kit-provider-Z9jJH-ha.js";import{bn as t}from"./base-ui-D1DvZW_E.js";var n=t();function r({children:t,hideContent:r=!0,...i}){let{messages:a}=e();return(0,n.jsx)(`div`,{...i,"aria-label":i[`aria-label`]??a.loading,role:`status`,children:r?(0,n.jsx)(`div`,{"aria-hidden":!0,children:t}):t})}export{r as t};

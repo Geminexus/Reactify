@@ -1,0 +1,18 @@
+{
+  "id": "KitVisualConfig",
+  "name": "KitVisualConfig",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O subconjunto visual da config do app: o que chega ao `<html>`.",
+  "definition": "interface KitVisualConfig {\n  brand?: string;\n  brandAccent?: string;\n  radius?: KitRadius;\n  font?: KitFontConfig;\n  scale?: Responsive<number>;\n  density?: Responsive<KitDensity>;\n}",
+  "types": [
+    "KitDensity",
+    "KitFontConfig",
+    "KitRadius",
+    "Responsive"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "KitConfig"
+  ]
+}

@@ -1,1 +1,0 @@
-import{t as e}from"./stepper-CZ4y2VuI.js";import{t}from"./etapas-BahQjvtY.js";import{bn as n}from"./base-ui-D1DvZW_E.js";var r=n();function i(){return(0,r.jsx)(e,{clickable:`visited`,label:`Etapas do pedido`,steps:t,defaultValue:`pagamento`})}export{i as default};

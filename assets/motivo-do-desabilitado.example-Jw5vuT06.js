@@ -1,0 +1,1 @@
+import{Wt as e}from"./kit-provider-BnH491zx.js";import{t}from"./send-CGuPoU3Z.js";import{bn as n}from"./base-ui-D1DvZW_E.js";var r=n();function i(){return(0,r.jsx)(e,{variant:`flat`,color:`primary`,prependIcon:(0,r.jsx)(t,{"aria-hidden":!0}),disabled:`A fatura 2026-0412 ainda não tem nota fiscal emitida.`,children:`Enviar fatura`})}export{i as default};

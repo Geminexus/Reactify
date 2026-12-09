@@ -30,6 +30,8 @@
   ],
   "usedByTypes": [
     "CardProps",
-    "KitDefaultsProps"
+    "KitConfig",
+    "KitDefaultsProps",
+    "KitProviderProps"
   ]
 }

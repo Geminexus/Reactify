@@ -1,0 +1,1 @@
+import{t as e}from"./breadcrumbs-DFBZahDd.js";import{t}from"./trilhas-BQiW6Ukn.js";import{bn as n}from"./base-ui-D1DvZW_E.js";var r=n();function i(){return(0,r.jsx)(e,{items:t,maxItems:4})}export{i as default};

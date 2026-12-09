@@ -343,6 +343,6 @@ interface KitMessages {
 
 ## Citado pelos tipos
 
-[KitMessagesByLocale](https://geminexus.github.io/Reactify/api/tipos/KitMessagesByLocale.md)
+[KitConfig](https://geminexus.github.io/Reactify/api/tipos/KitConfig.md), [KitMessagesByLocale](https://geminexus.github.io/Reactify/api/tipos/KitMessagesByLocale.md), [KitProviderProps](https://geminexus.github.io/Reactify/api/tipos/KitProviderProps.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/KitMessages.json](https://geminexus.github.io/Reactify/api/types/KitMessages.json).

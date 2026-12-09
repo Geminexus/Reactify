@@ -2,7 +2,7 @@
 
 A escala de espaço do kit, os raios por papel e a sombra curta que só o que flutua usa.
 
-O espaço segue a escala do Tailwind, de 4px em 4px (`p-4`, `gap-3`). As peças de layout falam numa escala menor, por nome: é o `SpaceToken`, que o `gap` da `Row` e da `Stack` recebe (`gap="md"`, ou um valor por breakpoint). Cada valor abaixo é medido na tela.
+O espaço segue a escala do Tailwind, de 4px em 4px (`p-4`, `gap-3`). A escala acompanha o tamanho da UI: `--spacing` é `0.25rem` vezes `--kit-scale`, então no celular (cerca de 6,7% maior) e nos degraus de tamanho da pessoa, `p-4` e `gap-3` crescem junto, também no código do app (`scale: 1` mantém o tamanho anterior). Breakpoints, larguras máximas e bordas de 1px não escalam. Veja [Configuração](https://geminexus.github.io/Reactify/recursos/configuracao.md#escala). As peças de layout falam numa escala menor, por nome: é o `SpaceToken`, que o `gap` da `Row` e da `Stack` recebe (`gap="md"`, ou um valor por breakpoint). Cada valor abaixo é medido na tela.
 
 | SpaceToken | --spacing | px |
 | --- | --- | --- |
@@ -21,11 +21,11 @@ Um raio por papel: `xs` no detalhe (checkbox, tecla), `sm` no campo e no item de
 
 | Classe | Valor |
 | --- | --- |
-| `rounded-xs` | `6px` |
-| `rounded-sm` | `10px` |
-| `rounded-md` | `12px` |
-| `rounded-lg` | `14px` |
-| `rounded-xl` | `16px` |
+| `rounded-xs` | `calc(0.375rem * var(--kit-scale) * var(--kit-radius-factor))` |
+| `rounded-sm` | `calc(0.625rem * var(--kit-scale) * var(--kit-radius-factor))` |
+| `rounded-md` | `calc(0.75rem * var(--kit-scale) * var(--kit-radius-factor))` |
+| `rounded-lg` | `calc(0.875rem * var(--kit-scale) * var(--kit-radius-factor))` |
+| `rounded-xl` | `calc(1rem * var(--kit-scale) * var(--kit-radius-factor))` |
 
 ## Sombra
 

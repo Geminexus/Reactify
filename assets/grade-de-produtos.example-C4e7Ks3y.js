@@ -1,1 +1,0 @@
-import{t as e}from"./product-card-B7QVd81R.js";import{t}from"./products-n_Cxybfy.js";import{bn as n}from"./base-ui-D1DvZW_E.js";var r=n();function i(){return(0,r.jsx)(`div`,{className:`grid w-full grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-4`,children:t.map(t=>(0,r.jsx)(e,{product:t,href:`/produtos/${t.sku}`},t.sku))})}export{i as default};

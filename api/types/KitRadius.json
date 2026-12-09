@@ -1,0 +1,13 @@
+{
+  "id": "KitRadius",
+  "name": "KitRadius",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type KitRadius = \"none\" | \"sm\" | \"md\" | \"lg\" | \"full\";",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "KitVisualConfig"
+  ]
+}

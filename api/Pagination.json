@@ -32,8 +32,7 @@
       "name": "density",
       "type": "Responsive<KitDensity>",
       "resolvedType": "KitDensity | Partial<Record<KitBreakpointName | \"mobile\", KitDensity>>",
-      "default": "\"default\"",
-      "description": "Altura dos botões a partir de `sm` (640px): `compact` 32px, `default`\n36px, `comfortable` 40px. Abaixo de `sm` o alvo de toque fica em 44px.\nAceita valor por breakpoint (`{ base: \"compact\", lg: \"default\" }`),\nresolvido por CSS; com `{ mobile: v }`, acima do celular volta ao padrão.",
+      "description": "Altura dos botões a partir de `sm` (640px): `compact` 32px, `default`\n36px, `comfortable` 40px. Abaixo de `sm` o alvo de toque fica em 44px.\nSem a prop nem padrão (`KitDefaults`), segue a densidade da subárvore\n(`data-density` num ancestral, `data-kit-density` do `<html>`; `default`\nsem nenhum). Aceita valor por breakpoint (`{ base: \"compact\", lg: \"default\" }`),\nresolvido por CSS; com `{ mobile: v }`, acima do celular volta à da subárvore.",
       "required": false,
       "responsive": true
     },

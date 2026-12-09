@@ -13,8 +13,9 @@ de cartão; o texto nunca é cortado. Os ícones ficam centrados na primeira
 linha do rótulo.
 
 `variant`, `color` e `density` aceitam padrão pelo `KitProvider` e pelo
-`KitDefaults` (chave `Chip`). A densidade não segue o `data-density` do
-ancestral: sem prop nem padrão, fica em `default`. Na mesma chave,
+`KitDefaults` (chave `Chip`). Sem prop nem padrão, a densidade é a da subárvore
+(`data-density` do ancestral, ou o `data-kit-density` do `<html>`; `default` sem
+nenhum). Na mesma chave,
 `className` e `classNames` somam às da instância.
 
 Partes (`chipParts`): `prependIcon` e `appendIcon` (a casa de cada ícone),

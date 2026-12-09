@@ -1,0 +1,1 @@
+import{Ht as e,Vt as t}from"./kit-provider-BnH491zx.js";function n({layout:n=!0}={}){let r={duration:e.base/1e3,ease:t.enter};return{layout:n?`position`:!1,initial:{opacity:0,y:4},animate:{opacity:1,y:0},exit:{opacity:0,transition:{duration:e.fast/1e3,ease:t.exit}},transition:{...r,layout:r}}}export{n as t};

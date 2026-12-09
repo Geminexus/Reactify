@@ -84,8 +84,7 @@
       "name": "density",
       "type": "Responsive<KitDensity>",
       "resolvedType": "KitDensity | Partial<Record<KitBreakpointName | \"mobile\", KitDensity>>",
-      "default": "\"default\"",
-      "description": "Altura: `compact` (32px), `default` (44px no celular, 36px na mesa) ou\n`comfortable`. Aceita valor por breakpoint (`{ base: \"compact\", md:\n\"default\" }`), resolvido por CSS.",
+      "description": "Altura: `compact` (32px), `default` (44px no celular, 36px na mesa) ou\n`comfortable`. Sem a prop nem padrão (`KitDefaults`), segue a densidade da\nsubárvore (`data-density` num ancestral, `data-kit-density` do `<html>`;\n`default` sem nenhum). Aceita valor por breakpoint (`{ base: \"compact\", md:\n\"default\" }`), resolvido por CSS.",
       "required": false,
       "responsive": true
     },

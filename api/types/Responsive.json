@@ -150,6 +150,7 @@
     "ContentEntry",
     "FieldBase",
     "HideValue",
+    "KitVisualConfig",
     "TableFiltersProps",
     "TabsProps"
   ]

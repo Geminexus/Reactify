@@ -1,1 +1,0 @@
-import{t as e}from"./chip-group-CTP4-S6z.js";import{n as t}from"./pedidos-DM9EwIJ2.js";import{bn as n}from"./base-ui-D1DvZW_E.js";var r=n();function i(){return(0,r.jsx)(e,{label:`Status do pedido`,items:t,defaultValue:[`separacao`,`transito`],multiple:!0,filter:!0})}export{i as default};

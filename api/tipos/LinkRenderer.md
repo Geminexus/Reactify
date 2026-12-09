@@ -27,4 +27,8 @@ Tipos do kit citados: [LinkRenderProps](https://geminexus.github.io/Reactify/api
 
 - [KitProvider](https://geminexus.github.io/Reactify/api/KitProvider.md): `linkRenderer`
 
+## Citado pelos tipos
+
+[KitProviderProps](https://geminexus.github.io/Reactify/api/tipos/KitProviderProps.md)
+
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/LinkRenderer.json](https://geminexus.github.io/Reactify/api/types/LinkRenderer.json).

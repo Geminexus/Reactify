@@ -1,0 +1,13 @@
+{
+  "id": "KitSize",
+  "name": "KitSize",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type KitSize = \"small\" | \"default\" | \"large\" | \"x-large\";",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "KitPreferences"
+  ]
+}

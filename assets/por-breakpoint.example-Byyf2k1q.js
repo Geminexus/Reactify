@@ -1,1 +1,0 @@
-import{yn as e}from"./kit-provider-Z9jJH-ha.js";import{t}from"./tela-BrLdKFcW.js";import{bn as n}from"./base-ui-D1DvZW_E.js";var r=n(),i={Card:{density:{mobile:`compact`}},ChipGroup:{density:{mobile:`compact`}},List:{density:{base:`compact`,lg:`comfortable`}}};function a(){return(0,r.jsx)(e,{value:i,children:(0,r.jsx)(t,{})})}export{a as default};

@@ -19,7 +19,7 @@ import { Alert } from "@geminexus/reactify";
 | `title` | `ReactNode` | — | Frase curta do que aconteceu, em destaque. |
 | `children` | `ReactNode` | — | Detalhe e próximo passo. |
 | `actions` | `ReactNode \| ((api: { close: () => void; }) => ReactNode)` | — | Ações do aviso, abaixo do texto (botões do kit, links). Para a ação herdar a cor do aviso em qualquer variante, use `color="currentColor"` no Button. |
-| `density` (aceita breakpoint) | `Responsive<KitDensity>` | `"default"` | Respiro e vão do aviso. Padrão: o desenho `default`. Aceita valor por breakpoint (`{ base: "compact", md: "default" }`), resolvido por CSS; com `{ mobile: v }`, acima do celular volta ao padrão. |
+| `density` (aceita breakpoint) | `Responsive<KitDensity>` | — | Respiro e vão do aviso. Sem a prop nem padrão (`KitDefaults`), segue a densidade da subárvore (`data-density` num ancestral, `data-kit-density` do `<html>`; `default` sem nenhum). Aceita valor por breakpoint (`{ base: "compact", md: "default" }`), resolvido por CSS; com `{ mobile: v }`, acima do celular volta à da subárvore. |
 | `rounded` | `KitRounded` | `"xl"` | Raio dos cantos. Padrão: `xl`. |
 | `border` | `"start"` | — | `start`: faixa de 4px na cor sólida do tom (a do traço do `Progress`) na borda inicial. Sem ela, o aviso só tem o contorno da variante. |
 | `className` | `string` | — | Classes extras na raiz do aviso (margem, largura). |

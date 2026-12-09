@@ -19,6 +19,6 @@ type KitBreakpoint = "sm" | "md" | "lg" | "xl";
 
 ## Citado pelos tipos
 
-[KitBreakpointName](https://geminexus.github.io/Reactify/api/tipos/KitBreakpointName.md), [TableFiltersProps](https://geminexus.github.io/Reactify/api/tipos/TableFiltersProps.md)
+[KitBreakpointName](https://geminexus.github.io/Reactify/api/tipos/KitBreakpointName.md), [KitProviderProps](https://geminexus.github.io/Reactify/api/tipos/KitProviderProps.md), [TableFiltersProps](https://geminexus.github.io/Reactify/api/tipos/TableFiltersProps.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/KitBreakpoint.json](https://geminexus.github.io/Reactify/api/types/KitBreakpoint.json).

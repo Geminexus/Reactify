@@ -53,6 +53,6 @@ Tipos do kit citados: [KitDefaultsProps](https://geminexus.github.io/Reactify/ap
 
 ## Citado pelos tipos
 
-[CardProps](https://geminexus.github.io/Reactify/api/tipos/CardProps.md), [KitDefaultsProps](https://geminexus.github.io/Reactify/api/tipos/KitDefaultsProps.md)
+[CardProps](https://geminexus.github.io/Reactify/api/tipos/CardProps.md), [KitConfig](https://geminexus.github.io/Reactify/api/tipos/KitConfig.md), [KitDefaultsProps](https://geminexus.github.io/Reactify/api/tipos/KitDefaultsProps.md), [KitProviderProps](https://geminexus.github.io/Reactify/api/tipos/KitProviderProps.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/KitDefaults.json](https://geminexus.github.io/Reactify/api/types/KitDefaults.json).

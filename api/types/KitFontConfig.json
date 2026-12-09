@@ -1,0 +1,13 @@
+{
+  "id": "KitFontConfig",
+  "name": "KitFontConfig",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "interface KitFontConfig {\n  sans?: string;\n  mono?: string;\n  display?: string;\n}",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "KitVisualConfig"
+  ]
+}

@@ -1,6 +1,6 @@
 # Instalação
 
-Instale o pacote, carregue o tema e monte o provider na raiz do app.
+Instale o pacote, carregue o tema, monte o provider e configure o kit na raiz do app.
 
 ## Instale o pacote
 
@@ -68,15 +68,29 @@ export function Root({ children }: { children: ReactNode }) {
 
 O `currentPath` marca sozinho o item ativo da navegação. Os outros ajustes do provider (textos, padrões por peça, ícones) estão no [KitProvider](https://geminexus.github.io/Reactify/componentes/kit-provider.md).
 
-## Tema escuro sem piscar
+## Configure o kit
 
-O tema vai como classe no `<html>`. Para a página já abrir no tema escolhido, ponha o `themeScript()` no `<head>`; o `useTheme()` troca o tema depois.
+`createKit` junta a marca, o raio, a fonte, a escala e os padrões do provider num objeto tipado, que vai ao `KitProvider` em `kit`. O CSS da marca (`:root { --brand }`) continua valendo, e o estilo do `createKit` vence quando os dois existem.
 
 ```tsx
-import { themeScript } from "@geminexus/reactify";
+import { KitProvider, createKit } from "@geminexus/reactify";
+
+const kit = createKit({ brand: "#b45309", radius: "md", locale: "pt-BR", currency: "BRL" });
+
+<KitProvider kit={kit}>{children}</KitProvider>;
+```
+
+Veja [Configuração](https://geminexus.github.io/Reactify/recursos/configuracao.md).
+
+## Tema escuro sem piscar
+
+O tema vai como classe no `<html>`. Para a página já abrir no tema, no tamanho e na marca escolhidos, ponha o `<KitScript />` no `<head>`; o `useTheme()` e o `useKitPreferences()` trocam depois. Sob CSP estrita, passe o `nonce` ou sirva o arquivo `kit-init.js` (veja [Configuração](https://geminexus.github.io/Reactify/recursos/configuracao.md#primeira-pintura-sem-piscar)).
+
+```tsx
+import { KitScript } from "@geminexus/reactify";
 
 <head>
-  <script dangerouslySetInnerHTML={{ __html: themeScript() }} />
+  <KitScript />
 </head>;
 ```
 

@@ -1,0 +1,23 @@
+{
+  "id": "KitPreferencesConfig",
+  "name": "KitPreferencesConfig",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Como o kit lê e grava as preferências da pessoa: chave de armazenamento, padrões, forma controlada e aviso de mudança.",
+  "definition": "interface KitPreferencesConfig {\n  /** Chave do `localStorage` (padrão `\"kit\"`); `null` não grava nada. */\n  storageKey?: string | null;\n  /** Valores de quem ainda não escolheu. */\n  defaults?: Partial<KitPreferences>;\n  /** Forma controlada (use com `storageKey: null`). */\n  value?: Partial<KitPreferences>;\n  /** Chamada a cada mudança de preferência. */\n  onChange?: (preferences: KitPreferences) => void;\n}",
+  "types": [
+    "KitPreferences"
+  ],
+  "usedIn": [
+    {
+      "path": "KitProvider",
+      "members": [
+        "preferences"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "KitConfig",
+    "KitProviderProps"
+  ]
+}

@@ -54,8 +54,7 @@
       "name": "density",
       "type": "Responsive<KitDensity>",
       "resolvedType": "KitDensity | Partial<Record<KitBreakpointName | \"mobile\", KitDensity>>",
-      "default": "\"default\"",
-      "description": "Respiro e vão do aviso. Padrão: o desenho `default`. Aceita valor por\nbreakpoint (`{ base: \"compact\", md: \"default\" }`), resolvido por CSS; com\n`{ mobile: v }`, acima do celular volta ao padrão.",
+      "description": "Respiro e vão do aviso. Sem a prop nem padrão (`KitDefaults`), segue a\ndensidade da subárvore (`data-density` num ancestral, `data-kit-density` do\n`<html>`; `default` sem nenhum). Aceita valor por breakpoint\n(`{ base: \"compact\", md: \"default\" }`), resolvido por CSS; com\n`{ mobile: v }`, acima do celular volta à da subárvore.",
       "required": false,
       "responsive": true
     },

@@ -1,0 +1,8 @@
+var e={id:`ToasterProps`,name:`ToasterProps`,kind:`interface`,import:`@geminexus/reactify`,description:``,definition:`interface ToasterProps extends Omit<SonnerToasterProps, "position"> {
+  /**
+   * Canto da tela onde os toasts aparecem. Padrão: \`bottom-right\`. Abaixo de
+   * 600px, o toast ocupa a largura da tela (menos a margem) e só o lado de
+   * cima ou de baixo vale.
+   */
+  position?: ToastPosition;
+}`,types:[`ToastPosition`],usedIn:[{path:`KitProvider`,members:[`toaster`]}],usedByTypes:[`KitConfig`,`KitProviderProps`],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ToasterProps`,light:`#702C00`,dark:`#FFA657`},{text:` `},{text:`extends`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`Omit`,light:`#023B95`,dark:`#79C0FF`},{text:`<`,light:`#0E1116`,dark:`#E6EDF3`},{text:`SonnerToasterProps`,light:`#702C00`,dark:`#FFA657`},{text:`, `,light:`#0E1116`,dark:`#E6EDF3`},{text:`"position"`,light:`#032563`,dark:`#A5D6FF`},{text:`> {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/**`,light:`#66707B`,dark:`#8B949E`}],[{text:"   * Canto da tela onde os toasts aparecem. Padrão: `bottom-right`. Abaixo de",light:`#66707B`,dark:`#8B949E`}],[{text:`   * 600px, o toast ocupa a largura da tela (menos a margem) e só o lado de`,light:`#66707B`,dark:`#8B949E`}],[{text:`   * cima ou de baixo vale.`,light:`#66707B`,dark:`#8B949E`}],[{text:`   */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`position`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ToastPosition`,light:`#702C00`,dark:`#FFA657`,ref:`ToastPosition`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

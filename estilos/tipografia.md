@@ -15,17 +15,21 @@ Escolha pelo que o texto é, não pelo tamanho: `text-title` é o título de uma
 
 | Classe | Tamanho | Linha | Peso |
 | --- | --- | --- | --- |
-| `text-display` | `1.75rem` | `2.25rem` | `var(--font-weight-bold)` |
-| `text-heading` | `1.25rem` | `1.75rem` | `calc((var(--font-weight-semibold) + var(--font-weight-bold)) / 2)` |
-| `text-title` | `1rem` | `1.5rem` | `var(--font-weight-semibold)` |
-| `text-body` | `0.9375rem` | `1.5rem` | — |
-| `text-meta` | `0.875rem` | `1.25rem` | — |
-| `text-ui` | `0.875rem` | `1.25rem` | `var(--font-weight-medium)` |
-| `text-caption` | `0.8125rem` | `1.125rem` | `var(--font-weight-semibold)` |
+| `text-display` | `calc(1.75rem * var(--kit-scale))` | `calc(2.25rem * var(--kit-scale))` | `var(--font-weight-bold)` |
+| `text-heading` | `calc(1.25rem * var(--kit-scale))` | `calc(1.75rem * var(--kit-scale))` | `calc((var(--font-weight-semibold) + var(--font-weight-bold)) / 2)` |
+| `text-title` | `calc(1rem * var(--kit-scale))` | `calc(1.5rem * var(--kit-scale))` | `var(--font-weight-semibold)` |
+| `text-body` | `calc(0.9375rem * var(--kit-scale))` | `calc(1.5rem * var(--kit-scale))` | — |
+| `text-meta` | `calc(0.875rem * var(--kit-scale))` | `calc(1.25rem * var(--kit-scale))` | — |
+| `text-ui` | `calc(0.875rem * var(--kit-scale))` | `calc(1.25rem * var(--kit-scale))` | `var(--font-weight-medium)` |
+| `text-caption` | `calc(0.8125rem * var(--kit-scale))` | `calc(1.125rem * var(--kit-scale))` | `var(--font-weight-semibold)` |
 
 - Texto corrido tem 14px no mínimo (`text-meta` ou `text-body`).
 - `text-caption` é só para carimbo de estado e cabeçalho de coluna.
 - A escala não remapeia `text-xs` nem `text-sm` do Tailwind: use os papéis.
+
+## Escala da UI
+
+Os papéis seguem o tamanho da UI: abaixo do breakpoint do celular o texto cresce cerca de 6,7% (o `text-body` de 15px vira 16px) e a pessoa escolhe um degrau por cima (`small` a `x-large`). O Tailwind (`text-sm`, `text-lg`) escala junto, sem o `font-size` do `html` mudar. Veja [Configuração](https://geminexus.github.io/Reactify/recursos/configuracao.md#escala).
 
 ## Números
 

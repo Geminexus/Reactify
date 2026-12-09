@@ -1,6 +1,6 @@
 {
   "name": "BottomNav",
-  "description": "Barra de navegação do celular, uma pílula flutuante com os links\n`mobile: true` da config. Dentro de um `AppShell` com drawer `start`, e\nsobrando item navegável sem `mobile` (link ou grupo), o último botão\n\"Mais\" abre a drawer. Fixa no fim da tela, respeitando a área segura.\n`className` e `classNames` aceitam padrão pelo `KitDefaults` (chave\n`BottomNav`).",
+  "description": "Barra de navegação do celular, uma pílula flutuante com os links\n`mobile: true` da config. Dentro de um `AppShell` com drawer `start`, e\nsobrando item navegável sem `mobile` (link ou grupo), o último botão\n\"Mais\" abre a drawer. Fixa no fim da tela, respeitando a área segura. O\nrótulo segue a escala do breakpoint, mas não cresce com o degrau de tamanho\nda pessoa (`large` e `x-large` não o aumentam; `small` ainda o reduz), e\nquebra em até duas linhas. O espaçamento da barra (margem, respiro lateral,\nvão e distância do fim da tela) segue a mesma regra.\n`className` e `classNames` aceitam padrão pelo `KitDefaults` (chave\n`BottomNav`).",
   "import": "@geminexus/reactify",
   "props": [
     {

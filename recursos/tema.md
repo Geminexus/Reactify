@@ -90,7 +90,7 @@ Só o provider da raiz cuida do tema: um `KitProvider` aninhado ignora `theme` e
 
 ## Primeira pintura sem piscar
 
-O provider aplica a classe quando o React monta; até lá, a página pinta no claro. Para sair no tema gravado desde a primeira pintura, ponha o `themeScript()` num `<script>` do `<head>`, com a mesma chave do provider. O kit não injeta script: ele fica com o app.
+O provider aplica a classe quando o React monta; até lá, a página pinta no claro. Para sair no tema gravado desde a primeira pintura, ponha o `<KitScript />` no `<head>`, com a mesma chave do provider. O kit não injeta script: ele fica com o app.
 
 ```tsx
 const THEME_KEY = "pedidos-theme";
@@ -100,7 +100,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
     // O script muda a classe do `<html>` antes da hidratação: a diferença é esperada.
     <html lang="pt-BR" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript({ storageKey: THEME_KEY }) }} />
+        <KitScript themeStorageKey={THEME_KEY} />
       </head>
       <body>
         <KitProvider theme="system" themeStorageKey={THEME_KEY}>
@@ -112,7 +112,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
 }
 ```
 
-Sem opções, o script usa a chave `"kit-theme"` e o tema `"system"`, os mesmos padrões do provider; `defaultTheme` muda o tema de quando não há escolha gravada. Com renderização no servidor, marque o `<html>` com `suppressHydrationWarning`: o script troca a classe antes de o React hidratar.
+O `KitScript` aplica também o tamanho e a densidade da pessoa e a marca do app (veja [Configuração](https://geminexus.github.io/Reactify/recursos/configuracao.md#primeira-pintura-sem-piscar)), e aceita o `nonce` da CSP. Sem opções, usa a chave `"kit-theme"` e o tema `"system"`, os mesmos padrões do provider; `defaultTheme` muda o tema de quando não há escolha gravada. O `themeScript()` segue funcionando: é o mesmo script só com a chave e o tema. Com renderização no servidor, marque o `<html>` com `suppressHydrationWarning`: o script troca a classe antes de o React hidratar.
 
 ## Tema numa subárvore
 

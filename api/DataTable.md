@@ -15,8 +15,9 @@ Abaixo de `@2xl` do contêiner (672px), cada linha vira cartão (ver
 `row-card.tsx`), e o esqueleto também.
 
 `density` aceita padrão pelo `KitProvider` e pelo `KitDefaults` (chave
-`DataTable`, ou a `global`). Não segue o `data-density` do ancestral: sem
-prop nem padrão, fica em `default`. Na mesma chave, `className` e
+`DataTable`, ou a `global`). Sem prop nem padrão, segue a densidade da subárvore
+(`data-density` do ancestral, ou o `data-kit-density` do `<html>`; `default` sem
+nenhum). Na mesma chave, `className` e
 `classNames` somam às da instância.
 
 Partes (`dataTableParts`), com a raiz no `className`:

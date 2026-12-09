@@ -3,7 +3,7 @@
   "name": "KitDensity",
   "kind": "type",
   "import": "@geminexus/reactify",
-  "description": "Altura e espaçamento. `default` é o tamanho atual do kit.\n\nA densidade chega por duas vias:\n- **Padrões do React** (`KitProvider defaults` e `KitDefaults`): valem em\n  toda peça com `density`.\n- **`data-density` num ancestral** (`foundations/density.css`, sem React):\n  vale só nas peças que leem as variáveis de `densityClass` (campos com\n  moldura, `Card` e `ListItem`), quando nem a prop nem um padrão do React\n  definem a densidade. A prop ou o padrão vencem o atributo.\n\n`DataTable`, `Chip` e o esqueleto de tabela (`Skeleton`\n`preset=\"table\"`) têm degraus próprios e seguem só a prop e os padrões do\nReact; sem eles, ficam no padrão do componente.\n\nNas peças, `density` aceita valor por breakpoint (`{ base: \"compact\", md:\n\"default\" }`, `{ mobile: \"compact\" }`), resolvido por CSS (`densityClass`).",
+  "description": "Altura e espaçamento. `default` é o tamanho atual do kit.\n\nPrecedência, da mais forte à mais fraca: a prop `density` da peça; o\n`KitDefaults` da árvore (e os `defaults` de um `KitProvider` aninhado); a\npreferência da pessoa (`useKitPreferences`, `data-density` no `<html>`); a\n`density` do `createKit` e o `defaults.global.density` do `KitProvider` da\nraiz, que vão só por CSS (`data-kit-density` no `<html>`, sem render).\nUm `data-density` num ancestral (`foundations/density.css`) troca a\nsubárvore, também sem React.\n\nSem prop nem `KitDefaults`, a peça lê as variáveis da subárvore: campos com\nmoldura, `Card`, `List`, `ListItem`, `DataTable`, `Chip`, `ChipGroup`,\n`Alert`, `Pagination`, `ButtonToggle` e o `Skeleton preset=\"table\"`. A\n`List` em linhas, sem densidade nenhuma, fica no `comfortable`. Os\n`Skeleton` `list` e `card` não seguem a subárvore: ficam no `default`.\n\nNas peças, `density` aceita valor por breakpoint (`{ base: \"compact\", md:\n\"default\" }`, `{ mobile: \"compact\" }`), resolvido por CSS (`densityClass`).",
   "definition": "type KitDensity = \"default\" | \"comfortable\" | \"compact\";",
   "types": [],
   "usedIn": [
@@ -132,6 +132,8 @@
     "AlertProps",
     "CardProps",
     "FieldBoxStyle",
+    "KitPreferences",
+    "KitVisualConfig",
     "SkeletonProps"
   ]
 }

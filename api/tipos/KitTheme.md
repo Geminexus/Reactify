@@ -14,4 +14,8 @@ type KitTheme = "light" | "dark" | "system";
 
 - [KitProvider](https://geminexus.github.io/Reactify/api/KitProvider.md): `theme`
 
+## Citado pelos tipos
+
+[KitPreferences](https://geminexus.github.io/Reactify/api/tipos/KitPreferences.md), [KitProviderProps](https://geminexus.github.io/Reactify/api/tipos/KitProviderProps.md)
+
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/KitTheme.json](https://geminexus.github.io/Reactify/api/types/KitTheme.json).

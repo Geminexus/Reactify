@@ -37,9 +37,11 @@ interface AlertProps extends KitCommonProps {
    */
   actions?: ReactNode | ((api: { close: () => void }) => ReactNode);
   /**
-   * Respiro e vão do aviso. Padrão: o desenho `default`. Aceita valor por
-   * breakpoint (`{ base: "compact", md: "default" }`), resolvido por CSS; com
-   * `{ mobile: v }`, acima do celular volta ao padrão.
+   * Respiro e vão do aviso. Sem a prop nem padrão (`KitDefaults`), segue a
+   * densidade da subárvore (`data-density` num ancestral, `data-kit-density` do
+   * `<html>`; `default` sem nenhum). Aceita valor por breakpoint
+   * (`{ base: "compact", md: "default" }`), resolvido por CSS; com
+   * `{ mobile: v }`, acima do celular volta à da subárvore.
    */
   density?: Responsive<KitDensity>;
   /** Raio dos cantos. Padrão: `xl`. */

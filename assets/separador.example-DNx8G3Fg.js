@@ -1,0 +1,1 @@
+import{t as e}from"./breadcrumbs-DFBZahDd.js";import{bn as t}from"./base-ui-D1DvZW_E.js";var n=t();function r(){return(0,n.jsx)(e,{items:[{label:`Clientes`,href:`/clientes`},{label:`Mercado Central`,href:`/clientes/mercado-central`},{label:`Pedido PED-1042`}],slots:{separator:(0,n.jsx)(`span`,{"aria-hidden":!0,children:`/`})}})}export{r as default};

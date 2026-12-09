@@ -1,0 +1,1 @@
+import{bn as e,wt as t}from"./base-ui-D1DvZW_E.js";import{t as n}from"./utils-X8sDJ0I7.js";var r=e();function i({className:e,orientation:i=`horizontal`,...a}){return(0,r.jsx)(t,{"data-slot":`separator`,orientation:i,className:n(`shrink-0 bg-border data-horizontal:h-px data-horizontal:w-full data-vertical:w-px data-vertical:self-stretch`,e),...a})}var a=i;export{a as t};
