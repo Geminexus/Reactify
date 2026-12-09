@@ -1900,8 +1900,11 @@ dele, ou `null` fora de um `AppShell`. Devolve:
 - `nav` e `activeId`: a config da navegação que o `AppShell` recebeu e o item
   ativo já resolvido (o `activeId` dele ou, sem ele, o item cujo `href` casa
   o `currentPath`); `Drawer` e `BottomNav` sem `nav` própria leem daqui;
-- `mainRef`: o `<main>` da casca (`null` antes de montar), para rolar a
-  página ou medir o conteúdo;
+- `mainRef`: sempre o `<main>` da casca (`null` antes de montar), para medir;
+  com `scroll: "document"`, role pela janela (`window.scrollTo`,
+  `IntersectionObserver` com `root: null`);
+- `scroll`: `"main"` ou `"document"`, quem rola agora (o mesmo valor do
+  `data-scroll` da raiz);
 - `isMobile` (abaixo do `mobileBreakpoint`; a prop `mobileBreakpoint` do
   `AppShell` vale só para a casca, e o padrão é o `display.mobileBreakpoint`
   do `KitProvider`), `hasStart`, `variant` (`flat`
@@ -1937,6 +1940,7 @@ com drawer `start`, ele avisa no console em desenvolvimento). O
 Ao trocar de página, o conteúdo volta ao topo: a chave é o `scrollKey`
 (padrão: o `currentPath` sem `?query` nem `#hash`, então paginar ou filtrar
 não rola). Passe um `scrollKey` próprio para rolar por query; `null` desliga.
+A raiz expõe quem rola no `data-scroll` (`main` ou `document`, o `appShellStates`).
 
 Por padrão (`scroll="main"`) a raiz fica na altura da tela e só o `main` rola.
 Com `scroll="document"`, abaixo do `mobileBreakpoint` quem rola é o
