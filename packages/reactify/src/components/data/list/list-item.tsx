@@ -233,6 +233,9 @@ export function ListItem(allProps: ListItemProps) {
   const reason = disabledReasonText(disabledProp);
   const composed = title === undefined;
   const open = onClick ?? row?.onOpen;
+  useEffect(() => {
+    if (row?.claimed) row.claimed.current = true;
+  });
   const state: ListItemClassState = { selected, disabled };
   const seen = useRef({
     title: false,

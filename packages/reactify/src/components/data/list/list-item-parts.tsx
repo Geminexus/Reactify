@@ -18,7 +18,7 @@ import {
 import { Button } from "../../actions/button/button";
 import type { KitDensity } from "../../../foundations/vocabulary";
 import type { Responsive } from "../../../lib/breakpoints";
-import type { ClassNames } from "../../../lib/customization";
+import { mergeSlotProps, type ClassNames } from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKit } from "../../../lib/kit-provider";
 import { useFormat } from "../../../lib/use-format";
@@ -58,6 +58,10 @@ export interface ListRowContextValue {
   classNames?: ClassNames<ListPart>;
   /** Abre o item que não tem `href` nem `onClick` próprios (o `onItemClick`). */
   onOpen?: () => void;
+  /** Props do `ActionMenu` dos itens (`slotProps.actionMenu` da List); somam com as do `ListItemActions`. */
+  actionMenu?: ActionMenuSlotProps;
+  /** Marca que um `ListItem` consumiu a linha (a List confere, em dev, o `renderItem`). */
+  claimed?: { current: boolean };
   /** Classes da linha ou do cartão (o `li`), pelo estado do item. */
   rowClassName?: (state: { selected: boolean; interactive: boolean }) => string;
 }
@@ -418,7 +422,11 @@ export function ListItemActions({
         {icons.more}
       </Button>
     ) : (
-      <ActionMenu {...menuProps} actions={actions} label={label} />
+      <ActionMenu
+        {...mergeSlotProps<ActionMenuSlotProps>(item.row?.actionMenu, menuProps)}
+        actions={actions}
+        label={label}
+      />
     );
   }
   return (
