@@ -370,6 +370,7 @@ export function DateFieldRenderer({
     : undefined;
   // `defaultOpen`: o calendário nasce aberto (nunca com `readonly` nem `disabled`).
   const [open, setOpen] = useState(() => !!config.defaultOpen && !readonly && !disabled);
+  const popupProps = { "data-slot": "date-field-popup", className: cn("w-auto p-0", own?.popup) };
   const anchor = useRef<HTMLDivElement>(null);
 
   const display = range
@@ -489,12 +490,7 @@ export function DateFieldRenderer({
             />
           </FieldBox>
         </div>
-        <PopoverContent
-          anchor={anchor}
-          align="start"
-          data-slot="date-field-popup"
-          className={cn("w-auto p-0", own?.popup)}
-        >
+        <PopoverContent anchor={anchor} align="start" {...popupProps}>
           <FieldCalendar
             // O fundo é o do popup (o primitivo o tirava por `popover-content`).
             className={cn("bg-transparent", own?.calendar)}
