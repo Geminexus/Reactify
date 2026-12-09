@@ -82,7 +82,7 @@ function deferred<T>() {
 describe("campo autocomplete", () => {
   it("busca o texto digitado e envia o value da opção escolhida", async () => {
     const loadOptions = vi.fn(async (query: string) =>
-      people.filter((person) => person.label.includes(query)),
+      people.filter((person) => String(person.label).includes(query)),
     );
     const { onSubmit } = setup(loadOptions);
 
@@ -480,7 +480,7 @@ describe("campo autocomplete com multiple", () => {
 
     it("com loadOptions, o item Criar aparece e a criada sobrevive a nova busca", async () => {
       const loadOptions = vi.fn(async (query: string) =>
-        labels.filter((option) => option.label.toLowerCase().includes(query.toLowerCase())),
+        labels.filter((option) => String(option.label).toLowerCase().includes(query.toLowerCase())),
       );
       render(
         <FormBuilder
@@ -576,7 +576,7 @@ describe("campo autocomplete: limpar, chips, filtro e busca mínima", () => {
       {
         options: channels,
         filter: (option: FieldOption, query: string) =>
-          option.label.includes(query) || !!option.description?.includes(query),
+          String(option.label).includes(query) || String(option.description).includes(query),
       },
       {},
     );
@@ -667,5 +667,38 @@ describe("campo autocomplete: avisos de config inválida", () => {
     );
     expect(error).not.toHaveBeenCalledWith(expect.stringContaining('"etiquetaCriada"'));
     error.mockRestore();
+  });
+
+  it("rótulo em nó: o textValue é o nome, o texto do campo e o filtro; o selo não entra", async () => {
+    const onChange = vi.fn();
+    render(
+      <AutocompleteField
+        label="Produto"
+        onChange={onChange}
+        options={[
+          {
+            value: 1,
+            label: (
+              <>
+                Caneca esmaltada <span>novo</span>
+              </>
+            ),
+            textValue: "Caneca esmaltada",
+          },
+          { value: 2, label: "Jogo de facas", textValue: "Jogo de facas", disabled: "Sem estoque" },
+        ]}
+      />,
+    );
+    const input = screen.getByRole("combobox", { name: "Produto" });
+    await userEvent.type(input, "cane");
+    const option = await screen.findByRole("option", { name: "Caneca esmaltada" });
+    await userEvent.click(option);
+    expect(onChange).toHaveBeenLastCalledWith(1);
+    expect(input).toHaveValue("Caneca esmaltada");
+
+    await userEvent.clear(input);
+    await userEvent.type(input, "facas");
+    const locked = await screen.findByRole("option", { name: "Jogo de facas" });
+    expect(locked).toHaveAccessibleDescription("Sem estoque");
   });
 });

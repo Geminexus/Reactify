@@ -135,6 +135,7 @@ export function SliderFieldRenderer({
       className={className}
       labelMode="group"
       classNames={classNames}
+      slotProps={config.slotProps}
     >
       {/* A régua e o polegar já esmaecem pelo primitivo. */}
       <div

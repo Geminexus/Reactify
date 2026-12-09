@@ -73,6 +73,7 @@ export function CurrencyFieldRenderer({
       disabled={disabled}
       className={className}
       classNames={classNames}
+      slotProps={config.slotProps}
     >
       <FieldBox
         {...fieldBoxStyle(config)}

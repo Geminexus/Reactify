@@ -59,6 +59,7 @@ export function SecretFieldRenderer({
       disabled={disabled}
       className={className}
       classNames={classNames}
+      slotProps={config.slotProps}
     >
       <FieldBox
         {...fieldBoxStyle(config)}

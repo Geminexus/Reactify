@@ -45,6 +45,7 @@ export function SwitchFieldRenderer({
       className={className}
       labelMode="none"
       classNames={classNames}
+      slotProps={config.slotProps}
     >
       <label
         className={cn(

@@ -1,7 +1,15 @@
 import { Fragment, type MouseEvent, type ReactNode } from "react";
 
-import type { FieldBoxStyle, FieldPart, FieldVariant } from "../field-types";
-import type { ClassNames } from "../../../lib/customization";
+import type {
+  FieldBoxStyle,
+  FieldOption,
+  FieldOptionRender,
+  FieldPart,
+  FieldSlotProps,
+  FieldVariant,
+} from "../field-types";
+import { optionSupport } from "../field-options";
+import { mergeSlotProps, type ClassNames, type SlotProps } from "../../../lib/customization";
 import { Button } from "../../actions/button/button";
 import {
   densityClass,
@@ -29,6 +37,57 @@ export const choiceListClass = (inline?: boolean) =>
 /** A linha de cada opção à vista: 44px no celular, 32px a partir de `md`. */
 export const choiceRowClass =
   "flex min-h-11 cursor-pointer items-start gap-3 py-2 text-ui text-foreground md:min-h-8 md:py-1";
+
+/**
+ * O texto ao lado do controle de uma opção à vista (radio e checkbox em
+ * grupo): o `renderItem` ou o rótulo com a linha de apoio (a descrição ou o
+ * motivo do `disabled`). Com motivo, só o rótulo esmaece: o motivo segue
+ * legível. `supportId` vai na linha de apoio, para o controle citá-la.
+ */
+export function ChoiceOptionText({
+  option,
+  supportId,
+  renderItem,
+  selected,
+  disabled,
+}: {
+  option: FieldOption;
+  supportId: string;
+  renderItem?: FieldOptionRender;
+  selected: boolean;
+  /** A opção não se escolhe (a dela ou o campo inteiro). */
+  disabled: boolean;
+}) {
+  if (renderItem) {
+    return (
+      <span className="flex min-w-0 flex-col gap-0.5">
+        {renderItem(option, { selected, active: false, disabled })}
+      </span>
+    );
+  }
+  const support = optionSupport(option);
+  return (
+    <span className="flex min-w-0 flex-col gap-0.5">
+      <span className={cn(typeof option.disabled === "string" && "opacity-50")}>
+        {option.label}
+      </span>
+      {support !== undefined && (
+        <span id={supportId} className="text-meta text-muted-foreground">
+          {support}
+        </span>
+      )}
+    </span>
+  );
+}
+
+/**
+ * Esmaecimento da linha de uma opção à vista desabilitada sozinha (o grupo
+ * desabilitado já esmaece inteiro). Com motivo, a linha não esmaece: o
+ * `ChoiceOptionText` esmaece só o rótulo e o controle esmaece pelo primitivo.
+ */
+export function choiceRowDimClass(option: FieldOption, groupDisabled: boolean): string | false {
+  return option.disabled === true && !groupDisabled && "opacity-50";
+}
 
 export const hintId = (id: string) => `${id}-hint`;
 export const errorId = (id: string) => `${id}-error`;
@@ -313,10 +372,13 @@ export function FieldErrorText({
   id,
   error,
   className,
+  slotProps,
 }: {
   id: string;
   error?: readonly string[];
   className?: string;
+  /** `popover`: o popover dos demais erros. */
+  slotProps?: SlotProps<FieldSlotProps>;
 }) {
   const { messages } = useKit();
   if (!error || error.length === 0) return null;
@@ -338,8 +400,8 @@ export function FieldErrorText({
       </p>
       {rest.length > 0 && (
         <Popover
+          {...mergeSlotProps<FieldSlotProps["popover"]>({ align: "end" }, slotProps?.popover)}
           title={messages.moreErrorsTitle}
-          align="end"
           trigger={
             <Button
               variant="tonal"
@@ -456,6 +518,8 @@ interface FieldFrameProps {
    * entram `label`, `hint`, `counter` e `error`.
    */
   classNames?: ClassNames<FieldPart>;
+  /** As subpeças da moldura (`FieldSlotProps`): o `popover` dos demais erros. */
+  slotProps?: SlotProps<FieldSlotProps>;
 }
 
 /**
@@ -486,12 +550,18 @@ export function FieldFrame({
   children,
   className,
   classNames,
+  slotProps,
 }: FieldFrameProps) {
   const { messages } = useKit();
   const hintText = hint && (
     // A ajuda não esmaece com o campo: ela explica por que ele está
     // desabilitado e precisa seguir legível (contraste AA).
-    <FieldDescription id={hintId(id)} className={cn("text-ui", classNames?.hint)}>
+    <FieldDescription
+      id={hintId(id)}
+      // O prefixo da raiz: a parte é `hint`.
+      data-slot="field-hint"
+      className={cn("text-ui", classNames?.hint)}
+    >
       {hint}
     </FieldDescription>
   );
@@ -525,6 +595,7 @@ export function FieldFrame({
           {hintText}
           <p
             id={counterId(id)}
+            data-slot="field-counter"
             data-over={over !== undefined || undefined}
             className={cn(
               "ml-auto shrink-0 text-meta tabular-nums",
@@ -540,7 +611,7 @@ export function FieldFrame({
           </span>
         </div>
       )}
-      <FieldErrorText id={id} error={error} className={classNames?.error} />
+      <FieldErrorText id={id} error={error} className={classNames?.error} slotProps={slotProps} />
     </Field>
   );
 }

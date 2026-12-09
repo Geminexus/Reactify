@@ -150,6 +150,7 @@ export function OtpFieldRenderer({
       className={className}
       labelMode="group"
       classNames={classNames}
+      slotProps={config.slotProps}
     >
       <div
         role="group"

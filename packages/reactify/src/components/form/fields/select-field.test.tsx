@@ -274,4 +274,67 @@ describe("campo select", () => {
     await userEvent.click(screen.getByRole("radio", { name: "3 dias úteis" }));
     expect(onChange).toHaveBeenCalledWith(3);
   });
+
+  it("renderItem desenha a opção, a escolha segue e o selected marca só a escolhida", async () => {
+    const onChange = vi.fn();
+    render(
+      <SelectField
+        label="Cliente"
+        options={customers}
+        optionLabel="nome"
+        optionValue="id"
+        defaultValue={7}
+        onChange={onChange}
+        renderItem={(option, { selected }) => (
+          <span data-testid={`opcao-${option.value}`} data-escolhida={selected}>
+            {option.label} · {option.item?.id}
+          </span>
+        )}
+      />,
+    );
+    await userEvent.click(screen.getByRole("combobox", { name: "Cliente" }));
+    expect(await screen.findByTestId("opcao-42")).toHaveTextContent("Mercado Sol · 42");
+    expect(screen.getByTestId("opcao-7")).toHaveAttribute("data-escolhida", "true");
+    expect(screen.getByTestId("opcao-42")).toHaveAttribute("data-escolhida", "false");
+
+    await userEvent.click(screen.getByRole("option", { name: /Mercado Sol/ }));
+    expect(onChange).toHaveBeenLastCalledWith(42);
+
+    // Pelo teclado: abre, desce e escolhe.
+    screen.getByRole("combobox", { name: "Cliente" }).focus();
+    await userEvent.keyboard("{ArrowDown}");
+    await screen.findByRole("listbox");
+    await userEvent.keyboard("{Home}{Enter}");
+    expect(onChange).toHaveBeenLastCalledWith(7);
+  });
+
+  it("rótulo em nó: o textValue é o nome e o texto do gatilho; o selo não entra", async () => {
+    render(
+      <SelectField
+        label="Produto"
+        defaultValue={1}
+        options={[
+          {
+            value: 1,
+            label: (
+              <>
+                Caneca <span>novo</span>
+              </>
+            ),
+            textValue: "Caneca",
+          },
+          { value: 2, label: "Luminária", disabled: "Sem estoque" },
+        ]}
+      />,
+    );
+    const trigger = screen.getByRole("combobox", { name: "Produto" });
+    expect(trigger).toHaveTextContent("Caneca");
+    expect(trigger).not.toHaveTextContent("novo");
+    await userEvent.click(trigger);
+    expect(await screen.findByRole("option", { name: "Caneca" })).toBeInTheDocument();
+    // O motivo aparece e é lido junto com o nome.
+    const locked = screen.getByRole("option", { name: /Luminária/ });
+    expect(locked).toHaveTextContent("Sem estoque");
+    expect(locked).toHaveAttribute("aria-disabled", "true");
+  });
 });

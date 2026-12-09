@@ -276,6 +276,7 @@ function FileItem({
   return (
     <motion.li
       {...listItemPresence()}
+      data-slot="file-field-file"
       className={cn(
         "flex items-center gap-3 rounded-sm border border-border bg-card px-3 py-2",
         className,
@@ -510,6 +511,7 @@ export function FileFieldRenderer({
       className={className}
       labelMode="group"
       classNames={classNames}
+      slotProps={config.slotProps}
     >
       {inputLayout ? (
         <FileInputBox
@@ -533,6 +535,7 @@ export function FileFieldRenderer({
           // `aria-readonly` não vale em botão: só leitura vira "indisponível" (o
           // botão segue focável e o clique não abre o seletor).
           aria-disabled={readonly || undefined}
+          data-slot="file-field-dropzone"
           data-readonly={readonly || undefined}
           // O nome é o rótulo do campo com o texto visível da área.
           aria-labelledby={`${labelId(id)} ${promptId}`}
