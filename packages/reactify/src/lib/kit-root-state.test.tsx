@@ -11,6 +11,7 @@ import { useKitConfig, type KitConfigValue } from "./kit-config-state";
 import { KitDefaults } from "./kit-defaults";
 import { KitProvider } from "./kit-provider";
 import { useKitPreferences, type KitPreferencesValue } from "./preferences";
+import { KIT_INIT_RECORD } from "./root-layers";
 
 const html = document.documentElement;
 
@@ -19,6 +20,7 @@ afterEach(() => {
   for (const name of [...html.getAttributeNames()]) {
     if (name.startsWith("data-")) html.removeAttribute(name);
   }
+  delete (html as unknown as Record<symbol, unknown>)[KIT_INIT_RECORD];
 });
 
 function Controls({
@@ -96,16 +98,88 @@ describe("KitProvider escreve a config visual no html", () => {
 });
 
 describe("o provider assume o html escrito pelo script", () => {
-  it("tira o que o script escreveu e a config do provider não tem", () => {
+  it("tira o que o script registrou e a config do provider não tem", () => {
     // Como o script da primeira pintura com uma cor que o cliente recusa.
     html.style.setProperty("--brand", "#zzz");
     html.setAttribute("data-size", "huge");
     html.setAttribute("data-kit-density-lg", "compact");
+    (html as unknown as Record<symbol, unknown>)[KIT_INIT_RECORD] = {
+      vars: { "--brand": "#zzz" },
+      attrs: { "data-size": "huge", "data-kit-density-lg": "compact" },
+    };
     render(<KitProvider kit={createKit({ radius: "lg" })}>x</KitProvider>);
     expect(html.style.getPropertyValue("--brand")).toBe("");
     expect(html).not.toHaveAttribute("data-size");
     expect(html).not.toHaveAttribute("data-kit-density-lg");
     expect(html).toHaveAttribute("data-radius", "lg");
+  });
+});
+
+describe("o provider preserva o que o app escreveu no html", () => {
+  it("data-density e --brand do app sobrevivem ao provider sem a chave", () => {
+    html.style.setProperty("--brand", "#b45309");
+    html.setAttribute("data-density", "compact");
+    const { unmount } = render(
+      <KitProvider kit={createKit({ radius: "lg" })} preferences={{ storageKey: null }}>
+        x
+      </KitProvider>,
+    );
+    expect(html.style.getPropertyValue("--brand")).toBe("#b45309");
+    expect(html).toHaveAttribute("data-density", "compact");
+    unmount();
+    expect(html.style.getPropertyValue("--brand")).toBe("#b45309");
+    expect(html).toHaveAttribute("data-density", "compact");
+  });
+
+  it("com a chave, a config vence, e ao sair o valor do app volta", () => {
+    html.style.setProperty("--brand", "#b45309");
+    let config!: KitConfigValue;
+    const { unmount } = render(
+      <KitProvider kit={createKit({ brand: "#e11d48" })}>
+        <Controls onRead={(value) => (config = value)} />
+      </KitProvider>,
+    );
+    expect(html.style.getPropertyValue("--brand")).toBe("#e11d48");
+    act(() => config.updateConfig({ brand: "#0ea5e9" }));
+    expect(html.style.getPropertyValue("--brand")).toBe("#0ea5e9");
+    unmount();
+    expect(html.style.getPropertyValue("--brand")).toBe("#b45309");
+  });
+});
+
+describe("duas raízes no mesmo documento", () => {
+  it("avisam, vale a última montada e desmontar volta a anterior", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const first = render(<KitProvider kit={createKit({ brand: "#e11d48" })}>a</KitProvider>);
+      const second = render(<KitProvider kit={createKit({ brand: "#0ea5e9" })}>b</KitProvider>);
+      expect(error.mock.calls.map(([message]) => String(message))).toContainEqual(
+        expect.stringContaining("dois `KitProvider` raiz no mesmo documento"),
+      );
+      expect(html.style.getPropertyValue("--brand")).toBe("#0ea5e9");
+      second.unmount();
+      expect(html.style.getPropertyValue("--brand")).toBe("#e11d48");
+      first.unmount();
+      expect(html.style.getPropertyValue("--brand")).toBe("");
+    } finally {
+      error.mockRestore();
+    }
+  });
+
+  it("o aninhado não avisa", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      render(
+        <KitProvider>
+          <KitProvider>x</KitProvider>
+        </KitProvider>,
+      );
+      expect(error.mock.calls.map(([message]) => String(message))).not.toContainEqual(
+        expect.stringContaining("dois `KitProvider` raiz"),
+      );
+    } finally {
+      error.mockRestore();
+    }
   });
 });
 

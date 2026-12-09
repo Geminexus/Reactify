@@ -1,12 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import {
-  applyRootState,
-  kitInit,
-  resolveRootState,
-  rootStateFootprint,
-  type RootState,
-} from "./kit-init";
+import { applyRootState, kitInit, resolveRootState, type RootState } from "./kit-init";
+import { KIT_INIT_RECORD } from "./root-layers";
 
 const scaleKeys = ["base", "sm", "md", "lg", "xl"].map((bp) => `--kit-scale-${bp}`);
 const scales = (state: RootState) => scaleKeys.map((key) => state.vars[key]);
@@ -160,29 +155,6 @@ describe("resolveRootState", () => {
   });
 });
 
-describe("rootStateFootprint", () => {
-  it("cobre tudo o que o resolvedor escreve", () => {
-    const state = resolveRootState({
-      config: {
-        brand: "#e11d48",
-        brandAccent: "#0ea5e9",
-        font: { sans: "A", mono: "B", display: "C" },
-        radius: "lg",
-        scale: { base: 1.1, md: 1 },
-        density: { base: "compact", sm: "default" },
-      },
-      size: "large",
-      density: "compact",
-    });
-    expect(Object.keys(rootStateFootprint.vars)).toEqual(
-      expect.arrayContaining(Object.keys(state.vars)),
-    );
-    expect(Object.keys(rootStateFootprint.attrs)).toEqual(
-      expect.arrayContaining(Object.keys(state.attrs)),
-    );
-  });
-});
-
 describe("applyRootState", () => {
   it("remove o que estava no estado anterior e saiu do novo", () => {
     const html = document.createElement("html");
@@ -225,6 +197,7 @@ describe("kitInit", () => {
     document.documentElement.removeAttribute("style");
     for (const name of ["data-size", "data-density"])
       document.documentElement.removeAttribute(name);
+    delete (document.documentElement as unknown as Record<symbol, unknown>)[KIT_INIT_RECORD];
   });
 
   const html = () => document.documentElement;
@@ -310,6 +283,19 @@ describe("kitInit", () => {
     );
     expect(html().style.getPropertyValue("--brand")).toBe("#e11d48");
   });
+
+  it("registra no `<html>` o que escreveu, sem o tema", () => {
+    localStorage.setItem("kit-size", "large");
+    kitInit(
+      { config: { brand: "#e11d48" }, defaultTheme: "dark" },
+      resolveRootState,
+      applyRootState,
+    );
+    expect((html() as unknown as Record<symbol, unknown>)[KIT_INIT_RECORD]).toEqual({
+      vars: { "--brand": "#e11d48" },
+      attrs: { "data-size": "large" },
+    });
+  });
 });
 
 describe("autocontenção das três funções", () => {
@@ -319,6 +305,7 @@ describe("autocontenção das três funções", () => {
     html.removeAttribute("class");
     html.removeAttribute("style");
     html.removeAttribute("data-size");
+    delete (html as unknown as Record<symbol, unknown>)[KIT_INIT_RECORD];
   });
 
   const rebuild = <T>(fn: T): T => new Function("return " + String(fn))() as T;
@@ -340,6 +327,7 @@ describe("autocontenção das três funções", () => {
     );
     const html = document.documentElement;
     expect(html.getAttribute("data-size")).toBe("large");
+    expect(KIT_INIT_RECORD in html).toBe(true);
     expect(html.style.getPropertyValue("--brand")).toBe("#e11d48");
     expect(html.classList.contains("dark")).toBe(true);
   });

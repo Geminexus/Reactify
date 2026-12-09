@@ -27,17 +27,11 @@ import type { KitBreakpoint } from "./breakpoints";
 import { defaultIcons, type KitIcons } from "./icons";
 import { KitDefaults } from "./kit-defaults";
 import type { KitConfig, KitPreferencesConfig } from "./kit-config";
-import {
-  applyRootState,
-  rootStateFootprint,
-  resolveRootState,
-  type KitSize,
-  type KitVisualConfig,
-  type RootState,
-} from "./kit-init";
+import { resolveRootState, type KitSize, type KitVisualConfig } from "./kit-init";
 import { KitConfigProvider, useKitConfigState, VisualConfigProvider } from "./kit-config-state";
 import { defaultMessages, type KitMessagesByLocale, type KitMessages } from "./messages";
 import { resolveMessages } from "./resolve-messages";
+import { claimRootLayer, countRootLayers, type RootLayer } from "./root-layers";
 import { ToasterHost, type ToasterProps } from "./toaster-host";
 import { ToasterMountedContext } from "./toaster-mounted";
 import { useShallowStable } from "./use-shallow-stable";
@@ -523,32 +517,38 @@ function AppPreferences(props: {
 }
 
 // Escreve a config visual e as preferências no `<html>` (variáveis e atributos)
-// e tira o que saiu. A classe do tema fica com o `ThemeProvider`, que já a
-// escreve antes da pintura: este efeito não passa `theme` ao resolvedor.
+// por uma camada (`lib/root-layers.ts`): a chave que sai devolve o valor de
+// antes do kit (o do app, ou ausente se foi o script que escreveu), e duas
+// raízes compõem (vale a última montada). A classe do tema fica com o
+// `ThemeProvider`, que já a escreve antes da pintura: este efeito não passa
+// `theme` ao resolvedor.
 function useRootState(
   visual: KitVisualConfig,
   mobileBreakpoint: KitBreakpoint | undefined,
   preferences: { size?: KitSize; density?: KitDensity },
 ) {
-  const previous = useRef<RootState | undefined>(undefined);
+  const layer = useRef<RootLayer | null>(null);
   const { size, density } = preferences;
+  // Reivindica antes de escrever: efeitos do mesmo componente rodam na ordem.
   useLayoutEffect(() => {
-    const next = resolveRootState({ config: visual, mobileBreakpoint, size, density });
-    // Na primeira vez, o anterior é tudo o que o kit escreve: o provider assume o
-    // `<html>` e tira o que o script deixou e a config dele não tem.
-    applyRootState(next, previous.current ?? rootStateFootprint, document.documentElement);
-    previous.current = next;
+    const claimed = claimRootLayer("KitProvider");
+    layer.current = claimed;
+    // Só conta quem está montado agora: montagens em sequência (StrictMode,
+    // remontagem) soltam a camada antes, e não avisam.
+    if (countRootLayers("KitProvider") > 1) {
+      warnOnce(
+        "KitProvider: dois `KitProvider` raiz no mesmo documento: só o último montado vale no " +
+          "`<html>`; aninhe-os ou use `ThemeScope`.",
+      );
+    }
+    return () => {
+      claimed.release();
+      layer.current = null;
+    };
+  }, []);
+  useLayoutEffect(() => {
+    layer.current?.apply(resolveRootState({ config: visual, mobileBreakpoint, size, density }));
   }, [visual, mobileBreakpoint, size, density]);
-  // Ao desmontar, remove tudo o que escreveu.
-  useLayoutEffect(
-    () => () => {
-      if (previous.current) {
-        applyRootState({ vars: {}, attrs: {} }, previous.current, document.documentElement);
-        previous.current = undefined;
-      }
-    },
-    [],
-  );
 }
 
 // Mensagens e ícones: chave passada como `undefined` não apaga o padrão; só
