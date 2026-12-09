@@ -16,6 +16,9 @@ CSP estrita e correções pontuais.
 
 Quebra:
 
-- `minLength`, `minItems`, `maxLength`, `maxItems` e `searchTooShort` das `messages` recebem a contagem como segundo argumento (a troca com `(min) => …` continua compilando).
+- O `KitProvider` monta o `CSPProvider` do Base UI e substitui um montado por fora: passe o `nonce` ao `KitProvider`.
+- A raiz do `CodeBlock` passa a `data-slot="code-block"` (era `kit-code-block`).
+- Os `Skeleton` `list` e `card` mudam de tamanho em subárvore `compact`/`comfortable` (antes fixos no `default`).
+- `minLength`, `minItems`, `maxLength`, `maxItems` e `searchTooShort` das `messages` recebem a contagem como segundo argumento (a troca com `(min) => …` continua compilando); quem chama a função também passa a contagem crua como segundo argumento.
 - `AppShellState` ganhou o campo obrigatório `scroll`: quem monta o estado à mão (testes, stories com `AppShellContext`) precisa passá-lo.
 - O `Button` e a `DataTable` não montam mais `role="status"` próprio: o anúncio sai da região do kit (`[data-kit-announcer]` no `body`).
