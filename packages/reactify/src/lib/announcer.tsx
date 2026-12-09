@@ -1,4 +1,6 @@
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
+
+import { useDebouncedValue } from "./use-debounced";
 
 /** Urgência do anúncio: `polite` espera a fala atual; `assertive` a interrompe. */
 export type AnnouncePoliteness = "polite" | "assertive";
@@ -17,6 +19,8 @@ const REGION_ATTRIBUTE = "data-kit-announcer";
  */
 function ensureRegion(politeness: AnnouncePoliteness): HTMLElement | null {
   if (typeof document === "undefined") return null;
+  const known = regions[politeness];
+  if (known?.isConnected) return known;
   const existing = document.body.querySelector<HTMLElement>(
     `[${REGION_ATTRIBUTE}="${politeness}"]`,
   );
@@ -30,9 +34,16 @@ function ensureRegion(politeness: AnnouncePoliteness): HTMLElement | null {
   return region;
 }
 
+// Ligada pelo host e pelo hook; o `isConnected` dos nós guardados cobre a
+// região que sumiu do DOM (ex.: teste que limpa o `body`).
+const regions: Partial<Record<AnnouncePoliteness, HTMLElement>> = {};
+
 function ensureRegions() {
-  ensureRegion("polite");
-  ensureRegion("assertive");
+  if (regions.polite?.isConnected && regions.assertive?.isConnected) return;
+  for (const politeness of ["polite", "assertive"] as const) {
+    const region = ensureRegion(politeness);
+    if (region) regions[politeness] = region;
+  }
 }
 
 function announce(message: string, politeness: AnnouncePoliteness) {
@@ -57,6 +68,20 @@ export function AnnouncerHost() {
     ensureRegions();
   }, []);
   return null;
+}
+
+/**
+ * Anuncia `message` quando `active` dura mais de `delay` ms (padrão 400): a
+ * recarga curta, como o polling, não fala. Anuncia uma vez por subida.
+ */
+export function useAnnounceWhenSlow(active: boolean, message: string, delay = 400) {
+  const announce = useAnnounce();
+  const slow = useDebouncedValue(active, delay);
+  const wasSlow = useRef(slow);
+  useEffect(() => {
+    if (slow && !wasSlow.current) announce(message);
+    wasSlow.current = slow;
+  }, [slow, message, announce]);
 }
 
 /** Função devolvida por `useAnnounce`. */

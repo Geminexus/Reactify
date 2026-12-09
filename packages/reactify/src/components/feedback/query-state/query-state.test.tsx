@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
@@ -125,7 +125,47 @@ describe("QueryState", () => {
   it("isFetching com dado mostra o conteúdo mais a marca de atualizando", () => {
     renderState({ data: ["Ana Ribeiro"], isFetching: true });
     expect(screen.getByRole("list", { name: "Contatos" })).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("Atualizando");
+    expect(screen.getByText("Atualizando")).toBeInTheDocument();
+  });
+
+  describe("anúncio de Atualizando", () => {
+    const announced = () =>
+      document.querySelector('[data-kit-announcer="polite"]')?.textContent ?? "";
+    const view = (isFetching: boolean) => (
+      <QueryState
+        query={{
+          status: "success",
+          data: ["Ana Ribeiro"],
+          error: null,
+          isFetching,
+          refetch: vi.fn(),
+        }}
+      >
+        {(data) => <p>{data[0]}</p>}
+      </QueryState>
+    );
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => {
+      vi.useRealTimers();
+      document.querySelectorAll("[data-kit-announcer]").forEach((region) => region.remove());
+    });
+
+    it("recarga de 300 ms não anuncia", () => {
+      const { rerender } = render(view(false));
+      rerender(view(true));
+      act(() => void vi.advanceTimersByTime(300));
+      rerender(view(false));
+      act(() => void vi.advanceTimersByTime(1000));
+      expect(announced()).toBe("");
+    });
+
+    it("recarga de 500 ms anuncia uma vez", () => {
+      const { rerender } = render(view(false));
+      rerender(view(true));
+      act(() => void vi.advanceTimersByTime(500));
+      expect(announced()).toBe("Atualizando");
+      expect(document.querySelectorAll('[data-kit-announcer="polite"] > div')).toHaveLength(1);
+    });
   });
 });
 
@@ -396,20 +436,5 @@ describe("QueryState contrato da query", () => {
       </QueryState>,
     );
     expect(screen.getByRole("status")).toHaveClass("da-lista", "do-preset");
-  });
-
-  it("a região de atualizando existe antes e o texto entra com isFetching", () => {
-    const { rerender } = render(
-      <QueryState query={{ status: "success", data: ["PED-1201"] }}>{list}</QueryState>,
-    );
-    const region = screen.getByRole("status");
-    expect(region).toBeEmptyDOMElement();
-    rerender(
-      <QueryState query={{ status: "success", data: ["PED-1201"], isFetching: true }}>
-        {list}
-      </QueryState>,
-    );
-    expect(screen.getByRole("status")).toBe(region);
-    expect(region).toHaveTextContent("Atualizando");
   });
 });

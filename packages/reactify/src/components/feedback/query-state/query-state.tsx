@@ -8,6 +8,7 @@ import { LoadingRegion } from "../skeleton/loading-region";
 import type { DataStateInput } from "../../../lib/data-state";
 import { hasContent, renderSlot, type ClassNames, type Slots } from "../../../lib/customization";
 import type { DistributiveOmit } from "../../../lib/distributive-omit";
+import { useAnnounceWhenSlow } from "../../../lib/announcer";
 import { warnOnce } from "../../../lib/dev-warning";
 import { errorDetail, errorStatus } from "../../../lib/error-detail";
 import { useKit } from "../../../lib/kit-provider";
@@ -251,6 +252,8 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
   const { status, data, error, isFetching = false, refetch } = query;
   const { messages, icons } = useKit();
   const errorTitle = errorMessage ?? messages.loadError;
+  // "Atualizando" sai pela região viva única do kit, só se a recarga passar de 400 ms.
+  useAnnounceWhenSlow(isFetching, messages.refreshing);
 
   if (status === "pending") {
     const loadingSlot = slots?.loading;
@@ -371,11 +374,6 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
   // Numa nova busca o nó fica o mesmo, e o conteúdo não pisca de novo.
   return (
     <div className={cn("motion-fade-in flex flex-col gap-2", className)}>
-      {/* A região viva já existe antes da nova busca (leitor de tela só anuncia
-          região pré-existente); só o texto entra e sai. A marca visível é à parte. */}
-      <span role="status" className="sr-only">
-        {isFetching && messages.refreshing}
-      </span>
       {isFetching && (
         <p
           aria-hidden
