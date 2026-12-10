@@ -42,7 +42,9 @@ describePieceContract({
     // parte `backdrop`, alcançada pelo `classNames.backdrop`.
     "dialog-overlay",
     "dialog-portal",
-    // As molduras do primitivo da gaveta no sheet, entre a raiz e as partes.
+    // As molduras do primitivo da gaveta no sheet, entre a raiz e as partes,
+    // e o portal dele.
+    "drawer-portal",
     "drawer-viewport",
     "drawer-content",
   ],

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { describe, expect, it } from "vitest";
 
 import { collectPieceViolations, describePieceContract, type RootProbe } from "./piece-contract";
@@ -76,6 +77,20 @@ describe("guarda de contrato: violações", () => {
     const text = violations.join("\n");
     expect(text).toContain('data-slot "popover-trigger" de fora dentro de "order-card"');
     expect(text).toContain('data-slot "badge" de fora dentro de "order-card-title"');
+  });
+
+  it("acusa o data-slot de fora na raiz de um portal da peça", () => {
+    const violations = collectPieceViolations({
+      ...base,
+      render: (probe) => (
+        <Fixture probe={probe}>
+          {createPortal(<div data-slot="popover-content" />, document.body)}
+        </Fixture>
+      ),
+    });
+    expect(violations.join("\n")).toContain(
+      'data-slot "popover-content" de fora dentro de "portal"',
+    );
   });
 
   it("aceita internalSlots e internalAttrs", () => {

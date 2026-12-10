@@ -17,9 +17,9 @@ describeFieldContract({
     "field-prepend-inner",
     "field-append-inner",
   ],
-  // O "+N" dos erros abre o `Popover`, com guarda própria; o gatilho do
+  // O "+N" dos erros é um `Button` que abre o `Popover`, com guarda própria; o gatilho do
   // select é o `Select` do primitivo.
-  subpieceSlots: ["popover", "select"],
+  subpieceSlots: ["popover", "select", "button"],
   // A marca do controle dentro da caixa (foco e anel da moldura).
   internalAttrs: ["data-field-control"],
   render: (probe) => (

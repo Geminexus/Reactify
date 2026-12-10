@@ -55,6 +55,8 @@ const subpiecesWithoutContract: Record<string, string> = {
   // O calendário do `DateField` é o `Calendar` do primitivo, cujo CSS lê o
   // `data-slot` dele.
   calendar: "primitivo",
+  // O menu dos níveis escondidos do `Breadcrumbs` é o `DropdownMenu` do primitivo.
+  "dropdown-menu": "primitivo",
 };
 
 function kebab(name: string): string {

@@ -54,7 +54,7 @@ describePieceContract({
     "command-input-wrapper",
   ],
   // O conteúdo do comando e o resto são de subpeças do kit, com a guarda delas.
-  subpieceSlots: ["list-item", "button", "kbd", "skeleton"],
+  subpieceSlots: ["list-item", "button", "kbd", "skeleton", "dialog"],
   // O quadro do diálogo é a raiz (ref, className e eventos chegam nele).
   root: () => document.querySelector<HTMLElement>('[data-slot="command-palette"]')!,
   render: (probe) => (

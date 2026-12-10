@@ -144,6 +144,8 @@ export function checkSlotsAndAttrs(
     "slot" | "parts" | "states" | "internalSlots" | "internalAttrs" | "subpieceSlots"
   >,
   label: string,
+  /** O contêiner do `render`: o que fica fora dele é portal da peça. */
+  container?: Element,
 ): string[] {
   const violations: string[] = [];
   const subpieces = contract.subpieceSlots ?? [];
@@ -176,9 +178,12 @@ export function checkSlotsAndAttrs(
       // O `data-slot` de fora logo dentro da peça: um primitivo exposto sem o
       // prefixo da peça, ou uma subpeça do kit não declarada.
       const host = el.parentElement?.closest("[data-slot]")?.getAttribute("data-slot") ?? null;
-      if (owned(host)) {
+      // Sem `data-slot` acima e fora do contêiner do `render`: a raiz de um
+      // portal (o painel do popover, o fundo do diálogo), que também é da peça.
+      const inPortal = host === null && container !== undefined && !container.contains(el);
+      if (inPortal || owned(host)) {
         violations.push(
-          `${label}: data-slot "${dataSlot}" de fora dentro de "${host}": ponha o prefixo ` +
+          `${label}: data-slot "${dataSlot}" de fora dentro de "${host ?? "portal"}": ponha o prefixo ` +
             `${contract.slot}- (parte ou internalSlots) ou declare a subpeça em subpieceSlots`,
         );
       }
@@ -202,7 +207,7 @@ export function collectPieceViolations(contract: PieceContract): string[] {
 
   // 1. Raiz
   const { probe, pointerEnter } = createProbe();
-  render(contract.render(probe));
+  const { container } = render(contract.render(probe));
   const root = contract.root
     ? contract.root()
     : document.querySelector<HTMLElement>(`[data-testid="${PROBE_ID}"]`);
@@ -222,11 +227,11 @@ export function collectPieceViolations(contract: PieceContract): string[] {
   }
 
   // 2 e 3. data-slot e data-*
-  violations.push(...checkSlotsAndAttrs(contract, "fixture"));
+  violations.push(...checkSlotsAndAttrs(contract, "fixture", container));
   cleanup();
   (contract.extra ?? []).forEach((make, index) => {
-    render(make());
-    violations.push(...checkSlotsAndAttrs(contract, `extra[${index}]`));
+    const extra = render(make());
+    violations.push(...checkSlotsAndAttrs(contract, `extra[${index}]`, extra.container));
     cleanup();
   });
 
