@@ -349,6 +349,10 @@ compõe subpeças do kit, `mergeSlotProps(padrão, slotProps?.chave)` (de
 `lib/customization`) aplica as mesmas regras. Os caminhos achatados que já
 existiam (`classNames.confirm`/`cancel` da `Confirmation`) continuam e somam.
 
+O `itemProps` (no item de uma lista de ações, abas, chips) segue a ordem
+inversa: o kit primeiro, porque o estado do item (papel, foco, seleção, o
+`preventDefault` do desabilitado) precisa valer antes de o seu evento rodar.
+
 ### Ícones
 
 `icons` troca os ícones que o kit desenha, por papel (`close`, `check`,
