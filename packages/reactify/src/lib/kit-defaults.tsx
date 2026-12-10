@@ -76,6 +76,7 @@ import type { BottomNavProps } from "../components/shell/bottom-nav/bottom-nav";
 import type { DrawerProps } from "../components/shell/drawer/drawer";
 import type { PageProps } from "../components/shell/page/page";
 import type { ColProps, ContainerProps, RowProps } from "../components/shell/row/row";
+import type { ScrollRowProps } from "../components/shell/scroll-row/scroll-row";
 import type { SplitLayoutProps } from "../components/shell/split-layout/split-layout";
 import type { StackProps } from "../components/shell/stack/stack";
 
@@ -333,6 +334,10 @@ export interface KitComponentDefaults {
   Row: PickDefaults<RowProps, "gap" | "className">;
   Col: PickDefaults<ColProps, "className">;
   SaveBar: PickDefaults<SaveBarProps, "placement" | "className" | "classNames" | "slots">;
+  ScrollRow: PickDefaults<
+    ScrollRowProps,
+    "arrows" | "swipe" | "step" | "snap" | "centerActive" | "gap" | "className" | "classNames"
+  >;
   /** As partes próprias do select e o `slotProps` dele (o `ListItem` da opção e o `popover` da moldura). */
   SelectField: {
     classNames?: ClassNames<SelectFieldPart>;
@@ -614,6 +619,14 @@ const valueKeys: ValueKeys = {
   Row: { gap: false },
   Col: {},
   SaveBar: { placement: false },
+  ScrollRow: {
+    arrows: false,
+    swipe: false,
+    step: false,
+    snap: false,
+    centerActive: false,
+    gap: false,
+  },
   SelectField: {},
   Skeleton: { density: "scalar" },
   SliderField: {},

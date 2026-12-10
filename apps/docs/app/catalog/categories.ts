@@ -18,6 +18,8 @@ export const componentCategories: Readonly<Record<string, ComponentGroupId>> = {
   PageHeader: "casca",
   Container: "casca",
   Row: "casca",
+  ScrollRow: "casca",
+  ScrollRowItem: "casca",
   Col: "casca",
   Stack: "casca",
   SplitLayout: "casca",
