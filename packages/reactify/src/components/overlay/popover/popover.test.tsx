@@ -112,4 +112,27 @@ describe("Popover: headingLevel e description", () => {
     expect(within(popup).getByText("Refine a lista.").parentElement?.tagName).toBe("DIV");
     expect(popup).toHaveAccessibleDescription("Refine a lista.");
   });
+
+  it("slots.header desenha o cabeçalho sem título e reaproveita a descrição do kit", async () => {
+    render(
+      <Popover
+        open
+        trigger={<button type="button">Filtrar</button>}
+        label="Filtros"
+        description="Refine a lista."
+        classNames={{ header: "custom-header" }}
+        slots={{
+          header: ({ renderDescription }) => (
+            <>
+              <span>Filtros ativos: 2</span>
+              {renderDescription()}
+            </>
+          ),
+        }}
+      />,
+    );
+    const popup = await screen.findByRole("dialog", { name: "Filtros" });
+    expect(within(popup).getByText("Filtros ativos: 2").parentElement).toHaveClass("custom-header");
+    expect(popup).toHaveAccessibleDescription("Refine a lista.");
+  });
 });

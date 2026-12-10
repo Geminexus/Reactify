@@ -27,7 +27,7 @@ import {
   CommandInput,
   CommandList,
 } from "../../../primitives/command";
-import { asksConfirm, runAction } from "../../actions/action-menu/run-action";
+import { opensDialog, runAction } from "../../actions/action-menu/run-action";
 import { KitIcon } from "../../../lib/kit-icon";
 import {
   Dialog,
@@ -90,14 +90,25 @@ export interface CommandGroupConfig {
   items: ReadonlyArray<CommandItemConfig>;
 }
 
+/** O que o `slots.item` recebe: o comando e se ele está desabilitado (ou em andamento). */
+export interface CommandPaletteItemSlot {
+  item: CommandItemConfig;
+  disabled: boolean;
+}
+
 /**
- * As subpeças do kit que a paleta desenha, para o `slotProps`.
+ * As partes da paleta que aceitam conteúdo (`slots`), com o que cada uma recebe.
  */
 export interface CommandPaletteSlotMap {
   /** O "nenhuma ação encontrada": o nó (dica, ação) ou a função com `renderDefault`. */
   empty: undefined;
   /** Rodapé sob a lista (atalhos, dica); sem padrão. */
   footer: undefined;
+  /**
+   * O conteúdo de cada comando (o `ListItem` do kit, com ícone, rótulo,
+   * segunda linha e atalho), dentro da opção do kit.
+   */
+  item: CommandPaletteItemSlot;
 }
 
 export interface CommandPaletteSlotProps {
@@ -188,12 +199,17 @@ interface CommandPaletteOwnProps {
    */
   slotProps?: SlotProps<CommandPaletteSlotProps>;
   /**
-   * Conteúdo de partes: `empty` (o texto do "nenhuma ação encontrada") e
-   * `footer` (rodapé sob a lista, como uma linha de atalhos). O `empty`
-   * aceita função com `renderDefault`.
+   * Conteúdo de partes: `empty` (o texto do "nenhuma ação encontrada"),
+   * `footer` (rodapé sob a lista, como uma linha de atalhos) e `item` (o
+   * conteúdo de cada comando: um selo ao lado, outro desenho inteiro). O
+   * `empty` e o `item` aceitam função com `renderDefault`. No `item`, o kit
+   * mantém a opção em volta: o papel, a seleção pelas setas, o
+   * `aria-keyshortcuts`, a escolha e o link do `href`; o nome acessível
+   * sai do conteúdo do slot (ou do `textValue`, com rótulo em nó).
    *
    * @example
    * slots={{ footer: <p className="p-2 text-meta">Enter executa</p> }}
+   * slots={{ item: ({ item }, renderDefault) => item.id === "export" ? <>{renderDefault()}<Badge>novo</Badge></> : renderDefault() }}
    */
   slots?: Slots<CommandPaletteSlotMap>;
 }
@@ -399,6 +415,7 @@ export function CommandPalette(allProps: CommandPaletteProps) {
                     classNames={classNames}
                     itemProps={itemProps}
                     listItemProps={slotProps?.listItem}
+                    itemSlot={slots?.item}
                   />
                 </>
               )}
@@ -562,6 +579,7 @@ interface ItemShared {
   classNames?: ClassNames<CommandPalettePart>;
   itemProps?: ActionItemPropsFn;
   listItemProps?: CommandPaletteSlotProps["listItem"];
+  itemSlot?: Slots<CommandPaletteSlotMap>["item"];
 }
 
 /** Nomes de tecla do `aria-keyshortcuts`; as demais teclas seguem como vieram. */
@@ -602,6 +620,7 @@ function CommandPaletteItem({
   classNames,
   itemProps,
   listItemProps,
+  itemSlot,
 }: ItemShared & { item: CommandItemConfig }) {
   const { linkRenderer: renderLink, icons } = useKit();
   const linkHost = useRef<HTMLSpanElement>(null);
@@ -621,7 +640,7 @@ function CommandPaletteItem({
     },
     listItemProps,
   );
-  const content = (
+  const content = renderSlot(itemSlot, { item, disabled }, () => (
     <ListItem
       {...listItem}
       // Em andamento, o indicador do kit (parado com movimento reduzido) no lugar do ícone.
@@ -649,7 +668,7 @@ function CommandPaletteItem({
         ) : undefined
       }
     />
-  );
+  ));
 
   // O cmdk escreve o `onClick` e o `onPointerMove` do item depois do spread:
   // os do app não passam por ele. O clique do app roda depois do `onSelect`
@@ -680,11 +699,11 @@ function CommandPaletteItem({
       disabled={disabled}
       aria-keyshortcuts={keys.length > 0 ? ariaKeyShortcuts(keys) : undefined}
       onSelect={() => {
-        // Com confirmação, a paleta fecha antes, como o menu: a pergunta fica
-        // sozinha na tela. Sem ela, roda primeiro (o link escondido ainda está
-        // montado) e fecha depois.
-        const asks = asksConfirm(item);
-        if (asks) onDone();
+        // Com confirmação ou diálogo, a paleta fecha antes, como o menu: a
+        // caixa fica sozinha na tela. Sem eles, roda primeiro (o link escondido
+        // ainda está montado) e fecha depois.
+        const opens = opensDialog(item);
+        if (opens) onDone();
         void runAction({
           ...item,
           onSelect: () => {
@@ -692,7 +711,7 @@ function CommandPaletteItem({
             item.onSelect?.();
           },
         });
-        if (!asks) onDone();
+        if (!opens) onDone();
         const event = clickEvent.current;
         clickEvent.current = null;
         if (event) appClick?.(event);

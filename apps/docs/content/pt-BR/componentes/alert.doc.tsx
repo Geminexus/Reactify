@@ -97,7 +97,7 @@ export default defineComponentDoc({
       },
       {
         title: "Ícone",
-        text: "`icon` troca o ícone do tom por qualquer `ReactNode`; `icon={false}` o tira. Sem ícone, o texto precisa dizer o tom sozinho.",
+        text: "`icon` troca o ícone do tom por qualquer `ReactNode`; `icon={false}` o tira. Sem ícone, o texto precisa dizer o tom sozinho. Para o app inteiro, `slots.icon` (no `KitDefaults`, chave `Alert`) recebe o `tone` e o `renderDefault`; `slots.title` e `slots.close` trocam o título e o X da mesma forma.",
         example: exampleRef("alert-icones", { "icones.tsx": icones }),
       },
       {

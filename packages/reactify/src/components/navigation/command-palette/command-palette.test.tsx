@@ -755,4 +755,60 @@ describe("CommandPalette classNames", () => {
     await userEvent.type(screen.getByRole("combobox"), "zzzz");
     expect(await screen.findByText("Tente outro termo")).toBeInTheDocument();
   });
+
+  it("slots.item envolve o conteúdo padrão e a opção segue escolhendo o comando", async () => {
+    const user = userEvent.setup();
+    const onSend = vi.fn();
+    render(
+      <CommandPalette
+        open
+        onOpenChange={vi.fn()}
+        groups={orderGroups(onSend)}
+        slots={{
+          item: ({ item }, renderDefault) =>
+            item.id === "send" ? (
+              <>
+                {renderDefault()}
+                <span>novo</span>
+              </>
+            ) : (
+              renderDefault()
+            ),
+        }}
+      />,
+    );
+    const option = screen.getByRole("option", { name: /Enviar pedido/ });
+    expect(within(option).getByText("novo")).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Criar pedido" })).toBeInTheDocument();
+    await user.click(option);
+    expect(onSend).toHaveBeenCalledTimes(1);
+  });
+
+  it("comando com dialog fecha a paleta e abre o Dialog do kit", async () => {
+    const user = userEvent.setup();
+    const groups: CommandGroupConfig[] = [
+      {
+        id: "orders",
+        label: "Pedidos",
+        items: [
+          {
+            id: "new",
+            label: "Novo pedido",
+            dialog: { title: "Novo pedido", children: <p>Itens do pedido</p> },
+          },
+        ],
+      },
+    ];
+    render(
+      <KitProvider>
+        <CommandPalette groups={groups} />
+      </KitProvider>,
+    );
+
+    await user.keyboard("{Control>}k{/Control}");
+    await user.click(await screen.findByRole("option", { name: "Novo pedido" }));
+    const dialog = await screen.findByRole("dialog", { name: "Novo pedido" });
+    expect(within(dialog).getByText("Itens do pedido")).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("combobox")).not.toBeInTheDocument());
+  });
 });

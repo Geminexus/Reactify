@@ -140,7 +140,15 @@ export interface KitComponentDefaults {
   ActionMenu: PickDefaults<ActionMenuProps, "rounded" | "className" | "classNames">;
   Alert: PickDefaults<
     AlertProps,
-    "variant" | "color" | "density" | "rounded" | "border" | "closable" | "className" | "classNames"
+    | "variant"
+    | "color"
+    | "density"
+    | "rounded"
+    | "border"
+    | "closable"
+    | "className"
+    | "classNames"
+    | "slots"
   >;
   AppBar: PickDefaults<
     AppBarProps,
@@ -266,7 +274,7 @@ export interface KitComponentDefaults {
   >;
   Dialog: PickDefaults<
     DialogProps,
-    "size" | "mobile" | "fullscreen" | "closable" | "className" | "classNames"
+    "size" | "mobile" | "fullscreen" | "closable" | "className" | "classNames" | "slots"
   >;
   Drawer: PickDefaults<
     DrawerProps,
@@ -363,7 +371,7 @@ export interface KitComponentDefaults {
     | "classNames"
     | "slots"
   >;
-  Popover: PickDefaults<PopoverProps, "offset" | "className" | "classNames">;
+  Popover: PickDefaults<PopoverProps, "offset" | "className" | "classNames" | "slots">;
   Progress: PickDefaults<ProgressProps, "type" | "size" | "color" | "className" | "classNames">;
   QueryState: PickDefaults<
     QueryStateProps<never>,

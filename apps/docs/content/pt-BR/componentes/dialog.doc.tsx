@@ -140,7 +140,7 @@ export default defineComponentDoc({
     props: [
       {
         title: "Formulário e fechar por dentro",
-        text: 'Com `onSubmit`, corpo e rodapé viram um `<form>`: Enter num campo ou o botão `type="submit"` envia, sem recarregar a página. `actions` e `children` em função recebem `{ close }`, que fecha sem estado no app.',
+        text: 'Com `onSubmit`, corpo e rodapé viram um `<form>`: Enter num campo ou o botão `type="submit"` envia, sem recarregar a página. `actions` e `children` em função recebem `{ close }`, que fecha sem estado no app. `slots.header` troca o conteúdo do cabeçalho (um selo ao lado do título) e recebe `renderTitle`, `renderDescription` e `renderDefault`: desenhe o título do kit, que dá nome ao diálogo.',
         example: exampleRef("dialog-nova-tarefa", { "nova-tarefa.tsx": novaTarefa }, "wide"),
       },
       {

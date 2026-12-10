@@ -225,3 +225,60 @@ describe("Alert atributos da raiz", () => {
     expect(root).toHaveAttribute("data-slot", "alert");
   });
 });
+
+describe("Alert slots", () => {
+  it("slots.icon dos padrões troca o ícone de um tom e mantém o dos outros", () => {
+    render(
+      <KitDefaults
+        value={{
+          Alert: {
+            slots: {
+              icon: ({ tone }, renderDefault) =>
+                tone === "danger" ? <svg data-testid="icone-proprio" /> : renderDefault(),
+            },
+          },
+        }}
+      >
+        <Alert tone="danger" title="Falha no envio" />
+        <Alert tone="info" icon={<svg data-testid="icone-info" />} title="Novo recurso" />
+      </KitDefaults>,
+    );
+    expect(screen.getByTestId("icone-proprio")).toBeInTheDocument();
+    expect(screen.getByTestId("icone-info")).toBeInTheDocument();
+  });
+
+  it("slots.title envolve o texto no elemento do kit", () => {
+    render(
+      <Alert
+        headingLevel={3}
+        title="Custo perto do limite"
+        slots={{ title: ({ title }) => <>{title} (90%)</> }}
+      />,
+    );
+    expect(screen.getByRole("heading", { level: 3 })).toHaveTextContent(
+      "Custo perto do limite (90%)",
+    );
+  });
+
+  it("slots.close troca o X e o close do slot fecha o aviso", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    render(
+      <Alert
+        title="Custo perto do limite"
+        closable
+        onOpenChange={onOpenChange}
+        slots={{
+          close: ({ close, label }) => (
+            <button type="button" onClick={close}>
+              {label} agora
+            </button>
+          ),
+        }}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Dispensar aviso agora" }));
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
+  });
+});

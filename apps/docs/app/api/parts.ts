@@ -90,7 +90,7 @@ interface PartsEntry<K extends KitComponentName> {
 export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
   ActionBar: { where: "ActionBar", parts: actionBarParts, root: true, slots: false },
   ActionMenu: { where: "ActionMenu", parts: actionMenuParts, root: true, slots: false },
-  Alert: { where: "Alert", parts: alertParts, root: true, slots: false },
+  Alert: { where: "Alert", parts: alertParts, root: true, slots: true },
   AppBar: { where: "AppBar", parts: appBarParts, root: true, slots: true },
   AppShell: { where: "AppShell", parts: appShellParts, root: true, slots: false },
   AutocompleteField: {
@@ -147,7 +147,7 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
     where: "Dialog, FormDialog e as confirmações",
     parts: dialogParts,
     root: true,
-    slots: false,
+    slots: true,
   },
   Drawer: { where: "Drawer", parts: drawerParts, root: true, slots: false },
   EmptyState: {
@@ -180,7 +180,7 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
   OtpField: { where: "campo otp", parts: otpFieldParts, root: false, slots: false },
   Page: { where: "Page", parts: pageParts, root: true, slots: true },
   Pagination: { where: "Pagination", parts: paginationParts, root: true, slots: true },
-  Popover: { where: "Popover", parts: popoverParts, root: true, slots: false },
+  Popover: { where: "Popover", parts: popoverParts, root: true, slots: true },
   Progress: { where: "Progress", parts: progressParts, root: true, slots: false },
   QueryState: { where: "QueryState", parts: queryStateParts, root: true, slots: true },
   RadioField: { where: "campo radio", parts: radioFieldParts, root: false, slots: false },

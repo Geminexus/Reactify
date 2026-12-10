@@ -853,3 +853,40 @@ describe.each([
     expect(dialog).toHaveAccessibleDescription("Dados do produto.");
   });
 });
+
+describe("Dialog: slots.header", () => {
+  it("o slot envolve o padrão e o diálogo segue nomeado e descrito", async () => {
+    setViewport(DESKTOP);
+    render(
+      <Harness
+        description="Dados do produto."
+        headingLevel={3}
+        slots={{
+          header: (_, renderDefault) => (
+            <>
+              <span>Rascunho</span>
+              {renderDefault()}
+            </>
+          ),
+        }}
+      />,
+    );
+    const dialog = await screen.findByRole("dialog", { name: "Editar produto" });
+    expect(dialog).toHaveAccessibleDescription("Dados do produto.");
+    expect(within(dialog).getByRole("heading", { level: 3 })).toHaveTextContent("Editar produto");
+    expect(within(dialog).getByText("Rascunho")).toBeInTheDocument();
+  });
+
+  it("slot que não desenha o título avisa em dev", async () => {
+    setViewport(DESKTOP);
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<Harness slots={{ header: ({ title }) => <p>{title}</p> }} />);
+    await screen.findByRole("dialog");
+    await waitFor(() =>
+      expect(error).toHaveBeenCalledWith(
+        expect.stringContaining("o `slots.header` não desenhou o título do kit"),
+      ),
+    );
+    error.mockRestore();
+  });
+});

@@ -16,7 +16,13 @@ import {
 import { IconSlot } from "../../../lib/icon-slot";
 import { withoutBreakpoints, type Responsive } from "../../../lib/breakpoints";
 import { useResponsiveClasses, type ResponsiveTables } from "../../../lib/responsive-classes";
-import type { ClassNames, StateAttribute } from "../../../lib/customization";
+import {
+  hasContent,
+  renderSlot,
+  type ClassNames,
+  type Slots,
+  type StateAttribute,
+} from "../../../lib/customization";
 import { headingTag } from "../../../lib/heading";
 import { cn } from "../../../lib/utils";
 import { useKit } from "../../../lib/kit-provider";
@@ -232,6 +238,19 @@ export const alertStates = [
   },
 ] as const satisfies readonly StateAttribute<AlertPart>[];
 
+/** O que cada slot do Alert recebe (`slots`). */
+export interface AlertSlotMap {
+  /** O conteúdo da casa do ícone: o ícone em vigor (o do tom, ou o `icon`). */
+  icon: { tone: AlertTone; icon: ReactNode };
+  /** O conteúdo do título, dentro do elemento do kit (o do `headingLevel`). */
+  title: { title: ReactNode };
+  /**
+   * O X inteiro (com `closable`): `close` pede fechar como o X do kit (a
+   * saída, o `onOpenChange`), e `label` é o nome acessível padrão dele.
+   */
+  close: { close: () => void; label: string };
+}
+
 // O que a raiz (`motion.div`) controla: o arrasto e a animação são do kit, e
 // `title`, `color` e `children` são props do aviso, não atributos nativos.
 type AlertNativeProps = Omit<
@@ -331,6 +350,18 @@ export interface AlertProps extends AlertNativeProps, KitCommonProps {
   onExited?: () => void;
   /** Nome acessível do X. Padrão: o `dismissAlert` das mensagens do kit. */
   dismissLabel?: string;
+  /**
+   * Conteúdo das partes, com o padrão em `renderDefault`: `icon` (o que vai
+   * na casa do ícone, que o kit mantém com a medida e o alinhamento), `title`
+   * (o texto, dentro do elemento do título) e `close` (o X inteiro, com o
+   * `close` do kit). O slot desenha a parte mesmo sem a prop (`icon` com
+   * `false`, sem `title`); `null` a tira. Aceita padrão pelo `KitDefaults`
+   * (chave `Alert`): um ícone próprio por tom em todo o app, por exemplo.
+   *
+   * @example
+   * slots={{ icon: ({ tone }, renderDefault) => (tone === "danger" ? <ShieldAlertIcon /> : renderDefault()) }}
+   */
+  slots?: Slots<AlertSlotMap>;
 }
 
 /**
@@ -343,6 +374,7 @@ export interface AlertProps extends AlertNativeProps, KitCommonProps {
  *
  * Partes (`alertParts`): `icon`, `title`, `content`, `actions` e `close`.
  * `className` é o aviso; `className` e `classNames` somam aos dos padrões.
+ * `slots` troca o conteúdo do ícone, do título e o X, com `renderDefault`.
  * As props nativas de `div` e a `ref` chegam à raiz; estados em `alertStates`.
  */
 export function Alert(allProps: AlertProps) {
@@ -366,6 +398,7 @@ export function Alert(allProps: AlertProps) {
     onOpenChange,
     onExited,
     dismissLabel,
+    slots,
     ref,
     style,
     onPointerDown,
@@ -406,6 +439,9 @@ export function Alert(allProps: AlertProps) {
   } = useAlertDismiss({ open, setOpen, closable, onExited, onPointerDown, ref });
   // Ícone padrão de cada tom (`icons` do kit): a cor nunca é a única pista do tom.
   const iconNode = icon === false ? null : (icon ?? icons[tone]);
+  const iconContent = renderSlot(slots?.icon, { tone, icon: iconNode }, () => iconNode);
+  const titleContent =
+    title || slots?.title !== undefined ? renderSlot(slots?.title, { title }, () => title) : null;
 
   const Title = headingLevel ? headingTag(headingLevel) : "div";
 
@@ -447,18 +483,18 @@ export function Alert(allProps: AlertProps) {
       onDragStart={onDragStart}
       onDragEnd={handleDragEnd}
     >
-      {iconNode && (
+      {hasContent(iconContent) && (
         <IconSlot slot="alert-icon" className={cn("h-5", classNames?.icon)}>
-          {iconNode}
+          {iconContent}
         </IconSlot>
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        {title && (
+        {hasContent(titleContent) && (
           <Title
             data-slot="alert-title"
             className={cn("font-semibold break-words", classNames?.title)}
           >
-            {title}
+            {titleContent}
           </Title>
         )}
         {children && (
@@ -475,20 +511,25 @@ export function Alert(allProps: AlertProps) {
           </div>
         )}
       </div>
-      {closable && (
-        // A margem negativa encaixa o alvo de toque (44px no celular) no
-        // respiro do aviso, sem aumentar a altura dele.
-        <Button
-          variant="text"
-          color="neutral"
-          size="icon"
-          aria-label={dismissLabel ?? messages.dismissAlert}
-          className={cn("text-current", closeDensity, classNames?.close)}
-          onClick={() => requestClose()}
-        >
-          {icons.close}
-        </Button>
-      )}
+      {closable &&
+        renderSlot(
+          slots?.close,
+          { close: () => requestClose(), label: dismissLabel ?? messages.dismissAlert },
+          () => (
+            // A margem negativa encaixa o alvo de toque (44px no celular) no
+            // respiro do aviso, sem aumentar a altura dele.
+            <Button
+              variant="text"
+              color="neutral"
+              size="icon"
+              aria-label={dismissLabel ?? messages.dismissAlert}
+              className={cn("text-current", closeDensity, classNames?.close)}
+              onClick={() => requestClose()}
+            >
+              {icons.close}
+            </Button>
+          ),
+        )}
     </motion.div>
   );
 }

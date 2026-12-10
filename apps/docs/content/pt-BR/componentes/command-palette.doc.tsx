@@ -108,7 +108,7 @@ export default defineComponentDoc({
       },
       {
         title: "Descrição, sinônimos e motivo",
-        text: 'Cada comando é uma `ActionConfig`. `description` é a segunda linha e entra na busca; `keywords` são sinônimos nunca mostrados ("apagar" acha Excluir). O `disabled` com texto mostra o motivo no lugar da descrição, e o `confirm` pergunta antes de rodar. O `destructive` pinta o comando no tom de erro e o leva para o fim do grupo (e dos Recentes). Com o `label` em nó, o `textValue` é o texto da busca e o nome do comando; o título do grupo também aceita nó. `itemProps` põe eventos e `data-*` em cada comando, `slotProps.listItem` ajusta o conteúdo dele, e props nativas e `ref` vão ao quadro do diálogo. Busque "boleto" ou "apagar".',
+        text: 'Cada comando é uma `ActionConfig`. `description` é a segunda linha e entra na busca; `keywords` são sinônimos nunca mostrados ("apagar" acha Excluir). O `disabled` com texto mostra o motivo no lugar da descrição, e o `confirm` pergunta antes de rodar. O `destructive` pinta o comando no tom de erro e o leva para o fim do grupo (e dos Recentes). Com o `label` em nó, o `textValue` é o texto da busca e o nome do comando; o título do grupo também aceita nó. `itemProps` põe eventos e `data-*` em cada comando, `slotProps.listItem` ajusta o conteúdo dele, `slots.item` o troca (com `renderDefault`), e props nativas e `ref` vão ao quadro do diálogo. Busque "boleto" ou "apagar".',
         example: exampleRef("command-palette-descricao-e-motivo", {
           "descricao-e-motivo.tsx": descricaoEMotivo,
         }),

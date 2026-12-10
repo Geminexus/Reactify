@@ -25,12 +25,12 @@ import {
   DrawerTitle,
 } from "../../../primitives/drawer";
 import type { HeadingLevel } from "../../../foundations/vocabulary";
-import { hasContent, type ClassNames } from "../../../lib/customization";
+import { hasContent, renderSlot, type ClassNames } from "../../../lib/customization";
 import { headingRender } from "../../../lib/heading";
 import { useKit } from "../../../lib/kit-provider";
 import { useScrollRegion } from "../../../lib/use-scroll-region";
 import { cn } from "../../../lib/utils";
-import type { DialogPart, DialogProps } from "./dialog";
+import type { DialogHeaderSlot, DialogPart, DialogProps } from "./dialog";
 import type { ChangeDetails, DialogPopupProps } from "./dialog-internals";
 import { SheetHandle } from "./sheet-handle";
 
@@ -121,6 +121,8 @@ export interface DialogFrameProps {
   titleId: string;
   description: ReactNode;
   headingLevel: HeadingLevel | undefined;
+  /** O `slots.header` do Dialog (o conteúdo do cabeçalho). */
+  headerSlot: NonNullable<DialogProps["slots"]>["header"];
   closable: boolean;
   loading: boolean;
   body: ReactNode;
@@ -155,6 +157,7 @@ export function DialogSheet({
   titleId,
   description,
   headingLevel,
+  headerSlot,
   closable,
   loading,
   body,
@@ -209,6 +212,7 @@ export function DialogSheet({
             titleId={titleId}
             description={description}
             headingLevel={headingLevel}
+            headerSlot={headerSlot}
             closable={closable}
             loading={loading}
             classNames={classNames}
@@ -269,6 +273,7 @@ export function DialogBox({
   titleId,
   description,
   headingLevel,
+  headerSlot,
   closable,
   loading,
   body,
@@ -304,18 +309,25 @@ export function DialogBox({
         >
           {/* Sem o X, o título usa a largura que ele reservava. */}
           <DialogHeader className={cn(closable ? "pr-16" : "pr-6", "pl-6", classNames?.header)}>
-            <DialogTitle
-              id={titleId}
-              render={headingRender(headingLevel)}
-              className={cn("text-title leading-snug text-balance", classNames?.title)}
-            >
-              {title}
-            </DialogTitle>
-            {hasContent(description) && (
-              <DialogDescription render={<div />} className={classNames?.description}>
-                {description}
-              </DialogDescription>
-            )}
+            {headerContent(headerSlot, {
+              title,
+              description,
+              renderTitle: () => (
+                <DialogTitle
+                  id={titleId}
+                  render={headingRender(headingLevel)}
+                  className={cn("text-title leading-snug text-balance", classNames?.title)}
+                >
+                  {title}
+                </DialogTitle>
+              ),
+              renderDescription: () =>
+                hasContent(description) && (
+                  <DialogDescription render={<div />} className={classNames?.description}>
+                    {description}
+                  </DialogDescription>
+                ),
+            })}
           </DialogHeader>
           {wrap(
             <>
@@ -384,11 +396,26 @@ function DialogBody({
   );
 }
 
+/**
+ * O conteúdo do cabeçalho: o `slots.header` (com `renderDefault`, o título e
+ * a descrição do kit) ou, sem ele, o título e a descrição. O invólucro (o
+ * recuo, o lugar do X) fica com quem chama.
+ */
+function headerContent(slot: DialogFrameProps["headerSlot"], vars: DialogHeaderSlot): ReactNode {
+  return renderSlot(slot, vars, () => (
+    <>
+      {vars.renderTitle()}
+      {vars.renderDescription()}
+    </>
+  ));
+}
+
 interface SheetHeaderProps {
   title: ReactNode;
   titleId: string;
   description?: ReactNode;
   headingLevel?: HeadingLevel;
+  headerSlot: DialogFrameProps["headerSlot"];
   closable: boolean;
   loading: boolean;
   classNames?: ClassNames<DialogPart>;
@@ -400,6 +427,7 @@ function SheetHeader({
   titleId,
   description,
   headingLevel,
+  headerSlot,
   closable,
   loading,
   classNames,
@@ -411,23 +439,30 @@ function SheetHeader({
     >
       {/* O cabeçalho do primitivo centraliza no eixo vertical; o título fica
           à esquerda, como a descrição. */}
-      <DrawerTitle
-        data-slot="dialog-title"
-        id={titleId}
-        render={headingRender(headingLevel)}
-        className={cn("text-left text-title leading-snug text-balance", classNames?.title)}
-      >
-        {title}
-      </DrawerTitle>
-      {hasContent(description) && (
-        <DrawerDescription
-          render={<div />}
-          data-slot="dialog-description"
-          className={cn("text-left", classNames?.description)}
-        >
-          {description}
-        </DrawerDescription>
-      )}
+      {headerContent(headerSlot, {
+        title,
+        description,
+        renderTitle: () => (
+          <DrawerTitle
+            data-slot="dialog-title"
+            id={titleId}
+            render={headingRender(headingLevel)}
+            className={cn("text-left text-title leading-snug text-balance", classNames?.title)}
+          >
+            {title}
+          </DrawerTitle>
+        ),
+        renderDescription: () =>
+          hasContent(description) && (
+            <DrawerDescription
+              render={<div />}
+              data-slot="dialog-description"
+              className={cn("text-left", classNames?.description)}
+            >
+              {description}
+            </DrawerDescription>
+          ),
+      })}
       {closable && <CloseButton sheet disabled={loading} className={classNames?.close} />}
     </DrawerHeader>
   );

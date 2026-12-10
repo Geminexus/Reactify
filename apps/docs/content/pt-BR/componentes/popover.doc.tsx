@@ -103,7 +103,7 @@ export default defineComponentDoc({
       },
       {
         title: "Sem título",
-        text: "Quando o conteúdo se explica (uma paleta de cores), o painel fica sem cabeçalho, e o `label` dá o nome lido pelo leitor de tela. Sem `title` nem `label`, o kit avisa em desenvolvimento.",
+        text: "Quando o conteúdo se explica (uma paleta de cores), o painel fica sem cabeçalho, e o `label` dá o nome lido pelo leitor de tela. Sem `title` nem `label`, o kit avisa em desenvolvimento. `slots.header` troca o conteúdo do cabeçalho (com `renderTitle`, `renderDescription` e `renderDefault`), mesmo sem `title`.",
         example: exampleRef("popover-cor-da-etiqueta", { "cor-da-etiqueta.tsx": corDaEtiqueta }),
       },
       {

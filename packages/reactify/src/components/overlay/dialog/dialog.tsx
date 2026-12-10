@@ -1,6 +1,7 @@
-import { useId, type ComponentProps, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, type ComponentProps, type FormEvent, type ReactNode } from "react";
 
-import { type ClassNames, type StateAttribute } from "../../../lib/customization";
+import { type ClassNames, type Slots, type StateAttribute } from "../../../lib/customization";
+import { warnOnce } from "../../../lib/dev-warning";
 import type { HeadingLevel } from "../../../foundations/vocabulary";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
@@ -29,6 +30,23 @@ export interface DialogControls {
    * `confirmOnClose`.
    */
   close: () => void;
+}
+
+/**
+ * O que o `slots.header` recebe: o `title` e a `description` dados e as peças
+ * do kit prontas, para reaproveitar uma delas no desenho próprio.
+ */
+export interface DialogHeaderSlot {
+  title: ReactNode;
+  description: ReactNode;
+  /**
+   * O título do kit: o elemento do `headingLevel`, com o id que dá nome ao
+   * diálogo (e à região do corpo que rola). Desenhe-o no slot, ou o diálogo
+   * fica sem nome acessível (avisa em dev).
+   */
+  renderTitle: () => ReactNode;
+  /** A descrição do kit, ligada como descrição acessível; nada sem `description`. */
+  renderDescription: () => ReactNode;
 }
 
 /** Conteúdo do diálogo: um nó, ou uma função que recebe os `DialogControls`. */
@@ -158,6 +176,23 @@ export interface DialogProps extends Omit<
    * `dialogStates` (`data-fullscreen`, `data-maximized`, `data-refused`…).
    */
   classNames?: ClassNames<DialogPart>;
+  /**
+   * Conteúdo das partes. `header`: o conteúdo do cabeçalho inteiro (um selo
+   * ou um ícone ao lado do título, um passo acima dele). Recebe o `title`, a
+   * `description` e as peças do kit (`renderTitle`, `renderDescription`) e o
+   * padrão (`renderDefault`, os dois juntos). O kit mantém a faixa do
+   * cabeçalho (o recuo, o lugar do X) e a parte `header` do `classNames`.
+   * Aceita padrão pelo `KitDefaults` (chave `Dialog`).
+   *
+   * @example
+   * slots={{ header: ({ renderTitle, renderDescription }) => (
+   *   <>
+   *     <div className="flex items-center gap-2">{renderTitle()}<Badge>Rascunho</Badge></div>
+   *     {renderDescription()}
+   *   </>
+   * ) }}
+   */
+  slots?: Slots<{ header: DialogHeaderSlot }>;
 }
 
 /** As partes do Dialog que aceitam classe em `classNames`. */
@@ -294,6 +329,7 @@ export function Dialog(allProps: DialogProps) {
     role = "dialog",
     className,
     classNames,
+    slots,
     breakpointsOf,
     ref,
     ...popupRest
@@ -324,6 +360,7 @@ export function Dialog(allProps: DialogProps) {
     confirmOnClose,
   });
   const { refusal, setConfirming } = state;
+  useTitleGuard(open, popup, titleId, slots?.header !== undefined);
 
   // Fechar explícito: não pergunta, como o Cancelar.
   const controls: DialogControls = { close: () => setOpen(false) };
@@ -344,6 +381,7 @@ export function Dialog(allProps: DialogProps) {
     titleId,
     description,
     headingLevel,
+    headerSlot: slots?.header,
     closable,
     loading,
     body: typeof children === "function" ? children(controls) : children,
@@ -384,6 +422,25 @@ export function Dialog(allProps: DialogProps) {
     );
   }
   return <DialogBox {...frame} fullscreen={isFullscreen} sizeClassName={sizeClassName} />;
+}
+
+/**
+ * Em dev, com `slots.header`: aberto, o diálogo sem o título do kit (o
+ * `renderTitle` do slot) nem `aria-label` fica sem nome acessível, e avisa.
+ */
+function useTitleGuard(
+  open: boolean,
+  popup: HTMLElement | null,
+  titleId: string,
+  slotted: boolean,
+) {
+  useEffect(() => {
+    if (!open || !popup || !slotted) return;
+    if (popup.hasAttribute("aria-label") || document.getElementById(titleId)) return;
+    warnOnce(
+      "Dialog: o `slots.header` não desenhou o título do kit, e o diálogo ficou sem nome acessível. Chame `renderTitle()` (ou `renderDefault()`) no slot, ou passe `aria-label`.",
+    );
+  }, [open, popup, titleId, slotted]);
 }
 
 interface DiscardConfirmationProps {

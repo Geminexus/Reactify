@@ -1,7 +1,7 @@
 import type { ComponentPropsWithRef, ReactElement, ReactNode } from "react";
 
 import type { HeadingLevel } from "../../../foundations/vocabulary";
-import { hasContent, type ClassNames } from "../../../lib/customization";
+import { hasContent, renderSlot, type ClassNames, type Slots } from "../../../lib/customization";
 import { headingRender } from "../../../lib/heading";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults } from "../../../lib/kit-defaults";
@@ -21,6 +21,22 @@ import { useTooltipDelay } from "../tooltip/tooltip-group";
 export interface PopoverControls {
   /** Fecha o popover (o Aplicar de um filtro, a escolha de uma cor). */
   close: () => void;
+}
+
+/**
+ * O que o `slots.header` recebe: o `title` e a `description` dados e as peças
+ * do kit prontas, para reaproveitar uma delas no desenho próprio.
+ */
+export interface PopoverHeaderSlot {
+  title: ReactNode;
+  description: ReactNode;
+  /**
+   * O título do kit (o elemento do `headingLevel`, que dá nome ao painel);
+   * nada sem `title`. Slot que não o desenha passa o nome pelo `label`.
+   */
+  renderTitle: () => ReactNode;
+  /** A descrição do kit, ligada como descrição acessível; nada sem `description`. */
+  renderDescription: () => ReactNode;
 }
 
 export interface PopoverOwnProps {
@@ -70,6 +86,19 @@ export interface PopoverOwnProps {
    * A parte que não aparece (a descrição sem texto) não recebe classe.
    */
   classNames?: ClassNames<PopoverPart>;
+  /**
+   * Conteúdo das partes. `header`: o conteúdo do cabeçalho inteiro (um ícone
+   * ao lado do título, um link "Limpar" no canto). Recebe o `title`, a
+   * `description`, as peças do kit (`renderTitle`, `renderDescription`) e o
+   * padrão (`renderDefault`, os dois juntos). O kit mantém a faixa do
+   * cabeçalho e a parte `header` do `classNames`; o slot desenha o cabeçalho
+   * mesmo sem `title` (passe `label` para o nome), e `null` o tira. Aceita
+   * padrão pelo `KitDefaults` (chave `Popover`).
+   *
+   * @example
+   * slots={{ header: (_, renderDefault) => <div className="flex justify-between">{renderDefault()}<ClearButton /></div> }}
+   */
+  slots?: Slots<{ header: PopoverHeaderSlot }>;
 }
 
 /**
@@ -114,6 +143,7 @@ export function Popover(allProps: PopoverProps) {
     openOnHover = false,
     className,
     classNames,
+    slots,
     ...rootProps
   } = useKitDefaults("Popover", allProps);
   const delay = useTooltipDelay();
@@ -132,6 +162,36 @@ export function Popover(allProps: PopoverProps) {
   const controls: PopoverControls = { close: () => setOpen(false) };
   const body = typeof children === "function" ? children(controls) : children;
   const hasDescription = hasContent(description);
+  const headerVars: PopoverHeaderSlot = {
+    title,
+    description,
+    renderTitle: () =>
+      hasTitle && (
+        <PopoverTitle
+          render={headingRender(headingLevel)}
+          className={cn("text-ui", classNames?.title)}
+        >
+          {title}
+        </PopoverTitle>
+      ),
+    renderDescription: () =>
+      hasDescription && (
+        <PopoverDescription render={<div />} className={cn("text-meta", classNames?.description)}>
+          {description}
+        </PopoverDescription>
+      ),
+  };
+  // O slot desenha o cabeçalho mesmo sem título; o nó `null` o tira.
+  const headerSlot = slots?.header;
+  const header =
+    headerSlot !== undefined || hasTitle || hasDescription
+      ? renderSlot(headerSlot, headerVars, () => (
+          <>
+            {headerVars.renderTitle()}
+            {headerVars.renderDescription()}
+          </>
+        ))
+      : null;
   return (
     <PopoverRoot open={open} onOpenChange={(next) => setOpen(next)}>
       <PopoverTrigger render={trigger} openOnHover={openOnHover} delay={delay} />
@@ -142,29 +202,17 @@ export function Popover(allProps: PopoverProps) {
         side={side}
         align={align}
         sideOffset={offset}
-        // Sem título, o nome vem do `label`; o `aria-label` do app vale nos dois casos.
-        aria-label={hasTitle ? rootProps["aria-label"] : (label ?? rootProps["aria-label"])}
+        // Sem título (ou com o cabeçalho num slot, que pode não desenhá-lo), o
+        // nome vem do `label`; o `aria-label` do app vale nos dois casos.
+        aria-label={
+          hasTitle && headerSlot === undefined
+            ? rootProps["aria-label"]
+            : (label ?? rootProps["aria-label"])
+        }
         className={cn("max-w-[calc(100vw-2rem)]", className)}
       >
-        {(hasTitle || hasDescription) && (
-          <PopoverHeader className={classNames?.header}>
-            {hasTitle && (
-              <PopoverTitle
-                render={headingRender(headingLevel)}
-                className={cn("text-ui", classNames?.title)}
-              >
-                {title}
-              </PopoverTitle>
-            )}
-            {hasDescription && (
-              <PopoverDescription
-                render={<div />}
-                className={cn("text-meta", classNames?.description)}
-              >
-                {description}
-              </PopoverDescription>
-            )}
-          </PopoverHeader>
+        {hasContent(header) && (
+          <PopoverHeader className={classNames?.header}>{header}</PopoverHeader>
         )}
         {body}
       </PopoverContent>
