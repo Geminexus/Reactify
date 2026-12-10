@@ -373,18 +373,11 @@ export function Pagination(allProps: PaginationProps) {
   const isFirst = page <= 1;
   const isLast = page >= pageCount;
   // Os números (e, em `numbers`, as bordas) só a partir de `sm`, e só se a
-  // janela cabe; senão, o resumo no lugar deles. O resumo fica sempre montado
-  // (é a única região viva): com a janela à vista, vira `sr-only`, e a posição
-  // segue lida e anunciada em toda largura.
+  // janela cabe; senão, o resumo no lugar deles.
   const windowClass = fits ? "hidden sm:block" : "hidden";
   const edgeItemClass = isNumbers ? windowClass : undefined;
-
   const summaryText = () =>
     layout === "edges" ? messages.pageOfShort(page, pageCount) : messages.pageOf(page, pageCount);
-  const summaryClass =
-    layout === "arrows"
-      ? "sr-only"
-      : cn("min-w-0 px-2 text-center text-ui tabular-nums", isNumbers && fits && "sm:sr-only");
 
   return (
     <PaginationRoot
@@ -420,7 +413,7 @@ export function Pagination(allProps: PaginationProps) {
         </PaginationItem>
         <PaginationItem
           data-slot="pagination-summary"
-          className={cn(summaryClass, classNames?.summary)}
+          className={cn(summaryClass(layout, fits), classNames?.summary)}
           aria-live="polite"
         >
           {renderSlot(slots?.summary, { page, pageCount }, summaryText)}
@@ -471,6 +464,17 @@ export function Pagination(allProps: PaginationProps) {
         )}
       </PaginationContent>
     </PaginationRoot>
+  );
+}
+
+// O resumo fica sempre montado (é a única região viva): em `arrows`, e em
+// `numbers` com a janela à vista, vira `sr-only`, e a posição segue lida e
+// anunciada em toda largura.
+function summaryClass(layout: string, fits: boolean): string {
+  if (layout === "arrows") return "sr-only";
+  return cn(
+    "min-w-0 px-2 text-center text-ui tabular-nums",
+    layout === "numbers" && fits && "sm:sr-only",
   );
 }
 
