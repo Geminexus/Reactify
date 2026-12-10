@@ -24,7 +24,12 @@ export interface FieldPopupProps {
   inputRef: RefObject<HTMLInputElement | null>;
   header?: FieldPopupContent;
   footer?: FieldPopupContent;
-  /** O que o conteúdo em função recebe; o campo monta (o `clear` difere entre os campos). */
+  /**
+   * O que o conteúdo em função recebe; o campo monta (o `clear` difere entre
+   * os campos). O `close` do campo só fecha: o painel soma a volta do foco ao
+   * input no `close` que entrega ao conteúdo e usa o `close` puro no Tab que
+   * sai da última ação.
+   */
   controls: FieldPopupControls;
   /** O texto do painel sem itens (o `ComboboxEmpty`). */
   empty?: ReactNode;
@@ -43,16 +48,27 @@ function popupTabbables(popup: HTMLElement): HTMLElement[] {
   return tabbable(popup, { displayCheck: "full-native" }) as HTMLElement[];
 }
 
+/** Conteúdo que desenha algo: `null`, `undefined`, booleano e `""` não abrem a faixa. */
+function hasContent(node: ReactNode): boolean {
+  return node != null && typeof node !== "boolean" && node !== "";
+}
+
 /**
- * O próximo elemento da página que recebe foco com Tab depois do `input`,
- * sem contar o painel (que está num portal, no fim do `body`).
+ * O próximo elemento que recebe foco com Tab depois do `input`, sem contar o
+ * painel (que está num portal, no fim do `body`) nem as guardas de foco do
+ * Base UI. A busca fica no contêiner de foco do campo: o diálogo em volta,
+ * se houver (onde o Tab dá a volta, como na trava do diálogo), senão o
+ * `body`.
  */
 function nextTabbableAfter(input: HTMLElement, popup: HTMLElement): HTMLElement | undefined {
-  const list = tabbable(input.ownerDocument.body, { displayCheck: "full-native" }).filter(
-    (element) => !popup.contains(element),
+  const dialog = input.closest<HTMLElement>('[role="dialog"], [role="alertdialog"]');
+  const container = dialog ?? input.ownerDocument.body;
+  const list = tabbable(container, { displayCheck: "full-native" }).filter(
+    (element) => !popup.contains(element) && !element.hasAttribute("data-base-ui-focus-guard"),
   ) as HTMLElement[];
   const index = list.indexOf(input);
-  return index === -1 ? undefined : list[index + 1];
+  if (index === -1) return undefined;
+  return list[index + 1] ?? (dialog ? list[0] : undefined);
 }
 
 /**
@@ -69,10 +85,14 @@ function useTabIntoPopup(
   popupRef: RefObject<HTMLDivElement | null>,
   close: () => void,
 ) {
+  // Sem lista de dependências: o efeito acompanha a troca do elemento input.
+  // O ouvinte fica no documento, na subida, para correr depois do
+  // `onKeyDown` do app (o React escuta na raiz): o Tab já tratado fica.
   useEffect(() => {
     const input = inputRef.current;
     if (!input) return;
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.target !== input || event.defaultPrevented || event.isComposing) return;
       if (event.key !== "Tab" || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) {
         return;
       }
@@ -84,15 +104,16 @@ function useTabIntoPopup(
       event.preventDefault();
       first.focus();
     };
-    input.addEventListener("keydown", onKeyDown);
-    return () => input.removeEventListener("keydown", onKeyDown);
-  }, [inputRef, popupRef]);
+    const doc = input.ownerDocument;
+    doc.addEventListener("keydown", onKeyDown);
+    return () => doc.removeEventListener("keydown", onKeyDown);
+  });
 
   /** O Tab dentro do painel: as pontas voltam ao input ou seguem a página. */
   return (event: ReactKeyboardEvent<HTMLDivElement>) => {
     const popup = popupRef.current;
     const input = inputRef.current;
-    if (event.key !== "Tab" || !popup || !input) return;
+    if (event.key !== "Tab" || event.defaultPrevented || !popup || !input) return;
     const list = popupTabbables(popup);
     const target = event.target as HTMLElement;
     if (event.shiftKey && target === list[0]) {
@@ -100,7 +121,8 @@ function useTabIntoPopup(
       input.focus();
     } else if (!event.shiftKey && target === list[list.length - 1]) {
       const next = nextTabbableAfter(input, popup);
-      // O foco que sai do painel (portal) não o fecha no Base UI: fecha aqui.
+      // O foco que sai do painel (portal) não o fecha no Base UI: fecha aqui,
+      // sem devolver o foco ao input.
       close();
       if (!next) return;
       event.preventDefault();
@@ -139,8 +161,17 @@ export function FieldPopup({
   // O foco está no painel (cabeçalho ou rodapé): ao fechar, ele volta ao input.
   const focusInside = useRef(false);
   const onPopupKeyDown = useTabIntoPopup(inputRef, popupRef, controls.close);
-  const top = header === undefined ? undefined : resolveContent(header, controls);
-  const bottom = footer === undefined ? undefined : resolveContent(footer, controls);
+  // O `close` do conteúdo devolve o foco ao input mesmo quando o clique não
+  // focou o botão (Safari), sem depender do `finalFocus`.
+  const contentControls: FieldPopupControls = {
+    ...controls,
+    close: () => {
+      controls.close();
+      controls.focusInput();
+    },
+  };
+  const top = header === undefined ? undefined : resolveContent(header, contentControls);
+  const bottom = footer === undefined ? undefined : resolveContent(footer, contentControls);
   return (
     <ComboboxContent
       ref={popupRef}
@@ -157,7 +188,7 @@ export function FieldPopup({
       // A lista encolhe (e rola) entre o cabeçalho e o rodapé fixos.
       className={cn("flex flex-col *:data-[slot=combobox-list]:min-h-0", classNames?.popup)}
     >
-      {top != null && top !== false && (
+      {hasContent(top) && (
         <div
           data-slot={`${slot}-popup-header`}
           className={cn(
@@ -172,7 +203,7 @@ export function FieldPopup({
         {empty}
       </ComboboxEmpty>
       {children}
-      {bottom != null && bottom !== false && (
+      {hasContent(bottom) && (
         <div
           data-slot={`${slot}-popup-footer`}
           className={cn(
