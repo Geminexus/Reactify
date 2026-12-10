@@ -61,7 +61,8 @@ export interface PaginationProps extends Omit<ComponentProps<"nav">, "children">
    * O desenho (padrão `numbers`):
    * - `numbers`: janela de números com reticências a partir de `sm` (640px)
    *   de tela, se ela cabe na largura da peça; abaixo disso, ou numa coluna
-   *   estreita, só anterior, "Página X de Y" e próxima.
+   *   estreita, só anterior, "Página X de Y" e próxima. Com a janela à vista,
+   *   "Página X de Y" fica oculto, mas lido por leitor de tela.
    * - `arrows`: só anterior e próxima; "Página X de Y" fica oculto, mas lido
    *   por leitor de tela (`aria-live`).
    * - `edges`: primeira, anterior, "X de Y", próxima e última.
@@ -92,13 +93,15 @@ export interface PaginationProps extends Omit<ComponentProps<"nav">, "children">
    * (só a página atual, no lugar de `page`), `ellipsis` (as reticências) e
    * `summary` (o texto "X de Y"). Em `numbers`, os números, as reticências e
    * as bordas só aparecem a partir de `sm` (640px), quando a janela cabe na
-   * peça, e o `summary` no caso contrário, por classes responsivas do kit:
-   * para vencê-las, use a mesma variante (`sm:block`).
+   * peça, e o `summary` no caso contrário (com a janela à vista, ele segue
+   * montado como `sr-only`), por classes responsivas do kit: para vencê-las,
+   * use a mesma variante (`sm:block`, `sm:not-sr-only`).
    */
   classNames?: ClassNames<PaginationPart>;
   /**
-   * Conteúdo do `summary`, em todo desenho que o mostra (inclusive o
-   * `sr-only` de `arrows`); recebe `{ page, pageCount }` e o padrão.
+   * Conteúdo do `summary`, em todo desenho (inclusive o `sr-only` de `arrows`
+   * e o de `numbers` com a janela à vista); recebe `{ page, pageCount }` e o
+   * padrão.
    */
   slots?: Slots<{ summary: { page: number; pageCount: number } }>;
 }
@@ -370,7 +373,9 @@ export function Pagination(allProps: PaginationProps) {
   const isFirst = page <= 1;
   const isLast = page >= pageCount;
   // Os números (e, em `numbers`, as bordas) só a partir de `sm`, e só se a
-  // janela cabe; senão, o resumo no lugar deles.
+  // janela cabe; senão, o resumo no lugar deles. O resumo fica sempre montado
+  // (é a única região viva): com a janela à vista, vira `sr-only`, e a posição
+  // segue lida e anunciada em toda largura.
   const windowClass = fits ? "hidden sm:block" : "hidden";
   const edgeItemClass = isNumbers ? windowClass : undefined;
 
@@ -379,7 +384,7 @@ export function Pagination(allProps: PaginationProps) {
   const summaryClass =
     layout === "arrows"
       ? "sr-only"
-      : cn("min-w-0 px-2 text-center text-ui tabular-nums", isNumbers && fits && "sm:hidden");
+      : cn("min-w-0 px-2 text-center text-ui tabular-nums", isNumbers && fits && "sm:sr-only");
 
   return (
     <PaginationRoot
