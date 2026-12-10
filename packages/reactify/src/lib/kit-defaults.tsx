@@ -175,7 +175,7 @@ export interface KitComponentDefaults {
     "max" | "size" | "className" | "classNames" | "slots"
   >;
   Breadcrumbs: PickDefaults<BreadcrumbsProps, "maxItems" | "className" | "classNames" | "slots">;
-  BottomNav: PickDefaults<BottomNavProps, "className" | "classNames">;
+  BottomNav: PickDefaults<BottomNavProps, "className" | "classNames" | "more">;
   /**
    * `size` não inclui `icon`: o botão só de ícone o declara na instância, e o
    * padrão de tamanho não o alcança. O padrão vale para todo botão de texto
