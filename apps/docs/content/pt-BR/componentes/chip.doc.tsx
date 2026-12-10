@@ -119,7 +119,7 @@ export default defineComponentDoc({
       },
       {
         title: "Tamanho",
-        text: '`size="lg"` leva o chip à altura do `Button` `lg` (cerca de 51 px no celular, com a escala dele, e 40 px no desktop), com o texto no meio: use no chip que se toca no celular. Aceita valor por breakpoint. A etiqueta pequena é o carimbo compacto.',
+        text: '`size="lg"` leva o chip à altura do `Button` `lg` (12 passos de espaçamento no celular, 51,2 px com a escala 1,0667 dele, acima dos 44 px de toque; 10 passos de `sm:` em diante, 40 px a partir de `md`), com o texto no meio: use no chip que se toca no celular. Aceita valor por breakpoint. A etiqueta pequena é o carimbo compacto.',
         example: exampleRef("chip-tamanhos", { "tamanhos.tsx": tamanhos }),
       },
       {
