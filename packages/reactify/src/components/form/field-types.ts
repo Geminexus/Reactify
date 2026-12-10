@@ -115,6 +115,7 @@ export const searchFieldParts = [
   "popupFooter",
   "group",
   "option",
+  "media", // a casa de 32px da mídia do item padrão
   "empty",
 ] as const;
 export type SearchFieldPart = (typeof searchFieldParts)[number];
