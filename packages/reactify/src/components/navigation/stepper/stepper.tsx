@@ -8,7 +8,8 @@ import {
 } from "react";
 
 import { cn } from "../../../lib/utils";
-import type { ClassNames, Slots, StateAttribute } from "../../../lib/customization";
+import type { ClassNames, Slots, SlotProps, StateAttribute } from "../../../lib/customization";
+import type { ReasonTooltipProps } from "../../actions/button/button-parts";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
@@ -17,7 +18,7 @@ import { observeResize, resizeBatch } from "../../../lib/resize-store";
 import type { Responsive } from "../../../lib/breakpoints";
 import { useElementSize, useResponsiveValue } from "../../../lib/use-container-display";
 import { overflowsInline, useOverflowEdges } from "../../../hooks/use-overflow-edges";
-import { LinearStep, VerticalSteps, stepperRootClass } from "./stepper-parts";
+import { StepperStrip, VerticalSteps, stepperRootClass } from "./stepper-parts";
 import { StepperWizard } from "./stepper-wizard";
 
 export interface StepConfig {
@@ -33,7 +34,9 @@ export interface StepConfig {
    * `true` a tira do alcance (botão nativo desabilitado, quando clicável); um
    * texto é o motivo: a etapa clicável segue focável, mostra o motivo numa
    * dica (mouse, foco e toque), é lida com "Indisponível: <motivo>" e o clique
-   * não troca nada.
+   * não troca nada. Com `clickable="visited"` (ou `true`), a etapa `disabled`
+   * anterior à atual também vira botão, sempre inerte: com motivo, segue a
+   * regra acima; com `true`, é o botão nativo desabilitado.
    */
   disabled?: boolean | string;
   /** Mostra "Opcional" sob o título; não é um estado, convive com os demais. */
@@ -96,6 +99,12 @@ export interface StepSlotVars {
 
 /** Slots: `indicator` (o conteúdo da bolinha) e `content` (o bloco de texto inteiro da etapa). */
 export type StepperSlots = Slots<{ indicator: StepSlotVars; content: StepSlotVars }>;
+
+/** As subpeças do kit que o Stepper desenha, para o `slotProps`. */
+export interface StepperSlotProps {
+  /** A dica do motivo da etapa `disabled` com texto: `side`, `align`, `className`, `classNames`. */
+  tooltip: ReasonTooltipProps;
+}
 
 export interface StepperProps
   extends Omit<ComponentProps<"div">, "children" | "className" | "defaultValue">, KitCommonProps {
@@ -174,11 +183,14 @@ export interface StepperProps
    * Classes por parte (`stepperParts`): `step` (cada `li`), `indicator` (a
    * bolinha com o número, o ícone, o ✓ ou o perigo), `label` (o título),
    * `description` (a descrição) e `connector` (o fio entre etapas, incluindo o
-   * do topo no `compact`). O fio é cheio até a etapa atual, qualquer que seja o
+   * do topo no `compact`), `head` (a área da etapa, que é o botão quando ela é
+   * clicável), `optional` (o "Opcional") e `content` (o `StepConfig.content`). O fio é cheio até a etapa atual, qualquer que seja o
    * estado das etapas antes dela (também depois de uma com erro): a seta do
    * `horizontal`, o fio do topo do `compact` e a linha do `vertical` recebem
    * a mesma classe. No
-   * assistente, `panel` é a região do painel e `actions`, a linha de botões.
+   * assistente, `header` é o cabeçalho com a lista de etapas, `panel` é a
+   * região do painel e `actions`, a linha de botões. A etapa `disabled` com
+   * motivo leva `aria-disabled="true"`: é o gancho de estilo dela.
    */
   classNames?: ClassNames<StepperPart>;
   /**
@@ -189,6 +201,14 @@ export interface StepperProps
    * `renderDefault`.
    */
   slots?: StepperSlots;
+  /**
+   * Props das subpeças do kit (`StepperSlotProps`): `tooltip`, a dica do motivo
+   * da etapa `disabled` com texto.
+   *
+   * @example
+   * slotProps={{ tooltip: { side: "bottom" } }}
+   */
+  slotProps?: SlotProps<StepperSlotProps>;
 }
 
 /** As partes do Stepper que aceitam classe em `classNames`. */
@@ -198,12 +218,20 @@ export const stepperParts = [
   "label",
   "description",
   "connector",
+  "head",
+  "optional",
+  "content",
+  "header",
   "panel",
   "actions",
 ] as const;
 export type StepperPart = (typeof stepperParts)[number];
 
-/** Os atributos `data-*` estáveis do Stepper (`StateAttribute`), em cada `step`. */
+/**
+ * Os atributos `data-*` estáveis do Stepper (`StateAttribute`), em cada `step`.
+ * A etapa `disabled` com motivo leva também `aria-disabled="true"` no botão
+ * (gancho de estilo; `StateAttribute` só descreve `data-*`).
+ */
 export const stepperStates = [
   {
     part: "root",
@@ -348,18 +376,6 @@ function useHorizontalFits(
   return fits;
 }
 
-// No `horizontal`, cada fio parte de 64px e divide o aperto com o título (os
-// dois encolhem); o título nunca fica mais estreito que a palavra mais longa
-// dele e o fio não fica abaixo de 24px. Se ainda faltar espaço, a peça vira
-// `compact` (`useHorizontalFits`), e o `compact` que não cabe rola a faixa em
-// vez de sobrepor texto e fio. O `p-2` com `-m-2` deixa à vista o contorno de
-// foco da etapa clicável, que a rolagem cortaria; fica na faixa, e não na
-// raiz, para a margem e o padding do consumidor valerem (a raiz é
-// `flow-root`, então a margem negativa da faixa não colapsa com a dela). A
-// ponta com etapas escondidas esmaece em 24px, como nas abas.
-const scrollerClass =
-  "-m-2 overflow-x-auto overscroll-x-contain p-2 [mask-image:linear-gradient(to_right,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)] [--fade-end:0px] [--fade-start:0px]";
-
 /** Props que só valem no assistente (com `panel` em alguma etapa). */
 const wizardOnlyProps = [
   "canAdvance",
@@ -461,6 +477,7 @@ export function Stepper(allProps: StepperProps) {
     className,
     classNames,
     slots,
+    slotProps,
     clickable = false,
     canAdvance,
     onFinish,
@@ -528,7 +545,12 @@ export function Stepper(allProps: StepperProps) {
     "data-layout": StepperLayout;
     "data-overflow": "none" | "collapsed";
   } = wizard
-    ? { "data-slot": "stepper-header", "data-layout": drawn, "data-overflow": overflow }
+    ? {
+        "data-slot": "stepper-header",
+        "data-layout": drawn,
+        "data-overflow": overflow,
+        className: classNames?.header,
+      }
     : {
         ...rest,
         "data-slot": "stepper",
@@ -575,52 +597,29 @@ export function Stepper(allProps: StepperProps) {
         titleId={titleId}
         classNames={classNames}
         slots={slots}
+        tooltipProps={slotProps?.tooltip}
         rootProps={headerRoot}
       />,
     );
   }
 
-  const compact = drawn === "compact";
-  // Faixa que estoura sem etapa clicável não tem onde parar o Tab: o foco na
-  // própria faixa deixa rolar pelas setas do teclado. Focável, ela vira uma
-  // região com o nome da lista, para o leitor de tela não anunciar um foco mudo.
-  const focusableStrip = !clickables.includes(true) && (edges.start || edges.end);
   return wrap(
-    <div {...headerRoot} className={cn("flow-root", headerRoot.className)}>
-      <div
-        ref={setScroller}
-        data-slot="stepper-scroll"
-        onScroll={measure}
-        tabIndex={focusableStrip ? 0 : undefined}
-        role={focusableStrip ? "region" : undefined}
-        aria-label={focusableStrip ? listLabel : undefined}
-        className={cn(
-          scrollerClass,
-          "focus-visible:focus-outline-inset",
-          edges.start && "[--fade-start:--spacing(6)]",
-          edges.end && "[--fade-end:--spacing(6)]",
-        )}
-      >
-        {/* `min-w-min`: com estouro, a lista cresce até o mínimo das etapas e
-            a faixa rola, em vez de as etapas vazarem da lista. */}
-        <ol aria-label={listLabel} className={cn("flex min-w-min", compact ? "gap-6" : "gap-3")}>
-          {steps.map((step, index) => (
-            <LinearStep
-              key={step.id}
-              step={step}
-              status={statuses[index]}
-              index={index}
-              currentIndex={currentIndex}
-              last={index === steps.length - 1}
-              compact={compact}
-              onClick={handleClick(index)}
-              titleId={titleId(index)}
-              classNames={classNames}
-              slots={slots}
-            />
-          ))}
-        </ol>
-      </div>
-    </div>,
+    <StepperStrip
+      rootProps={headerRoot}
+      setScroller={setScroller}
+      edges={edges}
+      measure={measure}
+      steps={steps}
+      statuses={statuses}
+      currentIndex={currentIndex}
+      compact={drawn === "compact"}
+      label={listLabel}
+      clickable={clickables.includes(true)}
+      handleClick={handleClick}
+      titleId={titleId}
+      classNames={classNames}
+      slots={slots}
+      tooltipProps={slotProps?.tooltip}
+    />,
   );
 }

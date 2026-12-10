@@ -1,13 +1,25 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
 
 import { cn } from "../../../lib/utils";
-import { hasContent, renderSlot, type ClassNames } from "../../../lib/customization";
+import {
+  hasContent,
+  renderSlot,
+  type ClassNames,
+  type SlotProps,
+} from "../../../lib/customization";
 import { disabledReasonText } from "../../../lib/disabled-reason";
 import { useKit } from "../../../lib/kit-provider";
 import { ReasonTooltip } from "../../actions/button/button-parts";
 import { KitIcon } from "../../../lib/kit-icon";
 import type { KitMessages } from "../../../lib/messages";
-import type { StepConfig, StepperPart, StepperSlots, StepStatus } from "./stepper";
+import type { OverflowEdges } from "../../../hooks/use-overflow-edges";
+import type {
+  StepConfig,
+  StepperPart,
+  StepperSlotProps,
+  StepperSlots,
+  StepStatus,
+} from "./stepper";
 
 /**
  * Classe da raiz do Stepper (solto ou assistente): a faixa que rola não dá à
@@ -38,6 +50,7 @@ const fillTransition = {
 export function ConnectorFill({ filled, axis }: { filled: boolean; axis: "x" | "y" }) {
   return (
     <span
+      // Interno: o preenchimento animado do fio; a classe do fio (`connector`) já o alcança.
       data-slot="stepper-connector-fill"
       className={cn(
         "absolute inset-0 bg-foreground",
@@ -56,6 +69,8 @@ interface StepPartProps {
   index: number;
   slots?: StepperSlots;
   classNames?: ClassNames<StepperPart>;
+  /** Props da dica do motivo (`slotProps.tooltip`). */
+  tooltipProps?: SlotProps<StepperSlotProps>["tooltip"];
 }
 
 /** Bolinha: ✓ na concluída, ícone de perigo na com erro, senão o ícone da etapa ou o número. */
@@ -95,7 +110,11 @@ function spokenStatuses(step: StepConfig, status: StepStatus): StepStatus[] {
   const flags: StepStatus[] = [];
   if (step.error) flags.push("error");
   if (step.disabled) flags.push("disabled");
-  return flags.includes(status) ? flags : [status, ...flags];
+  const all = flags.includes(status) ? flags : [status, ...flags];
+  // Com motivo, "Indisponível: <motivo>" já diz o estado: não repete.
+  return disabledReasonText(step.disabled) === undefined
+    ? all
+    : all.filter((item) => item !== "disabled");
 }
 
 function StepText({
@@ -133,9 +152,18 @@ function StepText({
         </span>
       )}
       {step.optional && (
-        <span className="text-meta text-muted-foreground">{messages.stepOptional}</span>
+        <span
+          data-slot="stepper-optional"
+          className={cn("text-meta text-muted-foreground", classNames?.optional)}
+        >
+          {messages.stepOptional}
+        </span>
       )}
-      {hasContent(step.content) && <span className="text-meta">{step.content}</span>}
+      {hasContent(step.content) && (
+        <span data-slot="stepper-content" className={cn("text-meta", classNames?.content)}>
+          {step.content}
+        </span>
+      )}
     </>
   );
   return (
@@ -148,7 +176,7 @@ function StepText({
         renderDefault(titleId)
       )}
       {/* O estado fica fora do slot `content`: trocar o conteúdo não o apaga. */}{" "}
-      <span className="sr-only">({spoken})</span>
+      {spoken !== "" && <span className="sr-only">({spoken})</span>}
     </span>
   );
 }
@@ -165,6 +193,7 @@ interface StepHeadProps extends StepPartProps {
  * na etapa `disabled`).
  */
 export function StepHead({ onClick, className, titleId, ...part }: StepHeadProps) {
+  const { classNames, tooltipProps } = part;
   const { messages } = useKit();
   const reasonId = useId();
   const { step } = part;
@@ -185,7 +214,7 @@ export function StepHead({ onClick, className, titleId, ...part }: StepHeadProps
   );
   if (!onClick)
     return (
-      <span data-slot="stepper-head" className={layout}>
+      <span data-slot="stepper-head" className={cn(layout, classNames?.head)}>
         {content}
         {reasonText}
       </span>
@@ -203,6 +232,7 @@ export function StepHead({ onClick, className, titleId, ...part }: StepHeadProps
       className={cn(
         layout,
         "-m-1 cursor-pointer rounded-sm p-1 transition-colors duration-(--duration-fast) ease-enter hover:bg-muted focus-visible:focus-outline disabled:cursor-not-allowed disabled:hover:bg-transparent aria-disabled:cursor-not-allowed aria-disabled:hover:bg-transparent",
+        classNames?.head,
       )}
     >
       {content}
@@ -211,7 +241,9 @@ export function StepHead({ onClick, className, titleId, ...part }: StepHeadProps
   if (reason === undefined) return button;
   return (
     <>
-      <ReasonTooltip reason={reason}>{button}</ReasonTooltip>
+      <ReasonTooltip reason={reason} tooltipProps={tooltipProps}>
+        {button}
+      </ReasonTooltip>
       {reasonText}
     </>
   );
@@ -324,6 +356,7 @@ interface VerticalStepsProps {
   titleId: (index: number) => string;
   classNames?: ClassNames<StepperPart>;
   slots?: StepperSlots;
+  tooltipProps?: StepPartProps["tooltipProps"];
   /** Props da raiz: as nativas e o `className` (ou só o `data-slot`, no assistente). */
   rootProps: ComponentProps<"div">;
 }
@@ -338,6 +371,7 @@ export function VerticalSteps({
   titleId,
   classNames,
   slots,
+  tooltipProps,
   rootProps,
 }: VerticalStepsProps): ReactNode {
   return (
@@ -362,6 +396,7 @@ export function VerticalSteps({
               titleId={titleId(index)}
               classNames={classNames}
               slots={slots}
+              tooltipProps={tooltipProps}
             />
             {index < steps.length - 1 && (
               <VerticalConnector filled={index < currentIndex} className={classNames?.connector} />
@@ -369,6 +404,102 @@ export function VerticalSteps({
           </li>
         ))}
       </ol>
+    </div>
+  );
+}
+
+// No `horizontal`, cada fio parte de 64px e divide o aperto com o título (os
+// dois encolhem); o título nunca fica mais estreito que a palavra mais longa
+// dele e o fio não fica abaixo de 24px. Se ainda faltar espaço, a peça vira
+// `compact` (`useHorizontalFits`), e o `compact` que não cabe rola a faixa em
+// vez de sobrepor texto e fio. O `p-2` com `-m-2` deixa à vista o contorno de
+// foco da etapa clicável, que a rolagem cortaria; fica na faixa, e não na
+// raiz, para a margem e o padding do consumidor valerem (a raiz é
+// `flow-root`, então a margem negativa da faixa não colapsa com a dela). A
+// ponta com etapas escondidas esmaece em 24px, como nas abas.
+const scrollerClass =
+  "-m-2 overflow-x-auto overscroll-x-contain p-2 [mask-image:linear-gradient(to_right,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)] [--fade-end:0px] [--fade-start:0px]";
+
+interface StepperStripProps {
+  /** Props da raiz (ou do cabeçalho, no assistente), com `data-layout` e `data-overflow`. */
+  rootProps: ComponentProps<"div">;
+  setScroller: (element: HTMLDivElement | null) => void;
+  edges: OverflowEdges;
+  measure: () => void;
+  steps: ReadonlyArray<StepConfig>;
+  statuses: StepStatus[];
+  currentIndex: number;
+  compact: boolean;
+  label: string;
+  /** Alguma etapa é botão: então a faixa não precisa de foco próprio. */
+  clickable: boolean;
+  handleClick: (index: number) => (() => void) | undefined;
+  titleId: (index: number) => string;
+  classNames?: ClassNames<StepperPart>;
+  slots?: StepperSlots;
+  tooltipProps?: StepPartProps["tooltipProps"];
+}
+
+/** A faixa do `horizontal` e do `compact`: o contêiner que rola e a lista de etapas. */
+export function StepperStrip({
+  rootProps,
+  setScroller,
+  edges,
+  measure,
+  steps,
+  statuses,
+  currentIndex,
+  compact,
+  label,
+  clickable,
+  handleClick,
+  titleId,
+  classNames,
+  slots,
+  tooltipProps,
+}: StepperStripProps) {
+  // Faixa que estoura sem etapa clicável não tem onde parar o Tab: o foco na
+  // própria faixa deixa rolar pelas setas do teclado. Focável, ela vira uma
+  // região com o nome da lista, para o leitor de tela não anunciar um foco mudo.
+  const focusableStrip = !clickable && (edges.start || edges.end);
+  return (
+    <div {...rootProps} className={cn("flow-root", rootProps.className)}>
+      {/* Interno (`stepper-scroll`): só rola; a largura e o espaço são da raiz (`className`). */}
+      <div
+        ref={setScroller}
+        data-slot="stepper-scroll"
+        onScroll={measure}
+        tabIndex={focusableStrip ? 0 : undefined}
+        role={focusableStrip ? "region" : undefined}
+        aria-label={focusableStrip ? label : undefined}
+        className={cn(
+          scrollerClass,
+          "focus-visible:focus-outline-inset",
+          edges.start && "[--fade-start:--spacing(6)]",
+          edges.end && "[--fade-end:--spacing(6)]",
+        )}
+      >
+        {/* `min-w-min`: com estouro, a lista cresce até o mínimo das etapas e
+            a faixa rola, em vez de as etapas vazarem da lista. */}
+        <ol aria-label={label} className={cn("flex min-w-min", compact ? "gap-6" : "gap-3")}>
+          {steps.map((step, index) => (
+            <LinearStep
+              key={step.id}
+              step={step}
+              status={statuses[index]}
+              index={index}
+              currentIndex={currentIndex}
+              last={index === steps.length - 1}
+              compact={compact}
+              onClick={handleClick(index)}
+              titleId={titleId(index)}
+              classNames={classNames}
+              slots={slots}
+              tooltipProps={tooltipProps}
+            />
+          ))}
+        </ol>
+      </div>
     </div>
   );
 }
