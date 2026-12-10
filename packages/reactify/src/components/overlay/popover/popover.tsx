@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from "react";
+import type { ComponentPropsWithRef, ReactElement, ReactNode } from "react";
 
 import { hasContent, type ClassNames } from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
@@ -21,7 +21,7 @@ export interface PopoverControls {
   close: () => void;
 }
 
-export interface PopoverProps {
+export interface PopoverOwnProps {
   /** O botão que abre o popover. */
   trigger: ReactElement;
   /** Título e nome acessível do painel. Sem título, não há cabeçalho: passe `label`. */
@@ -68,6 +68,13 @@ export interface PopoverProps {
   classNames?: ClassNames<PopoverPart>;
 }
 
+/**
+ * As props do `Popover`: as próprias e as nativas de `div`, que vão ao painel
+ * (a raiz, em portal), com a `ref`.
+ */
+export interface PopoverProps
+  extends Omit<ComponentPropsWithRef<"div">, keyof PopoverOwnProps | "children">, PopoverOwnProps {}
+
 /** As partes do Popover que aceitam classe em `classNames`. */
 export const popoverParts = ["header", "title", "description"] as const;
 export type PopoverPart = (typeof popoverParts)[number];
@@ -78,7 +85,8 @@ export type PopoverPart = (typeof popoverParts)[number];
  *
  * Partes (`popoverParts`): `header` (o cabeçalho), `title` e `description`.
  * O painel, e a largura dele, seguem no `className` (`w-96` troca o `w-72`
- * do kit). Na chave `Popover` do `KitProvider.defaults` e do `KitDefaults`,
+ * do kit); as props nativas (`id`, `aria-*`, eventos) e a `ref` também vão
+ * nele. Na chave `Popover` do `KitProvider.defaults` e do `KitDefaults`,
  * `offset` vale como padrão e `className` e `classNames` somam às da
  * instância.
  *
@@ -101,6 +109,7 @@ export function Popover(allProps: PopoverProps) {
     openOnHover = false,
     className,
     classNames,
+    ...rootProps
   } = useKitDefaults("Popover", allProps);
   const delay = useTooltipDelay();
   const [open, setOpen] = useControllableState({
@@ -122,6 +131,7 @@ export function Popover(allProps: PopoverProps) {
     <PopoverRoot open={open} onOpenChange={(next) => setOpen(next)}>
       <PopoverTrigger render={trigger} openOnHover={openOnHover} delay={delay} />
       <PopoverContent
+        {...rootProps}
         side={side}
         align={align}
         sideOffset={offset}

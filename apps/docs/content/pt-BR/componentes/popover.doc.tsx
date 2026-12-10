@@ -113,7 +113,7 @@ export default defineComponentDoc({
       },
       {
         title: "Largura",
-        text: "A largura vai no `className` (`w-96`), para o conteúdo que pede mais espaço; em tela estreita, o painel não passa da largura da tela. Aqui o exemplo abre já aberto (`defaultOpen`).",
+        text: "A largura vai no `className` (`w-96`), para o conteúdo que pede mais espaço; em tela estreita, o painel não passa da largura da tela. As props nativas (`id`, `data-*`) e a `ref` também vão no painel. Aqui o exemplo abre já aberto (`defaultOpen`).",
         example: exampleRef(
           "popover-entregas-do-pedido",
           { "entregas-do-pedido.tsx": entregasDoPedido },

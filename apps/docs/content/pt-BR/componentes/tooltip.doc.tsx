@@ -74,7 +74,7 @@ export default defineComponentDoc({
       },
       {
         title: "Atalho de teclado",
-        text: "`content` aceita qualquer nó: aqui, o rótulo e o atalho da ação, com o `Kbd` dos primitivos.",
+        text: "`content` aceita qualquer nó: aqui, o rótulo e o atalho da ação, com o `Kbd` dos primitivos. As props nativas (`id`, `data-*`) e a `ref` vão ao balão.",
         example: exampleRef("tooltip-atalho", { "atalho.tsx": atalho }),
       },
       {

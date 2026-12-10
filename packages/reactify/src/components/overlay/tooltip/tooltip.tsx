@@ -1,4 +1,11 @@
-import { useContext, useRef, type PointerEvent, type ReactElement, type ReactNode } from "react";
+import {
+  useContext,
+  useRef,
+  type ComponentPropsWithRef,
+  type PointerEvent,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 
 import type { ClassNames } from "../../../lib/customization";
 import { useKitDefaults } from "../../../lib/kit-defaults";
@@ -18,7 +25,7 @@ import { defaultTooltipDelay, TooltipGroupContext } from "./tooltip-group";
 export const tooltipParts = tooltipContentParts;
 export type TooltipPart = (typeof tooltipParts)[number];
 
-export interface TooltipProps {
+export interface TooltipOwnProps {
   /** Texto curto que complementa o elemento (nunca a única forma de ler algo essencial). */
   content: ReactNode;
   /** O elemento que recebe o foco ou o mouse; um só, interativo. */
@@ -64,8 +71,16 @@ export interface TooltipProps {
 }
 
 /**
+ * As props do `Tooltip`: as próprias e as nativas de `div`, que vão ao balão
+ * (a raiz, em portal), com a `ref`. O `children` é o elemento que abre a dica.
+ */
+export interface TooltipProps
+  extends Omit<ComponentPropsWithRef<"div">, keyof TooltipOwnProps>, TooltipOwnProps {}
+
+/**
  * Dica ao passar o mouse ou focar. Funciona solta (traz o provider) e,
  * dentro do `KitProvider`, usa o provider dele, que agrupa as dicas.
+ * As props nativas (`id`, `aria-*`, eventos) e a `ref` vão ao balão.
  * Na chave `Tooltip` do `KitProvider.defaults` e do `KitDefaults`, `delay` e
  * `align` valem como padrão (a instância vence) e `className` e `classNames`
  * somam às da instância.
@@ -87,6 +102,7 @@ export function Tooltip(allProps: TooltipProps) {
     openOnClick = false,
     className,
     classNames,
+    ...rootProps
   } = useKitDefaults("Tooltip", allProps);
   const grouped = useContext(TooltipGroupContext) !== null;
   // O tipo do último ponteiro no elemento: no toque não há hover, e o fechar
@@ -122,7 +138,13 @@ export function Tooltip(allProps: TooltipProps) {
         onPointerEnter={notePointer}
         onPointerDown={notePointer}
       />
-      <TooltipContent side={side} align={align} className={className} classNames={classNames}>
+      <TooltipContent
+        {...rootProps}
+        side={side}
+        align={align}
+        className={className}
+        classNames={classNames}
+      >
         {content}
       </TooltipContent>
     </TooltipRoot>

@@ -1,8 +1,23 @@
-import { useContext, useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
+import {
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentPropsWithRef,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 
-import { Button } from "../../actions/button/button";
-import { Alert } from "../../feedback/alert/alert";
-import { hasContent, renderSlot, type ClassNames, type Slots } from "../../../lib/customization";
+import { Button, type ButtonProps } from "../../actions/button/button";
+import { Alert, type AlertProps } from "../../feedback/alert/alert";
+import {
+  hasContent,
+  mergeSlotProps,
+  renderSlot,
+  type ClassNames,
+  type SlotProps,
+  type Slots,
+} from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
 import { errorDetail } from "../../../lib/error-detail";
 import { IconSlot } from "../../../lib/icon-slot";
@@ -12,7 +27,7 @@ import { withOpenOnClick, type TriggerElement } from "../../../lib/trigger";
 import { useControllableState } from "../../../lib/use-controllable-state";
 // Import circular (dialog → confirmation → dialog): seguro porque `Dialog` só
 // é lido no render; nunca no topo do módulo.
-import { Dialog } from "./dialog";
+import { Dialog, type DialogProps } from "./dialog";
 import { ConfirmationSession } from "./confirmation-session";
 
 /**
@@ -47,7 +62,37 @@ export interface ConfirmationVars {
  */
 export type ConfirmationSlots = Slots<Record<ConfirmationPart, ConfirmationVars>>;
 
-export interface ConfirmationProps {
+/**
+ * As subpeças do kit que a `Confirmation` desenha, para o `slotProps`. Somam
+ * ao que a peça passa e aos padrões (chave `Confirmation`); a instância vence.
+ */
+export interface ConfirmationSlotProps {
+  /**
+   * O `Dialog` da caixa: `size` (padrão `"sm"`), `mobile` (padrão
+   * `"dialog"`), `className` e `classNames`. O `className` soma ao da
+   * `Confirmation`, e o `classNames` às partes `title` e `description` dela.
+   */
+  dialog: Pick<DialogProps, "size" | "mobile" | "className" | "classNames">;
+  /**
+   * O botão de confirmar: `variant` (padrão `"flat"`), `color` (padrão
+   * `"primary"`, ou `"destructive"` com `destructive`) e `className`, que soma
+   * ao `classNames.confirm`.
+   */
+  confirmButton: Pick<ButtonProps, "variant" | "color" | "className">;
+  /**
+   * O botão Cancelar: `variant` (padrão `"outlined"`), `color` (padrão
+   * `"neutral"`) e `className`, que soma ao `classNames.cancel`.
+   */
+  cancelButton: Pick<ButtonProps, "variant" | "color" | "className">;
+  /**
+   * O `Alert` do erro (`error`): `variant`, `density` (padrão `"compact"`),
+   * `className` (soma ao `classNames.error`) e `classNames`. O tom é sempre
+   * o de erro.
+   */
+  alert: Pick<AlertProps, "variant" | "density" | "className" | "classNames">;
+}
+
+export interface ConfirmationOwnProps {
   /** Confirmação aberta (controlada). Sem ela, a confirmação guarda o próprio estado. */
   open?: boolean;
   /** Começa aberta (não controlada). Padrão `false`. */
@@ -102,7 +147,29 @@ export interface ConfirmationProps {
   classNames?: ClassNames<ConfirmationPart>;
   /** Conteúdo por parte (`confirmationParts`); ver `Confirmation`. */
   slots?: ConfirmationSlots;
+  /**
+   * Props das subpeças do kit (`ConfirmationSlotProps`): `dialog`,
+   * `confirmButton`, `cancelButton` e `alert`. Aceita padrão pelo
+   * `KitDefaults` (chave `Confirmation`).
+   *
+   * @example
+   * <Confirmation title="Arquivar o pedido?" confirmLabel="Arquivar" onConfirm={archive}
+   *   slotProps={{ confirmButton: { variant: "tonal" } }} />
+   */
+  slotProps?: SlotProps<ConfirmationSlotProps>;
 }
+
+/**
+ * As props da `Confirmation`: as próprias e as nativas de `div`, que vão ao
+ * popup da caixa (a raiz), com a `ref`.
+ */
+export interface ConfirmationProps
+  extends
+    Omit<
+      ComponentPropsWithRef<"div">,
+      keyof ConfirmationOwnProps | "children" | "role" | "onSubmit"
+    >,
+    ConfirmationOwnProps {}
 
 /**
  * A confirmação do kit: um `Dialog` com papel `alertdialog`, caixa centrada
@@ -123,6 +190,11 @@ export interface ConfirmationProps {
  *
  * Os slots em função recebem `{ kind, destructive }` e o `renderDefault`.
  *
+ * Subpeças (`slotProps`): `dialog` (a caixa), `confirmButton`, `cancelButton`
+ * e `alert` (o erro). O caminho curto `classNames.confirm`, `cancel` e
+ * `error` continua e soma ao `className` da subpeça. Props nativas e a `ref`
+ * vão ao popup da caixa.
+ *
  * Padrões: a chave `Confirmation` do `KitProvider.defaults` e do
  * `KitDefaults` vale para as duas. O host do `confirm()` só existe no
  * `KitProvider` da raiz: para ele, os padrões precisam estar nesse provider
@@ -141,6 +213,17 @@ export interface ConfirmationProps {
  *   confirmLabel="Excluir fatura"
  *   destructive
  *   onConfirm={() => api.deleteInvoice(id)}
+ * />
+ *
+ * @example
+ * // Avançado: botão tonal e caixa média, sem trocar o comportamento.
+ * <Confirmation
+ *   trigger={<Button>Cancelar pedido</Button>}
+ *   title="Cancelar o pedido?"
+ *   confirmLabel="Cancelar pedido"
+ *   destructive
+ *   onConfirm={cancelOrder}
+ *   slotProps={{ confirmButton: { variant: "tonal" }, dialog: { size: "md" } }}
  * />
  */
 export function Confirmation(allProps: ConfirmationProps): ReactElement {
@@ -161,6 +244,8 @@ export function Confirmation(allProps: ConfirmationProps): ReactElement {
     className,
     classNames,
     slots,
+    slotProps,
+    ...rootProps
   } = useKitDefaults("Confirmation", allProps);
   if (givenOpen === undefined && defaultOpen === undefined && !trigger) {
     warnOnce(
@@ -198,31 +283,43 @@ export function Confirmation(allProps: ConfirmationProps): ReactElement {
     <>
       {trigger && withOpenOnClick(trigger, () => setOpen(true), open)}
       <Dialog
+        {...rootProps}
+        {...mergeSlotProps<DialogProps>(
+          {
+            size: "sm",
+            mobile: "dialog",
+            className,
+            classNames: { title: classNames?.title, description: classNames?.description },
+          },
+          slotProps?.dialog,
+        )}
         open={open}
         onOpenChange={(next) => (next ? setOpen(true) : run.requestClose())}
         title={named(slots?.title, title)}
         description={descriptionContent}
-        size="sm"
-        mobile="dialog"
         loading={loading}
         role="alertdialog"
-        className={className}
-        classNames={{ title: classNames?.title, description: classNames?.description }}
         actions={
           <>
             <Button
-              variant="outlined"
-              color="neutral"
-              className={classNames?.cancel}
+              {...mergeSlotProps<ConfirmationSlotProps["cancelButton"]>(
+                { variant: "outlined", color: "neutral", className: classNames?.cancel },
+                slotProps?.cancelButton,
+              )}
               disabled={loading}
               onClick={run.requestClose}
             >
               {named(slots?.cancel, cancelLabel)}
             </Button>
             <Button
-              variant="flat"
-              color={destructive ? "destructive" : "primary"}
-              className={classNames?.confirm}
+              {...mergeSlotProps<ConfirmationSlotProps["confirmButton"]>(
+                {
+                  variant: "flat",
+                  color: destructive ? "destructive" : "primary",
+                  className: classNames?.confirm,
+                },
+                slotProps?.confirmButton,
+              )}
               loading={loading}
               onClick={() => run.confirm(onConfirm)}
             >
@@ -234,10 +331,12 @@ export function Confirmation(allProps: ConfirmationProps): ReactElement {
       >
         {hasError && (
           <Alert
+            {...mergeSlotProps<AlertProps>(
+              { density: "compact", className: classNames?.error },
+              slotProps?.alert,
+            )}
             tone="danger"
-            density="compact"
             title={messages.actionFailed}
-            className={classNames?.error}
           >
             {hasContent(errorContent) ? errorContent : null}
           </Alert>
