@@ -1417,7 +1417,11 @@ começo. Para ligar o estado à URL, use `state` + `onStateChange`. O
 - Partes: a faixa de lote e o rodapé ficam presos juntos na parte `bottom`
   (`classNames={{ bottom: "static" }}` desprende); `totals` é a linha de
   total, e `footer`, o rodapé da paginação. Abaixo de 672 px de contêiner
-  (`@2xl`), cada linha vira cartão.
+  (`@2xl`), cada linha vira cartão. No cartão, o cabeçalho vira a barra
+  `cardSort`, com um botão por coluna que ordena (crescente, decrescente, sem
+  ordem) e o "marcar a página" (`cardSelectAll`); o rótulo de cada célula é
+  um pseudo-elemento, estilizado por `@max-2xl:before:` no `classNames.cell`
+  ou no `cellClassName`.
 
 ```tsx
 <DataTable
@@ -1605,7 +1609,17 @@ cartões ficam estreitos.
   e o esqueleto fica numa região `role="status"` "Carregando" (não ponha o
   `role` no seu nó). `slots` troca `loading`, `empty`, `error` e `forbidden`.
   A ação do vazio é a do `ActionConfig` (link por `href`, motivo do
-  desabilitado, ícone no destrutivo).
+  desabilitado, ícone no destrutivo). O erro sai pelo tipo da falha
+  (`errorKind`, em `helpers`: offline, rede, sessão expirada, sem acesso, não
+  encontrado, servidor), com título, dica e ícone próprios; "Tentar de novo"
+  só onde resolve (não em 401, 403 e 404). `error` troca as partes
+  (`{ title, hint, icon, action }`, ou uma função do `ErrorInfo` com o `kind`;
+  `null` tira a parte); o `errorMessage` está depreciado. `frame`
+  (`none`, `solid`, `dashed`) e `headingLevel` valem no vazio e no erro. Na
+  `List` e na `DataTable`, o `error` vai por `slotProps.queryState`.
+- `EmptyState`: o mesmo quadro do vazio sem busca (página 404, seleção vazia):
+  `icon`, `title`, `description`, `action`, `frame` e `headingLevel`; dentro de
+  `Card`, fica sem fio.
 - `Skeleton` também é envoltório: `<Skeleton preset="list" loading={q.isPending}>`
   com `children` mostra o conteúdo quando `loading` é `false`. `density` vale em
   `table`, `list` e `card` (o `card` tem o respiro do `Card`, 24 px no padrão).
