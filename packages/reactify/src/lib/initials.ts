@@ -1,10 +1,10 @@
 const alphanumeric = /[\p{L}\p{N}]/u;
 
-/** Separa em grafemas (`Intl.Segmenter`); sem ele, em pontos de código. */
+// O segmentador de grafemas, criado sob demanda (`null` sem `Intl.Segmenter`).
 let segmenter: Intl.Segmenter | null | undefined;
 
+/** Separa em grafemas (`Intl.Segmenter`); sem ele, em pontos de código. */
 function graphemes(text: string): string[] {
-  // Um único segmentador, criado sob demanda.
   if (segmenter === undefined) {
     segmenter =
       typeof Intl !== "undefined" && "Segmenter" in Intl
