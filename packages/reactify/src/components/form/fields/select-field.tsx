@@ -104,11 +104,11 @@ export type SelectFieldConfig = Extract<FieldConfig, { type: "select" }>;
 const DEFAULT_MAX_LABELS = 2;
 
 /** O `maxLabels` em vigor: o pedido, se for inteiro de 1 para cima; senão o padrão, com aviso. */
-function visibleLabels(maxLabels: number | undefined, name: string): number {
+function visibleLabels(maxLabels: number | undefined, where: string): number {
   if (maxLabels === undefined) return DEFAULT_MAX_LABELS;
   if (Number.isInteger(maxLabels) && maxLabels >= 1) return maxLabels;
   warnOnce(
-    `SelectField "${name}": \`maxLabels\` precisa ser um inteiro de 1 para cima (veio ${String(maxLabels)}); ` +
+    `${where}: \`maxLabels\` precisa ser um inteiro de 1 para cima (veio ${String(maxLabels)}); ` +
       `usando ${DEFAULT_MAX_LABELS}.`,
   );
   return DEFAULT_MAX_LABELS;
@@ -168,7 +168,7 @@ function OptionItem({
   text: string;
   selected: boolean;
   renderItem?: FieldOptionRender;
-  /** As props do `ListItem` padrão: as do kit somadas ao `slotProps.listItem`. */
+  /** As props do `ListItem` padrão: as do `slotProps.listItem` (a opção segue a densidade da subárvore). */
   listItem: Partial<ListItemSlot>;
   className?: string;
 }) {
@@ -282,7 +282,7 @@ function SelectOptions({
 }
 
 /**
- * O texto do gatilho: os primeiros rótulos (`visible`) e "+N", ou o
+ * O texto do gatilho: os primeiros rótulos (`maxLabels`) e "+N", ou o
  * placeholder; no `multiple` com mais de um, a contagem que toma o lugar
  * quando não cabe.
  */
@@ -291,8 +291,9 @@ function useSummary(
   where: string,
   placeholder: string | undefined,
   multiple: boolean,
-  visible: number,
+  maxLabels: number | undefined,
 ) {
+  const visible = visibleLabels(maxLabels, where);
   const { messages } = useKit();
   const { formatCount } = useFormat();
   const labels = chosen.map((option) => optionText(option, where));
@@ -392,13 +393,7 @@ export function SelectFieldRenderer({
     options.find((option) => optionKey(option.value) === key)?.value;
 
   const where = `SelectField "${name}"`;
-  const { summary, fallback } = useSummary(
-    chosen,
-    where,
-    config.placeholder,
-    multiple,
-    visibleLabels(maxLabels, name),
-  );
+  const { summary, fallback } = useSummary(chosen, where, config.placeholder, multiple, maxLabels);
 
   const keys = chosen.map((option) => optionKey(option.value));
   const selectProps = {
