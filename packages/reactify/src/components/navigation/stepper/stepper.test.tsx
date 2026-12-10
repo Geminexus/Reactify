@@ -305,6 +305,32 @@ describe("Stepper erro, desabilitada e opcional", () => {
     expect(onValueChange).toHaveBeenCalledWith("a");
   });
 
+  it("disabled com motivo: segue focável, é descrita pelo motivo e o clique não troca", async () => {
+    const onValueChange = vi.fn();
+    render(
+      <Stepper
+        steps={[
+          { id: "a", title: "Carrinho" },
+          { id: "b", title: "Pagamento", disabled: "Disponível após o endereço" },
+          { id: "c", title: "Revisão" },
+        ]}
+        value="a"
+        clickable
+        onValueChange={onValueChange}
+      />,
+    );
+
+    const payment = screen.getByRole("button", { name: /Pagamento/ });
+    expect(payment).toBeEnabled();
+    expect(payment).toHaveAccessibleDescription("Indisponível: Disponível após o endereço");
+    await userEvent.tab();
+    await userEvent.tab();
+    expect(payment).toHaveFocus();
+    await userEvent.click(payment);
+    await userEvent.keyboard("{Enter}");
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
   it("clickable: etapa com erro e desabilitada ao mesmo tempo não é clicável", async () => {
     const onValueChange = vi.fn();
     render(

@@ -130,7 +130,7 @@ export default defineComponentDoc({
       },
       {
         title: "Erro, indisponível e opcional",
-        text: "`error` troca a bolinha pelo ícone de perigo; `disabled` deixa a bolinha tracejada e o título riscado (não depende só da cor), e a etapa não é clicável nem pode ser a atual; `optional` escreve Opcional sob o título. O fio fica cheio até a etapa atual.",
+        text: "`error` troca a bolinha pelo ícone de perigo; `disabled` deixa a bolinha tracejada e o título riscado (não depende só da cor), e a etapa não pode ser a atual nem trocar no clique; com um texto no lugar de `true`, o motivo, a etapa clicável segue focável, mostra o motivo numa dica e é lida como 'Indisponível: <motivo>'; `optional` escreve Opcional sob o título. O fio fica cheio até a etapa atual.",
         example: exampleRef("stepper-estados", { "estados.tsx": estados }, "wide"),
       },
       {
