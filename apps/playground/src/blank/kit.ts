@@ -8,8 +8,11 @@ const defaults: KitDefaults = {
   Button: { rounded: "full", size: "lg", className: "md:h-(--density-comfortable-field-height)" },
   Field: { rounded: "full", density: "comfortable" },
   // Menu: item em pílula, como o protótipo (o kit não tem `rounded` no item), e
-  // categoria mais apagada que o texto de apoio, com 75% do tom.
-  Drawer: { classNames: { item: "rounded-full", sectionLabel: "text-muted-foreground/75" } },
+  // categoria menor, mais apagada que o texto de apoio (75% do tom), com mais
+  // ar acima e menos abaixo.
+  Drawer: {
+    classNames: { item: "rounded-full", sectionLabel: "pt-2 pb-0 text-muted-foreground/75" },
+  },
 };
 
 // Bases do playground: a marca, as duas famílias e o raio. Anton nos títulos

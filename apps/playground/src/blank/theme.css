@@ -27,6 +27,11 @@
   --text-body: calc(1rem * var(--kit-scale));
   --text-body--line-height: calc(1.5rem * var(--kit-scale));
 
+  /* Rótulo em caixa alta (categoria do menu, seção, cabeçalho de coluna) com
+     12px antes da escala, como o protótipo. */
+  --text-label: calc(0.75rem * var(--kit-scale));
+  --text-label--line-height: calc(1rem * var(--kit-scale));
+
   /* Densidade confortável mais alta no desktop: campo e item de menu (aba,
      nav, menu) com 48px, como o protótipo. No celular, o kit já dá 51px. */
   @variant md {

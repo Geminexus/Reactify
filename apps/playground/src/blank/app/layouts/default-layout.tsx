@@ -22,6 +22,7 @@ function AppHeader(): ReactElement {
   return (
     <AppBar
       hide="mobile"
+      variant="plain"
       actions={
         <Stack direction="horizontal" gap="sm" align="center">
           <Button color="primary">Entrar</Button>
@@ -45,16 +46,17 @@ function AppHeader(): ReactElement {
   );
 }
 
-// Layout padrão do app. Desktop: a Drawer do menu à esquerda e a barra do
-// topo. Celular: a BottomNav flutuante (os itens `mobile`) e a Drawer da
+// Layout padrão do app. Desktop: a Drawer do menu à esquerda, de cima a baixo
+// (com a marca no topo), e a barra do topo sem borda ao lado dela. Celular: a BottomNav flutuante (os itens `mobile`) e a Drawer da
 // direita, escondida, para o que precisar dela.
 export function DefaultLayout(): ReactElement {
   const nav = useAppNav();
   return (
     <AppShell
       nav={nav}
+      layout="drawerFirst"
       appBar={<AppHeader />}
-      start={<Drawer />}
+      start={<Drawer header={<span className="text-heading">Lista de músicas</span>} />}
       end={<Drawer location="end" mode="temporary" />}
       mobileNav={<BottomNav label="Navegação principal" />}
     >
