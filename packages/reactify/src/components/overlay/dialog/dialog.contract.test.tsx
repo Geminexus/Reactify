@@ -47,16 +47,8 @@ describePieceContract({
     "drawer-content",
   ],
   internalAttrs: [
-    // Marcas do Base UI no popup, no fundo e no portal (foco, inércia, dono da árvore).
-    "data-base-ui-focusable",
-    "data-rootownerid",
-    "data-base-ui-inert",
-    "data-base-ui-portal",
-    "data-base-ui-focus-guard",
-    "data-type",
-    // O eixo e a direção do gesto, que o primitivo da gaveta marca no sheet.
+    // O eixo do gesto, que o primitivo da gaveta marca no sheet (a direção é do Base UI).
     "data-swipe-axis",
-    "data-swipe-direction",
     // O X (a parte `close`) é um `Button`: são os estados dele, na guarda dele.
     "data-variant",
     "data-color",

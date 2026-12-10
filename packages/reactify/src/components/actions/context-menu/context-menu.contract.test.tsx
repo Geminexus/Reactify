@@ -17,8 +17,6 @@ describePieceContract({
   slot: "context-menu",
   parts: contextMenuParts,
   states: contextMenuStates,
-  // Marcas do Base UI na caixa do menu (foco e dono da árvore), fora do nosso estado.
-  internalAttrs: ["data-base-ui-focusable", "data-rootownerid"],
   render: (probe) => (
     <ContextMenu
       {...probe}

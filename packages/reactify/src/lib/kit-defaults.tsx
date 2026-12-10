@@ -3,7 +3,7 @@ import type { FieldValues } from "react-hook-form";
 import type { z } from "zod";
 
 import { composeMobile, isByBreakpoint, type Responsive } from "./breakpoints";
-import { mergeSlotProps, type ClassNames } from "./customization";
+import { mergeSlotProps, type ClassNames, type SlotProps } from "./customization";
 import { warnOnce } from "./dev-warning";
 import {
   instanceClassNames,
@@ -43,14 +43,17 @@ import type { SkeletonProps } from "../components/feedback/skeleton/skeleton";
 import type { ToastOptions } from "../components/feedback/toast/toast";
 import type {
   AutocompleteFieldPart,
+  AutocompleteFieldSlotProps,
   CheckboxFieldPart,
   DateFieldPart,
   FieldBoxStyle,
   FieldPart,
+  FieldSlotProps,
   FileFieldPart,
   OtpFieldPart,
   RadioFieldPart,
   SelectFieldPart,
+  SelectFieldSlotProps,
   SliderFieldPart,
   SwitchFieldPart,
 } from "../components/form/field-types";
@@ -144,7 +147,15 @@ export interface KitComponentDefaults {
     | "className"
     | "classNames"
   >;
-  AutocompleteField: { classNames?: ClassNames<AutocompleteFieldPart> };
+  /**
+   * As partes próprias do autocomplete e o `slotProps` dele (o `ListItem` da
+   * opção, o `Chip` das escolhas e o `popover` da moldura, que soma ao da
+   * chave `Field`).
+   */
+  AutocompleteField: {
+    classNames?: ClassNames<AutocompleteFieldPart>;
+    slotProps?: SlotProps<AutocompleteFieldSlotProps>;
+  };
   Breadcrumbs: PickDefaults<BreadcrumbsProps, "maxItems" | "className" | "classNames" | "slots">;
   BottomNav: PickDefaults<BottomNavProps, "className" | "classNames">;
   /**
@@ -201,7 +212,10 @@ export interface KitComponentDefaults {
   CodeBlock: PickDefaults<CodeBlockProps, "theme" | "className" | "classNames">;
   /** O `useCollection`: o tamanho de página sem `pageSize` no estado (padrão 10). */
   Collection: { pageSize?: number };
-  CommandPalette: PickDefaults<CommandPaletteProps, "closeOnSelect" | "className" | "classNames">;
+  CommandPalette: PickDefaults<
+    CommandPaletteProps,
+    "closeOnSelect" | "className" | "classNames" | "slots"
+  >;
   /**
    * O `confirm()` e o "Descartar alterações?" do `Dialog`. O host do
    * `confirm()` só é montado pelo `KitProvider` da raiz: para chegar nele, os
@@ -244,6 +258,8 @@ export interface KitComponentDefaults {
      */
     clearable?: boolean;
     classNames?: ClassNames<FieldPart>;
+    /** As subpeças da moldura de todo campo (`FieldSlotProps`: o `popover` dos demais erros). */
+    slotProps?: SlotProps<FieldSlotProps>;
   };
   FileField: { classNames?: ClassNames<FileFieldPart> };
   /** O `validateOn` (quando o campo valida), além de `className` e `classNames`. */
@@ -254,7 +270,9 @@ export interface KitComponentDefaults {
   /**
    * O `confirmOnClose`, o `size` e o `validateOn` do `FormDialog` (sem o
    * `validateOn`, vale o da chave `FormBuilder`); `className` e `classNames`
-   * (as partes do `Dialog`) somam aos da chave `Dialog`.
+   * (as partes do `Dialog`) somam aos da chave `Dialog`. O `slotProps` vale
+   * para as subpeças do diálogo (`dialog`, `stepper`, os botões) e do
+   * formulário de dentro, que também lê o `slotProps` da chave `FormBuilder`.
    */
   FormDialog: PickDefaults<
     FormDialogProps<z.ZodObject>,
@@ -262,7 +280,14 @@ export interface KitComponentDefaults {
   >;
   List: PickDefaults<
     ListProps<never>,
-    "density" | "columns" | "empty" | "mediaSize" | "mediaFrame" | "className" | "classNames"
+    | "density"
+    | "columns"
+    | "empty"
+    | "mediaSize"
+    | "mediaFrame"
+    | "className"
+    | "classNames"
+    | "slots"
   >;
   ListItem: PickDefaults<ListItemProps, "density" | "className" | "classNames">;
   Markdown: PickDefaults<MarkdownProps, "externalLinks" | "className" | "classNames" | "slots">;
@@ -305,7 +330,11 @@ export interface KitComponentDefaults {
   Row: PickDefaults<RowProps, "gap" | "className">;
   Col: PickDefaults<ColProps, "className">;
   SaveBar: PickDefaults<SaveBarProps, "placement" | "className" | "classNames" | "slots">;
-  SelectField: { classNames?: ClassNames<SelectFieldPart> };
+  /** As partes próprias do select e o `slotProps` dele (o `ListItem` da opção e o `popover` da moldura). */
+  SelectField: {
+    classNames?: ClassNames<SelectFieldPart>;
+    slotProps?: SlotProps<SelectFieldSlotProps>;
+  };
   // `density` vale nos presets `table`, `list` e `card` (o tipo é o mesmo nos três).
   Skeleton: PickDefaults<SkeletonTableProps, "density" | "className" | "classNames">;
   SliderField: { classNames?: ClassNames<SliderFieldPart> };

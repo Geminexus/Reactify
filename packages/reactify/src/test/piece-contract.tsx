@@ -73,7 +73,29 @@ const BASE_UI_ATTRS = new Set([
   "data-anchor-hidden",
   "data-transitioning",
   "data-activation-direction",
+  // Dono da árvore do menu, seta do tooltip sem centro, gatilho desabilitado
+  // do tooltip, grupo de toggles múltiplo, item ativo do composite e direção
+  // do gesto da gaveta: marcas do Base UI que as peças repetiam nos contratos.
+  "data-rootownerid",
+  "data-uncentered",
+  "data-trigger-disabled",
+  "data-multiple",
+  "data-composite-item-active",
+  "data-swipe-direction",
 ]);
+
+/** Toda marca `data-base-ui-*` (foco, portal, inércia, gatilhos) é do Base UI. */
+const BASE_UI_PREFIX = "data-base-ui-";
+
+/**
+ * Atributo do Base UI só junto de outro: o `data-type` ("inside"/"outside")
+ * das sentinelas de foco (`data-base-ui-focus-guard`). Fora delas, um
+ * `data-type` é da peça (o `Progress` o tem nos estados).
+ */
+function isBaseUiAttr(el: Element, attr: string): boolean {
+  if (BASE_UI_ATTRS.has(attr) || attr.startsWith(BASE_UI_PREFIX)) return true;
+  return attr === "data-type" && el.hasAttribute("data-base-ui-focus-guard");
+}
 
 function kebab(part: string): string {
   return part.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
@@ -139,7 +161,7 @@ export function checkSlotsAndAttrs(
     if (!owned(closest)) continue;
     for (const attr of el.getAttributeNames()) {
       if (!attr.startsWith("data-") || attr === "data-slot") continue;
-      if (attr === "data-testid" || allowedAttrs.has(attr) || BASE_UI_ATTRS.has(attr)) continue;
+      if (attr === "data-testid" || allowedAttrs.has(attr) || isBaseUiAttr(el, attr)) continue;
       violations.push(
         `${label}: ${attr} em <${el.tagName.toLowerCase()} data-slot="${closest}"> não está em States nem em internalAttrs`,
       );

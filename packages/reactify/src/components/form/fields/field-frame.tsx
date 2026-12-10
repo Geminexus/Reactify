@@ -409,6 +409,8 @@ export function FieldErrorText({
   slotProps?: SlotProps<FieldSlotProps>;
 }) {
   const { messages } = useKit();
+  // O `slotProps` da chave `Field` dos padrões, sob o da config (todo campo).
+  const frameSlotProps = useKitDefaults("Field", { slotProps }).slotProps;
   if (!error || error.length === 0) return null;
   const [first, ...rest] = error;
   return (
@@ -428,7 +430,7 @@ export function FieldErrorText({
       </p>
       {rest.length > 0 && (
         <Popover
-          {...mergeSlotProps<FieldSlotProps["popover"]>({ align: "end" }, slotProps?.popover)}
+          {...mergeSlotProps<FieldSlotProps["popover"]>({ align: "end" }, frameSlotProps?.popover)}
           title={messages.moreErrorsTitle}
           trigger={
             <Button

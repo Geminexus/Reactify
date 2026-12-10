@@ -16,15 +16,8 @@ describePieceContract({
   slot: "tabs",
   parts: tabsParts,
   states: tabsStates,
-  // Marcas do Base UI (foco do grupo, dica do motivo), fora do nosso estado.
-  // `data-composite-item-active` (item ativo da navegação por setas) e `data-index` (posição do painel).
-  internalAttrs: [
-    "data-base-ui-focusable",
-    "data-rootownerid",
-    "data-base-ui-tooltip-trigger",
-    "data-composite-item-active",
-    "data-index",
-  ],
+  // `data-index`: a posição do painel, que o primitivo marca.
+  internalAttrs: ["data-index"],
   // Os botões de rolar são `Button` (a guarda dele os cobre).
   subpieceSlots: ["button"],
   render: (probe) => (

@@ -18,8 +18,6 @@ describePieceContract({
   states: chipGroupStates,
   // Cada chip é um `Chip` (a guarda dele o cobre); o motivo usa o `Tooltip`.
   subpieceSlots: ["chip", "tooltip"],
-  // Marca do Base UI no grupo com `multiple`.
-  internalAttrs: ["data-multiple"],
   render: (probe) => (
     <ChipGroup
       {...probe}

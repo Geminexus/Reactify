@@ -22,8 +22,6 @@ describePieceContract({
   states: buttonToggleStates,
   // O motivo e a dica do só ícone usam o `Tooltip` (a guarda dele o cobre).
   subpieceSlots: ["tooltip"],
-  // Marca do Base UI no item com dica (só ícone).
-  internalAttrs: ["data-base-ui-tooltip-trigger"],
   render: (probe) => (
     <ButtonToggle
       {...probe}

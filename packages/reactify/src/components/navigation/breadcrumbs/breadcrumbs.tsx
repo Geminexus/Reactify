@@ -282,7 +282,7 @@ function truncated(text: string | undefined, className: string, render: ReactEle
   if (text === undefined) {
     return cloneElement(render as ReactElement<{ className?: string }>, {
       className: cn(
-        render.props && (render.props as { className?: string }).className,
+        (render.props as { className?: string } | undefined)?.className,
         "min-w-0 truncate",
         className,
       ),

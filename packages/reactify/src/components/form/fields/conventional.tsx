@@ -161,7 +161,7 @@ function splitRootProps(rest: Record<string, unknown>) {
   const config: Record<string, unknown> = {};
   const root: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(rest)) {
-    if (key in configKeys) config[key] = value;
+    if (Object.hasOwn(configKeys, key)) config[key] = value;
     else root[key] = value;
   }
   return { config, root: root as FieldRootProps };

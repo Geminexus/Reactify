@@ -10,7 +10,7 @@ describePieceContract({
   parts: metricParts,
   states: metricStates,
   // O valor longo vai num `TruncatedText` e a dica dele, num `Tooltip`: as guardas deles os cobrem.
-  subpieceSlots: ["truncated-text", "tooltip", "skeleton", "loading-region"],
+  subpieceSlots: ["truncated-text", "tooltip", "skeleton"],
   render: (probe) => (
     <Metric
       {...probe}

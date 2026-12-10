@@ -52,15 +52,7 @@ describePieceContract({
   parts: dataTableParts,
   states: dataTableStates,
   // Chaves internas da linha: o foco itinerante e o clique (não são estado).
-  internalAttrs: [
-    "data-row-id",
-    "data-row-click",
-    "data-item-link",
-    "data-row-actions",
-    "data-base-ui-focusable",
-    "data-base-ui-tooltip-trigger",
-    "data-rootownerid",
-  ],
+  internalAttrs: ["data-row-id", "data-row-click", "data-item-link", "data-row-actions"],
   // As subpeças do kit dentro da tabela: a guarda delas as cobre.
   subpieceSlots: [
     "button",

@@ -18,8 +18,6 @@ describePieceContract({
   slot: "action-menu",
   parts: actionMenuParts,
   states: actionMenuStates,
-  // Marcas do Base UI na caixa do menu (foco e dono da árvore), fora do nosso estado.
-  internalAttrs: ["data-base-ui-focusable", "data-rootownerid"],
   // A raiz é o botão de reticências: um `Button` (a guarda dele o cobre).
   subpieceSlots: ["button"],
   render: (probe) => (

@@ -32,7 +32,6 @@ describePieceContract({
   // Marcador da ação: a Drawer temporária o lê para fechar no clique.
   internalSlots: ["nav-list-action"],
   // Chave do botão do grupo: a Drawer rail a usa para devolver o foco.
-  // `data-trigger-disabled` é do Tooltip (Base UI) no botão da ação.
-  internalAttrs: ["data-nav-id", "data-trigger-disabled"],
+  internalAttrs: ["data-nav-id"],
   render: (probe) => <NavList nav={nav} activeId="orders" {...probe} />,
 });

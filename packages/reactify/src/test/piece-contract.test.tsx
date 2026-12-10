@@ -124,4 +124,27 @@ describe("guarda de contrato: raiz e atributos do Base UI", () => {
     });
     expect(violations).toEqual([]);
   });
+
+  it("dispensa as marcas data-base-ui-* e o data-type só na sentinela de foco", () => {
+    const withGuard = collectPieceViolations({
+      ...base,
+      render: (probe) => (
+        <Fixture probe={probe}>
+          <span data-slot="order-card-title" data-base-ui-focusable="" data-rootownerid="r1" />
+          <span data-base-ui-focus-guard="" data-type="outside" />
+        </Fixture>
+      ),
+    });
+    expect(withGuard).toEqual([]);
+
+    const loose = collectPieceViolations({
+      ...base,
+      render: (probe) => (
+        <Fixture probe={probe}>
+          <span data-slot="order-card-title" data-type="ring" />
+        </Fixture>
+      ),
+    });
+    expect(loose.join("\n")).toContain("data-type");
+  });
 });

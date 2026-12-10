@@ -18,6 +18,8 @@ describePieceContract({
   subpieceSlots: ["alert", "skeleton", "button"],
   // O `EmptyMedia` do primitivo marca a variante do ícone, fora do nosso estado.
   internalAttrs: ["data-variant"],
+  // As molduras do `Empty` do primitivo em volta do ícone e do título e em
+  // volta das ações: sem classe própria até o vazio ganhar o desenho dele.
   internalSlots: ["query-state-header", "query-state-content"],
   render: (probe) => (
     <QueryState

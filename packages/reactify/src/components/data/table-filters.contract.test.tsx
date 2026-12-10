@@ -34,7 +34,6 @@ const contract: PieceContract = {
   states: tableFiltersStates,
   // As subpeças do kit (cartão, pílula, botões, campos): a guarda delas as cobre.
   subpieceSlots: ["card", "chip", "button", "dialog"],
-  internalAttrs: ["data-base-ui-focusable", "data-rootownerid", "data-base-ui-tooltip-trigger"],
   render: (probe) => (
     <TableFilters
       {...probe}
