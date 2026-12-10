@@ -8,7 +8,7 @@ import { useKit } from "../../../lib/kit-provider";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useResponsiveClasses } from "../../../lib/responsive-classes";
 import { useFormat } from "../../../lib/use-format";
-import { AvatarGroupSizeContext } from "./avatar-context";
+import { AvatarGroupSizeContext, InAvatarGroupContext } from "./avatar-context";
 import {
   avatarGroupClass,
   avatarGroupMoreClass,
@@ -83,6 +83,8 @@ export interface AvatarGroupProps extends ComponentProps<"div">, KitCommonProps 
  * Avatares lado a lado, cada um entrando um quarto do lado sobre o anterior,
  * separados por um fio da cor da superfície (num `Card`, a do cartão). Com
  * `max`, os que sobram viram "+N". É só composição: os filhos são `Avatar`.
+ * No `xs` e no `sm`, as iniciais ficam numa letra só: a sobreposição cobriria
+ * a segunda.
  *
  * `max` e `size` aceitam padrão pelo `KitDefaults` (chave `AvatarGroup`),
  * junto de `className` e `classNames`.
@@ -127,7 +129,9 @@ export function AvatarGroup(allProps: AvatarGroupProps) {
       data-slot="avatar-group"
       className={cn(avatarGroupClass, className)}
     >
-      <AvatarGroupSizeContext.Provider value={size}>{shown}</AvatarGroupSizeContext.Provider>
+      <InAvatarGroupContext.Provider value>
+        <AvatarGroupSizeContext.Provider value={size}>{shown}</AvatarGroupSizeContext.Provider>
+      </InAvatarGroupContext.Provider>
       {hidden > 0 ? (
         <span
           data-slot="avatar-group-more"

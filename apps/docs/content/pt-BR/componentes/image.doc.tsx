@@ -64,7 +64,7 @@ export default defineComponentDoc({
       },
       {
         title: "Reserva",
-        text: "Sem `src` ou com erro, a placa neutra com o ícone `image` do provider toma a caixa, no mesmo tamanho, e é lida pelo `alt`. `fallback` troca a placa; em função, recebe o `renderDefault` para somar um texto ao ícone.",
+        text: "Sem `src` ou com erro, a placa neutra com o ícone `image` do provider toma a caixa, no mesmo tamanho, e é lida pelo `alt`. `fallback` troca a placa; em função, recebe o `renderDefault` para somar um texto ao ícone. `fallbackColor` pinta a placa inteira numa cor (a capa de um álbum sem foto).",
         example: exampleRef("image-reserva", {
           "reserva.tsx": reserva,
           "products.ts": productsSource,

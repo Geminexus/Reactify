@@ -228,4 +228,30 @@ describe("Image", () => {
       "Sem foto: Caneca 350 ml",
     );
   });
+
+  it("fallbackColor pinta a placa inteira na cor cheia", () => {
+    render(<Image alt="Caneca 350 ml" fallbackColor="#0f766e" />);
+    const plate = screen.getByRole("img", { name: "Caneca 350 ml" });
+
+    expect(plate).toHaveClass("bg-(--kit-color)");
+    expect(plate).not.toHaveClass("text-muted-foreground");
+  });
+
+  it("o fallbackColor e o rounded da chave Image valem; o rounded da global não chega", () => {
+    const { container, rerender } = render(
+      <KitDefaults value={{ global: { rounded: "lg" } }}>
+        <Image alt="Caneca 350 ml" />
+      </KitDefaults>,
+    );
+    const root = container.firstElementChild as HTMLElement;
+    expect(root).not.toHaveClass("rounded-lg");
+
+    rerender(
+      <KitDefaults value={{ Image: { rounded: "lg", fallbackColor: "primary" } }}>
+        <Image alt="Caneca 350 ml" />
+      </KitDefaults>,
+    );
+    expect(root).toHaveClass("rounded-lg");
+    expect(screen.getByRole("img", { name: "Caneca 350 ml" })).toHaveClass("bg-primary");
+  });
 });

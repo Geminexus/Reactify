@@ -77,7 +77,7 @@ export default defineComponentDoc({
       },
       {
         title: "Reserva",
-        text: "Sem foto, enquanto ela carrega e se ela falhar, aparecem as iniciais do `name` (no tom de `color`); sem nome, o ícone `user` do provider. `fallback` troca a reserva, e `rounded` desenha o logo de uma marca.",
+        text: 'Sem foto, enquanto ela carrega e se ela falhar, aparecem as iniciais do `name` (no tom de `color`); sem nome, o ícone `user` do provider. `fallback` troca a reserva (em função, recebe as iniciais e o `renderDefault`), `variant="flat"` pinta a cor cheia (a amostra de uma cor) e `rounded` desenha o logo de uma marca. Num `AvatarGroup` no `xs` ou no `sm`, as iniciais ficam numa letra só.',
         example: exampleRef("avatar-reserva", {
           "reserva.tsx": reserva,
           "people.ts": peopleSource,

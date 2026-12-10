@@ -24,7 +24,12 @@ import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { KitIcon } from "../../../lib/kit-icon";
 import type { Responsive } from "../../../lib/breakpoints";
 import { useResponsiveClasses } from "../../../lib/responsive-classes";
-import { roundedClass, type KitRounded } from "../../../foundations/vocabulary";
+import {
+  roundedClass,
+  surfaceProps,
+  type KitColor,
+  type KitRounded,
+} from "../../../foundations/vocabulary";
 import {
   imageAspectTables,
   imageFallbackClass,
@@ -141,6 +146,12 @@ export interface ImageProps
    */
   fallback?: Slot<ImageFallbackVars>;
   /**
+   * Cor da placa de reserva: um tom do kit ou uma cor livre, na superfície
+   * cheia (`flat`), com o ícone em preto ou branco pelo contraste. Pinta a
+   * caixa inteira (a capa de um álbum sem foto). Padrão: a placa neutra.
+   */
+  fallbackColor?: KitColor;
+  /**
    * Classes por parte (`imageParts`): `image` (o `<img>`) e `fallback` (a
    * placa de reserva). Cada parte aceita texto ou função do estado
    * (`ImageClassState`). A raiz (a caixa) segue no `className`.
@@ -158,9 +169,10 @@ type LoadResult = { key: string; status: "loading" | "loaded" | "error" };
  * preguiçosa (`loading="lazy"`, `decoding="async"`): na imagem do topo da
  * página, passe `loading="eager"` e `fetchPriority="high"`.
  *
- * `aspect`, `fit` e `fallback` aceitam padrão pelo `KitDefaults` (chave
- * `Image`), junto de `className`, `classNames` e `slotProps`. Para um raio
- * em todas, use `className` no padrão.
+ * `aspect`, `fit`, `rounded`, `fallback` e `fallbackColor` aceitam padrão
+ * pelo `KitDefaults` (chave `Image`), junto de `className`, `classNames` e
+ * `slotProps`. O `rounded` da `global` não chega à imagem: o raio de todas
+ * vai na chave `Image`.
  *
  * @example
  * <Image src={produto.foto} alt={produto.nome} aspect="square" rounded="xl" />
@@ -178,6 +190,7 @@ export function Image(allProps: ImageProps) {
     fit = "cover",
     rounded = "none",
     fallback,
+    fallbackColor,
     loading,
     decoding,
     fetchPriority,
@@ -256,6 +269,10 @@ export function Image(allProps: ImageProps) {
   const part = (partName: ImagePart) => resolvePartClass(classNames?.[partName], state);
   const ratio = numericRatio(width, height);
   const decorative = alt === "";
+  const plate =
+    fallbackColor === undefined
+      ? undefined
+      : surfaceProps("flat", fallbackColor, { interactive: false });
 
   const handleLoad = (event: SyntheticEvent<HTMLImageElement, Event>) => {
     setResult({ key: sourceKey, status: "loaded" });
@@ -308,7 +325,8 @@ export function Image(allProps: ImageProps) {
           role={decorative ? undefined : "img"}
           aria-label={decorative ? undefined : alt}
           aria-hidden={decorative || undefined}
-          className={cn(imageFallbackClass, part("fallback"))}
+          className={cn(imageFallbackClass, plate?.className, part("fallback"))}
+          style={plate?.style}
         >
           {/* O nome vem do `aria-label`: o conteúdo da placa fica fora da leitura. */}
           <span aria-hidden className="contents">

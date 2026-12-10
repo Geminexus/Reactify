@@ -2,8 +2,10 @@ import { useContext, useState, type ComponentProps, type ReactNode } from "react
 
 import { cn } from "../../../lib/utils";
 import {
+  renderSlot,
   resolvePartClass,
   type ClassNames,
+  type Slot,
   type SlotProps,
   type StateAttribute,
 } from "../../../lib/customization";
@@ -15,15 +17,14 @@ import { KitIcon } from "../../../lib/kit-icon";
 import type { Responsive } from "../../../lib/breakpoints";
 import { useResponsiveClasses } from "../../../lib/responsive-classes";
 import {
-  isKitTone,
   roundedClass,
   surfaceProps,
   type KitColor,
   type KitRounded,
-  type KitTone,
 } from "../../../foundations/vocabulary";
+import { solidColor } from "../../../lib/solid-color";
 import { Avatar as AvatarRoot, AvatarFallback, AvatarImage } from "../../../primitives/avatar";
-import { AvatarGroupSizeContext } from "./avatar-context";
+import { AvatarGroupSizeContext, InAvatarGroupContext } from "./avatar-context";
 import {
   avatarBadgeClass,
   avatarBadgePlaceClass,
@@ -31,6 +32,7 @@ import {
   avatarImageClass,
   avatarRingClass,
   avatarRootClass,
+  avatarSecondInitialTables,
   avatarSizeTables,
   type AvatarSize,
 } from "./avatar.styles";
@@ -67,6 +69,19 @@ export interface AvatarSlotProps {
   image: Omit<ComponentProps<"img">, "src" | "srcSet" | "sizes" | "alt">;
 }
 
+/**
+ * A superfície da reserva: `tonal`, o par apagado do tom; `flat`, a cor
+ * cheia, com o texto preto ou branco pelo contraste (a amostra de uma cor).
+ */
+export type AvatarVariant = "tonal" | "flat";
+
+/** As variáveis do `fallback` em forma de função. */
+export interface AvatarFallbackVars {
+  /** O `name` do avatar. */
+  name?: string;
+  /** As iniciais de `name` (`""` sem nome). */
+  initials: string;
+}
 export interface AvatarProps
   extends Omit<ComponentProps<"span">, "children" | "color">, KitCommonProps {
   /** Nome da pessoa ou da marca: nome acessível e fonte das iniciais. */
@@ -97,11 +112,19 @@ export interface AvatarProps
    */
   ring?: boolean | KitColor;
   /**
-   * Tom do fundo das iniciais (o par tonal do kit).
+   * Tom do fundo das iniciais: um tom do kit ou uma cor livre, na superfície
+   * do `variant`.
    *
    * @default "neutral"
    */
   color?: KitColor;
+  /**
+   * Superfície da reserva: `tonal` (o par apagado do `color`) ou `flat` (a
+   * cor cheia, para a amostra de uma cor da marca).
+   *
+   * @default "tonal"
+   */
+  variant?: AvatarVariant;
   /**
    * Raio. `md` ou `xl` para o logo de uma marca.
    *
@@ -110,9 +133,11 @@ export interface AvatarProps
   rounded?: KitRounded;
   /**
    * O que aparece sem imagem, enquanto ela carrega e se ela falhar. Padrão:
-   * as iniciais de `name`; sem nome, o ícone `user` do `KitProvider`.
+   * as iniciais de `name`; sem nome, o ícone `user` do `KitProvider`. Em
+   * função, recebe `{ name, initials }` e o `renderDefault` (para somar algo
+   * às iniciais). O nome acessível continua o `alt`.
    */
-  fallback?: ReactNode;
+  fallback?: Slot<AvatarFallbackVars>;
   /**
    * Marca no canto do fim (presença, contagem), num anel da superfície. O
    * estado vai em texto, não só na cor (um `sr-only` com "Online").
@@ -130,21 +155,8 @@ export interface AvatarProps
   slotProps?: SlotProps<AvatarSlotProps>;
 }
 
-// A cor sólida de cada tom, para o anel.
-const toneSolid: Record<KitTone, string> = {
-  primary: "var(--primary)",
-  neutral: "var(--foreground)",
-  info: "var(--state-info-solid)",
-  progress: "var(--state-progress-solid)",
-  success: "var(--state-success-solid)",
-  warning: "var(--state-warning-solid)",
-  danger: "var(--state-danger-solid)",
-  destructive: "var(--destructive)",
-};
-
 function ringColor(ring: true | KitColor): string {
-  if (ring === true) return "var(--brand)";
-  return isKitTone(ring) ? toneSolid[ring] : ring;
+  return ring === true ? "var(--brand)" : solidColor(ring);
 }
 
 type ImageStatus = "idle" | "loading" | "loaded" | "error";
@@ -154,10 +166,11 @@ type ImageStatus = "idle" | "loading" | "loaded" | "error";
  * reserva sem imagem, enquanto ela carrega e se ela falhar. O nome acessível
  * é o `alt` (padrão: `name`); com `alt=""`, o avatar é decorativo.
  *
- * `size`, `color` e `ring` aceitam padrão pelo `KitDefaults` (chave
- * `Avatar`), junto de `className`, `classNames` e `slotProps`. Para outro
- * raio em todos, use `className` no padrão (`rounded-md`): a foto e a reserva
- * seguem o raio da raiz; o `badge` segue a prop `rounded`, não o `className`.
+ * `size`, `color`, `variant`, `ring`, `rounded` e `fallback` aceitam padrão
+ * pelo `KitDefaults` (chave `Avatar`), junto de `className`, `classNames` e
+ * `slotProps`. O `rounded` da `global` não chega ao avatar: o raio de todos
+ * vai na chave `Avatar`. Num `AvatarGroup` no `xs` ou no `sm`, as iniciais
+ * ficam numa letra só.
  *
  * @example
  * <Avatar name="Maria da Silva" src={cliente.foto} />
@@ -178,6 +191,7 @@ export function Avatar(allProps: AvatarProps) {
     size,
     ring = false,
     color: colorProp,
+    variant = "tonal",
     rounded: roundedProp,
     fallback,
     badge,
@@ -188,10 +202,17 @@ export function Avatar(allProps: AvatarProps) {
     ...rest
   } = props;
   const { locale } = useKit();
+  const inGroup = useContext(InAvatarGroupContext);
   const [status, setStatus] = useState<ImageStatus>("idle");
   const color = colorProp ?? "neutral";
   const rounded = roundedProp ?? "full";
   const sizeClass = useResponsiveClasses(size ?? "md", avatarSizeTables, "md", "Avatar.size");
+  const secondInitialClass = useResponsiveClasses(
+    size ?? "md",
+    avatarSecondInitialTables,
+    "md",
+    "Avatar.size",
+  );
   const hasImage = Boolean(src || srcSet);
   const showingFallback = !hasImage || status !== "loaded";
   const label = alt ?? name ?? "";
@@ -204,7 +225,23 @@ export function Avatar(allProps: AvatarProps) {
   const state: AvatarClassState = { fallback: showingFallback };
   const part = (partName: AvatarPart) => resolvePartClass(classNames?.[partName], state);
   const letters = name ? initials(name, locale) : "";
-  const surface = surfaceProps("tonal", color, { interactive: false });
+  const surface = surfaceProps(variant, color, { interactive: false });
+  // No grupo, a segunda inicial some no `xs` e no `sm` (por CSS, para valer
+  // também no tamanho por breakpoint).
+  const first = inGroup && name ? initials(name, locale, { max: 1 }) : letters;
+  const renderInitials = () =>
+    letters ? (
+      first === letters ? (
+        letters
+      ) : (
+        <>
+          {first}
+          <span className={secondInitialClass}>{letters.slice(first.length)}</span>
+        </>
+      )
+    ) : (
+      <KitIcon name="user" />
+    );
   const imageProps = slotProps?.image ?? {};
   return (
     <AvatarRoot
@@ -245,7 +282,7 @@ export function Avatar(allProps: AvatarProps) {
       >
         {/* Ler "MS" não informa: o nome vem do `aria-label`. */}
         <span aria-hidden className="contents">
-          {fallback ?? (letters || <KitIcon name="user" />)}
+          {renderSlot(fallback, { name, initials: letters }, renderInitials)}
         </span>
       </AvatarFallback>
       {badge != null && badge !== false ? (

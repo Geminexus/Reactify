@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
 import { Avatar } from "./avatar";
@@ -50,6 +51,46 @@ describe("Avatar", () => {
 
     rerender(<Avatar name="Ana Paula" ring="success" />);
     expect(root.style.getPropertyValue("--avatar-ring-color")).toBe("var(--state-success-solid)");
+  });
+
+  it("variant flat pinta a reserva na cor cheia", () => {
+    render(<Avatar name="Azul" color="#1d4ed8" variant="flat" />);
+
+    expect(screen.getByRole("img", { name: "Azul" })).toHaveClass("bg-(--kit-color)");
+  });
+
+  it("fallback em função recebe as iniciais e soma ao padrão pelo renderDefault", () => {
+    const fallback = vi.fn((vars: { initials: string }, renderDefault: () => ReactNode) => (
+      <>
+        {renderDefault()}
+        <span>+</span>
+      </>
+    ));
+    render(<Avatar name="Maria da Silva" fallback={fallback} />);
+
+    expect(fallback).toHaveBeenCalledWith(
+      { name: "Maria da Silva", initials: "MS" },
+      expect.any(Function),
+    );
+    expect(screen.getByRole("img", { name: "Maria da Silva" })).toHaveTextContent("MS+");
+  });
+
+  it("o fallback e o rounded da chave Avatar valem; o rounded da global não chega", () => {
+    const { container, rerender } = render(
+      <KitDefaults value={{ global: { rounded: "md" } }}>
+        <Avatar name="Maria da Silva" />
+      </KitDefaults>,
+    );
+    const root = container.firstElementChild as HTMLElement;
+    expect(root).toHaveClass("rounded-full");
+
+    rerender(
+      <KitDefaults value={{ Avatar: { rounded: "md", fallback: "?" } }}>
+        <Avatar name="Maria da Silva" />
+      </KitDefaults>,
+    );
+    expect(root).toHaveClass("rounded-md");
+    expect(screen.getByRole("img", { name: "Maria da Silva" })).toHaveTextContent("?");
   });
 });
 
@@ -133,6 +174,25 @@ describe("AvatarGroup", () => {
 
     screen.getByRole("button", { name: "Mais 2 pessoas" }).click();
     expect(onOpen).toHaveBeenCalledWith(2, 2);
+  });
+
+  it("no xs e no sm, a segunda inicial some; no md e fora do grupo, fica", () => {
+    render(
+      <>
+        <AvatarGroup size="sm">
+          <Avatar name="Ana Paula" />
+          <Avatar name="Carlos Lima" size={{ base: "sm", md: "md" }} />
+        </AvatarGroup>
+        <Avatar name="Beatriz Rocha" size="sm" />
+      </>,
+    );
+
+    const [ana, carlos, beatriz] = screen.getAllByRole("img");
+    expect(ana).toHaveTextContent("AP");
+    expect(screen.getByText("P")).toHaveClass("hidden");
+    expect(screen.getByText("L")).toHaveClass("hidden", "md:inline");
+    expect(carlos).toHaveTextContent("CL");
+    expect(beatriz.querySelector(".hidden")).toBeNull();
   });
 
   it("o tamanho do grupo vale no avatar sem tamanho, e o do avatar vence", () => {

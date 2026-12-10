@@ -1,4 +1,10 @@
-import { useId, type ComponentProps, type MouseEvent, type ReactNode } from "react";
+import {
+  useId,
+  type ComponentProps,
+  type CSSProperties,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 
 import { Chip, type ChipClassState, type ChipPart, type ChipSize, type ChipVariant } from "./chip";
@@ -7,9 +13,11 @@ import { ToggleGroup } from "../../../primitives/toggle-group";
 import { cn } from "../../../lib/utils";
 import {
   mergeSlotProps,
+  renderSlot,
   type ClassNames,
   type ItemDomProps,
   type SlotProps,
+  type Slots,
   type StateAttribute,
 } from "../../../lib/customization";
 import { mergeItemProps } from "../../../lib/item-props";
@@ -20,6 +28,8 @@ import { useToggleGroupValue } from "../../../lib/use-toggle-group-value";
 import { withoutBreakpoints, type Responsive } from "../../../lib/breakpoints";
 import type { KitColor, KitDensity } from "../../../foundations/vocabulary";
 import { SUBTREE_DENSITY } from "../../../lib/use-density-class";
+import { solidColor } from "../../../lib/solid-color";
+import { textOf } from "../../../lib/item-text";
 
 /** Um chip do `ChipGroup`: o valor, o rótulo, o ícone e o bloqueio. */
 export interface ChipGroupItem {
@@ -38,6 +48,12 @@ export interface ChipGroupItem {
   textValue?: string;
   /** Ícone antes do rótulo (decorativo). */
   icon?: ReactNode;
+  /**
+   * Amostra de cor: um ponto na cor exata antes do rótulo (o sólido do tom,
+   * ou a cor livre como veio), também no chip marcado. Decorativo: o rótulo
+   * diz a cor.
+   */
+  color?: KitColor;
   /**
    * Bloqueia o chip. `true` o tira das setas. Texto não vazio é o motivo: o
    * chip segue nas setas e não tem `aria-disabled` (o grupo o pularia); o
@@ -71,6 +87,21 @@ export const chipGroupStates = [
   { part: "chip", attr: "data-selected", when: "Chip escolhido num grupo `filter` (com o ✓)." },
   { part: "chip", attr: "data-disabled", when: "Chip bloqueado (`disabled` do item ou do grupo)." },
 ] as const satisfies readonly StateAttribute<ChipGroupPart>[];
+
+/** As variáveis do slot `chip` (o chip inteiro). */
+export interface ChipGroupChipSlotVars {
+  item: ChipGroupItem;
+  /** Escolhido (marcado). */
+  pressed: boolean;
+  /** Bloqueado (`disabled` do item, com ou sem motivo, ou do grupo). */
+  disabled: boolean;
+  /**
+   * As props do botão do chip (papel, `aria-pressed`, foco das setas, clique,
+   * nome, `itemProps`): o desenho próprio as espalha no seu `<button>` para
+   * seguir marcando e navegando como o do kit.
+   */
+  props: ComponentProps<"button">;
+}
 
 /** O estado de um chip que o `itemProps` recebe. */
 export interface ChipGroupItemState {
@@ -146,6 +177,16 @@ export interface ChipGroupProps
   itemProps?: (item: ChipGroupItem, state: ChipGroupItemState) => ItemDomProps | undefined;
   /** Props da subpeça `chip` (`ChipGroupSlotProps`), somadas às do grupo. */
   slotProps?: SlotProps<ChipGroupSlotProps>;
+  /**
+   * O chip inteiro (`chip`): recebe `{ item, pressed, disabled, props }` e o
+   * `renderDefault`, o `Chip` do kit, para embrulhá-lo ou somar um selo. Sem
+   * chamá-lo, o app desenha o dele: espalhe `props` no seu `<button>` para
+   * ele seguir marcando, com o foco das setas e o nome do chip.
+   *
+   * @example
+   * slots={{ chip: ({ item, props }) => <button {...props} className="size-8 rounded-full" style={{ background: cores[item.value] }} /> }}
+   */
+  slots?: Slots<{ chip: ChipGroupChipSlotVars }>;
   /** Classes do grupo (a raiz). */
   className?: string;
   /** Classes por parte (`chipGroupParts`): `chip` (cada chip). */
@@ -163,6 +204,7 @@ interface ChipGroupChipProps {
   className: string | undefined;
   itemProps: ChipGroupProps["itemProps"];
   chipProps: ChipGroupSlotProps["chip"] | undefined;
+  slot: Slots<{ chip: ChipGroupChipSlotVars }>["chip"];
 }
 
 // Os atributos de estado do chip são do kit: o `itemProps` não os troca.
@@ -194,6 +236,7 @@ function ChipGroupChip({
   className,
   itemProps,
   chipProps,
+  slot,
 }: ChipGroupChipProps) {
   const reason = groupDisabled ? undefined : disabledReasonText(item.disabled);
   const reasonId = useId();
@@ -210,10 +253,8 @@ function ChipGroupChip({
         const { onClick, children: _children, color: _color, ...toggleProps } = props;
         const name = actionName(item);
         // O app vê o estado em vigor; o kit vence nos atributos dele.
-        const appProps = itemProps?.(item, {
-          pressed: state.pressed,
-          disabled: state.disabled || reason !== undefined,
-        });
+        const disabled = state.disabled || reason !== undefined;
+        const appProps = itemProps?.(item, { pressed: state.pressed, disabled });
         const chipLayer = mergeSlotProps<ChipGroupSlotProps["chip"]>(
           { variant, color, density, size },
           chipProps,
@@ -229,25 +270,62 @@ function ChipGroupChip({
             chipLayer.className,
           ),
         };
+        // O Base UI tipa as props como as de um elemento HTML qualquer;
+        // elas vão para o `<button>` do chip clicável.
+        const buttonProps = mergeItemProps(
+          kit,
+          appProps,
+          chipOwnedKeys,
+        ) as ComponentProps<"button">;
+        // O fragmento: o `render` do Base UI pede um elemento; o slot devolve um nó.
         return (
-          <Chip
-            // O Base UI tipa as props como as de um elemento HTML qualquer;
-            // elas vão para o `<button>` do chip clicável (tipado pelo
-            // `onClick`, que escolhe o ramo do botão).
-            {...(mergeItemProps(kit, appProps, chipOwnedKeys) as unknown as {
-              onClick: (event: MouseEvent<HTMLButtonElement>) => void;
-            })}
-            disabled={state.disabled}
-            selected={filter && state.pressed ? true : undefined}
-            variant={state.pressed ? "tonal" : (chipLayer.variant ?? variant)}
-            color={state.pressed ? (chipLayer.color ?? color) : "neutral"}
-            density={chipLayer.density}
-            size={chipLayer.size}
-            classNames={chipLayer.classNames}
-            prependIcon={item.icon}
-          >
-            {item.label}
-          </Chip>
+          <>
+            {renderSlot(
+              slot,
+              {
+                item,
+                pressed: state.pressed,
+                disabled,
+                // O desenho do app pode não ter texto (a amostra redonda): o
+                // nome do chip vai no `aria-label`.
+                props: {
+                  ...buttonProps,
+                  "aria-label":
+                    buttonProps["aria-label"] ?? textOf(item.label, item.textValue, undefined),
+                },
+              },
+              () => (
+                <Chip
+                  // Tipado pelo `onClick`, que escolhe o ramo do botão.
+                  {...(buttonProps as {
+                    onClick: (event: MouseEvent<HTMLButtonElement>) => void;
+                  })}
+                  disabled={state.disabled}
+                  selected={filter && state.pressed ? true : undefined}
+                  variant={state.pressed ? "tonal" : (chipLayer.variant ?? variant)}
+                  color={state.pressed ? (chipLayer.color ?? color) : "neutral"}
+                  density={chipLayer.density}
+                  size={chipLayer.size}
+                  classNames={chipLayer.classNames}
+                  prependIcon={item.icon}
+                >
+                  {item.color === undefined ? (
+                    item.label
+                  ) : (
+                    <>
+                      <span
+                        aria-hidden
+                        data-slot="chip-group-dot"
+                        className={dotClass}
+                        style={{ "--chip-dot": solidColor(item.color) } as CSSProperties}
+                      />
+                      {item.label}
+                    </>
+                  )}
+                </Chip>
+              ),
+            )}
+          </>
         );
       }}
     />
@@ -268,12 +346,13 @@ function ChipGroupChip({
  * marcar um desmarca o outro; com `mandatory`, o último marcado não desmarca.
  * O chip com `disabled` em texto mostra o motivo, como o `Button`. Os chips
  * quebram de linha quando não cabem. O `label` aceita nó (com o `textValue`
- * como nome); `itemProps` põe props no botão de cada chip e `slotProps.chip`
- * ajusta o `Chip`.
+ * como nome); `itemProps` põe props no botão de cada chip, `slotProps.chip`
+ * ajusta o `Chip` e `slots.chip` troca o chip inteiro. O `color` do item
+ * desenha a amostra (um ponto na cor exata).
  *
- * `variant`, `color`, `density`, `size` e `filter` aceitam padrão pelo `KitProvider`
- * e pelo `KitDefaults` (chave `ChipGroup`); `className` e `classNames` somam
- * às da instância.
+ * `variant`, `color`, `density`, `size`, `filter` e `slots` aceitam padrão
+ * pelo `KitProvider` e pelo `KitDefaults` (chave `ChipGroup`); `className` e
+ * `classNames` somam às da instância.
  *
  * @example
  * <ChipGroup label="Status" items={statuses} multiple filter onValueChange={setStatus} />
@@ -295,6 +374,7 @@ export function ChipGroup(allProps: ChipGroupProps) {
     disabled = false,
     itemProps,
     slotProps,
+    slots,
     className,
     classNames,
     ...rest
@@ -336,10 +416,16 @@ export function ChipGroup(allProps: ChipGroupProps) {
           className={classNames?.chip}
           itemProps={itemProps}
           chipProps={slotProps?.chip}
+          slot={slots?.chip}
         />
       ))}
     </ToggleGroup>
   );
 }
+
+// O ponto da amostra: na altura da letra, com um fio de estrutura para a cor
+// perto do fundo (branco no claro, quase preto no escuro) não sumir.
+const dotClass =
+  "me-1.5 inline-block size-[0.875em] shrink-0 rounded-full bg-(--chip-dot) align-[-0.0625em] ring-1 ring-border ring-inset";
 
 function noop() {}

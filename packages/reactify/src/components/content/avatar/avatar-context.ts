@@ -8,3 +8,9 @@ import type { AvatarSize } from "./avatar.styles";
  * seu. Interno: o grupo o escreve e o `Avatar` o lê.
  */
 export const AvatarGroupSizeContext = createContext<Responsive<AvatarSize> | undefined>(undefined);
+
+/**
+ * Se o avatar está num `AvatarGroup`: lá, no `xs` e no `sm`, as iniciais
+ * ficam numa letra só. Interno, como o tamanho.
+ */
+export const InAvatarGroupContext = createContext(false);

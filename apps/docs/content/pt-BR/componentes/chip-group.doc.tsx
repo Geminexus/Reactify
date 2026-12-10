@@ -92,7 +92,7 @@ export default defineComponentDoc({
       },
       {
         title: "Muitos chips",
-        text: "Os chips quebram de linha quando não cabem, em qualquer largura: nenhum fica escondido nem cortado. O `label` aceita nó (um contador ao lado do nome) com `textValue` como nome acessível; `itemProps` põe eventos e `data-*` em cada botão e `slotProps.chip` ajusta o `Chip` de dentro.",
+        text: "Os chips quebram de linha quando não cabem, em qualquer largura: nenhum fica escondido nem cortado. O `label` aceita nó (um contador ao lado do nome) com `textValue` como nome acessível; `itemProps` põe eventos e `data-*` em cada botão e `slotProps.chip` ajusta o `Chip` de dentro. O `color` do item desenha a amostra, um ponto na cor exata; `slots.chip` troca o chip inteiro (com `renderDefault`, ou com as `props` do botão espalhadas no desenho do app).",
         example: exampleRef("chip-group-categorias", { "categorias.tsx": categorias }),
       },
     ],

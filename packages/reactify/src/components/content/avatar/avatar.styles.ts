@@ -143,3 +143,81 @@ export const avatarGroupClass =
 /** O "+N" do grupo: o tamanho dos avatares, no tom neutro da reserva. */
 export const avatarGroupMoreClass =
   "relative inline-flex size-(--avatar-size) shrink-0 items-center justify-center rounded-full bg-secondary font-semibold leading-none text-secondary-foreground tabular-nums text-[length:calc(var(--avatar-size)*0.36)]";
+
+/**
+ * A segunda inicial num `AvatarGroup`: some no `xs` e no `sm`, onde a
+ * sobreposição do vizinho a cobriria, e volta do `md` para cima. Por
+ * breakpoint, como o tamanho.
+ */
+export const avatarSecondInitialTables: ResponsiveTables<AvatarSize> = {
+  screen: {
+    base: { xs: "hidden", sm: "hidden", md: "inline", lg: "inline", xl: "inline", "2xl": "inline" },
+    sm: {
+      xs: "sm:hidden",
+      sm: "sm:hidden",
+      md: "sm:inline",
+      lg: "sm:inline",
+      xl: "sm:inline",
+      "2xl": "sm:inline",
+    },
+    md: {
+      xs: "md:hidden",
+      sm: "md:hidden",
+      md: "md:inline",
+      lg: "md:inline",
+      xl: "md:inline",
+      "2xl": "md:inline",
+    },
+    lg: {
+      xs: "lg:hidden",
+      sm: "lg:hidden",
+      md: "lg:inline",
+      lg: "lg:inline",
+      xl: "lg:inline",
+      "2xl": "lg:inline",
+    },
+    xl: {
+      xs: "xl:hidden",
+      sm: "xl:hidden",
+      md: "xl:inline",
+      lg: "xl:inline",
+      xl: "xl:inline",
+      "2xl": "xl:inline",
+    },
+  },
+  container: {
+    base: { xs: "hidden", sm: "hidden", md: "inline", lg: "inline", xl: "inline", "2xl": "inline" },
+    sm: {
+      xs: "@kit-sm:hidden",
+      sm: "@kit-sm:hidden",
+      md: "@kit-sm:inline",
+      lg: "@kit-sm:inline",
+      xl: "@kit-sm:inline",
+      "2xl": "@kit-sm:inline",
+    },
+    md: {
+      xs: "@kit-md:hidden",
+      sm: "@kit-md:hidden",
+      md: "@kit-md:inline",
+      lg: "@kit-md:inline",
+      xl: "@kit-md:inline",
+      "2xl": "@kit-md:inline",
+    },
+    lg: {
+      xs: "@kit-lg:hidden",
+      sm: "@kit-lg:hidden",
+      md: "@kit-lg:inline",
+      lg: "@kit-lg:inline",
+      xl: "@kit-lg:inline",
+      "2xl": "@kit-lg:inline",
+    },
+    xl: {
+      xs: "@kit-xl:hidden",
+      sm: "@kit-xl:hidden",
+      md: "@kit-xl:inline",
+      lg: "@kit-xl:inline",
+      xl: "@kit-xl:inline",
+      "2xl": "@kit-xl:inline",
+    },
+  },
+};
