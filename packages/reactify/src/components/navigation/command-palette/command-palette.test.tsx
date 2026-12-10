@@ -682,4 +682,77 @@ describe("CommandPalette classNames", () => {
     );
     expect(screen.getByText("Enviar pedido")).toHaveClass("titulo-do-app");
   });
+
+  it("itemProps encadeia onClick e onPointerMove do app aos do kit (o clique depois do onSelect)", async () => {
+    const calls: string[] = [];
+    const groups: CommandGroupConfig[] = [
+      {
+        id: "g",
+        label: "G",
+        items: [{ id: "send", label: "Enviar pedido", onSelect: () => calls.push("select") }],
+      },
+    ];
+    render(
+      <CommandPalette
+        open
+        onOpenChange={vi.fn()}
+        groups={groups}
+        itemProps={() => ({
+          onClick: () => calls.push("app-click"),
+          onPointerMove: () => calls.push("app-move"),
+        })}
+      />,
+    );
+    const option = screen.getByRole("option", { name: "Enviar pedido" });
+    fireEvent.pointerMove(option);
+    expect(calls).toEqual(["app-move"]);
+    await userEvent.click(option);
+    // O clique traz o próprio movimento do ponteiro antes.
+    expect(calls.slice(-2)).toEqual(["select", "app-click"]);
+  });
+
+  it("itemProps não troca o estado do kit e chega na opção do comando com href", () => {
+    render(
+      <CommandPalette
+        open
+        onOpenChange={vi.fn()}
+        groups={[
+          {
+            id: "g",
+            label: "G",
+            items: [
+              { id: "first", label: "Primeiro", onSelect: vi.fn() },
+              { id: "inv", label: "Ver fatura", href: "/faturas/42", destructive: true },
+            ],
+          },
+        ]}
+        itemProps={(action) => ({
+          role: "button",
+          "aria-selected": true,
+          "data-variant": "x",
+          "data-testid": `cmd-${action.id}`,
+        })}
+      />,
+    );
+    const option = screen.getByTestId("cmd-inv");
+    expect(option).toHaveAttribute("role", "option");
+    expect(option).toHaveAttribute("aria-selected", "false");
+    expect(option).toHaveAttribute("data-variant", "destructive");
+  });
+
+  it("classNames.groupHeading, slots.empty e slots.footer", async () => {
+    render(
+      <CommandPalette
+        open
+        onOpenChange={vi.fn()}
+        groups={orderGroups()}
+        classNames={{ groupHeading: "titulo-grupo" }}
+        slots={{ empty: <p>Tente outro termo</p>, footer: <p>Enter executa</p> }}
+      />,
+    );
+    expect(screen.getByText("Pedidos")).toHaveClass("titulo-grupo");
+    expect(screen.getByText("Enter executa")).toBeInTheDocument();
+    await userEvent.type(screen.getByRole("combobox"), "zzzz");
+    expect(await screen.findByText("Tente outro termo")).toBeInTheDocument();
+  });
 });

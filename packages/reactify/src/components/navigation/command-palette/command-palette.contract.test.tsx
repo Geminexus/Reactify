@@ -42,6 +42,8 @@ describePieceContract({
   states: commandPaletteStates,
   // Marcas do Base UI e do cmdk no quadro e na lista (foco, dono da árvore, valor).
   internalAttrs: ["data-base-ui-focusable", "data-rootownerid", "data-value"],
+  // A moldura do cmdk entre o quadro e as partes (a raiz da busca e da lista).
+  internalSlots: ["command-palette-frame"],
   // O conteúdo do comando e o resto são de subpeças do kit, com a guarda delas.
   subpieceSlots: ["list-item", "button", "kbd", "skeleton"],
   // O quadro do diálogo é a raiz (ref, className e eventos chegam nele).
