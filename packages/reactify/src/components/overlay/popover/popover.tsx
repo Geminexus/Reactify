@@ -131,11 +131,14 @@ export function Popover(allProps: PopoverProps) {
     <PopoverRoot open={open} onOpenChange={(next) => setOpen(next)}>
       <PopoverTrigger render={trigger} openOnHover={openOnHover} delay={delay} />
       <PopoverContent
+        // A raiz do Popover (o primitivo marcaria `popover-content`).
+        data-slot="popover"
         {...rootProps}
         side={side}
         align={align}
         sideOffset={offset}
-        aria-label={hasTitle ? undefined : label}
+        // Sem título, o nome vem do `label`; o `aria-label` do app vale nos dois casos.
+        aria-label={hasTitle ? rootProps["aria-label"] : (label ?? rootProps["aria-label"])}
         className={cn("max-w-[calc(100vw-2rem)]", className)}
       >
         {(hasTitle || hasDescription) && (

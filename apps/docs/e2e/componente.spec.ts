@@ -53,7 +53,7 @@ test("playground reage, código copiado importa do pacote, Celular e API", async
   // prévia, e o link abre a página do tipo, com a definição inteira.
   const kitVariant = page.getByRole("table").getByRole("link", { name: "KitVariant" });
   await kitVariant.hover();
-  await expect(page.locator('[data-slot="tooltip-content"]')).toContainText('"tonal"');
+  await expect(page.locator('[data-slot="tooltip"]')).toContainText('"tonal"');
   await kitVariant.click();
   await expect(page).toHaveURL(/\/Reactify\/api\/tipos\/KitVariant\/?$/);
   await expect(page.getByRole("group", { name: "Definição" })).toContainText(

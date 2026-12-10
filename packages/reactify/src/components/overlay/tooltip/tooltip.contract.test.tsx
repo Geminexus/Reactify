@@ -7,9 +7,8 @@ describePieceContract({
   name: "Tooltip",
   slot: "tooltip",
   parts: tooltipParts,
-  // A raiz é o balão, com o `data-slot` do primitivo (o CSS do `Kbd` o lê); o
-  // gatilho é o elemento do app, marcado pelo primitivo.
-  internalSlots: ["tooltip-content", "tooltip-trigger"],
+  // O gatilho é o elemento do app, marcado pelo primitivo.
+  internalSlots: ["tooltip-trigger"],
   // Marcas do Base UI no gatilho, no balão e na seta, fora do nosso estado.
   internalAttrs: [
     "data-base-ui-focusable",

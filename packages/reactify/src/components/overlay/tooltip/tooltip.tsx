@@ -11,6 +11,7 @@ import type { ClassNames } from "../../../lib/customization";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { withOpenOnClick, type TriggerElement } from "../../../lib/trigger";
 import { useControllableState } from "../../../lib/use-controllable-state";
+import { cn } from "../../../lib/utils";
 import {
   Tooltip as TooltipRoot,
   TooltipContent,
@@ -139,10 +140,17 @@ export function Tooltip(allProps: TooltipProps) {
         onPointerDown={notePointer}
       />
       <TooltipContent
+        // A raiz do Tooltip (o primitivo marcaria `tooltip-content`).
+        data-slot="tooltip"
         {...rootProps}
         side={side}
         align={align}
-        className={className}
+        // O `Kbd` lê o balão do primitivo (`tooltip-content`) para o tom: aqui
+        // o mesmo tom vem do balão, já que a raiz tem o nome da peça.
+        className={cn(
+          "**:data-[slot=kbd]:bg-background/20 **:data-[slot=kbd]:text-background dark:**:data-[slot=kbd]:bg-background/10",
+          className,
+        )}
         classNames={classNames}
       >
         {content}
