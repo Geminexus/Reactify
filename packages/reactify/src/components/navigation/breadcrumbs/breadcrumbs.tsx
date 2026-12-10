@@ -30,6 +30,7 @@ import {
   type StateAttribute,
 } from "../../../lib/customization";
 import { mergeItemProps } from "../../../lib/item-props";
+import { actionName } from "../../actions/action-menu/action-config";
 import { textOf } from "../../../lib/item-text";
 import { IconSlot } from "../../../lib/icon-slot";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
@@ -255,13 +256,13 @@ const levelOwnedKeys = ["aria-current", "data-current"] as const;
 /** As props do elemento do nível: as do kit (nome acessível) com as do `itemProps` do app. */
 function levelProps(
   item: BreadcrumbConfig,
-  text: string | undefined,
   state: BreadcrumbItemState,
   itemProps: BreadcrumbItemPropsFn | undefined,
   own: Record<string, unknown> = {},
 ) {
-  // Rótulo em nó: o `textValue` é o nome acessível; texto puro já o é.
-  const kit = { ...own, "aria-label": typeof item.label === "string" ? undefined : text };
+  // Rótulo em nó: o `textValue` é o nome acessível; texto (ou texto e número)
+  // já o é. O mesmo critério das ações (`actionName`).
+  const kit = { ...own, "aria-label": actionName(item) };
   return mergeItemProps(kit, itemProps?.(item, state), levelOwnedKeys);
 }
 
@@ -311,7 +312,7 @@ function Level({ item, index, isLast, classNames, itemProps }: LevelProps) {
       cn(levelClass, "max-w-full", classNames?.current),
       <BreadcrumbPage
         data-slot="breadcrumbs-current"
-        {...levelProps(item, text, state, itemProps, { "data-current": "" })}
+        {...levelProps(item, state, itemProps, { "data-current": "" })}
       >
         {icon}
         {item.label}
@@ -326,7 +327,7 @@ function Level({ item, index, isLast, classNames, itemProps }: LevelProps) {
     return truncated(
       text,
       cn(levelClass, "max-w-48"),
-      <span {...levelProps(item, text, state, itemProps)}>
+      <span {...levelProps(item, state, itemProps)}>
         {icon}
         {item.label}
       </span>,
@@ -343,7 +344,7 @@ function Level({ item, index, isLast, classNames, itemProps }: LevelProps) {
         {icon}
         {item.label}
       </>,
-      { "data-slot": "breadcrumbs-link", ...levelProps(item, text, state, itemProps) },
+      { "data-slot": "breadcrumbs-link", ...levelProps(item, state, itemProps) },
     ),
   );
 }
@@ -377,14 +378,15 @@ function HiddenLevels({ items, classNames, itemProps }: HiddenLevelsProps) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-auto max-w-80 min-w-44">
         {items.map(({ item, index }) => {
-          const text = textOf(item.label, item.textValue, "Breadcrumbs");
+          // O rótulo em nó sem `textValue` avisa também no nível escondido.
+          textOf(item.label, item.textValue, "Breadcrumbs");
           return item.href ? (
             <DropdownMenuLinkItem
               key={index}
               render={renderLink(
                 item.href,
                 item.label,
-                levelProps(item, text, { index, current: false }, itemProps),
+                levelProps(item, { index, current: false }, itemProps),
               )}
               closeOnClick
             >
@@ -394,7 +396,7 @@ function HiddenLevels({ items, classNames, itemProps }: HiddenLevelsProps) {
             <DropdownMenuItem
               key={index}
               disabled
-              {...levelProps(item, text, { index, current: false }, itemProps)}
+              {...levelProps(item, { index, current: false }, itemProps)}
             >
               {item.label}
             </DropdownMenuItem>

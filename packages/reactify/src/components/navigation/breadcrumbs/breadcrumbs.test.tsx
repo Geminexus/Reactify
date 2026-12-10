@@ -239,6 +239,17 @@ describe("Breadcrumbs: rótulo em nó e itemProps", () => {
     );
   });
 
+  it("rótulo em texto e número tira o nome do conteúdo, sem aria-label (como nas ações)", () => {
+    render(
+      <Breadcrumbs
+        items={[{ label: ["Pedido ", 1042], href: "/pedidos/1042" }, { label: "Itens" }]}
+      />,
+    );
+
+    const link = screen.getByRole("link", { name: "Pedido 1042" });
+    expect(link).not.toHaveAttribute("aria-label");
+  });
+
   it("itemProps não troca o data-slot nem o aria-describedby do nível", () => {
     render(
       <Breadcrumbs
