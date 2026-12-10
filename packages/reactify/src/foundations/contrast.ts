@@ -5,6 +5,7 @@
  * Aceita só as duas notações que `tokens.css` usa: `oklch(L C H)` (L em 0–1
  * ou em %) e hex de 3 ou 6 dígitos. Cor com alfa não tem contraste definido
  * sem o fundo de baixo, então falha explícito, como qualquer outra notação.
+ * O `toOklch` (matiz da marca) lê também `rgb()`.
  */
 
 import {
@@ -23,6 +24,10 @@ import {
  * chegam herdados do tema de baixo. O `skeleton` deriva do `foreground`:
  * herdado, vem calculado com a tinta do tema de baixo; redefina-o com a do
  * tema próprio. `checkThemeContrast` confere os valores.
+ *
+ * O link (`link`), o destaque de texto (`text-highlight` e o texto sobre ele)
+ * e o texto no acento da marca (`brand-accent-foreground`) entram nos pares:
+ * um tema próprio que parte de `kitThemeValues` já os traz.
  */
 export const kitThemeTokens = [
   "background",
@@ -72,6 +77,10 @@ export const kitThemeTokens = [
   "state-success-solid-foreground",
   "state-danger-solid",
   "state-danger-solid-foreground",
+  "link",
+  "text-highlight",
+  "text-highlight-foreground",
+  "brand-accent-foreground",
 ] as const;
 
 export type KitThemeToken = (typeof kitThemeTokens)[number];
@@ -118,6 +127,34 @@ export const CONTRAST_PAIRS: ReadonlyArray<ContrastPair> = [
     name: "texto sobre popover",
     fg: "popover-foreground",
     bg: "popover",
+    min: 4.5,
+  },
+  // Link: a tinta do texto (`--link`) sobre as superfícies de leitura; o
+  // sublinhado é o `--ring`, que já tem os 3:1 de foco.
+  { area: "surfaces", name: "link sobre fundo", fg: "link", bg: "background", min: 4.5 },
+  { area: "surfaces", name: "link sobre cartão", fg: "link", bg: "card", min: 4.5 },
+  // Destaque de texto (`mark` da camada base, busca): a tinta clara da marca.
+  {
+    area: "surfaces",
+    name: "texto sobre o destaque de texto",
+    fg: "text-highlight-foreground",
+    bg: "text-highlight",
+    min: 4.5,
+  },
+  // Texto no acento da marca (rótulo de seção, número de destaque): o
+  // `--brand-accent` escurecido (claro) ou clareado (escuro) no mesmo matiz.
+  {
+    area: "surfaces",
+    name: "texto no acento da marca sobre fundo",
+    fg: "brand-accent-foreground",
+    bg: "background",
+    min: 4.5,
+  },
+  {
+    area: "surfaces",
+    name: "texto no acento da marca sobre cartão",
+    fg: "brand-accent-foreground",
+    bg: "card",
     min: 4.5,
   },
   {
@@ -465,4 +502,87 @@ export function compositeOver(top: string, alpha: number, bottom: string): strin
         .padStart(2, "0"),
     )
     .join("")}`;
+}
+
+/** Cor em OKLCH: luminosidade (0–1), croma e matiz em graus (0–360). */
+export interface OklchColor {
+  l: number;
+  c: number;
+  h: number;
+}
+
+// sRGB linear → LMS → OKLab → OKLCH, com as matrizes da especificação do OKLab.
+function linearRgbToOklch([r, g, b]: LinearRgb): OklchColor {
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const bb = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  return {
+    l: 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    c: Math.hypot(a, bb),
+    h: ((Math.atan2(bb, a) * 180) / Math.PI + 360) % 360,
+  };
+}
+
+// Matiz em [0, 360), sem mexer no valor que já está nesse intervalo.
+const normalizeHue = (hue: number) => (hue >= 0 && hue < 360 ? hue : ((hue % 360) + 360) % 360);
+
+const NUMBER = String.raw`[+-]?(?:\d+\.?\d*|\.\d+)`;
+// Alfa opcional, ignorado: o matiz não depende dele.
+const ALPHA = String.raw`(?:\s*[/,]\s*${NUMBER}%?)?`;
+const RGB_PATTERN = new RegExp(
+  String.raw`^rgba?\(\s*(${NUMBER})(%?)\s*,?\s*(${NUMBER})(%?)\s*,?\s*(${NUMBER})(%?)${ALPHA}\s*\)$`,
+  "i",
+);
+const OKLCH_PATTERN = new RegExp(
+  String.raw`^oklch\(\s*(${NUMBER})(%?)\s+(${NUMBER})(%?)\s+(${NUMBER})(?:deg)?${ALPHA}\s*\)$`,
+  "i",
+);
+
+/**
+ * Converte uma cor CSS em hex (3 ou 6 dígitos), `rgb()`/`rgba()` ou `oklch()`
+ * para OKLCH. Outra notação (nome de cor, `hsl()`, `var()`, cor relativa)
+ * devolve `undefined`: quem chama decide se pula a conferência.
+ *
+ * Interno do kit (o `checkThemeHues` e o aviso de marca do `createKit`); não
+ * sai por `helpers`.
+ *
+ * @internal
+ * @example
+ * toOklch("#087cf0"); // { l: 0.5965…, c: 0.1962…, h: 255.4… }
+ */
+export function toOklch(color: string): OklchColor | undefined {
+  const value = color.trim();
+  if (/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value)) return linearRgbToOklch(parseHex(value));
+  const rgb = RGB_PATTERN.exec(value);
+  if (rgb) {
+    const channel = (number: string, percent: string) =>
+      srgbToLinear(Math.min(1, Math.max(0, Number(number) / (percent ? 100 : 255))));
+    return linearRgbToOklch([
+      channel(rgb[1], rgb[2]),
+      channel(rgb[3], rgb[4]),
+      channel(rgb[5], rgb[6]),
+    ]);
+  }
+  const oklch = OKLCH_PATTERN.exec(value);
+  if (oklch) {
+    // No `oklch()`, 100% de croma vale 0,4 (CSS Color 4).
+    return {
+      l: Number(oklch[1]) / (oklch[2] ? 100 : 1),
+      c: oklch[4] ? (Number(oklch[3]) / 100) * 0.4 : Number(oklch[3]),
+      h: normalizeHue(Number(oklch[5])),
+    };
+  }
+  return undefined;
+}
+
+/**
+ * Distância entre dois matizes no círculo, em graus (0 a 180).
+ *
+ * @internal
+ */
+export function hueDistance(a: number, b: number): number {
+  const delta = Math.abs(a - b) % 360;
+  return delta > 180 ? 360 - delta : delta;
 }

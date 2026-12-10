@@ -1,8 +1,20 @@
 import { describe, expect, it } from "vitest";
 
 import tokensCss from "./tokens.css?raw";
-import { compositeOver, contrastRatio, kitThemeTokens, type KitThemeToken } from "./contrast";
-import { checkThemeContrast, kitThemeValues, type KitThemeValues } from "./theme-contrast";
+import {
+  compositeOver,
+  contrastRatio,
+  hueDistance,
+  kitThemeTokens,
+  toOklch,
+  type KitThemeToken,
+} from "./contrast";
+import {
+  checkThemeContrast,
+  checkThemeHues,
+  kitThemeValues,
+  type KitThemeValues,
+} from "./theme-contrast";
 
 type Theme = "light" | "dark";
 
@@ -13,27 +25,12 @@ const THEME_SELECTORS: Record<Theme, string> = { light: ":root,\n.light", dark: 
 // um `.light`/`.dark` dentro dele herda a marca do app em vez de redeclará-la.
 const BRAND_SELECTOR = ":where(:root)";
 
-// Marca em hex (a do app) para o mesmo espaço dos tokens: OKLCH de L, C e H.
-function hexToOklch(hex: string): [number, number, number] {
-  const channel = (start: number) => {
-    const value = parseInt(hex.slice(start, start + 2), 16) / 255;
-    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-  };
-  const [r, g, b] = [channel(1), channel(3), channel(5)];
-  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
-  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
-  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-  const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
-  const bb = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
-  const lightness = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
-  return [lightness, Math.hypot(a, bb), ((Math.atan2(bb, a) * 180) / Math.PI + 360) % 360];
-}
-
+// Cor resolvida (hex da marca do app ou `oklch(L C H)` dos tokens) em L, C e H.
 function oklchParts(color: string): [number, number, number] {
-  if (/^#[0-9a-f]{6}$/i.test(color)) return hexToOklch(color);
-  const match = /^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\)$/.exec(color);
-  if (!match) throw new Error(`Cor fora da gramática do teste: ${color}`);
-  return [Number(match[1]), Number(match[2]), Number(match[3])];
+  const parsed =
+    /^#[0-9a-f]{6}$/i.test(color) || /^oklch\(/.test(color) ? toOklch(color) : undefined;
+  if (!parsed) throw new Error(`Cor fora da gramática do teste: ${color}`);
+  return [parsed.l, parsed.c, parsed.h];
 }
 
 // Divide no espaço de nível superior: `min(c, 0.2)` e `clamp(...)` ficam inteiros.
@@ -69,29 +66,75 @@ function relativeLuminanceOf([lightness, chroma, hue]: [number, number, number])
   return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
 }
 
-// Só a gramática que o `tokens.css` usa nos canais: número, `l`, `c`, `h`, `y`,
-// `min(a, b)`, `max(a, b)`, `calc(K * x)` e `clamp(0, (N - l|y) * K, 1)`. O resto falha explícito.
-function evaluateChannel(
-  expression: string,
-  channels: { l: number; c: number; h: number; y: number },
-): number {
-  if (/^[\d.]+$/.test(expression)) return Number(expression);
-  if (["l", "c", "h", "y"].includes(expression)) {
-    return channels[expression as "l" | "c" | "h" | "y"];
-  }
-  const calc = /^calc\(([\d.]+) \* (.+)\)$/.exec(expression);
-  if (calc) return Number(calc[1]) * evaluateChannel(calc[2], channels);
-  const minMax = /^(min|max)\((.+)\)$/.exec(expression);
-  if (minMax) {
-    const values = splitTopLevel(minMax[2], /,/).map((part) => evaluateChannel(part, channels));
-    return minMax[1] === "min" ? Math.min(...values) : Math.max(...values);
-  }
-  const clamp = /^clamp\(0, \(([\d.]+) - (l|y)\) \* ([\d.]+), 1\)$/.exec(expression);
-  if (clamp) {
-    const channel = channels[clamp[2] as "l" | "y"];
-    return Math.min(1, Math.max(0, (Number(clamp[1]) - channel) * Number(clamp[3])));
-  }
-  throw new Error(`Expressão fora da gramática do teste: ${expression}`);
+type Channels = { l: number; c: number; h: number; y: number };
+
+// Avaliador da expressão de um canal da cor relativa, na gramática que o
+// `tokens.css` usa: número, `l`, `c`, `h`, `y`, `+ - * /`, parênteses,
+// `calc()`, `min()`, `max()` e `clamp()`. O resto falha explícito.
+function evaluateChannel(expression: string, channels: Channels): number {
+  const fail = (): never => {
+    throw new Error(`Expressão fora da gramática do teste: ${expression}`);
+  };
+  const tokens = expression.match(/\d*\.?\d+|[a-z]+|[-+*/(),]|\S/gi) ?? [];
+  let index = 0;
+  const peek = () => tokens[index];
+  const take = (expected?: string) => {
+    const token = tokens[index];
+    if (token === undefined || (expected !== undefined && token !== expected)) fail();
+    index += 1;
+    return token;
+  };
+  const sum = (): number => {
+    let value = product();
+    while (peek() === "+" || peek() === "-") {
+      value = take() === "+" ? value + product() : value - product();
+    }
+    return value;
+  };
+  const product = (): number => {
+    let value = factor();
+    while (peek() === "*" || peek() === "/") {
+      value = take() === "*" ? value * factor() : value / factor();
+    }
+    return value;
+  };
+  const args = (): number[] => {
+    take("(");
+    const values = [sum()];
+    while (peek() === ",") {
+      take(",");
+      values.push(sum());
+    }
+    take(")");
+    return values;
+  };
+  const factor = (): number => {
+    const token = take();
+    if (token === "-") return -factor();
+    if (/^\d*\.?\d+$/.test(token)) return Number(token);
+    if (Object.hasOwn(channels, token) && peek() !== "(") return channels[token as keyof Channels];
+    if (token === "(") {
+      const value = sum();
+      take(")");
+      return value;
+    }
+    if (token === "calc") {
+      const values = args();
+      return values.length === 1 ? values[0] : fail();
+    }
+    if (token === "min") return Math.min(...args());
+    if (token === "max") return Math.max(...args());
+    if (token === "clamp") {
+      const values = args();
+      if (values.length !== 3) fail();
+      const [low, value, high] = values;
+      return Math.max(low, Math.min(value, high));
+    }
+    return fail();
+  };
+  const result = sum();
+  if (index !== tokens.length) fail();
+  return result;
 }
 
 const formatNumber = (value: number) => String(Number(value.toFixed(5)));
@@ -145,31 +188,139 @@ const BLOCKS: Record<Theme, Map<string, string>> = {
   dark: readBlock(tokensCss, THEME_SELECTORS.dark),
 };
 
+// As entradas de cor que o app troca no `:root` (`createKit` ou CSS): a marca,
+// o acento e o neutro, em hex ou `oklch(L C H)`.
+interface ThemeInputs {
+  brand?: string;
+  brandAccent?: string;
+  neutral?: string;
+}
+
+const INPUT_TOKENS: Record<keyof ThemeInputs, string> = {
+  brand: "brand",
+  brandAccent: "brand-accent",
+  neutral: "neutral",
+};
+
+function inputOverride(name: string, inputs: ThemeInputs): string | undefined {
+  const key = (Object.keys(INPUT_TOKENS) as Array<keyof ThemeInputs>).find(
+    (input) => INPUT_TOKENS[input] === name,
+  );
+  return key ? inputs[key] : undefined;
+}
+
 // Segue a cascata de quando `.dark` está num ancestral abaixo do `:root`
 // (Storybook): o token que o `.dark` não redeclara chega herdado, com o
 // `var()` já resolvido no tema claro. Resolver como no mesmo elemento
 // esconderia um alias esquecido no `.dark`.
-// `brand` troca a marca do `:root` (o app que define `--brand`).
-function resolveToken(theme: Theme, name: string, brand?: string, depth = 0): string {
+// `inputs` troca as entradas do `:root` (o app que define `--brand`…).
+function resolveToken(theme: Theme, name: string, inputs: ThemeInputs = {}, depth = 0): string {
   if (depth > 8) throw new Error(`Referência circular em --${name}`);
-  if (name === "brand" && brand) return brand;
+  const override = inputOverride(name, inputs);
+  if (override) return override;
   const owner = theme === "dark" && BLOCKS.dark.has(name) ? "dark" : "light";
   const value = BLOCKS[owner].get(name);
   if (!value) throw new Error(`--${name} não está definido no tema ${theme}`);
   const reference = /^var\(--([\w-]+)\)$/.exec(value);
-  if (reference) return resolveToken(owner, reference[1], brand, depth + 1);
+  if (reference) return resolveToken(owner, reference[1], inputs, depth + 1);
   if (/^(oklch|color)\(from /.test(value)) {
-    return evaluateRelativeColor(value, (source) => resolveToken(owner, source, brand, depth + 1));
+    return evaluateRelativeColor(value, (source) => resolveToken(owner, source, inputs, depth + 1));
   }
   return value;
 }
 
 // Os valores resolvidos de um tema do kit, no formato de um tema próprio.
-function themeValues(theme: Theme, brand?: string): KitThemeValues {
+function themeValues(theme: Theme, inputs: ThemeInputs = {}): KitThemeValues {
   return Object.fromEntries(
-    kitThemeTokens.map((name) => [name, resolveToken(theme, name, brand)]),
+    kitThemeTokens.map((name) => [name, resolveToken(theme, name, inputs)]),
   ) as Record<KitThemeToken, string>;
 }
+
+const THEMES = ["light", "dark"] as const;
+
+// Marcas de prova: claras e escuras, por todo o círculo de matiz, com as
+// vizinhas do andamento (287°: violeta, índigo, lilás).
+const BRANDS = [
+  "#f5c518",
+  "#16a34a",
+  "#1d4ed8",
+  "#7c3aed",
+  "#60a5fa",
+  "#818cf8",
+  "#a78bfa",
+  "#f472b6",
+  "#fb7185",
+  "#c084fc",
+  "#f97316",
+  "#1f9d55",
+];
+
+// Acentos de prova: âmbar, rosa, verde, azul, roxo, vermelho, teal e amarelo.
+const ACCENTS = [
+  "#f59e0b",
+  "#ec4899",
+  "#22c55e",
+  "#3b82f6",
+  "#a855f7",
+  "#ef4444",
+  "#00cbb9",
+  "#facc15",
+];
+
+// Cada marca com um acento; em metade dos casos o neutro é a própria marca
+// (o app com `--neutral: var(--brand)`).
+const THEME_CASES = BRANDS.map((brand, index) => ({
+  brand,
+  brandAccent: ACCENTS[index % ACCENTS.length],
+  neutral: index % 2 === 1 ? brand : undefined,
+  neutralSource: index % 2 === 1 ? "a marca" : "o padrão",
+}));
+
+// O par com a marca crua (`brand`) depende da marca do app: uma marca clara
+// como o amarelo não dá 3:1 sobre o fundo claro, e isso não se deriva. O que
+// o kit deriva (primária, texto dela, contorno, anel de foco) passa sempre.
+const RAW_BRAND_PAIRS = new Set<string>(["brand"]);
+
+// Os tokens do andamento cujo matiz sai da marca (o texto do sólido é neutro).
+const PROGRESS_TOKENS = ["state-progress", "state-progress-foreground", "state-progress-solid"];
+
+const hueOf = (color: string) => oklchParts(color)[2];
+
+describe("gramática da cor relativa", () => {
+  const channels = { l: 0.6, c: 0.2, h: 293, y: 0.3 };
+
+  it.each([
+    ["0.5", 0.5],
+    ["c", 0.2],
+    ["min(l, 0.5)", 0.5],
+    ["max(l, 0.82)", 0.82],
+    ["min(calc(0.35 * c), 0.07)", 0.07],
+    ["calc((1 - l) / 2)", 0.2],
+    ["clamp(0, (0.179 - y) * 999, 1)", 0],
+    ["calc(h + clamp(-1, (287.5 - h) * 999, 1) * max(30, max(287 - h, h - 287)))", 263],
+  ])("%s vale %d", (expression, expected) => {
+    expect(evaluateChannel(expression, channels)).toBeCloseTo(expected, 6);
+  });
+
+  it("o matiz do andamento fica em 287 longe da marca e a 30° dela por perto", () => {
+    const progressHue = (h: number) =>
+      evaluateChannel(
+        "calc(h + clamp(-1, (287.5 - h) * 999, 1) * max(30, max(287 - h, h - 287)))",
+        { l: 0.5, c: 0.1, h, y: 0 },
+      );
+    expect(progressHue(255.42)).toBeCloseTo(287, 6);
+    expect(progressHue(270)).toBeCloseTo(300, 6);
+    expect(progressHue(30)).toBeCloseTo(287, 6);
+    expect(progressHue(350)).toBeCloseTo(287, 6);
+  });
+
+  it("a cor relativa fora da gramática falha explícito", () => {
+    expect(() =>
+      evaluateRelativeColor("oklch(from var(--brand) sqrt(l) c h)", () => "#ffffff"),
+    ).toThrow("sqrt(l)");
+    expect(() => evaluateChannel("min(l, 0.5", channels)).toThrow("min(l, 0.5");
+  });
+});
 
 describe("contraste dos tokens", () => {
   it("contrastRatio bate com valores conhecidos", () => {
@@ -182,8 +333,10 @@ describe("contraste dos tokens", () => {
     expect(compositeOver("#087CF0", 1, "#FFFFFF")).toBe("#087cf0");
   });
 
-  it("todo par declarado passa o mínimo nos temas claro e escuro", () => {
-    const failures = (["light", "dark"] as const).flatMap((theme) =>
+  // Task 702: o `tokens.css` ganha `--link`, `--text-highlight` e as
+  // derivações; ela troca este `it.fails` por `it`.
+  it.fails("todo par declarado passa o mínimo nos temas claro e escuro", () => {
+    const failures = THEMES.flatMap((theme) =>
       checkThemeContrast(themeValues(theme), theme).map(
         ({ pair, ratio }) => `${theme} · ${pair.name}: ${ratio.toFixed(2)} < ${pair.min}`,
       ),
@@ -191,67 +344,99 @@ describe("contraste dos tokens", () => {
     expect(failures).toEqual([]);
   });
 
-  // O teal da marca (`--brand-accent`) é só marca pequena decorativa, nunca
-  // texto: não entra em `CONTRAST_PAIRS` (um tema próprio não precisa
-  // defini-lo). O texto teal usa `--brand-accent-foreground`, que passa AA
-  // sobre fundo e cartão nos dois temas.
-  it("o texto teal da marca passa AA sobre fundo e cartão nos dois temas", () => {
-    const failures = (["light", "dark"] as const).flatMap((theme) =>
-      (["background", "card"] as const).flatMap((surface) => {
-        const ratio = contrastRatio(
-          resolveToken(theme, "brand-accent-foreground"),
-          resolveToken(theme, surface),
-        );
-        return ratio < 4.5 ? [`${theme} · teal sobre ${surface}: ${ratio.toFixed(2)} < 4.5`] : [];
-      }),
+  it("os pares novos (link, destaque, texto no acento) passam com os valores do kit", () => {
+    const failures = THEMES.flatMap((theme) =>
+      checkThemeContrast(kitThemeValues[theme], theme).map(
+        ({ pair, ratio }) => `${theme} · ${pair.name}: ${ratio.toFixed(2)} < ${pair.min}`,
+      ),
     );
     expect(failures).toEqual([]);
   });
 });
 
-describe("marca em uma variável", () => {
-  it("`--brand` e `--brand-accent` moram só no `:where(:root)`, nunca em `.light`", () => {
-    expect([...BRAND_BLOCK.keys()]).toEqual(["brand", "brand-accent"]);
-    expect(LIGHT_BLOCK.has("brand")).toBe(false);
-    expect(LIGHT_BLOCK.has("brand-accent")).toBe(false);
+describe("entradas de cor", () => {
+  // Task 702: o `--neutral` entra no `:where(:root)`; ela troca por `it`.
+  it.fails("`--brand`, `--brand-accent` e `--neutral` moram só no `:where(:root)`", () => {
+    expect([...BRAND_BLOCK.keys()].sort()).toEqual(["brand", "brand-accent", "neutral"]);
+    for (const block of [LIGHT_BLOCK, BLOCKS.dark]) {
+      for (const input of Object.values(INPUT_TOKENS)) expect(block.has(input)).toBe(false);
+    }
   });
 
-  it("`kitThemeValues` é o que o tokens.css resolve nos dois temas", () => {
+  // Task 702: regrava o `kitThemeValues` com o que o CSS resolve; troca por `it`.
+  it.fails("`kitThemeValues` é o que o tokens.css resolve nos dois temas", () => {
     expect(themeValues("light")).toEqual(kitThemeValues.light);
     expect(themeValues("dark")).toEqual(kitThemeValues.dark);
   });
 
-  it("a cor relativa fora da gramática falha explícito", () => {
-    expect(() =>
-      evaluateRelativeColor("oklch(from var(--brand) sqrt(l) c h)", () => "#ffffff"),
-    ).toThrow("sqrt(l)");
+  // Task 702: as derivações (neutros, acento, link, destaque, texto no acento)
+  // põem estes casos verdes; ela troca `it.fails.each` por `it.each`.
+  it.fails.each(THEME_CASES)(
+    "com a marca $brand, o acento $brandAccent e o neutro de $neutralSource, o tema passa o contraste",
+    (inputs) => {
+      const failures = THEMES.flatMap((theme) =>
+        checkThemeContrast(themeValues(theme, inputs), theme)
+          .filter(({ pair }) => !RAW_BRAND_PAIRS.has(pair.fg))
+          .map(({ pair, ratio }) => `${theme} · ${pair.name}: ${ratio.toFixed(2)} < ${pair.min}`),
+      );
+      expect(failures).toEqual([]);
+    },
+  );
+});
+
+describe("matiz do andamento e do erro", () => {
+  it("com a marca padrão, o andamento fica em 287° nos dois temas", () => {
+    for (const theme of THEMES) {
+      for (const token of PROGRESS_TOKENS) {
+        expect(hueOf(resolveToken(theme, token)), `${theme} · ${token}`).toBeCloseTo(287, 1);
+      }
+    }
   });
 
-  // O par com a marca crua (`brand`) depende da marca do app: uma marca clara
-  // como o amarelo não dá 3:1 sobre o fundo claro, e isso não se deriva. O que
-  // o kit deriva (primária, texto dela, contorno, anel de foco) passa sempre.
-  const RAW_BRAND_PAIRS = new Set<string>(["brand"]);
-
-  it.each([
-    "#f5c518",
-    "#16a34a",
-    "#1d4ed8",
-    "#7c3aed",
-    "#60a5fa",
-    "#818cf8",
-    "#a78bfa",
-    "#f472b6",
-    "#fb7185",
-    "#c084fc",
-    "#f97316",
-    "#1f9d55",
-  ])("com a marca %s, o tema derivado passa o contraste nos dois temas", (brand) => {
-    const failures = (["light", "dark"] as const).flatMap((theme) =>
-      checkThemeContrast(themeValues(theme, brand), theme)
-        .filter(({ pair }) => !RAW_BRAND_PAIRS.has(pair.fg))
-        .map(({ pair, ratio }) => `${theme} · ${pair.name}: ${ratio.toFixed(2)} < ${pair.min}`),
+  // Task 702: o andamento passa a derivar da marca; troca por `it`.
+  it.fails("com qualquer marca da lista, o andamento fica a 30° dela nos dois temas", () => {
+    const failures = BRANDS.flatMap((brand) =>
+      THEMES.flatMap((theme) =>
+        PROGRESS_TOKENS.flatMap((token) => {
+          const distance = hueDistance(hueOf(brand), hueOf(resolveToken(theme, token, { brand })));
+          return distance < 29.9 ? [`${brand} · ${theme} · ${token}: ${distance.toFixed(1)}°`] : [];
+        }),
+      ),
     );
     expect(failures).toEqual([]);
+  });
+
+  it("checkThemeHues acusa a marca que lembra o erro e não acusa a padrão", () => {
+    expect(checkThemeHues(kitThemeValues.light)).toEqual([]);
+    expect(checkThemeHues(kitThemeValues.dark)).toEqual([]);
+    const red = checkThemeHues({ ...kitThemeValues.light, brand: "#e11d48" });
+    expect(red).toEqual([{ token: "destructive", brandHue: 17.6, tokenHue: 40, distance: 22.4 }]);
+  });
+
+  it("checkThemeHues acusa o andamento perto da marca e ignora a marca quase cinza", () => {
+    const violet = checkThemeHues({ ...kitThemeValues.light, brand: "#7c3aed" });
+    expect(violet.map(({ token }) => token)).toEqual(["state-progress"]);
+    expect(checkThemeHues({ ...kitThemeValues.light, brand: "oklch(0.5 0.02 30)" })).toEqual([]);
+    expect(() => checkThemeHues({ ...kitThemeValues.light, brand: "tomato" })).toThrow("--brand");
+  });
+
+  it("toOklch lê hex, rgb() e oklch() no mesmo espaço e devolve undefined fora deles", () => {
+    const fromHex = toOklch("#087cf0");
+    expect(fromHex?.l).toBeCloseTo(0.5965, 3);
+    expect(fromHex?.c).toBeCloseTo(0.1962, 3);
+    expect(fromHex?.h).toBeCloseTo(255.42, 1);
+    for (const notation of ["#08f", "rgb(8 124 240)", "rgba(8, 124, 240, 0.5)"]) {
+      expect(toOklch(notation)?.h, notation).toBeGreaterThan(250);
+    }
+    expect(toOklch("rgb(8 124 240)")).toEqual(fromHex);
+    expect(toOklch("oklch(59.65% 0.1962 255.42deg / 0.8)")).toEqual({
+      l: 0.5965,
+      c: 0.1962,
+      h: 255.42,
+    });
+    expect(toOklch("tomato")).toBeUndefined();
+    expect(toOklch("var(--brand)")).toBeUndefined();
+    expect(hueDistance(350, 10)).toBe(20);
   });
 });
 
@@ -259,7 +444,7 @@ describe("checkThemeContrast (tema próprio)", () => {
   it("um tema com texto apagado quase da cor do fundo reprova nos pares desse texto", () => {
     // Cinza #bbbbbb sobre branco: ~1,9:1, abaixo dos 4,5 de texto.
     const values = {
-      ...themeValues("light"),
+      ...kitThemeValues.light,
       background: "#ffffff",
       "muted-foreground": "#bbbbbb",
     };
@@ -271,7 +456,7 @@ describe("checkThemeContrast (tema próprio)", () => {
   it("o tingido do fundo segue o tema de baixo", () => {
     // #c00000 sobre ele mesmo tingido no branco: ~5,4:1 com /10 (claro) e
     // ~4,4:1 com /20 (escuro), abaixo dos 4,5.
-    const values = { ...themeValues("light"), background: "#ffffff", destructive: "#c00000" };
+    const values = { ...kitThemeValues.light, background: "#ffffff", destructive: "#c00000" };
     const tinted = "erro sobre o próprio tom tingido (botão e badge destrutivos)";
     const names = (base: "light" | "dark") =>
       checkThemeContrast(values, base).map(({ pair }) => pair.name);
@@ -280,7 +465,7 @@ describe("checkThemeContrast (tema próprio)", () => {
   });
 
   it("token sem valor falha explícito com o nome do token", () => {
-    const values = { ...themeValues("light"), ring: "" };
+    const values = { ...kitThemeValues.light, ring: "" };
     expect(() => checkThemeContrast(values)).toThrow("--ring");
   });
 });
