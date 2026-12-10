@@ -1,15 +1,9 @@
 import {
-  useCallback,
   useEffect,
-  useId,
   useLayoutEffect,
   useRef,
   useState,
-  type ComponentProps,
-  type FocusEvent,
   type HTMLAttributes,
-  type MouseEvent,
-  type PointerEvent,
   type ReactNode,
   type Ref,
 } from "react";
@@ -17,14 +11,12 @@ import {
 import { useAppShell } from "../app-shell/app-shell-context";
 import type { NavConfig } from "../nav/nav";
 import {
-  NavList,
   navListParts,
   type NavListClassState,
   type NavListPart,
   type NavListProps,
 } from "../nav/nav-list";
 import { useNavActive } from "../nav/use-nav-active";
-import { Sheet, SheetClose, SheetContent, SheetTitle } from "../../../primitives/sheet";
 import type { Responsive } from "../../../lib/breakpoints";
 import { useResponsiveValue } from "../../../lib/use-container-display";
 import { hasContent, type ClassNames, type StateAttribute } from "../../../lib/customization";
@@ -34,10 +26,12 @@ import {
   type KitCommonProps,
 } from "../../../lib/kit-defaults";
 import { useHideFromDefaults } from "../../../lib/kit-defaults-context";
-import { KitIcon } from "../../../lib/kit-icon";
 import { useKit } from "../../../lib/kit-provider";
-import { ResponsiveScopeProvider, useScopeElement } from "../../../lib/responsive-scope";
+import { useScopeElement } from "../../../lib/responsive-scope";
 import { cn } from "../../../lib/utils";
+import { renderDrawerBody, renderTemporaryDrawer } from "./drawer-body";
+import { DrawerRail } from "./drawer-rail";
+import { edgeClass, insetPanelClass, openWidthClass, panelClass } from "./drawer-styles";
 
 /**
  * As partes da Drawer, para `classNames`: `header`, `content` (a área que
@@ -215,37 +209,6 @@ export interface DrawerProps
   children?: ReactNode;
 }
 
-const edgeClass = {
-  start: "border-e border-sidebar-border",
-  end: "border-s border-sidebar-border",
-} as const;
-
-const railPanelEdgeClass = { start: "start-0", end: "end-0" } as const;
-
-// A largura aberta por lado: a `start` lê `--drawer-width`; a `end`, o
-// `--drawer-end-width`, que sem valor cai no `--drawer-width` (o painel de
-// detalhes ganha largura própria sem alargar a navegação). Texto inteiro para o
-// Tailwind gerar: a do painel, a do rail fixado e a do rail expandido.
-const openWidthClass = {
-  start: {
-    panel: "w-(--drawer-width)",
-    pinned: "data-pinned:w-(--drawer-width)",
-    expanded: "group-data-expanded/drawer:w-(--drawer-width)",
-  },
-  end: {
-    panel: "w-[var(--drawer-end-width,var(--drawer-width))]",
-    pinned: "data-pinned:w-[var(--drawer-end-width,var(--drawer-width))]",
-    expanded: "group-data-expanded/drawer:w-[var(--drawer-end-width,var(--drawer-width))]",
-  },
-} as const;
-
-const panelClass = "flex flex-col bg-sidebar text-sidebar-foreground";
-
-// Dentro de um AppShell inset o painel vira cartão: borda e raio nos quatro
-// lados, no lugar do filete da borda.
-const insetPanelClass =
-  "flex flex-col rounded-xl border border-border bg-card text-card-foreground";
-
 /**
  * Painel lateral do shell: permanente, rail ou temporário, com `header`,
  * conteúdo (a `nav` ou o `children`) e `footer`. Dentro do `AppShell`, a
@@ -353,30 +316,15 @@ export function Drawer(allProps: DrawerProps) {
   // Rail `start` no desktop: o `open` controlado vai para `railPinned` quando
   // muda, e o `defaultOpen` fixa a expansão na primeira vez. No layout, antes
   // da pintura: o rail não pisca recolhido.
-  const railSeeded = useRef(false);
-  useLayoutEffect(() => {
-    if (!railFromShell) return;
-    if (ownOpen !== undefined) {
-      markRailPinned(ownOpen);
-      setRailPinned?.(ownOpen);
-    } else if (!railSeeded.current && defaultOpen) {
-      markRailPinned(true);
-      setRailPinned?.(true);
-    }
-    railSeeded.current = true;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [railFromShell, ownOpen]);
+  useSeedRailPinned(railFromShell, ownOpen, defaultOpen, (pinned) => {
+    markRailPinned(pinned);
+    setRailPinned?.(pinned);
+  });
   // A permanente `start` no desktop, dentro do shell, some com `startHidden`
   // (o botão da AppBar com `menuButton="always"`).
   const hiddenByShell =
     shell !== null && location === "start" && !shell.isMobile && shell.startHidden;
-  // Informa o modo ao shell, para o botão da AppBar saber qual estado alterna.
-  const setStartMode = shell?.setStartMode;
-  useEffect(() => {
-    if (!setStartMode || location !== "start") return;
-    setStartMode(ownMode);
-    return () => setStartMode(null);
-  }, [setStartMode, location, ownMode]);
+  useReportStartMode(shell?.setStartMode, location, ownMode);
   const name = label ?? messages.mainNavigation;
   const inset = shell?.variant === "inset";
   // O painel é o contêiner dos breakpoints do conteúdo: o `aside` da
@@ -384,134 +332,40 @@ export function Drawer(allProps: DrawerProps) {
   // painel que expande do rail (o `ref` fica na raiz dele).
   const [panel, setPanel] = useScopeElement<HTMLElement>(mode === "rail" ? undefined : rest.ref);
   const panelContainer = breakpointsOf !== "screen" && "@container";
-
-  // `close` (só na temporária) entra no fim da linha do header.
-  const body = (collapsed: boolean, toggle?: ReactNode, close?: ReactNode) => {
-    const state: DrawerRenderState = { collapsed };
-    const headerNode = typeof header === "function" ? header(state) : header;
-    const footerNode = typeof footer === "function" ? footer(state) : footer;
-    return (
-      <ResponsiveScopeProvider scope="container" breakpointsOf={breakpointsOf} container={panel}>
-        {(hasContent(headerNode) || close) && (
-          // `px-5`: o header e o footer alinham com os ícones da lista (o `p-2`
-          // do conteúdo mais o `px-3` do item). Recolhido, centraliza como o
-          // botão do rail.
-          <div
-            data-slot="drawer-header"
-            className={cn(
-              "flex shrink-0 items-center gap-2 py-3",
-              collapsed ? "justify-center px-0" : "px-5",
-              classNames?.header,
-            )}
-          >
-            {headerNode}
-            {close}
-          </div>
-        )}
-        <div
-          data-slot="drawer-content"
-          className={cn(
-            "min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-2",
-            // Aberta, a barra fina tem o espaço reservado: quando a lista passa
-            // da altura (um grupo que abre), a barra aparece sem roubar largura
-            // dos itens. No rail recolhido a faixa é estreita demais para a
-            // calha: a lista rola sem barra (roda e teclado seguem valendo).
-            collapsed
-              ? "scrollbar-none"
-              : "scrollbar-thin scrollbar-gutter-stable scrollbar-thumb-sidebar-border scrollbar-track-transparent hover:scrollbar-thumb-muted-foreground/50",
-            classNames?.content,
-          )}
-        >
-          {nav ? (
-            <NavList
-              nav={nav}
-              activeId={activeId}
-              submenu={submenu}
-              itemProps={itemProps}
-              collapsed={collapsed}
-              label={name}
-              classNames={pickNavClassNames(classNames)}
-            />
-          ) : (
-            children
-          )}
-        </div>
-        {toggle}
-        {hasContent(footerNode) && (
-          <div
-            data-slot="drawer-footer"
-            className={cn(
-              "flex shrink-0 flex-col justify-center border-t border-sidebar-border py-3",
-              collapsed ? "items-center px-0" : "px-5",
-              classNames?.footer,
-            )}
-          >
-            {footerNode}
-          </div>
-        )}
-      </ResponsiveScopeProvider>
+  const body = (collapsed: boolean, toggle?: ReactNode, close?: ReactNode) =>
+    renderDrawerBody(
+      {
+        header,
+        footer,
+        breakpointsOf,
+        panel,
+        classNames,
+        nav,
+        activeId,
+        submenu,
+        itemProps,
+        name,
+        children,
+      },
+      collapsed,
+      toggle,
+      close,
     );
-  };
 
   if (mode === "temporary") {
-    const { onClick, ref: _ref, ...popupProps } = rest;
-    // Delegação: o clique num link de dentro (da `nav` ou do `children`,
-    // inclusive num submenu em portal) fecha o painel, salvo Ctrl/⌘/Shift
-    // (nova aba ou janela). O `defaultPrevented` não conta: o `Link` do
-    // router cancela o padrão em toda navegação de página única.
-    const closeOnLink = (event: MouseEvent<HTMLElement>) => {
-      onClick?.(event);
-      if (opensElsewhere(event)) return;
-      if (
-        event.target instanceof Element &&
-        event.target.closest("a[href], [data-slot=nav-list-action]")
-      )
-        setOpen(false);
-    };
-    return (
-      <Sheet open={open} onOpenChange={(next) => setOpen(next)}>
-        <SheetContent
-          {...popupProps}
-          // A raiz da temporária é o `div` do painel, um `HTMLElement` como o
-          // `aside`: a ref de `HTMLElement` recebe o `div` sem perda.
-          ref={setPanel}
-          data-slot="drawer"
-          data-mode="temporary"
-          data-location={location}
-          side={location === "start" ? "left" : "right"}
-          onClick={closeOnLink}
-          showCloseButton={false}
-          // Temporária: área segura de cima, de baixo e do lado da borda (o `side` é físico).
-          className={cn(
-            "gap-0 pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]",
-            location === "start"
-              ? "pl-[env(safe-area-inset-left,0px)]"
-              : "pr-[env(safe-area-inset-right,0px)]",
-            panelClass,
-            panelContainer,
-            className,
-          )}
-        >
-          <SheetTitle className="sr-only">{name}</SheetTitle>
-          {body(
-            false,
-            undefined,
-            // O X da própria drawer: alvo de toque de 44px, no fim da linha do header.
-            <SheetClose
-              data-slot="drawer-close"
-              className={cn(
-                "ms-auto -me-3 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-foreground",
-                "transition-colors duration-(--duration-fast) ease-enter hover:bg-sidebar-accent focus-visible:focus-outline",
-                classNames?.close,
-              )}
-            >
-              <KitIcon name="close" />
-              <span className="sr-only">{messages.close}</span>
-            </SheetClose>,
-          )}
-        </SheetContent>
-      </Sheet>
-    );
+    return renderTemporaryDrawer({
+      rest,
+      open,
+      setOpen,
+      setPanel,
+      location,
+      panelContainer,
+      className,
+      classNames,
+      name,
+      closeLabel: messages.close,
+      body,
+    });
   }
 
   if (mode === "rail") {
@@ -564,6 +418,39 @@ export function Drawer(allProps: DrawerProps) {
 // escopo de contêiner do pai: o hook roda fora do escopo que a própria Drawer
 // cria para o conteúdo. No servidor, o modo `base`: o HTML sai como antes da
 // engine de breakpoints.
+// O rail `start` do shell: o `open` controlado vai ao `railPinned` (por `pin`)
+// quando muda, e o `defaultOpen` fixa a expansão na primeira vez.
+function useSeedRailPinned(
+  active: boolean,
+  open: boolean | undefined,
+  defaultOpen: boolean,
+  pin: (pinned: boolean) => void,
+) {
+  const seeded = useRef(false);
+  useLayoutEffect(() => {
+    if (!active) return;
+    if (open !== undefined) pin(open);
+    else if (!seeded.current && defaultOpen) pin(true);
+    seeded.current = true;
+    // Só reage à entrada no modo e à mudança do `open` do app.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, open]);
+}
+
+// Informa o modo da `start` ao shell, para o botão da AppBar saber qual estado
+// alterna; ao desmontar, limpa.
+function useReportStartMode(
+  setStartMode: ((mode: DrawerMode | null) => void) | undefined,
+  location: DrawerLocation,
+  mode: DrawerMode,
+) {
+  useEffect(() => {
+    if (!setStartMode || location !== "start") return;
+    setStartMode(mode);
+    return () => setStartMode(null);
+  }, [setStartMode, location, mode]);
+}
+
 function useResolvedMode(value: Responsive<DrawerMode>): DrawerMode {
   return useResponsiveValue(value, { fallback: "permanent", label: "Drawer.mode" }) ?? "permanent";
 }
@@ -590,196 +477,4 @@ function useNotifyOutsideChange(
   return (next: boolean) => {
     own.current = next;
   };
-}
-
-function pickNavClassNames(classNames: DrawerClassNames | undefined): NavListProps["classNames"] {
-  if (!classNames) return undefined;
-  const picked: NonNullable<NavListProps["classNames"]> = {};
-  for (const part of navListParts) picked[part] = classNames[part];
-  return picked;
-}
-
-// O botão de grupo da `NavList` com a chave `data-nav-id` pedida.
-function navGroupButton(panel: HTMLElement, id: string): HTMLElement | undefined {
-  return Array.from(panel.querySelectorAll<HTMLElement>("[data-nav-id]")).find(
-    (element) => element.dataset.navId === id,
-  );
-}
-
-// Clique que abre o link em outra aba ou janela: o painel continua aberto.
-function opensElsewhere(event: MouseEvent<HTMLElement>): boolean {
-  return event.ctrlKey || event.metaKey || event.shiftKey;
-}
-
-interface DrawerRailProps extends Omit<ComponentProps<"aside">, "children"> {
-  location: DrawerLocation;
-  pinned: boolean;
-  onPinnedChange: (pinned: boolean) => void;
-  toggleClassName: string | undefined;
-  /** Classes do painel que expande (o `@container` do escopo). */
-  panelClassName: string | undefined;
-  /** Recebe o painel que expande, o contêiner dos breakpoints do conteúdo. */
-  onPanel: (node: HTMLElement | null) => void;
-  inset: boolean;
-  expandOnHover: boolean;
-  body: (collapsed: boolean, toggle: ReactNode) => ReactNode;
-}
-
-/**
- * O rail: a raiz ocupa a faixa de ícones e o painel expande por cima. Um
- * estado só decide a largura (`data-expanded`) e o conteúdo (a lista
- * recolhida tira os rótulos do DOM): hover, foco dentro ou expansão fixa
- * (`pinned`). Fixa, a raiz cresce e empurra o conteúdo.
- */
-function DrawerRail({
-  location,
-  pinned,
-  onPinnedChange,
-  className,
-  toggleClassName,
-  panelClassName,
-  onPanel,
-  inset,
-  expandOnHover,
-  body,
-  onPointerEnter,
-  onPointerLeave,
-  onFocus,
-  onBlur,
-  ...rest
-}: DrawerRailProps) {
-  const { messages } = useKit();
-  const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
-  const expanded = pinned || (expandOnHover && hovered) || focused;
-  // O flyout mora num portal: o React leva o foco e o ponteiro dele até o
-  // `aside` (o ponteiro nele mantém o rail aberto), mas o submenu que fecha
-  // some do DOM com o foco dentro, sem `blur`, e o foco cai no `body`. Enquanto
-  // o foco está num portal, um observador confere a cada mudança do DOM se ele
-  // se perdeu e solta o rail.
-  const portalWatch = useRef<MutationObserver | null>(null);
-  const stopPortalWatch = useCallback(() => {
-    portalWatch.current?.disconnect();
-    portalWatch.current = null;
-  }, []);
-  const watchPortalFocus = () => {
-    if (portalWatch.current || typeof MutationObserver === "undefined") return;
-    const observer = new MutationObserver(() => {
-      const active = document.activeElement;
-      if (active !== null && active !== document.body) return;
-      stopPortalWatch();
-      setFocused(false);
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
-    portalWatch.current = observer;
-  };
-  useEffect(() => stopPortalWatch, [stopPortalWatch]);
-  const panelRef = useRef<HTMLDivElement | null>(null);
-  const setPanelRef = useCallback(
-    (node: HTMLDivElement | null) => {
-      panelRef.current = node;
-      onPanel(node);
-    },
-    [onPanel],
-  );
-  const panelId = useId();
-  // Chave (`data-nav-id`) do botão de grupo que recebeu o foco com o rail
-  // recolhido. O grupo do acordeão é flyout recolhido: ao expandir, o botão é
-  // recriado e o foco cairia no `body`; ele volta para o botão novo do grupo.
-  const focusedGroup = useRef<string | null>(null);
-  useLayoutEffect(() => {
-    const id = focusedGroup.current;
-    focusedGroup.current = null;
-    const panel = panelRef.current;
-    if (id === null || !panel || panel.contains(document.activeElement)) return;
-    navGroupButton(panel, id)?.focus();
-  }, [expanded]);
-  const toggle = (
-    <div className="shrink-0 p-2">
-      <button
-        type="button"
-        data-slot="drawer-rail-toggle"
-        // O nome troca entre fixar e soltar; sem `aria-pressed`, que duplicaria
-        // o estado que o nome já diz. O visual sai do `data-pinned`.
-        data-pinned={pinned || undefined}
-        aria-controls={panelId}
-        onClick={() => onPinnedChange(!pinned)}
-        className={cn(
-          "flex h-(--density-item-height) w-full items-center gap-3 rounded-sm px-3 text-left text-ui text-muted-foreground",
-          "hover:bg-sidebar-accent hover:text-foreground focus-visible:focus-outline-inset",
-          // Fixado, o alfinete fica cheio e o texto sobe de tom: sem o fundo
-          // nem o peso do link ativo, para não disputar com a rota aberta.
-          "data-pinned:text-foreground data-pinned:[&_svg]:fill-current",
-          !expanded && "justify-center px-0",
-          toggleClassName,
-        )}
-      >
-        <KitIcon name="pin" />
-        <span className={cn("min-w-0 flex-1 truncate", !expanded && "sr-only")}>
-          {pinned ? messages.unpinNavigation : messages.pinNavigation}
-        </span>
-      </button>
-    </div>
-  );
-
-  return (
-    <aside
-      {...rest}
-      data-slot="drawer"
-      data-mode="rail"
-      data-location={location}
-      data-expanded={expanded || undefined}
-      data-pinned={pinned || undefined}
-      onPointerEnter={(event: PointerEvent<HTMLElement>) => {
-        onPointerEnter?.(event);
-        setHovered(true);
-      }}
-      onPointerLeave={(event: PointerEvent<HTMLElement>) => {
-        onPointerLeave?.(event);
-        setHovered(false);
-      }}
-      onFocus={(event: FocusEvent<HTMLElement>) => {
-        onFocus?.(event);
-        if (!expanded && event.target instanceof HTMLElement) {
-          focusedGroup.current = event.target.dataset.navId ?? null;
-        }
-        // Foco que chega de um portal (o flyout): fora do `aside` no DOM.
-        if (!event.currentTarget.contains(event.target)) watchPortalFocus();
-        setFocused(true);
-      }}
-      onBlur={(event: FocusEvent<HTMLElement>) => {
-        onBlur?.(event);
-        if (event.currentTarget.contains(event.relatedTarget)) return;
-        // Sem destino e com a janela sem foco (troca de janela ou aba): o foco
-        // continua no item e volta para ele, então o rail fica aberto.
-        if (event.relatedTarget === null && !document.hasFocus()) return;
-        stopPortalWatch();
-        setFocused(false);
-      }}
-      className={cn(
-        "group/drawer relative h-full w-(--drawer-rail-width) shrink-0",
-        "transition-[width] duration-(--duration-base) ease-enter",
-        openWidthClass[location].pinned,
-        className,
-      )}
-    >
-      <div
-        ref={setPanelRef}
-        id={panelId}
-        className={cn(
-          inset ? insetPanelClass : panelClass,
-          "absolute inset-y-0 z-30 w-full overflow-hidden whitespace-nowrap",
-          "transition-[width,box-shadow] duration-(--duration-base) ease-enter",
-          openWidthClass[location].expanded,
-          // Por cima do conteúdo, a sombra separa o painel do que ficou embaixo.
-          expanded && !pinned && "shadow-lg",
-          railPanelEdgeClass[location],
-          !inset && edgeClass[location],
-          panelClassName,
-        )}
-      >
-        {body(!expanded, toggle)}
-      </div>
-    </aside>
-  );
 }
