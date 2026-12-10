@@ -24,6 +24,8 @@ import type { ActionMenuProps } from "../components/actions/action-menu/action-m
 import type { ContextMenuProps } from "../components/actions/context-menu/context-menu";
 import type { ButtonProps } from "../components/actions/button/button";
 import type { ButtonToggleProps } from "../components/actions/button-toggle/button-toggle";
+import type { AvatarProps } from "../components/content/avatar/avatar";
+import type { AvatarGroupProps } from "../components/content/avatar/avatar-group";
 import type { CardProps } from "../components/content/card/card";
 import type { ChipProps, ChipVariant } from "../components/content/chip/chip";
 import type { ChipGroupProps } from "../components/content/chip/chip-group";
@@ -160,6 +162,12 @@ export interface KitComponentDefaults {
     classNames?: ClassNames<AutocompleteFieldPart>;
     slotProps?: SlotProps<AutocompleteFieldSlotProps>;
   };
+  /**
+   * O `rounded` fica fora de propósito: um raio na `global` faria todo avatar
+   * quadrado. Para outro raio em todos, `className: "rounded-md"`.
+   */
+  Avatar: PickDefaults<AvatarProps, "size" | "color" | "ring" | "className" | "classNames">;
+  AvatarGroup: PickDefaults<AvatarGroupProps, "max" | "size" | "className" | "classNames">;
   Breadcrumbs: PickDefaults<BreadcrumbsProps, "maxItems" | "className" | "classNames" | "slots">;
   BottomNav: PickDefaults<BottomNavProps, "className" | "classNames">;
   /**
@@ -561,6 +569,8 @@ const valueKeys: ValueKeys = {
     restoreScroll: false,
   },
   AutocompleteField: {},
+  Avatar: { size: false, color: false, ring: false },
+  AvatarGroup: { max: false, size: false },
   BottomNav: {},
   Breadcrumbs: { maxItems: false },
   Button: { variant: true, color: false, rounded: true, size: false, block: false },

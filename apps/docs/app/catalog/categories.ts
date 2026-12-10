@@ -78,6 +78,8 @@ export const componentCategories: Readonly<Record<string, ComponentGroupId>> = {
   Markdown: "dados",
   TruncatedText: "dados",
   TruncatedTextGroup: "dados",
+  Avatar: "dados",
+  AvatarGroup: "dados",
   // Seleção.
   ButtonToggle: "selecao",
   ChipGroup: "selecao",

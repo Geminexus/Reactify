@@ -5,6 +5,8 @@ import {
   appBarParts,
   appShellParts,
   autocompleteFieldParts,
+  avatarGroupParts,
+  avatarParts,
   bottomNavParts,
   breadcrumbsParts,
   buttonParts,
@@ -94,6 +96,8 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
     root: false,
     slots: false,
   },
+  Avatar: { where: "Avatar", parts: avatarParts, root: true, slots: false },
+  AvatarGroup: { where: "AvatarGroup", parts: avatarGroupParts, root: true, slots: false },
   BottomNav: { where: "BottomNav", parts: bottomNavParts, root: true, slots: false },
   Breadcrumbs: { where: "Breadcrumbs", parts: breadcrumbsParts, root: true, slots: true },
   Button: {

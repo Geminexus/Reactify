@@ -18,6 +18,8 @@ export * from "./components/actions/context-menu/context-menu";
 export * from "./components/actions/button-toggle/button-toggle";
 
 // Conteúdo
+export * from "./components/content/avatar/avatar";
+export * from "./components/content/avatar/avatar-group";
 export * from "./components/content/card/card";
 export * from "./components/content/chip/chip";
 export * from "./components/content/chip/chip-group";

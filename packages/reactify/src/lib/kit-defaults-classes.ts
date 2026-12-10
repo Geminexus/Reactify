@@ -17,6 +17,7 @@ import type { KitComponentName, KitDefaults } from "./kit-defaults";
  * @internal
  */
 export const classStateComponents = new Set<KitComponentName>([
+  "Avatar",
   "Button",
   "Chip",
   // Só as partes da lista de navegação (repassadas à `NavList`) têm estado.
