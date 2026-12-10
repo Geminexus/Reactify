@@ -7,7 +7,7 @@ import {
   type PointerEvent,
   type RefObject,
 } from "react";
-import { useAnimate, useDragControls, type PanInfo } from "motion/react";
+import { useAnimate, useDragControls, type DragControls, type PanInfo } from "motion/react";
 
 import { EASING, MOTION } from "../../../foundations/motion";
 
@@ -170,6 +170,22 @@ interface AlertDismissOptions {
 }
 
 /**
+ * O que o `useAlertDismiss` devolve. Tipo declarado: o inferido levava ao
+ * `.d.ts` o tipo do pacote interno do `motion` (o `framer-motion`), que o kit
+ * não declara como dependência.
+ */
+interface AlertDismiss {
+  mounted: boolean;
+  rootRef: (node: HTMLDivElement | null) => void;
+  dragging: boolean;
+  dragControls: DragControls;
+  requestClose: (direction?: 1 | -1) => void;
+  startDrag: (event: PointerEvent<HTMLDivElement>) => void;
+  handleDragEnd: (_event: unknown, info: PanInfo) => void;
+  onDragStart: () => void;
+}
+
+/**
  * O fechar do Alert: monta enquanto aberto e durante a saída, pede o fechar
  * (pelo X, pelas ações ou pelo arrasto além do limiar) e liga a `ref` do app
  * à mesma raiz que a animação move.
@@ -181,7 +197,7 @@ export function useAlertDismiss({
   onExited,
   onPointerDown,
   ref,
-}: AlertDismissOptions) {
+}: AlertDismissOptions): AlertDismiss {
   // Montado enquanto aberto e durante a saída; depois da saída, `null`.
   const [mounted, setMounted] = useState(open);
   if (open && !mounted) setMounted(true);
