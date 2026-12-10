@@ -239,7 +239,7 @@ export interface DataTableSlotProps {
   /** Os filtros acima da tabela (`TableFilters`); somam ao `filterOptions`. */
   tableFilters: Pick<
     TableFiltersProps<FieldValues>,
-    "collapse" | "fieldColumns" | "slots" | "className" | "classNames"
+    "collapse" | "fieldColumns" | "slots" | "slotProps" | "className" | "classNames"
   >;
   /** A barra de "atualizando" sob o cabeçalho (`Progress`): `color`, `className`, `classNames`. */
   progress: Pick<ProgressProps, "color" | "className" | "classNames">;

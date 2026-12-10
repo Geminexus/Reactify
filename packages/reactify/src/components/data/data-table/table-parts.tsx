@@ -204,7 +204,7 @@ export function ColumnHint<R>({
         // Fora do clique da linha e do cartão; alvo de 44px no toque.
         data-row-click="ignore"
         className={cn(
-          "relative inline-flex size-5 shrink-0 items-center justify-center rounded-full align-middle font-normal text-muted-foreground normal-case outline-none hover:text-foreground focus-visible:focus-outline after:absolute after:-inset-3 sm:after:-inset-1 [&_svg]:size-3.5",
+          "relative inline-flex size-5 shrink-0 items-center self-center justify-center rounded-full align-middle font-normal text-muted-foreground normal-case outline-none hover:text-foreground focus-visible:focus-outline after:absolute after:-inset-3 sm:after:-inset-1 [&_svg]:size-3.5",
           className,
         )}
       >

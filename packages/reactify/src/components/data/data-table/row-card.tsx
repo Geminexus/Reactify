@@ -109,7 +109,9 @@ export function CardLabel<R>({
       data-slot="data-table-card-label"
       className={cn(
         "hidden shrink-0 text-meta font-normal text-muted-foreground not-italic normal-case no-underline @max-2xl:inline",
-        hasHint(column) && "@max-2xl:inline-flex @max-2xl:items-center @max-2xl:gap-1",
+        // Linha de base do texto: o rótulo alinha com o valor ao lado (a célula é
+        // `items-baseline`); o "?" se centra no texto.
+        hasHint(column) && "@max-2xl:inline-flex @max-2xl:items-baseline @max-2xl:gap-1",
         className,
         column.headerClassName,
       )}

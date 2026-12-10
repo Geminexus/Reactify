@@ -118,11 +118,14 @@ interface DataTableBaseProps<R> extends KitCommonProps {
    */
   search?: DataTableSearch;
   /**
-   * Painel e grade dos filtros (`collapse`, `fieldColumns`, `slots` do
-   * `TableFilters`). As classes dos filtros seguem a chave `TableFilters` dos
+   * Painel e grade dos filtros (`collapse`, `fieldColumns`, `slots` e
+   * `slotProps` do `TableFilters`: o `card` e o `dialog` do painel). As classes dos filtros seguem a chave `TableFilters` dos
    * padrões.
    */
-  filterOptions?: Pick<TableFiltersProps<FieldValues>, "collapse" | "fieldColumns" | "slots">;
+  filterOptions?: Pick<
+    TableFiltersProps<FieldValues>,
+    "collapse" | "fieldColumns" | "slots" | "slotProps"
+  >;
   /**
    * Respiro vertical das linhas na tabela larga. `compact` é o mais justo;
    * `default`, o padrão, tem mais ar. No cartão do celular não muda nada.
