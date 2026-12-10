@@ -635,7 +635,11 @@ export function Alert(allProps: AlertProps) {
       onDragStart={() => setDragging(true)}
       onDragEnd={handleDragEnd}
     >
-      {iconNode && <IconSlot className={cn("h-5", classNames?.icon)}>{iconNode}</IconSlot>}
+      {iconNode && (
+        <IconSlot slot="alert-icon" className={cn("h-5", classNames?.icon)}>
+          {iconNode}
+        </IconSlot>
+      )}
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         {title && (
           <div
