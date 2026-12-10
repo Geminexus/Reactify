@@ -246,7 +246,7 @@ export interface ScrollRowScrollButtonSlot {
  *   {categorias.map((c) => (
  *     <ScrollRowItem key={c.id} value={c.id} disabled={c.esgotada && "Sem estoque"}>
  *       {({ selected, select, disabled }) => (
- *         <Chip selected={selected} disabled={disabled} onClick={select}>
+ *         <Chip selected={selected} disabled={disabled !== false} onClick={select}>
  *           {c.nome}
  *         </Chip>
  *       )}

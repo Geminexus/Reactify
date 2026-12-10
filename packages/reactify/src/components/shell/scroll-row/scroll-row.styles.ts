@@ -34,8 +34,11 @@ export const viewportClass =
 /** Snap na viewport (o item recebe o alinhamento). */
 export const viewportSnapClass = "snap-x snap-mandatory";
 
-/** A lista: cresce com o conteúdo, e os itens esticam na altura da fileira. */
-export const listClass = "flex w-max min-w-full items-stretch";
+/**
+ * A lista: cresce com o conteúdo, e os itens esticam na altura da fileira.
+ * Recua das setas fixas (`always`) pelo `--scroll-row-inset` da raiz.
+ */
+export const listClass = "flex w-max min-w-full items-stretch px-(--scroll-row-inset,0px)";
 
 /** O item: largura própria, e o filho estica na altura da fileira. */
 export const itemClass = "flex flex-none";
@@ -124,60 +127,75 @@ export const arrowTables: ResponsiveTables<ScrollRowArrows> = {
   },
 };
 
-/** O espaço da seta na folga (raiz): a largura do botão mais `--spacing(2)` onde ela aparece. */
+/**
+ * O espaço da seta (raiz): na folga, a largura do botão mais `--spacing(2)`
+ * onde ela aparece; com `always`, também o recuo da lista
+ * (`--scroll-row-inset`), para a seta fixa da ponta não cobrir o primeiro e o
+ * último item parados. No `auto`, a seta da ponta some e a lista não recua.
+ */
 export const arrowSpaceTables: ResponsiveTables<ScrollRowArrows> = {
   screen: {
     base: {
-      auto: "[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)]",
-      always: "[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)]",
-      never: "[--scroll-row-arrow:0px]",
+      auto: "[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)] [--scroll-row-inset:0px]",
+      always:
+        "[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)] [--scroll-row-inset:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)]",
+      never: "[--scroll-row-arrow:0px] [--scroll-row-inset:0px]",
     },
     sm: {
-      auto: "sm:[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)]",
-      always: "sm:[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)]",
-      never: "sm:[--scroll-row-arrow:0px]",
+      auto: "sm:[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)] sm:[--scroll-row-inset:0px]",
+      always:
+        "sm:[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)] sm:[--scroll-row-inset:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)]",
+      never: "sm:[--scroll-row-arrow:0px] sm:[--scroll-row-inset:0px]",
     },
     md: {
-      auto: "md:[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)]",
-      always: "md:[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)]",
-      never: "md:[--scroll-row-arrow:0px]",
+      auto: "md:[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)] md:[--scroll-row-inset:0px]",
+      always:
+        "md:[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)] md:[--scroll-row-inset:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)]",
+      never: "md:[--scroll-row-arrow:0px] md:[--scroll-row-inset:0px]",
     },
     lg: {
-      auto: "lg:[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)]",
-      always: "lg:[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)]",
-      never: "lg:[--scroll-row-arrow:0px]",
+      auto: "lg:[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)] lg:[--scroll-row-inset:0px]",
+      always:
+        "lg:[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)] lg:[--scroll-row-inset:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)]",
+      never: "lg:[--scroll-row-arrow:0px] lg:[--scroll-row-inset:0px]",
     },
     xl: {
-      auto: "xl:[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)]",
-      always: "xl:[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)]",
-      never: "xl:[--scroll-row-arrow:0px]",
+      auto: "xl:[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)] xl:[--scroll-row-inset:0px]",
+      always:
+        "xl:[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)] xl:[--scroll-row-inset:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)]",
+      never: "xl:[--scroll-row-arrow:0px] xl:[--scroll-row-inset:0px]",
     },
   },
   container: {
     base: {
-      auto: "[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)]",
-      always: "[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)]",
-      never: "[--scroll-row-arrow:0px]",
+      auto: "[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)] [--scroll-row-inset:0px]",
+      always:
+        "[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)] [--scroll-row-inset:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)]",
+      never: "[--scroll-row-arrow:0px] [--scroll-row-inset:0px]",
     },
     sm: {
-      auto: "@kit-sm:[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)]",
-      always: "@kit-sm:[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)]",
-      never: "@kit-sm:[--scroll-row-arrow:0px]",
+      auto: "@kit-sm:[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)] @kit-sm:[--scroll-row-inset:0px]",
+      always:
+        "@kit-sm:[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)] @kit-sm:[--scroll-row-inset:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)]",
+      never: "@kit-sm:[--scroll-row-arrow:0px] @kit-sm:[--scroll-row-inset:0px]",
     },
     md: {
-      auto: "@kit-md:[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)]",
-      always: "@kit-md:[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)]",
-      never: "@kit-md:[--scroll-row-arrow:0px]",
+      auto: "@kit-md:[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)] @kit-md:[--scroll-row-inset:0px]",
+      always:
+        "@kit-md:[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)] @kit-md:[--scroll-row-inset:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)]",
+      never: "@kit-md:[--scroll-row-arrow:0px] @kit-md:[--scroll-row-inset:0px]",
     },
     lg: {
-      auto: "@kit-lg:[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)]",
-      always: "@kit-lg:[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)]",
-      never: "@kit-lg:[--scroll-row-arrow:0px]",
+      auto: "@kit-lg:[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)] @kit-lg:[--scroll-row-inset:0px]",
+      always:
+        "@kit-lg:[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)] @kit-lg:[--scroll-row-inset:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)]",
+      never: "@kit-lg:[--scroll-row-arrow:0px] @kit-lg:[--scroll-row-inset:0px]",
     },
     xl: {
-      auto: "@kit-xl:[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)]",
-      always: "@kit-xl:[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)]",
-      never: "@kit-xl:[--scroll-row-arrow:0px]",
+      auto: "@kit-xl:[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)] @kit-xl:[--scroll-row-inset:0px]",
+      always:
+        "@kit-xl:[--scroll-row-arrow:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)] @kit-xl:[--scroll-row-inset:calc(var(--scroll-row-arrow-size)+var(--spacing)*2)]",
+      never: "@kit-xl:[--scroll-row-arrow:0px] @kit-xl:[--scroll-row-inset:0px]",
     },
   },
 };
