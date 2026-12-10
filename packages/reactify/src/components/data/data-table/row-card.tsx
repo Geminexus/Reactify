@@ -20,6 +20,7 @@ import {
   useElementMeasure,
   type ElementTarget,
 } from "../../../lib/resize-store";
+import { containerLengthPx } from "../../../lib/breakpoints";
 import { Checkbox } from "../../../primitives/checkbox";
 
 /*
@@ -35,15 +36,16 @@ import { Checkbox } from "../../../primitives/checkbox";
 /** A tabela inteira deixa de ser tabela visualmente abaixo de `@2xl`. */
 export const cardTableClass = "@max-2xl:block";
 
-/** O `@2xl` do Tailwind (`--container-2xl`), em rem: abaixo dele, cartão. */
-const cardBelowRem = 42;
+/**
+ * O corte do cartão: o `@2xl` do Tailwind (`--container-2xl`, 42rem), o mesmo do
+ * prefixo `@max-2xl:` das classes. Um ponto só, lido do tema.
+ */
+const cardBelow = { container: "2xl", fallbackRem: 42 } as const;
 
 // Sem caixa (jsdom, servidor, antes de medir): `false`, a semântica da tabela larga.
-const measureCard = (element: Element, entry?: ResizeObserverEntry) => {
-  if (!hasBox(element, entry)) return false;
-  const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-  return contentWidth(element, entry) < cardBelowRem * rem;
-};
+const measureCard = (element: Element, entry?: ResizeObserverEntry) =>
+  hasBox(element, entry) &&
+  contentWidth(element, entry) < containerLengthPx(cardBelow.container, cardBelow.fallbackRem);
 
 /**
  * Se a tabela está no modo cartão, medido no elemento que ocupa a largura do

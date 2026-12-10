@@ -4,6 +4,7 @@ import breakpointsCss from "../foundations/breakpoints.css?raw";
 import {
   breakpointQuery,
   composeMobile,
+  containerLengthPx,
   kitBreakpoints,
   normalizeResponsive,
   resetBreakpointsForTest,
@@ -44,6 +45,26 @@ describe("breakpointQuery", () => {
       expect(breakpointsCss).toContain(`--breakpoint-${breakpoint}: ${value};`);
       expect(breakpointsCss).toContain(`--container-kit-${breakpoint}: ${value};`);
     }
+  });
+});
+
+describe("containerLengthPx", () => {
+  afterEach(() => {
+    document.documentElement.style.removeProperty("--container-2xl");
+    document.documentElement.style.removeProperty("font-size");
+  });
+
+  it("lê a variável do tema e converte o rem pelo font-size do html; sem ela, o padrão", () => {
+    document.documentElement.style.setProperty("font-size", "20px");
+    expect(containerLengthPx("2xl", 42)).toBe(840);
+
+    document.documentElement.style.setProperty("--container-2xl", "30rem");
+    resetBreakpointsForTest();
+    expect(containerLengthPx("2xl", 42)).toBe(600);
+
+    document.documentElement.style.setProperty("--container-2xl", "500px");
+    resetBreakpointsForTest();
+    expect(containerLengthPx("2xl", 42)).toBe(500);
   });
 });
 

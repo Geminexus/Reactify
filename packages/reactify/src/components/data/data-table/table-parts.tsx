@@ -340,7 +340,11 @@ export function HeaderCell<R>({
           >
             {content}
             {sortedSuffix && (
-              <span className="sr-only hidden @max-2xl:inline">, {sortedSuffix}</span>
+              // Escondido por `font-size: 0` e em linha, não por `sr-only`: o `absolute`
+              // do `sr-only` faz o navegador pôr um espaço antes da vírgula no nome.
+              <span className="hidden @max-2xl:inline @max-2xl:text-[length:0]">
+                , {sortedSuffix}
+              </span>
             )}
             <KitIcon name={sortIcon} className={cn("[&_svg]:size-3.5!", !sorted && "opacity-50")} />
           </Button>,
@@ -505,7 +509,9 @@ export function SelectAllHeader({
       <label
         data-slot="data-table-card-select-all"
         className={cn(
-          "inline-flex cursor-pointer items-center align-middle",
+          "inline-flex items-center align-middle",
+          // Desabilitada (a primeira carga), sem o cursor de clique.
+          !props.disabled && "cursor-pointer",
           "@max-2xl:min-h-11 @max-2xl:gap-3 @max-2xl:ps-3.25 @max-2xl:pe-2 @max-2xl:text-ui @max-2xl:font-normal @max-2xl:text-foreground",
           labelClassName,
         )}
