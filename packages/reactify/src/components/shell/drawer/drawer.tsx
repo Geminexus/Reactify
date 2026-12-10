@@ -135,7 +135,9 @@ export interface DrawerProps
    * de ~40% da largura ou num arrasto rápido (com movimento reduzido, só
    * decide ao soltar). O toque que nasce a menos de `edgeOffset` px da borda
    * (padrão `24`) fica com o "voltar" do sistema. Padrão: ligado na
-   * temporária do `AppShell` no celular; fora disso, `true` liga.
+   * temporária do `AppShell` no celular; fora disso, `true` liga. Fechar
+   * arrastando vale sempre: na temporária aberta (pelo gesto ou pelo botão),
+   * arrastar o painel para o lado de onde veio a fecha, pela mesma regra.
    *
    * @example
    * <Drawer mode="temporary" swipeToOpen={{ edgeOffset: 32 }} />
@@ -348,7 +350,10 @@ export function Drawer(allProps: DrawerProps) {
   // painel que expande do rail (o `ref` fica na raiz dele).
   const [panel, setPanel] = useScopeElement<HTMLElement>(mode === "rail" ? undefined : rest.ref);
   // Arrastar para abrir: só na temporária; ligado por padrão no celular do shell.
+  // Arrastar o painel para fechar: toda temporária aberta.
   useDrawerSwipe({
+    closable: mode === "temporary",
+    otherOpen: (location === "start" ? shell?.endOpen : shell?.open) ?? false,
     enabled:
       mode === "temporary" &&
       swipeToOpen !== false &&
