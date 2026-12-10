@@ -17,9 +17,17 @@
  * dele; dentro do cartão, o bloco segue o cartão, e linha e campo seguem o
  * ancestral.
  *
- * A `List` em linhas tem padrão próprio (`--density-list-row-padding-y`):
- * `comfortable` sem densidade no `<html>` nem num ancestral; com uma, a linha
- * dela.
+ * Quatro papéis de altura: o campo (`--density-field-height`, a moldura dos
+ * campos), o controle (`--density-control-height`, botão e alternar), o item
+ * (`--density-item-height`, aba, item de nav, de menu e da paleta, com a altura
+ * do campo) e a opção (`--density-option-height`, opção do `Select` e do
+ * `Autocomplete` e linha de escolha, mais baixa que o campo na tela larga).
+ * O respiro do `ListItem` dentro das opções e da paleta é um degrau abaixo da
+ * linha (`--density-option-padding-y`).
+ *
+ * A `List` em linhas segue a escala da célula da `DataTable`
+ * (`--density-list-row-padding-y` lê `--density-<densidade>-cell-padding-y`),
+ * então escolher "Padrão" dá o mesmo que não escolher nada.
  *
  * Os valores saem da escala de espaçamento (`--spacing`). O campo tem altura
  * de toque (44px) no celular e altura de mesa a partir de `md`; o `compact`
@@ -28,6 +36,7 @@
 
 :root {
   --density-default-field-height: calc(var(--spacing) * 11);
+  --density-default-option-height: calc(var(--spacing) * 11);
   --density-default-row-padding-y: calc(var(--spacing) * 2);
   --density-default-block-padding: calc(var(--spacing) * 6);
   --density-default-cell-padding-y: calc(var(--spacing) * 3);
@@ -49,6 +58,7 @@
   --density-default-control-font-weight: var(--text-ui--font-weight);
 
   --density-comfortable-field-height: calc(var(--spacing) * 12);
+  --density-comfortable-option-height: calc(var(--spacing) * 12);
   --density-comfortable-row-padding-y: calc(var(--spacing) * 3);
   --density-comfortable-block-padding: calc(var(--spacing) * 8);
   --density-comfortable-cell-padding-y: calc(var(--spacing) * 4);
@@ -70,6 +80,7 @@
   --density-comfortable-control-font-weight: var(--text-title--font-weight);
 
   --density-compact-field-height: calc(var(--spacing) * 11);
+  --density-compact-option-height: calc(var(--spacing) * 11);
   --density-compact-row-padding-y: calc(var(--spacing) * 1);
   --density-compact-block-padding: calc(var(--spacing) * 4);
   --density-compact-cell-padding-y: calc(var(--spacing) * 2);
@@ -105,12 +116,16 @@
     --density-default-field-height: calc(var(--spacing) * 9);
     --density-comfortable-field-height: calc(var(--spacing) * 10);
     --density-compact-field-height: calc(var(--spacing) * 8);
+    --density-default-option-height: calc(var(--spacing) * 8);
+    --density-comfortable-option-height: calc(var(--spacing) * 9);
+    --density-compact-option-height: calc(var(--spacing) * 7);
   }
 }
 
 /* O padrão do `:root`, antes de tudo: `data-kit-density` e `data-density` vencem pela ordem. */
 :root {
   --density-field-height: var(--density-default-field-height);
+  --density-item-height: var(--density-default-field-height);
   --density-row-padding-y: var(--density-default-row-padding-y);
   --density-block-padding: var(--density-default-block-padding);
   --density-cell-padding-y: var(--density-default-cell-padding-y);
@@ -130,9 +145,10 @@
   --density-control-font-size: var(--density-default-control-font-size);
   --density-control-line-height: var(--density-default-control-line-height);
   --density-control-font-weight: var(--density-default-control-font-weight);
-  /* A `List` em linhas pede mais respiro que a linha comum: sem densidade no
-     `<html>` nem num ancestral, vale a `comfortable`. */
-  --density-list-row-padding-y: var(--density-comfortable-row-padding-y);
+  /* A `List` em linhas segue a escala da célula da `DataTable`. */
+  --density-list-row-padding-y: var(--density-default-cell-padding-y);
+  --density-option-height: var(--density-default-option-height);
+  --density-option-padding-y: var(--density-compact-row-padding-y);
 }
 
 /*
@@ -144,6 +160,7 @@
  */
 :where(:root)[data-kit-density="default"] {
   --density-field-height: var(--density-default-field-height);
+  --density-item-height: var(--density-default-field-height);
   --density-row-padding-y: var(--density-default-row-padding-y);
   --density-block-padding: var(--density-default-block-padding);
   --density-cell-padding-y: var(--density-default-cell-padding-y);
@@ -163,10 +180,13 @@
   --density-control-font-size: var(--density-default-control-font-size);
   --density-control-line-height: var(--density-default-control-line-height);
   --density-control-font-weight: var(--density-default-control-font-weight);
-  --density-list-row-padding-y: var(--density-default-row-padding-y);
+  --density-list-row-padding-y: var(--density-default-cell-padding-y);
+  --density-option-height: var(--density-default-option-height);
+  --density-option-padding-y: var(--density-compact-row-padding-y);
 }
 :where(:root)[data-kit-density="comfortable"] {
   --density-field-height: var(--density-comfortable-field-height);
+  --density-item-height: var(--density-comfortable-field-height);
   --density-row-padding-y: var(--density-comfortable-row-padding-y);
   --density-block-padding: var(--density-comfortable-block-padding);
   --density-cell-padding-y: var(--density-comfortable-cell-padding-y);
@@ -186,10 +206,13 @@
   --density-control-font-size: var(--density-comfortable-control-font-size);
   --density-control-line-height: var(--density-comfortable-control-line-height);
   --density-control-font-weight: var(--density-comfortable-control-font-weight);
-  --density-list-row-padding-y: var(--density-comfortable-row-padding-y);
+  --density-list-row-padding-y: var(--density-comfortable-cell-padding-y);
+  --density-option-height: var(--density-comfortable-option-height);
+  --density-option-padding-y: var(--density-default-row-padding-y);
 }
 :where(:root)[data-kit-density="compact"] {
   --density-field-height: var(--density-compact-field-height);
+  --density-item-height: var(--density-compact-field-height);
   --density-row-padding-y: var(--density-compact-row-padding-y);
   --density-block-padding: var(--density-compact-block-padding);
   --density-cell-padding-y: var(--density-compact-cell-padding-y);
@@ -209,12 +232,15 @@
   --density-control-font-size: var(--density-compact-control-font-size);
   --density-control-line-height: var(--density-compact-control-line-height);
   --density-control-font-weight: var(--density-compact-control-font-weight);
-  --density-list-row-padding-y: var(--density-compact-row-padding-y);
+  --density-list-row-padding-y: var(--density-compact-cell-padding-y);
+  --density-option-height: var(--density-compact-option-height);
+  --density-option-padding-y: var(--density-compact-row-padding-y);
 }
 
 @variant sm {
   :where(:root)[data-kit-density-sm="default"] {
     --density-field-height: var(--density-default-field-height);
+    --density-item-height: var(--density-default-field-height);
     --density-row-padding-y: var(--density-default-row-padding-y);
     --density-block-padding: var(--density-default-block-padding);
     --density-cell-padding-y: var(--density-default-cell-padding-y);
@@ -234,11 +260,14 @@
     --density-control-font-size: var(--density-default-control-font-size);
     --density-control-line-height: var(--density-default-control-line-height);
     --density-control-font-weight: var(--density-default-control-font-weight);
-    --density-list-row-padding-y: var(--density-default-row-padding-y);
+    --density-list-row-padding-y: var(--density-default-cell-padding-y);
+    --density-option-height: var(--density-default-option-height);
+    --density-option-padding-y: var(--density-compact-row-padding-y);
   }
 
   :where(:root)[data-kit-density-sm="comfortable"] {
     --density-field-height: var(--density-comfortable-field-height);
+    --density-item-height: var(--density-comfortable-field-height);
     --density-row-padding-y: var(--density-comfortable-row-padding-y);
     --density-block-padding: var(--density-comfortable-block-padding);
     --density-cell-padding-y: var(--density-comfortable-cell-padding-y);
@@ -258,11 +287,14 @@
     --density-control-font-size: var(--density-comfortable-control-font-size);
     --density-control-line-height: var(--density-comfortable-control-line-height);
     --density-control-font-weight: var(--density-comfortable-control-font-weight);
-    --density-list-row-padding-y: var(--density-comfortable-row-padding-y);
+    --density-list-row-padding-y: var(--density-comfortable-cell-padding-y);
+    --density-option-height: var(--density-comfortable-option-height);
+    --density-option-padding-y: var(--density-default-row-padding-y);
   }
 
   :where(:root)[data-kit-density-sm="compact"] {
     --density-field-height: var(--density-compact-field-height);
+    --density-item-height: var(--density-compact-field-height);
     --density-row-padding-y: var(--density-compact-row-padding-y);
     --density-block-padding: var(--density-compact-block-padding);
     --density-cell-padding-y: var(--density-compact-cell-padding-y);
@@ -282,13 +314,16 @@
     --density-control-font-size: var(--density-compact-control-font-size);
     --density-control-line-height: var(--density-compact-control-line-height);
     --density-control-font-weight: var(--density-compact-control-font-weight);
-    --density-list-row-padding-y: var(--density-compact-row-padding-y);
+    --density-list-row-padding-y: var(--density-compact-cell-padding-y);
+    --density-option-height: var(--density-compact-option-height);
+    --density-option-padding-y: var(--density-compact-row-padding-y);
   }
 }
 
 @variant md {
   :where(:root)[data-kit-density-md="default"] {
     --density-field-height: var(--density-default-field-height);
+    --density-item-height: var(--density-default-field-height);
     --density-row-padding-y: var(--density-default-row-padding-y);
     --density-block-padding: var(--density-default-block-padding);
     --density-cell-padding-y: var(--density-default-cell-padding-y);
@@ -308,11 +343,14 @@
     --density-control-font-size: var(--density-default-control-font-size);
     --density-control-line-height: var(--density-default-control-line-height);
     --density-control-font-weight: var(--density-default-control-font-weight);
-    --density-list-row-padding-y: var(--density-default-row-padding-y);
+    --density-list-row-padding-y: var(--density-default-cell-padding-y);
+    --density-option-height: var(--density-default-option-height);
+    --density-option-padding-y: var(--density-compact-row-padding-y);
   }
 
   :where(:root)[data-kit-density-md="comfortable"] {
     --density-field-height: var(--density-comfortable-field-height);
+    --density-item-height: var(--density-comfortable-field-height);
     --density-row-padding-y: var(--density-comfortable-row-padding-y);
     --density-block-padding: var(--density-comfortable-block-padding);
     --density-cell-padding-y: var(--density-comfortable-cell-padding-y);
@@ -332,11 +370,14 @@
     --density-control-font-size: var(--density-comfortable-control-font-size);
     --density-control-line-height: var(--density-comfortable-control-line-height);
     --density-control-font-weight: var(--density-comfortable-control-font-weight);
-    --density-list-row-padding-y: var(--density-comfortable-row-padding-y);
+    --density-list-row-padding-y: var(--density-comfortable-cell-padding-y);
+    --density-option-height: var(--density-comfortable-option-height);
+    --density-option-padding-y: var(--density-default-row-padding-y);
   }
 
   :where(:root)[data-kit-density-md="compact"] {
     --density-field-height: var(--density-compact-field-height);
+    --density-item-height: var(--density-compact-field-height);
     --density-row-padding-y: var(--density-compact-row-padding-y);
     --density-block-padding: var(--density-compact-block-padding);
     --density-cell-padding-y: var(--density-compact-cell-padding-y);
@@ -356,13 +397,16 @@
     --density-control-font-size: var(--density-compact-control-font-size);
     --density-control-line-height: var(--density-compact-control-line-height);
     --density-control-font-weight: var(--density-compact-control-font-weight);
-    --density-list-row-padding-y: var(--density-compact-row-padding-y);
+    --density-list-row-padding-y: var(--density-compact-cell-padding-y);
+    --density-option-height: var(--density-compact-option-height);
+    --density-option-padding-y: var(--density-compact-row-padding-y);
   }
 }
 
 @variant lg {
   :where(:root)[data-kit-density-lg="default"] {
     --density-field-height: var(--density-default-field-height);
+    --density-item-height: var(--density-default-field-height);
     --density-row-padding-y: var(--density-default-row-padding-y);
     --density-block-padding: var(--density-default-block-padding);
     --density-cell-padding-y: var(--density-default-cell-padding-y);
@@ -382,11 +426,14 @@
     --density-control-font-size: var(--density-default-control-font-size);
     --density-control-line-height: var(--density-default-control-line-height);
     --density-control-font-weight: var(--density-default-control-font-weight);
-    --density-list-row-padding-y: var(--density-default-row-padding-y);
+    --density-list-row-padding-y: var(--density-default-cell-padding-y);
+    --density-option-height: var(--density-default-option-height);
+    --density-option-padding-y: var(--density-compact-row-padding-y);
   }
 
   :where(:root)[data-kit-density-lg="comfortable"] {
     --density-field-height: var(--density-comfortable-field-height);
+    --density-item-height: var(--density-comfortable-field-height);
     --density-row-padding-y: var(--density-comfortable-row-padding-y);
     --density-block-padding: var(--density-comfortable-block-padding);
     --density-cell-padding-y: var(--density-comfortable-cell-padding-y);
@@ -406,11 +453,14 @@
     --density-control-font-size: var(--density-comfortable-control-font-size);
     --density-control-line-height: var(--density-comfortable-control-line-height);
     --density-control-font-weight: var(--density-comfortable-control-font-weight);
-    --density-list-row-padding-y: var(--density-comfortable-row-padding-y);
+    --density-list-row-padding-y: var(--density-comfortable-cell-padding-y);
+    --density-option-height: var(--density-comfortable-option-height);
+    --density-option-padding-y: var(--density-default-row-padding-y);
   }
 
   :where(:root)[data-kit-density-lg="compact"] {
     --density-field-height: var(--density-compact-field-height);
+    --density-item-height: var(--density-compact-field-height);
     --density-row-padding-y: var(--density-compact-row-padding-y);
     --density-block-padding: var(--density-compact-block-padding);
     --density-cell-padding-y: var(--density-compact-cell-padding-y);
@@ -430,13 +480,16 @@
     --density-control-font-size: var(--density-compact-control-font-size);
     --density-control-line-height: var(--density-compact-control-line-height);
     --density-control-font-weight: var(--density-compact-control-font-weight);
-    --density-list-row-padding-y: var(--density-compact-row-padding-y);
+    --density-list-row-padding-y: var(--density-compact-cell-padding-y);
+    --density-option-height: var(--density-compact-option-height);
+    --density-option-padding-y: var(--density-compact-row-padding-y);
   }
 }
 
 @variant xl {
   :where(:root)[data-kit-density-xl="default"] {
     --density-field-height: var(--density-default-field-height);
+    --density-item-height: var(--density-default-field-height);
     --density-row-padding-y: var(--density-default-row-padding-y);
     --density-block-padding: var(--density-default-block-padding);
     --density-cell-padding-y: var(--density-default-cell-padding-y);
@@ -456,11 +509,14 @@
     --density-control-font-size: var(--density-default-control-font-size);
     --density-control-line-height: var(--density-default-control-line-height);
     --density-control-font-weight: var(--density-default-control-font-weight);
-    --density-list-row-padding-y: var(--density-default-row-padding-y);
+    --density-list-row-padding-y: var(--density-default-cell-padding-y);
+    --density-option-height: var(--density-default-option-height);
+    --density-option-padding-y: var(--density-compact-row-padding-y);
   }
 
   :where(:root)[data-kit-density-xl="comfortable"] {
     --density-field-height: var(--density-comfortable-field-height);
+    --density-item-height: var(--density-comfortable-field-height);
     --density-row-padding-y: var(--density-comfortable-row-padding-y);
     --density-block-padding: var(--density-comfortable-block-padding);
     --density-cell-padding-y: var(--density-comfortable-cell-padding-y);
@@ -480,11 +536,14 @@
     --density-control-font-size: var(--density-comfortable-control-font-size);
     --density-control-line-height: var(--density-comfortable-control-line-height);
     --density-control-font-weight: var(--density-comfortable-control-font-weight);
-    --density-list-row-padding-y: var(--density-comfortable-row-padding-y);
+    --density-list-row-padding-y: var(--density-comfortable-cell-padding-y);
+    --density-option-height: var(--density-comfortable-option-height);
+    --density-option-padding-y: var(--density-default-row-padding-y);
   }
 
   :where(:root)[data-kit-density-xl="compact"] {
     --density-field-height: var(--density-compact-field-height);
+    --density-item-height: var(--density-compact-field-height);
     --density-row-padding-y: var(--density-compact-row-padding-y);
     --density-block-padding: var(--density-compact-block-padding);
     --density-cell-padding-y: var(--density-compact-cell-padding-y);
@@ -504,13 +563,16 @@
     --density-control-font-size: var(--density-compact-control-font-size);
     --density-control-line-height: var(--density-compact-control-line-height);
     --density-control-font-weight: var(--density-compact-control-font-weight);
-    --density-list-row-padding-y: var(--density-compact-row-padding-y);
+    --density-list-row-padding-y: var(--density-compact-cell-padding-y);
+    --density-option-height: var(--density-compact-option-height);
+    --density-option-padding-y: var(--density-compact-row-padding-y);
   }
 }
 
 /* Por último: um `data-density`, inclusive no próprio `<html>`, vence pela ordem. */
 [data-density="default"] {
   --density-field-height: var(--density-default-field-height);
+  --density-item-height: var(--density-default-field-height);
   --density-row-padding-y: var(--density-default-row-padding-y);
   --density-block-padding: var(--density-default-block-padding);
   --density-cell-padding-y: var(--density-default-cell-padding-y);
@@ -530,11 +592,14 @@
   --density-control-font-size: var(--density-default-control-font-size);
   --density-control-line-height: var(--density-default-control-line-height);
   --density-control-font-weight: var(--density-default-control-font-weight);
-  --density-list-row-padding-y: var(--density-default-row-padding-y);
+  --density-list-row-padding-y: var(--density-default-cell-padding-y);
+  --density-option-height: var(--density-default-option-height);
+  --density-option-padding-y: var(--density-compact-row-padding-y);
 }
 
 [data-density="comfortable"] {
   --density-field-height: var(--density-comfortable-field-height);
+  --density-item-height: var(--density-comfortable-field-height);
   --density-row-padding-y: var(--density-comfortable-row-padding-y);
   --density-block-padding: var(--density-comfortable-block-padding);
   --density-cell-padding-y: var(--density-comfortable-cell-padding-y);
@@ -554,11 +619,14 @@
   --density-control-font-size: var(--density-comfortable-control-font-size);
   --density-control-line-height: var(--density-comfortable-control-line-height);
   --density-control-font-weight: var(--density-comfortable-control-font-weight);
-  --density-list-row-padding-y: var(--density-comfortable-row-padding-y);
+  --density-list-row-padding-y: var(--density-comfortable-cell-padding-y);
+  --density-option-height: var(--density-comfortable-option-height);
+  --density-option-padding-y: var(--density-default-row-padding-y);
 }
 
 [data-density="compact"] {
   --density-field-height: var(--density-compact-field-height);
+  --density-item-height: var(--density-compact-field-height);
   --density-row-padding-y: var(--density-compact-row-padding-y);
   --density-block-padding: var(--density-compact-block-padding);
   --density-cell-padding-y: var(--density-compact-cell-padding-y);
@@ -578,5 +646,7 @@
   --density-control-font-size: var(--density-compact-control-font-size);
   --density-control-line-height: var(--density-compact-control-line-height);
   --density-control-font-weight: var(--density-compact-control-font-weight);
-  --density-list-row-padding-y: var(--density-compact-row-padding-y);
+  --density-list-row-padding-y: var(--density-compact-cell-padding-y);
+  --density-option-height: var(--density-compact-option-height);
+  --density-option-padding-y: var(--density-compact-row-padding-y);
 }

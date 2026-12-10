@@ -303,6 +303,81 @@ const controlDensityTables: ResponsiveTables<DensityStep> = {
 };
 
 /**
+ * A densidade das linhas da `List`, da tela e do contêiner: a classe vai no
+ * `ul` e define `--density-row-padding-y` no degrau pedido (a escala da célula
+ * da `DataTable`); os itens, sem densidade, herdam. `inherit` aponta para a
+ * variável da lista, que segue a subárvore. Fora do `KitDensityScale` público.
+ *
+ * @internal
+ */
+export const listRowDensityTables: ResponsiveTables<DensityStep> = {
+  screen: {
+    base: {
+      inherit: "[--density-row-padding-y:var(--density-list-row-padding-y)]",
+      default: "[--density-row-padding-y:var(--density-default-cell-padding-y)]",
+      comfortable: "[--density-row-padding-y:var(--density-comfortable-cell-padding-y)]",
+      compact: "[--density-row-padding-y:var(--density-compact-cell-padding-y)]",
+    },
+    sm: {
+      inherit: "sm:[--density-row-padding-y:var(--density-list-row-padding-y)]",
+      default: "sm:[--density-row-padding-y:var(--density-default-cell-padding-y)]",
+      comfortable: "sm:[--density-row-padding-y:var(--density-comfortable-cell-padding-y)]",
+      compact: "sm:[--density-row-padding-y:var(--density-compact-cell-padding-y)]",
+    },
+    md: {
+      inherit: "md:[--density-row-padding-y:var(--density-list-row-padding-y)]",
+      default: "md:[--density-row-padding-y:var(--density-default-cell-padding-y)]",
+      comfortable: "md:[--density-row-padding-y:var(--density-comfortable-cell-padding-y)]",
+      compact: "md:[--density-row-padding-y:var(--density-compact-cell-padding-y)]",
+    },
+    lg: {
+      inherit: "lg:[--density-row-padding-y:var(--density-list-row-padding-y)]",
+      default: "lg:[--density-row-padding-y:var(--density-default-cell-padding-y)]",
+      comfortable: "lg:[--density-row-padding-y:var(--density-comfortable-cell-padding-y)]",
+      compact: "lg:[--density-row-padding-y:var(--density-compact-cell-padding-y)]",
+    },
+    xl: {
+      inherit: "xl:[--density-row-padding-y:var(--density-list-row-padding-y)]",
+      default: "xl:[--density-row-padding-y:var(--density-default-cell-padding-y)]",
+      comfortable: "xl:[--density-row-padding-y:var(--density-comfortable-cell-padding-y)]",
+      compact: "xl:[--density-row-padding-y:var(--density-compact-cell-padding-y)]",
+    },
+  },
+  container: {
+    base: {
+      inherit: "[--density-row-padding-y:var(--density-list-row-padding-y)]",
+      default: "[--density-row-padding-y:var(--density-default-cell-padding-y)]",
+      comfortable: "[--density-row-padding-y:var(--density-comfortable-cell-padding-y)]",
+      compact: "[--density-row-padding-y:var(--density-compact-cell-padding-y)]",
+    },
+    sm: {
+      inherit: "@kit-sm:[--density-row-padding-y:var(--density-list-row-padding-y)]",
+      default: "@kit-sm:[--density-row-padding-y:var(--density-default-cell-padding-y)]",
+      comfortable: "@kit-sm:[--density-row-padding-y:var(--density-comfortable-cell-padding-y)]",
+      compact: "@kit-sm:[--density-row-padding-y:var(--density-compact-cell-padding-y)]",
+    },
+    md: {
+      inherit: "@kit-md:[--density-row-padding-y:var(--density-list-row-padding-y)]",
+      default: "@kit-md:[--density-row-padding-y:var(--density-default-cell-padding-y)]",
+      comfortable: "@kit-md:[--density-row-padding-y:var(--density-comfortable-cell-padding-y)]",
+      compact: "@kit-md:[--density-row-padding-y:var(--density-compact-cell-padding-y)]",
+    },
+    lg: {
+      inherit: "@kit-lg:[--density-row-padding-y:var(--density-list-row-padding-y)]",
+      default: "@kit-lg:[--density-row-padding-y:var(--density-default-cell-padding-y)]",
+      comfortable: "@kit-lg:[--density-row-padding-y:var(--density-comfortable-cell-padding-y)]",
+      compact: "@kit-lg:[--density-row-padding-y:var(--density-compact-cell-padding-y)]",
+    },
+    xl: {
+      inherit: "@kit-xl:[--density-row-padding-y:var(--density-list-row-padding-y)]",
+      default: "@kit-xl:[--density-row-padding-y:var(--density-default-cell-padding-y)]",
+      comfortable: "@kit-xl:[--density-row-padding-y:var(--density-comfortable-cell-padding-y)]",
+      compact: "@kit-xl:[--density-row-padding-y:var(--density-compact-cell-padding-y)]",
+    },
+  },
+};
+
+/**
  * As tabelas da densidade por escala, da tela e do contêiner: a classe de cada
  * densidade em cada breakpoint. A base de cada uma é a classe do valor simples.
  *
