@@ -199,7 +199,7 @@ export const Customizado = meta.story({
   parameters: {
     docs: {
       description: {
-        story: "`classNames` em `fallback` e `badge`, e o `className` da raiz num raio de marca.",
+        story: "`classNames` em `fallback` e `badge`, num raio de marca (`rounded`).",
       },
     },
   },
@@ -207,7 +207,7 @@ export const Customizado = meta.story({
     name: "Mercado Central",
     src: undefined,
     size: "lg",
-    className: "rounded-lg",
+    rounded: "lg",
     classNames: {
       fallback: "bg-primary text-primary-foreground tracking-wide",
       badge: "p-1",

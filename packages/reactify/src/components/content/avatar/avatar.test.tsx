@@ -98,6 +98,43 @@ describe("AvatarGroup", () => {
     error.mockRestore();
   });
 
+  it("o +N segue o tamanho padrão do Avatar quando o grupo não diz o seu", () => {
+    render(
+      <KitDefaults value={{ Avatar: { size: "sm" } }}>
+        <AvatarGroup max={1}>
+          <Avatar name="Maria da Silva" />
+          <Avatar name="João Pereira" />
+        </AvatarGroup>
+      </KitDefaults>,
+    );
+
+    const more = screen.getByRole("img", { name: "Mais 1 pessoa" }).parentElement!;
+    expect(more.className).toContain("[--avatar-size:--spacing(8)]");
+  });
+
+  it("o slot more embrulha o padrão num botão que mantém o anúncio", () => {
+    const onOpen = vi.fn();
+    render(
+      <AvatarGroup
+        max={3}
+        slots={{
+          more: ({ count, hidden }, renderDefault) => (
+            <button type="button" onClick={() => onOpen(count, hidden.length)}>
+              {renderDefault()}
+            </button>
+          ),
+        }}
+      >
+        {team.map((name) => (
+          <Avatar key={name} name={name} />
+        ))}
+      </AvatarGroup>,
+    );
+
+    screen.getByRole("button", { name: "Mais 2 pessoas" }).click();
+    expect(onOpen).toHaveBeenCalledWith(2, 2);
+  });
+
   it("o tamanho do grupo vale no avatar sem tamanho, e o do avatar vence", () => {
     render(
       <KitDefaults value={{ Avatar: { size: "xs" } }}>

@@ -61,7 +61,7 @@ export default defineComponentDoc({
   members: [
     {
       name: "AvatarGroup",
-      text: 'Avatares lado a lado, cada um entrando um quarto do lado sobre o anterior. Com `max`, o resto vira "+N", lido por extenso ("Mais 3 pessoas"); `size` vale para todos, e o do avatar vence.',
+      text: 'Avatares lado a lado, cada um entrando um quarto do lado sobre o anterior. Com `max`, o resto vira "+N", lido por extenso ("Mais 3 pessoas"); `size` vale para todos, e o do avatar vence. O slot `more` troca o "+N" ou o torna acionável (abrir a lista dos ocultos), mantendo o nome por extenso.',
       example: exampleRef("avatar-grupo", { "grupo.tsx": grupo, "people.ts": peopleSource }),
     },
   ],
@@ -85,7 +85,7 @@ export default defineComponentDoc({
       },
       {
         title: "Anel e marca",
-        text: "`ring` desenha o anel afastado por um fio da superfície: `true` na cor da marca, um tom no sólido dele. `badge` põe uma marca no canto do fim; diga o estado em texto (`sr-only`), não só na cor.",
+        text: "`ring` desenha o anel afastado por um fio da superfície: `true` na cor da marca, um tom no sólido dele. `badge` põe uma marca no canto do fim; diga o estado em texto (`sr-only`), não só na cor. A posição segue a prop `rounded` (na borda do círculo ou no canto): com o raio mudado por `className`, passe também `rounded`.",
         example: exampleRef("avatar-anel", { "anel.tsx": anel, "people.ts": peopleSource }),
       },
     ],

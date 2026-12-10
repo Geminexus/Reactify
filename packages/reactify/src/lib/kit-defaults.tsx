@@ -164,10 +164,14 @@ export interface KitComponentDefaults {
   };
   /**
    * O `rounded` fica fora de propósito: um raio na `global` faria todo avatar
-   * quadrado. Para outro raio em todos, `className: "rounded-md"`.
+   * quadrado. Para outro raio em todos, `className: "rounded-md"` (o `badge`
+   * segue a prop `rounded`: com marca, passe `rounded` na instância).
    */
   Avatar: PickDefaults<AvatarProps, "size" | "color" | "ring" | "className" | "classNames">;
-  AvatarGroup: PickDefaults<AvatarGroupProps, "max" | "size" | "className" | "classNames">;
+  AvatarGroup: PickDefaults<
+    AvatarGroupProps,
+    "max" | "size" | "className" | "classNames" | "slots"
+  >;
   Breadcrumbs: PickDefaults<BreadcrumbsProps, "maxItems" | "className" | "classNames" | "slots">;
   BottomNav: PickDefaults<BottomNavProps, "className" | "classNames">;
   /**
