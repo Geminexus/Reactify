@@ -26,7 +26,9 @@ import {
   type NavGroup,
   type NavItem,
   type NavItemPropsFn,
+  type NavItemIcons,
   type NavLink,
+  navItemIcon,
 } from "../nav/nav";
 import { resolvePartClass, type ClassNames, type StateAttribute } from "../../../lib/customization";
 import { renderNavLink, withItemProps } from "../nav/render-nav-link";
@@ -93,6 +95,16 @@ export interface BottomNavProps extends Omit<ComponentProps<"nav">, "children">,
    * app que dá outro caminho aos que sobram (um botão flutuante, uma tela).
    */
   more?: boolean;
+  /**
+   * Troca o ícone no item ativo: `mobileActiveIcon ?? activeIcon ??
+   * mobileIcon ?? icon` (ver `NavItemIcons`). `false` mantém o ícone do
+   * inativo (`mobileIcon ?? icon`). Padrão: `true`; sem a prop, vale o da
+   * chave `BottomNav` dos padrões.
+   *
+   * @example
+   * <BottomNav nav={nav} activeIcon={false} />
+   */
+  activeIcon?: boolean;
 }
 
 // Colunas iguais: a barra é uma grade com uma coluna `minmax(0,1fr)` por item
@@ -148,6 +160,7 @@ export function BottomNav(allProps: BottomNavProps) {
     className,
     classNames,
     more = true,
+    activeIcon = true,
     ...rest
   } = useKitDefaults("BottomNav", allProps);
   const { messages, icons } = useKit();
@@ -166,7 +179,7 @@ export function BottomNav(allProps: BottomNavProps) {
   const barItems = items.filter((item) => item.mobile === true);
   const hasLeftover = items.some((item) => item.mobile !== true);
   const showMore = more && shell !== null && shell.hasStart && hasLeftover;
-  const entry = { activeId, classNames, itemProps };
+  const entry = { activeId, classNames, itemProps, activeIcon };
 
   return (
     <nav
@@ -204,6 +217,7 @@ interface EntryProps {
   activeId: string | undefined;
   classNames: BottomNavProps["classNames"];
   itemProps: NavItemPropsFn | undefined;
+  activeIcon: boolean;
 }
 
 function renderEntry(item: NavItem, entry: EntryProps): ReactElement {
@@ -213,24 +227,29 @@ function renderEntry(item: NavItem, entry: EntryProps): ReactElement {
 }
 
 // O ícone com o selo e o rótulo: o `shortLabel`, quando há; senão, o `label`
-// (com o `textValue` como texto, quando o rótulo é um nó).
+// (com o `textValue` como texto, quando o rótulo é um nó). O ícone sai do
+// `navItemIcon` com `mobile`: o `mobileIcon` e o `mobileActiveIcon` entram.
 function ItemBody({
   item,
+  active,
+  activeIcon,
 }: {
-  item: {
+  item: NavItemIcons & {
     label: ReactNode;
     textValue?: string;
     shortLabel?: string;
-    icon?: ReactNode;
     badge?: number;
     count?: number;
   };
+  active: boolean;
+  activeIcon: boolean;
 }) {
+  const icon = navItemIcon(item, { active, mobile: true, activeIcon });
   const label = item.shortLabel ?? item.label;
   const text = item.shortLabel ?? textOf(item.label, item.textValue, "BottomNav");
   return (
     <>
-      <NavIconBadge icon={item.icon} label={text} badge={item.badge} count={item.count} />
+      <NavIconBadge icon={icon} label={text} badge={item.badge} count={item.count} />
       <BottomNavLabel label={label} text={text} badge={item.badge} count={item.count} />
     </>
   );
@@ -253,7 +272,13 @@ function barItemProps(
   };
 }
 
-function LinkEntry({ link, activeId, classNames, itemProps }: EntryProps & { link: NavLink }) {
+function LinkEntry({
+  link,
+  activeId,
+  classNames,
+  itemProps,
+  activeIcon,
+}: EntryProps & { link: NavLink }) {
   const { linkRenderer: renderLink } = useKit();
   const disabled = Boolean(link.disabled);
   const active = link.id === activeId && !disabled;
@@ -261,7 +286,7 @@ function LinkEntry({ link, activeId, classNames, itemProps }: EntryProps & { lin
   const element = renderNavLink(
     renderLink,
     link,
-    <ItemBody item={link} />,
+    <ItemBody item={link} active={active} activeIcon={activeIcon} />,
     // O `withItemProps` leva o `onSelect` do link ao clique.
     withItemProps(
       {
@@ -283,7 +308,12 @@ function LinkEntry({ link, activeId, classNames, itemProps }: EntryProps & { lin
 
 // A ação é um `button`. Desabilitada, segue focável (a dica abre no foco),
 // descrita pelo motivo, e não chama o `onSelect`.
-function ActionEntry({ action, classNames, itemProps }: EntryProps & { action: NavAction }) {
+function ActionEntry({
+  action,
+  classNames,
+  itemProps,
+  activeIcon,
+}: EntryProps & { action: NavAction }) {
   const disabled = Boolean(action.disabled);
   const reason = disabledReason(action.disabled);
   const state = { active: false, disabled };
@@ -298,7 +328,12 @@ function ActionEntry({ action, classNames, itemProps }: EntryProps & { action: N
   );
   return (
     <ItemTip reason={reason} side="top">
-      <ActionButton {...props} action={action} reason={reason} body={<ItemBody item={action} />} />
+      <ActionButton
+        {...props}
+        action={action}
+        reason={reason}
+        body={<ItemBody item={action} active={false} activeIcon={activeIcon} />}
+      />
     </ItemTip>
   );
 }
@@ -306,7 +341,13 @@ function ActionEntry({ action, classNames, itemProps }: EntryProps & { action: N
 // O grupo é um botão que abre um menu para cima com os filhos (links, ações e
 // o terceiro nível como submenu). Desabilitado, não abre e segue focável,
 // descrito pelo motivo. O `aria-haspopup` e o `aria-expanded` vêm do Base UI.
-function GroupEntry({ group, activeId, classNames, itemProps }: EntryProps & { group: NavGroup }) {
+function GroupEntry({
+  group,
+  activeId,
+  classNames,
+  itemProps,
+  activeIcon,
+}: EntryProps & { group: NavGroup }) {
   const [open, setOpen] = useState(false);
   const disabled = Boolean(group.disabled);
   const reason = disabledReason(group.disabled);
@@ -333,7 +374,7 @@ function GroupEntry({ group, activeId, classNames, itemProps }: EntryProps & { g
     <DropdownMenu open={open && !disabled} onOpenChange={(next) => setOpen(next && !disabled)}>
       <ItemTip reason={reason} side="top">
         <DropdownMenuTrigger {...props}>
-          <ItemBody item={group} />
+          <ItemBody item={group} active={active} activeIcon={activeIcon} />
           {disabled && description.text}
         </DropdownMenuTrigger>
       </ItemTip>

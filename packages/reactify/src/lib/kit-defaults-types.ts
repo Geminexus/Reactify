@@ -177,7 +177,7 @@ export interface KitComponentDefaults {
     "max" | "size" | "className" | "classNames" | "slots"
   >;
   Breadcrumbs: PickDefaults<BreadcrumbsProps, "maxItems" | "className" | "classNames" | "slots">;
-  BottomNav: PickDefaults<BottomNavProps, "className" | "classNames" | "more">;
+  BottomNav: PickDefaults<BottomNavProps, "className" | "classNames" | "more" | "activeIcon">;
   /**
    * `size` não inclui `icon`: o botão só de ícone o declara na instância, e o
    * padrão de tamanho não o alcança. O padrão vale para todo botão de texto
@@ -271,7 +271,7 @@ export interface KitComponentDefaults {
   >;
   Drawer: PickDefaults<
     DrawerProps,
-    "mode" | "expandOnHover" | "submenu" | "swipeToOpen" | "className" | "classNames"
+    "mode" | "expandOnHover" | "submenu" | "swipeToOpen" | "activeIcon" | "className" | "classNames"
   >;
   /**
    * O vazio do `EmptyState` e os quadros do vazio e do erro que o
@@ -343,10 +343,10 @@ export interface KitComponentDefaults {
   Markdown: PickDefaults<MarkdownProps, "externalLinks" | "className" | "classNames" | "slots">;
   Metric: PickDefaults<MetricProps, "className" | "classNames" | "slots">;
   /**
-   * A navegação por config da `Drawer`. O `submenu` vale quando a `Drawer`
-   * não recebe o dela (nem o tem na chave `Drawer`).
+   * A navegação por config da `Drawer`. O `submenu` e o `activeIcon` valem
+   * quando a `Drawer` não recebe o dela (nem o tem na chave `Drawer`).
    */
-  NavList: PickDefaults<NavListProps, "submenu" | "classNames">;
+  NavList: PickDefaults<NavListProps, "submenu" | "activeIcon" | "classNames">;
   OtpField: { classNames?: ClassNames<OtpFieldPart> };
   Page: PickDefaults<
     PageProps,

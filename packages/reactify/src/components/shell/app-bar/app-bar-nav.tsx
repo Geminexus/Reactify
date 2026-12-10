@@ -8,13 +8,16 @@ import { ActionButton, ItemCount, ItemTip, stateMarks, testId } from "../nav/nav
 import { renderNavLink, withItemProps } from "../nav/render-nav-link";
 import {
   disabledReason,
+  groupContains,
   isNavAction,
   isNavGroup,
   type NavAction,
   type NavConfig,
   type NavItem,
   type NavItemPropsFn,
+  type NavItemIcons,
   type NavLink,
+  navItemIcon,
 } from "../nav/nav";
 import { IconSlot } from "../../../lib/icon-slot";
 import { KitIcon } from "../../../lib/kit-icon";
@@ -131,7 +134,7 @@ function AppBarNavEntry({ item, ...entry }: EntryProps & { item: NavItem }) {
         }
         body={
           <>
-            <ItemBody item={item} />
+            <ItemBody item={item} active={groupContains(item, entry.activeId)} />
             <KitIcon
               name="expand"
               className="transition-transform duration-(--duration-fast) group-data-popup-open/app-bar-item:rotate-180 motion-reduce:transition-none"
@@ -144,15 +147,19 @@ function AppBarNavEntry({ item, ...entry }: EntryProps & { item: NavItem }) {
   return <LinkEntry link={item} {...entry} />;
 }
 
-// Ícone opcional, rótulo (com a contagem no nome acessível) e a contagem visível.
+// Ícone opcional (o `activeIcon` no ativo, pelo `navItemIcon`), rótulo (com a
+// contagem no nome acessível) e a contagem visível.
 function ItemBody({
   item,
+  active,
 }: {
-  item: { label: ReactNode; icon?: ReactNode; badge?: number; count?: number };
+  item: NavItemIcons & { label: ReactNode; badge?: number; count?: number };
+  active: boolean;
 }) {
+  const icon = navItemIcon(item, { active });
   return (
     <>
-      {item.icon != null && <IconSlot>{item.icon}</IconSlot>}
+      {icon != null && <IconSlot>{icon}</IconSlot>}
       <NavItemLabel label={item.label} badge={item.badge} count={item.count} />
       <ItemCount item={item} />
     </>
@@ -168,7 +175,7 @@ function LinkEntry({ link, activeId, itemProps, itemClassName }: EntryProps & { 
   const element = renderNavLink(
     renderLink,
     link,
-    <ItemBody item={link} />,
+    <ItemBody item={link} active={active} />,
     withItemProps(
       {
         "data-slot": "app-bar-nav-item",
@@ -208,7 +215,12 @@ function ActionEntry({ action, itemProps, itemClassName }: EntryProps & { action
   );
   return (
     <ItemTip reason={reason} side="bottom">
-      <ActionButton {...props} action={action} reason={reason} body={<ItemBody item={action} />} />
+      <ActionButton
+        {...props}
+        action={action}
+        reason={reason}
+        body={<ItemBody item={action} active={false} />}
+      />
     </ItemTip>
   );
 }

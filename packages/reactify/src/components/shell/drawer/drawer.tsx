@@ -192,6 +192,15 @@ export interface DrawerProps
    */
   submenu?: "flyout" | "accordion";
   /**
+   * Troca o `icon` pelo `activeIcon` no item ativo da `nav` (ver
+   * `NavItemIcons`). `false` mantém o ícone normal. Sem a prop, valem o da
+   * chave `Drawer` e, depois, o da chave `NavList` dos padrões (padrão: `true`).
+   *
+   * @example
+   * <Drawer nav={nav} activeIcon={false} />
+   */
+  activeIcon?: boolean;
+  /**
    * Props do elemento interativo de cada item da `nav` (o link, o botão do
    * grupo ou da ação): pré-carregar a rota no hover, marcar para teste. Vai
    * à `NavList` (ver `NavItemPropsFn`). Sem ele, vale o `navItemProps` do
@@ -272,6 +281,7 @@ export function Drawer(allProps: DrawerProps) {
     nav: ownNav,
     activeId: ownActiveId,
     submenu,
+    activeIcon,
     itemProps: ownItemProps,
     label,
     className,
@@ -377,6 +387,7 @@ export function Drawer(allProps: DrawerProps) {
         nav,
         activeId,
         submenu,
+        activeIcon,
         itemProps,
         name,
         children,

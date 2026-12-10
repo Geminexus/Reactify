@@ -483,4 +483,30 @@ describe("BottomNav", () => {
     );
     expect(screen.getByRole("button", { name: "Mais" })).toBeInTheDocument();
   });
+
+  it("usa o mobileIcon no item inativo e o mobileActiveIcon no ativo", () => {
+    const icon = (id: string) => <span data-testid={id} />;
+    const iconNav: NavConfig = [
+      {
+        id: "main",
+        items: [
+          ...(["orders", "customers"] as const).map((id) => ({
+            id,
+            label: id,
+            href: `/${id}`,
+            mobile: true,
+            icon: icon(`${id}-icon`),
+            activeIcon: icon(`${id}-active`),
+            mobileIcon: icon(`${id}-mobile`),
+            mobileActiveIcon: icon(`${id}-mobile-active`),
+          })),
+        ],
+      },
+    ];
+    setup(<BottomNav nav={iconNav} activeId="orders" />, shellState());
+    expect(screen.getByTestId("orders-mobile-active")).toBeInTheDocument();
+    expect(screen.getByTestId("customers-mobile")).toBeInTheDocument();
+    for (const id of ["orders-icon", "orders-active", "orders-mobile", "customers-icon"])
+      expect(screen.queryByTestId(id)).not.toBeInTheDocument();
+  });
 });

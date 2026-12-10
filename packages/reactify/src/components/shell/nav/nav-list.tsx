@@ -28,6 +28,7 @@ import {
   type NavItem,
   type NavItemPropsFn,
   type NavLink,
+  navItemIcon,
 } from "./nav";
 import {
   ActionButton,
@@ -122,6 +123,15 @@ export interface NavListProps
    * itemProps={(item) => ({ onPointerEnter: () => preload(item.id) })}
    */
   itemProps?: NavItemPropsFn;
+  /**
+   * Troca o `icon` pelo `activeIcon` no item ativo (ver `NavItemIcons`).
+   * `false` mantém o ícone normal. Padrão: `true`; sem a prop, vale o da
+   * chave `NavList` dos padrões.
+   *
+   * @example
+   * <NavList nav={nav} activeIcon={false} />
+   */
+  activeIcon?: boolean;
 }
 
 // Altura mínima, não fixa: o rótulo longo quebra em linhas (nunca corta em
@@ -156,6 +166,7 @@ export function NavList(allProps: NavListProps) {
     className,
     classNames,
     itemProps,
+    activeIcon = true,
     ...rest
   } = useKitDefaults("NavList", allProps);
   const { messages } = useKit();
@@ -190,7 +201,7 @@ export function NavList(allProps: NavListProps) {
           )}
           <ul className="flex flex-col gap-0.5">
             {section.items.map((item) => {
-              const shared = { activeId, collapsed, classNames, itemProps };
+              const shared = { activeId, collapsed, classNames, itemProps, activeIcon };
               let entry: ReactNode;
               if (isNavAction(item)) entry = <ActionEntry item={item} level={1} {...shared} />;
               else if (!isNavGroup(item)) entry = <NavLinkEntry item={item} {...shared} />;
@@ -208,6 +219,8 @@ export function NavList(allProps: NavListProps) {
 
 interface EntryProps extends MenuItemProps {
   collapsed: boolean;
+  /** Se o item ativo troca para o `activeIcon` (a prop `activeIcon` da lista). */
+  activeIcon?: boolean;
 }
 
 function NavLinkEntry({
@@ -216,6 +229,7 @@ function NavLinkEntry({
   collapsed,
   classNames,
   itemProps,
+  activeIcon,
 }: EntryProps & { item: NavLink }) {
   const { linkRenderer: renderLink, messages } = useKit();
   // Desabilitado nunca é a página aberta, nem com o `activeId` apontando para ele.
@@ -227,7 +241,7 @@ function NavLinkEntry({
     renderLink,
     item,
     <ItemContent
-      icon={item.icon}
+      icon={navItemIcon(item, { active, activeIcon })}
       label={item.label}
       text={text}
       shortLabel={item.shortLabel}
@@ -342,6 +356,7 @@ function AccordionGroup({
   activeId,
   classNames,
   itemProps,
+  activeIcon,
 }: Omit<EntryProps, "collapsed"> & { group: NavGroup | NavChildGroup; level: 1 | 2 }) {
   const nested = level === 2;
   const active = groupContains(group, activeId);
@@ -386,7 +401,7 @@ function AccordionGroup({
       <ItemTip reason={reason}>
         <CollapsibleTrigger {...props}>
           <ItemContent
-            icon={"icon" in group ? group.icon : undefined}
+            icon={navItemIcon(group, { active, activeIcon })}
             label={group.label}
             text={text}
             badge={group.badge}
@@ -419,6 +434,7 @@ function AccordionGroup({
                   activeId={activeId}
                   classNames={classNames}
                   itemProps={itemProps}
+                  activeIcon={activeIcon}
                 />
               ) : isNavAction(child) ? (
                 <ActionEntry
@@ -486,6 +502,7 @@ function FlyoutGroup({
   collapsed,
   classNames,
   itemProps,
+  activeIcon,
 }: EntryProps & { group: NavGroup }) {
   const { messages } = useKit();
   const text = itemText(group, "NavList");
@@ -521,7 +538,7 @@ function FlyoutGroup({
       body={
         <>
           <ItemContent
-            icon={group.icon}
+            icon={navItemIcon(group, { active: state.active, activeIcon })}
             label={group.label}
             text={text}
             shortLabel={group.shortLabel}

@@ -97,7 +97,7 @@ const valueKeys: ValueKeys = {
     fallback: false,
   },
   AvatarGroup: { max: false, size: false },
-  BottomNav: { more: false },
+  BottomNav: { more: false, activeIcon: false },
   Breadcrumbs: { maxItems: false },
   Button: { variant: true, color: false, rounded: true, size: false, block: false },
   ButtonToggle: {
@@ -140,7 +140,13 @@ const valueKeys: ValueKeys = {
   DateField: {},
   DescriptionList: { layout: false, columns: false, density: true },
   Dialog: { size: false, mobile: false, fullscreen: false, closable: false },
-  Drawer: { mode: false, expandOnHover: false, submenu: false, swipeToOpen: false },
+  Drawer: {
+    mode: false,
+    expandOnHover: false,
+    submenu: false,
+    swipeToOpen: false,
+    activeIcon: false,
+  },
   EmptyState: { frame: false, headingLevel: false },
   Field: {
     variant: ["outlined", "solo"],
@@ -159,7 +165,7 @@ const valueKeys: ValueKeys = {
   ListItem: { density: true, metaLayout: false },
   Markdown: { externalLinks: false },
   Metric: {},
-  NavList: { submenu: false },
+  NavList: { submenu: false, activeIcon: false },
   OtpField: {},
   Page: {
     headerVariant: false,

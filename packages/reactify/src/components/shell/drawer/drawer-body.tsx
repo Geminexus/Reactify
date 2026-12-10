@@ -27,6 +27,7 @@ export interface DrawerBodyOptions {
   nav: NavConfig | undefined;
   activeId: string | undefined;
   submenu: DrawerProps["submenu"];
+  activeIcon: DrawerProps["activeIcon"];
   itemProps: NavListProps["itemProps"];
   name: string;
   children: ReactNode;
@@ -48,6 +49,7 @@ export function renderDrawerBody(
     nav,
     activeId,
     submenu,
+    activeIcon,
     itemProps,
     name,
     children,
@@ -92,6 +94,7 @@ export function renderDrawerBody(
             nav={nav}
             activeId={activeId}
             submenu={submenu}
+            activeIcon={activeIcon}
             itemProps={itemProps}
             collapsed={collapsed}
             label={name}
@@ -161,6 +164,7 @@ type DrawerOwnKeys = Pick<
   | "nav"
   | "activeId"
   | "submenu"
+  | "activeIcon"
   | "itemProps"
   | "label"
   | "className"

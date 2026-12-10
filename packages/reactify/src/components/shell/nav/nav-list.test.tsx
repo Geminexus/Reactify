@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { NavConfig } from "./nav";
 import { NavList, type NavListProps } from "./nav-list";
+import { KitDefaults } from "../../../lib/kit-defaults";
 import { KitProvider, type LinkRenderProps } from "../../../lib/kit-provider";
 import { enUSMessages } from "../../../lib/messages/en-US";
 
@@ -1001,5 +1002,44 @@ describe("NavList, revisão do contrato", () => {
     await new Promise((resolve) => setTimeout(resolve, 300));
 
     expect(screen.queryByRole("menu")).toBeInTheDocument();
+  });
+
+  describe("ícone do item ativo", () => {
+    const iconNav: NavConfig = [
+      {
+        id: "main",
+        items: [
+          {
+            id: "orders",
+            label: "Pedidos",
+            href: "/pedidos",
+            icon: <span data-testid="orders-icon" />,
+            activeIcon: <span data-testid="orders-active-icon" />,
+          },
+        ],
+      },
+    ];
+
+    it("o item ativo mostra o activeIcon no lugar do icon", () => {
+      render(
+        <RouterLinks>
+          <NavList nav={iconNav} activeId="orders" />
+        </RouterLinks>,
+      );
+      expect(screen.getByTestId("orders-active-icon")).toBeInTheDocument();
+      expect(screen.queryByTestId("orders-icon")).not.toBeInTheDocument();
+    });
+
+    it("activeIcon: false na chave NavList dos padrões mantém o icon no ativo", () => {
+      render(
+        <RouterLinks>
+          <KitDefaults value={{ NavList: { activeIcon: false } }}>
+            <NavList nav={iconNav} activeId="orders" />
+          </KitDefaults>
+        </RouterLinks>,
+      );
+      expect(screen.getByTestId("orders-icon")).toBeInTheDocument();
+      expect(screen.queryByTestId("orders-active-icon")).not.toBeInTheDocument();
+    });
   });
 });
