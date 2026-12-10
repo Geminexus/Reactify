@@ -146,6 +146,16 @@ describe("mergeSlotProps", () => {
     ).toEqual({ icon: null, title: "T" });
   });
 
+  it("slotProps: subpeça a subpeça, pelas mesmas regras (o filterOptions da DataTable)", () => {
+    type Panel = { slotProps?: Record<string, { className?: string; title?: string }> };
+    expect(
+      mergeSlotProps<Panel>(
+        { slotProps: { card: { className: "a", title: "Filtros" }, dialog: { title: "D" } } },
+        { slotProps: { card: { className: "b" } } },
+      ).slotProps,
+    ).toEqual({ card: { className: "a b", title: "Filtros" }, dialog: { title: "D" } });
+  });
+
   it("on…: encadeadas, a camada mais forte primeiro, todas rodam", () => {
     const calls: string[] = [];
     const merged = mergeSlotProps<ChipLikeProps>(

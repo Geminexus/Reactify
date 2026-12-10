@@ -177,6 +177,17 @@ function mergeSlotPropValue(key: string, values: unknown[]): unknown {
     return merged;
   }
   if (key === "style") return Object.assign({}, ...values.filter(isRecord));
+  if (key === "slotProps") {
+    // Subpeça a subpeça, pelas mesmas regras: o `slotProps` de fora não some
+    // quando a camada mais forte traz o de outra subpeça.
+    const maps = values.filter(isRecord);
+    if (maps.length === 0) return strongest;
+    const merged: Record<string, unknown> = {};
+    for (const piece of new Set(maps.flatMap((map) => Object.keys(map)))) {
+      merged[piece] = mergeSlotProps(...maps.map((map) => map[piece] as object | undefined));
+    }
+    return merged;
+  }
   if (key === "ref") {
     return (element: unknown) => {
       const cleanups = values.map((ref) => {
@@ -221,6 +232,7 @@ function mergeSlotPropValue(key: string, values: unknown[]): unknown {
  * - `slots`: parte a parte, vence a mais forte que define (`null` conta);
  * - `on…` (função): encadeadas, a mais forte primeiro, todas rodam;
  * - `style`: raso, por propriedade, vence a mais forte;
+ * - `slotProps`: subpeça a subpeça, por estas mesmas regras;
  * - `ref`: composta, todas recebem o elemento (função ou objeto) e a limpeza
  *   chama a de cada uma. A composta é uma função nova a cada chamada: a peça
  *   estabiliza o resultado (`useMemo`) quando houver `ref`.
