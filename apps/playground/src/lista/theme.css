@@ -1,0 +1,17 @@
+@import "tailwindcss" source(none);
+@source "./";
+@import "@geminexus/reactify/styles/theme.css";
+@import "@geminexus/reactify/styles/base.css";
+
+/*
+ * Tema do app de prova: só tokens. A marca, o raio e as famílias vêm do
+ * `createKit` (kit.ts); aqui ficam os tokens que a config não cobre.
+ * A fonte de cartaz (Anton) só tem o peso 400: os papéis que a usam
+ * ficam nele, sem negrito sintético.
+ */
+:root {
+  --text-display--font-weight: 400;
+  --text-display--letter-spacing: 0.01em;
+  --text-heading--font-weight: 400;
+  --text-heading--letter-spacing: 0.01em;
+}
