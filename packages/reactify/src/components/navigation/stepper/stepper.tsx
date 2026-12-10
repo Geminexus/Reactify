@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useId,
   useLayoutEffect,
   useRef,
@@ -17,7 +18,8 @@ import { useControllableState } from "../../../lib/use-controllable-state";
 import { observeResize, resizeBatch } from "../../../lib/resize-store";
 import type { Responsive } from "../../../lib/breakpoints";
 import { useElementSize, useResponsiveValue } from "../../../lib/use-container-display";
-import { overflowsInline, useOverflowEdges } from "../../../hooks/use-overflow-edges";
+import { overflowsInline } from "../../../hooks/use-overflow-edges";
+import { useScrollRegion, type ScrollRegion } from "../../../lib/use-scroll-region";
 import { StepperStrip, VerticalSteps, stepperRootClass } from "./stepper-parts";
 import { StepperWizard } from "./stepper-wizard";
 
@@ -291,25 +293,16 @@ function isStepClickable(
   return clickable;
 }
 
-/** Largura da ponta esmaecida (`--spacing(6)`): a etapa trazida para a vista para fora dela. */
-const EDGE_FADE_PX = 24;
-
 /**
  * Traz a etapa atual para a vista rolando só a faixa, nunca a página (o
- * `scrollIntoView` rolaria a página na montagem, com o Stepper fora da tela).
- * Rola o mínimo para a etapa ficar fora da ponta esmaecida; já à vista, ou com
+ * `scrollIntoView` rolaria a página na montagem, com o Stepper fora da tela),
+ * pelo `reveal` do mecanismo único: rola o mínimo para a etapa ficar fora da
+ * ponta esmaecida (a folga é o `scroll-padding` da faixa); já à vista, ou com
  * tudo cabendo, não rola.
  */
-function revealCurrentStep(scroller: HTMLElement) {
-  if (!overflowsInline(scroller)) return;
+function revealCurrentStep(scroller: HTMLElement, reveal: ScrollRegion["reveal"]) {
   const head = scroller.querySelector('[aria-current="step"] [data-slot="stepper-head"]');
-  if (!head) return;
-  const view = scroller.getBoundingClientRect();
-  const step = head.getBoundingClientRect();
-  const hiddenBefore = view.left + EDGE_FADE_PX - step.left;
-  const hiddenAfter = step.right - (view.right - EDGE_FADE_PX);
-  if (hiddenBefore > 0) scroller.scrollBy({ left: -hiddenBefore });
-  else if (hiddenAfter > 0) scroller.scrollBy({ left: hiddenAfter });
+  if (head) reveal(head);
 }
 
 /**
@@ -318,10 +311,14 @@ function revealCurrentStep(scroller: HTMLElement) {
  * Só a largura conta: aviso sem mudança de largura não desfaz a rolagem feita
  * à mão.
  */
-function useRevealCurrentStep(scroller: HTMLElement | null, current: string | undefined) {
+function useRevealCurrentStep(
+  scroller: HTMLElement | null,
+  current: string | undefined,
+  reveal: ScrollRegion["reveal"],
+) {
   useLayoutEffect(() => {
     if (!scroller) return;
-    revealCurrentStep(scroller);
+    revealCurrentStep(scroller, reveal);
     // Pelo observer compartilhado, um aviso por elemento: a faixa e a lista
     // que mudam no mesmo aviso revelam uma vez só.
     const widths = new Map<Element, number>();
@@ -331,13 +328,13 @@ function useRevealCurrentStep(scroller: HTMLElement | null, current: string | un
       widths.set(target, contentRect.width);
       if (!widthChanged || revealedIn === resizeBatch()) return;
       revealedIn = resizeBatch();
-      revealCurrentStep(scroller);
+      revealCurrentStep(scroller, reveal);
     };
     const unsubscribe = [scroller, ...scroller.children].map((target) =>
       observeResize(target, onResize),
     );
     return () => unsubscribe.forEach((undo) => undo());
-  }, [scroller, current]);
+  }, [scroller, current, reveal]);
 }
 
 /**
@@ -510,8 +507,26 @@ export function Stepper(allProps: StepperProps) {
     isStepClickable(step, index, currentIndex, clickable),
   );
   warnInvalidUse(allProps, wizard, clickables.includes(true));
-  const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
-  const { edges, measure } = useOverflowEdges(scroller, steps);
+  const listLabel = label ?? messages.steps;
+  // A faixa é a região que rola do mecanismo único: mede as pontas, esmaece e
+  // traz a etapa atual à vista. Estourando sem etapa clicável (nada focável
+  // dentro), vira parada de Tab com o nome da lista, para rolar pelo teclado.
+  const {
+    regionProps: { ref: setRegion, ...regionProps },
+    reveal,
+  } = useScrollRegion({
+    content: steps,
+    focusable: "auto",
+    label: listLabel,
+  });
+  const [scroller, setScrollerNode] = useState<HTMLDivElement | null>(null);
+  const setScroller = useCallback(
+    (node: HTMLDivElement | null) => {
+      setScrollerNode(node);
+      setRegion(node);
+    },
+    [setRegion],
+  );
   const horizontalFits = useHorizontalFits(
     scroller,
     steps.map((step) => step.id).join("|"),
@@ -519,7 +534,7 @@ export function Stepper(allProps: StepperProps) {
   );
   // O `horizontal` sem espaço desenha o `compact`: só o `vertical` empilha.
   const drawn: StepperLayout = layout === "horizontal" && !horizontalFits ? "compact" : layout;
-  useRevealCurrentStep(scroller, current);
+  useRevealCurrentStep(scroller, current, reveal);
   const focusTarget = useRef<string | null>(null);
   // Sem etapa habilitada, já avisado: nada a desenhar (depois dos hooks).
   if (current === undefined) return null;
@@ -537,7 +552,6 @@ export function Stepper(allProps: StepperProps) {
           if (steps[index].id !== current) setValue(steps[index].id);
         }
       : undefined;
-  const listLabel = label ?? messages.steps;
   // No assistente, a raiz (com as props nativas) envolve cabeçalho e painel.
   const overflow = drawn !== layout ? "collapsed" : "none";
   const headerRoot: ComponentProps<"div"> & {
@@ -607,14 +621,12 @@ export function Stepper(allProps: StepperProps) {
     <StepperStrip
       rootProps={headerRoot}
       setScroller={setScroller}
-      edges={edges}
-      measure={measure}
+      regionProps={regionProps}
       steps={steps}
       statuses={statuses}
       currentIndex={currentIndex}
       compact={drawn === "compact"}
       label={listLabel}
-      clickable={clickables.includes(true)}
       handleClick={handleClick}
       titleId={titleId}
       classNames={classNames}
