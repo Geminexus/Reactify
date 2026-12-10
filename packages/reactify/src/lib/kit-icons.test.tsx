@@ -63,7 +63,7 @@ describe("ícones do kit", () => {
       </KitProvider>,
     );
 
-    const close = screen.getByRole("button", { name: "Remover" });
+    const close = screen.getByRole("button", { name: "Remover Status: pago" });
     expect(within(close).getByTestId("custom-close")).toBeInTheDocument();
   });
 

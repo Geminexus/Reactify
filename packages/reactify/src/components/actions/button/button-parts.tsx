@@ -263,15 +263,20 @@ export function ReasonItem({
   reason,
   reasonId,
   children,
+  tooltipProps,
 }: {
   reason: string;
   reasonId: string;
   children: ButtonElement;
+  /** Props da dica (`slotProps.tooltip` da peça). */
+  tooltipProps?: Partial<ReasonTooltipProps>;
 }) {
   const { messages } = useKit();
   return (
     <>
-      <ReasonTooltip reason={reason}>{children}</ReasonTooltip>
+      <ReasonTooltip reason={reason} tooltipProps={tooltipProps}>
+        {children}
+      </ReasonTooltip>
       <span id={reasonId} className="sr-only">
         {messages.unavailableReason(reason)}
       </span>

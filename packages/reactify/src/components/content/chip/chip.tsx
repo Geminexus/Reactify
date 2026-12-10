@@ -7,6 +7,7 @@ import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { IconSlot } from "../../../lib/icon-slot";
 import { withoutBreakpoints, type Responsive } from "../../../lib/breakpoints";
 import { useResponsiveClasses, type ResponsiveTables } from "../../../lib/responsive-classes";
+import { textOf } from "../../../lib/item-text";
 import { KitIcon } from "../../../lib/kit-icon";
 import {
   surfaceProps,
@@ -90,7 +91,7 @@ type ChipStatic = {
   closable?: boolean;
   /** Chamado ao clicar no botão de fechar; quem usa remove o chip. Sozinho, já mostra o fechar. */
   onClose?: () => void;
-  /** Nome acessível do botão de fechar. Padrão: o `chipClose` das mensagens ("Remover"). */
+  /** Nome acessível do botão de fechar. Padrão: o texto do chip junto do `chipCloseNamed` das mensagens ("Remover Pedidos atrasados"); sem texto, o `chipClose` ("Remover"). */
   closeLabel?: string;
 };
 
@@ -439,6 +440,8 @@ export function Chip(allProps: ChipProps) {
   // O estado das classes por função, com os nomes dos `data-*` da raiz.
   const state: ChipClassState = { selected: selected === true, disabled, loading };
   const part = (name: ChipPart) => resolvePartClass(classNames?.[name], state);
+  // O texto do chip compõe o nome do fechar; sem texto (nó), o nome é só o padrão.
+  const text = textOf(children, undefined, undefined);
   const content = (
     <>
       {/* Marcado, o ✓ toma a casa do `prependIcon` (um ícone só à frente);
@@ -469,7 +472,10 @@ export function Chip(allProps: ChipProps) {
             color="neutral"
             size="icon"
             rounded="full"
-            aria-label={closeLabel ?? messages.chipClose}
+            aria-label={
+              closeLabel ??
+              (text !== undefined ? messages.chipCloseNamed(text) : messages.chipClose)
+            }
             onClick={onClose}
             // O botão herda a tinta do chip (serve a qualquer variant e cor) e
             // cabe na linha; no celular, o `after` leva a área de toque a 44px.

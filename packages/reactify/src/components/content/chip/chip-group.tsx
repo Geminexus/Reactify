@@ -29,7 +29,11 @@ export interface ChipGroupItem {
    * `textValue`, que vira o nome acessível.
    */
   label: ReactNode;
-  /** O texto do `label` quando ele é um nó: o nome acessível do chip. */
+  /**
+   * O texto do `label` quando ele é um nó: o nome acessível do chip. Sem ele,
+   * o nome sai do conteúdo do nó e não há aviso em dev: o chip sempre mostra o
+   * rótulo (ao contrário do `ButtonToggle` só ícone, onde o nome depende do texto).
+   */
   textValue?: string;
   /** Ícone antes do rótulo (decorativo). */
   icon?: ReactNode;

@@ -15,7 +15,7 @@ describe("Chip com fechar", () => {
       </Chip>,
     );
 
-    await userEvent.click(screen.getByRole("button", { name: "Remover" }));
+    await userEvent.click(screen.getByRole("button", { name: "Remover Status: ativo" }));
 
     expect(onClose).toHaveBeenCalledTimes(1);
   });
@@ -33,7 +33,7 @@ describe("Chip com fechar", () => {
   it("onClose sozinho mostra o fechar", () => {
     render(<Chip onClose={() => {}}>Status: ativo</Chip>);
 
-    expect(screen.getByRole("button", { name: "Remover" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Remover Status: ativo" })).toBeInTheDocument();
   });
 
   it("closable={false} esconde o fechar mesmo com onClose", () => {
@@ -332,7 +332,7 @@ describe("Chip com estado nas classes", () => {
       </Chip>,
     );
     expect(screen.getByText("Pagos")).toHaveClass("rotulo-solto");
-    expect(screen.getByRole("button", { name: "Remover" })).toHaveClass("fechar-ocupado");
+    expect(screen.getByRole("button", { name: "Remover Pagos" })).toHaveClass("fechar-ocupado");
   });
 });
 
@@ -359,5 +359,22 @@ describe("Chip: densidade da subárvore", () => {
     const chip = screen.getByText("Pago").parentElement;
     expect(chip).toHaveClass("py-(--density-comfortable-chip-padding-y)");
     expect(chip).not.toHaveClass("py-(--density-chip-padding-y)");
+  });
+
+  it("o fechar leva o texto do chip no nome; o closeLabel vence", () => {
+    render(
+      <>
+        <Chip onClose={() => {}}>Pedidos atrasados</Chip>
+        <Chip onClose={() => {}} closeLabel="Tirar filtro">
+          Clientes
+        </Chip>
+        <Chip onClose={() => {}}>
+          <b>12</b>
+        </Chip>
+      </>,
+    );
+    expect(screen.getByRole("button", { name: "Remover Pedidos atrasados" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Tirar filtro" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Remover" })).toBeInTheDocument();
   });
 });

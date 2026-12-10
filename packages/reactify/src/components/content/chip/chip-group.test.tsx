@@ -223,4 +223,20 @@ describe("ChipGroup", () => {
     render(<ChipGroup label="Status" items={statuses} slotProps={{ chip: { variant: "text" } }} />);
     expect(screen.getByRole("button", { name: "Pago" })).toHaveAttribute("data-variant", "text");
   });
+
+  it("slotProps.chip.color vale para o chip marcado", () => {
+    render(
+      <ChipGroup
+        label="Status"
+        items={statuses}
+        defaultValue={["pago"]}
+        slotProps={{ chip: { color: "success" } }}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Pago" })).toHaveAttribute("data-color", "success");
+    expect(screen.getByRole("button", { name: "Enviado" })).toHaveAttribute(
+      "data-color",
+      "neutral",
+    );
+  });
 });
