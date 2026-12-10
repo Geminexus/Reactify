@@ -133,13 +133,13 @@ describe("notesOf com página vazia, miniatura e rolagem sem sinal", () => {
 
 describe("hiddenScrolls", () => {
   // Monta o DOM mínimo que a função lê: a raiz (moldura) com os atributos de
-  // ponta e o trilho que rola, com a máscara e o `--fade-*` computados.
+  // ponta e o trilho que rola, com a máscara e o `--scroll-fade-*` computados
+  // (registrados no CSS, já em px).
   function run({ rootAttrs, mask, fades }) {
     const root = {
       parentElement: null,
       hasAttribute: (name) => rootAttrs.includes(name),
       style: { maskImage: "none", getPropertyValue: () => "" },
-      appendChild: () => {},
     };
     const track = {
       parentElement: root,
@@ -150,9 +150,6 @@ describe("hiddenScrolls", () => {
       hasAttribute: () => false,
       getClientRects: () => [{}],
       getAttribute: () => "button-toggle-track",
-      appendChild(probe) {
-        probe.owner = this;
-      },
       style: {
         maskImage: mask,
         overflowX: "auto",
@@ -161,23 +158,9 @@ describe("hiddenScrolls", () => {
       },
     };
     const saved = { document: globalThis.document, getComputedStyle: globalThis.getComputedStyle };
-    // A sonda resolve o `var(--fade-*)` do dono: "0px" mede 0 e o `calc`, 24.
-    const createElement = () => {
-      const probe = {
-        style: {},
-        remove: () => {},
-        getBoundingClientRect: () => {
-          const name = /var\((--[\w-]+)\)/.exec(probe.style.cssText)?.[1];
-          const raw = probe.owner?.style.getPropertyValue(name) ?? "";
-          return { width: raw.startsWith("calc") ? 24 : Number.parseFloat(raw) || 0 };
-        },
-      };
-      return probe;
-    };
     globalThis.document = {
       scrollingElement: root,
       querySelectorAll: () => [track],
-      createElement,
     };
     globalThis.getComputedStyle = (node) => node.style;
     try {
@@ -188,23 +171,29 @@ describe("hiddenScrolls", () => {
     }
   }
   const gradient = "linear-gradient(to right, transparent, black)";
+  const closed = {
+    "--scroll-fade-s": "0px",
+    "--scroll-fade-e": "0px",
+    "--scroll-fade-t": "0px",
+    "--scroll-fade-b": "0px",
+  };
 
   it("acusa a máscara com esmaecimento de 0px, mesmo com o atributo na raiz", () => {
-    const found = run({
-      rootAttrs: ["data-scroll-end"],
-      mask: gradient,
-      fades: { "--fade-start": "0px", "--fade-end": "0px" },
-    });
+    const found = run({ rootAttrs: ["data-scroll-end"], mask: gradient, fades: closed });
     expect(found).toHaveLength(1);
   });
 
-  it("aceita a máscara com um dos esmaecimentos maior que 0", () => {
+  it("aceita a máscara com uma das pontas esmaecida", () => {
     const found = run({
       rootAttrs: ["data-scroll-end"],
       mask: gradient,
-      fades: { "--fade-start": "0px", "--fade-end": "calc(var(--spacing) * 6)" },
+      fades: { ...closed, "--scroll-fade-e": "24px" },
     });
     expect(found).toEqual([]);
+  });
+
+  it("aceita a máscara sem as variáveis do esmaecimento: não dá para medir", () => {
+    expect(run({ rootAttrs: [], mask: gradient, fades: {} })).toEqual([]);
   });
 
   it("aceita a marca de ponta quando não há máscara", () => {
