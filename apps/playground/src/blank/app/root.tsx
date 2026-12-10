@@ -23,11 +23,19 @@ function linkRenderer(href: string, children: ReactNode, props: LinkRenderProps)
   );
 }
 
+const toaster = { duration: 3000, actionDuration: 5000 };
+
 // A raiz do app, dentro do router: o kit lê a rota atual daqui.
 export function Root(): ReactElement {
   const { pathname } = useLocation();
   return (
-    <KitProvider kit={blankKit} linkRenderer={linkRenderer} currentPath={pathname}>
+    <KitProvider
+      kit={blankKit}
+      linkRenderer={linkRenderer}
+      currentPath={pathname}
+      // Avisos rápidos: 3 s, e 5 s com ação (o "Desfazer").
+      toaster={toaster}
+    >
       <CodeSystemProvider>
         <Outlet />
       </CodeSystemProvider>
