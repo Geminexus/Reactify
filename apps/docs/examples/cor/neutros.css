@@ -20,6 +20,7 @@
 
 /* O link na cor da marca, em vez da tinta (passa AA sobre fundo e cartão). */
 /* #region link */
+/* Depois do `theme.css`: o kit declara o `--link` nos mesmos seletores. */
 :root,
 .light,
 .dark {
