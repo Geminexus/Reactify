@@ -1,5 +1,328 @@
 # @geminexus/reactify
 
+## 0.3.0
+
+### Minor Changes
+
+- e89c695: Contrato de peça em todas as peças.
+
+  - `slotProps` nas peças que desenham outra peça do kit, com o mapa em `<Nome>SlotProps` e a precedência instância > `slotProps` da peça nos `KitDefaults` > padrão da peça > chave da subpeça nos `KitDefaults` > padrão da subpeça (`className` e `classNames` somam em todas as camadas):
+    - `ActionBar` (`primaryButton`, `button`, `overflowMenu`), `ActionMenu` (`popup`), `Button` e `ButtonToggle` (`tooltip`), `Tabs` (`scrollButton`, `tooltip`), `Stepper` (`tooltip`);
+    - `Card` (`progress`), `ChipGroup` (`chip`), `CodeBlock` (`copy`), `Markdown` (`codeBlock`), `TruncatedText` (`tooltip`), `Metric` (`link`);
+    - `DataTable` (`pagination`, `actionMenu`, `bulkBar`, `statusChip`, `truncatedText`, `tableFilters`, `progress`, `queryState`), `List` (`end`, além de `queryState` e `actionMenu`), `TableFilters` (`card`, `dialog`, `chip`, `clearButton`);
+    - `Confirmation` e `confirm()` (`dialog`, `confirmButton`, `cancelButton`, `alert`), `CommandPalette` (`listItem`), `Page` (`actionBar`);
+    - `FormBuilder` e `FormSections` (`card`, `repeatItemCard`, `submitButton`, `saveErrorAlert`, `loadErrorAlert`), `FormDialog` (as do formulário e `dialog`, `stepper`, `cancelButton`);
+    - campos: `popover` (os demais erros) em todos; `listItem` no `select` e no `autocomplete`; `chip` no `autocomplete`. Valem também nas chaves `Field`, `SelectField` e `AutocompleteField` dos `KitDefaults`.
+  - Rótulo em `ReactNode` com `textValue` (o nome acessível e o texto de busca quando o rótulo é nó) em `ActionConfig`, `TabConfig`, `BreadcrumbConfig`, `ButtonToggleItem`, `ChipGroupItem`, `FieldOption`, `CommandGroupConfig`, `Metric` e no `header` da `Column`. Rótulo em nó sem `textValue` onde o texto é preciso avisa no console em dev.
+  - `itemProps` (props e eventos por item, com o estado) em `Tabs`, `Breadcrumbs`, `ButtonToggle`, `ChipGroup`, `ActionMenu`, `ActionBar`, `ContextMenu` e `CommandPalette`; `rowProps` na `DataTable`, na linha e no cartão.
+  - `renderItem` (`FieldOptionState`) no `select`, no `radio` e no `checkbox`; `FieldOption` ganha `icon`, `description` em nó e `disabled` com motivo. O `select`, o `autocomplete` e o `date` aceitam `defaultOpen`.
+  - `disabled` com motivo (`boolean | string`) nas abas, nas etapas e nas opções de campo: o item segue focável, mostra o motivo numa dica e não é escolhido.
+  - A `CommandPalette` desenha o comando `destructive` no tom de erro, com ícone de alerta, no fim do grupo; ganha `slots.empty`, `slots.footer` e `classNames.groupHeading`.
+  - `DataTable`: `headerClassName`, `cellClassName` (texto ou função da linha) e `hint` (o "?" com a explicação) na coluna, e `slots.headerCell` para o desenho de todo cabeçalho, com o botão de ordenar do kit em volta.
+  - `List`: `scrollRoot` (o rolador quando não é o `main` da casca), `slots.end` (troca o fim da rolagem infinita, com `retry`, `hasMore` e o `renderDefault`) e `slotProps.end`. `KitDefaults.List` aceita `slots`.
+  - `toast.custom(render, options)`: o conteúdo todo do app, com a posição, o tempo, a pilha, o gesto e o anúncio do kit.
+  - `Page`: `slots.header` troca o cabeçalho inteiro (`renderDefault`, `renderActions`, `stuck`), mantendo o preso no topo, a medida e a `saveBar`.
+  - Props nativas e `ref` na raiz de `DataTable`, `Tabs`, `Metric` (no `dl`), `CommandPalette`, `ContextMenu`, `ActionBar`, `Chip`, `Markdown`, `CodeBlock`, `Alert`, `Progress`, `QueryState`, `Confirmation`, `Popover`, `Tooltip`, `FormBuilder`, `FormSections`, `FormDialog` (na caixa) e `TableFilters`. `ActionMenu` e `ContextMenu` ganham `open`, `defaultOpen` e `onOpenChange`.
+  - `Parts` e `States` completos em todas as peças, com partes novas (o indicador das `Tabs`, o ícone da `Metric`, o fechar da `Drawer`, as do `Stepper`, do `FormBuilder`, dos campos, da `DataTable` e do `Markdown`) e os `data-*` de estado que as peças já emitiam (`data-variant` e `data-color` em `Button`, `Chip`, `ButtonToggle`, `ActionBar` e `Card`; `data-location` e `data-mode` da `Drawer`; `data-stuck` da `Page`; entre outros). `formDialogParts` é novo.
+  - Partes novas: `listFrame` nas `Tabs` (a moldura da lista com os botões de rolar); `close` da `CommandPalette` com `data-slot` próprio; o ícone do `Alert` e do `Toast` com o `data-slot` da parte `icon`. O `classNames.groupHeading` da `CommandPalette` recebe o recuo do título (o visual padrão não muda).
+  - `Progress`: `label` em `ReactNode` com `textValue` (o nome acessível da barra).
+  - `ListItemActionMenuProps`, `ActionButtonSlotProps` e `ReasonTooltipProps` saem pela raiz (os tipos públicos que os citam passam a ser nomeáveis).
+  - Ícone de papel novo `hint` (a ajuda da coluna).
+  - O primitivo `primitives/tabs` passa a ser do kit (não segue mais a cópia do shadcn) e o `TabsList` ganha `indicatorClassName`.
+
+  Tipos alargados (quem só escreve não muda; quem lê o campo precisa ajustar):
+
+  - `label` de `ActionConfig`, `TabConfig`, `BreadcrumbConfig`, `ButtonToggleItem`, `ChipGroupItem`, `FieldOption`, `CommandGroupConfig` e `Metric` e `Progress`, `Column.header` e `FieldOption.description` passam de `string` a `ReactNode`. Para ler o texto: `textValue ?? (typeof label === "string" ? label : "")`.
+  - `disabled` de `TabConfig`, `StepConfig` e `FieldOption` passa de `boolean` a `boolean | string`: para um atributo booleano, `Boolean(x.disabled)`.
+  - `AutocompleteItemState` vira alias de `FieldOptionState` (ganha `disabled`).
+  - As props nativas na raiz entram por `Omit` das chaves próprias. Quem estende essas interfaces com uma prop de mesmo nome de um atributo nativo pode colidir.
+
+  Quebra:
+
+  - O `data-slot` é interno (o público é o `classNames`) e passa a levar o prefixo da raiz. Seletor `[data-slot=…]` no CSS ou no teste do app deve virar `classNames`, `data-testid` ou o papel acessível. Renomeados:
+    - `ActionMenu`: `dropdown-menu-content`, `-item` e `-separator` → `action-menu-popup`, `-item` e `-separator`; `ContextMenu`: `context-menu-trigger` → `context-menu`, `context-menu-content` → `context-menu-popup`, e os itens e separadores do menu → `context-menu-*`;
+    - `Tabs`: `tabs-trigger` → `tabs-tab`, `tabs-content` → `tabs-panel`;
+    - `Breadcrumbs`: `breadcrumb` → `breadcrumbs`, `breadcrumb-list`, `-item`, `-separator`, `-ellipsis` e `-link` → `breadcrumbs-*`, `breadcrumb-page` → `breadcrumbs-current`;
+    - `CommandPalette`: `command-input`, `-list`, `-empty`, `-group` e `-item` → `command-palette-*`;
+    - campos: `field-description` → `field-hint`; no `select`, `select-content` e `select-item` → `select-field-popup` e `select-field-option`; no `autocomplete`, `combobox-content`, `-item` e `-empty` → `autocomplete-field-popup`, `-option` e `-empty`; no `DateField`, `popover-content` → `date-field-popup`; no `OtpField`, `field-box` → `otp-field-cell`;
+    - `Dialog`: `dialog-content` (e `drawer-popup` no sheet) → `dialog`; no sheet, `drawer-header`, `-title`, `-description`, `-footer` e `-close` → `dialog-*`; `dialog-sheet-handle` → `dialog-handle`; `Popover`: `popover-content` → `popover`; `Tooltip`: `tooltip-content` → `tooltip`; a raiz da `Confirmation` (e do `confirm()`) → `confirmation`;
+    - `CodeBlock`: `code-block-copy-button` → `code-block-copy`;
+    - `Progress` (anel): `progress-ring-indicator` → `progress-indicator`; `QueryState`: `empty`, `empty-header`, `-icon`, `-title`, `-description` e `-content` → `query-state` e `query-state-*`; `Skeleton`: as formas dos presets passam de `skeleton` a `skeleton-block` (a região do preset é `skeleton`);
+    - `Page`: o contêiner, `container` → `page-container`.
+  - A opção padrão do `select` passa a ser um `ListItem` compacto (o texto longo quebra linha).
+  - Props desconhecidas de um campo convencional, antes descartadas, chegam à raiz `Field` (a `ref` segue no controle).
+  - As opções lidas por `optionLabel` e `optionValue` trazem o item original em `item`: quem compara a opção inteira (`toEqual`) vê a chave nova.
+  - A `CommandPalette` põe o comando destrutivo no fim do grupo e dos recentes.
+  - O fechar do `Chip` com texto se chama "Remover <texto>" (antes, "Remover"); o `closeLabel` vence.
+  - `confirm()` com `confirmLabel` vazio mostra o `messages.yes` em vez de um botão vazio.
+  - Os `data-*` de estado do kit e o `data-slot` na raiz de `Alert`, `Toast`, `SaveBar`, `AppBar`, `AppShell`, `Page`, `NavList`, `BottomNav`, `Confirmation`, `Popover` e `Tooltip` não podem mais ser sobrescritos pelas props do app (antes, um `data-tone`, `data-variant` ou `data-slot` passado pelo app vencia o do kit). O `role` do `Alert` também passa a ser do kit.
+  - `itemProps` segue uma base única de chaves que o app não troca em toda peça (`role`, `tabIndex`, `aria-disabled`, `aria-describedby`, `data-slot`, `data-variant`, `data-disabled`), somada ao estado de cada peça: no `Breadcrumbs`, na navegação e nas linhas da `DataTable`, essas chaves vindas do app deixam de valer.
+  - O `onClick` do `itemProps` das `Tabs` roda depois da escolha da aba (o `onValueChange` já foi chamado), como nas demais peças.
+  - `KitMessages` ganha duas chaves obrigatórias (`columnHint`, `chipCloseNamed`): quem tem catálogo próprio precisa traduzi-las.
+
+- 3690ba9: Fundações do programa Lista: mecanismos públicos que as próximas peças usam.
+
+  - `helpers`: `formatPlural` (e `useFormat().formatPlural`), `useDebouncedValue`, `useDebouncedCallback`, `useAnnounce` e os tipos `PluralForms`, `DebouncedFunction`, `Announce` e `AnnouncePoliteness`.
+  - `lib/customization`: `SlotProps` e `mergeSlotProps`, o formato das props de subpeça (`slotProps`); o `KitDefaults` soma `slotProps` subpeça a subpeça.
+  - `KitDefaults` ganha a chave `Timing`: os hooks de espera leem `debounce` (padrão 300 ms); `success` (padrão 2000 ms) é o tempo do aviso de sucesso.
+  - O `KitProvider` da raiz monta a região viva única do `useAnnounce`.
+
+  Quebra:
+
+  - `CustomizationKey` ganhou `"slotProps"`.
+  - `KitFormat` ganhou o membro obrigatório `formatPlural`: quem implementa ou simula `KitFormat` precisa acrescentá-lo.
+
+- 79be7e6: CSP estrita e correções pontuais.
+
+  - CSP: a folha do sonner e a regra de rolagem do Base UI vêm no `theme.css`. O `KitProvider` ganha `nonce` (scripts do Base UI e `KitScript`) e desliga os `<style>` do Base UI. O guia traz a regra do SSR (`style-src-attr 'unsafe-inline'`).
+  - `CodeBlock` sem título nem linguagem: as ações voltam a flutuar sobre o código.
+  - `DataTable` anuncia "Atualizando" e o `Button` anuncia o sucesso pela região viva única do kit (`useAnnounce`), também quando `success` passa de `undefined` a `true`.
+  - Plural nas mensagens ("1 caractere", "1 opção", "1 letra"), por `formatPlural`.
+  - `Tabs` rolam só a faixa das abas, nunca a página, e revelam a aba ativa já ao montar.
+  - `Markdown`: parte nova `tableFrame`, para onde o `markdownStates` passa a apontar.
+  - `Skeleton` `list` e `card` seguem a densidade da subárvore.
+  - Contagem da nav formatada pelo `locale`, com teto "99+".
+  - `useAppShell().scroll` diz quem rola (`main` ou `document`); `appShellStates` lista o `data-scroll`.
+
+  Quebra:
+
+  - O `KitProvider` monta o `CSPProvider` do Base UI e substitui um montado por fora: passe o `nonce` ao `KitProvider`.
+  - A raiz do `CodeBlock` passa a `data-slot="code-block"` (era `kit-code-block`).
+  - Os `Skeleton` `list` e `card` mudam de tamanho em subárvore `compact`/`comfortable` (antes fixos no `default`).
+  - `minLength`, `minItems`, `maxLength`, `maxItems` e `searchTooShort` das `messages` recebem a contagem como segundo argumento (a troca com `(min) => …` continua compilando); quem chama a função também passa a contagem crua como segundo argumento.
+  - `AppShellState` ganhou o campo obrigatório `scroll`: quem monta o estado à mão (testes, stories com `AppShellContext`) precisa passá-lo.
+  - O `Button` e a `DataTable` não montam mais `role="status"` próprio: o anúncio sai da região do kit (`[data-kit-announcer]` no `body`).
+
+- 745199c: `List` e Nav: contrato de peça e de item.
+
+  - `List`: composição (`renderItem`, `getItemId` e as peças `ListItem*`: posição, mídia, título, descrição, motivo, `details`, `meta`, `status` e ações), `itemProps` (eventos e `data-*` no `li`, como o preload), `ordered` com `start`, `mediaSize` e `mediaFrame`, `slotProps.queryState` e `slotProps.actionMenu`; props nativas e `ref` na raiz. `title` e `description` aceitam `ReactNode` (com `textValue`), e `disabled` aceita o motivo. `listParts` ganha `list` e as partes do item.
+  - `ListItem`: usável sozinho, na forma por props ou composta; dentro da `List` é o próprio `li`.
+  - Nav: `label` em `ReactNode` com `textValue`; `onSelect` nos links; ação em qualquer nível, com `badge`, `disabled` (motivo focável) e `mobile`; `mobile` no grupo e `disabled` no grupo; `itemProps` na `NavList`, na `Drawer` e na `BottomNav`, e `navItemProps` no `AppShell`; tipos `NavItemState`, `NavItemDomProps` e `NavItemPropsFn`; `NavList` aceita as props nativas do `nav`.
+  - `BottomNav`: desenha ação e grupo `mobile` (o grupo abre um menu para cima), mostra o motivo do desabilitado (mouse, foco e toque) e ganha a parte `submenu`.
+
+  Quebra:
+
+  - A raiz da `List` é uma `div`: o `className` vai nela (antes ia no `ul`) e o esqueleto não o recebe mais; classes de coluna (`max-md:grid-cols-2`) passam a `classNames.list`. O `ul` ganha `role="list"` explícito.
+  - `ListProps` virou união (`render` ou `renderItem`): quem estendia `ListProps` estende `ListBaseProps` (a parte comum, exportada).
+  - `ListItem` na forma por props: a `media` entra num `ListItemMedia` com `overflow-hidden rounded-md`, que corta selo ou anel que antes transbordava. `classNames.actions` da `List` cai na casa `ListItemActions`, não mais no invólucro interno do menu.
+  - Dentro da `List`, o `ListItem` é o próprio `li` (um nível a menos); o `status` é montado uma vez (sem segunda cópia no DOM); sai o `data-media` do `li`; a mídia da config passa a ser o `ListItemMedia`; o `render` ganha o segundo argumento (estado).
+  - `ListItem`: `title` passa a opcional; sem o `span` interno do título; grade de 6 colunas (antes 3), sem `gap`; sai o `data-slot="list-item-end"`; o clique nativo da raiz não é exposto (`onClick` é o do botão esticado); `listItemParts` ganha `position`, `details`, `status` e `reason`.
+  - Tipos alargados: `ListItemContent.title` e `description` de `string` para `ReactNode` (leia o texto por `textValue`), `disabled` do item de `boolean` para `boolean | string`; o `label` de `NavLink`, `NavChildLink`, `NavGroup`, `NavChildGroup`, `NavAction` e `NavSection` de `string` para `ReactNode`.
+  - `NavGroup.children` e `NavChildGroup.children` podem conter `NavAction`: quem itera os filhos assumindo link deve filtrar. `NavChildItem` inclui `NavAction`.
+  - `NavItemLabel` ganha `text?` e `NavIconBadge.label` passa a `string | undefined`.
+  - O marcador interno da ação da nav mudou de `data-slot="nav-action"` para `nav-list-action`; a `NavList` ganha `data-slot="nav-list"`.
+  - `bottomNavParts` ganha `submenu`. A `BottomNav` passa a desenhar ação e grupo `mobile` (antes só link) e o "Mais" conta a sobra de qualquer tipo. O rótulo perde a cópia invisível em negrito: o DOM tem um nó só (seletor ou teste que contava dois muda).
+  - A `Drawer` passa o `itemProps` pelo `useNavActive`; `AppShellState` ganha o campo opcional `navItemProps`.
+
+- 33d1009: Casca e rolagem.
+
+  - A geometria da casca vai ao `:root` (`--shell-top`, `--shell-bottom`, `--shell-left`, `--shell-right`, com `scroll-padding`) e ao novo `useShellGeometry()` em `helpers` (`scroller`, `scrollMode`, `insets`, `inShell` e `scrollToTop`).
+  - `Toaster`: fica acima da app bar e da `BottomNav` e aceita `position` por breakpoint.
+  - Popover, Select, Combobox, Tooltip, menu e menu de contexto não cobrem mais a app bar nem a `BottomNav` (a `collisionPadding` do uso vence). Os seis primitivos viraram camada sobre o shadcn, sem mudar a API.
+  - `AppBar`, caixa da `mobileNav`, `BottomNav`, link de pular, raiz do `AppShell` e `Drawer` temporária respeitam a área segura com `viewport-fit=cover`.
+  - `AppShell`: `restoreScroll` (padrão `true`, aceita `KitDefaults.AppShell`) restaura o `main` no voltar e no avançar.
+  - `DataTable` com `stickyHeader`: altura padrão de 70% da área visível do `main` da casca.
+  - `Page` e `Container` com `gutters` definem `--page-gutter`.
+  - Novo `useInView` em `helpers`.
+  - `List`: rolagem infinita (`hasMore`, `onEndReached`, `loadingMore`, `loadMoreError`, `endLabel`), a parte `end` e `data-loading` e `data-error` nela.
+  - `KitProvider`: o que o app põe no `<html>` vale enquanto a config do kit não tem a chave; duas raízes ao mesmo tempo avisam em dev.
+
+  Quebra:
+
+  - O `offset` e o `mobileOffset` do `Toaster` passam a contar a partir da borda livre e somam a casca e a área segura: quem passava um `offset` alto para fugir da `BottomNav` deve baixá-lo.
+  - Voltar e avançar no histórico restauram a posição do `main` em vez de ir ao topo (`restoreScroll={false}` volta ao antigo). A troca é sempre instantânea e ignora o `scroll-behavior: smooth` do app. As posições vivem enquanto a casca vive: remontar o `AppShell` por página perde a restauração. Com o documento rolando no celular, o kit não restaura.
+  - `BOTTOM_NAV_INSET` sai da raiz do pacote: use `var(--shell-bottom)`.
+  - `DataTable` com `stickyHeader`: a altura padrão passa a 70% da área visível do `main` da casca (fora da casca, 70dvh).
+  - `KitMessages` ganha três chaves obrigatórias (`loadingMore`, `loadMoreFailed`, `listEnd`): quem tem catálogo próprio precisa traduzi-las.
+  - Dois `KitProvider` raiz ao mesmo tempo passam a avisar no console em desenvolvimento.
+
+- 2655ff7: Estados e semântica: vazio e erro por tipo, nível de título, cada conteúdo montado uma vez e tipos que seguem o elemento.
+
+  - `EmptyState` novo: vazio sem `query` (ícone, título em `ReactNode`, descrição, ação, `children`), com `frame` (`none`, `solid`, `dashed`; sem fio dentro de `Card`), `headingLevel`, `classNames` por parte, `emptyStateParts`, `emptyStateStates` e a chave `EmptyState` no `KitDefaults`.
+  - `QueryState` desenha o vazio, o erro e o sem acesso pelo `EmptyState`. Erro por tipo da falha (offline, rede, sessão expirada, sem acesso, não encontrado, servidor): título, dica, ícone e "Tentar de novo" só onde tentar de novo resolve. Props novas `error` (config ou função do `ErrorInfo`; `null` tira a parte, e uma `error.action` com `show: false` devolve o "Tentar de novo"), `frame` e `headingLevel`; partes `state` e `content`; `queryStateStates` com `data-error-kind` e `data-frame`. `List` e `DataTable` repassam o `error` pelo `slotProps.queryState`.
+  - `errorKind`/`ErrorKind` em `helpers`; tipo `HeadingLevel` (1–6) no vocabulário; mensagens e ícones (`offline`, `notFound`) dos tipos de erro; `navItemCount` nas mensagens.
+  - `headingLevel` em `Dialog` (caixa e sheet), `Popover`, `Page`/`PageHeader`, `Alert` e `Toast` (também na chave `Toast` do `KitDefaults`); no `Card`, de 1 a 6 (alarga o 2–4 de antes).
+  - `DataTable` no cartão: ordenar por botões na barra do cartão (crescente, decrescente, sem ordem), com "marcar a página" na mesma barra, também no esqueleto da primeira carga.
+  - `BottomNav`: `shortLabel` em `NavLink`, `NavGroup` e `NavAction` (rótulo curto na barra e na inicial do rail) e `more` (padrão `true`; também em `KitDefaults.BottomNav`) para tirar o "Mais".
+  - `Drawer` `end` com largura própria pelo token `--drawer-end-width` (cai na `--drawer-width`); a temporária mantém a largura do sheet.
+  - `Chip`: `disabled` do clicável aceita o motivo em texto (focável, dica no mouse, foco e toque), `slotProps.tooltip`, também na chave `Chip` do `KitDefaults`.
+  - `Button` com `href` e `target="_blank"` soma `noopener noreferrer` ao `rel` dado, sem repetir.
+
+  Quebra:
+
+  - `KitMessages` ganha `offlineTitle`, `offlineHint`, `networkErrorHint`, `serverErrorHint`, `sessionExpiredTitle`, `sessionExpiredHint`, `notFoundTitle`, `notFoundHint` e `navItemCount`; `sortAscending(column)`/`sortDescending(column)` viram `sortedAscending`/`sortedDescending` (strings só com a ordem); sai `noSort`. Só quebra quem tipa um catálogo completo ou passava as chaves antigas: o `messages` é parcial; num idioma sem catálogo, os textos novos saem em pt-BR até traduzir.
+  - `KitIconName` ganha `offline` e `notFound`: só quebra quem tipa o mapa completo; o `icons` é parcial.
+  - Vazio e erro: perdem o fio tracejado (fio cheio fora de cartão; sem fio e sem recuo lateral dentro); título no papel `text-title` e descrição `text-meta`; um corpo interno (`empty-state-body`) leva o recuo, e as partes internas trocam o `data-slot` `query-state-*` por `empty-state-*`. O "Tentar de novo" e a ação do app no erro ficam com contorno neutro (a ação do app era `flat primary`); a `destructive` mantém o tom, mas um `slotProps.action.color` do `KitDefaults` vence o `destructive`.
+  - Erro: 401, 404 e as falhas de rede, offline e servidor ganham título e dica próprios; 401 e 404 deixam de oferecer "Tentar de novo". O `errorMessage` fica `@deprecated` e troca só o título genérico (rede, servidor e desconhecido).
+  - Tipos do `QueryState`: `EmptyConfig` vira `Pick<EmptyStateProps, …>` (`title` e `description` em `ReactNode`; quem lia `.title` como `string` ajusta); `QueryStateSlots.error` recebe `kind`; `queryStateParts` ganha `state` e `content` (a ordem muda).
+  - `description` em `div`, não em `p`: `Dialog` (caixa e sheet), `Popover`, `PageHeader` e a dica (`hint`) dos campos.
+  - `DataTable` no cartão: sai a parte `cardLabel` (o rótulo da célula é um pseudo-elemento, estilizado por `table-card:before:` no `classNames.cell` ou no `cellClassName`) e o rótulo é só texto (`header` em nó, `slots.headerCell` e `headerClassName` não chegam a ele). `cardSort` passa a ser o `<thead>`, que vale também na tabela larga (a classe só do cartão leva a variante `table-card:`); `cardSelectAll` é o `<label>` da caixa do cabeçalho. Sai o seletor de ordem, com a opção "Sem ordenação"; a ordem por coluna escondida continua valendo, mas não aparece no cartão. A barra do cartão não é linha de cabeçalho para o leitor de tela (`role="none"`/`group`, sem `aria-sort`), e o botão de ordenar de coluna ordenada se chama "Cliente, crescente".
+  - `Pagination`: o resumo ("Página X de Y") fica sempre montado e passa de `display: none` a `sr-only` com a janela de números à vista; quem o mostrava com `sm:block` em `classNames.summary` soma `sm:not-sr-only`.
+  - Nav (`BottomNav`, `NavList`, `AppBar` e flyout): o nome acessível do item vem do conteúdo do rótulo mais a contagem ("Pedidos, 3 pendentes"), e não mais do `textValue`; o rótulo aparece uma vez só no DOM. O aviso de `textValue` ausente deixa de sair na `AppBar` e no flyout. No rail recolhido nada muda.
+  - Rótulo da `BottomNav`: quebra só entre palavras, e a palavra que não cabe corta com "…" (antes partia no meio); em nó, o WebKit corta seco. Cada palavra é um elemento: `getByText("Notas fiscais")` sobre a barra deixa de casar (use `getByRole("link", { name: … })`).
+  - `Button`: `ButtonProps` é só a forma de botão e o novo `ButtonLinkProps` é a de link (`href: string`, props e `ref` de `<a>`, sem `type`, `form` e `formAction`); sem `href`, `target`, `download`, `hrefLang` e `referrerPolicy` não compilam. Repassar um `href` opcional (`string | undefined`) não compila: use um ramo por elemento (`href === undefined ? <Button …/> : <Button … href={href} />`). Desabilitado ou carregando, o link desenha `<button>`, e é ele que o `ref` recebe.
+  - `Chip` tipa as props pelo elemento (estático `span`, `onClick` `button`, `href` `a`) e ganha o `ref` de cada um; props de `<a>` só no link e de formulário só no botão. O link desabilitado é um `span` sem as props de `<a>`.
+  - `Card` e `Drawer`: props e `ref` de `HTMLElement` (o `Card` declarava `div`); na `Drawer` temporária, vão ao painel do sheet.
+
+- f717e8d: Busca: `SearchField`, variante sublinhada e cabeçalho e rodapé no painel.
+
+  - Novo: `SearchField` (e `type: "search"` no `FormBuilder`), a busca de texto livre com sugestões. Enter sem sugestão destacada chama `onSubmit(texto)` (no `FormBuilder`, envia o formulário); a sugestão com `href` é o link, sem `href` vai ao `onSelect(item)` e, sem `onSelect`, preenche o campo e busca. O texto digitado nunca é reescrito ao fechar o painel. Com `onQueryChange` depois da pausa na digitação (`debounce`, padrão `KitDefaults.SearchField.debounce`, 250 ms), `loading`, `clearable` ligado, a lupa de padrão, grupos (`group`), `media`, `description`, `disabled` com motivo, `filter` (o kit filtra sem caixa nem acento), `renderItem`, `itemProps`, `render` (o registro do app vira a sugestão), `popupHeader`/`popupFooter`, `open`/`defaultOpen`/`onOpenChange` e `openOnFocus`. Tipos `SearchItem`, `SearchItemState`, `SearchItemNativeProps`, `FieldPopupControls`, `FieldPopupContent` e `SearchFieldSlotProps`; `searchFieldParts` (com `media`, a casa de 32px da mídia) e `searchFieldStates` (`data-open` na moldura).
+  - Novo: `Highlight` (o termo em destaque, sem caixa nem acento, na cor de destaque de texto do tema, `--text-highlight`) e `highlightMatch` em `helpers` (os trechos, para outro desenho); tipos `HighlightProps` e `HighlightSegment`, `highlightParts`. As sugestões do `SearchField` já destacam o termo.
+  - Novo: as chaves `KitDefaults.Highlight` (`className`, `classNames`) e `KitDefaults.SearchField` (`className`, `classNames`, `slotProps` e `debounce`).
+  - Novo: `variant="underlined"` em todo campo com moldura (texto, número, moeda, senha, select, autocomplete, data, busca e as casas do código): só o fio de baixo, que engrossa no foco, fica tracejado no `readonly` e vermelho no erro. `rounded` não vale nele (aviso em dev).
+  - `AutocompleteField`: `popupHeader` e `popupFooter` (nó ou função de `{ value, close, clear, focusInput }`), fixos em volta da lista e no Tab depois do campo. O painel passa a se ancorar na moldura inteira (com o ícone e o Limpar), ficando um pouco mais largo com `prependIcon`.
+  - A moldura dos campos (`FieldBox`) aceita `ref` e expõe `data-open` com o painel aberto, no `SearchField` e no `AutocompleteField` (listado em `searchFieldStates` e `autocompleteFieldStates`).
+  - `AutocompleteField` e `SearchField`: o `close` que o `popupHeader`/`popupFooter` em função recebe devolve o foco ao input também no clique que não foca o botão (Safari), sem reabrir o painel com `openOnFocus`.
+
+  Quebra:
+
+  - `KitMessages` ganha duas chaves obrigatórias (`searchNoSuggestions`, `suggestionCount`). Só quebra quem tipa um catálogo completo como `KitMessages`: o `messages` do provider é parcial, e num idioma sem catálogo os dois textos saem em pt-BR até traduzir.
+  - `FieldVariant` ganha `"underlined"`: um `switch` exaustivo sobre ela precisa do caso novo.
+  - `FieldType` (o `type` de `FieldConfig`) ganha `"search"`: um `switch` ou um `Record<FieldType, …>` exaustivo precisa do caso novo.
+  - `autocompleteFieldParts` ganha `popupHeader` e `popupFooter`; quem percorre a lista vê as duas partes a mais.
+
+- 5dbf468: Peças novas: `Avatar`, `AvatarGroup` e `Image`; capa na `List`, `size` no `Chip`, navegação em linha na `AppBar`, `banner` no `AppShell` e plural no `Metric`.
+
+  - Novo: `Avatar`, a foto de uma pessoa ou marca. Sem imagem, enquanto ela carrega ou se ela falhar, mostra as iniciais do `name` (ou o ícone `user`), lido pelo nome; com `alt=""`, sai do leitor de tela. `size` de `xs` a `2xl` (24 a 128 px, padrão `md`, por breakpoint), `ring` (a marca, um tom ou uma cor livre), `color`, `rounded`, `fallback` e `badge`. Partes `image`, `fallback` e `badge`, `data-fallback` na raiz, `slotProps.image` e a chave `Avatar` no `KitDefaults`; `avatarParts`, `avatarStates` e `avatarResponsiveProps`.
+  - Novo: `AvatarGroup`, avatares lado a lado com sobreposição de um quarto do lado e um fio da cor da superfície. Com `max`, os que sobram viram "+N", lido por extenso pela mensagem nova `avatarMore` ("Mais 3 pessoas"), no plural do `formatPlural`. `size` vale para todos (o do avatar vence); a parte `more` e o slot `more` (com `renderDefault`) trocam ou tornam acionável o "+N". Chave `AvatarGroup` no `KitDefaults`; `avatarGroupParts` e `avatarGroupResponsiveProps`.
+  - Novo: `Image`, a imagem com a caixa reservada por `aspect` (`auto`, `square`, `video`, `photo`, `portrait`, por breakpoint), sem salto ao carregar. Entra por opacidade, e uma imagem que falha vira a reserva no mesmo tamanho (`fallback`, ícone `image` por padrão), lida pelo `alt`. `fit`, `rounded`, `loading="lazy"` e `decoding="async"` por padrão, as props do `<img>` e `slotProps.image`. Partes `image` e `fallback`, `data-loading` e `data-error` na raiz e a chave `Image` no `KitDefaults`; `imageParts`, `imageStates` e `imageResponsiveProps`.
+  - `List`: `cover` no item (na config e no `ListItem` por props) e a peça `ListItemCover` (`size`, tipo `ListCoverSize`). Na grade, a capa vai no topo do cartão, de ponta a ponta, encostada nas bordas de cima em qualquer densidade, e o clique nela abre o item; nas linhas, sem `media`, ela vira a miniatura (pelo `mediaSize`, padrão `lg`). Parte nova `cover` em `listParts` e `listItemParts`. O meta, o carimbo e as ações da linha passam a usar margem lógica (`ms-3`), certa em RTL.
+  - `Chip` e `ChipGroup`: `size` (`md` ou `lg`, por breakpoint, também no `KitDefaults`). O `lg` tem a altura do `Button` `lg`, com o rótulo de uma linha no meio: o chip que se toca no celular.
+  - `AppBar`: `nav` põe a navegação em linha depois da marca, a partir do breakpoint de celular (abaixo dele some por CSS, sem salto no HTML do servidor). `nav` em `true` lê a `nav` do `AppShell`; uma `NavConfig` própria vence. O ativo sai da rota (`currentPath`) ou do `activeId`, o grupo abre um menu embaixo e, sem espaço, a fila rola com esmaecimento. Novos `activeId`, `navItemProps`, `slotProps.nav` (com `hide`), as partes `nav`, `navItem` e `navMenu` e os tipos `AppBarNavProps` e `AppBarSlotProps`. `brandHref` faz da marca um link para o início, pelo `linkRenderer`.
+  - `AppShell`: `banner`, uma faixa sob a `AppBar`, na largura dela e presa com ela quando o documento rola; só existe com conteúdo. No `inset` ganha borda e raio de painel; sob uma `AppBar` `floating` (mesmo embrulhada pelo app), acompanha a pílula, com margens, respiro, borda e raio que o `classNames.banner` anula classe a classe. Parte `banner` em `appShellParts`. A `AppBar` registra a variante resolvida no shell: a região da barra expõe `data-app-bar-variant` (em `appShellStates`), e o `AppShellState` ganha os campos opcionais `mobileBreakpoint`, `appBarVariant` e `setAppBarVariant` (tipo novo `AppShellBarVariant`).
+  - `Metric`: o `label` aceita as formas do plural (`{ one: "pedido em aberto", other: "pedidos em aberto" }`), escolhidas pelo `value` pelo `formatPlural`; sem valor ou carregando, vale `other`.
+  - Novo em `helpers`: `initials(nome, locale, { max })`, as iniciais da primeira e da última palavra em caixa alta no `locale`, por grafema; e `useOnline()`, se o navegador tem rede (`true` no servidor e antes de hidratar).
+  - Ícones: os papéis `user` (a reserva do `Avatar`) e `image` (a da `Image`) em `icons`.
+
+  Quebra:
+
+  - `KitMessages` ganha a chave obrigatória `avatarMore`. Só quebra quem tipa um catálogo completo como `KitMessages` (`satisfies KitMessages`); o `messages` do `KitProvider` é parcial e segue igual. Num idioma sem catálogo embutido, esse texto sai em pt-BR até você traduzi-lo.
+  - `KitIconName` ganha `user` e `image`: quem tipa um `Record<KitIconName, …>` completo precisa dos dois. O `icons` do `KitProvider` é parcial e segue igual.
+  - `AppBar`: com `brandHref`, a parte `brand` passa a ser um `<a>` (antes, um `div`), e o `classNames.brand` vai para o link. Sem `brandHref`, nada muda.
+  - `Chip`: o respiro vertical da densidade passa à variável `--chip-py` (a classe `py-(--density-…)` sai da raiz). Só afeta quem confere ou sobrescreve essa classe interna; para mudar o respiro, troque a variável.
+  - `List` em grade: o respiro lateral do cartão passa de `px-4` à variável `--list-card-bleed` (o mesmo valor). Quem troca o respiro por `classNames.item` (`px-6`) deve trocar a variável (`[--list-card-bleed:--spacing(6)]`), senão a capa sai do alinhamento.
+
+- 208997c: Fileira deslizante: `ScrollRow` e o mecanismo único de rolagem lateral.
+
+  - Novo: `ScrollRow` e `ScrollRowItem`, a fileira que rola na horizontal para chips, avatares, cards e capas. Setas sobrepostas às pontas, por breakpoint (`arrows`: `auto`, `always`, `never`; padrão `{ mobile: "never" }` sobre `auto`), gesto ou só setas (`swipe`, com arraste do mouse), passo de uma página alinhada a um item ou de um item (`step`), `snap`, item ativo centralizado (`centerActive`), sangria até a margem da página (`bleed`) e `gap` por breakpoint. Seleção opcional (`value`/`defaultValue`/`onValueChange`, marcada pelo `select()` do item), com foco itinerante: uma parada de Tab e as setas do teclado entre os itens (invertidas em RTL). O item ativo (o marcado, ou o link com `aria-current`) entra à vista na montagem, a cada troca e quando a largura muda. Com `arrows="always"`, a lista recua a largura da seta nas pontas, para a seta fixa não cobrir o primeiro e o último item. Customização por `classNames` (`viewport`, `list`, `item`, `scrollButton`), `slotProps.scrollButton`, `slots.scrollButton` (com `renderDefault`) e `KitDefaults.ScrollRow`; `scrollRowParts`, `scrollRowStates` e `scrollRowResponsiveProps`.
+  - Novo: `useScrollRegion` em `helpers`, para toda faixa que rola: mede as pontas (`data-scroll-start`/`data-scroll-end`), esmaece, dá um passo no sentido da leitura (RTL incluso), traz um item à vista rolando só a região e vira parada de Tab quando rola sem nada focável dentro.
+  - Esmaecimento único: o `scroll-fade-x`/`scroll-fade-y` com o token `--scroll-fade-size` (24px) em todo o kit. Ele abre aos poucos ao rolar e fica certo em RTL; nos primitivos `CodeBlock`, `Attachment` e `MessageScroller`, passa de até 40px para 24px.
+  - `Tabs`, `ButtonToggle`, `Stepper`, a tabela do `Markdown` e o corpo do `Dialog` usam o mesmo mecanismo, sem mudar a API. As setas das `Tabs` rolam até o limite de uma aba (não mais 80% da largura), espelham em RTL e a aba ativa entra à vista já na montagem, sem rolar a página e sem animar; o marcado do `ButtonToggle` e a etapa atual do `Stepper` também entram à vista sem animar na montagem. A rolagem pelas setas é suave, exceto com movimento reduzido. Novos `data-scroll-start`/`data-scroll-end` na `list` das `Tabs` e no `track` do `ButtonToggle`, listados em `tabsStates` e `buttonToggleStates`.
+
+  Quebra:
+
+  - `KitMessages` ganha as chaves obrigatórias `scrollableRegion`, `scrollRowPrevious` e `scrollRowNext`. Só quebra quem tipa um catálogo completo como `KitMessages` (`satisfies KitMessages`); o `messages` do `KitProvider` é parcial e segue igual. Num idioma sem catálogo embutido, esses textos saem em pt-BR até você traduzi-los.
+
+- 476571a: Tema e tipografia: neutros, seleção, link e destaque derivados das entradas; papéis `label`, `count` e `code`; camada base opcional.
+
+  - Novo: a entrada `--neutral`, ao lado de `--brand` e `--brand-accent` (em `:where(:root)`). Fundo, tinta, cartão, borda, entrada, barra lateral, `--chart-2` e sombras saem dela; o padrão é o literal da marca padrão, então os neutros não mudam ao trocar a marca. `:root { --neutral: var(--brand) }` os tinge pela marca (para seguir a marca de um `ThemeScope`, declare em `:root, .light, .dark`).
+  - `--accent` e `--sidebar-accent` (hover, item atual, item ativo da navegação) passam a derivar da `--brand`, e `--brand-accent-foreground` do `--brand-accent`: troque o acento e o texto teal acompanha. Com marca própria, o hover, o item atual e o item ativo da navegação passam a ter a tinta da marca (antes, um cinza frio fixo). Com a marca padrão, os valores são os de antes, exceto o matiz do `--brand-accent-foreground` (185 no claro e 180 no escuro passam a 184, o matiz do acento).
+  - O andamento (`--state-progress*`) se afasta da marca quando ela fica a menos de 30° dele (uma marca violeta, por exemplo), por CSS, também com a marca só em CSS. Com a marca padrão, segue em 287°.
+  - Novo: tokens `--link` (a tinta) e `--link-decoration` (o `--ring`), `--text-highlight` e `--text-highlight-foreground` (a tinta clara da marca), com as classes `text-link`, `decoration-link-decoration`, `bg-text-highlight` e `text-text-highlight-foreground`, nos dois temas.
+  - Novo: `checkThemeHues` e `ThemeHueCollision` em `@geminexus/reactify/foundations/theme-contrast`, a distância de matiz da marca até o erro (25°) e o andamento (30°). O `createKit`, o `updateConfig` e o `KitProvider` avisam em dev, uma vez por marca, quando a `brand` (hex, `rgb()` ou `oklch()`) fica perto do vermelho do erro.
+  - Novo: papéis `text-label` (rótulo em caixa alta: seção, grupo, carimbo, cabeçalho de coluna), `text-count` (selo de contagem, com `tabular-nums`) e `text-code` (mono, 14/22). `text-caption` segue para os apps; o kit não o usa mais. O `cn` conhece os três.
+  - Novo: família e caixa por papel, `--text-<papel>--font-family` e `--text-<papel>--text-transform` (`foundations/typography.css`, importado pelo `theme.css`). O `md:text-heading` e o `md:text-display` passam a levar a família de display.
+  - Novo: utilitário `link` (a tinta, sublinhado de 1px no `--link-decoration`, afastado 4px, 2px no hover). O `Button` `plain`, o link do `Markdown` e o da célula da `DataTable` o usam; o sublinhado deles passa ao `--link-decoration` (igual à marca no padrão), e o da célula passa de 2px a 4px de afastamento.
+  - Novo: `@geminexus/reactify/styles/base.css`, a camada base opcional: `h1`–`h3`, `p`, `small`, `code`, `kbd`, `samp`, `pre`, `mark` e o `a` sem classe nos papéis do tema. O `h1`–`h3`, o `p` e o `small` com um papel na classe (`text-title`, `md:text-heading`…) ficam de fora, e as peças do kit não mudam com ela (o título do `Dialog` e do `Card` seguem no papel, e o parágrafo do `Markdown` e do `QueryState` segue o tamanho da peça). Importe depois do `theme.css`; a ordem `tailwindcss`, `theme.css`, `base.css` é contrato. Sem o import, nada muda.
+  - `CONTRAST_PAIRS` ganha cinco pares: o link sobre fundo e cartão, o texto sobre o destaque e o texto teal sobre fundo e cartão.
+
+  Quebra:
+
+  - `kitThemeTokens` e `KitThemeValues` ganham os tokens obrigatórios `link`, `text-highlight`, `text-highlight-foreground` e `brand-accent-foreground`. Só quebra quem escreve um tema próprio do zero como `KitThemeValues`; quem parte de `kitThemeValues` (`{ ...kitThemeValues.light, … }`) já os traz. O `checkThemeContrast` confere também os cinco pares novos.
+  - Cabeçalho de coluna da `DataTable` (e do esqueleto da tabela) passa de 14px (`meta`, 600) a 13px (`label`, 600, 0.04em).
+  - O indicador do `Stepper` e o contador das `Tabs` passam de 14px/500 (`meta`) a 13px/600 (`count`), e o contador do item da navegação de 14px/400 (`meta`) a 13px/600 (`count`); o valor no anel do `Progress` passa a peso 600.
+  - O bloco de código (`pre` do `Markdown` e `CodeBlock`) passa de 14/22,75 (`meta` com `leading-relaxed`) a 14/22 (`code`), e o selo do painel de filtros perde o tracking de 0,04em (de `caption` a `count`).
+  - A inicial do item sem ícone no rail e na `BottomNav` passa a ser o primeiro grafema de letra do rótulo, em caixa alta no `locale` (antes, o primeiro caractere com `uppercase` do CSS, que partia emoji e ignorava o idioma).
+  - A família de `display`, `heading` e `code` não é token declarado no `:root`: o padrão (`--font-display`, `--font-mono`) é lido no próprio elemento, para o `--font-display` trocado num trecho chegar aos títulos. `var(--text-heading--font-family)` no CSS do app dá vazio enquanto o app não o declara; para trocar só um papel, declare o token dele.
+
+- 5aff8b1: Densidade, padrões ajustáveis e mecanismos únicos: opções, menus, abas, nav e paleta seguem a densidade, os tempos que a pessoa percebe moram no `KitDefaults.Timing` e os mecanismos que o kit usa por dentro viram públicos em `helpers`.
+
+  **Quebra (antes da 1.0, entra como minor):** saem da raiz `useIsClipped`, `useSaveBarPlacement`, `visibleCount`, `navItemName`, `getDismissDirection`, `SUCCESS_VISIBLE_MS` e `TEXT_FILTER_DELAY_MS`; a `List` com densidade passa à escala da célula; a `DataTable` vira cartão abaixo de 48rem, com a variante `table-card:` no lugar do `@max-2xl:`. A lista completa, com o substituto de cada uma, está na seção "Quebra" no fim.
+
+  Densidade:
+
+  - Tokens novos de altura por papel, nos 19 blocos do `density.css`: `--density-item-height` (aba, item de nav, de menu e da paleta), `--density-option-height` (opção do `SelectField` e do `AutocompleteField`; 44px no celular e 28/32/36px a partir de `md`) e `--density-option-padding-y` (o respiro do `ListItem` nas opções e na paleta).
+  - Abas, itens da `NavList`, do flyout e da `AppBar`, itens de menu, do `ColumnMenu` e da paleta, o botão de fixar o rail da `Drawer` e as opções do `SearchField` e do `AutocompleteField` seguem a densidade; o item de menu troca a altura em `md`, não mais em `sm`.
+  - A `List` em linhas usa a escala da célula da `DataTable` (8, 12 e 16px em `compact`, `default` e `comfortable`); "Padrão" fica igual a sem escolha (12px). Com `{ mobile: v }`, a lista volta à subárvore acima do celular. A densidade da `List` vence o `KitDefaults.ListItem.density` nos itens das linhas. O raio do cartão da grade sai da variável `--list-card-radius`.
+  - `FieldBoxStyle.density` (o `Field.density` do `KitDefaults` e da `global`) e o `Skeleton.density` (presets `table`, `list` e `card`) aceitam valor por breakpoint.
+  - O erro do `Confirmation` e o esqueleto da paleta seguem a densidade; o `ChipGroup` sem `density` segue a subárvore.
+
+  Padrões:
+
+  - Chave `KitDefaults.Timing`: `debounce` (padrão 300 ms) e `success` (padrão 2000 ms); o `Timing.success` ganha leitores: o sucesso do `Button`, o envio do `FormBuilder` e o `useCopy`.
+  - A espera da digitação unificada em 300 ms: a busca do `AutocompleteField` e o `SearchField` eram 250 ms; o filtro de texto da `DataTable` já era 300. O `debounce` da instância (ou da chave `SearchField`) segue vencendo.
+  - O "feito" unificado em 2000 ms: o sucesso do `Button` e do envio do `FormBuilder` eram 1600 ms.
+  - `Toaster.actionDuration` (padrão 8000 ms): o tempo do toast com ação; o `duration` da chamada vence.
+  - O `TruncatedText` segue o `Tooltip.delay` e o grupo de dicas em volta.
+  - `DataTable.cardBelow` (`KitBreakpoint | false`, padrão `"md"`; também em `KitDefaults.DataTable` e no `Skeleton preset="table"`): o breakpoint de contêiner abaixo do qual a linha vira cartão, com a variante CSS `table-card:` para a classe só do cartão. A troca lê o `--container-kit-<bp>` do tema no CSS e no JS. `data-card-below` na raiz, em `dataTableStates` e `skeletonStates`.
+  - `DataTable.skeletonRows` (padrão: a página até 8) e `DataTable.divider` (`"line" | "none"`, sem o fio entre as linhas), também no `KitDefaults.DataTable`.
+  - A barra de ordem do cartão da `DataTable` fica numa linha que rola na horizontal, com esmaecimento na ponta; a rolagem lateral da tabela larga ganha o esmaecimento do `useScrollRegion`.
+  - `mergeSlotProps`: a chave `slotProps` aninhada mescla subpeça a subpeça (o `slotProps.filterOptions.slotProps` da `DataTable` não apaga mais o do `KitDefaults`).
+  - `maxLabels` no `select` (também em `KitDefaults.SelectField`): rótulos no gatilho do `multiple` antes do "+N".
+
+  Mecanismos (públicos em `helpers` e na raiz):
+
+  - `useCopy` (`CopyOptions`, `CopyState`): copiar com o estado "copiado" e o anúncio; o botão de copiar do `CodeBlock` usa o mesmo. Mensagens novas `copied` e `copyFailed`.
+  - `useElementMeasure`, `useHideClass`, `isExternalHref`, `matchActivePath` e o tipo `PathCandidate`.
+  - Já públicos e agora usados por todas as peças: `formatPlural` (todas as mensagens com contagem; "Mostrar 1.000 níveis ocultos" passa a formatar o número), `useAnnounce` (o contador dos campos não monta mais região viva própria) e `useDebouncedValue`/`useDebouncedCallback`.
+
+  Quebra (antes da 1.0, entra como minor):
+
+  - Saem da raiz do pacote, sem substituto público, porque eram mecanismo interno de uma peça: `useIsClipped` (use o `TruncatedText`), `useSaveBarPlacement` (a `Page` e o `FormBuilder` já posicionam a `SaveBar`), `visibleCount` e `navItemName` (use `messages.navItemWithCount(rótulo, contagem)`), `getDismissDirection` (interno do gesto do `Alert`). Os arquivos seguem nos subcaminhos `./components/*`, sem garantia.
+  - Saem sem substituto com o mesmo nome: `SUCCESS_VISIBLE_MS` (use `Timing.success` no `KitDefaults`) e `TEXT_FILTER_DELAY_MS` (use `Timing.debounce`).
+  - `KitMessages` ganha `copied` e `copyFailed`: só quebra quem tipa um catálogo completo; o `messages` é parcial; num idioma sem catálogo, os textos novos saem em pt-BR até traduzir.
+  - A `List` em linhas com densidade (a prop, o `KitDefaults.List`, um `data-density` de ancestral ou a `global`) passa da escala 4/8/12px à da célula, 8/12/16px; sem densidade nenhuma, segue em 12px. Dentro de uma `List` em linhas, a `density` própria do `ListItem` também passa à escala da célula (8/12/16px); o `ListItem` solto segue em 4/8/12px.
+  - `KitDefaults.ListItem.density` passa a alcançar as opções do `SelectField` e os itens da paleta (antes, `compact` fixo); `KitDefaults.Skeleton.density` chega ao esqueleto da paleta.
+  - `SearchField` com `Field.density` `comfortable` não troca mais o item da lista por `default`: o item segue o token de opção da subárvore. Sai a prop interna `listDensity` das opções de busca.
+  - O `Skeleton preset="list"` solto, sem densidade, passa de 8px para 12px por linha (a escala da célula, igual à `List`).
+  - Um objeto por breakpoint em `KitDefaults.global.density` agora chega aos campos e ao `Skeleton` (antes avisava e ficava no padrão).
+  - A `DataTable` vira cartão abaixo de 48rem de contêiner (`cardBelow="md"`), não mais de 42rem (672px, o `@2xl` do Tailwind): a tabela de 672 a 767px passa a cartão. A classe só do cartão troca o prefixo `@max-2xl:` pela variante `table-card:` (no `cellClassName`, no `rowClassName` e em `classNames.card`, `row`, `cell`, `totals` e `cardSort`).
+  - A barra de ordem do cartão não quebra mais em linhas: rola na horizontal.
+  - `mergeSlotProps`: um `slotProps` aninhado mescla por subpeça (antes, a camada mais forte vencia inteira).
+  - `ChipGroup` sem `density` segue o `data-density` do ancestral (antes, `default` fixo); o `Alert` do `Confirmation` deixa de ser `compact` fixo.
+
+- 5aff8b1: Lacunas das telas de prova: portas genéricas para o que o app montava à mão (largura do item da fileira, meta em coluna, amostra de cor, pares rótulo/valor, ação que abre diálogo, slots com o desenho padrão).
+
+  - `ScrollRow.itemWidth` (também em `KitDefaults.ScrollRow`): a largura de todos os itens, por token de espaço (`"44"`), valor CSS (`"176px"`) ou `"auto"`, por breakpoint; valor inválido avisa em dev e vale `auto`. Nas setas da fileira, um campo de texto dentro do item fica com `←`, `→`, `Home` e `End`.
+  - `ListItem.metaLayout` (`"inline" | "column"`, padrão `inline`; também em `KitDefaults.ListItem`): com `column`, a ponta ocupa as linhas do título e da descrição, e cada filho de bloco é uma linha. A raiz leva `data-meta-layout`.
+  - O `ListItem` por props numa `List ordered` desenha a posição; o item composto sem `ListItemPosition` avisa em dev.
+  - `DescriptionList` nova: pares rótulo/valor (`items`), `layout` `inline` ou `stacked` e `columns` por breakpoint (pelo contêiner), `density`, `loading`, `empty`, valor vazio como "—" com nome para o leitor de tela, `classNames`, `slots.label`/`slots.value` com `renderDefault` e a chave `DescriptionList` no `KitDefaults`. O "—" com nome vale também na `Metric` e na `DataTable`.
+  - Amostra de cor: `ChipGroupItem.color` desenha um ponto na cor exata; `Avatar.variant` (`"tonal" | "flat"`) pinta a cor cheia; `Image.fallbackColor` pinta a placa de reserva inteira. `ChipGroup.slots.chip` troca o chip inteiro, com o `renderDefault` e as props do botão (`slots` também na chave `ChipGroup`). `Avatar.fallback` aceita função (`{ name, initials }`) e entra no `KitDefaults`, e as chaves `Avatar` e `Image` aceitam `rounded` (o da `global` não chega a elas).
+  - Dentro do `AvatarGroup`, o avatar `xs` ou `sm` mostra uma inicial só.
+  - Tonal sobre tonal: tokens `--secondary-raised` e `--accent-raised` (utilitários `bg-secondary-raised` e `bg-accent-raised`); dentro do `Card` tonal, o chip, o avatar e os botões tonais neutros sobem um degrau, também no hover.
+  - Algarismos por papel: `--text-<papel>--font-variant-numeric` em todos os papéis de texto (o `count` segue `tabular-nums`).
+  - `ActionConfig.dialog` (as props do `Dialog`): a ação abre o diálogo, como o `confirm`. Na barra, no menu, no menu de contexto e na paleta, o diálogo mora na peça, com as props atuais e o contexto do app; no toast, no vazio e no `QueryState`, no `KitProvider` da raiz.
+  - Slots com `renderDefault`: `slots.header` do `Dialog` (caixa e sheet) e do `Popover`, `slots.icon`/`title`/`close` do `Alert`, `slots.item` da `CommandPalette`, `slots.level` do `Breadcrumbs`, `slots.value`/`slots.trend` da `Metric` (também no `KitDefaults`) e `slots.step` do `Stepper`; `slotProps.back`, `slotProps.next` e `slotProps.finish` nos botões do `Stepper`. `slots` entra nas chaves `Alert`, `Dialog` e `Popover` do `KitDefaults`.
+  - `Page`: o título `h1` usa o papel `text-display` (os níveis 2 a 6 seguem em `text-heading`); `divider` (`"line" | "none"`, também em `KitDefaults.Page`) tira o fio do cabeçalho `plain`; com `actionsPlacement="title"`, a barra de ações não recolhe a partir de `sm` (o `slotProps.actionBar.overflowBelow` vence).
+  - `Card`: `align` (`"start" | "center"`), `color` (tom do kit ou cor CSS, pelo vocabulário; com cor livre, o `tonal` tinge a folha e o `outlined` pinta só o fio, e o texto fica o do cartão) e `onClick`, que vira um botão esticado no título, como no `ListItem` (pede `title`; com `href`, vale o `href` e avisa em dev). `data-align` e `data-color` nos estados.
+  - `Button`: alternância com `pressed`, `defaultPressed`, `onPressedChange` e `pressedIcon`; `aria-pressed` e `data-pressed` (em `buttonStates`); marcado, o `outlined` e o `text` viram `tonal`, e o `tonal` vira `flat`.
+  - `AppBar`: `variant="plain"` (sem fundo nem fio); no celular com menu e sem `title`, a marca fica entre o menu e as ações quando cabe; cada barra registra a variante no shell pelo próprio id.
+  - Campos: `labelPlacement` (`"top" | "hidden" | "inline"`, por breakpoint, também em `KitDefaults.Field`; `data-label-placement`), `width` no campo convencional (`"full"`, `"auto"`, token de espaço ou valor CSS, por breakpoint), `slotProps.input` para os atributos nativos do input (`maxLength`, `autoComplete`, `enterKeyHint`, `inputMode`…) e a variante `tonal` (fundo, fio em volta e raio inteiro; com `rounded="full"`, a pílula preenchida).
+  - `CheckboxField` em grupo: `selectAll` (caixa mestre com estado misto e a contagem "3/5", parte `selectAll`) e `onChange` com o tipo do valor inferido de `options`. `FieldOption.group` aceita nó (`{ label, textValue }`). A caixa de marcar tem o raio com teto: não vira círculo com o fator de raio alto.
+
+  Quebra (antes da 1.0, entra como minor):
+
+  - `Avatar.fallback` virou slot: `fallback={null}` esvazia a reserva (antes caía nas iniciais).
+  - `KitThemeValues` ganha `secondary-raised` e `accent-raised`: só quebra quem tipa um tema completo sem partir de `kitThemeValues`; o `checkThemeContrast` de um tema próprio passa a pedir os dois.
+  - Dentro do `Card` tonal, o `--secondary` dos filhos é o degrau elevado: quem pintava `bg-secondary` ali vê o degrau acima.
+  - `ActionConfig` ganhou o ramo `dialog`: código que chama `action.onSelect()` depois de estreitar só por `href === undefined` deixa de compilar (use `action.onSelect?.()`). `CommandPaletteSlotMap` ganha `item` (só quebra quem tipa o mapa completo).
+  - Com um slot de cabeçalho no `Popover`, o `label` passa a dar o nome ao painel quando o título não é desenhado.
+  - Com `slots.step` sem o `renderDefault`, o painel do assistente é nomeado pelo texto inteiro da etapa.
+  - `Card.onClick` deixa de ser o evento nativo da raiz: agora é `() => void` e vira o botão do título (para ouvir o clique na raiz, use `onClickCapture`). `Card.color` deixa de ser o atributo HTML e passa a `KitColor`.
+  - O título `h1` da `Page` passa de `text-heading` a `text-display`: muda o visual de toda página sem `headingLevel`.
+  - Na `Page`, a partir de `sm`, com `actionsPlacement="title"` (o padrão), as ações quebram linha em vez de recolher em "Mais ações"; para o antigo, `slotProps.actionBar.overflowBelow: 360`.
+  - `AppShellState.setAppBarVariant` passa a `(id, variant | null) => void`: só quebra quem monta o estado do shell à mão.
+  - `KitMessages` ganha `selectAllOptions` e `optionsChecked(checked, total, count)`: só quebra quem tipa um catálogo completo; o `messages` é parcial; num idioma sem catálogo, os textos novos saem em pt-BR até traduzir.
+  - `Card` com cor livre no `tonal` e no `outlined`: o texto fica o do cartão, não a cor (com cor escura no tema escuro, o texto sumia). Os tons do kit não mudam.
+  - `FieldOption.group` e `SearchItem.group` passam a `string | FieldOptionGroup` (`{ label, textValue }`): quem lê o `group` como `string` estreita o tipo.
+  - `CheckboxField` passa a ter duas assinaturas (grupo com `options` e caixa solta), com o tipo do valor inferido das `options`: um `onChange` anotado com um tipo que não casa com o das `options` deixa de compilar.
+  - `FieldVariant` ganha `tonal`, e `KitDefaults.Field.slotProps` ganha `input`: só quebra quem trata todos os valores ou monta o tipo completo.
+  - `checkboxFieldParts` ganha `selectAll`, e `fieldStates` ganha `data-label-placement` (a ordem das listas muda).
+  - No `AutocompleteField` `multiple`, o input vazio e sem foco deixa de ocupar 64px na linha dos chips (cresce com o foco ou o texto).
+  - O `ListItem` por props numa `List ordered` passa a mostrar a posição (antes, não mostrava nada).
+  - No celular, com menu e sem `title`, a marca da `AppBar` aparece quando cabe; antes, saía sempre.
+  - `Button`: as props do app entram antes do `data-slot` e dos `data-*` de estado do kit, que passam a vencer (dentro de uma dica, o botão segue com `data-slot="button"`); `aria-pressed` e `aria-busy` do app só perdem quando o botão alterna ou carrega.
+
 ## 0.2.0
 
 ### Minor Changes
