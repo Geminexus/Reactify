@@ -6,7 +6,12 @@ colors:
   primary: "oklch(0.56 0.1962 255.42)"
   primary-foreground: "oklch(1 0 0)"
   brand-accent: "oklch(0.757 0.134 184)"
-  brand-accent-foreground: "oklch(0.5 0.1 185)"
+  brand-accent-foreground: "oklch(0.5 0.1 184)"
+  neutral: "oklch(0.5965 0.1962 255.42)"
+  link: "oklch(0.25 0.07 262)"
+  link-decoration: "oklch(0.5965 0.1962 255.42)"
+  text-highlight: "oklch(0.92 0.06 255.42)"
+  text-highlight-foreground: "oklch(0.25 0.07 262)"
   background: "oklch(0.985 0.005 240)"
   foreground: "oklch(0.25 0.07 262)"
   card: "oklch(0.998 0.002 240)"
@@ -63,7 +68,11 @@ colors:
   state-danger-dark: "oklch(0.32 0.08 35)"
   state-danger-foreground-dark: "oklch(0.88 0.08 40)"
   primary-outline-dark: "oklch(0.74 0.15 255.42)"
-  brand-accent-foreground-dark: "oklch(0.82 0.12 180)"
+  brand-accent-foreground-dark: "oklch(0.82 0.12 184)"
+  link-dark: "oklch(0.96 0.012 240)"
+  link-decoration-dark: "oklch(0.603 0.1962 255.42)"
+  text-highlight-dark: "oklch(0.36 0.08 255.42)"
+  text-highlight-foreground-dark: "oklch(0.96 0.012 240)"
   state-warning-solid-dark: "oklch(0.84 0.13 92)"
   state-info-solid-dark: "oklch(0.78 0.11 355)"
   state-progress-solid-dark: "oklch(0.78 0.1 287)"
@@ -107,12 +116,22 @@ typography:
     fontSize: "0.875rem"
     fontWeight: 500
     lineHeight: "1.25rem"
-  column-header:
+  label:
     fontFamily: "Inter Variable, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.875rem"
+    fontSize: "0.8125rem"
     fontWeight: 600
-    lineHeight: "1.25rem"
-    letterSpacing: "0.025em"
+    lineHeight: "1.125rem"
+    letterSpacing: "0.04em"
+  count:
+    fontFamily: "Inter Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.8125rem"
+    fontWeight: 600
+    lineHeight: "1.125rem"
+  code:
+    fontFamily: "JetBrains Mono Variable, ui-monospace, monospace"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: "1.375rem"
   caption:
     fontFamily: "Inter Variable, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.8125rem"
@@ -178,25 +197,25 @@ components:
   status-stamp-running:
     backgroundColor: "{colors.state-progress}"
     textColor: "{colors.state-progress-foreground}"
-    typography: "{typography.caption}"
+    typography: "{typography.label}"
     rounded: "{rounded.xl}"
     padding: "2px 8px"
   status-stamp-waiting:
     backgroundColor: "{colors.state-warning}"
     textColor: "{colors.state-warning-foreground}"
-    typography: "{typography.caption}"
+    typography: "{typography.label}"
     rounded: "{rounded.xl}"
     padding: "2px 8px"
   status-stamp-success:
     backgroundColor: "{colors.state-success}"
     textColor: "{colors.state-success-foreground}"
-    typography: "{typography.caption}"
+    typography: "{typography.label}"
     rounded: "{rounded.xl}"
     padding: "2px 8px"
   status-stamp-danger:
     backgroundColor: "{colors.state-danger}"
     textColor: "{colors.state-danger-foreground}"
-    typography: "{typography.caption}"
+    typography: "{typography.label}"
     rounded: "{rounded.xl}"
     padding: "2px 8px"
   status-seal-neutral:
@@ -229,7 +248,7 @@ components:
     padding: "16px"
   table-header:
     textColor: "{colors.muted-foreground}"
-    typography: "{typography.column-header}"
+    typography: "{typography.label}"
     padding: "0 12px"
     height: "40px"
   table-row:
@@ -289,16 +308,20 @@ Papel frio e tinta azul-marinho em OKLCH, com um único azul de ação, um teal 
 
 ### Primary
 
-- **Azul da Marca** (brand; `#087CF0` no tema padrão): anel de foco (`ring`), cursor de texto, sublinhado do link, seleção de texto (28% sobre transparente) e marcas pequenas (o feriado no calendário). Nunca é fundo de botão nem cor de erro.
+- **Azul da Marca** (brand; `#087CF0` no tema padrão): anel de foco (`ring`), cursor de texto, sublinhado do link (`link-decoration`, o `ring`), seleção de texto (28% sobre transparente) e marcas pequenas (o feriado no calendário). Nunca é fundo de botão nem cor de erro.
 - **Azul de Ação** (primary): fundo do botão principal. É a marca escurecida o bastante para texto branco passar AA (`#0070E3` no tema padrão); no hover escurece mais 12% em direção ao preto.
 - **Azul de Contorno** (primary-outline): texto e contorno da primária nas variantes sem fundo sólido (`tonal`, `outlined`, `text`, `plain`) e a etapa atual do Stepper; no escuro clareia para ler sobre o azul-noite.
 
 ### Secondary
 
 - **Teal da Marca** (brand-accent; `#00CBB9`): acento decorativo da marca, só em marca pequena que não é texto (ponto de destaque, fio curto, detalhe de ilustração). Não passa contraste de texto e não leva ação.
-- **Teal de Texto** (brand-accent-foreground): o mesmo matiz escurecido no claro e clareado no escuro, para o raro texto teal (rótulo de seção, número de destaque) passar AA sobre fundo e cartão.
+- **Teal de Texto** (brand-accent-foreground): deriva do `brand-accent` no mesmo matiz, escurecido no claro (`min(l, 0.5)`, croma até 0,1) e clareado no escuro (`max(l, 0.82)`, croma até 0,12), para o raro texto teal (rótulo de seção, número de destaque) passar AA sobre fundo e cartão com qualquer acento.
+- **Tinta de Link** (link): a cor do texto do link, a própria tinta (`foreground`); o sublinhado é o `link-decoration` (o `ring`). O app que quer o link azul põe `--link: var(--primary-outline)`.
+- **Destaque de Texto** (text-highlight, text-highlight-foreground): a tinta clara da marca (L 0,92 e croma até 0,06 no claro; L 0,36 e croma até 0,08 no escuro), com a tinta por cima. É o fundo do `mark` da camada base; não é o amarelo de aviso.
 
 ### Neutral
+
+Os neutros saem de uma entrada própria, `--neutral` (em `:where(:root)`, ao lado de `--brand` e `--brand-accent`), com o padrão igual à marca padrão: trocar a marca não mexe neles, e `--neutral: var(--brand)` os tinge pela marca. Cada neutro é `oklch(from var(--neutral) L min(calc(c / 0.1962 * C), C) calc(h + Δ))`: o L do tema, o croma de hoje como teto (`C`; o fator `c / 0.1962` dá o croma exato com a entrada padrão e um neutro mais cinza com uma entrada menos saturada) e um desvio de matiz fixo `Δ = matiz de hoje − 255,42`, que devolve o matiz de hoje com a entrada padrão e a mesma diferença com outra. Os desvios vão de −15,42 (croma até 0,012) a +6,58 (a tinta clara, croma 0,07); no escuro, os de croma até 0,045 levam +2,58. O `--accent` e o `--sidebar-accent` seguem a mesma forma, mas a partir da `--brand`: são o sinal de seleção, que acompanha a ação.
 
 - **Papel Frio** (background): fundo da aplicação no claro. **Azul-Noite** (background-dark) no escuro.
 - **Tinta Marinho** (foreground / foreground-dark): todo texto principal; azul-marinho no claro, papel frio no escuro.
@@ -313,7 +336,7 @@ Papel frio e tinta azul-marinho em OKLCH, com um único azul de ação, um teal 
 
 ### Vias de estado
 
-- **Via Índigo** (state-progress): em andamento. Índigo, a cerca de 30° do azul da ação e longe do rosa da informação: lê como processo, não como ação, e nunca se confunde com o erro.
+- **Via Índigo** (state-progress): em andamento. Índigo (287°), a cerca de 30° do azul da ação e longe do rosa da informação: lê como processo, não como ação, e nunca se confunde com o erro. Com a marca a menos de 30° do 287, o matiz do andamento se afasta até 30° dela, do lado onde está o 287 (no máximo 317,5°), por CSS (`--state-progress-base`), também com a marca só em CSS.
 - **Via Amarela** (state-warning): aguardando a pessoa (pergunta, aprovação).
 - **Via Verde** (state-success): concluído, dado baixa.
 - **Via Salmão** (state-danger): falhou. Fundo claro de tom tijolo, tinta tijolo escura.
@@ -337,7 +360,7 @@ Cada estado tem também um sólido (`state-*-solid`) para a variante `flat`: esc
 
 **The Cor Nunca Sozinha Rule.** Todo estado leva ícone e rótulo em palavras além da cor; erro e ação destrutiva levam ícone e texto.
 
-**The Erro Não É Marca Rule.** Erro usa o tijolo (`destructive`, `state-danger`), nunca o azul nem o teal da marca.
+**The Erro Não É Marca Rule.** Erro usa o tijolo (`destructive`, `state-danger`), nunca o azul nem o teal da marca. O erro não se move para fugir de uma marca vermelha: o `createKit` avisa em dev quando o matiz da marca fica a menos de 25° do erro, e `checkThemeHues` confere o mesmo num teste.
 
 ## Typography
 
@@ -347,18 +370,21 @@ Cada estado tem também um sólido (`state-*-solid`) para a variante `flat`: esc
 
 **Character:** Uma única sans de produto, precisa e neutra, a mesma da marca, cuja hierarquia vem do peso (400 a 700) e do tracking negativo nos títulos; a mono entra como a tinta do carimbo de numeração e do esquema, nunca como decoração.
 
-As famílias e os pesos são tokens. `--font-display` é a família de `heading` e `display` (hoje a mesma sans); a regra pega só a classe sem variante, então numa variante responsiva (`md:text-heading`) a peça soma `font-display`. Os pesos `--font-weight-normal`, `-medium`, `-semibold` e `-bold` (400, 500, 600, 700) têm os nomes do Tailwind, então `font-semibold` e o papel `title` leem o mesmo token; o `heading` usa a média de `semibold` e `bold` (650 na fonte variável). A escala está em `rem`: o `font-size` do `<html>` escala tudo junto.
+As famílias e os pesos são tokens. `--font-display` é a família de `heading` e `display` (hoje a mesma sans) e `--font-mono` a de `code`, lidas no próprio elemento como padrão de `--text-<papel>--font-family`; a caixa é `--text-<papel>--text-transform` (o `label` declara `uppercase`). O `foundations/typography.css` aplica família e caixa a quem tem a classe do papel, inclusive por breakpoint (`md:text-heading`); o papel num descendente (`[&_code]:text-code`) e as variantes com colchete ficam de fora. Os pesos `--font-weight-normal`, `-medium`, `-semibold` e `-bold` (400, 500, 600, 700) têm os nomes do Tailwind, então `font-semibold` e o papel `title` leem o mesmo token; o `heading` usa a média de `semibold` e `bold` (650 na fonte variável). A escala está em `rem`: o `font-size` do `<html>` escala tudo junto.
 
 ### Hierarchy
 
-- **Display** (700, 28px, 36px, -0.02em): reservado para o número ou título de maior destaque; definido na escala e mostrado na vitrine, ainda sem uso nas peças.
+- **Display** (700, 28px, 36px, -0.02em): reservado para o número ou título de maior destaque; definido na escala e mostrado na vitrine, sem uso nas peças; é o `h1` da camada base opcional (`styles/base.css`, que põe `h1`–`h3`, `p`, `small`, `code`, `mark` e o `a` sem classe nos papéis, abaixo da classe do app).
 - **Heading** (650, 20px, 28px, -0.01em): título da página (`h1` do Page) e valor de métrica.
 - **Title** (600, 16px, 24px): título de seção e de diálogo; também o rótulo do botão `lg`.
 - **Body** (400, 15px, 24px): texto corrido, descrição da página com no máximo 70ch, título do cartão de linha.
 - **UI** (500, 14px, 20px): rótulo de botão, item de navegação, célula de tabela, rótulo de chip, texto de aviso e de toast.
 - **Meta** (400, 14px, 20px): metadados, linha de identificação do registro, descrição de seção, paginação, selo discreto.
-- **Caption** (600, 13px, 18px, 0.04em, caixa alta): carimbo de estado e rótulos curtos de dado ou de grupo, como o rótulo de grupo da navegação. O cabeçalho de coluna da tabela é meta em peso 600, caixa alta. Texto corrido nunca desce abaixo de 14px.
-- **Mono** (JetBrains Mono, no tamanho do papel em que aparece): código, identificador de registro, nome técnico.
+- **Label** (600, 13px, 18px, 0.04em, caixa alta pelo token): rótulo de seção e de grupo (o grupo da navegação e da paleta de comandos), eyebrow, carimbo de estado e cabeçalho de coluna da tabela. Texto corrido nunca desce abaixo de 14px.
+- **Count** (600, 13px, 18px, `tabular-nums`): o selo de contagem, em todo lugar (navegação, abas, etapas, filtros, valor no anel do Progress).
+- **Code** (JetBrains Mono, 400, 14px, 22px): bloco de código, identificador e chip de código; no código em linha, `0.875em` do texto em volta.
+- **Caption** (600, 13px, 18px, 0.04em): mantido para os apps; o kit não usa mais. Prefira label.
+- **Mono** (JetBrains Mono, no tamanho do papel em que aparece): identificador de registro e nome técnico no meio de outro papel; o código em si usa code.
 
 ### Named Rules
 
@@ -366,7 +392,7 @@ As famílias e os pesos são tokens. `--font-display` é a família de `heading`
 
 **The Mono É Identificador Rule.** A mono aparece só em código, identificador e nome técnico; título, rótulo e valor nunca são mono.
 
-**The Piso de 14px Rule.** Texto corrido usa body (15px) ou meta (14px); o caption de 13px é só para rótulo curto em caixa alta.
+**The Piso de 14px Rule.** Texto corrido usa body (15px) ou meta (14px); o label e o count, de 13px, são só para rótulo curto em caixa alta e selo de contagem.
 
 ## Layout
 
@@ -460,7 +486,7 @@ O carimbo e o selo de estado são o próprio Chip: não há mapa padrão de esta
 
 - **Clicável** (`onClick` ou `href`): o Chip vira botão ou link, com tinta no hover e sem botão de fechar; só nele a variante `plain` existe, e a chave de padrões do Chip não a aceita.
 
-- **Carimbo** (`variant="stamp"`): caixa alta em caption, fio de 1px na tinta do estado a 60%, fundo na via chapada. Para o estado de um pedido (pagamento, aprovação, entrega).
+- **Carimbo** (`variant="stamp"`): caixa alta em label, fio de 1px na tinta do estado a 60%, fundo na via chapada. Para o estado de um pedido (pagamento, aprovação, entrega).
 - **Selo** (qualquer outra variante, `tonal` por padrão): mesmo par de cores em meta peso 500, sem fio; para atributos.
 - **Apagado** (`muted`): a tinta apagada sobre ela mesma a 14% (fundo tingido, não chapado); o par passa AA sobre o fundo e sobre o cartão, nos dois temas.
 - **Chip de filtro:** Chip tonal neutro (papel batido `secondary`, sem fio) na densidade padrão (4px por 10px), rótulo em UI e botão de remover redondo no fim; entra e sai da lista com presença (ver Movimento).
@@ -489,21 +515,21 @@ O `Card` é o quadro do kit, com título (title), descrição (meta, tinta apaga
 
 ### Navigation
 
-- **Barra lateral:** 16rem (`--drawer-width`; rail de 3.5rem, `--drawer-rail-width`), fundo de barra lateral, fio à direita. Grupos com rótulo curto em caption caixa alta e tinta apagada.
+- **Barra lateral:** 16rem (`--drawer-width`; rail de 3.5rem, `--drawer-rail-width`), fundo de barra lateral, fio à direita. Grupos com rótulo curto em label e tinta apagada.
 - **Item:** UI peso 500 em tinta apagada, cantos de item (10px, `sm`), 44px no celular e 36px na mesa; hover vai à tinta cheia sobre o fundo do item ativo.
 - **Ativo:** fundo do item ativo, peso 600, tinta cheia e um recuo de 4px para dentro (o padding esquerdo sobe de 12px para 16px).
 - **Celular:** app bar em pílula flutuante (mínimo de 56px, com o botão de menu) e barra inferior, também em pílula, com até alguns destinos e o "Mais".
 
 ### Tabela de dados
 
-Pautada por fios: fio de 1px entre linhas (a última sem fio), cabeçalho de coluna de 40px em meta peso 600 caixa alta com tracking largo e tinta apagada, células de 12px de padding lateral. Coluna numérica alinha à direita. Hover de linha em papel batido (`muted`) a 50%; linha selecionada com o destaque da primária (abaixo).
+Pautada por fios: fio de 1px entre linhas (a última sem fio), cabeçalho de coluna de 40px em label (13px, 600, caixa alta, 0.04em) e tinta apagada, células de 12px de padding lateral. Coluna numérica alinha à direita. Hover de linha em papel batido (`muted`) a 50%; linha selecionada com o destaque da primária (abaixo).
 
 - **Densidade:** a linha mede 45px (`compact`, 8px de respiro), 53px (`default`, o padrão, 12px) ou 61px (`comfortable`, 16px): 28px de conteúdo, o respiro em cima e embaixo e o fio. Com coluna de ações, o botão de 36px leva um degrau a menos de respiro e a linha mede o mesmo.
 - **Total e por página:** "1–10 de 64" em meta tabular no topo (à esquerda do menu "Colunas", quando ligado) e no rodapé. O rodapé traz o total, "Itens por página" (só quando há mais linhas que a menor opção; a lista abre alinhada à borda inicial do seletor) e a paginação; fica preso à base da tela (`bg-surface`, fio em cima) enquanto a tabela passa dela.
 - **Cabeçalho fixo** (`stickyHeader`): a área da tabela rola por dentro até `--data-table-max-height` (70% da altura da tela) e o cabeçalho fica no topo dela, no fundo do contêiner, com o fio de baixo desenhado por sombra interna.
 - **Colunas:** `width` (opcional) chega à tabela por `<colgroup>`; com largura em toda coluna de dados o layout é fixo e o texto maior que a coluna corta com tooltip. No layout fixo, `width` é peso mínimo e proporção, não largura exata: a sobra do quadro se reparte entre as colunas na proporção das larguras declaradas, e o texto usa a largura inteira da coluna. Sem ela, o layout é automático e o texto corta em 13rem. O menu "Colunas" mostra e esconde colunas de dados.
 - **Linha expansível:** botão de 32px (só o chevron) numa coluna de 40px antes dos dados; o conteúdo abre logo abaixo, na largura da tabela, sem fio entre os dois (12px nas laterais, 4px em cima, 16px embaixo).
-- **Clique na linha** (`onItemClick` ou `itemHref`): cursor de mão; as linhas da página são uma parada de Tab só (a última focada), com anel de foco de 2px por dentro; as setas, Home e End andam entre elas, Enter abre e Espaço marca. A caixa e o radio da seleção ficam fora do Tab. Com `itemHref`, o nome da linha é link (sublinhado na cor da marca) e o clique e o Enter o seguem; o link fica fora do Tab, salvo o nome cortado, que volta a ser parada para o tooltip abrir pelo teclado. Com linha que abre, a coluna do nome não sai pelo menu "Colunas" (marcada, desabilitada e com o motivo). Controles dentro dela (caixa, botão, menu, link) não abrem a linha.
+- **Clique na linha** (`onItemClick` ou `itemHref`): cursor de mão; as linhas da página são uma parada de Tab só (a última focada), com anel de foco de 2px por dentro; as setas, Home e End andam entre elas, Enter abre e Espaço marca. A caixa e o radio da seleção ficam fora do Tab. Com `itemHref`, o nome da linha é link (`link`: tinta, sublinhado no `ring`) e o clique e o Enter o seguem; o link fica fora do Tab, salvo o nome cortado, que volta a ser parada para o tooltip abrir pelo teclado. Com linha que abre, a coluna do nome não sai pelo menu "Colunas" (marcada, desabilitada e com o motivo). Controles dentro dela (caixa, botão, menu, link) não abrem a linha.
 - **Marcar a página no cartão:** sem cabeçalho, "Selecionar todas desta página" (o mesmo texto da caixa do cabeçalho) fica no começo do resumo, caixa alinhada às dos cartões (13px da borda) e alvo de 44px; marcada a página, "Selecionar os N" aparece ao lado.
 - **Primeira carga:** a mesma tabela, com o cabeçalho real (ordenação inclusa) sobre até 8 linhas de esqueleto na altura da densidade, e um traço no lugar do total. Com `width` em toda coluna, a troca para o dado não mexe nas colunas; sem ela, as colunas podem se ajustar quando as linhas chegam (layout automático).
 - **Cartão** (contêiner abaixo de 672px): cada linha vira um cartão de 16px de raio (`xl`), fio de 1px, folha (`card`) e 12px de padding, com 8px entre cartões. A coluna de prioridade 1 é o título (body peso 600); as de prioridade 2 vêm em pares rótulo (meta, tinta apagada) e valor; o menu de ações fica no canto de cima, em 44px; "Detalhes" (44px) desce ao pé do cartão, com o fundo do hover recuado 6px do fio. O cabeçalho some (a ordenação vai a um seletor "Ordenar por" acima) e o rodapé deixa de ficar preso: segue o fim da lista, sem disputar a base da tela com a barra inferior do celular. O esqueleto tem a mesma forma: traço do título, um par por coluna de prioridade 2, o canto do menu e o pé do "Detalhes".
@@ -640,7 +666,7 @@ Ao lado das camadas, o `KitProvider` leva as `messages`, o `locale` e a `currenc
 - **Do** dar a todo estado ícone e rótulo em palavras, com o carimbo em caixa alta para o estado de um pedido.
 - **Do** usar algarismos tabulares em valor, quantidade, duração, contagem, data e código de registro.
 - **Do** escolher o estilo por `variant` e o papel por `color`, e mudar o visual do app na camada mais alta que resolve (tema antes de `className`).
-- **Do** usar a escala por papel (caption, meta, ui, body, title, heading) e nunca texto corrido abaixo de 14px.
+- **Do** usar a escala por papel (label, count, code, meta, ui, body, title, heading, display) e nunca texto corrido abaixo de 14px.
 - **Do** manter 44px de alvo de toque no celular em botões, itens de navegação e campos.
 - **Do** tirar o raio do token do papel da peça (`xs` 6px a `xl` 16px, pílula para estado) e, em peça aninhada, descontar o padding do contêiner.
 - **Do** ler duração e curva dos tokens de movimento (90, 150, 220, 320ms; entrada em desaceleração exponencial, saída em aceleração moderada, tremor em curva simétrica), que o movimento reduzido zera.

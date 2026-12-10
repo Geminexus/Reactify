@@ -64,7 +64,7 @@ CSP, está em `AGENTS.md`):
 // kit.ts: a mesma config vai ao script e ao provider
 import { createKit } from "@geminexus/reactify";
 
-export const kit = createKit({ brand: "#e11d48", radius: "md" });
+export const kit = createKit({ brand: "#16a34a", radius: "md" });
 ```
 
 ```tsx
