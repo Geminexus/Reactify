@@ -245,10 +245,11 @@ function overflowingThumbnails() {
 
 // Área que rola na horizontal com conteúdo escondido e nenhum sinal de que há
 // mais: sem barra de rolagem (`scrollbar-width: none`), sem esmaecimento
-// (`mask-image` nela ou num ancestral próximo, com um dos `--scroll-fade-s`,
-// `-e`, `-t` ou `-b` maior que 0) e sem marca de ponta (`data-scroll-start`/`-end`
-// numa cadeia sem máscara, o que liga os botões). A máscara com os dois
-// esmaecimentos em 0px não sinaliza nada, mesmo com o atributo na raiz.
+// (`mask-image` nela ou num ancestral próximo: uma máscara qualquer, ou o
+// `scroll-fade-*` com um dos `--scroll-fade-s`, `-e`, `-t` ou `-b` maior que
+// 0) e sem marca de ponta (`data-scroll-start`/`-end` numa cadeia sem
+// máscara, o que liga os botões). O `scroll-fade` com as pontas em 0px não
+// sinaliza nada, mesmo com o atributo na raiz.
 // Quem sinaliza (Tabs, ButtonToggle, Stepper compact, a tabela com barra)
 // passa. Roda dentro da página (`frame.evaluate`): fica autocontida.
 export function hiddenScrolls() {
@@ -260,14 +261,17 @@ export function hiddenScrolls() {
       const style = globalThis.getComputedStyle(node);
       const mask = style.maskImage || style.webkitMaskImage || "none";
       if (mask !== "none") {
-        // O esmaecimento das pontas (`scroll-fade-x`/`-y` do shadcn): as
-        // variáveis são registradas (`@property`), então o valor computado já
-        // vem em px, com a animação ligada à rolagem aplicada.
+        // Máscara que não é o esmaecimento das pontas (`scroll-fade-*` do
+        // shadcn, reconhecido pela classe): não dá para medir, vale como
+        // sinal. As variáveis são registradas (`@property`, 0px de início)
+        // e existem em todo elemento, então não servem para reconhecê-lo.
+        const classes = Array.from(node.classList ?? []);
+        if (!classes.some((name) => name.startsWith("scroll-fade"))) return true;
+        // No `scroll-fade`, o valor computado já vem em px, com a animação
+        // ligada à rolagem aplicada: uma ponta acima de 0 é o sinal.
         const names = ["--scroll-fade-s", "--scroll-fade-e", "--scroll-fade-t", "--scroll-fade-b"];
-        const values = names.map((name) => style.getPropertyValue(name).trim());
-        // Máscara sem as variáveis: não dá para medir, vale como sinal.
-        if (values.every((value) => value === "")) return true;
-        if (values.some((value) => (Number.parseFloat(value) || 0) > 0)) return true;
+        const values = names.map((name) => Number.parseFloat(style.getPropertyValue(name)) || 0);
+        if (values.some((value) => value > 0)) return true;
         sawMask = true;
         continue;
       }

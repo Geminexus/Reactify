@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useState } from "react";
 
 import { observeResize } from "../lib/resize-store";
+import { scrollPaddingPx } from "../lib/scroll-region";
 
 /** Folga de 1px na medida: arredondamento de subpixel não conta como estouro. */
 const EDGE_TOLERANCE_PX = 1;
@@ -72,12 +73,6 @@ export function useOverflowEdges(
   return { edges, measure };
 }
 
-/** Lê um `scroll-padding` computado em px; sem valor (ou `auto`), a margem é 0. */
-function scrollPaddingPx(value: string): number {
-  const parsed = Number.parseFloat(value);
-  return Number.isFinite(parsed) ? parsed : 0;
-}
-
 /**
  * Traz `target` para a vista da faixa rolando só a faixa, nunca a página ou um
  * ancestral (o `scrollIntoView` rola todos, e escondia a aba sob a `AppBar`).
@@ -92,9 +87,11 @@ export function revealInline(scroller: HTMLElement, target: HTMLElement): void {
   const rtl = style.direction === "rtl";
   const marginLeft = scrollPaddingPx(
     rtl ? style.scrollPaddingInlineEnd : style.scrollPaddingInlineStart,
+    scroller.clientWidth,
   );
   const marginRight = scrollPaddingPx(
     rtl ? style.scrollPaddingInlineStart : style.scrollPaddingInlineEnd,
+    scroller.clientWidth,
   );
   const view = scroller.getBoundingClientRect();
   const item = target.getBoundingClientRect();
