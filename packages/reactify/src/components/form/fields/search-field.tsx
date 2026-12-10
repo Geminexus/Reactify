@@ -158,8 +158,8 @@ function useSearchModel({
  *
  * Partes: as da chave `Field` e as próprias (`searchFieldParts`, chave
  * `SearchField`): `popup`, `popupHeader`, `popupFooter`, `group` (o rótulo de
- * cada grupo), `option`, `media` (a casa da mídia) e `empty`. A sugestão tem
- * 44px de altura mínima abaixo de `md` e 32px a partir dele.
+ * cada grupo), `option`, `media` (a casa da mídia) e `empty`. A altura mínima da
+ * sugestão vem de `--density-option-height` e segue a densidade do `<html>`.
  *
  * Interno: usado pelo `FormBuilder` e pelo `SearchField`.
  *

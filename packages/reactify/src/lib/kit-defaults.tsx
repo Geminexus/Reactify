@@ -382,7 +382,7 @@ export interface KitComponentDefaults {
     | "slots"
   >;
   /**
-   * A busca: a pausa do `onQueryChange` (`debounce`, padrão 250 ms), as
+   * A busca: a pausa do `onQueryChange` (`debounce`, padrão o `Timing.debounce`, 300 ms), as
    * classes da raiz e das partes próprias e o `slotProps` (o `ListItem` da
    * sugestão e o `popover` da moldura).
    */

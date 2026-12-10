@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 
 import { Card } from "../content/card/card";
 import { KitDefaults } from "../../lib/kit-defaults";
+import { DEFAULT_DEBOUNCE_MS } from "../../lib/timing-defaults";
 import { TableFilters, type FilterFieldConfig, type TableFiltersProps } from "./table-filters";
 
 interface OrderFilters {
@@ -88,7 +89,7 @@ describe("TableFilters em painel", () => {
 
     await choose("Situação", "Pendente");
     await userEvent.type(screen.getByRole("textbox", { name: "Cliente" }), "Ana");
-    await new Promise((resolve) => setTimeout(resolve, 350));
+    await new Promise((resolve) => setTimeout(resolve, DEFAULT_DEBOUNCE_MS + 50));
     expect(onChange).not.toHaveBeenCalled();
 
     await userEvent.click(screen.getByRole("button", { name: "Aplicar" }));

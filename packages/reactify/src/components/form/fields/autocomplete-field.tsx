@@ -603,8 +603,8 @@ function OptionsList({
  * (`autocompleteFieldParts`, chave `AutocompleteField`): `popup` (a lista
  * aberta), `popupHeader` e `popupFooter`, `option` (cada opção, em volta do
  * `renderItem`), `chip` (cada escolha do `multiple`) e `empty` (o texto da
- * lista vazia, da busca e do erro). A opção tem 44px de altura mínima abaixo de 768px (`md`) e 32px a
- * partir dele: para trocar a de cima, use `md:`.
+ * lista vazia, da busca e do erro). A altura mínima da opção vem de `--density-option-height`
+ * e segue a densidade do `<html>`; para trocá-la, use `min-h-*` na parte.
  *
  * Interno: usado pelo `FormBuilder` e pelo `TableFilters`.
  *
@@ -758,7 +758,7 @@ export function AutocompleteFieldRenderer({
   }, [askedMaxChips, multiple, fieldName]);
   const renderItem = config.renderItem;
   // A opção segue a subárvore: a lista põe o respiro da opção (`--density-option-padding-y`).
-  const listItem = mergeSlotProps<ListItemSlot>({}, slotProps?.listItem);
+  const listItem = slotProps?.listItem ?? {};
   // O chip fica `compact`: vive dentro da moldura do campo, que tem 32px em
   // `compact` na tela larga, e o chip `default` estouraria a moldura.
   const chip = mergeSlotProps<AutocompleteFieldSlotProps["chip"]>(

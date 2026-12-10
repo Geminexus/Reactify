@@ -948,17 +948,20 @@ describe("campo autocomplete: cabeçalho e rodapé do painel", () => {
 
 describe("AutocompleteField: espera da digitação", () => {
   it("a busca espera o Timing.debounce (300 ms por padrão) depois da última tecla", async () => {
-    let searchedAt = 0;
-    const loadOptions = vi.fn(async (query: string) => {
-      if (query === "Ca") searchedAt = performance.now();
-      return people;
-    });
-    setup(loadOptions);
-    const input = screen.getByRole("combobox", { name: "Responsável" });
-    await userEvent.click(input);
-    await userEvent.type(input, "Ca");
-    const typedAt = performance.now();
-    await waitFor(() => expect(loadOptions).toHaveBeenCalledWith("Ca"));
-    expect(searchedAt - typedAt).toBeGreaterThanOrEqual(280);
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const loadOptions = vi.fn(async () => people);
+      setup(loadOptions);
+      const input = screen.getByRole("combobox", { name: "Responsável" });
+      await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(input);
+      loadOptions.mockClear();
+      fireEvent.change(input, { target: { value: "Ca" } });
+      act(() => vi.advanceTimersByTime(299));
+      expect(loadOptions).not.toHaveBeenCalled();
+      act(() => vi.advanceTimersByTime(1));
+      expect(loadOptions).toHaveBeenCalledWith("Ca");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

@@ -14,7 +14,7 @@ import { ComboboxList } from "../../../primitives/combobox";
 import { ListItem } from "../../data/list/list-item";
 import { Highlight } from "../../content/highlight/highlight";
 import { searchItems } from "../../../lib/collection";
-import { mergeSlotProps, type ClassNames } from "../../../lib/customization";
+import type { ClassNames } from "../../../lib/customization";
 import { textOf } from "../../../lib/item-text";
 import { mergeItemProps } from "../../../lib/item-props";
 import { useKit, type LinkRenderProps } from "../../../lib/kit-provider";
@@ -185,7 +185,7 @@ function SearchOption({
       {...own}
       data-slot="search-field-option"
       className={cn(
-        "flex min-h-(--density-option-height) w-full cursor-default items-center rounded-sm px-2 text-inherit no-underline outline-hidden select-none data-disabled:pointer-events-none data-highlighted:bg-accent data-highlighted:text-accent-foreground ",
+        "flex min-h-(--density-option-height) w-full cursor-default items-center rounded-sm px-2 text-inherit no-underline outline-hidden select-none data-disabled:pointer-events-none data-highlighted:bg-accent data-highlighted:text-accent-foreground",
         renderItem && "data-disabled:opacity-50",
         own.className,
         className,
@@ -225,7 +225,7 @@ export function SearchOptionList({
   listItem,
   ...shared
 }: Omit<OptionShared, "listItem"> & {
-  /** O `slotProps.listItem` do campo, somado à densidade do kit. */
+  /** O `slotProps.listItem` do campo, da sugestão (a densidade vem do `<html>`). */
   listItem?: Partial<ListItemSlot>;
   /** Id do rótulo do campo, que dá nome à lista; sem rótulo, `label`. */
   labelledBy?: string;
@@ -236,7 +236,7 @@ export function SearchOptionList({
     <SearchOption
       key={entry.id}
       entry={entry}
-      listItem={mergeSlotProps<ListItemSlot>({}, listItem)}
+      listItem={listItem ?? {}}
       mediaClassName={classNames?.media}
       {...shared}
     />
