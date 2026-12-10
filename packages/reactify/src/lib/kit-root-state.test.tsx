@@ -35,9 +35,9 @@ function Controls({
 describe("KitProvider escreve a config visual no html", () => {
   it("marca, raio e escala viram variáveis e atributos", () => {
     render(
-      <KitProvider kit={createKit({ brand: "#e11d48", radius: "lg", scale: 1.1 })}>x</KitProvider>,
+      <KitProvider kit={createKit({ brand: "#16a34a", radius: "lg", scale: 1.1 })}>x</KitProvider>,
     );
-    expect(html.style.getPropertyValue("--brand")).toBe("#e11d48");
+    expect(html.style.getPropertyValue("--brand")).toBe("#16a34a");
     expect(html.style.getPropertyValue("--kit-radius-factor")).toBe("1.5");
     expect(html.style.getPropertyValue("--kit-scale-md")).toBe("1.1");
     expect(html).toHaveAttribute("data-radius", "lg");
@@ -58,8 +58,8 @@ describe("KitProvider escreve a config visual no html", () => {
   });
 
   it("trocar o kit para um sem marca remove a variável", () => {
-    const { rerender } = render(<KitProvider kit={createKit({ brand: "#e11d48" })}>x</KitProvider>);
-    expect(html.style.getPropertyValue("--brand")).toBe("#e11d48");
+    const { rerender } = render(<KitProvider kit={createKit({ brand: "#16a34a" })}>x</KitProvider>);
+    expect(html.style.getPropertyValue("--brand")).toBe("#16a34a");
     rerender(<KitProvider kit={createKit({})}>x</KitProvider>);
     expect(html.style.getPropertyValue("--brand")).toBe("");
   });
@@ -67,14 +67,14 @@ describe("KitProvider escreve a config visual no html", () => {
   it("com marca no kit, a troca vale e removê-la volta à marca do kit", () => {
     let config!: KitConfigValue;
     render(
-      <KitProvider kit={createKit({ brand: "#e11d48" })}>
+      <KitProvider kit={createKit({ brand: "#16a34a" })}>
         <Controls onRead={(value) => (config = value)} />
       </KitProvider>,
     );
     act(() => config.updateConfig({ brand: "#000" }));
     expect(html.style.getPropertyValue("--brand")).toBe("#000");
     act(() => config.updateConfig({ brand: undefined }));
-    expect(html.style.getPropertyValue("--brand")).toBe("#e11d48");
+    expect(html.style.getPropertyValue("--brand")).toBe("#16a34a");
   });
 
   it("mobileBreakpoint lg sem escala escreve a escala do celular", () => {
@@ -85,7 +85,7 @@ describe("KitProvider escreve a config visual no html", () => {
 
   it("desmontar remove o que o provider escreveu", () => {
     const { unmount } = render(
-      <KitProvider kit={createKit({ brand: "#e11d48", radius: "lg", density: "compact" })}>
+      <KitProvider kit={createKit({ brand: "#16a34a", radius: "lg", density: "compact" })}>
         x
       </KitProvider>,
     );
@@ -135,11 +135,11 @@ describe("o provider preserva o que o app escreveu no html", () => {
     html.style.setProperty("--brand", "#b45309");
     let config!: KitConfigValue;
     const { unmount } = render(
-      <KitProvider kit={createKit({ brand: "#e11d48" })}>
+      <KitProvider kit={createKit({ brand: "#16a34a" })}>
         <Controls onRead={(value) => (config = value)} />
       </KitProvider>,
     );
-    expect(html.style.getPropertyValue("--brand")).toBe("#e11d48");
+    expect(html.style.getPropertyValue("--brand")).toBe("#16a34a");
     act(() => config.updateConfig({ brand: "#0ea5e9" }));
     expect(html.style.getPropertyValue("--brand")).toBe("#0ea5e9");
     unmount();
@@ -184,14 +184,14 @@ describe("duas raízes no mesmo documento", () => {
   it("avisam, vale a última montada e desmontar volta a anterior", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     try {
-      const first = render(<KitProvider kit={createKit({ brand: "#e11d48" })}>a</KitProvider>);
+      const first = render(<KitProvider kit={createKit({ brand: "#16a34a" })}>a</KitProvider>);
       const second = render(<KitProvider kit={createKit({ brand: "#0ea5e9" })}>b</KitProvider>);
       expect(error.mock.calls.map(([message]) => String(message))).toContainEqual(
         expect.stringContaining("dois `KitProvider` raiz no mesmo documento"),
       );
       expect(html.style.getPropertyValue("--brand")).toBe("#0ea5e9");
       second.unmount();
-      expect(html.style.getPropertyValue("--brand")).toBe("#e11d48");
+      expect(html.style.getPropertyValue("--brand")).toBe("#16a34a");
       first.unmount();
       expect(html.style.getPropertyValue("--brand")).toBe("");
     } finally {
