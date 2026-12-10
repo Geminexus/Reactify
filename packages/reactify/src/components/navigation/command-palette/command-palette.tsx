@@ -3,6 +3,7 @@ import {
   useRef,
   type ComponentProps,
   type ComponentPropsWithRef,
+  type MouseEvent,
   type ReactNode,
 } from "react";
 import { Command as CommandPrimitive } from "cmdk";
@@ -41,7 +42,9 @@ import { cn } from "../../../lib/utils";
 import { searchItems } from "../../../lib/collection";
 import {
   mergeSlotProps,
+  renderSlot,
   type ClassNames,
+  type Slots,
   type SlotProps,
   type StateAttribute,
 } from "../../../lib/customization";
@@ -79,7 +82,10 @@ export type CommandItemConfig = ActionConfig & {
 export interface CommandGroupConfig {
   /** Chave estável do grupo. */
   id: string;
-  /** Título do grupo: texto ou nó (ícone, contagem). Só o nó dispensa o `textValue`: o grupo não entra na busca. */
+  /**
+   * Título do grupo: texto ou nó (ícone, contagem). O grupo não entra na
+   * busca, então o nó não pede `textValue`.
+   */
   label: ReactNode;
   items: ReadonlyArray<CommandItemConfig>;
 }
@@ -87,6 +93,13 @@ export interface CommandGroupConfig {
 /**
  * As subpeças do kit que a paleta desenha, para o `slotProps`.
  */
+export interface CommandPaletteSlotMap {
+  /** O "nenhuma ação encontrada": o nó (dica, ação) ou a função com `renderDefault`. */
+  empty: undefined;
+  /** Rodapé sob a lista (atalhos, dica); sem padrão. */
+  footer: undefined;
+}
+
 export interface CommandPaletteSlotProps {
   /** O conteúdo de cada comando: `density` e `classNames` do `ListItem`. */
   listItem: Pick<ListItemProps, "density" | "classNames">;
@@ -150,7 +163,7 @@ interface CommandPaletteOwnProps {
   /**
    * Classes por parte (`commandPaletteParts`): `input` (o campo de busca),
    * `close` (o botão Fechar), `list` (a rolagem dos comandos), `group` (cada
-   * grupo, com o título), `item` (cada comando), `empty` (o "nenhuma ação
+   * grupo, com o título), `groupHeading` (o texto do título do grupo), `item` (cada comando), `empty` (o "nenhuma ação
    * encontrada") e `shortcut` (cada tecla do atalho). O popup muda de posição
    * e de altura do item a partir de `md` (768px) e de largura a partir de `sm`
    * (640px): para vencer, use a mesma variante (`md:top-8`).
@@ -174,6 +187,15 @@ interface CommandPaletteOwnProps {
    * <CommandPalette groups={groups} slotProps={{ listItem: { density: "default" } }} />
    */
   slotProps?: SlotProps<CommandPaletteSlotProps>;
+  /**
+   * Conteúdo de partes: `empty` (o texto do "nenhuma ação encontrada") e
+   * `footer` (rodapé sob a lista, como uma linha de atalhos). O `empty`
+   * aceita função com `renderDefault`.
+   *
+   * @example
+   * slots={{ footer: <p className="p-2 text-meta">Enter executa</p> }}
+   */
+  slots?: Slots<CommandPaletteSlotMap>;
 }
 
 /**
@@ -191,6 +213,7 @@ export const commandPaletteParts = [
   "close",
   "list",
   "group",
+  "groupHeading",
   "item",
   "empty",
   "shortcut",
@@ -255,6 +278,7 @@ export function CommandPalette(allProps: CommandPaletteProps) {
     classNames,
     itemProps,
     slotProps,
+    slots,
     ...rootProps
   } = useKitDefaults("CommandPalette", allProps);
   const { messages, icons, locale } = useKit();
@@ -299,6 +323,7 @@ export function CommandPalette(allProps: CommandPaletteProps) {
           <DialogDescription>{messages.commandPaletteDescription}</DialogDescription>
         </DialogHeader>
         <DialogContent
+          // As props nativas são de `div`; o popup do Base UI aceita o mesmo conjunto.
           {...(rootProps as Omit<ComponentProps<typeof DialogContent>, "children">)}
           data-slot="command-palette"
           showCloseButton={false}
@@ -307,11 +332,17 @@ export function CommandPalette(allProps: CommandPaletteProps) {
             className,
           )}
         >
-          <Command className="p-0" shouldFilter={false} vimBindings={false}>
+          <Command
+            data-slot="command-palette-frame"
+            className="p-0"
+            shouldFilter={false}
+            vimBindings={false}
+          >
             {/* O Fechar fica sempre à vista: no toque e no leitor de tela não há
               Esc garantido, e o fundo não recebe foco. */}
             <div className="flex items-start">
               <div className="min-w-0 flex-1">
+                {/* O `command-input-wrapper` é do primitivo e fica fora do prefixo: é só o recuo do campo. */}
                 <CommandInput
                   value={search}
                   onValueChange={setSearch}
@@ -347,53 +378,56 @@ export function CommandPalette(allProps: CommandPaletteProps) {
               {!loading && (
                 <>
                   <CommandEmpty data-slot="command-palette-empty" className={classNames?.empty}>
-                    {messages.commandPaletteEmpty}
+                    {renderSlot(slots?.empty, undefined, () => messages.commandPaletteEmpty)}
                   </CommandEmpty>
-                  {shownRecent.length > 0 && (
-                    <CommandGroup
-                      heading={messages.commandPaletteRecent}
-                      data-slot="command-palette-group"
-                      className={classNames?.group}
-                    >
-                      {shownRecent.map((item) => (
-                        <CommandPaletteItem
-                          key={item.id}
-                          item={item}
-                          onDone={done}
-                          classNames={classNames}
-                          itemProps={itemProps}
-                          listItemProps={slotProps?.listItem}
-                        />
-                      ))}
-                    </CommandGroup>
-                  )}
-                  {shownGroups.map((group) =>
-                    group.items.length === 0 ? null : (
-                      <CommandGroup
-                        key={group.id}
-                        heading={group.label}
-                        data-slot="command-palette-group"
-                        className={classNames?.group}
-                      >
-                        {group.items.map((item) => (
-                          <CommandPaletteItem
-                            key={item.id}
-                            item={item}
-                            onDone={done}
-                            classNames={classNames}
-                            itemProps={itemProps}
-                            listItemProps={slotProps?.listItem}
-                          />
-                        ))}
-                      </CommandGroup>
-                    ),
-                  )}
+                  <CommandPaletteGroups
+                    recent={shownRecent}
+                    groups={shownGroups}
+                    onDone={done}
+                    classNames={classNames}
+                    itemProps={itemProps}
+                    listItemProps={slotProps?.listItem}
+                  />
                 </>
               )}
             </CommandList>
+            {renderSlot(slots?.footer, undefined, () => null)}
           </Command>
         </DialogContent>
       </Dialog>
+    </>
+  );
+}
+
+interface GroupsProps extends ItemShared {
+  recent: ReadonlyArray<CommandItemConfig>;
+  groups: ReadonlyArray<CommandGroupConfig>;
+}
+
+/** Os grupos que aparecem: "Recentes" no topo e os demais, cada um com os seus comandos. */
+function CommandPaletteGroups({ recent, groups, ...shared }: GroupsProps) {
+  const { messages } = useKit();
+  const { classNames } = shared;
+  const group = (key: string, heading: ReactNode, items: ReadonlyArray<CommandItemConfig>) => (
+    <CommandGroup
+      key={key}
+      heading={
+        <span data-slot="command-palette-group-heading" className={classNames?.groupHeading}>
+          {heading}
+        </span>
+      }
+      data-slot="command-palette-group"
+      className={classNames?.group}
+    >
+      {items.map((item) => (
+        <CommandPaletteItem key={item.id} item={item} {...shared} />
+      ))}
+    </CommandGroup>
+  );
+  return (
+    <>
+      {recent.length > 0 && group("recent", messages.commandPaletteRecent, recent)}
+      {groups.map((g) => (g.items.length === 0 ? null : group(g.id, g.label, g.items)))}
     </>
   );
 }
@@ -503,6 +537,14 @@ const commandOwnedKeys = [
   "data-value",
 ] as const;
 
+/** O que todo comando recebe da paleta. */
+interface ItemShared {
+  onDone: () => void;
+  classNames?: ClassNames<CommandPalettePart>;
+  itemProps?: ActionItemPropsFn;
+  listItemProps?: CommandPaletteSlotProps["listItem"];
+}
+
 /** Nomes de tecla do `aria-keyshortcuts`; as demais teclas seguem como vieram. */
 const ariaKeyNames: Record<string, string> = {
   ctrl: "Control",
@@ -541,13 +583,7 @@ function CommandPaletteItem({
   classNames,
   itemProps,
   listItemProps,
-}: {
-  item: CommandItemConfig;
-  onDone: () => void;
-  classNames?: ClassNames<CommandPalettePart>;
-  itemProps?: ActionItemPropsFn;
-  listItemProps?: CommandPaletteSlotProps["listItem"];
-}) {
+}: ItemShared & { item: CommandItemConfig }) {
   const { linkRenderer: renderLink, icons } = useKit();
   const linkHost = useRef<HTMLSpanElement>(null);
   const keys = item.shortcut ?? [];
@@ -597,15 +633,28 @@ function CommandPaletteItem({
     />
   );
 
-  const appProps = itemProps?.(item, actionItemState(item));
+  // O cmdk escreve o `onClick` e o `onPointerMove` do item depois do spread:
+  // os do app não passam por ele. O clique do app roda depois do `onSelect`
+  // do kit, com o evento guardado na captura; o movimento do ponteiro roda na
+  // captura, antes do cmdk.
+  const {
+    onClick: appClick,
+    onPointerMove: appMove,
+    ...appRest
+  } = itemProps?.(item, actionItemState(item)) ?? {};
+  const clickEvent = useRef<MouseEvent<HTMLElement> | null>(null);
   return (
     <CommandPrimitive.Item
       {...mergeItemProps(
         {
           "aria-label": name,
           "data-variant": item.destructive ? "destructive" : "default",
+          onClickCapture: (event: MouseEvent<HTMLElement>) => {
+            clickEvent.current = event;
+          },
+          onPointerMoveCapture: appMove,
         },
-        appProps,
+        appRest,
         commandOwnedKeys,
       )}
       data-slot="command-palette-item"
@@ -626,13 +675,16 @@ function CommandPaletteItem({
           },
         });
         if (!asks) onDone();
+        const event = clickEvent.current;
+        clickEvent.current = null;
+        if (event) appClick?.(event);
       }}
       aria-busy={item.loading || undefined}
       // Encostado no quadro da paleta com 8px de recuo: o raio é o do quadro
       // menos o recuo (Raio Aninhado). 44px de toque no celular.
       className={cn(
         "flex min-h-11 cursor-default items-center rounded-[calc(var(--radius-xl)---spacing(2))] px-2 outline-hidden select-none data-[disabled=true]:pointer-events-none data-[selected=true]:bg-accent md:min-h-9",
-        appProps?.className,
+        appRest.className,
         classNames?.item,
       )}
     >
