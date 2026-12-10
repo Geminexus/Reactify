@@ -110,7 +110,8 @@ export interface BreadcrumbsProps extends Omit<ComponentProps<"nav">, "children"
      * corte e dica); o `li` e o separador ficam com o kit. `renderDefault`
      * devolve o nível do kit, para embrulhar ou somar um selo; sem chamá-lo,
      * o nível some e o app desenha o dele (o `itemProps` e as classes de
-     * `link` e `current` não valem nele).
+     * `link` e `current` não valem nele). Os níveis do menu do `…` ficam de
+     * fora: seguem o desenho do kit.
      */
     level: {
       item: BreadcrumbConfig;

@@ -57,8 +57,13 @@ export interface MetricTrendSlotVars {
   delta: MetricDelta;
   direction: "up" | "down" | "flat";
   tone: "good" | "bad" | "neutral";
-  /** A diferença formatada, sem sinal (a mesma que o leitor de tela ouve). */
+  /** A diferença formatada, sem sinal. */
   text: string;
+  /**
+   * O texto que o leitor de tela ouve ("alta de 12%"). O padrão o põe num
+   * `sr-only`; sem `renderDefault`, a leitura fica com o app: use este texto.
+   */
+  spoken: string;
 }
 
 export interface MetricOwnProps extends KitCommonProps {
@@ -118,7 +123,8 @@ export interface MetricOwnProps extends KitCommonProps {
    * `value` e o `text` já formatado e não roda com `loading`. `trend`: o que
    * vai dentro do selo da variação (a seta, o texto lido e o número); recebe
    * `delta`, `direction`, `tone` e o `text` da diferença formatada, e o selo
-   * mantém `data-direction`, `data-tone` e a cor.
+   * mantém `data-direction`, `data-tone` e a cor. Sem
+   * `renderDefault`, a leitura da variação fica com o app (`spoken`).
    *
    * @example
    * slots={{ value: (_, renderDefault) => <>{renderDefault()} <small>un.</small></> }}
@@ -410,6 +416,7 @@ function Delta({
             direction,
             tone: good ? "good" : bad ? "bad" : "neutral",
             text: magnitude,
+            spoken,
           },
           () => (
             <>

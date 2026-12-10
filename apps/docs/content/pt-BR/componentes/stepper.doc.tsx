@@ -171,7 +171,7 @@ export default defineComponentDoc({
     slots: [
       {
         title: "Bolinha",
-        text: "O slot `indicator` troca o que vai dentro da bolinha e recebe `{ index, status, step }` e o padrão; o kit mantém a bolinha. O slot `content` cobre o bloco de texto inteiro da etapa.",
+        text: "O slot `indicator` troca o que vai dentro da bolinha e recebe `{ index, status, step }` e o padrão; o kit mantém a bolinha. O slot `content` cobre o bloco de texto inteiro da etapa, e o `step`, a etapa inteira (com `onSelect` quando ela é clicável; `renderDefault` mantém o nome do painel). Os botões do assistente aceitam `slotProps.back`, `next` e `finish` (só o Concluir).",
         example: exampleRef(
           "stepper-indicador",
           { "indicador.tsx": indicador, "etapas.ts": etapas },

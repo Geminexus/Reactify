@@ -101,6 +101,12 @@ export interface StepSlotVars {
   step: StepConfig;
 }
 
+/** Variáveis do slot `step`: as da etapa e o clique dela. */
+export interface StepItemSlotVars extends StepSlotVars {
+  /** Pede a troca para esta etapa (o clique do kit); `undefined` quando a etapa não é clicável. */
+  onSelect?: () => void;
+}
+
 /**
  * Slots: `indicator` (o conteúdo da bolinha), `content` (o bloco de texto
  * inteiro da etapa) e `step` (a etapa inteira: bolinha, textos e o botão, no
@@ -109,13 +115,13 @@ export interface StepSlotVars {
 export type StepperSlots = Slots<{
   indicator: StepSlotVars;
   content: StepSlotVars;
-  step: StepSlotVars;
+  step: StepItemSlotVars;
 }>;
 
 /** As props do botão do assistente que a instância troca (`slotProps.back` e `next`). */
 export type StepperButtonSlotProps = Pick<
   ButtonProps,
-  "variant" | "color" | "rounded" | "className" | "classNames"
+  "variant" | "color" | "rounded" | "className" | "classNames" | "prependIcon" | "appendIcon"
 >;
 
 /** As subpeças do kit que o Stepper desenha, para o `slotProps`. */
@@ -124,8 +130,10 @@ export interface StepperSlotProps {
   tooltip: ReasonTooltipProps;
   /** O botão Voltar do assistente: `variant`, `color`, `rounded`, `className`, `classNames`. */
   back: StepperButtonSlotProps;
-  /** O botão Continuar do assistente, que na última etapa é o Concluir: as mesmas props do `back`. */
+  /** O botão Continuar do assistente (também o Concluir, na última etapa): as mesmas props do `back`. */
   next: StepperButtonSlotProps;
+  /** Só o Concluir (o botão da última etapa): soma ao `next` e vence nele. */
+  finish: StepperButtonSlotProps;
 }
 
 export interface StepperProps
@@ -221,14 +229,16 @@ export interface StepperProps
    * descrição, "Opcional" e `content`; o estado lido pelo leitor de tela fica
    * fora dele, com o kit) e `step` cobre a etapa inteira (bolinha, textos e o
    * botão da etapa clicável); o `li`, o fio e o `aria-current` ficam com o
-   * kit, e o painel do assistente passa a ser nomeado pelo texto da etapa
-   * (o que `step` desenha). Em função, recebe `{ index, status, step }` e
+   * kit. Recebe também `onSelect` (o clique do kit, `undefined` se a etapa não
+   * é clicável). Chamando o `renderDefault`, o painel do assistente segue
+   * nomeado pelo título; sem chamá-lo, é nomeado pelo texto que o app
+   * desenha. Em função, recebe `{ index, status, step }` e
    * `renderDefault`.
    */
   slots?: StepperSlots;
   /**
    * Props das subpeças do kit (`StepperSlotProps`): `tooltip`, a dica do motivo
-   * da etapa `disabled` com texto, e `back` e `next`, os botões do assistente.
+   * da etapa `disabled` com texto, e `back`, `next` e `finish`, os botões do assistente.
    *
    * @example
    * slotProps={{ tooltip: { side: "bottom" } }}

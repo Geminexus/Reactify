@@ -814,7 +814,7 @@ describe("Stepper classNames", () => {
 
 describe("Stepper — slots.step e slotProps do assistente", () => {
   const wizard: StepConfig[] = [
-    { id: "cart", title: "Carrinho", panel: <p>a</p> },
+    { id: "cart", title: "Carrinho", description: "Itens do pedido", panel: <p>a</p> },
     { id: "shipping", title: "Entrega", panel: <p>b</p> },
   ];
 
@@ -837,8 +837,8 @@ describe("Stepper — slots.step e slotProps do assistente", () => {
     expect(screen.getByTestId("step-0")).toHaveAttribute("data-s", "current");
     expect(screen.getByTestId("step-1")).toHaveAttribute("data-s", "upcoming");
     expect(screen.getByText("Carrinho")).toBeInTheDocument();
-    // O painel segue nomeado pela etapa (o texto dela, com o estado).
-    expect(screen.getByRole("region", { name: /Carrinho/ })).toBeInTheDocument();
+    // Com `renderDefault`, o painel segue nomeado só pelo título.
+    expect(screen.getByRole("region", { name: "Carrinho" })).toBeInTheDocument();
   });
 
   it("slots.step sem renderDefault ainda nomeia o painel e mantém o li e o aria-current", () => {
@@ -870,5 +870,75 @@ describe("Stepper — slots.step e slotProps do assistente", () => {
     expect(screen.getByRole("button", { name: "Concluir" })).toHaveClass("meu-seguir");
     await user.click(screen.getByRole("button", { name: "Voltar" }));
     expect(screen.getByRole("button", { name: "Continuar" })).toHaveClass("meu-seguir");
+  });
+
+  it("slots.step recebe onSelect só na etapa clicável, e ele troca a etapa", async () => {
+    const user = userEvent.setup();
+    const seen: Array<boolean> = [];
+    render(
+      <Stepper
+        steps={wizard}
+        defaultValue="cart"
+        onFinish={() => undefined}
+        clickable="visited"
+        slots={{
+          step: ({ index, onSelect }, renderDefault) => {
+            seen[index] = onSelect !== undefined;
+            return (
+              <>
+                {renderDefault()}
+                {onSelect && <button onClick={onSelect}>ir {index}</button>}
+              </>
+            );
+          },
+        }}
+      />,
+    );
+
+    expect(seen).toEqual([true, false]);
+    await user.click(screen.getByRole("button", { name: "Continuar" }));
+    expect(seen).toEqual([true, true]);
+    await user.click(screen.getByRole("button", { name: "ir 0" }));
+    expect(screen.getByRole("region", { name: "Carrinho" })).toBeVisible();
+  });
+
+  it("slotProps.finish vale só no Concluir, vence o next e os botões aceitam ícone", async () => {
+    const user = userEvent.setup();
+    render(
+      <Stepper
+        steps={wizard}
+        defaultValue="cart"
+        onFinish={() => undefined}
+        slotProps={{
+          next: { className: "meu-seguir", prependIcon: <i data-testid="next-icon" /> },
+          back: { appendIcon: <i data-testid="back-icon" /> },
+          finish: { className: "meu-concluir" },
+        }}
+      />,
+    );
+
+    const next = screen.getByRole("button", { name: "Continuar" });
+    expect(next).toHaveClass("meu-seguir");
+    expect(next).not.toHaveClass("meu-concluir");
+    expect(screen.getByTestId("next-icon")).toBeInTheDocument();
+    await user.click(next);
+    const finish = screen.getByRole("button", { name: "Concluir" });
+    expect(finish).toHaveClass("meu-seguir", "meu-concluir");
+    expect(screen.getByTestId("back-icon")).toBeInTheDocument();
+  });
+
+  it("se a faixa passa a estourar depois de montar, a etapa atual entra na vista de uma vez", () => {
+    const scrollBy = vi.fn();
+    HTMLElement.prototype.scrollBy = scrollBy;
+    stubStepperLayout({ scrollWidth: VIEW_WIDTH });
+    const resize = stubResizeObserver();
+    render(<Stepper steps={invoiceSteps} value="send" />);
+    resize({ width: VIEW_WIDTH, height: 40 });
+    scrollBy.mockClear();
+
+    stubStepperLayout({ scrollWidth: 1000 });
+    resize({ width: VIEW_WIDTH - 50, height: 40 });
+
+    expect(scrollBy).toHaveBeenCalledWith(expect.objectContaining({ behavior: "instant" }));
   });
 });

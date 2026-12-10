@@ -107,7 +107,7 @@ export default defineComponentDoc({
     slots: [
       {
         title: "Separador",
-        text: "O slot `separator` troca o separador entre os níveis; em função, recebe `{ index }` e o padrão. Para trocar em todo o kit, use `icons.separator` no `KitProvider`.",
+        text: "O slot `separator` troca o separador entre os níveis; em função, recebe `{ index }` e o padrão. Para trocar em todo o kit, use `icons.separator` no `KitProvider`. O slot `level` troca o nível inteiro (link, página atual ou texto), recebe `{ item, index, current }` e `renderDefault` para embrulhar o do kit; os níveis do menu do `…` ficam fora.",
         example: exampleRef("breadcrumbs-separador", { "separador.tsx": separador }),
       },
     ],

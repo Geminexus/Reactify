@@ -46,7 +46,7 @@ interface StepperWizardProps {
   header: ReactNode;
   className?: string;
   classNames?: ClassNames<StepperPart>;
-  /** Os botões do assistente: `back` e `next`. */
+  /** Os botões do assistente: `back`, `next` e `finish`. */
   slotProps?: SlotProps<StepperSlotProps>;
   rest: ComponentProps<"div">;
 }
@@ -252,6 +252,7 @@ function WizardActions({
   const next = mergeSlotProps<StepperButtonSlotProps>(
     { variant: "flat", color: "primary", className: "ms-auto max-sm:flex-1" },
     slotProps?.next,
+    controls.isLast ? slotProps?.finish : undefined,
   );
   return (
     <div

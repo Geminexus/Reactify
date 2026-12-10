@@ -195,13 +195,19 @@ interface StepHeadProps extends StepPartProps {
 export function StepHead({ titleId, ...props }: StepHeadProps) {
   const { slots, index, status, step } = props;
   if (!slots?.step) return <DefaultStepHead {...props} titleId={titleId} />;
-  // O `id` nomeia o painel do assistente: com o slot `step`, vai num envoltório
-  // sem caixa; o padrão chamado de dentro dele vem sem `id`, para não repetir.
-  return (
+  // O `id` nomeia o painel do assistente. Com `renderDefault`, o padrão leva o
+  // `id` no título, e o nome do painel segue o título; sem ele, o `id` vai num
+  // envoltório sem caixa, que dá o nome do que o app desenhou.
+  let usedDefault = false;
+  const node = renderSlot(slots.step, { index, status, step, onSelect: props.onClick }, () => {
+    usedDefault = true;
+    return <DefaultStepHead {...props} titleId={titleId} />;
+  });
+  return usedDefault ? (
+    node
+  ) : (
     <span id={titleId} className="contents">
-      {renderSlot(slots.step, { index, status, step }, () => (
-        <DefaultStepHead {...props} />
-      ))}
+      {node}
     </span>
   );
 }

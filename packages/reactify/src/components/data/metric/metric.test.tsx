@@ -304,6 +304,31 @@ describe("Metric — slots", () => {
     expect(screen.getByText("vs. mês anterior")).toBeInTheDocument();
   });
 
+  it("slots.trend recebe spoken, o texto que o leitor de tela ouve", () => {
+    render(
+      <Metric
+        label="Receita"
+        value={10}
+        delta={{ value: 2, goodWhen: "up" }}
+        slots={{ trend: ({ spoken }) => <b data-testid="spoken">{spoken}</b> }}
+      />,
+    );
+
+    expect(screen.getByTestId("spoken")).toHaveTextContent("aumento de 2");
+  });
+
+  it("o slot do KitDefaults (Metric.slots.value) vale e o da instância vence", () => {
+    render(
+      <KitDefaults value={{ Metric: { slots: { value: <b>padrão</b> } } }}>
+        <Metric label="A" value={1} />
+        <Metric label="B" value={2} slots={{ value: <i>instância</i> }} />
+      </KitDefaults>,
+    );
+
+    expect(screen.getByText("padrão")).toBeInTheDocument();
+    expect(screen.getByText("instância")).toBeInTheDocument();
+  });
+
   it("sem valor e carregando, o slot do número não roda", () => {
     const value = vi.fn(() => <b>x</b>);
     render(<Metric label="Pedidos" loading slots={{ value }} />);
