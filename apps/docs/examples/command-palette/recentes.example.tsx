@@ -21,7 +21,7 @@ export default function RecentCommands() {
             ? {
                 ...item,
                 onSelect: () => {
-                  item.onSelect();
+                  item.onSelect?.();
                   remember(item.id);
                 },
               }

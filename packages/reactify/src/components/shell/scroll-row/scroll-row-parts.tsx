@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useRef,
+  type CSSProperties,
   type FocusEvent,
   type MouseEvent,
   type ReactNode,
@@ -78,7 +79,7 @@ export function useScrollRowClasses({ arrows, swipe, bleed, gap, itemWidth }: La
     gapClasses: cssEntries<SpaceToken>(gap, { ...gapOptions, scope, fallback: "sm" }).map(
       ([name, , at]) => gapTables[at][name],
     ),
-    viewportVars: { ...gapStyle(gap, "srg", "sm", gapOptions), ...width.vars },
+    viewportVars: { ...gapStyle(gap, "srg", "sm", gapOptions), ...width.vars } as CSSProperties,
     itemWidthClass: width.className,
   };
 }
