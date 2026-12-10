@@ -18,6 +18,8 @@ import { cn } from "../../../lib/utils";
 import { useKit } from "../../../lib/kit-provider";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useControllableState } from "../../../lib/use-controllable-state";
+import { warnOnce } from "../../../lib/dev-warning";
+import { useAnnounce } from "../../../lib/announcer";
 import type { KitVariant } from "../../../foundations/vocabulary";
 import { DEFAULT_SUCCESS_MS } from "../../../lib/timing-defaults";
 import { KitIcon } from "../../../lib/kit-icon";
@@ -449,37 +451,10 @@ export function LoadingContent({
   );
 }
 
-/**
- * A alternância do `Button` (`pressed`, `defaultPressed`, `onPressedChange`),
- * pelo `useControllableState`. `toggle` diz se o botão alterna (alguma das
- * três veio); `pressed` é o estado em vigor (`false` fora da alternância) e
- * `flip` pede a troca.
- */
-export function usePressed(
-  value: boolean | undefined,
-  defaultValue: boolean | undefined,
-  onChange: ((pressed: boolean) => void) | undefined,
-): { toggle: boolean; pressed: boolean; flip: () => void } {
-  const toggle = value !== undefined || defaultValue !== undefined || onChange !== undefined;
-  const [pressed, setPressed] = useControllableState({
-    value,
-    defaultValue: defaultValue ?? false,
-    onChange,
-    name: "Button.pressed",
-  });
-  return {
-    toggle,
-    pressed: toggle && pressed,
-    flip: () => {
-      if (toggle) setPressed(!pressed);
-    },
-  };
-}
-
 // A superfície do botão de alternância marcado: um degrau acima do estilo
 // dado (`outlined` e `text` ganham o fundo `tonal`; o `tonal`, o `flat`). O
 // `flat` já é o topo e o `plain` é texto: ficam, e o `pressedIcon` marca.
-export const pressedVariant: Record<KitVariant, KitVariant> = {
+const pressedVariant: Record<KitVariant, KitVariant> = {
   outlined: "tonal",
   text: "tonal",
   tonal: "flat",
@@ -487,18 +462,99 @@ export const pressedVariant: Record<KitVariant, KitVariant> = {
   plain: "plain",
 };
 
-// Os ícones e o conteúdo com o `pressedIcon` no lugar (marcado): o do início,
-// ou o do fim sem ele; no `icon` sem os dois, o conteúdo; sem ícone, entra
-// antes do rótulo.
-export function pressedIcons(
-  pressedIcon: ReactNode,
-  size: ButtonSizeName,
-  base: { prependIcon: ReactNode; appendIcon: ReactNode; children: ReactNode },
-): { prependIcon: ReactNode; appendIcon: ReactNode; children: ReactNode } {
-  if (pressedIcon == null) return base;
-  if (base.prependIcon == null && base.appendIcon != null) {
-    return { ...base, appendIcon: pressedIcon };
-  }
-  if (base.prependIcon == null && size === "icon") return { ...base, children: pressedIcon };
-  return { ...base, prependIcon: pressedIcon };
+/** O que o `usePressedLook` recebe: as props da alternância e do visual. */
+export interface PressedLookInput {
+  pressed?: boolean;
+  defaultPressed?: boolean;
+  onPressedChange?: (pressed: boolean) => void;
+  pressedIcon?: ReactNode;
+  variant: KitVariant;
+  size: ButtonSizeName;
+  prependIcon?: ReactNode;
+  appendIcon?: ReactNode;
+  children?: ReactNode;
+}
+
+/** A alternância resolvida: o estado, a troca, a superfície e o conteúdo. */
+export interface PressedLook {
+  /** Se o botão alterna (veio `pressed`, `defaultPressed` ou `onPressedChange`). */
+  toggle: boolean;
+  /** O estado em vigor; `false` fora da alternância. */
+  pressed: boolean;
+  /** Pede a troca (nada fora da alternância). */
+  flip: () => void;
+  /** A superfície em vigor: um degrau acima marcado. */
+  variant: KitVariant;
+  prependIcon: ReactNode;
+  appendIcon: ReactNode;
+  children: ReactNode;
+}
+
+/**
+ * A alternância do `Button` (`pressed`, `defaultPressed`, `onPressedChange`),
+ * pelo `useControllableState`, com o visual do estado: a superfície um degrau
+ * acima e o `pressedIcon` no lugar do ícone (o do início, ou o do fim sem
+ * ele; no `icon` sem os dois, o conteúdo). Sem ícone nenhum, o `pressedIcon`
+ * entra antes do rótulo e, desmarcado, fica invisível no lugar: a largura não
+ * muda ao alternar. `flat` e `plain` sem `pressedIcon` não mostram o estado:
+ * avisa em dev.
+ */
+export function usePressedLook(input: PressedLookInput): PressedLook {
+  const { pressedIcon, variant, size, prependIcon, appendIcon, children } = input;
+  const toggle =
+    input.pressed !== undefined ||
+    input.defaultPressed !== undefined ||
+    input.onPressedChange !== undefined;
+  const [value, setValue] = useControllableState({
+    value: input.pressed,
+    defaultValue: input.defaultPressed ?? false,
+    onChange: input.onPressedChange,
+    name: "Button.pressed",
+  });
+  const pressed = toggle && value;
+  const invisible = toggle && pressedIcon == null && (variant === "flat" || variant === "plain");
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "production" && invisible) {
+      warnOnce(
+        `Button: alternância no \`${variant}\` sem \`pressedIcon\` não mostra o estado marcado. Passe o \`pressedIcon\` ou use \`outlined\`, \`text\` ou \`tonal\`.`,
+      );
+    }
+  }, [invisible, variant]);
+  const base = { prependIcon, appendIcon, children };
+  const icons =
+    !toggle || pressedIcon == null
+      ? base
+      : prependIcon == null && appendIcon != null
+        ? { ...base, appendIcon: pressed ? pressedIcon : appendIcon }
+        : prependIcon == null && size === "icon"
+          ? { ...base, children: pressed ? pressedIcon : children }
+          : {
+              ...base,
+              prependIcon: pressed
+                ? pressedIcon
+                : (prependIcon ?? <span className="invisible inline-flex">{pressedIcon}</span>),
+            };
+  return {
+    toggle,
+    pressed,
+    flip: () => {
+      if (toggle) setValue(!value);
+    },
+    variant: pressed ? pressedVariant[variant] : variant,
+    ...icons,
+  };
+}
+
+/**
+ * Anuncia o sucesso pela região viva única do kit (`useAnnounce`), na subida
+ * do sucesso à vista (inclusive de `undefined` a `true`). Montar já com
+ * sucesso não anuncia.
+ */
+export function useSuccessAnnounce(showSuccess: boolean, label: string): void {
+  const announce = useAnnounce();
+  const wasShowing = useRef(showSuccess);
+  useEffect(() => {
+    if (showSuccess && !wasShowing.current) announce(label);
+    wasShowing.current = showSuccess;
+  }, [showSuccess, label, announce]);
 }

@@ -1,12 +1,4 @@
-import {
-  useEffect,
-  useId,
-  useRef,
-  type ComponentProps,
-  type CSSProperties,
-  type ReactNode,
-  type Ref,
-} from "react";
+import { useId, type ComponentProps, type CSSProperties, type ReactNode, type Ref } from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 
 import {
@@ -14,17 +6,15 @@ import {
   ButtonSiblings,
   buttonSizeTables,
   LoadingContent,
-  pressedIcons,
-  pressedVariant,
   SuccessLayers,
-  usePressed,
+  useSuccessAnnounce,
+  usePressedLook,
   useSuccessVisible,
   type ReasonTooltipProps,
 } from "./button-parts";
 import { buttonHeights, buttonPillRadiusTables, type ButtonSizeName } from "./button-sizes";
 import { cn } from "../../../lib/utils";
 import { useKit, type LinkRenderProps } from "../../../lib/kit-provider";
-import { useAnnounce } from "../../../lib/announcer";
 import { warnOnce } from "../../../lib/dev-warning";
 import { disabledReasonText } from "../../../lib/disabled-reason";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
@@ -486,10 +476,11 @@ export function Button(publicProps: ButtonProps | ButtonLinkProps) {
     nativeButton,
     onKeyUp,
     onClick,
-    pressed: pressedProp,
-    defaultPressed,
-    onPressedChange,
-    pressedIcon,
+    // A alternância sai do `usePressedLook` (que lê `defaults`): fora do `props`.
+    pressed: _pressed,
+    defaultPressed: _defaultPressed,
+    onPressedChange: _onPressedChange,
+    pressedIcon: _pressedIcon,
     "aria-describedby": describedBy,
     ...props
   } = defaults;
@@ -510,40 +501,29 @@ export function Button(publicProps: ButtonProps | ButtonLinkProps) {
   }
   const disabled = Boolean(disabledValue);
   const reason = disabledReasonText(disabledValue);
-  const { toggle, pressed, flip } = usePressed(pressedProp, defaultPressed, onPressedChange);
-  const icons = pressedIcons(pressed ? pressedIcon : undefined, size.fixed, {
-    prependIcon,
-    appendIcon,
-    children,
-  });
+  const look = usePressedLook({ ...defaults, variant, size: size.fixed });
+  const { toggle, pressed } = look;
   const state: ButtonClassState = { loading, success: showSuccess, disabled, pressed };
   // Link só habilitado e parado: desabilitado ou carregando, o botão não navega.
   const asLink = href !== undefined && render === undefined && !disabled && !loading;
   const savedLabel = successLabel ?? messages.saved;
-  // O anúncio sai pela região viva única do kit, na subida do sucesso à vista
-  // (inclusive de `undefined` a `true`). Montar já com sucesso não anuncia.
-  const announce = useAnnounce();
-  const wasShowing = useRef(showSuccess);
-  useEffect(() => {
-    if (showSuccess && !wasShowing.current) announce(savedLabel);
-    wasShowing.current = showSuccess;
-  }, [showSuccess, savedLabel, announce]);
+  useSuccessAnnounce(showSuccess, savedLabel);
   const borderLoading = loading && loadingVariant === "border";
   const content = (
     <ButtonContent
       collapsed={size.collapsed}
-      prependIcon={icons.prependIcon}
-      appendIcon={icons.appendIcon}
+      prependIcon={look.prependIcon}
+      appendIcon={look.appendIcon}
       classNames={classNames}
       state={state}
       spinner={loading && !borderLoading}
       inline={variant === "text" || variant === "plain"}
     >
-      {icons.children}
+      {look.children}
     </ButtonContent>
   );
-  const look = buttonStyle({
-    variant: pressed ? pressedVariant[variant] : variant,
+  const surface = buttonStyle({
+    variant: look.variant,
     color,
     size: size.fixed,
     sizeClassName: size.className,
@@ -570,7 +550,7 @@ export function Button(publicProps: ButtonProps | ButtonLinkProps) {
       nativeButton={asLink ? false : nativeButton}
       onClick={(event) => {
         onClick?.(event);
-        if (!event.defaultPrevented) flip();
+        if (!event.defaultPrevented) look.flip();
       }}
       onKeyUp={(event) => {
         onKeyUp?.(event);
@@ -580,37 +560,16 @@ export function Button(publicProps: ButtonProps | ButtonLinkProps) {
       }}
       render={
         asLink
-          ? (linkProps) =>
-              // As props do Base UI são as de um elemento HTML; o cast duplo
-              // ajusta o tipo ao `LinkRenderProps`, como nas abas.
-              renderLink(href, linkProps.children, {
-                ...(linkProps as unknown as LinkRenderProps),
-                role: undefined,
-                // As props só de `<a>` chegam só aqui, nunca ao `<button>`.
-                ...(target ? { target } : {}),
-                rel: linkRel(rel, target),
-                download,
-                hrefLang,
-                referrerPolicy,
-              })
+          ? linkRender(renderLink, href, { target, rel, download, hrefLang, referrerPolicy })
           : render
       }
       className={cn(
-        look.className,
-        borderLoading && [
-          "motion-loading-border",
-          rounded === "full"
-            ? size.pillRadiusClassName || pillLoadingRadiusClasses[size.fixed]
-            : loadingRadiusClass(rounded ?? "md"),
-          // No `flat` o fio recolorido some sobre o preenchimento sólido: no
-          // movimento reduzido, um contorno interno na cor do texto marca o
-          // carregamento. Só no `flat`; o `outlined` já tem o fio visível.
-          variant === "flat" && "motion-reduce:shadow-[inset_0_0_0_1px_currentColor]",
-        ],
+        surface.className,
+        borderLoading && borderLoadingClass(rounded, size, variant),
         blockClassName,
         className,
       )}
-      style={mergeStyle(look.style, style)}
+      style={mergeStyle(surface.style, style)}
       {...props}
     >
       {borderLoading && <LoadingBorder shape="box" />}
@@ -762,6 +721,47 @@ function useButtonSize(
     iconOnly,
     collapsed: byBreakpoint && iconOnly,
   };
+}
+
+// O traço da borda de carregamento: o raio do botão (o da pílula por
+// breakpoint) e, no `flat`, o contorno interno do movimento reduzido.
+function borderLoadingClass(
+  rounded: KitRounded | undefined,
+  size: ButtonSizeState,
+  variant: KitVariant,
+): string {
+  return cn(
+    "motion-loading-border",
+    rounded === "full"
+      ? size.pillRadiusClassName || pillLoadingRadiusClasses[size.fixed]
+      : loadingRadiusClass(rounded ?? "md"),
+    // No `flat` o fio recolorido some sobre o preenchimento sólido: no
+    // movimento reduzido, um contorno interno na cor do texto marca o
+    // carregamento. Só no `flat`; o `outlined` já tem o fio visível.
+    variant === "flat" && "motion-reduce:shadow-[inset_0_0_0_1px_currentColor]",
+  );
+}
+
+// O `render` do botão que é link: o `linkRenderer` do app com as props do
+// Base UI e as só de `<a>`, que chegam só aqui, nunca ao `<button>`.
+function linkRender(
+  renderLink: ReturnType<typeof useKit>["linkRenderer"],
+  href: string,
+  anchor: Pick<ButtonAnyProps, AnchorOnlyProp>,
+): NonNullable<ButtonPrimitive.Props["render"]> {
+  const { target, rel, download, hrefLang, referrerPolicy } = anchor;
+  return (linkProps) =>
+    // As props do Base UI são as de um elemento HTML; o cast duplo ajusta o
+    // tipo ao `LinkRenderProps`, como nas abas.
+    renderLink(href, linkProps.children, {
+      ...(linkProps as unknown as LinkRenderProps),
+      role: undefined,
+      ...(target ? { target } : {}),
+      rel: linkRel(rel, target),
+      download,
+      hrefLang,
+      referrerPolicy,
+    });
 }
 
 // O `rel` do link: em `_blank`, os tokens dados mais `noopener noreferrer`, sem

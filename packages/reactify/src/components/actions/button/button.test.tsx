@@ -974,6 +974,28 @@ describe("Button de alternância", () => {
     expect(button).toHaveAttribute("aria-pressed", "false");
   });
 
+  it("sem ícone, o pressedIcon guarda o lugar invisível desmarcado: a largura não muda", async () => {
+    render(
+      <Button defaultPressed={false} pressedIcon={<CheckIcon data-testid="marcado" aria-hidden />}>
+        Seguir pedido
+      </Button>,
+    );
+    expect(screen.getByTestId("marcado").parentElement).toHaveClass("invisible");
+    await userEvent.click(screen.getByRole("button", { name: "Seguir pedido" }));
+    expect(screen.getByTestId("marcado").parentElement).not.toHaveClass("invisible");
+  });
+
+  it("flat em alternância sem pressedIcon avisa que o estado não aparece", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <Button variant="flat" defaultPressed={false}>
+        Seguir pedido
+      </Button>,
+    );
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("sem `pressedIcon`"));
+    error.mockRestore();
+  });
+
   it("pressedIcon toma o lugar do ícone no botão só de ícone marcado", async () => {
     render(
       <Button
