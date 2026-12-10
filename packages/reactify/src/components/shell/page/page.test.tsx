@@ -221,6 +221,15 @@ describe("Page — título e fio do cabeçalho", () => {
     rerender(<Page title="Pedidos" divider="none" />);
     expect(header()).not.toHaveClass("border-b");
   });
+
+  it("KitDefaults Page.divider vale para a Page sem divider", () => {
+    render(
+      <KitDefaults value={{ Page: { divider: "none" } }}>
+        <Page title="Pedidos" />
+      </KitDefaults>,
+    );
+    expect(document.querySelector("[data-slot='page-header']")).not.toHaveClass("border-b");
+  });
 });
 
 describe("Page — barra de salvar", () => {
