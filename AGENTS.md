@@ -189,6 +189,11 @@ porta é erro: não mude uma em um arquivo só.
   por `formatPlural`, tempos que a pessoa percebe em
   `KitDefaults.Timing` e props de subpeça por `slotProps` (`SlotProps`,
   `mergeSlotProps`, de `lib/customization`). Visibilidade na tela por `useInView` (`observeIntersection` interno), nunca `IntersectionObserver` próprio; rolador e rolar ao topo por `useShellGeometry`.
+- **Estado que muda com frequência** (rota, aberto/fechado, seleção, hover) fica
+  em contexto próprio ou store com seletor, nunca no contexto geral lido por
+  muitas peças (`KitContext`, `AppShellContext`): uma mudança pequena não
+  renderiza a interface inteira. A rota sai do `useCurrentPath()`, não do
+  `useKit()`.
 - **Família de dados.** As peças de dados usam os mesmos nomes: `items`,
   `getItemId` e `onItemClick` (e `itemHref` para outra página); "row" fica só
   na parte visual (`row`, `rowClassName`). Peça com busca, ordem ou página no
