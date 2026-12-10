@@ -157,7 +157,9 @@ export function CodeBlock(props: CodeBlockProps) {
         // Com título, o código se chama pelo título; sem ele, "Código" e a linguagem.
         aria-labelledby={titled ? titleId : undefined}
         aria-label={titled ? undefined : messages.codeBlock(language)}
-        className={classNames?.content}
+        // O papel `code` (mono, 14/22) no lugar do `text-meta` e do
+        // `leading-relaxed` do primitivo.
+        className={cn("text-code", classNames?.content)}
       >
         {lines.map((line, index) => (
           <CodeBlockLine key={index} className={classNames?.line}>
