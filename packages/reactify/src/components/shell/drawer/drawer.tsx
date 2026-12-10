@@ -32,6 +32,7 @@ import { cn } from "../../../lib/utils";
 import { renderDrawerBody, renderTemporaryDrawer } from "./drawer-body";
 import { DrawerRail } from "./drawer-rail";
 import { edgeClass, insetPanelClass, openWidthClass, panelClass } from "./drawer-styles";
+import { useDrawerSwipe } from "./use-drawer-swipe";
 
 /**
  * As partes da Drawer, para `classNames`: `header`, `content` (a área que
@@ -126,6 +127,20 @@ export interface DrawerProps
    * foco e o botão expandem (o teclado continua chegando nos itens).
    */
   expandOnHover?: boolean;
+  /**
+   * Na temporária, arrastar na tela abre a drawer: da esquerda para a direita
+   * a `start`, da direita para a esquerda a `end`. Só toque, com trava de
+   * direção (o vertical segue rolando), fora de campo de texto e de área que
+   * rola na horizontal; o painel segue o dedo e fica aberto ao soltar depois
+   * de ~40% da largura ou num arrasto rápido (com movimento reduzido, só
+   * decide ao soltar). O toque que nasce a menos de `edgeOffset` px da borda
+   * (padrão `24`) fica com o "voltar" do sistema. Padrão: ligado na
+   * temporária do `AppShell` no celular; fora disso, `true` liga.
+   *
+   * @example
+   * <Drawer mode="temporary" swipeToOpen={{ edgeOffset: 32 }} />
+   */
+  swipeToOpen?: boolean | { edgeOffset?: number };
   /**
    * Na temporária, se está aberta; no rail, se a expansão está fixa (empurra
    * o conteúdo). Na permanente, ignorado. Sem ela, estado interno.
@@ -246,6 +261,7 @@ export function Drawer(allProps: DrawerProps) {
     location = "start",
     mode: responsiveMode = "permanent",
     expandOnHover = true,
+    swipeToOpen,
     open: ownOpen,
     defaultOpen = false,
     onOpenChange,
@@ -331,6 +347,19 @@ export function Drawer(allProps: DrawerProps) {
   // permanente, o painel da temporária (os dois com o `ref` de quem usa) e o
   // painel que expande do rail (o `ref` fica na raiz dele).
   const [panel, setPanel] = useScopeElement<HTMLElement>(mode === "rail" ? undefined : rest.ref);
+  // Arrastar para abrir: só na temporária; ligado por padrão no celular do shell.
+  useDrawerSwipe({
+    enabled:
+      mode === "temporary" &&
+      swipeToOpen !== false &&
+      (swipeToOpen !== undefined || shell?.isMobile === true),
+    location,
+    open,
+    setOpen,
+    panel,
+    scroller: shell?.mainRef,
+    edgeOffset: typeof swipeToOpen === "object" ? swipeToOpen.edgeOffset : undefined,
+  });
   const panelContainer = breakpointsOf !== "screen" && "@container";
   const body = (collapsed: boolean, toggle?: ReactNode, close?: ReactNode) =>
     renderDrawerBody(

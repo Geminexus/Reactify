@@ -140,7 +140,7 @@ const valueKeys: ValueKeys = {
   DateField: {},
   DescriptionList: { layout: false, columns: false, density: true },
   Dialog: { size: false, mobile: false, fullscreen: false, closable: false },
-  Drawer: { mode: false, expandOnHover: false, submenu: false },
+  Drawer: { mode: false, expandOnHover: false, submenu: false, swipeToOpen: false },
   EmptyState: { frame: false, headingLevel: false },
   Field: {
     variant: ["outlined", "solo"],

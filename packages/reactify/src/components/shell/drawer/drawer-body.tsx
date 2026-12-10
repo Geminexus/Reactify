@@ -152,6 +152,7 @@ type DrawerOwnKeys = Pick<
   | "location"
   | "mode"
   | "expandOnHover"
+  | "swipeToOpen"
   | "open"
   | "defaultOpen"
   | "onOpenChange"

@@ -269,7 +269,7 @@ export interface KitComponentDefaults {
   >;
   Drawer: PickDefaults<
     DrawerProps,
-    "mode" | "expandOnHover" | "submenu" | "className" | "classNames"
+    "mode" | "expandOnHover" | "submenu" | "swipeToOpen" | "className" | "classNames"
   >;
   /**
    * O vazio do `EmptyState` e os quadros do vazio e do erro que o
