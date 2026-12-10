@@ -8,6 +8,9 @@ import { cn } from "../lib/utils";
  * desliza. Prefira as `Tabs` de `components/navigation/tabs` (lista por
  * config, contagem, rolagem com botões nas pontas); use o primitivo para abas
  * verticais ou o trilho segmentado (`default`).
+ *
+ * Primitivo `owned`: não acompanha o shadcn (o indicador que desliza, a variante
+ * `pill` e o visual do kit divergem demais da cópia dele).
  */
 function Tabs({ className, orientation = "horizontal", ...props }: TabsPrimitive.Root.Props) {
   return (
