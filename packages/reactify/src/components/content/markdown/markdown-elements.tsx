@@ -396,7 +396,7 @@ function MarkdownCode({ node }: ElementProps) {
 function MarkdownTable({ children }: ElementProps) {
   const { slots, classNames } = useContext(MarkdownCustomizationContext);
   return renderSlot(slots?.table, { children }, () => (
-    <ScrollFrame className={classNames?.tableFrame}>
+    <ScrollFrame className={classNames?.tableFrame} borderClassName={classNames?.tableBorder}>
       <table className={cn("w-full border-collapse text-left text-meta", classNames?.table)}>
         {children}
       </table>
@@ -408,14 +408,25 @@ function MarkdownTable({ children }: ElementProps) {
 // setas rolam), uma região com nome, para o teclado alcançar o que não cabe.
 // A ponta que esconde coluna esmaece (a máscara do ButtonToggle) e se marca em
 // `data-scroll-start` e `data-scroll-end`.
-function ScrollFrame({ children, className }: { children: ReactNode; className?: string }) {
+function ScrollFrame({
+  children,
+  className,
+  borderClassName,
+}: {
+  children: ReactNode;
+  className?: string;
+  borderClassName?: string;
+}) {
   const { messages } = useKit();
   const [frame, setFrame] = useState<HTMLDivElement | null>(null);
   const { edges, measure } = useOverflowEdges(frame, children);
   const scrolls = edges.start || edges.end;
   return (
     // O fio fica numa caixa de fora: a máscara esmaece só o que rola, não a borda.
-    <div data-slot="markdown-table-border" className="max-w-full rounded-xl border border-border">
+    <div
+      data-slot="markdown-table-border"
+      className={cn("max-w-full rounded-xl border border-border", borderClassName)}
+    >
       <div
         ref={setFrame}
         data-slot="markdown-table-frame"

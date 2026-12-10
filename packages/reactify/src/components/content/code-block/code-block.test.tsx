@@ -1,6 +1,6 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ThemeRegistration } from "shiki/core";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
 import type { CodeTheme } from "../../../lib/highlighter";
@@ -139,5 +139,27 @@ describe("CodeBlock: classNames", () => {
     expect(header).toHaveClass("custom-head");
     expect(header).toHaveClass("custom-own-head");
     expect(container.querySelector("[data-slot=code-block-line]")).toHaveClass("custom-line");
+  });
+});
+
+describe("CodeBlock: slotProps.copy", () => {
+  it("onClick roda ao clicar em copiar e variant chega ao botão", async () => {
+    const onClick = vi.fn();
+    // O jsdom não tem área de transferência: o botão a chama depois do `onClick`.
+    vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText: () => Promise.resolve() } });
+    render(
+      <CodeBlock
+        code="echo ok"
+        language="bash"
+        slotProps={{ copy: { onClick, variant: "outline" } }}
+      />,
+    );
+
+    const copy = await screen.findByRole("button", { name: "Copiar código" });
+    fireEvent.click(copy);
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(copy).toHaveAttribute("data-variant", "outline");
+    vi.unstubAllGlobals();
   });
 });

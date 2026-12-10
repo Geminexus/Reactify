@@ -834,26 +834,44 @@ export function Card(allProps: CardProps) {
               </div>
             </div>
             {loading && (
-              // A camada recorta a barra na curva do quadro e não toma o clique.
-              <div
-                className={cn(
-                  "pointer-events-none absolute inset-0 overflow-hidden",
-                  framed && innerRadius,
-                  classNames?.loader,
-                )}
-              >
-                <Progress
-                  {...mergeSlotProps<CardSlotProps["progress"]>(
-                    { size: "sm", className: "gap-0", classNames: { track: "rounded-none" } },
-                    slotProps?.progress,
-                  )}
-                />
-              </div>
+              <CardLoader
+                framed={framed}
+                className={classNames?.loader}
+                progressProps={slotProps?.progress}
+              />
             )}
           </Root>
         )}
       </CardLayoutState>
     </CardScope>
+  );
+}
+
+// A camada recorta a barra na curva do quadro e não toma o clique.
+function CardLoader({
+  framed,
+  className,
+  progressProps,
+}: {
+  framed: boolean;
+  className?: string;
+  progressProps?: Partial<CardSlotProps["progress"]>;
+}) {
+  return (
+    <div
+      className={cn(
+        "pointer-events-none absolute inset-0 overflow-hidden",
+        framed && innerRadius,
+        className,
+      )}
+    >
+      <Progress
+        {...mergeSlotProps<CardSlotProps["progress"]>(
+          { size: "sm", className: "gap-0", classNames: { track: "rounded-none" } },
+          progressProps,
+        )}
+      />
+    </div>
   );
 }
 

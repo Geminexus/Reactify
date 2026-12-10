@@ -9,11 +9,13 @@ import { closePartialMarkdown } from "./close-partial-markdown";
 import {
   Markdown,
   markdownParts,
+  markdownStates,
   type MarkdownPart,
   type MarkdownProps,
   type MarkdownSlotVars,
 } from "./markdown";
 import { KitDefaults } from "../../../lib/kit-defaults";
+import { checkSlotsAndAttrs } from "../../../test/piece-contract";
 import { KitProvider, type LinkRenderer } from "../../../lib/kit-provider";
 
 /** Texto de todos os blocos de código renderizados. */
@@ -644,11 +646,41 @@ describe("Markdown: classNames", () => {
   });
 });
 
+describe("Markdown: guarda dos elementos renderizados", () => {
+  it("data-slot e data-* da tabela e do bloco de código seguem o contrato", async () => {
+    render(<Markdown>{`${invoiceTable}\n\n\`\`\`ts\nconst total = 42;\n\`\`\``}</Markdown>);
+    // Espera o renderizador (lazy) e o bloco de código desenhados.
+    await screen.findByRole("button", { name: "Copiar código" });
+    expect(document.querySelector("[data-slot=markdown-table-frame]")).not.toBeNull();
+
+    const violations = checkSlotsAndAttrs(
+      {
+        slot: "markdown",
+        parts: markdownParts,
+        states: markdownStates,
+        subpieceSlots: ["code-block", "button"],
+        internalAttrs: [
+          "data-variant",
+          "data-size",
+          "data-copied",
+          "data-wrap",
+          "data-numbered",
+          "data-base-ui-focusable",
+          "data-base-ui-tooltip-trigger",
+          "data-rootownerid",
+        ],
+      },
+      "markdown",
+    );
+    expect(violations, violations.join("\n")).toEqual([]);
+  });
+});
+
 describe("Markdown: contrato das partes", () => {
-  it("as variáveis dos slots têm as chaves das partes, menos tableFrame", () => {
+  it("as variáveis dos slots têm as chaves das partes, menos as molduras da tabela", () => {
     // `tableFrame` é a moldura do kit: sem slot (o slot `table` a embrulha).
     type Keys = keyof MarkdownSlotVars;
-    type SlotParts = Exclude<MarkdownPart, "tableFrame">;
+    type SlotParts = Exclude<MarkdownPart, "tableFrame" | "tableBorder">;
     const exact: [Keys] extends [SlotParts] ? ([SlotParts] extends [Keys] ? true : false) : false =
       true;
     expect(exact).toBe(true);

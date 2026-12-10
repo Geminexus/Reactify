@@ -100,8 +100,19 @@ function createProbe(): { probe: RootProbe; pointerEnter: ReturnType<typeof vi.f
   return { probe, pointerEnter };
 }
 
-/** Checagens 2 e 3 sobre o que está no documento agora. */
-function checkSlotsAndAttrs(contract: PieceContract, label: string): string[] {
+/**
+ * Checagens 2 e 3 sobre o que está no documento agora. Exportada para a peça
+ * que desenha depois de um `await` (o `Markdown`, com o renderizador sob
+ * demanda): renderize, espere, e chame `checkSlotsAndAttrs(contrato, "rótulo")`;
+ * o resultado vazio é a peça em ordem.
+ */
+export function checkSlotsAndAttrs(
+  contract: Pick<
+    PieceContract,
+    "slot" | "parts" | "states" | "internalSlots" | "internalAttrs" | "subpieceSlots"
+  >,
+  label: string,
+): string[] {
   const violations: string[] = [];
   const subpieces = contract.subpieceSlots ?? [];
   const prefixes = [contract.slot, ...subpieces];

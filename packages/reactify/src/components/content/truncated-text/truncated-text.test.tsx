@@ -80,6 +80,23 @@ describe("TruncatedText", () => {
     expect(tooltip).toHaveClass("custom-tip-defaults", "custom-tip-instance");
   });
 
+  it("slotProps.tooltip soma a classe ao balão e passa o alinhamento", async () => {
+    stubWidths(400, 120);
+    render(
+      <TruncatedText
+        text="Caneca esmaltada"
+        classNames={{ tooltip: "custom-tip" }}
+        slotProps={{ tooltip: { className: "slot-tip", align: "start" } }}
+      />,
+    );
+
+    await userEvent.hover(screen.getByText("Caneca esmaltada"));
+
+    const tooltip = await screen.findByText("Caneca esmaltada", { selector: "div" });
+    expect(tooltip).toHaveClass("custom-tip", "slot-tip");
+    expect(tooltip.closest("[data-align]")).toHaveAttribute("data-align", "start");
+  });
+
   it("honra o data-slot de quem usa a peça e mantém o padrão sem ele", () => {
     const { rerender } = render(<TruncatedText text="Mercado Central" />);
     expect(screen.getByText("Mercado Central")).toHaveAttribute("data-slot", "truncated-text");

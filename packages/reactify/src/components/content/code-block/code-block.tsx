@@ -1,7 +1,12 @@
-import { useId, type ComponentPropsWithRef, type ReactNode } from "react";
+import { useId, type ComponentProps, type ComponentPropsWithRef, type ReactNode } from "react";
 
 import { useHighlightedCode } from "../../../hooks/use-highlighted-code";
-import type { ClassNames } from "../../../lib/customization";
+import {
+  mergeSlotProps,
+  type ClassNames,
+  type SlotProps,
+  type StateAttribute,
+} from "../../../lib/customization";
 import type { CodeTheme } from "../../../lib/highlighter";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
@@ -16,9 +21,32 @@ import {
   CodeBlockTitle,
 } from "../../../primitives/code-block";
 
+/** Os atributos `data-*` estáveis do CodeBlock (`StateAttribute`). */
+export const codeBlockStates = [
+  {
+    part: "copy",
+    attr: "data-copied",
+    when: "O código acabou de ser copiado (volta sozinho depois de 2 s).",
+  },
+  { part: "content", attr: "data-wrap", when: "Quebra de linha ligada (`wrap`)." },
+  { part: "content", attr: "data-numbered", when: "Linhas numeradas (`lineNumbers`)." },
+] as const satisfies readonly StateAttribute<CodeBlockPart>[];
+
 /** As partes internas do CodeBlock que aceitam classe própria. */
 export const codeBlockParts = ["header", "title", "actions", "copy", "content", "line"] as const;
 export type CodeBlockPart = (typeof codeBlockParts)[number];
+
+/** A subpeça do kit que o bloco desenha, para o `slotProps`. */
+export interface CodeBlockSlotProps {
+  /**
+   * O botão de copiar: `variant` e `onClick` (roda antes de copiar, para o app
+   * registrar o uso). O `className` fica em `classNames.copy`.
+   */
+  copy: {
+    variant?: ComponentProps<typeof CodeBlockCopyButton>["variant"];
+    onClick?: ComponentProps<typeof CodeBlockCopyButton>["onClick"];
+  };
+}
 
 export interface CodeBlockProps
   extends Omit<ComponentPropsWithRef<"div">, "title" | "children">, KitCommonProps {
@@ -51,6 +79,13 @@ export interface CodeBlockProps
   className?: string;
   /** Classes por parte (`codeBlockParts`). */
   classNames?: ClassNames<CodeBlockPart>;
+  /**
+   * Props da subpeça `copy` (`CodeBlockSlotProps`), somadas às do kit.
+   *
+   * @example
+   * <CodeBlock code={cmd} slotProps={{ copy: { onClick: () => track("copiou") } }} />
+   */
+  slotProps?: SlotProps<CodeBlockSlotProps>;
 }
 
 /**
@@ -80,6 +115,7 @@ export function CodeBlock(props: CodeBlockProps) {
     theme,
     className,
     classNames,
+    slotProps,
     ...rest
   } = useKitDefaults("CodeBlock", props);
   const { messages } = useKit();
@@ -91,6 +127,7 @@ export function CodeBlock(props: CodeBlockProps) {
     <CodeBlockActions className={classNames?.actions}>
       {extraActions}
       <CodeBlockCopyButton
+        {...mergeSlotProps<CodeBlockSlotProps["copy"]>(undefined, slotProps?.copy)}
         value={code}
         // O nome da parte `copy`, no prefixo da raiz.
         data-slot="code-block-copy"
