@@ -224,10 +224,7 @@ export function ItemCount({ item, className }: { item: NavCounts; className?: st
 export function Count({ value, hidden = false }: { value: number; hidden?: boolean }) {
   const { formatCount } = useFormat();
   return (
-    <span
-      aria-hidden={hidden || undefined}
-      className="rounded-full bg-muted px-1.5 text-count text-foreground"
-    >
+    <span aria-hidden={hidden || undefined} className="rounded-full bg-muted px-1.5 text-count">
       {badgeText(value, formatCount)}
     </span>
   );
