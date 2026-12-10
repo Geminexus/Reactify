@@ -30,7 +30,12 @@ function AppHeader(): ReactElement {
       }
     >
       <Stack direction="horizontal" gap="sm" align="center" className="w-full">
-        <Button size="icon" aria-label="Voltar" onClick={() => void navigate(-1)}>
+        <Button
+          size="icon"
+          aria-label="Voltar"
+          className="md:size-(--density-comfortable-field-height)"
+          onClick={() => void navigate(-1)}
+        >
           <Icon name="chevronLeft" />
         </Button>
         {/* O kit não tem largura no campo: a busca fica mais estreita pela classe. */}

@@ -20,6 +20,13 @@
   --text-heading--font-weight: 400;
   --text-display--font-weight: 400;
 
+  /* Texto de interface (menu, botão, campo) e de leitura um degrau acima do
+     kit: 15 e 16px antes da escala, como o protótipo. */
+  --text-ui: calc(0.9375rem * var(--kit-scale));
+  --text-ui--line-height: calc(1.375rem * var(--kit-scale));
+  --text-body: calc(1rem * var(--kit-scale));
+  --text-body--line-height: calc(1.5rem * var(--kit-scale));
+
   /* Densidade confortável mais alta no desktop: campo e item de menu (aba,
      nav, menu) com 48px, como o protótipo. No celular, o kit já dá 51px. */
   @variant md {

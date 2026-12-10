@@ -3,8 +3,12 @@ import { createKit, type KitDefaults } from "@geminexus/reactify";
 // Padrões das peças: botão e campo em pílula (o chip já sai em pílula do kit),
 // botão no maior tamanho e campo na densidade confortável.
 const defaults: KitDefaults = {
-  Button: { rounded: "full", size: "lg" },
+  // O kit para o botão em 40px no desktop (o `lg`); a classe o leva aos 48px
+  // da densidade confortável do app (ver `theme.css`).
+  Button: { rounded: "full", size: "lg", className: "md:h-(--density-comfortable-field-height)" },
   Field: { rounded: "full", density: "comfortable" },
+  // Categoria do menu mais apagada que o texto de apoio: 75% do tom.
+  Drawer: { classNames: { sectionLabel: "text-muted-foreground/75" } },
 };
 
 // Bases do playground: a marca, as duas famílias e o raio. Anton nos títulos
