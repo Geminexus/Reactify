@@ -9,6 +9,7 @@ import { DEFAULT_SUCCESS_MS as SUCCESS_VISIBLE_MS } from "../../../lib/timing-de
 import { Button, type ButtonProps } from "./button";
 import { KitProvider, type LinkRenderProps } from "../../../lib/kit-provider";
 import { KitDefaults } from "../../../lib/kit-defaults";
+import { Tooltip } from "../../overlay/tooltip/tooltip";
 import { ResponsiveScopeProvider } from "../../../lib/responsive-scope";
 import { matchesWidth, stubMatchMedia } from "../../../test/match-media";
 
@@ -531,6 +532,19 @@ describe("Button com variant, color e ícones", () => {
 });
 
 describe("Button customização", () => {
+  it("dentro de uma dica, o data-slot e o aria-pressed do app ficam", () => {
+    render(
+      <KitProvider>
+        <Tooltip content="Mostra o valor">
+          <Button aria-pressed={false}>Mostrar</Button>
+        </Tooltip>
+      </KitProvider>,
+    );
+    const button = screen.getByRole("button", { name: "Mostrar" });
+    expect(button).toHaveAttribute("data-slot", "button");
+    expect(button).toHaveAttribute("aria-pressed", "false");
+  });
+
   it("classNames.prependIcon chega na casa do ícone, e defaults.Button.className soma na raiz", () => {
     render(
       <KitDefaults value={{ Button: { className: "custom-defaults" } }}>

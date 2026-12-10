@@ -531,14 +531,18 @@ export function Button(publicProps: ButtonProps | ButtonLinkProps) {
   });
   const button = (
     <ButtonPrimitive
+      // As props do app (e as que o gatilho de uma dica ou de um menu junta)
+      // vêm antes: o `data-slot` e os `data-*` de estado são do kit.
+      {...props}
       data-slot="button"
       data-variant={variant}
       data-color={color}
       data-loading={loading || undefined}
       data-success={showSuccess || undefined}
       data-pressed={pressed || undefined}
-      aria-pressed={toggle ? pressed : undefined}
-      aria-busy={loading || undefined}
+      // Só quando a peça decide: senão vale o `aria-pressed`/`aria-busy` do app.
+      {...(toggle ? { "aria-pressed": pressed } : {})}
+      {...(loading ? { "aria-busy": true } : {})}
       aria-describedby={
         [describedBy, reason === undefined ? undefined : reasonId].filter(Boolean).join(" ") ||
         undefined
@@ -570,7 +574,6 @@ export function Button(publicProps: ButtonProps | ButtonLinkProps) {
         className,
       )}
       style={mergeStyle(surface.style, style)}
-      {...props}
     >
       {borderLoading && <LoadingBorder shape="box" />}
       {success === undefined ? (
