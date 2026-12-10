@@ -1,3 +1,4 @@
+import { createRef } from "react";
 import { render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -20,6 +21,20 @@ describe("Card como seção", () => {
     expect(screen.getByRole("region", { name: "Itens" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 3, name: "Itens" })).toBeInTheDocument();
   });
+
+  it.each([1, 6] as const)(
+    "headingLevel %i dá o heading do nível e o ref recebe a seção",
+    (level) => {
+      const ref = createRef<HTMLElement>();
+      render(
+        <Card ref={ref} title="Pedidos do dia" headingLevel={level}>
+          conteúdo
+        </Card>,
+      );
+      expect(screen.getByRole("heading", { level, name: "Pedidos do dia" })).toBeInTheDocument();
+      expect(ref.current?.tagName).toBe("SECTION");
+    },
+  );
 
   it("sem headingLevel, não há region", () => {
     render(<Card title="Itens">conteúdo</Card>);

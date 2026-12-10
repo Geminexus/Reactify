@@ -1,4 +1,4 @@
-import { Children, useId, type ComponentProps, type ReactNode } from "react";
+import { Children, useId, type ComponentProps, type ReactNode, type Ref } from "react";
 
 import { cn } from "../../../lib/utils";
 import {
@@ -29,8 +29,10 @@ import {
   surfaceProps,
   type DensityStep,
   type KitColor,
+  type HeadingLevel,
   type KitDensity,
 } from "../../../foundations/vocabulary";
+import { headingTag } from "../../../lib/heading";
 
 export type CardVariant = "outlined" | "flat" | "tonal" | "plain";
 
@@ -107,7 +109,7 @@ export interface CardSlotProps {
 }
 
 export interface CardProps
-  extends Omit<ComponentProps<"div">, "title" | "className" | "children">, KitCommonProps {
+  extends Omit<ComponentProps<"section">, "title" | "className" | "children">, KitCommonProps {
   /**
    * De onde vêm os breakpoints do conteúdo (`hide`, valores por breakpoint).
    * Padrão: segue o escopo de fora (a tela, ou o painel, drawer ou diálogo em
@@ -130,11 +132,12 @@ export interface CardProps
    */
   variant?: CardVariant;
   /**
-   * Nível do título (`2`, `3` ou `4`). Com ele, o `title` vai num heading e a
-   * raiz vira `<section>` nomeada por ele (landmark `region`). Sem ele, a raiz
-   * é um `div` e o título, um `div`.
+   * Nível do título (`1` a `6`). Com ele, o `title` vai num heading (`h1`–`h6`)
+   * e a raiz vira `<section>` nomeada por ele (landmark `region`). Sem ele, a
+   * raiz é um `div` e o título, um `div`. Por isso as props nativas e o `ref`
+   * são os de `HTMLElement` (`ComponentProps<"section">`), que servem aos dois.
    */
-  headingLevel?: 2 | 3 | 4;
+  headingLevel?: HeadingLevel;
   /** Ações alinhadas ao título, no cabeçalho (por exemplo, uma `ActionBar`). */
   headerActions?: ReactNode;
   /**
@@ -682,7 +685,7 @@ export function Card(allProps: CardProps) {
   const framed = variant !== "plain";
   const hasHeader = hasTitle || subtitle != null || headerActions != null || prependIcon != null;
   const Root = headingLevel ? "section" : "div";
-  const Title = headingLevel ? (["h2", "h3", "h4"] as const)[headingLevel - 2] : "div";
+  const Title = headingLevel ? headingTag(headingLevel) : "div";
   const titleContent = linked
     ? renderLink(href, titleText, {
         "data-slot": "card-link",
@@ -749,7 +752,9 @@ export function Card(allProps: CardProps) {
         {(resolved) => (
           <Root
             {...rest}
-            ref={breakpointsOf === "container" ? setElement : rest.ref}
+            // A raiz é `section` ou `div`; o JSX pede o `ref` do `div`, e o de
+            // `HTMLElement` (o tipo público) serve aos dois.
+            ref={(breakpointsOf === "container" ? setElement : rest.ref) as Ref<HTMLDivElement>}
             data-slot="card"
             data-variant={variant}
             data-layout={resolved.layout}
