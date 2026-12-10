@@ -18,10 +18,10 @@ export function CodeSystemToggle(): ReactElement {
         value={[system.value]}
         onValueChange={(value) => value[0] && setSystem(value[0])}
         mandatory
-        // Os três dividem a largura da drawer, com pouco respiro, como o protótipo.
+        // Os três dividem a largura da drawer, com pouco respiro e o texto de
+        // interface (o confortável usa o de título e não cabe), como o protótipo.
         className="w-full"
-        density="default"
-        classNames={{ item: "flex-1 px-2" }}
+        classNames={{ track: "w-full", item: "flex-1 px-2 text-ui" }}
       />
     </Stack>
   );
