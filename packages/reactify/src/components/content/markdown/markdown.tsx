@@ -286,6 +286,7 @@ export function Markdown(props: MarkdownProps) {
     externalLinks = "new-tab",
     ...rest
   } = useKitDefaults("Markdown", props);
+  const codeBlockProps = slotProps?.codeBlock;
   const allowedKey = allowedImageOrigins.join(" ");
   const { messages, linkRenderer } = useKit();
   const externalLabel = messages.externalImage;
