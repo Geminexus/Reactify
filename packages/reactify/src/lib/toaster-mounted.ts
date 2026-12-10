@@ -58,3 +58,26 @@ export function toasterHostActionDuration(): number | undefined {
   }
   return longest;
 }
+
+// O `actionPlacement` de cada host, na ordem de montagem: vale o do último
+// que configurou.
+const mountedActionPlacements: { actionPlacement?: "start" | "end" }[] = [];
+
+/** Registra o `actionPlacement` de um host montado; devolve a função que o desregistra. Interno. */
+export function registerToasterActionPlacement(actionPlacement?: "start" | "end"): () => void {
+  const entry = { actionPlacement };
+  mountedActionPlacements.push(entry);
+  return () => {
+    const index = mountedActionPlacements.indexOf(entry);
+    if (index >= 0) mountedActionPlacements.splice(index, 1);
+  };
+}
+
+/** O `actionPlacement` do último host montado que o configurou, ou `undefined`. */
+export function toasterHostActionPlacement(): "start" | "end" | undefined {
+  for (let i = mountedActionPlacements.length - 1; i >= 0; i--) {
+    const value = mountedActionPlacements[i]?.actionPlacement;
+    if (value !== undefined) return value;
+  }
+  return undefined;
+}

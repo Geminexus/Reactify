@@ -49,6 +49,21 @@ describe("Toast", () => {
     await waitFor(() => expect(screen.queryByText("Cliente salvo")).not.toBeInTheDocument());
   });
 
+  it("actionPlacement end alinha a ação ao fim e expõe o data-*", async () => {
+    render(<Toaster />);
+
+    act(() => {
+      toast("Pedido arquivado", {
+        action: { label: "Desfazer", onSelect: () => {} },
+        actionPlacement: "end",
+      });
+    });
+
+    const button = await screen.findByRole("button", { name: "Desfazer" });
+    expect(button.closest("[data-slot='toast']")).toHaveAttribute("data-action-placement", "end");
+    expect(button.closest("[data-slot='toast-action']")).toHaveClass("justify-end");
+  });
+
   it("toast.promise mostra o texto de carregando e depois o de sucesso", async () => {
     render(<Toaster />);
     const upload = deferred<{ total: number }>();

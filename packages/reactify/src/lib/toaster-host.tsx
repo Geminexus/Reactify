@@ -4,7 +4,11 @@ import type { ToasterProps as SonnerToasterProps } from "sonner";
 import { Toaster as ToasterPrimitive } from "../primitives/sonner";
 import type { Responsive } from "./breakpoints";
 import { useOptionalTheme } from "./theme";
-import { registerToasterActionDuration, ToasterMountedContext } from "./toaster-mounted";
+import {
+  registerToasterActionDuration,
+  registerToasterActionPlacement,
+  ToasterMountedContext,
+} from "./toaster-mounted";
 import { useResponsiveValue } from "./use-container-display";
 
 export type ToastPosition = NonNullable<SonnerToasterProps["position"]>;
@@ -40,6 +44,14 @@ export interface ToasterProps extends Omit<SonnerToasterProps, "position"> {
    * @example <KitProvider toaster={{ actionDuration: 10000 }}>
    */
   actionDuration?: number;
+  /**
+   * Onde fica o botão de ação do toast: `"start"` (padrão) no início, ou
+   * `"end"` no fim da linha (à direita no LTR), abaixo da descrição. A opção
+   * `actionPlacement` do `toast(...)` e a chave `Toast` dos padrões vencem este valor.
+   *
+   * @example <KitProvider toaster={{ actionPlacement: "end" }}>
+   */
+  actionPlacement?: "start" | "end";
 }
 
 // O que cobre cada borda quando não há casca publicando as variáveis.
@@ -83,6 +95,7 @@ export function ToasterHost({
   offset,
   mobileOffset,
   actionDuration,
+  actionPlacement,
   ...props
 }: ToasterProps) {
   // Mesma guarda do primitivo: um host de dentro do provider não registra.
@@ -91,6 +104,10 @@ export function ToasterHost({
     if (mountedByProvider) return;
     return registerToasterActionDuration(actionDuration);
   }, [mountedByProvider, actionDuration]);
+  useLayoutEffect(() => {
+    if (mountedByProvider) return;
+    return registerToasterActionPlacement(actionPlacement);
+  }, [mountedByProvider, actionPlacement]);
   const kitTheme = useOptionalTheme()?.resolvedTheme;
   // O sonner escolhe a lista e o lado da animação pelo `position`: muda a
   // árvore, então resolve por JS, pela tela (o host fica fora de todo contêiner).
