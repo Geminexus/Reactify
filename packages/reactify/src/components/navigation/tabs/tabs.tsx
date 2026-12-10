@@ -325,32 +325,7 @@ export function Tabs(allProps: TabsProps) {
   const { mdAndUp } = useContainerDisplay(root);
   const vertical = direction === "vertical" && mdAndUp;
   useIgnoredAlignWarning(align, grow);
-  // A lista é a região que rola do mecanismo único: mede as pontas, esmaece,
-  // dá o passo alinhado a uma aba e traz a ativa à vista. Não vira parada de
-  // Tab: as abas já são focáveis e as setas do teclado as percorrem.
-  const {
-    regionProps: { ref: setList, className: regionClass, ...regionData },
-    edges,
-    scrollStep,
-    reveal,
-  } = useScrollRegion({ content: tabs, itemSelector: '[role="tab"]', focusable: false });
-  const [list, setListNode] = useState<HTMLDivElement | null>(null);
-  const listRef = useCallback(
-    (node: HTMLDivElement | null) => {
-      setListNode(node);
-      setList(node);
-    },
-    [setList],
-  );
-
-  // Na montagem e a cada troca (clique, teclado ou `value` de fora), a aba
-  // ativa entra na vista rolando só a lista: o `scrollIntoView` rolaria a
-  // página e deixaria a aba sob a `AppBar`.
-  useLayoutEffect(() => {
-    if (!list) return;
-    const active = list.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
-    if (active) reveal(active);
-  }, [activeValue, list, reveal]);
+  const { listRef, regionClass, regionData, edges, scrollStep } = useTabsScroll(tabs, activeValue);
 
   const { listState, tabState, scrollButtonClass } = classStates(vertical, activeValue, classNames);
 
@@ -458,6 +433,40 @@ export function Tabs(allProps: TabsProps) {
       )}
     </TabsRoot>
   );
+}
+
+/**
+ * A lista é a região que rola do mecanismo único (`useScrollRegion`): mede as
+ * pontas, esmaece, dá o passo alinhado a uma aba e traz a ativa à vista. Não
+ * vira parada de Tab: as abas já são focáveis e as setas do teclado as
+ * percorrem.
+ */
+function useTabsScroll(tabs: ReadonlyArray<TabConfig>, activeValue: string | undefined) {
+  const {
+    regionProps: { ref: setList, className: regionClass, ...regionData },
+    edges,
+    scrollStep,
+    reveal,
+  } = useScrollRegion({ content: tabs, itemSelector: '[role="tab"]', focusable: false });
+  const [list, setListNode] = useState<HTMLDivElement | null>(null);
+  const listRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      setListNode(node);
+      setList(node);
+    },
+    [setList],
+  );
+
+  // Na montagem e a cada troca (clique, teclado ou `value` de fora), a aba
+  // ativa entra na vista rolando só a lista: o `scrollIntoView` rolaria a
+  // página e deixaria a aba sob a `AppBar`.
+  useLayoutEffect(() => {
+    if (!list) return;
+    const active = list.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+    if (active) reveal(active);
+  }, [activeValue, list, reveal]);
+
+  return { listRef, regionClass, regionData, edges, scrollStep };
 }
 
 /** Entrega o nó à `ref` da raiz (função ou objeto). */
