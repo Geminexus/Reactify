@@ -197,7 +197,6 @@ export const enUSMessages: KitMessages = {
   selectAllFiltered: (count) => `Select all ${count}`,
   selectRow: (label) => `Select ${label}`,
   sortBy: "Sort by",
-  noSort: "No sorting",
   sortAscending: (column) => `${column}, ascending`,
   sortDescending: (column) => `${column}, descending`,
   selectedCount: (count) => `${enUS(count)} selected`,

@@ -105,6 +105,25 @@ describe("DataTable: estilo e conteúdo por coluna", () => {
     );
   });
 
+  it("o ? é um gatilho próprio depois do botão de ordenar: Tab chega a ele e abre a dica", async () => {
+    render(<DataTable items={invoices} columns={columns} />);
+
+    const sort = screen.getByRole("button", { name: "Valor" });
+    await userEvent.click(sort);
+    // O botão de ordenar segue do kit, com a ordem no nome; o ? não entra nele.
+    const sorted = screen.getByRole("button", { name: "Valor, decrescente" });
+    expect(sorted.querySelector('[data-slot="data-table-hint"]')).toBeNull();
+    await userEvent.tab();
+
+    const [head] = screen.getAllByRole("rowgroup");
+    expect(within(head).getByRole("button", { name: "Sobre Valor" })).toHaveFocus();
+    await waitFor(() =>
+      expect(document.querySelector('[data-slot="tooltip"]')).toHaveTextContent(
+        "Valor com impostos",
+      ),
+    );
+  });
+
   it("slots.headerCell envolve todo cabeçalho e o botão de ordenar segue funcionando", async () => {
     render(
       <DataTable

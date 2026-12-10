@@ -220,7 +220,6 @@ export interface KitMessages {
   selectAllFiltered: (count: string) => string;
   selectRow: (label: string) => string;
   sortBy: string;
-  noSort: string;
   sortAscending: (column: string) => string;
   sortDescending: (column: string) => string;
   selectedCount: (count: number) => string;
