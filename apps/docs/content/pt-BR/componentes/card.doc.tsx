@@ -53,7 +53,7 @@ export default defineComponentDoc({
   slug: "card",
   category: "contencao",
   summary:
-    "Superfície de quadro com mídia, título, conteúdo e ações, empilhados ou lado a lado (`layout`), com cada região trocável por `slots`. Vira link inteiro com `href` (ou botão com `onClick`), ganha cor com `color`, centra com `align`, seção da página com `headingLevel` e contêiner de breakpoint com `breakpointsOf`.",
+    "Superfície de quadro com mídia, título, conteúdo e ações, empilhados ou lado a lado (`layout`), com cada região trocável por `slots`. Vira link ou botão inteiro (`href`, `onClick`), seção da página com `headingLevel` e contêiner de breakpoint com `breakpointsOf`.",
   thumbnail: (
     <Card
       className="w-56"
