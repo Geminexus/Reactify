@@ -1,4 +1,4 @@
-import type { ComponentPropsWithRef, CSSProperties } from "react";
+import type { ComponentPropsWithRef, CSSProperties, ReactNode } from "react";
 import { Progress as ProgressRoot } from "@base-ui/react/progress";
 
 import {
@@ -15,6 +15,7 @@ import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import { useFormat } from "../../../lib/use-format";
+import { textOf } from "../../../lib/item-text";
 
 export type ProgressType = "linear" | "circular";
 
@@ -45,9 +46,12 @@ export interface ProgressProps
     KitCommonProps {
   /**
    * O que está andando ("Importando pedidos"); é o nome acessível. Sem ele, o
-   * nome é `messages.loading` ("Carregando") e o rótulo fica oculto.
+   * nome é `messages.loading` ("Carregando") e o rótulo fica oculto. Aceita um
+   * nó (com ênfase, selo); então passe `textValue`, que dá o nome acessível.
    */
-  label?: string;
+  label?: ReactNode;
+  /** O texto do `label` quando ele não é texto; o nome acessível da barra. */
+  textValue?: string;
   /**
    * De 0 a `max`. Ausente = indeterminado (não sabemos quanto falta): um traço
    * percorre a barra, ou um arco gira no anel; no movimento reduzido, a barra
@@ -187,6 +191,21 @@ function Ring({
 }
 
 /**
+ * O conteúdo do rótulo: texto vai como está; nó com `textValue` aparece para
+ * a vista e o leitor de tela lê o `textValue` (o nome da barra sai do rótulo).
+ */
+function progressLabel(label: ReactNode, textValue: string | undefined): ReactNode {
+  const text = textOf(label, textValue, "Progress");
+  if (textOf(label, undefined, undefined) !== undefined || text === undefined) return label;
+  return (
+    <>
+      <span aria-hidden>{label}</span>
+      <span className="sr-only">{text}</span>
+    </>
+  );
+}
+
+/**
  * Progresso de uma tarefa longa: barra (`linear`) ou anel (`circular`), com
  * ou sem valor conhecido. O rótulo é o nome acessível (visível, ou só para
  * leitor de tela com `hideLabel`); `aria-valuenow` acompanha o valor.
@@ -203,6 +222,7 @@ export function Progress(allProps: ProgressProps) {
   const { formatNumber } = useFormat();
   const {
     label: labelProp,
+    textValue,
     value,
     max = 100,
     formatValue,
@@ -216,7 +236,7 @@ export function Progress(allProps: ProgressProps) {
     style: styleProp,
     ...rest
   } = useKitDefaults("Progress", allProps);
-  const label = labelProp ?? messages.loading;
+  const label = progressLabel(labelProp ?? messages.loading, textValue);
   const hideLabel = hideLabelProp ?? labelProp === undefined;
   if (value !== undefined && value > max) {
     warnOnce(
