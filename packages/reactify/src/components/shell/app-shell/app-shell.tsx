@@ -420,11 +420,11 @@ export function AppShell(allProps: AppShellProps) {
     <ShellRegionContext.Provider value={null}>
       <AppShellContext.Provider value={shell}>
         <div
+          {...rest}
           data-slot="app-shell"
           data-layout={layout}
           data-variant={variant}
           data-scroll={scrollMode}
-          {...rest}
           style={rootStyle}
           className={cn(
             // A folga da `mobileNav` fica na raiz: o grid inteiro, rodapé

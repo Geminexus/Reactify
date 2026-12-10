@@ -140,9 +140,9 @@ export function Tooltip(allProps: TooltipProps) {
         onPointerDown={notePointer}
       />
       <TooltipContent
+        {...rootProps}
         // A raiz do Tooltip (o primitivo marcaria `tooltip-content`).
         data-slot="tooltip"
-        {...rootProps}
         side={side}
         align={align}
         // O `Kbd` lê o balão do primitivo (`tooltip-content`) para o tom: aqui

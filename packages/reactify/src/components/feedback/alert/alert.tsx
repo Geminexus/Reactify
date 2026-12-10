@@ -606,11 +606,11 @@ export function Alert(allProps: AlertProps) {
 
   return (
     <motion.div
+      {...rest}
       role={tone === "danger" || tone === "warning" ? "alert" : "status"}
       data-slot="alert"
       data-tone={tone}
       data-variant={variant}
-      {...rest}
       ref={rootRef}
       style={{ ...surface.style, ...accent, ...style }}
       className={cn(

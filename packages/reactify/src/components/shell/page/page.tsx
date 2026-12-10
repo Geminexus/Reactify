@@ -316,9 +316,9 @@ export function Page(allProps: PageProps) {
 
   return (
     <div
+      {...rest}
       data-slot="page"
       data-width={width}
-      {...rest}
       ref={setRoot}
       style={{ ...style, [HEADER_HEIGHT_VAR]: `${headerHeight}px` } as CSSProperties}
       className={cn(

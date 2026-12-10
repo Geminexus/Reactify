@@ -131,9 +131,9 @@ export function Popover(allProps: PopoverProps) {
     <PopoverRoot open={open} onOpenChange={(next) => setOpen(next)}>
       <PopoverTrigger render={trigger} openOnHover={openOnHover} delay={delay} />
       <PopoverContent
+        {...rootProps}
         // A raiz do Popover (o primitivo marcaria `popover-content`).
         data-slot="popover"
-        {...rootProps}
         side={side}
         align={align}
         sideOffset={offset}
