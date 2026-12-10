@@ -32,8 +32,10 @@ export interface PopoverHeaderSlot {
   description: ReactNode;
   /**
    * O título do kit (o elemento do `headingLevel`, que dá nome ao painel);
-   * nada sem `title`. Slot que não o desenha passa o nome pelo `label` (sem
-   * ele, avisa em dev).
+   * nada sem `title`. Chame-o no próprio slot, não num componente filho: o
+   * kit sabe que o título foi desenhado (e que ele dá o nome) na hora da
+   * chamada. Slot que não o desenha passa o nome pelo `label` (sem ele,
+   * avisa em dev).
    */
   renderTitle: () => ReactNode;
   /** A descrição do kit, ligada como descrição acessível; nada sem `description`. */

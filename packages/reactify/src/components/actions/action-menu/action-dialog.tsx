@@ -29,15 +29,28 @@ interface Shown {
   open: boolean;
 }
 
-/**
- * O host do diálogo mais próximo. A barra, o menu e a paleta o fornecem aos
- * itens; fora deles, o `runAction` cai no host do `KitProvider` da raiz.
- */
-export const ActionDialogContext = createContext<OpenActionDialog | undefined>(undefined);
+/** Um host local: o abridor e quais ações ele conhece (pelo `id`). */
+export interface ActionDialogScope {
+  open: OpenActionDialog;
+  /** Se a ação de `id` é da peça dona do host (só ela lê as props atuais). */
+  owns: (id: string | undefined) => boolean;
+}
 
-/** O abridor do host mais próximo, ou `undefined` fora da barra, do menu e da paleta. */
-export function useActionDialogOpener(): OpenActionDialog | undefined {
+/**
+ * O host do diálogo mais próximo. A barra, o menu, o menu de contexto e a
+ * paleta o fornecem aos itens; fora deles, o `runAction` cai no host do
+ * `KitProvider` da raiz.
+ */
+export const ActionDialogContext = createContext<ActionDialogScope | undefined>(undefined);
+
+/** O host mais próximo, ou `undefined` fora da barra, dos menus e da paleta. */
+export function useActionDialogScope(): ActionDialogScope | undefined {
   return useContext(ActionDialogContext);
+}
+
+/** O abridor do host mais próximo, ou `undefined` fora da barra, dos menus e da paleta. */
+export function useActionDialogOpener(): OpenActionDialog | undefined {
+  return useContext(ActionDialogContext)?.open;
 }
 
 /**
@@ -47,19 +60,24 @@ export function useActionDialogOpener(): OpenActionDialog | undefined {
  * render: `loading`, `disabled` e `title` vindos do estado do app chegam ao
  * diálogo aberto, e o conteúdo fica na árvore da peça (contexto do app e
  * `KitDefaults` em volta valem). Devolve o abridor e o elemento, que a peça
- * desenha ao lado do gatilho. Interno.
+ * desenha ao lado do gatilho (montado mesmo quando a peça não tem mais nada
+ * a mostrar, para o diálogo sair animando). Interno.
  */
 export function useActionDialog(
   actions: ReadonlyArray<{ id?: string; dialog?: ActionDialog }>,
-): [OpenActionDialog, ReactNode] {
+): [ActionDialogScope, ReactNode] {
   const [shown, setShown] = useState<Shown | null>(null);
   const open = useCallback<OpenActionDialog>((action) => {
     setShown((current) => ({ action, key: (current?.key ?? 0) + 1, open: true }));
   }, []);
-  if (!shown) return [open, null];
+  const scope: ActionDialogScope = {
+    open,
+    owns: (id) => id !== undefined && actions.some((action) => action.id === id),
+  };
+  if (!shown) return [scope, null];
   const { id } = shown.action;
   const live = id === undefined ? undefined : actions.find((action) => action.id === id)?.dialog;
-  return [open, renderShown(shown, live ?? shown.action.dialog, setShown)];
+  return [scope, renderShown(shown, live ?? shown.action.dialog, setShown)];
 }
 
 function renderShown(
@@ -115,7 +133,7 @@ const noActions: ReadonlyArray<DialogAction> = [];
  * @internal
  */
 export function ActionDialogHost() {
-  const [open, element] = useActionDialog(noActions);
+  const [{ open }, element] = useActionDialog(noActions);
   // Layout effect: registrado antes dos efeitos dos filhos, como o `ConfirmHost`.
   useLayoutEffect(() => {
     rootHosts.push(open);

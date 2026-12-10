@@ -42,7 +42,7 @@ export {
   type ActionOverflow,
   type ActionPriority,
 } from "./action-config";
-import { ActionDialogContext, useActionDialog, useActionDialogOpener } from "./action-dialog";
+import { ActionDialogContext, useActionDialog, useActionDialogScope } from "./action-dialog";
 
 /**
  * As partes internas do menu, para `classNames`: `popup` (a caixa do menu
@@ -196,8 +196,15 @@ export function ActionMenu(allProps: ActionMenuProps) {
   const { messages, icons } = useKit();
   // O diálogo de uma ação (`dialog`) fica aqui, ao lado do ativador, que segue
   // montado quando o menu fecha. Dentro de uma barra, vale o host dela.
-  const outerDialog = useActionDialogOpener();
+  const outerDialog = useActionDialogScope();
   const [ownDialog, dialogElement] = useActionDialog(actions);
+  // O host de fora só vale se as ações com diálogo forem dele (o menu "Mais
+  // ações" da barra); um menu solto dentro de outra peça usa o próprio.
+  const dialogScope =
+    outerDialog &&
+    actions.every((action) => action.dialog === undefined || outerDialog.owns(action.id))
+      ? outerDialog
+      : ownDialog;
   // O nome que o app dá ao ativador: o `label` vence o `aria-label`, nos dois
   // ramos.
   const appName = label ?? ariaLabel;
@@ -256,7 +263,8 @@ export function ActionMenu(allProps: ActionMenuProps) {
     );
   }, [styleWithTrigger]);
 
-  if (visibleActions(actions).length === 0) return null;
+  // Sem ações à vista, o diálogo aberto fica montado até sair, animando.
+  if (visibleActions(actions).length === 0) return dialogElement;
 
   let activator: ReactElement;
   if (trigger) {
@@ -291,7 +299,7 @@ export function ActionMenu(allProps: ActionMenuProps) {
   // O diálogo fica fora do provider: um menu dentro do conteúdo dele usa o próprio host.
   return (
     <>
-      <ActionDialogContext.Provider value={outerDialog ?? ownDialog}>
+      <ActionDialogContext.Provider value={dialogScope}>
         <DropdownMenu open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
           <DropdownMenuTrigger render={activator} />
           <DropdownMenuContent

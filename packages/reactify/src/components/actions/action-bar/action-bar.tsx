@@ -280,7 +280,9 @@ export function ActionBar(allProps: ActionBarProps) {
     primaryAction ? [primaryAction, ...actions] : actions,
   );
 
-  if (!hasActions && !hasStart) return null;
+  // Sem nada a desenhar (a barra de seleção que some), o diálogo aberto fica
+  // montado até sair, animando.
+  if (!hasActions && !hasStart) return dialogElement;
 
   return (
     <div

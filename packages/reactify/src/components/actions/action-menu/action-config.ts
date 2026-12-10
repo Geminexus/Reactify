@@ -106,11 +106,14 @@ export type ActionConfig = ActionBase &
         /**
          * Abre um `Dialog` do kit com estas props (título, corpo, `actions`,
          * `onSubmit`, `size`…), sem `open` nem `useState` no app, como o
-         * `confirm`. O corpo e as `actions` em função recebem `{ close }`. O
-         * diálogo é desenhado no `KitProvider` da raiz (fora do menu ou da
-         * paleta, que fecham): contexto do app montado entre o provider e a
-         * ação não chega ao conteúdo, e os padrões valem os desse provider.
-         * Só em ação sem `href`.
+         * `confirm`. O corpo e as `actions` em função recebem `{ close }`. Na
+         * `ActionBar`, no `ActionMenu`, no `ContextMenu` e na `CommandPalette`,
+         * o diálogo fica na própria peça (que segue montada quando o menu ou a
+         * paleta fecham): lê as props atuais da ação (um `loading` do envio, um
+         * `title` que muda) e o conteúdo vê o contexto do app e o `KitDefaults`
+         * em volta. Fora delas (a ação do toast, do vazio, do `QueryState`),
+         * cai no host do `KitProvider` da raiz, com as props da abertura e só
+         * o contexto acima do provider. Só em ação sem `href`.
          *
          * @example
          * { id: "new", label: "Novo cliente", dialog: { title: "Novo cliente", children: <ClientForm /> } }
