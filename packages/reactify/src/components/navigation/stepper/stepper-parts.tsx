@@ -1,8 +1,10 @@
-import type { ComponentProps, ReactNode } from "react";
+import { useId, type ComponentProps, type ReactNode } from "react";
 
 import { cn } from "../../../lib/utils";
 import { hasContent, renderSlot, type ClassNames } from "../../../lib/customization";
+import { disabledReasonText } from "../../../lib/disabled-reason";
 import { useKit } from "../../../lib/kit-provider";
+import { ReasonTooltip } from "../../actions/button/button-parts";
 import { KitIcon } from "../../../lib/kit-icon";
 import type { KitMessages } from "../../../lib/messages";
 import type { StepConfig, StepperPart, StepperSlots, StepStatus } from "./stepper";
@@ -163,6 +165,10 @@ interface StepHeadProps extends StepPartProps {
  * na etapa `disabled`).
  */
 export function StepHead({ onClick, className, titleId, ...part }: StepHeadProps) {
+  const { messages } = useKit();
+  const reasonId = useId();
+  const { step } = part;
+  const reason = disabledReasonText(step.disabled);
   const content = (
     <>
       <StepIndicator {...part} />
@@ -170,25 +176,44 @@ export function StepHead({ onClick, className, titleId, ...part }: StepHeadProps
     </>
   );
   const layout = cn("flex items-start gap-3 text-start", className);
+  // O motivo é lido por inteiro: ao lado do botão, pelo `aria-describedby`
+  // (escondido, para não repetir); sem botão, como texto da própria etapa.
+  const reasonText = reason !== undefined && (
+    <span id={reasonId} aria-hidden={onClick ? true : undefined} className="sr-only">
+      {messages.unavailableReason(reason)}
+    </span>
+  );
   if (!onClick)
     return (
       <span data-slot="stepper-head" className={layout}>
         {content}
+        {reasonText}
       </span>
     );
-  return (
+  const button = (
     <button
       data-slot="stepper-head"
       type="button"
       onClick={onClick}
-      disabled={part.step.disabled}
+      // Com motivo, a etapa fica fora do `disabled` nativo para seguir
+      // focável e abrir a dica no teclado; o clique é recusado no Stepper.
+      disabled={step.disabled === true}
+      aria-disabled={reason !== undefined ? true : undefined}
+      aria-describedby={reason !== undefined ? reasonId : undefined}
       className={cn(
         layout,
-        "-m-1 cursor-pointer rounded-sm p-1 transition-colors duration-(--duration-fast) ease-enter hover:bg-muted focus-visible:focus-outline disabled:cursor-not-allowed disabled:hover:bg-transparent",
+        "-m-1 cursor-pointer rounded-sm p-1 transition-colors duration-(--duration-fast) ease-enter hover:bg-muted focus-visible:focus-outline disabled:cursor-not-allowed disabled:hover:bg-transparent aria-disabled:cursor-not-allowed aria-disabled:hover:bg-transparent",
       )}
     >
       {content}
     </button>
+  );
+  if (reason === undefined) return button;
+  return (
+    <>
+      <ReasonTooltip reason={reason}>{button}</ReasonTooltip>
+      {reasonText}
+    </>
   );
 }
 

@@ -28,8 +28,14 @@ export interface StepConfig {
   icon?: ReactNode;
   /** A etapa tem um problema a resolver; a bolinha vira o ícone de perigo. */
   error?: boolean;
-  /** A etapa não está disponível: não é clicável e não pode ser a atual. */
-  disabled?: boolean;
+  /**
+   * A etapa não está disponível: não pode ser a atual nem trocar no clique.
+   * `true` a tira do alcance (botão nativo desabilitado, quando clicável); um
+   * texto é o motivo: a etapa clicável segue focável, mostra o motivo numa
+   * dica (mouse, foco e toque), é lida com "Indisponível: <motivo>" e o clique
+   * não troca nada.
+   */
+  disabled?: boolean | string;
   /** Mostra "Opcional" sob o título; não é um estado, convive com os demais. */
   optional?: boolean;
   /**
@@ -509,6 +515,8 @@ export function Stepper(allProps: StepperProps) {
     clickables[index]
       ? () => {
           focusTarget.current = null;
+          // Etapa com motivo segue focável, mas o clique é recusado.
+          if (steps[index].disabled) return;
           if (steps[index].id !== current) setValue(steps[index].id);
         }
       : undefined;
