@@ -530,27 +530,7 @@ export function List<R>(allProps: ListProps<R>) {
     density: SUBTREE_DENSITY,
     columns: defaultColumns,
   });
-  // Nas linhas, a densidade sai do `ul` (`listRowDensityTables`), na escala
-  // da célula da `DataTable` (8, 12 e 16px): a classe define o
-  // `--density-row-padding-y` que os itens herdam. Sem densidade (`inherit`),
-  // aponta para a variável da lista, que segue o `data-density` do ancestral
-  // e o `data-kit-density` do `<html>` e, sem nenhum, vale a célula `default`
-  // (12px): "Padrão" é igual a não escolher. Com densidade na `List`, o item
-  // recebe `inherit` (lê a variável do `ul`), e o `KitDefaults.ListItem` não
-  // a desfaz. Na grade, cada cartão recebe a densidade na escala da linha,
-  // com o `{ mobile: v }` já resolvido: acima do celular, a da subárvore.
-  const rowsDensityClass = useResponsiveClasses(
-    density ?? "inherit",
-    listRowDensityTables,
-    "inherit",
-    "List.density",
-  );
-  const itemDensity =
-    density === undefined
-      ? undefined
-      : layout === "grid"
-        ? normalizeResponsive(density, display.mobileBreakpoint, SUBTREE_DENSITY, "List.density")
-        : SUBTREE_DENSITY;
+  const { rowsDensityClass, itemDensity } = useListDensity(density, layout);
   warnListMisuse(allProps, layout, ordered);
   // As props da rolagem infinita saem do `rest` acima e são lidas daqui.
   const end = useListEnd(allProps, items.length);
@@ -653,6 +633,32 @@ export function List<R>(allProps: ListProps<R>) {
       </QueryState>
     </div>
   );
+}
+
+// Nas linhas, a densidade sai do `ul` (`listRowDensityTables`), na escala da
+// célula da `DataTable` (8, 12 e 16px): a classe define o
+// `--density-row-padding-y` que os itens herdam. Sem densidade (`inherit`),
+// aponta para a variável da lista, que segue o `data-density` do ancestral e o
+// `data-kit-density` do `<html>` e, sem nenhum, vale a célula `default`
+// (12px): "Padrão" é igual a não escolher. Com densidade na `List`, o item
+// recebe `inherit` (lê a variável do `ul`), e o `KitDefaults.ListItem` não a
+// desfaz. Na grade, cada cartão recebe a densidade na escala da linha, com o
+// `{ mobile: v }` já resolvido: acima do celular, a da subárvore.
+function useListDensity(density: Responsive<KitDensity> | undefined, layout: ListLayout) {
+  const { mobileBreakpoint } = useKit().display;
+  const rowsDensityClass = useResponsiveClasses(
+    density ?? "inherit",
+    listRowDensityTables,
+    "inherit",
+    "List.density",
+  );
+  const itemDensity =
+    density === undefined
+      ? undefined
+      : layout === "grid"
+        ? normalizeResponsive(density, mobileBreakpoint, SUBTREE_DENSITY, "List.density")
+        : SUBTREE_DENSITY;
+  return { rowsDensityClass, itemDensity };
 }
 
 // A classe do `ul` da grade: o espaço entre os cartões e as colunas pela
