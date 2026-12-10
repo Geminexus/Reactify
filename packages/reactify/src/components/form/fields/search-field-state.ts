@@ -356,3 +356,29 @@ export function useListDensity(config: SearchFieldConfig): KitDensity {
   const { density } = useKitDefaults("Field", { density: config.density });
   return density === "comfortable" ? "default" : "compact";
 }
+
+/**
+ * O conteúdo do painel: o cabeçalho e o rodapé resolvidos (a função do app
+ * roda uma vez por render), o vazio padrão e se há algo a mostrar.
+ */
+export function popupContent({
+  config,
+  controls,
+  messages,
+  text,
+  canSubmit,
+  count,
+}: {
+  config: SearchFieldConfig;
+  controls: FieldPopupControls;
+  messages: KitMessages;
+  text: string;
+  canSubmit: boolean;
+  count: number;
+}) {
+  const header = resolvePopupContent(config.popupHeader, controls);
+  const footer = resolvePopupContent(config.popupFooter, controls);
+  const emptyText = emptyMessage(messages, !!config.loading, text, canSubmit);
+  const hasContent = count > 0 || emptyText !== undefined || hasNode(header) || hasNode(footer);
+  return { header, footer, emptyText, hasContent };
+}

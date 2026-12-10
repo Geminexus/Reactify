@@ -19,11 +19,9 @@ import { useConventionalField, type ConventionalProps } from "./conventional";
 import { FieldBox, fieldBoxStyle, FieldFrame, labelId, useFieldClassNames } from "./field-frame";
 import { groupEntries, SearchPopup, type SearchEntry } from "./search-options";
 import {
-  emptyMessage,
   hasLabel,
-  hasNode,
+  popupContent,
   popupControlsOf,
-  resolvePopupContent,
   searchCommit,
   searchInputProps,
   useAnnounceCount,
@@ -47,6 +45,102 @@ interface SearchFieldExtras {
   openOnFocus?: boolean;
   /** Campo solto: escolher sugestão sem `onSelect` nem `onSubmit` avisa em dev. */
   standalone?: boolean;
+}
+
+/**
+ * O estado do campo de busca: o texto e o `query`, as sugestões visíveis, o
+ * pedido de abrir e o aberto de fato, o conteúdo do painel e a escolha.
+ */
+function useSearchModel({
+  config,
+  value,
+  onChange,
+  disabled,
+  readonly,
+  onSubmit,
+  open: openProp,
+  onOpenChange,
+  openOnFocus = false,
+  standalone = false,
+  debounce,
+}: Pick<
+  FieldRendererProps<SearchFieldConfig>,
+  "config" | "value" | "onChange" | "disabled" | "readonly"
+> &
+  SearchFieldExtras & { debounce?: number }) {
+  const { messages } = useKit();
+  const where = `SearchField "${config.name}"`;
+  const text = typeof value === "string" ? value : "";
+  const loading = !!config.loading;
+  const box = useRef<HTMLDivElement>(null);
+  const localInput = useRef<HTMLInputElement>(null);
+  const actions = useRef<AutocompletePrimitive.Root.Actions | null>(null);
+  const highlighted = useRef<SearchEntry | undefined>(undefined);
+  const { query, changeText, commitText, cancelPending } = useSearchQuery(
+    config,
+    onChange,
+    debounce,
+  );
+  const visible = useVisibleEntries(config, text, where);
+  const blocked = readonly || disabled;
+  const panel = useSearchOpen({
+    open: openProp,
+    defaultOpen: !!config.defaultOpen,
+    onOpenChange,
+    openOnFocus,
+    blocked,
+    box,
+    input: localInput,
+  });
+  // Limpar mostra o painel do campo vazio (as recentes, o cabeçalho).
+  const clearText = () => (changeText(""), panel.request(true));
+  const popupControls = popupControlsOf(text, actions, clearText, localInput);
+  const close = popupControls.close;
+  const { header, footer, emptyText, hasContent } = popupContent({
+    config,
+    controls: popupControls,
+    messages,
+    text,
+    canSubmit: !!onSubmit,
+    count: visible.length,
+  });
+  // O pedido de abrir vale só com algo a mostrar.
+  const open = panel.requested && hasContent && !blocked;
+  useAnnounceCount(open && !loading && query !== "", visible.length, query);
+
+  const { choose, onKeyDown } = searchCommit({
+    config,
+    commitText,
+    onSubmit,
+    standalone,
+    where,
+    close,
+    closePanel: () => panel.request(false),
+    cancelPending,
+    canPick: () => open && highlighted.current !== undefined,
+  });
+
+  return {
+    text,
+    loading,
+    box,
+    localInput,
+    actions,
+    highlighted,
+    query,
+    changeText,
+    visible,
+    panel,
+    clearText,
+    popupControls,
+    close,
+    header,
+    footer,
+    emptyText,
+    open,
+    choose,
+    onKeyDown,
+  };
 }
 
 /**
@@ -88,8 +182,8 @@ export function SearchFieldRenderer({
   onSubmit,
   open: openProp,
   onOpenChange,
-  openOnFocus = false,
-  standalone = false,
+  openOnFocus,
+  standalone,
 }: FieldRendererProps<SearchFieldConfig> & SearchFieldExtras) {
   const { messages, icons } = useKit();
   const classNames = useFieldClassNames(config.classNames);
@@ -101,55 +195,39 @@ export function SearchFieldRenderer({
     debounce: config.debounce,
   });
   const own = defaults.classNames;
-  const listDensity = useListDensity(config);
-  const where = `SearchField "${config.name}"`;
-  const text = typeof value === "string" ? value : "";
-  const loading = !!config.loading;
-  const box = useRef<HTMLDivElement>(null);
-  const localInput = useRef<HTMLInputElement>(null);
-  const actions = useRef<AutocompletePrimitive.Root.Actions | null>(null);
-  const highlighted = useRef<SearchEntry | undefined>(undefined);
-  const search = useSearchQuery(config, onChange, defaults.debounce);
-  const { query, changeText, cancelPending } = search;
-  const visible = useVisibleEntries(config, text, where);
-  const blocked = readonly || disabled;
-  const panel = useSearchOpen({
+  const {
+    text,
+    loading,
+    box,
+    localInput,
+    actions,
+    highlighted,
+    query,
+    changeText,
+    visible,
+    panel,
+    clearText,
+    popupControls,
+    close,
+    header,
+    footer,
+    emptyText,
+    open,
+    choose,
+    onKeyDown,
+  } = useSearchModel({
+    config,
+    value,
+    onChange,
+    disabled,
+    readonly,
+    onSubmit,
     open: openProp,
-    defaultOpen: !!config.defaultOpen,
     onOpenChange,
     openOnFocus,
-    blocked,
-    box,
-    input: localInput,
-  });
-  // Limpar mostra o painel do campo vazio (as recentes, o cabeçalho).
-  const clearText = () => {
-    changeText("");
-    panel.request(true);
-  };
-  const popupControls = popupControlsOf(text, actions, clearText, localInput);
-  const close = popupControls.close;
-  const header = resolvePopupContent(config.popupHeader, popupControls);
-  const footer = resolvePopupContent(config.popupFooter, popupControls);
-  const emptyText = emptyMessage(messages, loading, text, !!onSubmit);
-  const hasContent =
-    visible.length > 0 || emptyText !== undefined || hasNode(header) || hasNode(footer);
-  // O pedido de abrir vale só com algo a mostrar.
-  const open = panel.requested && hasContent && !blocked;
-  useAnnounceCount(open && !loading && query !== "", visible.length, query);
-
-  const { choose, onKeyDown } = searchCommit({
-    config,
-    commitText: search.commitText,
-    onSubmit,
     standalone,
-    where,
-    close,
-    closePanel: () => panel.request(false),
-    cancelPending,
-    canPick: () => open && highlighted.current !== undefined,
+    debounce: defaults.debounce,
   });
-
   const labelled = hasLabel(config.label);
 
   return (
@@ -224,7 +302,7 @@ export function SearchFieldRenderer({
             config={config}
             header={header}
             footer={footer}
-            listDensity={listDensity}
+            listDensity={useListDensity(config)}
             anchor={box}
             inputRef={localInput}
             controls={popupControls}
