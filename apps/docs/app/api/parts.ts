@@ -118,7 +118,7 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
   },
   CheckboxField: { where: "campo checkbox", parts: checkboxFieldParts, root: false, slots: false },
   Chip: { where: "Chip", parts: chipParts, root: true, slots: false },
-  ChipGroup: { where: "ChipGroup", parts: chipGroupParts, root: true, slots: false },
+  ChipGroup: { where: "ChipGroup", parts: chipGroupParts, root: true, slots: true },
   CodeBlock: {
     where: "CodeBlock e blocos de código do Markdown",
     parts: codeBlockParts,
