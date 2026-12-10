@@ -5,7 +5,7 @@ import { ConfirmationSession } from "../../overlay/dialog/confirmation-session";
 import { useKit } from "../../../lib/kit-provider";
 
 export interface ConfirmOptions extends Partial<
-  Pick<ConfirmationProps, "className" | "classNames" | "slots">
+  Pick<ConfirmationProps, "className" | "classNames" | "slots" | "slotProps">
 > {
   title: string;
   description?: string;
@@ -42,7 +42,7 @@ const hosts: OpenConfirm[] = [];
  * resolve `false`. O host vem com o `KitProvider`; sem ele montado, rejeita
  * explícito, em vez de ficar pendurado.
  *
- * Customização: `className`, `classNames` e `slots` da chamada valem só para
+ * Customização: `className`, `classNames`, `slots` e `slotProps` da chamada valem só para
  * ela (a instância) e somam aos padrões da chave `Confirmation`. O host é
  * montado só pelo `KitProvider` da raiz, então só os padrões desse provider
  * chegam aqui; um `KitDefaults` ou provider aninhado em volta de quem chama
@@ -188,6 +188,7 @@ export function ConfirmHost() {
         className={pending?.className}
         classNames={pending?.classNames}
         slots={pending?.slots}
+        slotProps={pending?.slotProps}
       />
     </ConfirmationSession.Provider>
   );

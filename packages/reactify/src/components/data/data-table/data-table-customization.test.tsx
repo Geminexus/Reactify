@@ -99,7 +99,7 @@ describe("DataTable: estilo e conteúdo por coluna", () => {
 
     // O texto também está no `sr-only` do rótulo de cada cartão: confere o balão.
     await waitFor(() =>
-      expect(document.querySelector('[data-slot="tooltip-content"]')).toHaveTextContent(
+      expect(document.querySelector('[data-slot="tooltip"]')).toHaveTextContent(
         "Valor com impostos",
       ),
     );

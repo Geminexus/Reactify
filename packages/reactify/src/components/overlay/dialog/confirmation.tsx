@@ -17,6 +17,7 @@ import {
   type ClassNames,
   type SlotProps,
   type Slots,
+  type StateAttribute,
 } from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
 import { errorDetail } from "../../../lib/error-detail";
@@ -47,6 +48,33 @@ export const confirmationParts = [
   "error",
 ] as const;
 export type ConfirmationPart = (typeof confirmationParts)[number];
+
+/**
+ * Os atributos `data-*` estáveis da confirmação (`StateAttribute`): os da
+ * raiz do `Dialog` que ela é.
+ */
+export const confirmationStates = [
+  {
+    part: "root",
+    attr: "data-fullscreen",
+    when: "A caixa ocupa a tela inteira (o `fullscreen` da chave `Dialog` dos padrões).",
+  },
+  {
+    part: "root",
+    attr: "data-maximized",
+    when: 'O sheet do celular está maximizado (`slotProps.dialog.mobile` em `"sheet"`).',
+  },
+  {
+    part: "root",
+    attr: "data-sheet-dragging",
+    when: "A alça do sheet está sendo arrastada (a altura segue o ponteiro).",
+  },
+  {
+    part: "root",
+    attr: "data-refused",
+    when: "Uma tentativa de fechar foi recusada (carregando) e há movimento reduzido no lugar do pulso; sai na próxima entrada de ponteiro ou tecla.",
+  },
+] as const satisfies readonly StateAttribute<ConfirmationPart>[];
 
 /** O que todo slot da confirmação recebe: o pedido e se ele é destrutivo. */
 export interface ConfirmationVars {
@@ -283,6 +311,9 @@ export function Confirmation(allProps: ConfirmationProps): ReactElement {
     <>
       {trigger && withOpenOnClick(trigger, () => setOpen(true), open)}
       <Dialog
+        // A raiz é a da confirmação (o `Dialog` marcaria `dialog`); as partes de
+        // dentro seguem as do `Dialog`, a subpeça.
+        data-slot="confirmation"
         {...rootProps}
         {...mergeSlotProps<DialogProps>(
           {

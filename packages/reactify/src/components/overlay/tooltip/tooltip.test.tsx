@@ -121,7 +121,7 @@ describe("Tooltip com className e classNames", () => {
       </KitDefaults>,
     );
     await advance(50);
-    const balloon = screen.getByText(CONTENT).closest("[data-slot=tooltip-content]");
+    const balloon = screen.getByText(CONTENT).closest("[data-slot=tooltip]");
     expect(balloon).toHaveClass("custom-balloon", "custom-balloon-defaults");
     expect(balloon?.querySelector("[data-slot=tooltip-arrow]")).toHaveClass("custom-arrow");
   });

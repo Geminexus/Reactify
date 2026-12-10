@@ -64,6 +64,9 @@ function dragHandle(handle: HTMLElement, deltaY: number) {
 }
 
 const DESKTOP = 1280;
+/** A raiz do Dialog na caixa centrada e no sheet (o sheet tem o eixo do gesto). */
+const BOX = '[data-slot="dialog"]:not([data-swipe-axis])';
+const SHEET = '[data-slot="dialog"][data-swipe-axis]';
 const PHONE = 390;
 
 afterEach(() => {
@@ -285,11 +288,12 @@ describe("Dialog com confirmOnClose e persistent (desktop)", () => {
 
 describe("Dialog e o breakpoint com o diálogo aberto", () => {
   it.each([
-    ["diálogo para sheet", DESKTOP, PHONE, "dialog-content"],
-    ["sheet para diálogo", PHONE, DESKTOP, "drawer-popup"],
+    // A raiz é `dialog` nos dois modos; o sheet é o que tem o eixo do gesto.
+    ["diálogo para sheet", DESKTOP, PHONE, BOX],
+    ["sheet para diálogo", PHONE, DESKTOP, SHEET],
   ])(
     "cruzar 768px aberto (%s) não desmonta o corpo: o digitado sobrevive",
-    async (_n, from, to, slot) => {
+    async (_n, from, to, selector) => {
       setViewport(from);
       render(<Harness />);
       const input = await screen.findByRole("textbox", { name: "Nome" });
@@ -300,7 +304,7 @@ describe("Dialog e o breakpoint com o diálogo aberto", () => {
       expect(screen.getByRole("textbox", { name: "Nome" })).toBe(input);
       expect(input).toHaveValue("Caneca");
       // Segue no modo em que abriu, mesmo depois do breakpoint.
-      expect(document.querySelector(`[data-slot="${slot}"]`)).not.toBeNull();
+      expect(document.querySelector(selector)).not.toBeNull();
     },
   );
 
@@ -308,8 +312,8 @@ describe("Dialog e o breakpoint com o diálogo aberto", () => {
     setViewport(PHONE);
     render(<Harness />);
     await screen.findByRole("dialog", { name: "Editar produto" });
-    expect(document.querySelector('[data-slot="drawer-popup"]')).not.toBeNull();
-    expect(document.querySelector('[data-slot="dialog-content"]')).toBeNull();
+    expect(document.querySelector(SHEET)).not.toBeNull();
+    expect(document.querySelector(BOX)).toBeNull();
   });
 
   it("display.mobileBreakpoint lg do provider abre como sheet a 900px", async () => {
@@ -325,14 +329,14 @@ describe("Dialog e o breakpoint com o diálogo aberto", () => {
       </KitProvider>,
     );
     await screen.findByRole("dialog", { name: "Editar produto" });
-    expect(document.querySelector('[data-slot="drawer-popup"]')).not.toBeNull();
+    expect(document.querySelector(SHEET)).not.toBeNull();
   });
 
   it('mobile="dialog" abre o diálogo centrado também no celular', async () => {
     setViewport(PHONE);
     render(<Harness mobile="dialog" />);
     await screen.findByRole("dialog", { name: "Editar produto" });
-    expect(document.querySelector('[data-slot="dialog-content"]')).not.toBeNull();
+    expect(document.querySelector(BOX)).not.toBeNull();
     expect(screen.queryByRole("button", { name: "Tela inteira" })).toBeNull();
   });
 });

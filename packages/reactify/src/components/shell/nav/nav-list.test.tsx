@@ -193,7 +193,7 @@ describe("NavList", () => {
     expect(screen.getByRole("button", { name: "Cadastros" })).toHaveFocus();
 
     const tip = await screen.findByText("Cadastros");
-    expect(tip.closest("[data-slot=tooltip-content]")).not.toBeNull();
+    expect(tip.closest("[data-slot=tooltip]")).not.toBeNull();
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
 

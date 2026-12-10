@@ -73,7 +73,9 @@ export function SheetHandle({
   const dragged = useRef(false);
 
   const handlePointerDown = (event: PointerEvent<HTMLButtonElement>) => {
-    const popup = event.currentTarget.closest<HTMLElement>('[data-slot="drawer-popup"]');
+    // O popup do sheet pelo eixo do gesto, que o primitivo sempre marca: o
+    // `data-slot` dele é o da peça (`dialog`, ou o de quem o repassa).
+    const popup = event.currentTarget.closest<HTMLElement>("[data-swipe-axis]");
     const ownsBoth = maximized || event.pointerType === "mouse";
     // Sem propagar, o arrasto do Drawer não começa; no compacto com toque,
     // ele começa e fica com a descida.

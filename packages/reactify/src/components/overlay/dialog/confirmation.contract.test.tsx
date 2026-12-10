@@ -1,16 +1,19 @@
 import type { RefObject } from "react";
 
 import { describePieceContract } from "../../../test/piece-contract";
-import { Confirmation, confirmationParts } from "./confirmation";
+import { Confirmation, confirmationParts, confirmationStates } from "./confirmation";
 
 describePieceContract({
   name: "Confirmation",
-  // A raiz é o popup do `Dialog` (`className`, `ref` e eventos chegam nele): a
-  // `Confirmation` não tem `data-slot` próprio. Título e descrição são os do
-  // `Dialog`, os botões são `Button` e o erro é um `Alert`, cada um com guarda própria.
+  // A raiz é o popup da caixa, com o `data-slot` da confirmação (`className`,
+  // `ref` e eventos chegam nele). Título e descrição são os do `Dialog`, os
+  // botões são `Button` e o erro é um `Alert`, cada um com guarda própria.
   slot: "confirmation",
   parts: confirmationParts,
+  states: confirmationStates,
   subpieceSlots: ["dialog", "button", "alert"],
+  // Marcas do Base UI no popup (foco e dono da árvore), fora do nosso estado.
+  internalAttrs: ["data-base-ui-focusable", "data-rootownerid"],
   root: () => document.querySelector<HTMLElement>('[data-testid="piece-contract-probe"]')!,
   render: (probe) => (
     <Confirmation

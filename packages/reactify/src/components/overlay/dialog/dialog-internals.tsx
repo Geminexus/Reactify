@@ -1,6 +1,7 @@
 // Peças internas do `Dialog` (fora do `src/index.ts`): o formulário do
-// `onSubmit`, o aviso de recusa e os avisos de dev.
+// `onSubmit`, o aviso de recusa, o ciclo de abrir e fechar e os avisos de dev.
 import {
+  useRef,
   useState,
   type ComponentProps,
   type KeyboardEvent,
@@ -8,6 +9,11 @@ import {
   type ReactNode,
 } from "react";
 
+import type { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
+import type { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
+
+import { matchesMobile } from "../../../hooks/use-mobile";
+import type { KitBreakpoint } from "../../../lib/breakpoints";
 import { hasContent } from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
 import { cn } from "../../../lib/utils";
@@ -132,4 +138,116 @@ export function warnInvalidUse({
       "Dialog: `closable={false}` com `persistent` e sem `actions` prende a pessoa no diálogo: nenhuma via fecha. Passe `actions` com um botão que chame `close()` (ou tire um dos dois).",
     );
   }
+}
+
+export type ChangeReason =
+  DialogPrimitive.Root.ChangeEventReason | DrawerPrimitive.Root.ChangeEventReason;
+
+export interface ChangeDetails {
+  reason: ChangeReason;
+  cancel: () => void;
+}
+
+/** Vias de fechar sem botão: o `persistent` recusa todas elas. */
+const implicitCloseReasons: ReadonlySet<ChangeReason> = new Set<ChangeReason>([
+  "escape-key",
+  "outside-press",
+  "close-watcher",
+  "swipe",
+]);
+
+/**
+ * Vias que o `confirmOnClose` intercepta: as implícitas e o X (`close-press`),
+ * que para a pessoa também é "fechar sem o Cancelar". A alça do sheet fecha
+ * por `imperative-action` e pergunta antes de chamá-la (`dismissFromHandle`).
+ */
+const confirmedCloseReasons: ReadonlySet<ChangeReason> = new Set<ChangeReason>([
+  ...implicitCloseReasons,
+  "close-press",
+]);
+
+/** As props do popup: as nativas do app, com o aviso de recusa e o `aria-busy`. */
+export type DialogPopupProps = ReturnType<typeof withRefusalProps> & {
+  "aria-busy"?: boolean;
+};
+
+interface DialogOpenOptions {
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  mobileBreakpoint: KitBreakpoint;
+  persistent: boolean;
+  loading: boolean;
+  confirmOnClose: NonNullable<DialogProps["confirmOnClose"]>;
+}
+
+/**
+ * O ciclo de abrir e fechar do `Dialog`: a forma (sheet ou caixa) decidida ao
+ * abrir, o maximizar do sheet, as recusas (`persistent`, `loading`) e o
+ * "Descartar alterações?" (`confirmOnClose`).
+ */
+export function useDialogOpen({
+  open,
+  setOpen,
+  mobileBreakpoint,
+  persistent,
+  loading,
+  confirmOnClose,
+}: DialogOpenOptions) {
+  const [isMobile, setIsMobile] = useState(() => matchesMobile(mobileBreakpoint));
+  const [wasOpen, setWasOpen] = useState(open);
+  const [maximized, setMaximized] = useState(false);
+  const refusal = useRefusal();
+  const [confirming, setConfirming] = useState(false);
+  const actionsRef = useRef<DrawerPrimitive.Root.Actions | null>(null);
+
+  // Ajuste de estado durante o render: o modo só é relido na abertura, e o
+  // sheet sempre abre na altura do conteúdo. Ao fechar, tudo permanece, então
+  // a animação de saída termina na mesma forma.
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setIsMobile(matchesMobile(mobileBreakpoint));
+      setMaximized(false);
+      // Recusas de uma abertura anterior não pulsam de novo na entrada.
+      refusal.reset();
+      setConfirming(false);
+    }
+  }
+
+  const { refuse } = refusal;
+  const asksBeforeClose = () =>
+    typeof confirmOnClose === "function" ? confirmOnClose() : confirmOnClose;
+
+  const handleOpenChange = (next: boolean, details: ChangeDetails) => {
+    // Ocupado, nenhuma via do Base UI fecha; o `persistent` recusa as implícitas.
+    if (!next && (loading || (persistent && implicitCloseReasons.has(details.reason)))) {
+      details.cancel();
+      refuse();
+      return;
+    }
+    if (!next && confirmedCloseReasons.has(details.reason) && asksBeforeClose()) {
+      details.cancel();
+      setConfirming(true);
+      return;
+    }
+    setOpen(next);
+  };
+
+  const dismissFromHandle = () => {
+    if (persistent || loading) refuse();
+    else if (asksBeforeClose()) setConfirming(true);
+    else actionsRef.current?.close();
+  };
+
+  return {
+    isMobile,
+    maximized,
+    setMaximized,
+    refusal,
+    confirming,
+    setConfirming,
+    actionsRef,
+    handleOpenChange,
+    dismissFromHandle,
+  };
 }

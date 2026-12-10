@@ -38,12 +38,13 @@ describePieceContract({
   internalSlots: [
     // A moldura do `<form>` do `onSubmit` (sem caixa própria, `contents`).
     "dialog-form",
-    // A raiz (o popup), o fundo (a parte `backdrop`) e o portal levam o
-    // `data-slot` do primitivo, que outras peças e testes leem; o público é o
-    // `className` e o `classNames.backdrop`.
-    "dialog-content",
+    // R10: o fundo e o portal do primitivo `legacy` do diálogo; o fundo é a
+    // parte `backdrop`, alcançada pelo `classNames.backdrop`.
     "dialog-overlay",
     "dialog-portal",
+    // As molduras do primitivo da gaveta no sheet, entre a raiz e as partes.
+    "drawer-viewport",
+    "drawer-content",
   ],
   internalAttrs: [
     // Marcas do Base UI no popup, no fundo e no portal (foco, inércia, dono da árvore).
@@ -53,12 +54,15 @@ describePieceContract({
     "data-base-ui-portal",
     "data-base-ui-focus-guard",
     "data-type",
+    // O eixo e a direção do gesto, que o primitivo da gaveta marca no sheet.
+    "data-swipe-axis",
+    "data-swipe-direction",
     // O X (a parte `close`) é um `Button`: são os estados dele, na guarda dele.
     "data-variant",
     "data-color",
   ],
-  // O X e as ações são `Button`; o sheet é o primitivo da gaveta (`drawer-*`).
-  subpieceSlots: ["button", "drawer"],
+  // As ações e o X são `Button`, com guarda própria.
+  subpieceSlots: ["button"],
   // O popup em portal é a raiz (ref, className e eventos chegam nele).
   root: () => document.querySelector<HTMLElement>('[data-testid="piece-contract-probe"]')!,
   render: (probe) => {

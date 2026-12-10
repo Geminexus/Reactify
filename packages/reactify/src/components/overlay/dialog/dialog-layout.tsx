@@ -1,0 +1,471 @@
+// O desenho do `Dialog` (fora do `src/index.ts`): a caixa centrada, o bottom
+// sheet do celular e as faixas de dentro (corpo que rola, cabeçalho do sheet,
+// o X). A lógica de abrir e fechar fica no `dialog.tsx`.
+import {
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
+import type { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
+import { tabbable } from "tabbable";
+
+import { Button } from "../../actions/button/button";
+import {
+  Dialog as DialogRoot,
+  DialogClose,
+  DialogContent as DialogPopup,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../../../primitives/dialog";
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+} from "../../../primitives/drawer";
+import { useOverflowEdges } from "../../../hooks/use-overflow-edges";
+import { hasContent, type ClassNames } from "../../../lib/customization";
+import { useKit } from "../../../lib/kit-provider";
+import { cn } from "../../../lib/utils";
+import type { DialogPart, DialogProps } from "./dialog";
+import type { ChangeDetails, DialogPopupProps } from "./dialog-internals";
+import { SheetHandle } from "./sheet-handle";
+
+// O `--surface` repete o fundo da caixa (o do popover) para as peças fixas de
+// dentro (cabeçalho e rodapé da DataTable, via `bg-surface`) cobrirem o que
+// rola sem destoar, como no `Card`.
+const surfaceClass = "[--surface:var(--popover)]";
+
+/**
+ * A caixa ocupa a viewport inteira, sem raio nem moldura. O topo e o fundo
+ * descem para fora do entalhe e da barra de gestos (`safe-area-inset-*`), sem
+ * nunca ficar abaixo do recuo de sempre da caixa.
+ */
+const fullscreenClass = [
+  "top-0 left-0 h-dvh max-h-none w-full max-w-none translate-x-0 translate-y-0 rounded-none ring-0 sm:max-w-none",
+  "pt-[max(--spacing(6),env(safe-area-inset-top))] pb-[max(--spacing(6),env(safe-area-inset-bottom))]",
+];
+
+/**
+ * Sheet maximizado: altura e teto viram a viewport inteira, o topo perde o
+ * raio e desce para fora do entalhe da tela (`safe-area-inset-top`). Os dois
+ * atributos no seletor vencem as variáveis do primitivo.
+ *
+ * O raio do topo e o teto (`max-height`) transicionam junto com a altura:
+ * nada estala, nem o raio nem os 6rem do teto do compacto ao restaurar.
+ * Maximizar anima os três na duração lenta (a distância é a maior do kit);
+ * restaurar, na base. A saída e o arrasto do Base UI trocam a duração
+ * inteira pelos seletores deles, mais específicos.
+ *
+ * Enquanto a alça arrasta (`data-sheet-dragging`), a altura segue o dedo sem
+ * transição, e o deslocamento amortecido que o arrasto do Base UI aplicaria
+ * ao subir fica zerado (`!` vence o estilo inline dele).
+ */
+const sheetClass = [
+  surfaceClass,
+  "transition-[transform,height,max-height,opacity,filter,border-radius]",
+  "duration-[var(--duration-base),var(--sheet-resize-duration,var(--duration-base)),var(--sheet-resize-duration,var(--duration-base)),var(--duration-base),var(--duration-base),var(--sheet-resize-duration,var(--duration-base))]",
+  "data-maximized:[--sheet-resize-duration:var(--duration-slow)]",
+  "data-maximized:data-[swipe-axis=y]:[--drawer-content-height:100dvh]",
+  "data-maximized:data-[swipe-axis=y]:[--drawer-content-max-height:100dvh]",
+  "data-maximized:data-[swipe-direction=down]:rounded-t-none",
+  "data-maximized:pt-[env(safe-area-inset-top)]",
+  "data-sheet-dragging:duration-0 data-sheet-dragging:[--drawer-swipe-movement-y:0px]!",
+];
+
+/**
+ * O primeiro elemento que recebe foco com Tab dentro de `container`, pela
+ * mesma regra do navegador (lib `tabbable`): fica de fora o que tem
+ * `tabindex="-1"`, como o input escondido do Radio do Base UI, e o que não
+ * está visível. `full-native` mede a visibilidade com `checkVisibility`.
+ */
+function firstTabbable(container: Element | null): HTMLElement | undefined {
+  if (!container) return undefined;
+  return tabbable(container, { displayCheck: "full-native" })[0] as HTMLElement | undefined;
+}
+
+/**
+ * Foco inicial do sheet: o primeiro campo do corpo, senão a primeira ação do
+ * rodapé, senão o próprio sheet. A busca fica no corpo e no rodapé, então
+ * nunca cai na alça nem no Fechar (ambos no topo). Aberto por toque, vai ao
+ * sheet, para o teclado virtual não subir sozinho.
+ */
+function sheetInitialFocus(popup: HTMLElement | null, openType: string): HTMLElement | null {
+  if (!popup || openType === "touch") return popup;
+  return (
+    firstTabbable(popup.querySelector('[data-slot="dialog-body"]')) ??
+    firstTabbable(popup.querySelector('[data-slot="dialog-footer"]')) ??
+    popup
+  );
+}
+
+/** O que a caixa e o sheet recebem do `Dialog`: o estado já resolvido. */
+export interface DialogFrameProps {
+  /** O ativador, já com o abrir no clique. */
+  trigger: ReactNode;
+  open: boolean;
+  onOpenChange: (next: boolean, details: ChangeDetails) => void;
+  onOpenChangeComplete: DialogProps["onOpenChangeComplete"];
+  role: NonNullable<DialogProps["role"]>;
+  /** As props nativas do app, com o aviso de recusa e o `aria-busy`. */
+  popupProps: DialogPopupProps;
+  /** A ref do popup (o contêiner dos breakpoints e a do app). */
+  popupRef: (node: HTMLDivElement | null) => void;
+  /** As classes do popup que valem nos dois modos (contêiner, recusa, app). */
+  className: string;
+  classNames: ClassNames<DialogPart> | undefined;
+  title: ReactNode;
+  titleId: string;
+  description: ReactNode;
+  closable: boolean;
+  loading: boolean;
+  body: ReactNode;
+  footer: ReactNode;
+  /** Envolve corpo e rodapé: o escopo dos breakpoints e o `<form>` do `onSubmit`. */
+  wrap: (content: ReactNode) => ReactNode;
+  /** O "Descartar alterações?" (só com `confirmOnClose`). */
+  discardConfirmation: ReactNode;
+}
+
+interface DialogSheetProps extends DialogFrameProps {
+  maximized: boolean;
+  onMaximizedChange: (update: boolean | ((current: boolean) => boolean)) => void;
+  /** As ações do Drawer: a alça fecha por elas. */
+  actionsRef: RefObject<DrawerPrimitive.Root.Actions | null>;
+  /** O pedido de fechar pela alça (passa pelo `persistent` e pelo `confirmOnClose`). */
+  onHandleDismiss: () => void;
+}
+
+/** O bottom sheet do celular, com a alça, o cabeçalho, o corpo e o rodapé. */
+export function DialogSheet({
+  trigger,
+  open,
+  onOpenChange,
+  onOpenChangeComplete,
+  role,
+  popupProps,
+  popupRef,
+  className,
+  classNames,
+  title,
+  titleId,
+  description,
+  closable,
+  loading,
+  body,
+  footer,
+  wrap,
+  discardConfirmation,
+  maximized,
+  onMaximizedChange,
+  actionsRef,
+  onHandleDismiss,
+}: DialogSheetProps) {
+  const sheetRef = useRef<HTMLDivElement | null>(null);
+  const setSheet = useCallback(
+    (node: HTMLDivElement | null) => {
+      sheetRef.current = node;
+      popupRef(node);
+    },
+    [popupRef],
+  );
+  return (
+    <>
+      {trigger}
+      <Drawer
+        open={open}
+        onOpenChange={onOpenChange}
+        onOpenChangeComplete={onOpenChangeComplete}
+        actionsRef={actionsRef}
+      >
+        <DrawerContent
+          // A raiz é a do Dialog nos dois modos (o primitivo marcaria `drawer-popup`).
+          data-slot="dialog"
+          role={role}
+          data-maximized={maximized ? "" : undefined}
+          {...popupProps}
+          ref={setSheet}
+          initialFocus={(openType) => sheetInitialFocus(sheetRef.current, openType)}
+          className={cn(sheetClass, className)}
+          classNames={{ backdrop: classNames?.backdrop }}
+        >
+          {/* A alça vem primeiro no DOM, como na tela: a ordem de leitura e
+            de Tab é a visual. O foco inicial não cai nela (`initialFocus`). */}
+          <SheetHandle
+            maximized={maximized}
+            onToggle={() => onMaximizedChange((current) => !current)}
+            onMaximize={() => onMaximizedChange(true)}
+            onRestore={() => onMaximizedChange(false)}
+            onDismiss={onHandleDismiss}
+            className={classNames?.handle}
+          />
+          <SheetHeader
+            title={title}
+            titleId={titleId}
+            description={description}
+            closable={closable}
+            loading={loading}
+            classNames={classNames}
+          />
+          {wrap(
+            <>
+              <DialogBody
+                labelledBy={titleId}
+                className={cn(
+                  "min-h-0 flex-1 px-4 py-2",
+                  // Sem rodapé, o corpo é que sobe da barra de gestos.
+                  !footer && "pb-[max(--spacing(4),env(safe-area-inset-bottom))]",
+                  classNames?.body,
+                )}
+              >
+                {body}
+              </DialogBody>
+              {footer && (
+                <DrawerFooter data-slot="dialog-footer" className={cn("pt-2", classNames?.footer)}>
+                  {footer}
+                </DrawerFooter>
+              )}
+            </>,
+          )}
+          {discardConfirmation}
+        </DrawerContent>
+      </Drawer>
+    </>
+  );
+}
+
+interface DialogBoxProps extends DialogFrameProps {
+  fullscreen: boolean;
+  /** As classes da largura por breakpoint (`size`). */
+  sizeClassName: string;
+}
+
+/**
+ * A caixa centrada (ou a tela cheia).
+ *
+ * O recuo lateral sai da caixa e vai para cada faixa: o corpo ocupa a
+ * largura inteira, então a barra de rolagem fica na borda do diálogo, e o
+ * recuo, dentro do que rola, absorve o que vaza de leve do conteúdo (anel de
+ * foco, área de toque) sem abrir rolagem horizontal. O `py-1` do corpo faz o
+ * mesmo no topo e no fundo: o anel de 3px de um campo na borda não é cortado.
+ */
+export function DialogBox({
+  trigger,
+  open,
+  onOpenChange,
+  onOpenChangeComplete,
+  role,
+  popupProps,
+  popupRef,
+  className,
+  classNames,
+  title,
+  titleId,
+  description,
+  closable,
+  loading,
+  body,
+  footer,
+  wrap,
+  discardConfirmation,
+  fullscreen,
+  sizeClassName,
+}: DialogBoxProps) {
+  return (
+    <>
+      {trigger}
+      <DialogRoot
+        open={open}
+        onOpenChange={onOpenChange}
+        onOpenChangeComplete={onOpenChangeComplete}
+      >
+        <DialogPopup
+          // A raiz do Dialog (o primitivo marcaria `dialog-content`).
+          data-slot="dialog"
+          role={role}
+          showCloseButton={false}
+          data-fullscreen={fullscreen ? "" : undefined}
+          {...popupProps}
+          ref={popupRef}
+          className={cn(
+            "grid-rows-[auto_minmax(0,1fr)_auto] px-0",
+            surfaceClass,
+            fullscreen ? fullscreenClass : ["max-h-[85dvh]", sizeClassName],
+            className,
+          )}
+          classNames={{ backdrop: classNames?.backdrop }}
+        >
+          {/* Sem o X, o título usa a largura que ele reservava. */}
+          <DialogHeader className={cn(closable ? "pr-16" : "pr-6", "pl-6", classNames?.header)}>
+            <DialogTitle
+              id={titleId}
+              className={cn("text-title leading-snug text-balance", classNames?.title)}
+            >
+              {title}
+            </DialogTitle>
+            {hasContent(description) && (
+              <DialogDescription className={classNames?.description}>
+                {description}
+              </DialogDescription>
+            )}
+          </DialogHeader>
+          {wrap(
+            <>
+              <DialogBody
+                labelledBy={titleId}
+                className={cn("min-h-0 px-6 py-1", classNames?.body)}
+              >
+                {body}
+              </DialogBody>
+              {footer && (
+                // Quebra a linha quando os rótulos não cabem (rótulo longo ou
+                // alongado por slot), em vez de vazar da caixa.
+                <DialogFooter className={cn("px-6 sm:flex-wrap", classNames?.footer)}>
+                  {footer}
+                </DialogFooter>
+              )}
+            </>,
+          )}
+          {/* O X é daqui (não o do primitivo): o `loading` o desabilita. */}
+          {closable && <CloseButton disabled={loading} className={classNames?.close} />}
+          {discardConfirmation}
+        </DialogPopup>
+      </DialogRoot>
+    </>
+  );
+}
+
+/**
+ * O corpo que rola. A ponta que esconde conteúdo esmaece (a máscara do
+ * ButtonToggle, no eixo vertical) e se marca em `data-scroll-start` e
+ * `data-scroll-end`: a linha não é cortada seca por trás do cabeçalho ou do rodapé.
+ */
+function DialogBody({
+  className,
+  children,
+  labelledBy,
+}: {
+  className?: string;
+  children: ReactNode;
+  /** O id do título do diálogo: dá nome à região quando o corpo vira parada de Tab. */
+  labelledBy: string;
+}) {
+  const [element, setElement] = useState<HTMLDivElement | null>(null);
+  const { edges, measure } = useOverflowEdges(element, children, "block");
+  const [needsStop, setNeedsStop] = useState(false);
+  const scrolls = edges.start || edges.end;
+  // Corpo que rola e sem nada focável dentro: sem uma parada de Tab, o teclado
+  // não alcança o que passa da caixa (as setas rolam). A varredura roda depois
+  // do commit, no DOM já atualizado, e a cada troca de conteúdo: etapa nova de
+  // mesmas pontas não herda a decisão da anterior.
+  useLayoutEffect(() => {
+    setNeedsStop(scrolls && element !== null && tabbable(element).length === 0);
+  }, [element, scrolls, children]);
+  return (
+    <div
+      ref={setElement}
+      tabIndex={needsStop ? 0 : undefined}
+      role={needsStop ? "region" : undefined}
+      aria-labelledby={needsStop ? labelledBy : undefined}
+      onScroll={measure}
+      data-slot="dialog-body"
+      data-scroll-start={edges.start || undefined}
+      data-scroll-end={edges.end || undefined}
+      className={cn(
+        "overflow-y-auto focus-visible:focus-outline-inset [--fade-end:0px] [--fade-start:0px] [mask-image:linear-gradient(to_bottom,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)] data-scroll-end:[--fade-end:--spacing(6)] data-scroll-start:[--fade-start:--spacing(6)]",
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
+interface SheetHeaderProps {
+  title: ReactNode;
+  titleId: string;
+  description?: ReactNode;
+  closable: boolean;
+  loading: boolean;
+  classNames?: ClassNames<DialogPart>;
+}
+
+/** Cabeçalho do sheet: título, descrição e o X no canto (com `closable`). */
+function SheetHeader({
+  title,
+  titleId,
+  description,
+  closable,
+  loading,
+  classNames,
+}: SheetHeaderProps) {
+  return (
+    <DrawerHeader
+      data-slot="dialog-header"
+      className={cn("relative pb-2 text-left", closable && "pr-14", classNames?.header)}
+    >
+      {/* O cabeçalho do primitivo centraliza no eixo vertical; o título fica
+          à esquerda, como a descrição. */}
+      <DrawerTitle
+        data-slot="dialog-title"
+        id={titleId}
+        className={cn("text-left text-title leading-snug text-balance", classNames?.title)}
+      >
+        {title}
+      </DrawerTitle>
+      {hasContent(description) && (
+        <DrawerDescription
+          data-slot="dialog-description"
+          className={cn("text-left", classNames?.description)}
+        >
+          {description}
+        </DrawerDescription>
+      )}
+      {closable && <CloseButton sheet disabled={loading} className={classNames?.close} />}
+    </DrawerHeader>
+  );
+}
+
+/**
+ * O X (Fechar) do canto, no sheet ou na caixa; desabilitado no `loading`. O
+ * `className` vai ao `Button` como classe da instância: vence o `className`
+ * dos padrões do `Button` no conflito.
+ */
+function CloseButton({
+  sheet = false,
+  disabled,
+  className,
+}: {
+  sheet?: boolean;
+  disabled: boolean;
+  className?: string;
+}) {
+  const { messages, icons } = useKit();
+  const Close = sheet ? DrawerClose : DialogClose;
+  return (
+    <Close
+      // No sheet, o primitivo da gaveta marca `drawer-close`: a parte é a do Dialog.
+      data-slot="dialog-close"
+      disabled={disabled}
+      render={
+        <Button
+          variant="text"
+          color="neutral"
+          size="icon"
+          aria-label={messages.close}
+          className={cn("absolute", sheet ? "top-2 right-2" : "top-3 right-3", className)}
+        />
+      }
+    >
+      {icons.close}
+    </Close>
+  );
+}

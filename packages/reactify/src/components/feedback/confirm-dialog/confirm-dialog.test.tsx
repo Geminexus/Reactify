@@ -161,6 +161,16 @@ describe("confirm() customizado", () => {
     expect(within(dialog).queryByText("Excluir a fatura?")).toBeNull();
   });
 
+  it("confirm() com slotProps leva a classe ao botão de confirmar só nesta chamada", async () => {
+    renderApp();
+    void ask({ ...options, slotProps: { confirmButton: { className: "custom-confirm-call" } } });
+
+    const dialog = await screen.findByRole("alertdialog", { name: "Excluir a fatura?" });
+    expect(within(dialog).getByRole("button", { name: "Excluir fatura" })).toHaveClass(
+      "custom-confirm-call",
+    );
+  });
+
   it("slots.title null mantém o título padrão nomeando o alertdialog", async () => {
     renderApp();
     void ask({ ...options, slots: { title: null } });
