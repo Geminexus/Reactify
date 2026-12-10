@@ -1,7 +1,7 @@
 import { useId, type ComponentProps, type MouseEvent, type ReactNode } from "react";
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 
-import { Chip, type ChipClassState, type ChipPart, type ChipVariant } from "./chip";
+import { Chip, type ChipClassState, type ChipPart, type ChipSize, type ChipVariant } from "./chip";
 import { ReasonItem, reasonItemClass, reasonItemProps } from "../../actions/button/button-parts";
 import { ToggleGroup } from "../../../primitives/toggle-group";
 import { cn } from "../../../lib/utils";
@@ -92,6 +92,7 @@ export interface ChipGroupSlotProps {
     variant?: ChipVariant;
     color?: KitColor;
     density?: Responsive<KitDensity>;
+    size?: Responsive<ChipSize>;
     className?: string;
     classNames?: ClassNames<ChipPart, ChipClassState>;
   };
@@ -125,6 +126,11 @@ export interface ChipGroupProps
    * acima do celular volta ao padrão.
    */
   density?: Responsive<KitDensity>;
+  /**
+   * Tamanho de cada chip: `md` (padrão) ou `lg`, a altura do `Button` `lg`, para
+   * chips tocados no celular. Aceita valor por breakpoint (`{ base: "lg", md: "md" }`).
+   */
+  size?: Responsive<ChipSize>;
   /** Bloqueia o grupo todo. */
   disabled?: boolean;
   /**
@@ -152,6 +158,7 @@ interface ChipGroupChipProps {
   variant: ChipVariant;
   color: KitColor;
   density: Responsive<KitDensity> | undefined;
+  size: Responsive<ChipSize> | undefined;
   className: string | undefined;
   itemProps: ChipGroupProps["itemProps"];
   chipProps: ChipGroupSlotProps["chip"] | undefined;
@@ -171,7 +178,7 @@ const chipOwnedKeys = [
  * As props do ChipGroup que aceitam valor por breakpoint. `variant` e `color`
  * recebendo objeto geram `console.error` em dev e ficam no padrão.
  */
-export const chipGroupResponsiveProps = ["density"] as const;
+export const chipGroupResponsiveProps = ["density", "size"] as const;
 
 // Um chip: o `Toggle` do Base UI desenha o `Chip` clicável (as props dele vão
 // para o `<button>` do chip), com o motivo pelas peças do `Button`.
@@ -182,6 +189,7 @@ function ChipGroupChip({
   variant,
   color,
   density,
+  size,
   className,
   itemProps,
   chipProps,
@@ -206,7 +214,7 @@ function ChipGroupChip({
           disabled: state.disabled || reason !== undefined,
         });
         const chipLayer = mergeSlotProps<ChipGroupSlotProps["chip"]>(
-          { variant, color, density },
+          { variant, color, density, size },
           chipProps,
         );
         const kit = {
@@ -233,6 +241,7 @@ function ChipGroupChip({
             variant={state.pressed ? "tonal" : (chipLayer.variant ?? variant)}
             color={state.pressed ? (chipLayer.color ?? color) : "neutral"}
             density={chipLayer.density}
+            size={chipLayer.size}
             classNames={chipLayer.classNames}
             prependIcon={item.icon}
           >
@@ -261,7 +270,7 @@ function ChipGroupChip({
  * como nome); `itemProps` põe props no botão de cada chip e `slotProps.chip`
  * ajusta o `Chip`.
  *
- * `variant`, `color`, `density` e `filter` aceitam padrão pelo `KitProvider`
+ * `variant`, `color`, `density`, `size` e `filter` aceitam padrão pelo `KitProvider`
  * e pelo `KitDefaults` (chave `ChipGroup`); `className` e `classNames` somam
  * às da instância.
  *
@@ -281,6 +290,7 @@ export function ChipGroup(allProps: ChipGroupProps) {
     variant: variantProp,
     color: colorProp,
     density,
+    size,
     disabled = false,
     itemProps,
     slotProps,
@@ -321,6 +331,7 @@ export function ChipGroup(allProps: ChipGroupProps) {
           variant={variant}
           color={color}
           density={density}
+          size={size}
           className={classNames?.chip}
           itemProps={itemProps}
           chipProps={slotProps?.chip}

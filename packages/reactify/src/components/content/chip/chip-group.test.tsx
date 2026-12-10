@@ -240,3 +240,20 @@ describe("ChipGroup", () => {
     );
   });
 });
+
+describe("ChipGroup: size", () => {
+  it("repassa o size a cada chip, e slotProps.chip vence", () => {
+    render(
+      <ChipGroup
+        label="Status do pedido"
+        items={statuses}
+        size="lg"
+        slotProps={{ chip: { size: "md" } }}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Pago" })).toHaveClass("text-ui");
+
+    render(<ChipGroup label="Outro" items={statuses.slice(0, 1)} size="lg" />);
+    expect(screen.getAllByRole("button", { name: "Pago" })[1]).toHaveClass("text-title");
+  });
+});

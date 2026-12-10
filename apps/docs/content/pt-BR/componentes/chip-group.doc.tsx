@@ -56,6 +56,7 @@ export default defineComponentDoc({
         initial: "primary",
       },
       { prop: "density", kind: "segment", options: ["compact", "default", "comfortable"] },
+      { prop: "size", kind: "segment", options: ["md", "lg"], initial: "md" },
       { prop: "disabled", kind: "switch" },
     ],
   },
