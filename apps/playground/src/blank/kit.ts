@@ -17,6 +17,10 @@ const defaults: KitDefaults = {
     classNames: {
       title: "text-heading",
       description: "text-body text-muted-foreground max-md:text-ui",
+      // No celular, sem o X: fecha tocando fora, arrastando ou pelo "voltar".
+      close: "max-md:hidden",
+      // Sem o X, o cabeçalho não reserva o lugar dele.
+      header: "max-md:pr-4",
     },
   },
   // Alternador em pílula, com o marcado preenchido na marca, como o botão
