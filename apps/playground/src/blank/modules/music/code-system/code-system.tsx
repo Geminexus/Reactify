@@ -11,13 +11,15 @@ import {
 export interface CodeSystem {
   value: string;
   label: string;
+  /** Quantas músicas do catálogo têm código nesse sistema. */
+  songCount: number;
 }
 
 // Os sistemas do app (depois vêm do backend).
 export const codeSystems: readonly CodeSystem[] = [
-  { value: "raf", label: "RAF" },
-  { value: "karaoke", label: "Karaokê" },
-  { value: "sustenido", label: "Sustenido" },
+  { value: "raf", label: "RAF", songCount: 18 },
+  { value: "karaoke", label: "Karaokê", songCount: 15 },
+  { value: "sustenido", label: "Sustenido", songCount: 12 },
 ];
 
 interface CodeSystemState {

@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from "react";
 
-import { cn, Page } from "@geminexus/reactify";
+import { cn, Page, useResponsiveValue } from "@geminexus/reactify";
 
 export interface AppPageProps {
   /** Rótulo em caixa alta: acima do título no desktop, ao lado dele no celular. */
@@ -10,6 +10,11 @@ export interface AppPageProps {
   description?: ReactNode;
   /** Mostra a descrição também no celular, abaixo do título. */
   mobileDescription?: boolean;
+  /**
+   * No celular, troca os dois: o rótulo vira o título grande e o título vira o
+   * rótulo pequeno (o Início: "Início" grande e a saudação ao lado).
+   */
+  swapOnMobile?: boolean;
   /** Ação à direita do título, só no celular (o seletor do sistema, por exemplo). */
   mobileAction?: ReactNode;
   children?: ReactNode;
@@ -26,9 +31,13 @@ export function AppPage({
   title,
   description,
   mobileDescription = false,
+  swapOnMobile = false,
   mobileAction,
   children,
 }: AppPageProps): ReactElement {
+  // A troca depende da árvore (o texto do `h1`): pelo breakpoint do kit.
+  const mobile = useResponsiveValue({ mobile: true }, { fallback: false });
+  const [shownLabel, shownTitle] = swapOnMobile && mobile ? [title, label] : [label, title];
   return (
     <Page
       title={title}
@@ -46,8 +55,8 @@ export function AppPage({
             <div className="flex min-w-0 flex-1 flex-col gap-2 max-md:gap-1">
               {/* Desktop: rótulo acima do título; celular: na mesma linha, depois dele. */}
               <div className="flex min-w-0 flex-col gap-2 max-md:flex-row-reverse max-md:items-baseline max-md:justify-end max-md:gap-2.5">
-                <span className="shrink-0 text-label text-foreground/85">{label}</span>
-                <h1 className="min-w-0 truncate text-display">{title}</h1>
+                <span className="shrink-0 text-label text-foreground/85">{shownLabel}</span>
+                <h1 className="min-w-0 truncate text-display">{shownTitle}</h1>
               </div>
               {description !== undefined && (
                 <p

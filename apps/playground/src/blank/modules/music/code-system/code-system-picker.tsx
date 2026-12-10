@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import { Button, Dialog, RadioField } from "@geminexus/reactify";
+import { Button, Dialog, RadioField, useFormat } from "@geminexus/reactify";
 
 import { Icon } from "../../../core/ui/icon";
 import { codeSystems, useCodeSystem } from "./code-system";
@@ -11,6 +11,7 @@ import { codeSystems, useCodeSystem } from "./code-system";
  */
 export function CodeSystemPicker(): ReactElement {
   const { system, setSystem } = useCodeSystem();
+  const { formatPlural } = useFormat();
   return (
     <Dialog
       mobile="sheet"
@@ -29,7 +30,11 @@ export function CodeSystemPicker(): ReactElement {
         <RadioField
           label="Sistema de código"
           labelPlacement="hidden"
-          options={codeSystems.map(({ value, label }) => ({ value, label }))}
+          options={codeSystems.map(({ value, label, songCount }) => ({
+            value,
+            label,
+            description: formatPlural(songCount, { one: "# música", other: "# músicas" }),
+          }))}
           value={system.value}
           onChange={(value) => {
             if (typeof value === "string") setSystem(value);

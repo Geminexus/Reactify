@@ -44,6 +44,7 @@ const sections: ReadonlyArray<ConditionalNavSection<Session>> = [
       {
         id: "venues",
         label: "Onde cantar",
+        shortLabel: "Onde",
         href: route("music.venues"),
         count: 6,
         icon: <Icon name="venues" />,
