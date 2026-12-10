@@ -286,7 +286,7 @@ describe("FormBuilder", () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ name: "Mercado Bom Preço" }));
   });
 
-  it("envio que resolve anuncia o sucesso no botão, que volta ao normal depois de 1600ms", async () => {
+  it("envio que resolve anuncia o sucesso no botão, que volta ao normal depois de 2000ms", async () => {
     // Só o relógio do `setTimeout`: o agendador do React segue real.
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     try {
@@ -301,7 +301,7 @@ describe("FormBuilder", () => {
       expect(screen.getByRole("button", { name: "Salvo" })).toBeInTheDocument();
       expect(announced()).toBe("Salvo");
 
-      await act(() => vi.advanceTimersByTimeAsync(1599));
+      await act(() => vi.advanceTimersByTimeAsync(1999));
       expect(screen.getByRole("button", { name: "Salvo" })).toBeInTheDocument();
       await act(() => vi.advanceTimersByTimeAsync(1));
       expect(screen.getByRole("button", { name: "Cadastrar cliente" })).toBeInTheDocument();
@@ -310,7 +310,7 @@ describe("FormBuilder", () => {
     }
   });
 
-  it("novo envio durante o sucesso reinicia os 1600ms", async () => {
+  it("novo envio durante o sucesso reinicia os 2000ms", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     try {
       setup(async () => {});
@@ -325,7 +325,7 @@ describe("FormBuilder", () => {
       fireEvent.click(screen.getByRole("button", { name: "Salvo" }));
       await act(() => vi.advanceTimersByTimeAsync(0));
 
-      await act(() => vi.advanceTimersByTimeAsync(1599));
+      await act(() => vi.advanceTimersByTimeAsync(1999));
       expect(screen.getByRole("button", { name: "Salvo" })).toBeInTheDocument();
       await act(() => vi.advanceTimersByTimeAsync(1));
       expect(screen.getByRole("button", { name: "Cadastrar cliente" })).toBeInTheDocument();

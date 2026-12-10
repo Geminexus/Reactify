@@ -454,9 +454,9 @@ export interface KitComponentDefaults {
      */
     debounce?: number;
     /**
-     * Quanto o "feito" fica à vista. Reservado: ainda sem leitor. As peças do
-     * kit (sucesso do `Button`, envio do `FormBuilder`, "Copiado") passam a
-     * lê-lo em versão futura. Padrão 2000.
+     * Quanto o "feito" fica à vista: o sucesso do `Button` e do envio do
+     * `FormBuilder`, o `copied` do `useCopy` e o "Copiado" do `CodeBlock`.
+     * Padrão 2000.
      */
     success?: number;
   };

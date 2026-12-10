@@ -16,6 +16,8 @@ import { Tooltip, type TooltipProps } from "../../overlay/tooltip/tooltip";
 import { mergeSlotProps } from "../../../lib/customization";
 import { cn } from "../../../lib/utils";
 import { useKit } from "../../../lib/kit-provider";
+import { useKitDefaults } from "../../../lib/kit-defaults";
+import { DEFAULT_SUCCESS_MS } from "../../../lib/timing-defaults";
 import { KitIcon } from "../../../lib/kit-icon";
 import type { ResponsiveTables } from "../../../lib/responsive-classes";
 import { buttonHeights, buttonPillRadiusTables, type ButtonSizeName } from "./button-sizes";
@@ -120,12 +122,9 @@ export const buttonBlockTables: ResponsiveTables<boolean> = {
   },
 };
 
-/** Quanto tempo o sucesso fica à vista antes de o botão voltar ao normal. */
-export const SUCCESS_VISIBLE_MS = 1600;
-
 /**
  * O sucesso à vista: aparece quando `success` está em `true` e não há
- * `loading`, e some sozinho `SUCCESS_VISIBLE_MS` depois de aparecer, chamando
+ * `loading`, e some sozinho `Timing.success` (2000 ms) depois de aparecer, chamando
  * o `onEnd`. Só a subida do próprio `success` (de `false` para `true`) rearma:
  * um novo ciclo de `loading` com `success` parado em `true` não o mostra de
  * novo (o segundo envio pode ter falhado). O sucesso que chega durante o
@@ -151,6 +150,7 @@ export function useSuccessVisible(
     // Estava à vista no render anterior: o novo carregando o encerra.
     if (loading && success && !previousLoading && !ended) setEnded("loading");
   }
+  const successMs = useKitDefaults("Timing", { success: undefined }).success ?? DEFAULT_SUCCESS_MS;
   const onEndRef = useRef(onEnd);
   useEffect(() => {
     onEndRef.current = onEnd;
@@ -164,9 +164,9 @@ export function useSuccessVisible(
     const timer = setTimeout(() => {
       setEnded("timer");
       onEndRef.current?.();
-    }, SUCCESS_VISIBLE_MS);
+    }, successMs);
     return () => clearTimeout(timer);
-  }, [visible]);
+  }, [visible, successMs]);
   return visible;
 }
 

@@ -273,6 +273,10 @@ export interface KitMessages {
   externalImage: string;
   copyCode: string;
   codeCopied: string;
+  /** Anúncio do `useCopy` ao copiar. */
+  copied: string;
+  /** Anúncio do `useCopy` quando a área de transferência recusa. */
+  copyFailed: string;
   /** Nome do bloco de código rolável, com a linguagem quando o bloco a declara. */
   codeBlock: (language: string | undefined) => string;
   /** Botões de rolar do `MessageScroller` (primitivo) até o começo e o fim. */

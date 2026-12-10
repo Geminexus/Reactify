@@ -270,6 +270,8 @@ export const defaultMessages: KitMessages = {
   externalImage: "Imagem externa",
   copyCode: "Copiar código",
   codeCopied: "Código copiado",
+  copied: "Copiado",
+  copyFailed: "Não foi possível copiar",
   codeBlock: (language) => (language ? `Código ${language}` : "Código"),
   scrollToStart: "Rolar até o começo",
   scrollToEnd: "Rolar até o fim",

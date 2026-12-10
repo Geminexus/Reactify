@@ -5,7 +5,8 @@ import { CheckIcon, DownloadIcon, SaveIcon } from "lucide-react";
 import { createRef, type ReactNode } from "react";
 import { renderToString } from "react-dom/server";
 
-import { Button, SUCCESS_VISIBLE_MS, type ButtonProps } from "./button";
+import { DEFAULT_SUCCESS_MS as SUCCESS_VISIBLE_MS } from "../../../lib/timing-defaults";
+import { Button, type ButtonProps } from "./button";
 import { KitProvider, type LinkRenderProps } from "../../../lib/kit-provider";
 import { KitDefaults } from "../../../lib/kit-defaults";
 import { ResponsiveScopeProvider } from "../../../lib/responsive-scope";
@@ -204,6 +205,21 @@ describe("Button em sucesso", () => {
 
       expect(screen.getByRole("button", { name: "Salvar" })).toBeInTheDocument();
       expect(onSuccessEnd).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("Timing.success do KitDefaults muda quanto o sucesso fica à vista", () => {
+    vi.useFakeTimers();
+    try {
+      render(
+        <KitDefaults value={{ Timing: { success: 500 } }}>
+          <Button success>Salvar</Button>
+        </KitDefaults>,
+      );
+      act(() => vi.advanceTimersByTime(500));
+      expect(screen.getByRole("button", { name: "Salvar" })).toBeInTheDocument();
     } finally {
       vi.useRealTimers();
     }

@@ -108,6 +108,8 @@ export { useDebouncedValue, useDebouncedCallback } from "./lib/use-debounced";
 export type { DebouncedFunction } from "./lib/use-debounced";
 export { highlightMatch } from "./lib/highlight-match";
 export type { HighlightSegment } from "./lib/highlight-match";
+export { useCopy } from "./lib/use-copy";
+export type { CopyOptions, CopyState } from "./lib/use-copy";
 export { useAnnounce } from "./lib/announcer";
 export type { Announce, AnnouncePoliteness } from "./lib/announcer";
 export { initials } from "./lib/initials";

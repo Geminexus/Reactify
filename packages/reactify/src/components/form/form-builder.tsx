@@ -12,7 +12,7 @@ import {
 import type { DefaultValues } from "react-hook-form";
 import type { z } from "zod";
 
-import { Button, SUCCESS_VISIBLE_MS, type ButtonProps } from "../actions/button/button";
+import { Button, type ButtonProps } from "../actions/button/button";
 import type { AlertProps } from "../feedback/alert/alert";
 import type { CardProps } from "../content/card/card";
 import { SaveBar, useSaveBarPlacement, type SaveBarProps } from "../feedback/save-bar/save-bar";
@@ -24,6 +24,7 @@ import { LoadError, LoadingFields, useDefaultsLoader } from "./form-loading";
 import { mergeSlotProps, type ClassNames, type SlotProps } from "../../lib/customization";
 import { cn } from "../../lib/utils";
 import { useKitDefaults, type KitCommonProps } from "../../lib/kit-defaults";
+import { DEFAULT_SUCCESS_MS } from "../../lib/timing-defaults";
 
 /**
  * Partes do `FormBuilder`: `section` (cada seção, inclusive as de dentro e as
@@ -267,6 +268,7 @@ export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>
   // Conta os envios que deram certo; zero = sem sucesso à vista. Um envio
   // novo zera a conta, e o sucesso dele reinicia o tempo.
   const [successCount, setSuccessCount] = useState(0);
+  const successMs = useKitDefaults("Timing", { success: undefined }).success ?? DEFAULT_SUCCESS_MS;
   const formElementRef = useRef<HTMLFormElement>(null);
   // O `<form>` serve ao `requestSubmit` do kit e à `ref` do app.
   const setFormElement = useCallback(
@@ -323,9 +325,9 @@ export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>
   // O sucesso fica à vista por um instante e o botão volta ao normal.
   useEffect(() => {
     if (successCount === 0) return;
-    const timer = setTimeout(() => setSuccessCount(0), SUCCESS_VISIBLE_MS);
+    const timer = setTimeout(() => setSuccessCount(0), successMs);
     return () => clearTimeout(timer);
-  }, [successCount]);
+  }, [successCount, successMs]);
 
   // O envio do botão, do Enter, do `requestSubmit` e do `submit()` do handle.
   // Um envio novo apaga o sucesso anterior: se ele falhar, o "Salvo" não

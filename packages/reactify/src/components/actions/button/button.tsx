@@ -14,7 +14,6 @@ import {
   ButtonSiblings,
   buttonSizeTables,
   LoadingContent,
-  SUCCESS_VISIBLE_MS,
   SuccessLayers,
   useSuccessVisible,
   type ReasonTooltipProps,
@@ -253,7 +252,7 @@ interface ButtonOwnProps extends KitCommonProps {
    * A ação terminou bem: o conteúdo dá lugar ao ✓ e ao `successLabel` (no
    * `size="icon"`, só o ✓; o `aria-label` continua sendo o nome), e o rótulo é
    * anunciado ao leitor de tela. O sucesso volta sozinho ao normal depois de
-   * `SUCCESS_VISIBLE_MS` e chama o `onSuccessEnd`. Para um novo sucesso, o app
+   * `Timing.success` (2000 ms) e chama o `onSuccessEnd`. Para um novo sucesso, o app
    * passa `success` a `false` e depois a `true`: um novo ciclo de `loading`
    * com `success` parado em `true` não o mostra de novo. Montar já com `true`
    * mostra o sucesso, mas não anuncia (o sucesso veio antes do botão existir).
@@ -270,7 +269,7 @@ interface ButtonOwnProps extends KitCommonProps {
    */
   success?: boolean;
   /**
-   * Chamado quando o sucesso some, `SUCCESS_VISIBLE_MS` depois de o sucesso
+   * Chamado quando o sucesso some, `Timing.success` (2000 ms) depois de o sucesso
    * aparecer (`success` em `true` e sem `loading`).
    */
   onSuccessEnd?: () => void;
@@ -387,9 +386,6 @@ type ButtonAnyProps = ButtonOwnProps &
 // As props só de `<a>`: vão ao `linkRenderer` e nunca ao `<button>` (o link
 // desabilitado ou carregando volta a ser botão).
 type AnchorOnlyProp = "target" | "rel" | "download" | "hrefLang" | "referrerPolicy";
-
-// Quanto tempo o sucesso fica à vista; mora com o hook do sucesso.
-export { SUCCESS_VISIBLE_MS };
 
 // As props da dica do motivo que as peças deixam trocar (`slotProps.tooltip`);
 // mora com as peças internas do botão e sai pela peça pública.

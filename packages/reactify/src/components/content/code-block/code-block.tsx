@@ -10,13 +10,14 @@ import {
 import type { CodeTheme } from "../../../lib/highlighter";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
+import { useCopy } from "../../../lib/use-copy";
+import { Button } from "../../../primitives/button";
 import { codeFamilyClass } from "../../../lib/role-family";
 import { cn } from "../../../lib/utils";
 import {
   CodeBlock as CodeBlockRoot,
   CodeBlockActions,
   CodeBlockContent,
-  CodeBlockCopyButton,
   CodeBlockHeader,
   CodeBlockLine,
   CodeBlockTitle,
@@ -27,7 +28,7 @@ export const codeBlockStates = [
   {
     part: "copy",
     attr: "data-copied",
-    when: "O código acabou de ser copiado (volta sozinho depois de 2 s).",
+    when: "O código acabou de ser copiado (volta sozinho depois de `Timing.success`, 2 s).",
   },
   { part: "content", attr: "data-wrap", when: "Quebra de linha ligada (`wrap`)." },
   { part: "content", attr: "data-numbered", when: "Linhas numeradas (`lineNumbers`)." },
@@ -44,8 +45,8 @@ export interface CodeBlockSlotProps {
    * registrar o uso). O `className` fica em `classNames.copy`.
    */
   copy: {
-    variant?: ComponentProps<typeof CodeBlockCopyButton>["variant"];
-    onClick?: ComponentProps<typeof CodeBlockCopyButton>["onClick"];
+    variant?: ComponentProps<typeof Button>["variant"];
+    onClick?: ComponentProps<typeof Button>["onClick"];
   };
 }
 
@@ -119,7 +120,8 @@ export function CodeBlock(props: CodeBlockProps) {
     slotProps,
     ...rest
   } = useKitDefaults("CodeBlock", props);
-  const { messages } = useKit();
+  const { messages, icons } = useKit();
+  const { copy, copied } = useCopy({ announce: messages.codeCopied });
   const titleId = useId();
   const lines = useHighlightedCode(code, language ?? "", theme);
   const titled = title != null && title !== false && title !== "";
@@ -127,13 +129,22 @@ export function CodeBlock(props: CodeBlockProps) {
   const actions = (
     <CodeBlockActions className={classNames?.actions}>
       {extraActions}
-      <CodeBlockCopyButton
+      <Button
+        variant="ghost"
+        size="icon-xs"
+        aria-label={copied ? messages.codeCopied : messages.copyCode}
         {...mergeSlotProps<CodeBlockSlotProps["copy"]>(undefined, slotProps?.copy)}
-        value={code}
         // O nome da parte `copy`, no prefixo da raiz.
         data-slot="code-block-copy"
+        data-copied={copied || undefined}
         className={cn("pointer-coarse:size-11", classNames?.copy)}
-      />
+        onClick={(event) => {
+          slotProps?.copy?.onClick?.(event);
+          void copy(code);
+        }}
+      >
+        {copied ? icons.check : icons.copy}
+      </Button>
     </CodeBlockActions>
   );
 

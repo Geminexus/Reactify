@@ -81,7 +81,7 @@ const meta = preview.meta({
     success: {
       control: "boolean",
       description:
-        "A ação terminou bem: ✓ e `successLabel`, anunciado ao leitor de tela. Volta sozinho depois de `SUCCESS_VISIBLE_MS` (1600 ms).",
+        "A ação terminou bem: ✓ e `successLabel`, anunciado ao leitor de tela. Volta sozinho depois de `Timing.success` (2000 ms).",
     },
     successLabel: {
       control: "text",

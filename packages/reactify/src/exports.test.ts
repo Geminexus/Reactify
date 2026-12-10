@@ -172,7 +172,7 @@ describe("fronteira do pacote (dist)", () => {
     ]);
 
     const button = await import("@geminexus/reactify/components/actions/button/button");
-    expect(button.SUCCESS_VISIBLE_MS).toBe(1600);
+    expect("SUCCESS_VISIBLE_MS" in button).toBe(false);
     expect(button.buttonParts).toEqual(["prependIcon", "appendIcon", "spinner", "success"]);
 
     const helpers = await import("@geminexus/reactify/helpers");
@@ -250,6 +250,7 @@ describe("fronteira do pacote (dist)", () => {
     const internalNames = [
       "DEFAULT_DEBOUNCE_MS",
       "DEFAULT_SUCCESS_MS",
+      "SUCCESS_VISIBLE_MS",
       "NAV_BADGE_MAX",
       "badgeText",
       "ListItemReason",
