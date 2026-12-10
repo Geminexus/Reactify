@@ -1,14 +1,7 @@
 // O desenho do `Dialog` (fora do `src/index.ts`): a caixa centrada, o bottom
 // sheet do celular e as faixas de dentro (corpo que rola, cabeçalho do sheet,
 // o X). A lógica de abrir e fechar fica no `dialog.tsx`.
-import {
-  useCallback,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-  type RefObject,
-} from "react";
+import { useCallback, useRef, type ReactNode, type RefObject } from "react";
 import type { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
 import { tabbable } from "tabbable";
 
@@ -31,9 +24,9 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "../../../primitives/drawer";
-import { useOverflowEdges } from "../../../hooks/use-overflow-edges";
 import { hasContent, type ClassNames } from "../../../lib/customization";
 import { useKit } from "../../../lib/kit-provider";
+import { useScrollRegion } from "../../../lib/use-scroll-region";
 import { cn } from "../../../lib/utils";
 import type { DialogPart, DialogProps } from "./dialog";
 import type { ChangeDetails, DialogPopupProps } from "./dialog-internals";
@@ -344,9 +337,10 @@ export function DialogBox({
 }
 
 /**
- * O corpo que rola. A ponta que esconde conteúdo esmaece (a máscara do
- * ButtonToggle, no eixo vertical) e se marca em `data-scroll-start` e
- * `data-scroll-end`: a linha não é cortada seca por trás do cabeçalho ou do rodapé.
+ * O corpo que rola, a região do mecanismo único (`useScrollRegion`, no eixo
+ * vertical). A ponta que esconde conteúdo esmaece e se marca em
+ * `data-scroll-start` e `data-scroll-end`: a linha não é cortada seca por trás
+ * do cabeçalho ou do rodapé.
  */
 function DialogBody({
   className,
@@ -358,29 +352,23 @@ function DialogBody({
   /** O id do título do diálogo: dá nome à região quando o corpo vira parada de Tab. */
   labelledBy: string;
 }) {
-  const [element, setElement] = useState<HTMLDivElement | null>(null);
-  const { edges, measure } = useOverflowEdges(element, children, "block");
-  const [needsStop, setNeedsStop] = useState(false);
-  const scrolls = edges.start || edges.end;
   // Corpo que rola e sem nada focável dentro: sem uma parada de Tab, o teclado
-  // não alcança o que passa da caixa (as setas rolam). A varredura roda depois
-  // do commit, no DOM já atualizado, e a cada troca de conteúdo: etapa nova de
-  // mesmas pontas não herda a decisão da anterior.
-  useLayoutEffect(() => {
-    setNeedsStop(scrolls && element !== null && tabbable(element).length === 0);
-  }, [element, scrolls, children]);
+  // não alcança o que passa da caixa (as setas rolam). O hook refaz a
+  // varredura a cada troca de conteúdo: etapa nova de mesmas pontas não herda
+  // a decisão da anterior.
+  const { regionProps } = useScrollRegion({
+    axis: "block",
+    content: children,
+    focusable: "auto",
+    labelledBy,
+  });
   return (
     <div
-      ref={setElement}
-      tabIndex={needsStop ? 0 : undefined}
-      role={needsStop ? "region" : undefined}
-      aria-labelledby={needsStop ? labelledBy : undefined}
-      onScroll={measure}
+      {...regionProps}
       data-slot="dialog-body"
-      data-scroll-start={edges.start || undefined}
-      data-scroll-end={edges.end || undefined}
       className={cn(
-        "overflow-y-auto focus-visible:focus-outline-inset [--fade-end:0px] [--fade-start:0px] [mask-image:linear-gradient(to_bottom,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)] data-scroll-end:[--fade-end:--spacing(6)] data-scroll-start:[--fade-start:--spacing(6)]",
+        regionProps.className,
+        "overflow-y-auto focus-visible:focus-outline-inset",
         className,
       )}
     >
