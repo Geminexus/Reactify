@@ -95,7 +95,8 @@ export interface PaginationProps extends Omit<ComponentProps<"nav">, "children">
    * as bordas só aparecem a partir de `sm` (640px), quando a janela cabe na
    * peça, e o `summary` no caso contrário (com a janela à vista, ele segue
    * montado como `sr-only`), por classes responsivas do kit: para vencê-las,
-   * use a mesma variante (`sm:block`, `sm:not-sr-only`).
+   * use a mesma variante (`sm:block` nas partes da janela, `sm:not-sr-only`
+   * no `summary`).
    */
   classNames?: ClassNames<PaginationPart>;
   /**
@@ -329,7 +330,7 @@ export function Pagination(allProps: PaginationProps) {
   const rounded = withoutBreakpoints(roundedProp, "Pagination.rounded", accepted);
   // Troca os botões que existem: por JS, com o da `base` no servidor.
   const layout =
-    useResponsiveValue(layoutProp ?? "numbers", {
+    useResponsiveValue<PaginationLayout>(layoutProp ?? "numbers", {
       fallback: "numbers",
       label: "Pagination.layout",
     }) ?? "numbers";
@@ -470,7 +471,7 @@ export function Pagination(allProps: PaginationProps) {
 // O resumo fica sempre montado (é a única região viva): em `arrows`, e em
 // `numbers` com a janela à vista, vira `sr-only`, e a posição segue lida e
 // anunciada em toda largura.
-function summaryClass(layout: string, fits: boolean): string {
+function summaryClass(layout: PaginationLayout, fits: boolean): string {
   if (layout === "arrows") return "sr-only";
   return cn(
     "min-w-0 px-2 text-center text-ui tabular-nums",
