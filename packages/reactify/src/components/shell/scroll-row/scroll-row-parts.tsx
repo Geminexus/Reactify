@@ -1,8 +1,21 @@
-import { useRef, type FocusEvent, type MouseEvent, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  type FocusEvent,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 
 import { Button } from "../../actions/button/button";
 import { cssEntries, type Responsive } from "../../../lib/breakpoints";
-import { mergeSlotProps, resolvePartClass, type ClassNames } from "../../../lib/customization";
+import {
+  mergeSlotProps,
+  renderSlot,
+  resolvePartClass,
+  type ClassNames,
+  type Slot,
+} from "../../../lib/customization";
 import { gapStyle } from "../../../lib/flex-tables";
 import { useKit } from "../../../lib/kit-provider";
 import { useResponsiveClasses } from "../../../lib/responsive-classes";
@@ -27,6 +40,7 @@ import type {
   ScrollRowButtonProps,
   ScrollRowClassState,
   ScrollRowPart,
+  ScrollRowScrollButtonSlot,
   ScrollRowSnap,
 } from "./scroll-row";
 
@@ -74,6 +88,8 @@ interface ArrowProps {
   modeClass: string;
   slotProps: Partial<ScrollRowButtonProps> | undefined;
   partClass: string | undefined;
+  /** O slot `scrollButton`: troca o desenho, com o da seta do kit em `renderDefault`. */
+  slot: Slot<ScrollRowScrollButtonSlot> | undefined;
   onStep: () => void;
 }
 
@@ -82,12 +98,22 @@ interface ArrowProps {
  * rola pelo foco), com o nome e o `aria-controls` da viewport.
  */
 export function ScrollRowArrow(props: ArrowProps) {
-  const { side, label, icon, controls, atEdge, modeClass, slotProps, partClass, onStep } = props;
+  const { side, label, icon, controls, atEdge, modeClass, slotProps, slot, partClass } = props;
   const { className, ...look } = mergeSlotProps<ScrollRowButtonProps>(
     { variant: "outlined", color: "neutral", rounded: "full" },
     slotProps,
   );
-  return (
+  const vars: ScrollRowScrollButtonSlot = {
+    side,
+    atEdge,
+    label,
+    controls,
+    className: cn(scrollButtonClass, scrollButtonSideClass[side], modeClass),
+    scroll: () => {
+      if (!atEdge) props.onStep();
+    },
+  };
+  return renderSlot(slot, vars, () => (
     <Button
       {...look}
       size="icon"
@@ -96,20 +122,30 @@ export function ScrollRowArrow(props: ArrowProps) {
       aria-disabled={atEdge || undefined}
       tabIndex={-1}
       data-side={side}
-      className={cn(
-        scrollButtonClass,
-        scrollButtonSideClass[side],
-        modeClass,
-        className,
-        partClass,
-      )}
-      onClick={() => {
-        if (!atEdge) onStep();
-      }}
+      className={cn(vars.className, className, partClass)}
+      onClick={vars.scroll}
     >
       {icon}
     </Button>
-  );
+  ));
+}
+
+/**
+ * O foco que chega pelo teclado traz o item à vista; o do mouse não (o item
+ * clicado já está à vista, e o `centerActive` rola pelo clique).
+ */
+export function usePointerFocus() {
+  const fromPointerRef = useRef(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  return {
+    onPointerDown: () => {
+      fromPointerRef.current = true;
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => (fromPointerRef.current = false));
+    },
+    fromPointer: () => fromPointerRef.current,
+  };
 }
 
 interface ItemViewProps {
@@ -136,6 +172,15 @@ export function ScrollRowItemView(view: ItemViewProps) {
   const { value, disabled = false, children, className, onClick, onFocus, ref, ...rest } = props;
   const blocked = disabled !== false && disabled !== "";
   const element = useRef<HTMLLIElement | null>(null);
+  // A ref do `ScrollRowItem` junto com a interna, estável enquanto ela não muda.
+  const itemRef = useCallback(
+    (node: HTMLLIElement | null) => {
+      element.current = node;
+      if (typeof ref === "function") return ref(node);
+      if (ref) ref.current = node;
+    },
+    [ref],
+  );
   const itemState: ScrollRowItemState = {
     value,
     selected,
@@ -150,11 +195,7 @@ export function ScrollRowItemView(view: ItemViewProps) {
   return (
     <li
       {...rest}
-      ref={(node) => {
-        element.current = node;
-        if (typeof ref === "function") return ref(node);
-        if (ref) ref.current = node;
-      }}
+      ref={itemRef}
       data-slot="scroll-row-item"
       data-selected={selected || undefined}
       data-disabled={blocked || undefined}

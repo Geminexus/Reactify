@@ -171,7 +171,7 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
   Row: { where: "Row", parts: null, root: true, slots: false },
   Col: { where: "Col", parts: null, root: true, slots: false },
   SaveBar: { where: "SaveBar", parts: saveBarParts, root: true, slots: true },
-  ScrollRow: { where: "ScrollRow", parts: scrollRowParts, root: true, slots: false },
+  ScrollRow: { where: "ScrollRow", parts: scrollRowParts, root: true, slots: true },
   SearchField: { where: "campo search", parts: searchFieldParts, root: true, slots: false },
   SelectField: { where: "campo select", parts: selectFieldParts, root: false, slots: false },
   Skeleton: { where: "Skeleton de tabela", parts: skeletonParts, root: true, slots: false },

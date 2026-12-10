@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, type KeyboardEvent } from "react";
 import { focusable } from "tabbable";
 
 // Sem checagem de caixa: a fileira está à vista, e o item fora da vista
@@ -27,8 +27,10 @@ export interface RovingItemsOptions {
  * `Home` e `End` movem o foco entre os itens, pulando os de `skip`. `Enter` e
  * `Espaço` ficam com o controle de dentro.
  *
- * Depois de cada commit, põe `tabIndex` 0/-1 no primeiro focável de cada
- * item (só nele: um card com mais de um botão mantém os outros no Tab).
+ * Depois de cada commit (e quando a lista muda por dentro, pelo
+ * `MutationObserver`), põe `tabIndex` 0/-1 no primeiro focável de cada item
+ * (só nele: um card com mais de um botão mantém os outros no Tab). Ao
+ * desligar, cada controle volta ao `tabindex` que tinha.
  * Devolve o `onKeyDown` da lista.
  *
  * Interno da `ScrollRow`.
@@ -36,13 +38,44 @@ export interface RovingItemsOptions {
 export function useRovingItems(list: HTMLElement | null, options: RovingItemsOptions) {
   const { enabled, stopIndex, skip } = options;
 
-  useLayoutEffect(() => {
-    if (!enabled || !list) return;
+  // Os controles tocados, com o `tabindex` de antes: voltam a ele quando o
+  // foco itinerante desliga (itens sem `value`) ou a fileira desmonta.
+  const touched = useRef(new Map<HTMLElement, string | null>());
+  const stop = useRef({ stopIndex, skip });
+  stop.current = { stopIndex, skip };
+  const apply = useCallback(() => {
+    if (!list) return;
     Array.from(list.children).forEach((item, index) => {
       const control = itemControl(item);
-      if (control) control.tabIndex = index === stopIndex ? 0 : -1;
+      if (!control) return;
+      if (!touched.current.has(control)) {
+        touched.current.set(control, control.getAttribute("tabindex"));
+      }
+      control.tabIndex = index === stop.current.stopIndex ? 0 : -1;
     });
+  }, [list]);
+
+  useLayoutEffect(() => {
+    if (enabled) apply();
   });
+
+  // Focável montado depois pelo estado do próprio item (sem commit da
+  // fileira) também sai do Tab: a lista é observada.
+  useEffect(() => {
+    if (!enabled || !list) return;
+    const restore = touched.current;
+    apply();
+    const observer = new MutationObserver(apply);
+    observer.observe(list, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      for (const [control, original] of restore) {
+        if (original === null) control.removeAttribute("tabindex");
+        else control.setAttribute("tabindex", original);
+      }
+      restore.clear();
+    };
+  }, [enabled, list, apply]);
 
   return useCallback(
     (event: KeyboardEvent<HTMLElement>) => {

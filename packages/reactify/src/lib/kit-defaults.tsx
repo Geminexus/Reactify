@@ -347,7 +347,15 @@ export interface KitComponentDefaults {
   SaveBar: PickDefaults<SaveBarProps, "placement" | "className" | "classNames" | "slots">;
   ScrollRow: PickDefaults<
     ScrollRowProps,
-    "arrows" | "swipe" | "step" | "snap" | "centerActive" | "gap" | "className" | "classNames"
+    | "arrows"
+    | "swipe"
+    | "step"
+    | "snap"
+    | "centerActive"
+    | "gap"
+    | "className"
+    | "classNames"
+    | "slots"
   >;
   /**
    * A busca: a pausa do `onQueryChange` (`debounce`, padrão 250 ms), as
