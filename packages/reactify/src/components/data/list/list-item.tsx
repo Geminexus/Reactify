@@ -145,6 +145,7 @@ export interface ListItemClassState {
 /** As partes do ListItem que aceitam classe em `classNames`. */
 export const listItemParts = [
   "position",
+  "cover",
   "media",
   "title",
   "description",
@@ -171,7 +172,7 @@ export const listItemStates = [
  *
  * Duas formas sobre o mesmo desenho. Por props (com `title`), os `children`
  * são o conteúdo extra sob o texto. Composta (sem `title`), os `children` são
- * as partes, cada uma posicionada sozinha: `ListItemPosition`, `ListItemMedia`,
+ * as partes, cada uma posicionada sozinha: `ListItemPosition`, `ListItemCover`, `ListItemMedia`,
  * `ListItemTitle`, `ListItemDescription`, `ListItemDetails`, `ListItemMeta`,
  * `ListItemStatus` e `ListItemActions`. Props nativas e eventos chegam à raiz.
  *

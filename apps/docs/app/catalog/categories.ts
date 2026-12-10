@@ -37,6 +37,7 @@ export const componentCategories: Readonly<Record<string, ComponentGroupId>> = {
   List: "contencao",
   ListItem: "contencao",
   ListItemActions: "contencao",
+  ListItemCover: "contencao",
   ListItemDescription: "contencao",
   ListItemDetails: "contencao",
   ListItemMedia: "contencao",

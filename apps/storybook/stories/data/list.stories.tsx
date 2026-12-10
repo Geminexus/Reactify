@@ -24,7 +24,10 @@ import {
   type ListItemContent,
   type ListProps,
 } from "@geminexus/reactify/components/data/list/list";
+import { Image } from "@geminexus/reactify/components/content/image/image";
 import { StatusStamp } from "./status-stamp";
+// A mesma fonte dos exemplos do site (uma só, sem cópia).
+import { products } from "../../../docs/examples/list/produtos-com-foto";
 import preview from "../../.storybook/preview";
 
 interface OrderRow {
@@ -229,6 +232,28 @@ export const Variantes = meta.story({
             <code>divider="{divider}"</code>
           </h3>
           <List {...args} divider={divider} label={`Pedidos com divider ${divider}`} />
+        </section>
+      ))}
+      {(["media", "grid"] as const).map((layout) => (
+        <section key={`cover-${layout}`} className="flex flex-col gap-2">
+          <h3 className="text-meta font-semibold text-muted-foreground">
+            <code>cover</code> com <code>layout="{layout}"</code>
+          </h3>
+          {/* Com e sem descrição, o escolhido e o produto sem foto (a reserva). */}
+          <List
+            layout={layout}
+            columns={layout === "grid" ? { base: 2, md: 4 } : undefined}
+            label={`Produtos com capa em ${layout}`}
+            items={products}
+            onItemClick={() => {}}
+            render={(product) => ({
+              id: product.id,
+              title: product.name,
+              description: product.id === "luminaria" ? undefined : product.price,
+              cover: <Image src={product.photo} alt="" aspect="square" />,
+              selected: product.id === "mochila",
+            })}
+          />
         </section>
       ))}
     </div>

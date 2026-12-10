@@ -34,6 +34,7 @@ import { ListEnd, useListEnd } from "./list-end";
 import { ListItem, listItemParts } from "./list-item";
 import {
   ListItemActions,
+  ListItemCover,
   ListItemDescription,
   ListItemDetails,
   ListItemMedia,
@@ -78,6 +79,18 @@ export interface ListItemContent {
   description?: ReactNode;
   /** Ícone, avatar ou miniatura (formas `media` e `grid`). */
   media?: ReactNode;
+  /**
+   * Capa do cartão na grade: no topo, de ponta a ponta, com o raio do cartão
+   * menos o fio. Nas linhas (`simple`, `media`), sem `media`, vira a
+   * miniatura na casa da mídia, no `mediaSize` (padrão `lg`, 56px). Com
+   * `layout` por breakpoint (`{ base: "media", md: "grid" }`), o mesmo item
+   * serve às duas formas. Em geral uma `Image` com `aspect` e `alt=""` (o
+   * título já nomeia o item).
+   *
+   * @example
+   * cover: <Image src={product.photo} alt="" aspect="square" />
+   */
+  cover?: ReactNode;
   /**
    * Tinge a placa da mídia com a via de um estado, para marcar um tipo de
    * registro (pedido, fatura…). É reforço: o ícone e o texto dizem o tipo;
@@ -235,7 +248,11 @@ export interface ListBaseProps<R>
   ordered?: boolean;
   /** Primeira posição do `ordered` (a página 2, com 20 por página, começa em 21). Padrão: 1. */
   start?: number;
-  /** Tamanho da mídia de todos os itens da config. Padrão: `md` (40px). */
+  /**
+   * Tamanho da mídia de todos os itens da config. Padrão: `md` (40px). A capa
+   * (`cover`) como miniatura nas linhas usa o mesmo tamanho, com padrão `lg`
+   * (56px); o `auto` não vale para ela, que fica em `lg`.
+   */
   mediaSize?: ListMediaSize;
   /** Moldura da mídia de todos os itens da config. Padrão: `plate` (a placa). */
   mediaFrame?: ListMediaFrame;
@@ -252,7 +269,7 @@ export interface ListBaseProps<R>
   className?: string;
   /**
    * Classes por parte (`listParts`): `list` (o `ul`/`ol`), `item` (cada `li`,
-   * a linha ou o cartão) e as partes do item (`position`, `media`, `title`,
+   * a linha ou o cartão) e as partes do item (`position`, `cover`, `media`, `title`,
    * `description`, `reason`, `details`, `meta`, `status`, `actions`). A parte que não
    * aparece não recebe classe.
    */
@@ -376,7 +393,11 @@ const itemVariants = cva("min-w-0", {
     layout: {
       simple: "px-3",
       media: "px-3",
-      grid: "rounded-xl border border-border px-4 py-2 shadow-xs",
+      // `isolate`: a capa (`-z-1`) pinta acima do fundo do cartão e abaixo do
+      // contorno de foco. O cartão com capa zera o respiro de cima (a capa
+      // encosta no fio em qualquer densidade); `--list-card-bleed` é o
+      // respiro lateral, que a capa desfaz.
+      grid: "isolate rounded-xl border border-border px-(--list-card-bleed) py-2 shadow-xs [--list-card-bleed:--spacing(4)] has-[>[data-slot=list-item-cover]]:pt-0!",
     },
     divider: { none: "", line: "", inset: "" },
     interactive: {
@@ -424,7 +445,8 @@ const itemVariants = cva("min-w-0", {
  * 640px (é um elemento só, posicionado por CSS). Partes (`listParts`): `list`,
  * `item` e as do item. `itemProps` põe eventos e `data-*` no `li` de cada item
  * (preload no `onPointerEnter`). `ordered` numera (`start` muda o primeiro
- * número). `mediaSize` e `mediaFrame` ajustam a mídia da config.
+ * número). `mediaSize` e `mediaFrame` ajustam a mídia da config. `cover` põe a
+ * capa no topo do cartão da grade (a miniatura nas linhas).
  *
  * `density`, `columns`, `empty`, `mediaSize`, `mediaFrame`, `className`,
  * `classNames` e `slotProps` aceitam padrão pelo `KitProvider` e pelo
@@ -678,9 +700,12 @@ function ListContentItem({
   mediaFrame: ListMediaFrame | undefined;
   layout: ListLayout;
 }) {
-  const { title, description, media, accent, details, status, actions, selected, disabled } =
+  const { title, description, media, cover, accent, details, status, actions, selected, disabled } =
     content;
   const hasActions = actions !== undefined && visibleActions(actions).length > 0;
+  const showMedia = layout !== "simple" && media !== undefined;
+  // Na grade, a capa vai ao topo junto com a mídia; nas linhas, só sem mídia.
+  const showCover = cover !== undefined && cover !== null && (layout === "grid" || !showMedia);
   return (
     <ListItem
       href={content.href}
@@ -690,7 +715,12 @@ function ListContentItem({
       textValue={content.textValue}
     >
       {ordered && <ListItemPosition />}
-      {layout !== "simple" && media !== undefined && (
+      {showCover && (
+        <ListItemCover size={mediaSize === undefined || mediaSize === "auto" ? "lg" : mediaSize}>
+          {cover}
+        </ListItemCover>
+      )}
+      {showMedia && (
         <ListItemMedia size={mediaSize ?? "md"} frame={mediaFrame ?? "plate"} accent={accent}>
           {media}
         </ListItemMedia>

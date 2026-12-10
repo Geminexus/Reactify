@@ -365,6 +365,13 @@ const { regionProps, edges, scrollStep } = useScrollRegion({ content: pedidos, i
   `start-0`/`end-0`. São um botão redondo de ícone, de superfície sólida (o
   visual sai do mockup), por cima da ponta esmaecida. Não ocupam espaço e não
   movem o layout ao aparecer.
+  - Desvio registrado na T5: no `always`, a seta fixa da ponta (desabilitada)
+    cobria o primeiro e o último item com a fileira parada (a folga só vale
+    ao rolar). Nesse modo a lista recua a largura da seta mais `--spacing(2)`
+    nas duas pontas (`--scroll-row-inset`, nas tabelas por breakpoint), e as
+    setas passam a ocupar esse espaço. Com `always` e `bleed`, o primeiro item
+    fica recuado do título pela largura da seta. No `auto` e no `never`, nada
+    muda.
 - **Os modos, por CSS,** pelas tabelas estáticas de tela e de contêiner
   (`useResponsiveClasses`; o escopo sai do contexto, como em toda peça):
 
