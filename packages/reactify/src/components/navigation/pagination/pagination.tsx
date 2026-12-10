@@ -436,23 +436,14 @@ export function Pagination(allProps: PaginationProps) {
               </PaginationItem>
             ) : (
               <PaginationItem key={slot} className={windowClass}>
-                <Button
-                  variant={slot === page ? "outlined" : "text"}
-                  color="neutral"
-                  size="icon"
+                <PageNumber
+                  value={slot}
+                  current={slot === page}
                   rounded={rounded}
                   disabled={disabled}
-                  aria-label={messages.pageNumber(slot)}
-                  aria-current={slot === page ? "page" : undefined}
-                  className={cn(
-                    "tabular-nums",
-                    sizeClass,
-                    slot === page ? classNames?.current : classNames?.page,
-                  )}
+                  className={cn(sizeClass, slot === page ? classNames?.current : classNames?.page)}
                   onClick={() => setPage(slot)}
-                >
-                  {slot}
-                </Button>
+                />
               </PaginationItem>
             ),
           )}
@@ -480,5 +471,39 @@ export function Pagination(allProps: PaginationProps) {
         )}
       </PaginationContent>
     </PaginationRoot>
+  );
+}
+
+// Um número da janela: a página atual leva o contorno e o `aria-current`.
+function PageNumber({
+  value,
+  current,
+  rounded,
+  disabled,
+  className,
+  onClick,
+}: {
+  value: number;
+  current: boolean;
+  rounded: KitRounded | undefined;
+  disabled: boolean;
+  className: string;
+  onClick: () => void;
+}) {
+  const { messages } = useKit();
+  return (
+    <Button
+      variant={current ? "outlined" : "text"}
+      color="neutral"
+      size="icon"
+      rounded={rounded}
+      disabled={disabled}
+      aria-label={messages.pageNumber(value)}
+      aria-current={current ? "page" : undefined}
+      className={cn("tabular-nums", className)}
+      onClick={onClick}
+    >
+      {value}
+    </Button>
   );
 }
