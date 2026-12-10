@@ -136,7 +136,10 @@ export interface PageProps
    * Onde ficam as ações: ao lado do título ou abaixo da descrição, à direita.
    * Ao lado do título (a partir de `sm`), a barra não recolhe pela largura
    * (`overflowBelow: false`, que o `slotProps.actionBar` troca): a caixa dela
-   * mede o conteúdo. No celular, ela ocupa a linha e recolhe como sempre.
+   * mede o conteúdo. Esse `false` vem na instância da barra e vence o
+   * `KitDefaults.ActionBar.overflowBelow`; para mudá-lo, use o
+   * `slotProps.actionBar` (ou `KitDefaults.Page.slotProps`). No celular, ela
+   * ocupa a linha e recolhe como sempre.
    */
   actionsPlacement?: "title" | "below";
   /** Onde fica a trilha: acima do cabeçalho ou dentro dele, depois de um separador. */
