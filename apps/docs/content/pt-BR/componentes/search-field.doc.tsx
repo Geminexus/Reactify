@@ -20,7 +20,7 @@ function ProductSearch(props: {
   return (
     <SearchField
       {...props}
-      className="w-80 max-w-full"
+      className="w-72 max-w-full"
       label="Buscar produtos"
       items={suggestions}
       filter

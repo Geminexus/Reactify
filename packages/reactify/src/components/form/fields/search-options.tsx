@@ -149,7 +149,14 @@ function SearchOption({
     ) : (
       <ListItem
         {...listItem}
-        media={entry.media}
+        // A mídia numa casa de 32px: ícone, avatar e miniatura alinham o texto.
+        media={
+          !entry.media ? undefined : (
+            <span className="flex size-8 items-center justify-center overflow-hidden rounded-md text-muted-foreground [&_svg]:size-5 [&>img]:size-full [&>img]:object-cover">
+              {entry.media}
+            </span>
+          )
+        }
         title={
           typeof entry.label === "string" ? (
             <Highlight text={entry.label} query={query} />
@@ -229,7 +236,14 @@ export function SearchOptionList({
     />
   );
   return (
-    <ComboboxList aria-labelledby={labelledBy} aria-label={label}>
+    <ComboboxList
+      aria-labelledby={labelledBy}
+      aria-label={label}
+      // No celular, a lista vai até a altura disponível; a partir de `md`, até
+      // 24rem (o padrão do primitivo, 18rem menos o campo, cortava a 3ª sugestão
+      // com mídia).
+      className="max-h-[calc(var(--available-height)---spacing(2))] md:max-h-[min(--spacing(96),calc(var(--available-height)---spacing(2)))]"
+    >
       {(node: SearchEntry | SearchEntryGroup) =>
         isGroup(node) ? (
           <AutocompletePrimitive.Group key={`group:${node.label ?? ""}`} items={node.items}>
