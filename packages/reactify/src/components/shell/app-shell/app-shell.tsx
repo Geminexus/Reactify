@@ -35,7 +35,7 @@ import { cn } from "../../../lib/utils";
 
 /**
  * As partes do AppShell, para `classNames`: a caixa de cada região
- * (`appBar`, `start`, `end`, `footer` e `mobileNav`), o `main` (o conteúdo,
+ * (`appBar`, `banner`, `start`, `end`, `footer` e `mobileNav`), o `main` (o conteúdo,
  * a única região que rola) e o `skipLink` ("Pular para o conteúdo").
  */
 export const appShellParts = [
@@ -488,7 +488,16 @@ export function AppShell(allProps: AppShellProps) {
                 <ShellRegionContext.Provider value="appBar">{appBar}</ShellRegionContext.Provider>
               )}
               {hasBanner && (
-                <div data-slot="app-shell-banner" className={cn("min-w-0", classNames?.banner)}>
+                <div
+                  data-slot="app-shell-banner"
+                  className={cn(
+                    "min-w-0",
+                    // No `inset` a barra é um painel: o banner ganha borda e raio
+                    // próprios e um respiro da barra (o raio corta o `Alert` de dentro).
+                    inset && "mt-1 overflow-hidden rounded-xl border border-border",
+                    classNames?.banner,
+                  )}
+                >
                   {banner}
                 </div>
               )}
