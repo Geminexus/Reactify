@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { codeFamilyClass, labelFamilyClass } from "./role-family";
 import { cn } from "./utils";
 
 describe("cn do kit", () => {
@@ -22,6 +23,17 @@ describe("cn do kit", () => {
 
   it("o tamanho arbitrário depois do papel `code` convive com ele (código em linha)", () => {
     expect(cn("text-code [font-size:0.875em]")).toBe("text-code [font-size:0.875em]");
+  });
+});
+
+describe("cn do kit — família do papel", () => {
+  it("a família lida do token do papel derruba a família fixa do utilitário", () => {
+    // O `font-mono` do primitivo e o `font-sans` do `Button` venceriam a regra
+    // de base do papel; a classe da família o troca no `cn`.
+    expect(cn("font-mono leading-relaxed", codeFamilyClass)).toBe(
+      `leading-relaxed ${codeFamilyClass}`,
+    );
+    expect(cn("font-sans text-ui", labelFamilyClass)).toBe(`text-ui ${labelFamilyClass}`);
   });
 });
 

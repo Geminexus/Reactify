@@ -149,7 +149,10 @@ function CodeFallback({
       role="group"
       aria-label={messages.codeBlock(language)}
       tabIndex={0}
-      className={cn("overflow-auto rounded-xl border border-input p-4 text-code", className)}
+      className={cn(
+        "overflow-auto rounded-xl border border-input p-4 text-code [&>code]:[font-family:inherit]",
+        className,
+      )}
     >
       <code>{code}</code>
     </pre>

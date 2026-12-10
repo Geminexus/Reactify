@@ -17,6 +17,7 @@ import { useKit } from "../../../lib/kit-provider";
 import { useFormat } from "../../../lib/use-format";
 import { KitIcon } from "../../../lib/kit-icon";
 import { useOptionalTheme } from "../../../lib/theme";
+import { labelFamilyClass } from "../../../lib/role-family";
 import { tableHeaderCellClass } from "../../../lib/table-header";
 import { cn } from "../../../lib/utils";
 import { Checkbox } from "../../../primitives/checkbox";
@@ -288,7 +289,11 @@ export function HeaderCell<R>({
             color="neutral"
             size="sm"
             // A mesma tinta apagada dos cabeçalhos fixos; o ícone diz que ordena.
-            className="-mx-3 text-label text-muted-foreground hover:not-data-disabled:text-foreground"
+            className={cn(
+              "-mx-3 text-label text-muted-foreground hover:not-data-disabled:text-foreground",
+              // A família do token do `label` no lugar do `font-sans` do `Button`.
+              labelFamilyClass,
+            )}
             onClick={onToggleSort}
           >
             {content}

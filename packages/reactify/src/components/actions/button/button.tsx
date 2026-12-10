@@ -75,14 +75,15 @@ type ButtonSize = ButtonSizeName;
 // tabela por breakpoint (metade da altura, a do celular e a de mesa).
 const pillLoadingRadiusClasses = buttonPillRadiusTables.screen.base;
 
-// `plain` é o texto solto, com a cara de link: o utilitário `link` do kit (o
-// sublinhado pelo token `--link-decoration`), sem caixa. A cor segue o tom do
-// `color`: o utilitário de cor, de uma propriedade só, vence a do `link`. O
-// desabilitado não engrossa o traço no hover. No celular, o `after` estende a
-// área de toque a 44px sem mudar a altura do texto; a partir de `sm:` volta ao
-// tamanho do rótulo.
+// `plain` é o texto solto, com a cara de link: o sublinhado do link do kit
+// (token `--link-decoration`, 1px, afastamento `var(--spacing)`, 2px no hover),
+// sem caixa. Não usa o utilitário `link`, que fixa a cor em `--link`: aqui a
+// cor é o tom do `color`, sem depender da ordem dos utilitários no CSS. O
+// desabilitado não engrossa o traço. No celular, o `after` estende a área de
+// toque a 44px sem mudar a altura do texto; a partir de `sm:` volta ao tamanho
+// do rótulo.
 const plainClass =
-  "h-auto! px-0! link data-disabled:decoration-1 after:absolute after:inset-x-0 after:-inset-y-3 sm:after:hidden";
+  "h-auto! px-0! underline decoration-link-decoration decoration-1 underline-offset-(--spacing) hover:not-data-disabled:decoration-2 after:absolute after:inset-x-0 after:-inset-y-3 sm:after:hidden";
 
 /**
  * Classes e `style` (a variável `--kit-color` da cor livre) do visual do
