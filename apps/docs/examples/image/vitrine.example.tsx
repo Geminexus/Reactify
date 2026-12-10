@@ -12,7 +12,7 @@ export default function Showcase() {
         subtitle="32 produtos"
         href="#colecao"
       />
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-4">
+      <ul className="grid grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] gap-4">
         {products.map((product) => (
           <li key={product.id} className="flex min-w-0 flex-col gap-2">
             {/* O nome está escrito embaixo: a imagem é decorativa. */}
