@@ -2,6 +2,7 @@ import {
   useCallback,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type ComponentProps,
@@ -300,25 +301,34 @@ function isStepClickable(
  * ponta esmaecida (a folga é o `scroll-padding` da faixa); já à vista, ou com
  * tudo cabendo, não rola.
  */
-function revealCurrentStep(scroller: HTMLElement, reveal: ScrollRegion["reveal"]) {
+function revealCurrentStep(
+  scroller: HTMLElement,
+  reveal: ScrollRegion["reveal"],
+  instant: boolean,
+) {
   const head = scroller.querySelector('[aria-current="step"] [data-slot="stepper-head"]');
-  if (head) reveal(head);
+  if (head) reveal(head, { instant });
 }
 
 /**
  * Na montagem, a cada troca de etapa e quando a faixa ou a lista muda de
  * largura (fonte que carrega, janela que estreita), a atual entra na vista.
  * Só a largura conta: aviso sem mudança de largura não desfaz a rolagem feita
- * à mão.
+ * à mão. A primeira revelação com estouro vai de uma vez (`instant`), sem a
+ * faixa deslizar na carga; a troca e o resize seguem a rolagem do CSS (suave,
+ * ou sem animação com movimento reduzido).
  */
 function useRevealCurrentStep(
   scroller: HTMLElement | null,
   current: string | undefined,
   reveal: ScrollRegion["reveal"],
+  overflows: boolean,
 ) {
+  const revealed = useRef(false);
   useLayoutEffect(() => {
     if (!scroller) return;
-    revealCurrentStep(scroller, reveal);
+    revealCurrentStep(scroller, reveal, !revealed.current);
+    if (overflows) revealed.current = true;
     // Pelo observer compartilhado, um aviso por elemento: a faixa e a lista
     // que mudam no mesmo aviso revelam uma vez só.
     const widths = new Map<Element, number>();
@@ -328,13 +338,13 @@ function useRevealCurrentStep(
       widths.set(target, contentRect.width);
       if (!widthChanged || revealedIn === resizeBatch()) return;
       revealedIn = resizeBatch();
-      revealCurrentStep(scroller, reveal);
+      revealCurrentStep(scroller, reveal, false);
     };
     const unsubscribe = [scroller, ...scroller.children].map((target) =>
       observeResize(target, onResize),
     );
     return () => unsubscribe.forEach((undo) => undo());
-  }, [scroller, current, reveal]);
+  }, [scroller, current, reveal, overflows]);
 }
 
 /**
@@ -347,11 +357,16 @@ function useStepperScroll(
   steps: ReadonlyArray<StepConfig>,
   current: string | undefined,
   label: string,
+  clickableKey: string,
 ) {
+  // O `clickable` entra no conteúdo: etapa que vira botão (ou deixa de ser)
+  // refaz a varredura de focáveis da parada de Tab.
+  const content = useMemo(() => [steps, clickableKey], [steps, clickableKey]);
   const {
     regionProps: { ref: setRegion, ...regionProps },
+    overflows,
     reveal,
-  } = useScrollRegion({ content: steps, focusable: "auto", label });
+  } = useScrollRegion({ content, focusable: "auto", label });
   const [scroller, setScrollerNode] = useState<HTMLDivElement | null>(null);
   const setScroller = useCallback(
     (node: HTMLDivElement | null) => {
@@ -360,7 +375,7 @@ function useStepperScroll(
     },
     [setRegion],
   );
-  useRevealCurrentStep(scroller, current, reveal);
+  useRevealCurrentStep(scroller, current, reveal, overflows);
   return { scroller, setScroller, regionProps };
 }
 
@@ -535,7 +550,12 @@ export function Stepper(allProps: StepperProps) {
   );
   warnInvalidUse(allProps, wizard, clickables.includes(true));
   const listLabel = label ?? messages.steps;
-  const { scroller, setScroller, regionProps } = useStepperScroll(steps, current, listLabel);
+  const { scroller, setScroller, regionProps } = useStepperScroll(
+    steps,
+    current,
+    listLabel,
+    clickables.join(),
+  );
   const horizontalFits = useHorizontalFits(
     scroller,
     steps.map((step) => step.id).join("|"),
