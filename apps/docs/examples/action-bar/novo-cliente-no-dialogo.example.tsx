@@ -1,5 +1,5 @@
 import { ActionBar, Button, TextField, toast } from "@geminexus/reactify";
-import { PlusIcon } from "lucide-react";
+import { PlusIcon, UploadIcon } from "lucide-react";
 import { useState } from "react";
 
 export default function NovoClienteNoDialogo() {
@@ -35,13 +35,32 @@ export default function NovoClienteNoDialogo() {
               <Button variant="text" color="neutral" onClick={close} disabled={salvando}>
                 Cancelar
               </Button>
-              <Button type="submit" loading={salvando}>
+              <Button type="submit" variant="flat" color="primary" loading={salvando}>
                 Criar cliente
               </Button>
             </>
           ),
         },
       }}
+      actions={[
+        {
+          id: "importar",
+          label: "Importar planilha",
+          icon: <UploadIcon aria-hidden />,
+          // No menu "Mais ações", o diálogo abre depois de o menu fechar.
+          overflow: "always",
+          dialog: {
+            title: "Importar planilha",
+            description: "Envie um CSV com nome e e-mail, um cliente por linha.",
+            children: <p className="text-ui">Até 500 clientes por arquivo.</p>,
+            actions: ({ close }) => (
+              <Button variant="flat" color="primary" onClick={close}>
+                Entendi
+              </Button>
+            ),
+          },
+        },
+      ]}
       overflowBelow={false}
     >
       Clientes

@@ -28,7 +28,7 @@ export default function CabecalhoProprio() {
         ),
       }}
     >
-      <ul className="flex flex-col gap-1 text-ui">
+      <ul className="flex flex-col gap-1 text-ui font-normal">
         {status.map((item) => (
           <li key={item}>{item}</li>
         ))}
