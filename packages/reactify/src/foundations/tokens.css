@@ -38,6 +38,7 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-raised: var(--secondary-raised);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-skeleton: var(--skeleton);
@@ -172,10 +173,12 @@
   --text-code--line-height: calc(1.375rem * var(--kit-scale));
   --text-code--font-weight: var(--font-weight-normal);
 
-  /* Família e caixa por papel: o Tailwind não as lê pela escala, então a
-     regra do `typography.css` (camada base) as aplica a quem tem a classe do
-     papel. O app declara as que faltam quando quer:
+  /* Família, caixa e algarismos por papel: o Tailwind não os lê pela escala,
+     então a regra do `typography.css` (camada base) os aplica a quem tem a
+     classe do papel. O app declara os que faltam quando quer:
      `--text-heading--text-transform: uppercase` dá o título em cartaz;
+     `--text-heading--font-variant-numeric: tabular-nums`, os algarismos de
+     mesma largura no código de cartaz;
      `--text-label--font-family: var(--font-mono)`, o eyebrow em mono. Token
      não declarado não muda nada. A família de `display` e `heading` (o
      `--font-display`) e a de `code` (o `--font-mono`) não são declaradas
@@ -280,6 +283,12 @@
   );
   --secondary: oklch(from var(--neutral) 0.94 min(calc(c / 0.1962 * 0.014), 0.014) calc(h - 10.42));
   --secondary-foreground: var(--foreground);
+  /* O tonal neutro um degrau acima, para o que fica sobre uma superfície
+     tonal: dentro do `Card` tonal, o `--secondary` dos filhos vira este, e o
+     chip e o avatar tonais não somem no fundo do cartão. */
+  --secondary-raised: oklch(
+    from var(--neutral) 0.9 min(calc(c / 0.1962 * 0.018), 0.018) calc(h - 10.42)
+  );
   --muted: oklch(from var(--neutral) 0.962 min(calc(c / 0.1962 * 0.01), 0.01) calc(h - 15.42));
   --muted-foreground: oklch(
     from var(--neutral) 0.48 min(calc(c / 0.1962 * 0.035), 0.035) calc(h - 0.42)
@@ -408,6 +417,9 @@
   );
   --secondary: oklch(from var(--neutral) 0.28 min(calc(c / 0.1962 * 0.04), 0.04) calc(h + 2.58));
   --secondary-foreground: var(--foreground);
+  --secondary-raised: oklch(
+    from var(--neutral) 0.34 min(calc(c / 0.1962 * 0.042), 0.042) calc(h + 2.58)
+  );
   --muted: oklch(from var(--neutral) 0.25 min(calc(c / 0.1962 * 0.038), 0.038) calc(h + 2.58));
   --muted-foreground: oklch(
     from var(--neutral) 0.76 min(calc(c / 0.1962 * 0.03), 0.03) calc(h - 10.42)

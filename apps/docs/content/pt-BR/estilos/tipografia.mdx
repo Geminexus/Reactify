@@ -57,6 +57,8 @@ A família de `display`, `heading` e `code` não é um token com valor no `:root
 
 Para trocar só um papel, num trecho ou no app inteiro, declare o token dele (`--text-heading--font-family`). Ler `var(--text-heading--font-family)` no CSS do app dá vazio enquanto ninguém o declara.
 
+Os algarismos seguem o mesmo caminho: `--text-<papel>--font-variant-numeric`. Com `--text-heading--font-variant-numeric: tabular-nums`, um código de cartaz ganha dígitos de mesma largura sem classe em cada uso. O `count` já vem com `tabular-nums`.
+
 - **Utilitário vence.** `uppercase`, `normal-case`, `font-mono` e `font-display` na mesma peça vencem o token.
 - **Por breakpoint, em toda largura.** Com `md:text-heading`, a família e a caixa do papel valem também abaixo do `md`, sobre o papel de base.
 - **Variantes que ficam de fora.** O papel posto num descendente (`[&_code]:text-code`, `*:text-label`) não leva a família nem a caixa, para não descerem à peça inteira. A mesma regra deixa de fora as variantes com colchete que agem no próprio elemento (`data-[state=open]:text-label`, `aria-[current=page]:text-heading`, `max-[600px]:text-heading`, `@[30rem]:text-display`): nelas, some o utilitário (`uppercase`, `font-display`).

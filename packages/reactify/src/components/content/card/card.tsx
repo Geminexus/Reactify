@@ -125,8 +125,9 @@ export interface CardProps
   breakpointsOf?: "screen" | "container";
   /**
    * Superfície. `outlined` (padrão): folha com fio. `flat`: folha sem fio,
-   * sobre fundo que já a destaca. `tonal`: fundo de papel batido, sem fio.
-   * `plain`: sem superfície, sem fio e sem padding (seção solta na página).
+   * sobre fundo que já a destaca. `tonal`: fundo de papel batido, sem fio;
+   * dentro dele, o tonal neutro (chip, avatar, selo) sobe um degrau
+   * (`--secondary-raised`) para não sumir no fundo. `plain`: sem superfície, sem fio e sem padding (seção solta na página).
    *
    * @default "outlined"
    */
@@ -519,7 +520,9 @@ function cardSurface(variant: CardVariant, interactive: boolean): string {
   if (variant === "tonal")
     return cn(
       surfaceProps("tonal", "neutral", { interactive }).className,
-      "[--surface:var(--secondary)]",
+      // Os filhos leem o tonal neutro um degrau acima: o chip e o avatar
+      // tonais não somem no fundo do cartão.
+      "[--surface:var(--secondary)] *:[--secondary:var(--secondary-raised)]",
     );
   if (variant === "plain") return "";
   const hover = interactive ? surfaceProps("text", "neutral").className : "";

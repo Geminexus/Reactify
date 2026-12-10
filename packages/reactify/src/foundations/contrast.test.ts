@@ -341,6 +341,19 @@ describe("contraste dos tokens", () => {
     expect(failures).toEqual([]);
   });
 
+  it("o --secondary-raised sobe um degrau do --secondary e o texto dele passa AA", () => {
+    for (const theme of THEMES) {
+      const raised = resolveToken(theme, "secondary-raised");
+      const [raisedL] = oklchParts(raised);
+      const [baseL] = oklchParts(resolveToken(theme, "secondary"));
+      // O degrau: no claro escurece, no escuro clareia, cerca de 0,04 de L.
+      expect(theme === "light" ? baseL - raisedL : raisedL - baseL).toBeGreaterThanOrEqual(0.035);
+      expect(
+        contrastRatio(resolveToken(theme, "secondary-foreground"), raised),
+      ).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   it("os pares novos (link, destaque, texto no acento) passam com os valores do kit", () => {
     const failures = THEMES.flatMap((theme) =>
       checkThemeContrast(kitThemeValues[theme], theme).map(

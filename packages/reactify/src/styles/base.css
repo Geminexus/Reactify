@@ -36,6 +36,7 @@
     line-height: var(--text-display--line-height);
     font-weight: var(--text-display--font-weight);
     letter-spacing: var(--text-display--letter-spacing);
+    font-variant-numeric: var(--text-display--font-variant-numeric);
     text-transform: var(--text-display--text-transform);
     text-wrap: balance;
   }
@@ -56,6 +57,7 @@
     line-height: var(--text-heading--line-height);
     font-weight: var(--text-heading--font-weight);
     letter-spacing: var(--text-heading--letter-spacing);
+    font-variant-numeric: var(--text-heading--font-variant-numeric);
     text-transform: var(--text-heading--text-transform);
     text-wrap: balance;
   }
@@ -74,6 +76,7 @@
     font-size: var(--text-title);
     line-height: var(--text-title--line-height);
     font-weight: var(--text-title--font-weight);
+    font-variant-numeric: var(--text-title--font-variant-numeric);
     text-transform: var(--text-title--text-transform);
     text-wrap: balance;
   }
@@ -91,6 +94,7 @@
   ) {
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
+    font-variant-numeric: var(--text-body--font-variant-numeric);
     text-transform: var(--text-body--text-transform);
     text-wrap: pretty;
   }
@@ -108,6 +112,7 @@
   ) {
     font-size: var(--text-meta);
     line-height: var(--text-meta--line-height);
+    font-variant-numeric: var(--text-meta--font-variant-numeric);
     text-transform: var(--text-meta--text-transform);
   }
   code,
