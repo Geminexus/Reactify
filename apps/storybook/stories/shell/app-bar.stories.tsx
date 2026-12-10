@@ -1,10 +1,15 @@
 import { useState } from "react";
 import {
+  BoxesIcon,
   FileTextIcon,
+  HouseIcon,
+  LogOutIcon,
+  PackageIcon,
   PlusIcon,
   SearchIcon,
   ShoppingCartIcon,
   StoreIcon,
+  TruckIcon,
   UsersIcon,
 } from "lucide-react";
 import { expect, userEvent, within } from "storybook/test";
@@ -270,6 +275,148 @@ export const TituloLongoNoCelular = meta.story({
     docs: {
       description: {
         story: "Título que não cabe: corta com reticências e abre o texto inteiro no foco.",
+      },
+    },
+  },
+});
+
+// A navegação da loja para a fila da barra: duas seções (viram uma fila só),
+// um grupo, um item desabilitado com motivo e uma ação.
+const topNav: NavConfig = [
+  {
+    id: "operation",
+    label: "Operação",
+    items: [
+      { id: "home", label: "Início", icon: <HouseIcon />, href: "#inicio" },
+      { id: "orders", label: "Pedidos", icon: <ShoppingCartIcon />, href: "#pedidos", badge: 3 },
+      { id: "customers", label: "Clientes", icon: <UsersIcon />, href: "#clientes" },
+      {
+        id: "catalog",
+        label: "Catálogo",
+        icon: <PackageIcon />,
+        children: [
+          { id: "products", label: "Produtos", href: "#produtos" },
+          { id: "stock", label: "Estoque", href: "#estoque" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "finance",
+    label: "Financeiro",
+    items: [
+      { id: "invoices", label: "Faturas", icon: <FileTextIcon />, href: "#faturas" },
+      {
+        id: "deliveries",
+        label: "Entregas",
+        icon: <TruckIcon />,
+        href: "#entregas",
+        disabled: "Sem permissão para entregas",
+      },
+      { id: "inventory", label: "Inventário", icon: <BoxesIcon />, href: "#inventario" },
+      { id: "exit", type: "action", label: "Sair", icon: <LogOutIcon />, onSelect: () => {} },
+    ],
+  },
+];
+
+const shortNav: NavConfig = [{ id: "main", items: topNav[0].items.slice(0, 3) }];
+
+// Casca `inset` na tela larga, sem drawer: só o acabamento da barra muda.
+const insetShell = {
+  isMobile: false,
+  open: false,
+  setOpen: () => {},
+  hasStart: false,
+  variant: "inset" as const,
+  railPinned: false,
+  setRailPinned: () => {},
+  startHidden: false,
+  setStartHidden: () => {},
+  startMode: null,
+  setStartMode: () => {},
+  hasEnd: false,
+  endOpen: false,
+  setEndOpen: () => {},
+  nav: undefined,
+  activeId: undefined,
+  mainRef: { current: null },
+  scroll: "main" as const,
+};
+
+const storeBrand = (
+  <span className="flex items-center gap-2">
+    <StoreIcon aria-hidden className="size-5 text-primary" />
+    Loja Centro
+  </span>
+);
+
+export const NavegacaoEmLinha = meta.story({
+  name: "Navegação em linha",
+  render: () => (
+    // Fora da casca do decorador: sem botão de menu, a barra como na tela larga.
+    <AppShellContext.Provider value={null}>
+      <div className="flex flex-col gap-6 bg-background p-4">
+        <AppBar
+          brand={storeBrand}
+          brandHref="#inicio"
+          nav={shortNav}
+          activeId="orders"
+          actions={<Button size="sm">Novo pedido</Button>}
+        />
+        <AppBar
+          variant="floating"
+          brand={storeBrand}
+          brandHref="#inicio"
+          nav={shortNav}
+          activeId="customers"
+          actions={<Button size="sm">Novo pedido</Button>}
+        />
+        {/* O acabamento `inset` vem da casca `inset` na tela larga. */}
+        <AppShellContext.Provider value={insetShell}>
+          <AppBar brand={storeBrand} brandHref="#inicio" nav={shortNav} activeId="home" />
+        </AppShellContext.Provider>
+        {/* A fila cheia numa barra de 820px: rola com esmaecimento nas pontas. */}
+        <div className="w-[820px] max-w-full">
+          <AppBar
+            brand={storeBrand}
+            brandHref="#inicio"
+            nav={topNav}
+            activeId="stock"
+            actions={<Button size="sm">Novo pedido</Button>}
+          />
+        </div>
+      </div>
+    </AppShellContext.Provider>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`nav` põe a navegação depois da marca: as seções viram uma fila só, o ativo leva `bg-accent` e `aria-current`, o grupo abre um menu embaixo e o desabilitado mostra o motivo no foco. Some abaixo do breakpoint de celular (`md`); sem espaço, rola com esmaecimento nas pontas. `brandHref` faz da marca um link.",
+      },
+    },
+  },
+});
+
+export const NavegacaoCustomizada = meta.story({
+  name: "Navegação customizada",
+  render: () => (
+    <AppShellContext.Provider value={null}>
+      <AppBar
+        brand={storeBrand}
+        brandHref="#inicio"
+        nav={shortNav}
+        activeId="orders"
+        classNames={{ nav: "ms-4", navItem: "rounded-full data-active:bg-primary/10" }}
+        slotProps={{ nav: { "aria-label": "Seções da loja", hide: { base: true, lg: false } } }}
+      />
+    </AppShellContext.Provider>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`classNames.nav` e `classNames.navItem` (o ativo por `data-active`); `slotProps.nav` dá o nome do `nav` e troca a faixa em que a fila some (`hide`, aqui abaixo de `lg`).",
       },
     },
   },

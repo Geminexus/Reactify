@@ -57,7 +57,7 @@ export const flyoutItemClass = "min-h-11 text-ui md:min-h-9";
 export const activeFlyoutClass = "bg-accent/60 font-semibold text-accent-foreground";
 
 /** A peça que desenha o item: nomeia o aviso de `textValue` e decide o marcador interno. */
-export type NavWhere = "NavList" | "BottomNav";
+export type NavWhere = "NavList" | "BottomNav" | "AppBar";
 
 /** O texto do rótulo de um item (`textOf`), com o aviso de `textValue` ausente na peça `where`. */
 export function itemText(
@@ -155,8 +155,8 @@ export function ItemTip({
   reason: string | undefined;
   railText?: string;
   collapsed?: boolean;
-  /** Lado da dica (rail e motivo). Padrão: `right`; a BottomNav usa `top`. */
-  side?: "top" | "right";
+  /** Lado da dica (rail e motivo). Padrão: `right`; a BottomNav usa `top` e a AppBar, `bottom`. */
+  side?: "top" | "right" | "bottom";
   children: ReactElement;
 }) {
   // Um invólucro só: a dica liga e desliga sem recriar o elemento (o foco fica).

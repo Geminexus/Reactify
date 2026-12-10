@@ -8,6 +8,7 @@ import buscaEAcoes from "../../../examples/app-bar/busca-e-acoes.example.tsx?raw
 import filtrosNoFim from "../../../examples/app-bar/filtros-no-fim.example.tsx?raw";
 import loja from "../../../examples/app-bar/loja.tsx?raw";
 import menuSempre from "../../../examples/app-bar/menu-sempre.example.tsx?raw";
+import navEmLinha from "../../../examples/app-bar/nav-em-linha.example.tsx?raw";
 
 function Busca() {
   return (
@@ -34,7 +35,7 @@ export default defineComponentDoc({
   slug: "app-bar",
   category: "casca",
   summary:
-    "A barra do topo da casca: botão de menu, marca, título, uma busca no meio e as ações à direita.",
+    "A barra do topo da casca: botão de menu, marca, navegação em linha, título, uma busca no meio e as ações à direita.",
   thumbnail: (
     <div className="w-[40rem] overflow-hidden rounded-lg border border-border bg-background pb-6">
       <AppBar brand={<Marca />} actions={<AcoesDaBarra />}>
@@ -54,6 +55,8 @@ export default defineComponentDoc({
     labels: {
       menuButton: "Botão de menu",
       brand: "Marca",
+      nav: "Navegação em linha",
+      navItem: "Item da navegação",
       title: "Título",
       content: "Meio (children)",
       actions: "Ações",
@@ -64,6 +67,17 @@ export default defineComponentDoc({
         classNames={classNames}
         className="w-[44rem] max-w-full"
         brand={<Marca />}
+        nav={[
+          {
+            id: "loja",
+            items: [
+              { id: "pedidos", label: "Pedidos", href: "/pedidos" },
+              { id: "clientes", label: "Clientes", href: "/clientes" },
+            ],
+          },
+        ]}
+        // Na anatomia a fila aparece em qualquer largura.
+        slotProps={{ nav: { hide: false } }}
         title="Pedidos"
         actions={
           <Button variant="flat" color="primary" prependIcon={<PlusIcon aria-hidden />}>
@@ -86,6 +100,15 @@ export default defineComponentDoc({
         title: "Busca e ações",
         text: "O `children` fica entre o título e as `actions` e ocupa o espaço que sobra: uma busca, um filtro. A `brand` vai à esquerda.",
         example: exampleRef("app-bar-busca-e-acoes", { "busca-e-acoes.tsx": buscaEAcoes }, "wide"),
+      },
+      {
+        title: "Navegação em linha e marca como link",
+        text: "`nav` põe a navegação depois da marca, a partir do breakpoint de celular: `true` lê a `nav` do `AppShell`, e uma `NavConfig` própria vence. As seções viram uma fila só, o ativo sai da rota (`currentPath`) e o grupo abre um menu embaixo. Sem espaço, a fila rola com esmaecimento nas pontas; no celular ela some e a `BottomNav` cuida (`slotProps.nav.hide` troca a faixa). `brandHref` faz da marca um link para o início.",
+        example: exampleRef(
+          "app-bar-nav-em-linha",
+          { "nav-em-linha.tsx": navEmLinha, "loja.tsx": loja },
+          "app",
+        ),
       },
       {
         title: "Botão de menu no desktop",
@@ -112,6 +135,8 @@ export default defineComponentDoc({
     notes: [
       "A raiz é um `header`; o título é um `div`, não heading: o `h1` da tela é o da `Page`.",
       "O botão de menu tem nome (“Abrir menu”) e `aria-expanded`; no celular, abre a drawer como diálogo.",
+      'A navegação em linha é um `nav` com um Tab por item; o ativo leva `aria-current="page"`, e o grupo abre com Enter, Espaço ou seta para baixo (Esc fecha e devolve o foco).',
+      "Com `brandHref`, o nome do link é o texto da marca ou o `alt` do logo.",
       "Botão só de ícone nas ações precisa de `aria-label`.",
     ],
   },

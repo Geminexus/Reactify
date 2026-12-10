@@ -1,24 +1,10 @@
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type ComponentPropsWithRef,
-  type ReactNode,
-} from "react";
+import { useState, type ComponentPropsWithRef, type ReactNode } from "react";
 
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "../../../primitives/collapsible";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from "../../../primitives/dropdown-menu";
 import { resolvePartClass, type ClassNames, type StateAttribute } from "../../../lib/customization";
 import { IconSlot } from "../../../lib/icon-slot";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
@@ -47,7 +33,6 @@ import {
   ChildContent,
   Count,
   ItemTip,
-  FlyoutChild,
   itemText,
   useReasonDescription,
   labelClass,
@@ -55,6 +40,7 @@ import {
   testId,
   type MenuItemProps,
 } from "./nav-menu-items";
+import { NavFlyout } from "./nav-flyout";
 import { renderNavLink, withItemProps } from "./render-nav-link";
 import { useNavActive } from "./use-nav-active";
 
@@ -478,6 +464,7 @@ function ChildLink({
   return <ItemTip reason={reason}>{link}</ItemTip>;
 }
 
+// O grupo como flyout ao lado (`NavFlyout`), com o visual do item da lista.
 function FlyoutGroup({
   group,
   activeId,
@@ -486,65 +473,34 @@ function FlyoutGroup({
   itemProps,
 }: EntryProps & { group: NavGroup }) {
   const { messages } = useKit();
-  const active = groupContains(group, activeId);
-  const disabled = Boolean(group.disabled);
-  const reason = disabledReason(group.disabled);
-  const description = useReasonDescription(reason);
-  const state = { active, disabled };
   const text = itemText(group, "NavList");
-  const items = group.children.map((child) => (
-    <FlyoutChild
-      key={child.id}
-      child={child}
-      level={2}
+  return (
+    <NavFlyout
+      group={group}
+      side="right"
       activeId={activeId}
       classNames={classNames}
       itemProps={itemProps}
-    />
-  ));
-  const hover = useHoverClose();
-  const props = withItemProps(
-    {
-      "data-nav-id": group.id,
-      ...stateMarks(state),
-      ...testId(group),
-      // No kit (e não no JSX): o `onPointerEnter` do `itemProps` encadeia depois.
-      onPointerEnter: hover.cancel,
-      ...(disabled ? { "aria-disabled": "true" as const } : {}),
-      ...(disabled && reason ? { "aria-describedby": description.describedBy } : {}),
-      ...(collapsed && text !== undefined
-        ? { "aria-label": navItemName(text, group.badge, messages) }
-        : {}),
-      className: cn(
-        itemClass,
-        "data-popup-open:bg-sidebar-accent data-popup-open:text-foreground",
-        // Os filhos ficam no flyout, fora da vista: o grupo do caminho
-        // ganha o fundo do item ativo (recolhido, sem rótulo, o peso
-        // sozinho não aparece).
-        active && activeLinkClass,
-        collapsed && collapsedClass,
-        disabled && disabledClass,
-        resolvePartClass(classNames?.item, state),
-      ),
-    },
-    itemProps,
-    group,
-    { ...state, level: 1 },
-  );
-  return (
-    // Desabilitado, o menu não abre (nem no hover, no clique ou no Enter).
-    <DropdownMenu
-      open={!disabled && hover.open}
-      onOpenChange={(next, details) => !disabled && hover.onOpenChange(next, details)}
-    >
-      {/* Recolhido, o grupo ganha a dica com o rótulo, como os links; ela
-          fica sempre na árvore para o botão (e o foco) não ser recriado. */}
-      <ItemTip reason={reason} railText={text} collapsed={collapsed}>
-        <DropdownMenuTrigger
-          // Hover abre como o clique e o Enter: nunca o único caminho.
-          openOnHover
-          {...props}
-        >
+      collapsed={collapsed}
+      railText={text}
+      triggerLabel={
+        collapsed && text !== undefined ? navItemName(text, group.badge, messages) : undefined
+      }
+      triggerClassName={(state) =>
+        cn(
+          itemClass,
+          "data-popup-open:bg-sidebar-accent data-popup-open:text-foreground",
+          // Os filhos ficam no flyout, fora da vista: o grupo do caminho
+          // ganha o fundo do item ativo (recolhido, sem rótulo, o peso
+          // sozinho não aparece).
+          state.active && activeLinkClass,
+          collapsed && collapsedClass,
+          state.disabled && disabledClass,
+          resolvePartClass(classNames?.item, state),
+        )
+      }
+      body={
+        <>
           <ItemContent
             icon={group.icon}
             label={group.label}
@@ -553,72 +509,10 @@ function FlyoutGroup({
             collapsed={collapsed}
           />
           {!collapsed && <KitIcon name="submenu" />}
-          {disabled && description.text}
-        </DropdownMenuTrigger>
-      </ItemTip>
-      <DropdownMenuContent
-        side="right"
-        align="start"
-        onPointerEnter={hover.cancel}
-        onPointerLeave={hover.leave}
-        finalFocus={hover.finalFocus}
-        className={cn("w-auto max-w-80 min-w-48", resolvePartClass(classNames?.submenu, state))}
-      >
-        {/* Recolhido, o botão não mostra o rótulo: ele vem no topo do menu. */}
-        {collapsed ? (
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>{group.label}</DropdownMenuLabel>
-            {items}
-          </DropdownMenuGroup>
-        ) : (
-          items
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-
-// Tempo para o ponteiro atravessar o vão entre o botão e o menu.
-const hoverCloseDelay = 150;
-
-/**
- * O flyout aberto pelo hover fecha quando o ponteiro sai do botão e de todos
- * os menus dele. Com um submenu do terceiro nível aberto, o Base UI segura o
- * menu de cima aberto, e ele ficaria na tela sem ninguém em cima. A saída
- * vale para a árvore inteira: o React leva o `pointerleave` do submenu (em
- * portal) ao menu de cima só quando o ponteiro sai dos dois. Aberto pelo
- * clique ou pelo teclado, o menu segue aberto até Esc ou clique fora.
- */
-function useHoverClose() {
-  const [open, setOpen] = useState(false);
-  const byHover = useRef(false);
-  // Fechado pela saída do ponteiro, o foco não volta ao botão: voltaria a
-  // segurar aberto o rail da Drawer, que se abre com o foco dentro.
-  const closedByLeave = useRef(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const cancel = () => clearTimeout(timer.current);
-  useEffect(() => cancel, []);
-  return {
-    open,
-    cancel,
-    onOpenChange: (next: boolean, details: { reason: string }) => {
-      cancel();
-      if (next) {
-        byHover.current = details.reason === "trigger-hover";
-        closedByLeave.current = false;
+        </>
       }
-      setOpen(next);
-    },
-    leave: () => {
-      if (!byHover.current) return;
-      cancel();
-      timer.current = setTimeout(() => {
-        closedByLeave.current = true;
-        setOpen(false);
-      }, hoverCloseDelay);
-    },
-    finalFocus: () => !closedByLeave.current,
-  };
+    />
+  );
 }
 
 function ItemContent({

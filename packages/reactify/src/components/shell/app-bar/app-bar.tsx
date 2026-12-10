@@ -1,29 +1,39 @@
-import { useEffect, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useId, type ComponentProps, type ReactNode } from "react";
 
 import { useAppShell } from "../app-shell/app-shell-context";
+import type { NavConfig, NavItemPropsFn } from "../nav/nav";
+import { useNavActive } from "../nav/use-nav-active";
+import { AppBarNav, type AppBarNavProps } from "./app-bar-nav";
 import {
   hasContent,
   renderSlot,
   type ClassNames,
+  type SlotProps,
   type Slots,
   type StateAttribute,
 } from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { KitIcon } from "../../../lib/kit-icon";
-import { useKit } from "../../../lib/kit-provider";
+import { useKit, type LinkRenderProps } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
 import { TruncatedText } from "../../content/truncated-text/truncated-text";
 
+export type { AppBarNavProps } from "./app-bar-nav";
+
 /**
  * As partes da AppBar, para `classNames`: `menuButton` (o botão que abre a
- * drawer), `brand`, `title`, `content` (a área do `children`, entre o título
- * e as ações), `actions` e `endButton` (a caixa do botão que abre a drawer
- * `end`, depois das ações).
+ * drawer), `brand` (a marca; com `brandHref`, o próprio link), `nav` (o
+ * `<nav>` da navegação em linha), `navItem` (cada link, ação ou grupo dela),
+ * `title`, `content` (a área do `children`, entre o título e as ações),
+ * `actions` e `endButton` (a caixa do botão que abre a drawer `end`, depois
+ * das ações).
  */
 export const appBarParts = [
   "menuButton",
   "brand",
+  "nav",
+  "navItem",
   "title",
   "content",
   "actions",
@@ -39,9 +49,21 @@ export const appBarStates = [
     values: ["docked", "floating", "inset"],
     when: "O acabamento em vigor: o `variant` dado ou, sem ele, `inset` dentro de um `AppShell` `inset` (no desktop) e `docked` no resto.",
   },
+  {
+    part: "navItem",
+    attr: "data-active",
+    when: "A página aberta, ou o grupo que a contém (o link também traz `aria-current`).",
+  },
+  { part: "navItem", attr: "data-disabled", when: "Item indisponível (`disabled`)." },
 ] as const satisfies readonly StateAttribute<AppBarPart>[];
 
 /** O que o slot `menuButton` recebe: o estado da drawer `start` do shell. */
+/** As subpeças da AppBar para o `slotProps`: o `<nav>` da navegação em linha. */
+export interface AppBarSlotProps {
+  /** Props nativas do `<nav>` (`aria-label`, `className`) e o `hide` por breakpoint. */
+  nav: AppBarNavProps;
+}
+
 export interface AppBarMenuButtonVars {
   open: boolean;
   setOpen: (open: boolean) => void;
@@ -61,6 +83,39 @@ export interface AppBarProps extends Omit<ComponentProps<"header">, "title">, Ki
   variant?: AppBarVariant;
   /** Logo ou nome do app, à esquerda. */
   brand?: ReactNode;
+  /**
+   * Destino da marca (em geral o início): a marca vira link pelo
+   * `linkRenderer`, com o foco do kit. O nome do link é o texto da marca ou o
+   * `alt` do logo; sem nenhum dos dois, avisa no console em desenvolvimento.
+   *
+   * @example
+   * <AppBar brand={<img src="/logo.svg" alt="Loja Centro" />} brandHref="/" />
+   */
+  brandHref?: string;
+  /**
+   * Navegação em linha, depois da marca, a partir do breakpoint de celular.
+   * `true` lê a `nav` do `AppShell`; uma `NavConfig` própria vence. As seções
+   * viram uma fila só, sem o título da seção; o grupo abre um menu embaixo.
+   * No celular a fila some (a `BottomNav` e a drawer cuidam); a faixa muda
+   * por `slotProps.nav.hide`. Sem espaço, a fila rola na horizontal com
+   * esmaecimento nas pontas, sem quebrar nem encolher: até cinco itens
+   * cabem bem.
+   *
+   * @example
+   * <AppShell nav={nav} appBar={<AppBar brand={<Logo />} brandHref="/" nav />} mobileNav={<BottomNav />}>…</AppShell>
+   */
+  nav?: NavConfig | boolean;
+  /**
+   * `id` do item da página aberta na `nav`. Sem ele, o do `AppShell` (com
+   * `nav` em `true`) ou o item cujo `href` casa o `currentPath` do `KitProvider`.
+   */
+  activeId?: string;
+  /**
+   * Props do elemento de cada item da `nav` (pré-carregar a rota no hover,
+   * marcar para teste). Sem ela, com `nav` em `true`, vale o `navItemProps`
+   * do `AppShell`. Ver `NavItemPropsFn`.
+   */
+  navItemProps?: NavItemPropsFn;
   /**
    * Quando o botão de menu aparece. `mobile`: só no celular, onde ele abre a
    * drawer temporária. `always`: também no desktop, onde ele alterna a
@@ -100,15 +155,28 @@ export interface AppBarProps extends Omit<ComponentProps<"header">, "title">, Ki
    * a permanente à vista (não escondida). `setOpen(next)` leva a ele.
    */
   slots?: Slots<{ menuButton: AppBarMenuButtonVars }>;
+  /**
+   * Props das subpeças (`AppBarSlotProps`): `nav` vai ao `<nav>` da navegação
+   * em linha, com o `hide` por breakpoint.
+   *
+   * @example
+   * slotProps={{ nav: { "aria-label": "Seções", hide: { base: true, lg: false } } }}
+   */
+  slotProps?: SlotProps<AppBarSlotProps>;
 }
 
-// Avisos de uso errado do `menuButton="always"`, cada um uma vez só.
-const menuButtonWarnings = {
+// Avisos de uso errado (`menuButton="always"`, `nav` sem config), cada um uma vez só.
+const usageWarnings = {
   outside:
     'AppBar: `menuButton="always"` fora de um `AppShell` não mostra botão. Ponha a AppBar no `appBar` de um `AppShell` com uma `Drawer` em `start`.',
   noStart:
     'AppBar: `menuButton="always"` num `AppShell` sem drawer `start` não mostra botão. Passe a navegação em `start` (uma `Drawer`) ou tire o `menuButton`.',
+  navWithoutConfig:
+    "AppBar: `nav` em `true` sem `nav` no `AppShell`: a navegação em linha não aparece. Passe a `nav` ao `AppShell` ou uma `NavConfig` em `nav`.",
 } as const;
+
+const brandUnnamed =
+  "AppBar: a marca com `brandHref` virou um link sem nome. Ponha texto na marca, `alt` no logo ou `aria-label` no ícone.";
 
 const variantClass = {
   // Com `viewport-fit=cover` o fundo desce sob o entalhe e o conteúdo fica nos 56px de baixo.
@@ -120,8 +188,9 @@ const variantClass = {
 
 /**
  * Barra do topo: botão de menu (no celular, ou em qualquer largura com
- * `menuButton="always"`, dentro de um `AppShell` com drawer `start`), marca,
- * título, `children` (o meio, como uma busca) e ações. A raiz é um
+ * `menuButton="always"`, dentro de um `AppShell` com drawer `start`), marca
+ * (link com `brandHref`), navegação em linha (`nav`, a partir do breakpoint
+ * de celular), título, `children` (o meio, como uma busca) e ações. A raiz é um
  * `<header>` (região `banner` quando é filha direta do `body`). Com o botão
  * de menu à vista, abaixo de `sm` (640px) a marca sai e o título fica com o
  * espaço; um `classNames.brand` que mude a exibição usa o mesmo prefixo
@@ -130,25 +199,49 @@ const variantClass = {
  * O `variant` vem da instância, do `KitDefaults` ou da casca: dentro de um
  * `AppShell` `inset` a barra é `inset` (painel), senão `docked`; `floating`
  * é sempre escolha explícita. A raiz expõe o resultado em `data-variant`.
- * `variant`, `className`, `classNames` e `slots` aceitam padrão pelo
- * `KitDefaults` (chave `AppBar`).
+ * `variant`, `className`, `classNames`, `slots` e `slotProps` aceitam padrão
+ * pelo `KitDefaults` (chave `AppBar`).
+ *
+ * @example
+ * <AppBar brand={<Logo />} brandHref="/" nav actions={<MenuDaConta />} />
  */
 export function AppBar(allProps: AppBarProps) {
   const {
     variant,
     menuButton = "mobile",
     brand,
+    brandHref,
+    nav,
+    activeId: ownActiveId,
+    navItemProps,
     title,
     actions,
     endButton,
     className,
     classNames,
     slots,
+    slotProps,
     children,
     ...rest
   } = useKitDefaults("AppBar", allProps);
-  const { messages } = useKit();
+  const { messages, linkRenderer: renderLink } = useKit();
   const shell = useAppShell();
+  const inline = useNavActive(typeof nav === "object" ? nav : undefined, ownActiveId, {
+    useShellNav: nav === true,
+    itemProps: navItemProps,
+  });
+  const missingNav = nav === true && inline.nav === undefined;
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "production" && missingNav) {
+      warnOnce(usageWarnings.navWithoutConfig);
+    }
+  }, [missingNav]);
+  const brandId = useId();
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production" || brandHref === undefined) return;
+    const link = document.getElementById(brandId);
+    if (link && !hasName(link)) warnOnce(brandUnnamed);
+  });
   const showMenu = shell !== null && shell.hasStart && (shell.isMobile || menuButton === "always");
   const misusedMenuButton =
     menuButton === "always"
@@ -160,7 +253,7 @@ export function AppBar(allProps: AppBarProps) {
       : null;
   useEffect(() => {
     if (process.env.NODE_ENV !== "production" && misusedMenuButton) {
-      warnOnce(menuButtonWarnings[misusedMenuButton]);
+      warnOnce(usageWarnings[misusedMenuButton]);
     }
   }, [misusedMenuButton]);
   // O botão alterna o estado da drawer `start` que vale agora, um por modo:
@@ -190,6 +283,13 @@ export function AppBar(allProps: AppBarProps) {
     else shell.setStartHidden(!next);
   };
   const resolved = variant ?? (shell?.variant === "inset" ? "inset" : "docked");
+  const brandClass = cn(
+    "shrink-0 items-center gap-2 text-ui font-semibold",
+    // Com o botão de menu, abaixo de `sm` a marca sai e o título fica com o
+    // espaço (a marca segue na drawer).
+    showMenu ? "hidden sm:flex" : "flex",
+    classNames?.brand,
+  );
 
   return (
     <header
@@ -224,19 +324,27 @@ export function AppBar(allProps: AppBarProps) {
             <KitIcon name="menu" />
           </button>
         ))}
-      {hasContent(brand) && (
-        <div
-          data-slot="app-bar-brand"
-          className={cn(
-            "shrink-0 items-center gap-2 text-ui font-semibold",
-            // Com o botão de menu, abaixo de `sm` a marca sai e o título fica
-            // com o espaço (a marca segue na drawer).
-            showMenu ? "hidden sm:flex" : "flex",
-            classNames?.brand,
-          )}
-        >
-          {brand}
-        </div>
+      {hasContent(brand) &&
+        (brandHref === undefined ? (
+          <div data-slot="app-bar-brand" className={brandClass}>
+            {brand}
+          </div>
+        ) : (
+          renderLink(brandHref, brand, {
+            id: brandId,
+            "data-slot": "app-bar-brand",
+            className: cn(brandClass, "rounded-sm focus-visible:focus-outline"),
+          } as LinkRenderProps)
+        ))}
+      {inline.nav !== undefined && inline.nav.length > 0 && (
+        <AppBarNav
+          nav={inline.nav}
+          activeId={inline.activeId}
+          itemProps={inline.itemProps}
+          itemClassName={classNames?.navItem}
+          navClassName={classNames?.nav}
+          navProps={slotProps?.nav}
+        />
       )}
       {hasContent(title) && (
         <div
@@ -288,4 +396,16 @@ export function AppBar(allProps: AppBarProps) {
       )}
     </header>
   );
+}
+
+// O link da marca tem nome: texto fora do `aria-hidden`, `alt` de imagem ou
+// `aria-label` (nele ou num ícone dentro). Só para o aviso de dev.
+function hasName(link: HTMLElement): boolean {
+  if (link.getAttribute("aria-label") || link.getAttribute("aria-labelledby")) return true;
+  if (link.querySelector('img[alt]:not([alt=""]), [aria-label]:not([aria-hidden="true"])')) {
+    return true;
+  }
+  const copy = link.cloneNode(true) as HTMLElement;
+  copy.querySelectorAll('[aria-hidden="true"]').forEach((node) => node.remove());
+  return (copy.textContent ?? "").trim() !== "";
 }
