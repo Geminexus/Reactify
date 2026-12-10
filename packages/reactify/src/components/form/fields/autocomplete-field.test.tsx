@@ -765,6 +765,90 @@ describe("campo autocomplete: cabeçalho e rodapé do painel", () => {
     expect(screen.getByText("Depois")).toHaveFocus();
   });
 
+  it("clear do header apaga o texto digitado por cima da escolha, e a escolha fica", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <AutocompleteField
+        label="Produto"
+        options={products}
+        onChange={onChange}
+        popupHeader={({ clear }) => (
+          <button type="button" onClick={clear}>
+            Apagar
+          </button>
+        )}
+      />,
+    );
+    const input = screen.getByRole("combobox", { name: "Produto" });
+    await user.type(input, "can");
+    await user.click(await screen.findByRole("option", { name: "Caneca" }));
+    expect(onChange).toHaveBeenLastCalledWith(1);
+    onChange.mockClear();
+
+    // Digita por cima da escolha (sem passar pelo vazio, que a desfaria).
+    await user.tripleClick(input);
+    await user.keyboard("pra");
+    expect(input).toHaveValue("pra");
+    await user.click(await screen.findByRole("button", { name: "Apagar" }));
+    expect(input).toHaveValue("");
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("dentro de um diálogo, Tab na última ação volta ao começo do diálogo, não sai dele", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <button type="button">Antes</button>
+        <div role="dialog" aria-label="Pedido">
+          <button type="button">Primeiro</button>
+          <AutocompleteField
+            label="Produto"
+            options={products}
+            popupFooter={<button type="button">Ver catálogo</button>}
+          />
+        </div>
+        <button type="button">Fora</button>
+      </>,
+    );
+    const input = screen.getByRole("combobox", { name: "Produto" });
+    await user.type(input, "ca");
+    await screen.findByRole("listbox");
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Ver catálogo" })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByText("Primeiro")).toHaveFocus();
+  });
+
+  it("Tab já tratado pelo app (preventDefault) não entra no painel", async () => {
+    const user = userEvent.setup();
+    render(
+      <AutocompleteField
+        label="Produto"
+        options={products}
+        onKeyDown={(event) => {
+          if (event.key === "Tab") event.preventDefault();
+        }}
+        popupFooter={<button type="button">Ver catálogo</button>}
+      />,
+    );
+    const input = screen.getByRole("combobox", { name: "Produto" });
+    await user.type(input, "ca");
+    await screen.findByRole("listbox");
+    await user.tab();
+    expect(input).toHaveFocus();
+  });
+
+  it('header ou footer vazio ("") não desenha a faixa', async () => {
+    const user = userEvent.setup();
+    render(<AutocompleteField label="Produto" options={products} popupHeader="" popupFooter="" />);
+    await user.type(screen.getByRole("combobox", { name: "Produto" }), "ca");
+    const listbox = await screen.findByRole("listbox");
+    const popup = listbox.closest("[data-slot=autocomplete-field-popup]");
+    expect(popup?.querySelector("[data-slot=autocomplete-field-popup-header]")).toBeNull();
+    expect(popup?.querySelector("[data-slot=autocomplete-field-popup-footer]")).toBeNull();
+  });
+
   it("o conteúdo em função recebe o texto e age no campo: limpa e fecha", async () => {
     const user = userEvent.setup();
     render(

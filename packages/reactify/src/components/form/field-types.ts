@@ -306,7 +306,8 @@ export interface FieldPopupControls {
   close: () => void;
   /**
    * Apaga o texto digitado; o foco volta ao campo. No `autocomplete`, a
-   * escolha feita (o valor) fica.
+   * escolha feita (o valor) fica: sem texto digitado por cima dela, o campo
+   * segue mostrando o rótulo da escolha.
    */
   clear: () => void;
   /** Põe o foco no campo. */
