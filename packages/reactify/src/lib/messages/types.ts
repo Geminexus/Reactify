@@ -358,6 +358,11 @@ export interface KitMessages {
    * do item (`NavItemLabel`); recebe a contagem (maior que zero).
    */
   navItemCount: (count: number) => string;
+  /**
+   * Sufixo acessível do total informativo do item (`count`), lido depois do
+   * rótulo: "Artistas, 12". Recebe o total (maior que zero).
+   */
+  navItemTotal: (count: number) => string;
   /** Nome do botão do rail que fixa o menu aberto, enquanto o menu está solto. */
   pinNavigation: string;
   /** Nome do botão do rail que solta o menu, enquanto ele está fixado aberto. */

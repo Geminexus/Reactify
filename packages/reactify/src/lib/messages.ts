@@ -339,6 +339,7 @@ export const defaultMessages: KitMessages = {
   navMore: "Mais",
   navItemWithCount: (label, count) => `${label}, ${navPending(count)}`,
   navItemCount: navPending,
+  navItemTotal: ptBR,
   pinNavigation: "Fixar menu",
   unpinNavigation: "Soltar menu",
 

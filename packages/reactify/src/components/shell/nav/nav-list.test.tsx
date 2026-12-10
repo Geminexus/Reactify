@@ -260,6 +260,44 @@ describe("NavList", () => {
   });
 });
 
+describe("NavList total (count)", () => {
+  const withTotal: NavConfig = [
+    {
+      id: "main",
+      items: [
+        { id: "artists", label: "Artistas", icon: <PackageIcon />, href: "/artistas", count: 12 },
+      ],
+    },
+  ];
+
+  it('o total entra no nome acessível sem "pendentes"', () => {
+    render(<NavList nav={withTotal} />, { wrapper: RouterLinks });
+
+    expect(screen.getByRole("link", { name: "Artistas, 12" })).toBeInTheDocument();
+  });
+
+  it("na lista, o total é um número discreto, sem pílula, na cor do item", () => {
+    render(<NavList nav={withTotal} />, { wrapper: RouterLinks });
+
+    const total = within(screen.getByRole("link", { name: "Artistas, 12" })).getByText("12");
+    expect(total).toHaveClass("text-count");
+    expect(total.className).not.toMatch(/\b(bg-|rounded-|text-foreground)/);
+  });
+
+  it("classNames.count chega no total, com o estado do item", () => {
+    render(
+      <NavList
+        nav={withTotal}
+        activeId="artists"
+        classNames={{ count: ({ active }) => (active ? "count-active" : "count-idle") }}
+      />,
+      { wrapper: RouterLinks },
+    );
+
+    expect(screen.getByText("12")).toHaveClass("count-active");
+  });
+});
+
 describe("NavList customização", () => {
   it("classNames chegam na navegação, no rótulo da seção e nos itens", () => {
     render(

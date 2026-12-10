@@ -37,7 +37,7 @@ import { edgeClass, insetPanelClass, openWidthClass, panelClass } from "./drawer
  * As partes da Drawer, para `classNames`: `header`, `content` (a área que
  * rola, com a `nav` ou o `children`), `footer`, `railToggle` (o botão que
  * fixa o rail), `close` (o X da temporária, no fim do header) e as partes da lista de navegação (`navListParts`: `nav`,
- * `sectionLabel`, `item` e `submenu`), repassadas a ela.
+ * `sectionLabel`, `item`, `submenu` e `count`), repassadas a ela.
  */
 export const drawerParts = [
   "header",

@@ -21,7 +21,7 @@ import { useKit } from "../../../lib/kit-provider";
 import { useFormat } from "../../../lib/use-format";
 import { cn } from "../../../lib/utils";
 import { NavItemLabel } from "./nav-badge";
-import { badgeText, visibleCount } from "./nav-count";
+import { badgeText, shownCount, type NavCounts } from "./nav-count";
 import {
   disabledReason,
   groupContains,
@@ -184,12 +184,39 @@ export interface MenuItemProps {
   where?: NavWhere;
 }
 
-export function ChildContent({ child }: { child: NavChildLink | NavAction | NavChildGroup }) {
+export function ChildContent({
+  child,
+  countClassName,
+}: {
+  child: NavChildLink | NavAction | NavChildGroup;
+  /** Classes do total (`count`), da parte `count` do `classNames`. */
+  countClassName?: string;
+}) {
   return (
     <>
-      <NavItemLabel label={child.label} badge={child.badge} className={labelClass} />
-      {visibleCount(child.badge) !== undefined && <Count value={child.badge ?? 0} hidden />}
+      <NavItemLabel
+        label={child.label}
+        badge={child.badge}
+        count={child.count}
+        className={labelClass}
+      />
+      <ItemCount item={child} className={countClassName} />
     </>
+  );
+}
+
+/**
+ * A contagem visível do item na lista: a pendência (`badge`) em pílula ou,
+ * sem ela, o total (`count`) discreto, sem fundo e na cor do item. Fica fora
+ * da árvore acessível: a contagem já está no nome do item (`NavItemLabel`).
+ */
+export function ItemCount({ item, className }: { item: NavCounts; className?: string }) {
+  const shown = shownCount(item);
+  if (shown === undefined) return null;
+  return shown.kind === "badge" ? (
+    <Count value={shown.value} hidden />
+  ) : (
+    <TotalCount value={shown.value} className={className} />
   );
 }
 
@@ -206,6 +233,16 @@ export function Count({ value, hidden = false }: { value: number; hidden?: boole
   );
 }
 
+// O total informativo: só o número, sem teto, herdando a cor do item.
+function TotalCount({ value, className }: { value: number; className?: string }) {
+  const { formatCount } = useFormat();
+  return (
+    <span aria-hidden className={cn("text-count", className)}>
+      {formatCount(value)}
+    </span>
+  );
+}
+
 // Um link do flyout: item de menu que navega, ou o desabilitado com o motivo.
 export function FlyoutLink({
   child,
@@ -216,7 +253,15 @@ export function FlyoutLink({
   where = "NavList",
 }: MenuItemProps & { child: NavChildLink; level: 2 | 3 }) {
   const { linkRenderer: renderLink } = useKit();
-  const content = <ChildContent child={child} />;
+  const content = (
+    <ChildContent
+      child={child}
+      countClassName={resolvePartClass(classNames?.count, {
+        active: child.id === activeId && !child.disabled,
+        disabled: Boolean(child.disabled),
+      })}
+    />
+  );
   if (child.disabled) {
     return (
       <DisabledFlyoutItem
@@ -269,7 +314,15 @@ export function FlyoutAction({
   itemProps,
   where = "NavList",
 }: Omit<MenuItemProps, "activeId"> & { action: NavAction; level: 2 | 3 }) {
-  const content = <ChildContent child={action} />;
+  const content = (
+    <ChildContent
+      child={action}
+      countClassName={resolvePartClass(classNames?.count, {
+        active: false,
+        disabled: Boolean(action.disabled),
+      })}
+    />
+  );
   if (action.disabled) {
     return (
       <DisabledFlyoutItem
@@ -334,7 +387,9 @@ export function FlyoutSubgroup({
   const active = groupContains(group, activeId);
   const disabled = Boolean(group.disabled);
   const state = { active, disabled };
-  const content = <ChildContent child={group} />;
+  const content = (
+    <ChildContent child={group} countClassName={resolvePartClass(classNames?.count, state)} />
+  );
   if (disabled) {
     return (
       <DisabledFlyoutItem

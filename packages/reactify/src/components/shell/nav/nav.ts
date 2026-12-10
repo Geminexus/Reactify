@@ -4,7 +4,7 @@ import { matchActivePath, type PathCandidate } from "../../../lib/active-path";
 import { disabledReasonText } from "../../../lib/disabled-reason";
 
 /**
- * O que todo item da navegação tem: chave, rótulo, contagem, motivo de
+ * O que todo item da navegação tem: chave, rótulo, contagens, motivo de
  * indisponível e o gancho de teste.
  */
 interface NavItemBase {
@@ -24,6 +24,15 @@ interface NavItemBase {
   textValue?: string;
   /** Contagem de pendências (aprovações, falhas novas); `0` não aparece. */
   badge?: number;
+  /**
+   * Total informativo ("12 artistas"); `0` não aparece. Na lista aberta é um
+   * número discreto à direita, sem fundo, na cor do item (parte `count` do
+   * `classNames`); no rail e na `BottomNav`, o selo sobre o ícone. O nome
+   * acessível sai "Artistas, 12" (`navItemTotal`). Com `badge` positivo, o
+   * `badge` vence em todos os modos e o `count` não aparece: a pendência é o
+   * que pede atenção.
+   */
+  count?: number;
   /**
    * Item indisponível: fica visível com `aria-disabled="true"`, focável, sem
    * agir e nunca ativo. Em texto, é o motivo: o leitor de tela o lê como

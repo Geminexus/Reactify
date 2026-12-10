@@ -288,6 +288,7 @@ export const enUSMessages: KitMessages = {
   navMore: "More",
   navItemWithCount: (label, count) => `${label}, ${enUS(count)} pending`,
   navItemCount: (count) => `${enUS(count)} pending`,
+  navItemTotal: enUS,
   pinNavigation: "Pin menu",
   unpinNavigation: "Unpin menu",
 

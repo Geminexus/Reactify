@@ -228,14 +228,15 @@ function ItemBody({
     shortLabel?: string;
     icon?: ReactNode;
     badge?: number;
+    count?: number;
   };
 }) {
   const label = item.shortLabel ?? item.label;
   const text = item.shortLabel ?? textOf(item.label, item.textValue, "BottomNav");
   return (
     <>
-      <NavIconBadge icon={item.icon} label={text} badge={item.badge} />
-      <BottomNavLabel label={label} text={text} badge={item.badge} />
+      <NavIconBadge icon={item.icon} label={text} badge={item.badge} count={item.count} />
+      <BottomNavLabel label={label} text={text} badge={item.badge} count={item.count} />
     </>
   );
 }
@@ -379,10 +380,12 @@ function BottomNavLabel({
   label,
   text,
   badge,
+  count,
 }: {
   label: ReactNode;
   text: string | undefined;
   badge: number | undefined;
+  count?: number;
 }) {
   return (
     <span
@@ -392,6 +395,7 @@ function BottomNavLabel({
       <NavItemLabel
         label={typeof label === "string" ? truncatedWords(label) : label}
         badge={badge}
+        count={count}
         className="col-start-1 row-start-1 line-clamp-2 min-w-0 text-center text-ellipsis wrap-normal"
       />
     </span>

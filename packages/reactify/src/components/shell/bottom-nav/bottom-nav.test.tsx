@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { FileTextIcon, ShoppingCartIcon, UsersIcon } from "lucide-react";
 import { describe, expect, it, vi } from "vitest";
@@ -182,6 +182,27 @@ describe("BottomNav", () => {
     ];
     setup(<BottomNav nav={withBadge} />, null);
     expect(screen.getByRole("link", { name: "Pedidos, 3 pendentes" })).toBeInTheDocument();
+  });
+
+  it('o total (count) vira o selo do ícone e entra no nome sem "pendentes"', () => {
+    const withTotal: NavConfig = [
+      {
+        id: "main",
+        items: [
+          {
+            id: "artists",
+            label: "Artistas",
+            icon: <UsersIcon />,
+            href: "/artistas",
+            mobile: true,
+            count: 12,
+          },
+        ],
+      },
+    ];
+    setup(<BottomNav nav={withTotal} />, shellState());
+    const link = screen.getByRole("link", { name: "Artistas, 12" });
+    expect(within(link).getByText("12")).toHaveClass("bg-foreground", "text-background");
   });
 
   it("o rótulo aparece uma vez só no DOM (a reserva do negrito é CSS)", () => {

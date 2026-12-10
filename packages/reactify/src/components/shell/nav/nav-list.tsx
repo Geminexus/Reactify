@@ -12,7 +12,7 @@ import { KitIcon } from "../../../lib/kit-icon";
 import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
 import { NavIconBadge, NavItemLabel } from "./nav-badge";
-import { navItemName, visibleCount } from "./nav-count";
+import { navItemName } from "./nav-count";
 import {
   disabledReason,
   groupContains,
@@ -32,7 +32,7 @@ import {
 import {
   ActionButton,
   ChildContent,
-  Count,
+  ItemCount,
   ItemTip,
   itemText,
   useReasonDescription,
@@ -49,15 +49,16 @@ import { useNavActive } from "./use-nav-active";
  * As partes da lista, para `classNames`: `nav` (o `<nav>`), `sectionLabel`
  * (o título de cada seção), `item` (cada link, o botão de cada grupo e os
  * links dentro dos grupos) e `submenu` (o flyout aberto ou o painel do
- * acordeão).
+ * acordeão) e `count` (o total informativo do item, `count`, na lista aberta:
+ * o número discreto à direita; a pílula da pendência, `badge`, não muda).
  */
-export const navListParts = ["nav", "sectionLabel", "item", "submenu"] as const;
+export const navListParts = ["nav", "sectionLabel", "item", "submenu", "count"] as const;
 export type NavListPart = (typeof navListParts)[number];
 
 /**
  * O estado que a função de cada parte em `classNames` recebe, com os mesmos
- * nomes dos `data-*` do item (`navListStates`). No `item`, o do próprio item
- * (o grupo é `active` quando contém a página aberta); no `submenu`, o do grupo
+ * nomes dos `data-*` do item (`navListStates`). No `item` e no `count`, o do
+ * próprio item (o grupo é `active` quando contém a página aberta); no `submenu`, o do grupo
  * dono; no `nav` e no `sectionLabel`, os dois são sempre `false`.
  */
 export interface NavListClassState {
@@ -97,8 +98,8 @@ export interface NavListProps
   submenu?: "flyout" | "accordion";
   /**
    * Rail recolhido: só os ícones. O rótulo vira o nome acessível do link (e
-   * dica no hover e no foco), com a contagem do `badge` quando passa de zero
-   * (`navItemWithCount`), e o grupo abre sempre como flyout, com o rótulo
+   * dica no hover e no foco), com a contagem do `badge` (ou, sem ela, do
+   * `count`) quando passa de zero (`navItemWithCount`, `navItemTotal`), e o grupo abre sempre como flyout, com o rótulo
    * dele no topo.
    */
   collapsed?: boolean;
@@ -231,6 +232,8 @@ function NavLinkEntry({
       text={text}
       shortLabel={item.shortLabel}
       badge={item.badge}
+      count={item.count}
+      countClassName={resolvePartClass(classNames?.count, state)}
       collapsed={collapsed}
     />,
     withItemProps(
@@ -245,7 +248,7 @@ function NavLinkEntry({
         ...stateMarks(state),
         ...(active ? { "aria-current": "page" as const } : {}),
         ...(collapsed && text !== undefined
-          ? { "aria-label": navItemName(text, item.badge, messages) }
+          ? { "aria-label": navItemName(text, item, messages) }
           : {}),
         ...testId(item),
       },
@@ -290,9 +293,7 @@ function ActionEntry({
         resolvePartClass(classNames?.item, state),
       ),
       ...stateMarks(state),
-      ...(rail && text !== undefined
-        ? { "aria-label": navItemName(text, item.badge, messages) }
-        : {}),
+      ...(rail && text !== undefined ? { "aria-label": navItemName(text, item, messages) } : {}),
       ...testId(item),
     },
     itemProps,
@@ -314,10 +315,15 @@ function ActionEntry({
               text={text}
               shortLabel={item.shortLabel}
               badge={item.badge}
+              count={item.count}
+              countClassName={resolvePartClass(classNames?.count, state)}
               collapsed={rail}
             />
           ) : (
-            <ChildContent child={item} />
+            <ChildContent
+              child={item}
+              countClassName={resolvePartClass(classNames?.count, state)}
+            />
           )
         }
       />
@@ -384,6 +390,8 @@ function AccordionGroup({
             label={group.label}
             text={text}
             badge={group.badge}
+            count={group.count}
+            countClassName={resolvePartClass(classNames?.count, state)}
             collapsed={false}
           />
           <KitIcon
@@ -451,7 +459,7 @@ function ChildLink({
   const link = renderNavLink(
     renderLink,
     child,
-    <ChildContent child={child} />,
+    <ChildContent child={child} countClassName={resolvePartClass(classNames?.count, state)} />,
     withItemProps(
       {
         className: cn(
@@ -481,6 +489,10 @@ function FlyoutGroup({
 }: EntryProps & { group: NavGroup }) {
   const { messages } = useKit();
   const text = itemText(group, "NavList");
+  const state = {
+    active: groupContains(group, activeId),
+    disabled: Boolean(group.disabled),
+  };
   return (
     <NavFlyout
       group={group}
@@ -491,7 +503,7 @@ function FlyoutGroup({
       collapsed={collapsed}
       railText={text}
       triggerLabel={
-        collapsed && text !== undefined ? navItemName(text, group.badge, messages) : undefined
+        collapsed && text !== undefined ? navItemName(text, group, messages) : undefined
       }
       triggerClassName={(state) =>
         cn(
@@ -514,6 +526,8 @@ function FlyoutGroup({
             text={text}
             shortLabel={group.shortLabel}
             badge={group.badge}
+            count={group.count}
+            countClassName={resolvePartClass(classNames?.count, state)}
             collapsed={collapsed}
           />
           {!collapsed && <KitIcon name="submenu" />}
@@ -529,6 +543,8 @@ function ItemContent({
   text,
   shortLabel,
   badge,
+  count,
+  countClassName,
   collapsed,
 }: {
   icon: ReactNode | undefined;
@@ -537,17 +553,20 @@ function ItemContent({
   /** O rótulo curto: no rail, dá a inicial do item sem ícone, como na `BottomNav`. */
   shortLabel?: string;
   badge: number | undefined;
+  count: number | undefined;
+  /** Classes do total (`count`), da parte `count` do `classNames`. */
+  countClassName?: string;
   collapsed: boolean;
 }) {
   // Recolhido: só o ícone (ou a inicial), com o selo sobre ele. O nome vem do
   // `aria-label` e a dica traz o rótulo inteiro; só a inicial sai do curto.
-  if (collapsed) return <NavIconBadge icon={icon} label={shortLabel ?? text} badge={badge} />;
-  const count = visibleCount(badge);
+  if (collapsed)
+    return <NavIconBadge icon={icon} label={shortLabel ?? text} badge={badge} count={count} />;
   return (
     <>
       {icon != null && <IconSlot>{icon}</IconSlot>}
-      <NavItemLabel label={label} badge={badge} className={labelClass} />
-      {count !== undefined && <Count value={count} hidden />}
+      <NavItemLabel label={label} badge={badge} count={count} className={labelClass} />
+      <ItemCount item={{ badge, count }} className={countClassName} />
     </>
   );
 }

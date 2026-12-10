@@ -3,9 +3,8 @@ import type { ComponentProps, ReactNode } from "react";
 import { useAppShell } from "../app-shell/app-shell-context";
 import { ScrollRow } from "../scroll-row/scroll-row";
 import { NavItemLabel } from "../nav/nav-badge";
-import { visibleCount } from "../nav/nav-count";
 import { NavFlyout } from "../nav/nav-flyout";
-import { ActionButton, Count, ItemTip, stateMarks, testId } from "../nav/nav-menu-items";
+import { ActionButton, ItemCount, ItemTip, stateMarks, testId } from "../nav/nav-menu-items";
 import { renderNavLink, withItemProps } from "../nav/render-nav-link";
 import {
   disabledReason,
@@ -146,13 +145,16 @@ function AppBarNavEntry({ item, ...entry }: EntryProps & { item: NavItem }) {
 }
 
 // Ícone opcional, rótulo (com a contagem no nome acessível) e a contagem visível.
-function ItemBody({ item }: { item: { label: ReactNode; icon?: ReactNode; badge?: number } }) {
-  const count = visibleCount(item.badge);
+function ItemBody({
+  item,
+}: {
+  item: { label: ReactNode; icon?: ReactNode; badge?: number; count?: number };
+}) {
   return (
     <>
       {item.icon != null && <IconSlot>{item.icon}</IconSlot>}
-      <NavItemLabel label={item.label} badge={item.badge} />
-      {count !== undefined && <Count value={count} hidden />}
+      <NavItemLabel label={item.label} badge={item.badge} count={item.count} />
+      <ItemCount item={item} />
     </>
   );
 }
