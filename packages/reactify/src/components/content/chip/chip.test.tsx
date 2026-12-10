@@ -346,7 +346,10 @@ describe("Chip: densidade da subárvore", () => {
 
     const chip = screen.getByText("Pago").parentElement;
     expect(chip).toHaveClass("gap-(--density-chip-gap)", "px-(--density-chip-padding-x)");
-    expect(chip).toHaveClass("py-(--density-chip-padding-y)", "pe-(--density-chip-padding-end)");
+    expect(chip).toHaveClass(
+      "[--chip-py:var(--density-chip-padding-y)]",
+      "pe-(--density-chip-padding-end)",
+    );
   });
 
   it("com density, lê as variáveis da densidade pedida", () => {
@@ -357,8 +360,8 @@ describe("Chip: densidade da subárvore", () => {
     );
 
     const chip = screen.getByText("Pago").parentElement;
-    expect(chip).toHaveClass("py-(--density-comfortable-chip-padding-y)");
-    expect(chip).not.toHaveClass("py-(--density-chip-padding-y)");
+    expect(chip).toHaveClass("[--chip-py:var(--density-comfortable-chip-padding-y)]");
+    expect(chip).not.toHaveClass("[--chip-py:var(--density-chip-padding-y)]");
   });
 
   it("o fechar leva o texto do chip no nome; o closeLabel vence", () => {
@@ -376,5 +379,64 @@ describe("Chip: densidade da subárvore", () => {
     expect(screen.getByRole("button", { name: "Remover Pedidos atrasados" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Tirar filtro" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Remover" })).toBeInTheDocument();
+  });
+});
+
+describe("Chip: size", () => {
+  it("sem size é o md: raio e respiro de hoje, sem altura fixa", () => {
+    render(<Chip>Pago</Chip>);
+
+    const chip = screen.getByText("Pago").parentElement;
+    expect(chip).toHaveClass("rounded-xl", "py-(--chip-py)", "text-ui");
+    expect(chip?.className).not.toContain("--chip-h");
+  });
+
+  it("lg fixa a altura do Button lg (48px no celular, 40px de sm: em diante) e centra o conteúdo", () => {
+    render(<Chip size="lg">Pago</Chip>);
+
+    const chip = screen.getByText("Pago").parentElement;
+    expect(chip).toHaveClass(
+      "[--chip-h:calc(var(--spacing)*12)]",
+      "sm:[--chip-h:calc(var(--spacing)*10)]",
+      "rounded-[calc(var(--chip-h)/2)]",
+      "text-title",
+    );
+    expect(chip?.className).toContain("py-[max(var(--chip-py),");
+    expect(chip).not.toHaveClass("rounded-xl");
+  });
+
+  it("size por breakpoint: lg no celular e md de md: em diante", () => {
+    render(<Chip size={{ base: "lg", md: "md" }}>Pago</Chip>);
+
+    const chip = screen.getByText("Pago").parentElement;
+    expect(chip).toHaveClass(
+      "rounded-[calc(var(--chip-h)/2)]",
+      "md:rounded-xl",
+      "md:py-(--chip-py)",
+    );
+  });
+
+  it("no stamp o lg muda só a altura: a letra segue a do carimbo", () => {
+    render(
+      <Chip variant="stamp" size="lg">
+        AO VIVO
+      </Chip>,
+    );
+
+    const chip = screen.getByText("AO VIVO").parentElement;
+    expect(chip).toHaveClass("text-caption", "uppercase", "rounded-[calc(var(--chip-h)/2)]");
+    expect(chip).not.toHaveClass("text-title");
+  });
+
+  it("o padrão do KitDefaults (chave Chip) vale; a instância vence", () => {
+    render(
+      <KitDefaults value={{ Chip: { size: "lg" } }}>
+        <Chip>Padrão</Chip>
+        <Chip size="md">Instância</Chip>
+      </KitDefaults>,
+    );
+
+    expect(screen.getByText("Padrão").parentElement).toHaveClass("text-title");
+    expect(screen.getByText("Instância").parentElement).toHaveClass("text-ui");
   });
 });

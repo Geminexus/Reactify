@@ -8,6 +8,7 @@ import filtro from "../../../examples/chip/filtro.example.tsx?raw";
 import linkEDesabilitado from "../../../examples/chip/link-e-desabilitado.example.tsx?raw";
 import pedidosFiltrados from "../../../examples/chip/pedidos-filtrados.example.tsx?raw";
 import textoLongo from "../../../examples/chip/texto-longo.example.tsx?raw";
+import tamanhos from "../../../examples/chip/tamanhos.example.tsx?raw";
 import variantes from "../../../examples/chip/variantes.example.tsx?raw";
 
 export default defineComponentDoc({
@@ -55,6 +56,7 @@ export default defineComponentDoc({
         initial: true,
         on: { value: <TruckIcon aria-hidden />, code: "<TruckIcon aria-hidden />" },
       },
+      { prop: "size", kind: "segment", options: ["md", "lg"], initial: "md" },
       { prop: "loading", kind: "switch" },
       {
         prop: "onClose",
@@ -114,6 +116,11 @@ export default defineComponentDoc({
         example: exampleRef("chip-link-e-desabilitado", {
           "link-e-desabilitado.tsx": linkEDesabilitado,
         }),
+      },
+      {
+        title: "Tamanho",
+        text: '`size="lg"` leva o chip à altura do `Button` `lg` (51 px no celular e 40 px de `sm:` em diante), com o texto no meio: use no chip que se toca no celular. Aceita valor por breakpoint. A etiqueta pequena é o carimbo compacto.',
+        example: exampleRef("chip-tamanhos", { "tamanhos.tsx": tamanhos }),
       },
       {
         title: "Rótulo longo",

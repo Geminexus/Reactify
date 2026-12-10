@@ -218,8 +218,9 @@ export interface KitComponentDefaults {
     classNames?: ChipProps["classNames"];
   };
   ChipGroup: PickDefaults<
+    size?: ChipProps["size"];
     ChipGroupProps,
-    "variant" | "color" | "density" | "filter" | "className" | "classNames"
+    "variant" | "color" | "density" | "size" | "filter" | "className" | "classNames"
   >;
   CodeBlock: PickDefaults<CodeBlockProps, "theme" | "className" | "classNames">;
   /** O `useCollection`: o tamanho de página sem `pageSize` no estado (padrão 10). */
@@ -587,8 +588,13 @@ const valueKeys: ValueKeys = {
     defaults: false,
   },
   CheckboxField: {},
-  Chip: { variant: ["flat", "tonal", "outlined", "text"], color: false, density: true },
-  ChipGroup: { variant: true, color: false, density: true, filter: false },
+  Chip: {
+    variant: ["flat", "tonal", "outlined", "text"],
+    color: false,
+    density: true,
+    size: false,
+  },
+  ChipGroup: { variant: true, color: false, density: true, size: false, filter: false },
   CodeBlock: { theme: false },
   Collection: { pageSize: false },
   CommandPalette: { closeOnSelect: false },
