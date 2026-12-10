@@ -446,7 +446,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `Breadcrumbs` | A trilha até a página atual, a partir de links prontos. Recolhe o meio num menu quando é longa e mostra o nome inteiro do nível cortado. | `@geminexus/reactify` |
 | `Button` | Dispara uma ação ou leva a outra página. Diz por que está desabilitado, mostra o carregando e confirma antes de destruir. | `@geminexus/reactify` |
 | `ButtonToggle` | Botões que ficam marcados: a forma de ver uma lista, o período de um relatório, o estilo do texto. Um ou vários, com o motivo do item bloqueado. | `@geminexus/reactify` |
-| `Card` | Superfície de quadro com mídia, título, conteúdo e ações, empilhados ou lado a lado (`layout`), com cada região trocável por `slots`. Vira link inteiro com `href`, seção da página com `headingLevel` e contêiner de breakpoint com `breakpointsOf`. | `@geminexus/reactify` |
+| `Card` | Superfície de quadro com mídia, título, conteúdo e ações, empilhados ou lado a lado (`layout`), com cada região trocável por `slots`. Vira link ou botão inteiro (`href`, `onClick`), seção da página com `headingLevel` e contêiner de breakpoint com `breakpointsOf`. | `@geminexus/reactify` |
 | `CheckboxField` | Um sim ou não que vale no envio, com a explicação ao lado. | `@geminexus/reactify` |
 | `Chip` | Rótulo curto num tom: atributo, etiqueta removível, filtro ligado ou o carimbo de estado de um pedido. O rótulo longo quebra, nunca corta. | `@geminexus/reactify` |
 | `ChipGroup` | Chips que marcam: filtros de status, categorias, tamanhos. Um ou vários, com o ✓ no filtro, e quebram de linha quando não cabem. | `@geminexus/reactify` |
@@ -1416,12 +1416,16 @@ começo. Para ligar o estado à URL, use `state` + `onStateChange`. O
   `onItemClick`, a coluna do nome não se esconde.
 - Partes: a faixa de lote e o rodapé ficam presos juntos na parte `bottom`
   (`classNames={{ bottom: "static" }}` desprende); `totals` é a linha de
-  total, e `footer`, o rodapé da paginação. Abaixo de 672 px de contêiner
-  (`@2xl`), cada linha vira cartão. No cartão, o cabeçalho vira a barra
-  `cardSort`, com um botão por coluna que ordena (crescente, decrescente, sem
+  total, e `footer`, o rodapé da paginação. Abaixo do `cardBelow` (padrão
+  `"md"`, 768 px de contêiner; `false` nunca vira cartão; também em
+  `KitDefaults.DataTable`), cada linha vira cartão. A classe só do cartão usa
+  a variante `table-card:` (`cellClassName="table-card:col-span-2"`). No
+  cartão, o cabeçalho vira a barra `cardSort`, numa linha que rola na
+  horizontal, com um botão por coluna que ordena (crescente, decrescente, sem
   ordem) e o "marcar a página" (`cardSelectAll`); o rótulo de cada célula é
-  um pseudo-elemento, estilizado por `@max-2xl:before:` no `classNames.cell`
-  ou no `cellClassName`.
+  um pseudo-elemento, estilizado por `table-card:before:` no `classNames.cell`
+  ou no `cellClassName`. `divider="none"` tira o fio entre as linhas da
+  tabela, e `skeletonRows` fixa as linhas do esqueleto da primeira carga.
 
 ```tsx
 <DataTable
@@ -1469,7 +1473,13 @@ o motivo em texto, mostrado sob a descrição.
   próprios.
 - `layout`: `simple`, `media` ou `grid`. `columns` vale só na grade e segue a
   largura da lista, não a tela (padrão `{ base: 1, sm: 2, md: 3 }`).
-- `density`: padrão `comfortable` nas linhas e `default` na grade.
+- `density`: nas linhas, a escala da célula da `DataTable` (8, 12 e 16px);
+  sem densidade, segue a subárvore (12px, igual a `default`), e
+  `{ mobile: "compact" }` vale só no celular.
+- `ListItem.metaLayout="column"` (também em `KitDefaults.ListItem`) leva o
+  `meta` às linhas do título e da descrição, um filho de bloco por linha (o
+  código e o pacote embaixo); o padrão `inline` fica na linha do título. Por
+  props, numa `List ordered`, o item desenha a posição.
 - `loading`, `query` e `empty` dão o carregando, o erro e o vazio, com
   padrão do idioma.
 - Busca, ordem e página ficam fora: componha com o `useCollection` e a
@@ -1498,6 +1508,16 @@ cartões ficam estreitos.
   </div>
 </div>
 ```
+
+### `DescriptionList`
+
+Pares rótulo/valor em texto (os dados de um pedido, de um cliente):
+`<DescriptionList items={[{ label: "Cliente", value: order.customer }]} />`.
+`layout` (`inline` ou `stacked`) e `columns` aceitam breakpoint e seguem a
+largura da própria lista; `fullWidth` no item ocupa a linha toda. Valor vazio
+sai "—" com nome para o leitor de tela; `loading` troca os valores por
+esqueleto; `slots.label`/`slots.value` com `renderDefault`. Para número com
+variação e link, use a `Metric`.
 
 ## Ações
 
@@ -1728,7 +1748,16 @@ abre por um `trigger` (o elemento que abre ao clicar).
 - `Breadcrumbs`: só o último nível é a página atual. Um nível do meio sem
   `href` vira texto.
 - `Pagination`: `page` ou `defaultPage`, `disabled` (enquanto a página
-  carrega), `density` e `rounded`.
+  carrega), `density` e `rounded`. O resumo ("Página X de Y") fica sempre
+  montado e é `sr-only` quando a janela de números aparece: para mostrá-lo
+  junto, `classNames={{ summary: "sm:not-sr-only" }}`.
+- `BottomNav`: `shortLabel` no link, na ação ou no grupo dá o rótulo curto da
+  barra (e do rail), que vira o nome acessível; `more={false}` (também em
+  `KitDefaults.BottomNav`) tira o "Mais". O rótulo quebra só entre palavras e
+  corta com "…"; cada palavra é um elemento, então nos testes ache o item por
+  `getByRole("link", { name: "Notas fiscais" })`, não por `getByText`.
+- `Drawer` `location="end"`: a largura sai do token `--drawer-end-width` (cai
+  na `--drawer-width`), para o painel de detalhe não alargar a navegação.
 - `Stepper`: `value`/`defaultValue`/`onValueChange`. `clickable` aceita
   `true`, `"visited"` (as etapas concluídas, pela posição ou por `done`, e a atual) ou `false`, e `StepConfig.done`
   vence a posição. Com `panel` nas etapas, vira assistente: desenha o painel
@@ -1929,6 +1958,10 @@ celular, passe
   vale `Timing.debounce` do `KitDefaults`;
 - `useAnnounce()`: devolve `announce(texto, politeness?)`, que fala ao leitor
   de tela pela região viva única que o `KitProvider` monta;
+- `useCopy({ timeout?, announce?, onError? })`: devolve `copy(texto)` (resolve
+  `true` ou `false`) e `copied`, que fica `true` pelo `Timing.success` (2000
+  ms) e anuncia `messages.copied`; com `Button success={copied}`, passe
+  `announce: false` (o botão já anuncia);
 - `slotProps` e `mergeSlotProps(...camadas)` (de `lib/customization`): as
   props de cada subpeça; as camadas se somam (`className`, `on…` e `ref`
   compõem, o resto vence a mais forte);
@@ -1943,7 +1976,14 @@ celular, passe
   `useResponsiveScope` (ver "Valor por breakpoint");
 - `findActiveNavId(nav, path)`: o `id` do item da config cujo `href` casa o
   caminho (o mesmo cálculo da navegação), para peça própria que precisa saber
-  a página aberta;
+  a página aberta; `matchActivePath(candidatos, path)` faz o mesmo sobre uma
+  lista de `{ id, href, exact?, disabled? }` (`PathCandidate`), e
+  `isExternalHref(href)` diz se o destino sai do app (para o `linkRenderer`
+  escolher entre o roteador e o `<a>`);
+- `useHideClass(hide, rótulo?)`: a classe do `hide` no escopo em vigor, para a
+  peça própria esconder como as do kit; `useElementMeasure(alvo, medir,
+inicial)`: uma medida do elemento refeita a cada mudança de tamanho, num
+  observer só;
 - `useControllableState({ value, defaultValue, onChange, name })`: estado
   que aceita os dois modos (controlado por `value`, ou não controlado por
   `defaultValue`), para a peça própria que segue o mesmo contrato do kit;
@@ -2061,8 +2101,8 @@ Sem o `static`, o Tailwind tira a variável do `:root`: as classes `md:` e
 lê os breakpoints do `:root` uma vez, na primeira medida; trocar a variável com o
 app rodando só vale ao recarregar. Um app que monta o tema peça por peça, sem
 o `theme.css`, importa também `@geminexus/reactify/foundations/breakpoints.css`.
-A troca de tabela para cartão da `DataTable` (672 px de contêiner, o `@2xl`
-do Tailwind) não segue essa troca.
+A troca de tabela para cartão da `DataTable` (`cardBelow`, a variante
+`table-card:`) lê o mesmo `--container-kit-<bp>`, no CSS e no JS.
 
 No servidor, sem `matchMedia`, os hooks de medida seguem o desktop: o
 `useDisplay` dá `name: "xl"` e `mobile: false`, e o `useBreakpoint` dá o
