@@ -190,6 +190,10 @@
 
   /* Fio à esquerda da linha marcada da DataTable (seleção múltipla). */
   --data-table-selected-rail: 3px;
+
+  /* Esmaecimento da ponta de uma área que rola (`scroll-fade-x`/`-y` do
+     shadcn e o `useScrollRegion`): um tamanho só para o kit inteiro. */
+  --scroll-fade-size: calc(var(--spacing) * 6);
 }
 
 /* Marca: #087CF0, a única cor que o app escolhe (`:root { --brand: … }`). Fica

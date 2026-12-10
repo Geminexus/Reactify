@@ -1,0 +1,31 @@
+/*
+ * Esmaecimento da área que rola: um sistema só, o `scroll-fade-x`/`-y` do
+ * shadcn (vem do `shadcn/tailwind.css`, importado no `theme.css`), com o
+ * tamanho do token `--scroll-fade-size` (`tokens.css`).
+ *
+ * No navegador com animação ligada à rolagem (`animation-timeline: scroll()`),
+ * o shadcn abre cada ponta aos poucos ao rolar e segue o `dir`. Sem ela, o
+ * fallback dele esmaece as duas pontas sempre, mesmo sem nada escondido.
+ *
+ * `scroll-fade-edges` corrige esse fallback pela medida do JS: a ponta sem
+ * `data-scroll-start` (ou sem `data-scroll-end`) não esmaece. É a classe que
+ * o `useScrollRegion` põe junto do `scroll-fade-x`/`-y`:
+ *
+ *   scroll-fade-x scroll-fade-edges motion-safe:scroll-smooth
+ *
+ * O seletor `.scroll-fade-edges:not([…])` vence o fallback do shadcn na mesma
+ * camada pela especificidade (duas classes contra uma). Os primitivos legados
+ * não levam a classe e ficam como estão.
+ */
+@utility scroll-fade-edges {
+  @supports not (animation-timeline: scroll()) {
+    &:not([data-scroll-start]) {
+      --scroll-fade-s: 0px;
+      --scroll-fade-t: 0px;
+    }
+    &:not([data-scroll-end]) {
+      --scroll-fade-e: 0px;
+      --scroll-fade-b: 0px;
+    }
+  }
+}
