@@ -155,7 +155,8 @@ interface TabsOwnProps extends KitCommonProps {
   /** Classes da raiz (lista e painéis). */
   className?: string;
   /**
-   * Classes por parte (`tabsParts`): `list` (a faixa de abas), `tab` (cada
+   * Classes por parte (`tabsParts`): `listFrame` (a moldura da faixa com os
+   * botões de rolar), `list` (a faixa de abas), `tab` (cada
    * aba), `count` (a contagem), `panel` (cada painel com `content`),
    * `indicator` (o fio ou a pílula da aba ativa) e `scrollButton` (os botões
    * de rolar das pontas, só quando a lista estoura).
@@ -199,7 +200,15 @@ export interface TabsProps
   extends TabsOwnProps, Omit<ComponentPropsWithRef<"div">, keyof TabsOwnProps | "children"> {}
 
 /** As partes das Tabs que aceitam classe em `classNames`. */
-export const tabsParts = ["list", "tab", "count", "panel", "indicator", "scrollButton"] as const;
+export const tabsParts = [
+  "listFrame",
+  "list",
+  "tab",
+  "count",
+  "panel",
+  "indicator",
+  "scrollButton",
+] as const;
 export type TabsPart = (typeof tabsParts)[number];
 
 /**
@@ -349,7 +358,14 @@ export function Tabs(allProps: TabsProps) {
       // peça encolhe e a lista rola por dentro.
       className={cn("min-w-0 max-w-full", vertical && "items-start gap-6", className)}
     >
-      <div className={cn("flex min-w-0 items-center gap-1", vertical && "shrink-0")}>
+      <div
+        data-slot="tabs-list-frame"
+        className={cn(
+          "flex min-w-0 items-center gap-1",
+          vertical && "shrink-0",
+          resolvePartClass(classNames?.listFrame, listState),
+        )}
+      >
         {edges.start && (
           <ScrollButton
             label={messages.tabsScrollPrevious}
