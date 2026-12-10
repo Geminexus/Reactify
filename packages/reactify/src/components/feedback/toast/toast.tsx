@@ -205,7 +205,7 @@ export function ToastCard({
       {/* O ícone do tom vem dos `icons` do kit (as chaves têm o nome do tom);
           o de carregando gira. */}
       {shownIcon && (
-        <IconSlot className={cn("h-5", toneIconClasses[tone], classNames?.icon)}>
+        <IconSlot slot="toast-icon" className={cn("h-5", toneIconClasses[tone], classNames?.icon)}>
           {shownIcon}
         </IconSlot>
       )}
