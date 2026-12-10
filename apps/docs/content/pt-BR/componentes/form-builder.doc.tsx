@@ -91,7 +91,7 @@ export default defineComponentDoc({
       },
       {
         title: "Seções em cartão",
-        text: "`classNames.section` vale para cada seção: aqui, cada uma num cartão. A parte `error` customiza o aviso do topo, e `actions` a linha do enviar.",
+        text: "`classNames.section` vale para cada seção: aqui, cada uma num cartão. A parte `error` customiza o aviso do topo, e `actions` a linha do enviar. `slotProps.card` troca as props do `Card` de cada seção (`variant`, `density`) e `slotProps.saveErrorAlert` e `loadErrorAlert`, as dos avisos de erro; as props nativas do `<form>` (`data-*`, `ref`) chegam à raiz.",
         example: exampleRef("form-builder-secoes-em-cartao", {
           "secoes-em-cartao.tsx": secoesEmCartao,
         }),

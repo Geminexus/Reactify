@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "../actions/button/button";
-import { Alert } from "../feedback/alert/alert";
+import { Alert, type AlertProps } from "../feedback/alert/alert";
 import { Skeleton } from "../feedback/skeleton/skeleton";
 import type { FormController } from "./use-form-controller";
+import { mergeSlotProps, type SlotProps } from "../../lib/customization";
 import { useKit } from "../../lib/kit-provider";
+import { cn } from "../../lib/utils";
+import type { FormBuilderSlotProps } from "./form-builder";
 
 /** A carga dos valores iniciais: carregando, pronta ou com erro. */
 export type LoadState = "loading" | "ready" | "error";
@@ -76,10 +79,21 @@ export function useDefaultsLoader({
 }
 
 /** A falha da carga, com "Tentar de novo". */
-export function LoadError({ onRetry }: { onRetry: () => void }) {
+export function LoadError({
+  onRetry,
+  alertProps,
+}: {
+  onRetry: () => void;
+  /** O `slotProps.loadErrorAlert` do formulário. */
+  alertProps?: SlotProps<FormBuilderSlotProps>["loadErrorAlert"];
+}) {
   const { messages } = useKit();
   return (
-    <Alert tone="danger" title={messages.formLoadErrorTitle}>
+    <Alert
+      {...mergeSlotProps<AlertProps>(alertProps)}
+      tone="danger"
+      title={messages.formLoadErrorTitle}
+    >
       <div className="flex flex-col items-start gap-2">
         <span>{messages.formLoadErrorDescription}</span>
         <Button variant="outlined" color="neutral" onClick={onRetry}>
@@ -91,10 +105,15 @@ export function LoadError({ onRetry }: { onRetry: () => void }) {
 }
 
 /** Esqueleto no formato de rótulo + campo; o `role="status"` anuncia a carga. */
-export function LoadingFields() {
+export function LoadingFields({ className }: { className?: string }) {
   const { messages } = useKit();
   return (
-    <div role="status" aria-label={messages.loadingData} className="flex flex-col gap-5">
+    <div
+      data-slot="form-builder-loading"
+      role="status"
+      aria-label={messages.loadingData}
+      className={cn("flex flex-col gap-5", className)}
+    >
       {[0, 1, 2].map((row) => (
         <div key={row} className="flex flex-col gap-2">
           <Skeleton className="h-4 w-32" />

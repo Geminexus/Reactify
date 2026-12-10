@@ -14,11 +14,12 @@ import type { FormGridController } from "./use-form-controller";
 import { cn } from "../../lib/utils";
 import { useKit } from "../../lib/kit-provider";
 
-/** As classes das partes da seção repetível (`repeatItem`, `repeatItemTitle` e `repeatAdd` do `FormBuilder`). */
+/** As classes das partes da seção repetível (`repeatItem`, `repeatItemTitle`, `repeatAdd` e `grid` do `FormBuilder`). */
 export interface RepeatClassNames {
   item?: string;
   title?: string;
   add?: string;
+  grid?: string;
 }
 
 /**
@@ -158,7 +159,10 @@ export function RepeatEntry({
               </>
             }
           >
-            <div className="-mb-5 grid grid-cols-12 gap-x-4">
+            <div
+              data-slot="form-builder-grid"
+              className={cn("-mb-5 grid grid-cols-12 gap-x-4", classNames?.grid)}
+            >
               {/* O item entra inteiro, sem a altura de cada campo crescer de 0. */}
               <AnimatePresence initial={false}>
                 {config.fields.map((field) => (
@@ -272,11 +276,12 @@ function RepeatItem({
 }) {
   const titleId = useId();
   return (
-    <div role="group" aria-labelledby={titleId}>
+    <div data-slot="form-builder-repeat-item" role="group" aria-labelledby={titleId}>
       <Card density="compact" className={className}>
         <div className="flex min-h-11 items-center justify-between gap-3 sm:min-h-9">
           <p
             id={titleId}
+            data-slot="form-builder-repeat-item-title"
             className={cn("min-w-0 text-ui font-medium text-foreground", titleClassName)}
           >
             {title}
