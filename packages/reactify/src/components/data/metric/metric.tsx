@@ -280,7 +280,10 @@ function pluralLabel(
   value: number | null | undefined,
   formatPlural: (count: number, forms: PluralForms) => string,
 ): string {
-  if (Object.values(forms).some((form) => typeof form === "string" && form.includes("#"))) {
+  if (
+    process.env.NODE_ENV !== "production" &&
+    Object.values(forms).some((form) => typeof form === "string" && form.includes("#"))
+  ) {
     warnOnce(
       "Metric: forma do plural com `#` repete o número, que já aparece como valor; tire o `#`.",
     );
