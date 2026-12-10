@@ -1,4 +1,5 @@
-import type { ResponsiveTables } from "../../../lib/responsive-classes";
+import type { Responsive } from "../../../lib/breakpoints";
+import { useResponsiveClasses, type ResponsiveTables } from "../../../lib/responsive-classes";
 
 /** O tamanho do chip: `md` (a altura sai da densidade) ou `lg` (a altura do `Button` `lg`). */
 export type ChipSize = "md" | "lg";
@@ -12,7 +13,7 @@ export type ChipSize = "md" | "lg";
 // densidade. O raio é meia altura: pílula numa linha, canto de cartão quando
 // quebra. Cada breakpoint repete o que o outro grava, então troca de `lg`
 // para `md` (e o inverso) sai só do CSS. A base do contêiner segue a tela.
-export const chipSizeTables: ResponsiveTables<ChipSize> = {
+const chipSizeTables: ResponsiveTables<ChipSize> = {
   screen: {
     base: {
       md: "py-(--chip-py) rounded-xl",
@@ -61,7 +62,7 @@ export const chipSizeTables: ResponsiveTables<ChipSize> = {
 
 // O papel de texto de cada tamanho (`text-ui` no `md`, `text-title` no `lg`,
 // o mesmo do `Button`). O carimbo (`stamp`) não usa: a letra dele é a do carimbo.
-export const chipSizeTextTables: ResponsiveTables<ChipSize> = {
+const chipSizeTextTables: ResponsiveTables<ChipSize> = {
   screen: {
     base: { md: "text-ui", lg: "text-title" },
     sm: { md: "sm:text-ui", lg: "sm:text-title" },
@@ -77,3 +78,11 @@ export const chipSizeTextTables: ResponsiveTables<ChipSize> = {
     xl: { md: "@kit-xl:text-ui", lg: "@kit-xl:text-title" },
   },
 };
+
+/** As classes do `size`: a caixa (respiro, raio e altura) e o papel do texto. */
+export function useChipSizeClasses(size: Responsive<ChipSize> | undefined) {
+  return {
+    box: useResponsiveClasses(size ?? "md", chipSizeTables, "md", "Chip.size"),
+    text: useResponsiveClasses(size ?? "md", chipSizeTextTables, "md", "Chip.size"),
+  };
+}
