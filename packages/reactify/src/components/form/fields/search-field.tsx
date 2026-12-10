@@ -90,7 +90,6 @@ function useSearchModel({
     openOnFocus,
     blocked,
     box,
-    input: localInput,
   });
   // Limpar mostra o painel do campo vazio (as recentes, o cabeçalho).
   const clearText = () => (changeText(""), panel.request(true));
@@ -106,6 +105,7 @@ function useSearchModel({
   });
   // O pedido de abrir vale só com algo a mostrar.
   const open = panel.requested && hasContent && !blocked;
+  const listDensity = useListDensity(config);
   useAnnounceCount(open && !loading && query !== "", visible.length, query);
 
   const { choose, onKeyDown } = searchCommit({
@@ -138,6 +138,7 @@ function useSearchModel({
     footer,
     emptyText,
     open,
+    listDensity,
     choose,
     onKeyDown,
   };
@@ -213,6 +214,7 @@ export function SearchFieldRenderer({
     footer,
     emptyText,
     open,
+    listDensity,
     choose,
     onKeyDown,
   } = useSearchModel({
@@ -302,7 +304,8 @@ export function SearchFieldRenderer({
             config={config}
             header={header}
             footer={footer}
-            listDensity={useListDensity(config)}
+            listDensity={listDensity}
+            onReturnFocus={panel.markReturn}
             anchor={box}
             inputRef={localInput}
             controls={popupControls}
@@ -360,7 +363,14 @@ export interface SearchFieldBaseProps extends Omit<
   onSubmit?: (text: string) => void;
   /** Painel aberto (controlado); abre de fato só com algo a mostrar. */
   open?: boolean;
-  /** Chamado a cada pedido de abrir ou fechar (digitação, ↓, Esc, clique fora). */
+  /**
+   * Chamado a cada pedido de abrir ou fechar (digitação, ↓, Esc, clique fora).
+   * Relata o pedido, não o aberto de fato (que sai em `data-open` na moldura):
+   * o painel sem nada a mostrar fica fechado mesmo com o pedido de abrir. O
+   * Limpar pede abrir (mostra o painel do campo vazio, como as buscas
+   * recentes), mesmo depois de um Esc; o clique nele pode emitir `false` (o
+   * foco que sai do input) e logo `true`.
+   */
   onOpenChange?: (open: boolean) => void;
   /** Abre ao receber foco (pelo Tab também). Padrão `false`: abre no toque, na digitação e na ↓. */
   openOnFocus?: boolean;

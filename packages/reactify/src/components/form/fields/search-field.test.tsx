@@ -318,6 +318,31 @@ describe("SearchField: painel", () => {
     expect(input).toHaveFocus();
   });
 
+  it("o painel que fecha com o foco perdido (clique no vazio) não impede o openOnFocus seguinte", async () => {
+    const user = userEvent.setup();
+    render(
+      <SearchField
+        label="Buscar"
+        items={["caneca", "prato"]}
+        openOnFocus
+        popupHeader={<button type="button">Limpar recentes</button>}
+      />,
+    );
+    const input = screen.getByRole("combobox", { name: "Buscar" });
+    await user.click(input);
+    await screen.findByRole("listbox");
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Limpar recentes" })).toHaveFocus();
+
+    // O clique no vazio fecha o painel e o foco fica no `body`, sem `focusin`.
+    await user.click(document.body);
+    await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
+
+    await user.tab();
+    expect(input).toHaveFocus();
+    expect(await screen.findByRole("listbox")).toBeInTheDocument();
+  });
+
   it("sem rótulo, o nome do campo é o de messages.search", () => {
     render(<SearchField onSubmit={() => {}} />);
     expect(screen.getByRole("combobox", { name: "Buscar" })).toHaveAttribute("type", "search");

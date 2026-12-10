@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { z } from "zod";
 
@@ -818,6 +818,55 @@ describe("campo autocomplete: cabeçalho e rodapé do painel", () => {
     expect(screen.getByRole("button", { name: "Ver catálogo" })).toHaveFocus();
     await user.tab();
     expect(screen.getByText("Primeiro")).toHaveFocus();
+  });
+
+  it("dentro de um Popover (diálogo não modal), Tab na última ação segue a página", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <div role="dialog" aria-label="Filtros" data-slot="popover-content">
+          <button type="button">Primeiro</button>
+          <AutocompleteField
+            label="Produto"
+            options={products}
+            popupFooter={<button type="button">Ver catálogo</button>}
+          />
+        </div>
+        <button type="button">Fora</button>
+      </>,
+    );
+    await user.type(screen.getByRole("combobox", { name: "Produto" }), "ca");
+    await screen.findByRole("listbox");
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Ver catálogo" })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByText("Fora")).toHaveFocus();
+  });
+
+  it("com o input num shadow DOM, o Tab entra no painel", async () => {
+    const user = userEvent.setup();
+    const host = document.createElement("div");
+    document.body.append(host);
+    const container = host
+      .attachShadow({ mode: "open" })
+      .appendChild(document.createElement("div"));
+    try {
+      render(
+        <AutocompleteField
+          label="Produto"
+          options={products}
+          popupFooter={<button type="button">Ver catálogo</button>}
+        />,
+        { container },
+      );
+      const input = container.querySelector<HTMLInputElement>('[role="combobox"]')!;
+      await user.type(input, "ca");
+      await screen.findByRole("listbox");
+      fireEvent.keyDown(input, { key: "Tab" });
+      expect(screen.getByRole("button", { name: "Ver catálogo" })).toHaveFocus();
+    } finally {
+      host.remove();
+    }
   });
 
   it("Tab já tratado pelo app (preventDefault) não entra no painel", async () => {
