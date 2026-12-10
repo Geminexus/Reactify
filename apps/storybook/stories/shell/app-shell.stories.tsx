@@ -28,6 +28,7 @@ import {
 import { Page, type PageProps } from "@geminexus/reactify/components/shell/page/page";
 import { Routed } from "./app-shell-layouts.fixtures";
 import { ActionMenu } from "@geminexus/reactify/components/actions/action-menu/action-menu";
+import { Alert } from "@geminexus/reactify/components/feedback/alert/alert";
 import { Button } from "@geminexus/reactify/components/actions/button/button";
 import { KitProvider, type LinkRenderProps } from "@geminexus/reactify/lib/kit-provider";
 import { cn, hideClass } from "@geminexus/reactify/helpers";
@@ -158,7 +159,7 @@ function appBarOf(canvasElement: HTMLElement): HTMLElement {
 
 type DemoProps = Pick<
   AppShellProps,
-  "variant" | "layout" | "mobileBreakpoint" | "scroll" | "className" | "classNames"
+  "variant" | "layout" | "mobileBreakpoint" | "scroll" | "className" | "classNames" | "banner"
 > & {
   /** Props extras da `Page` de exemplo (cabeçalho preso, `saveBar`). */
   page?: Partial<PageProps>;
@@ -270,6 +271,11 @@ const meta = preview.meta({
     start: { control: false, description: "A drawer do início (`Drawer` com a `nav`)." },
     end: { control: false, description: "A drawer do fim (detalhes, filtros)." },
     mobileNav: { control: false, description: "A navegação do celular (`BottomNav`)." },
+    banner: {
+      control: false,
+      description:
+        "Faixa sob a app bar (aviso global), presa com ela. Quem anuncia é o `Alert` de dentro.",
+    },
     footer: { control: false, description: "O rodapé (barra de status)." },
     children: { control: false, description: "A página aberta, no `main`." },
   },
@@ -420,6 +426,42 @@ export const Inset = meta.story({
       await expect(parseFloat(style.borderTopWidth)).toBeGreaterThan(0);
     }
     await expectOnlyMainScrolls(canvasElement);
+  },
+});
+
+const offlineBanner = (
+  <Alert tone="warning" density="compact" rounded="none" title="Você está sem conexão." />
+);
+
+export const Banner = meta.story({
+  name: "Banner",
+  globals: desktop,
+  args: { banner: offlineBanner },
+  parameters: {
+    docs: {
+      description: {
+        story: "`banner`: faixa de aviso sob a app bar, na largura dela. O `Alert` anuncia.",
+      },
+    },
+  },
+});
+
+export const BannerInset = meta.story({
+  name: "Banner no inset",
+  globals: desktop,
+  args: { variant: "inset", banner: offlineBanner },
+});
+
+export const BannerNoCelular = meta.story({
+  name: "Banner no celular",
+  globals: phone,
+  args: { scroll: "document", banner: offlineBanner },
+  parameters: {
+    docs: {
+      description: {
+        story: 'Com `scroll="document"`, o banner fica preso com a barra.',
+      },
+    },
   },
 });
 

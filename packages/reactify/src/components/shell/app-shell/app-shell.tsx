@@ -40,6 +40,7 @@ import { cn } from "../../../lib/utils";
  */
 export const appShellParts = [
   "appBar",
+  "banner",
   "start",
   "end",
   "main",
@@ -83,6 +84,16 @@ export type AppShellLayout = "appBarFirst" | "drawerFirst";
 export interface AppShellProps extends Omit<ComponentProps<"div">, "children">, KitCommonProps {
   /** A barra do topo (a `AppBar`). */
   appBar?: ReactNode;
+  /**
+   * Faixa sob a `AppBar`, na largura dela: aviso global (sem conexão,
+   * manutenção). Fica na região da barra, presa com ela quando o documento
+   * rola, e só existe com conteúdo. Quem anuncia é o conteúdo (o `Alert`
+   * `warning` já é `role="alert"`); a caixa não é região viva.
+   *
+   * @example
+   * <AppShell banner={online ? null : <Alert tone="warning" density="compact" rounded="none" title="Você está sem conexão." />} />
+   */
+  banner?: ReactNode;
   /**
    * A drawer do início (a `Drawer` com a navegação). No celular, a `Drawer`
    * `location="start"` vira temporária e abre pelo botão da `AppBar`.
@@ -278,12 +289,16 @@ const layoutClass: Record<AppShellLayout, string> = {
  * outra não publica; entre cascas irmãs vale a última montada, e desmontá-la
  * devolve a anterior.
  *
+ * O `banner` é uma faixa sob a barra, dentro da mesma região: entra na faixa
+ * que a casca mede (`--shell-top`) e fica presa com a barra.
+ *
  * `layout`, `mobileBreakpoint`, `scroll`, `restoreScroll`, `className` e
  * `classNames` aceitam padrão pelo `KitDefaults` (chave `AppShell`).
  */
 export function AppShell(allProps: AppShellProps) {
   const {
     appBar,
+    banner,
     start,
     end,
     mobileNav,
@@ -353,6 +368,8 @@ export function AppShell(allProps: AppShellProps) {
     if (!isMobile) setOpen(false);
     setEndOpen(false);
   }
+  const hasBar = hasContent(appBar);
+  const hasBanner = hasContent(banner);
   const hasStart = hasContent(start);
   const hasEnd = hasContent(end);
   // `inset` só existe no desktop: no celular a tela inteira é da página.
@@ -451,7 +468,7 @@ export function AppShell(allProps: AppShellProps) {
           >
             {messages.skipToContent}
           </a>
-          {hasContent(appBar) && (
+          {(hasBar || hasBanner) && (
             <div
               data-slot="app-shell-app-bar"
               ref={setAppBarElement}
@@ -465,7 +482,14 @@ export function AppShell(allProps: AppShellProps) {
                 classNames?.appBar,
               )}
             >
-              <ShellRegionContext.Provider value="appBar">{appBar}</ShellRegionContext.Provider>
+              {hasBar && (
+                <ShellRegionContext.Provider value="appBar">{appBar}</ShellRegionContext.Provider>
+              )}
+              {hasBanner && (
+                <div data-slot="app-shell-banner" className={cn("min-w-0", classNames?.banner)}>
+                  {banner}
+                </div>
+              )}
             </div>
           )}
           {/* `empty:p-0`: a região sem nada no grid (a permanente escondida, a
