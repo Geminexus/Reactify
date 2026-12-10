@@ -113,6 +113,10 @@ export interface KitMessages {
   searchPlaceholder: string;
   searching: string;
   searchError: string;
+  /** Painel do `SearchField` sem sugestões, com texto digitado: diz o que o Enter faz. */
+  searchNoSuggestions: (text: string) => string;
+  /** Anúncio do `SearchField`: quantas sugestões há. `count` é o número formatado; `rawCount`, a contagem crua (para o `formatPlural`). */
+  suggestionCount: (count: string, rawCount: number) => string;
   nothingFound: string;
   createOption: (text: string) => string;
   removeOption: (label: string) => string;
@@ -480,6 +484,9 @@ export const defaultMessages: KitMessages = {
   searchPlaceholder: "Digite para buscar",
   searching: "Buscando…",
   searchError: "Não foi possível buscar. Digite de novo para tentar.",
+  searchNoSuggestions: (text) => `Nenhuma sugestão. Aperte Enter para buscar “${text}”.`,
+  suggestionCount: (count, rawCount) =>
+    formatPlural(rawCount, { one: `${count} sugestão`, other: `${count} sugestões` }, "pt-BR"),
   nothingFound: "Nada encontrado.",
   createOption: (text) => `Criar “${text}”`,
   removeOption: (label) => `Remover ${label}`,

@@ -25,6 +25,7 @@ describe("fronteira pública de helpers", () => {
       "formatNumber",
       "formatPlural",
       "hideClass",
+      "highlightMatch",
       "kitBreakpoints",
       "listItemPresence",
       "maskPresets",
