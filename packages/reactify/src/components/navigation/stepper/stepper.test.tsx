@@ -29,12 +29,27 @@ const VIEW_WIDTH = 400;
 const STEP_PITCH = 120;
 const STEP_WIDTH = 100;
 
+// O original, guardado antes de qualquer dublê: o teste que chama o
+// `stubStepperLayout` duas vezes não embrulha o dublê no dublê.
+const realGetComputedStyle = window.getComputedStyle;
+
 /**
  * O jsdom não faz layout: a largura da faixa, a do conteúdo e a posição de
  * cada etapa entram por dublê. A faixa vai de 0 a 400px; a etapa de índice i
- * vai de `8 + 120i` a `108 + 120i`.
+ * vai de `8 + 120i` a `108 + 120i`. A folga da ponta esmaecida é o
+ * `scroll-padding-inline` da faixa (`--scroll-fade-size`, 24px), que o jsdom
+ * não calcula: entra pelo `getComputedStyle`.
  */
 function stubStepperLayout({ scrollWidth }: { scrollWidth: number }) {
+  vi.spyOn(window, "getComputedStyle").mockImplementation((element, pseudo) => {
+    const style = realGetComputedStyle(element, pseudo);
+    return new Proxy(style, {
+      get: (target, key) =>
+        key === "scrollPaddingInlineStart" || key === "scrollPaddingInlineEnd"
+          ? "24px"
+          : Reflect.get(target, key),
+    });
+  });
   vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(VIEW_WIDTH);
   vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(scrollWidth);
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {

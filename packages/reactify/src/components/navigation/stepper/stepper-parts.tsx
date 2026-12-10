@@ -12,7 +12,7 @@ import { useKit } from "../../../lib/kit-provider";
 import { ReasonTooltip } from "../../actions/button/button-parts";
 import { KitIcon } from "../../../lib/kit-icon";
 import type { KitMessages } from "../../../lib/messages";
-import type { OverflowEdges } from "../../../hooks/use-overflow-edges";
+import type { ScrollRegionProps } from "../../../lib/use-scroll-region";
 import type {
   StepConfig,
   StepperPart,
@@ -416,23 +416,23 @@ export function VerticalSteps({
 // foco da etapa clicável, que a rolagem cortaria; fica na faixa, e não na
 // raiz, para a margem e o padding do consumidor valerem (a raiz é
 // `flow-root`, então a margem negativa da faixa não colapsa com a dela). A
-// ponta com etapas escondidas esmaece em 24px, como nas abas.
+// ponta com etapas escondidas esmaece pelo mecanismo único (`useScrollRegion`,
+// `--scroll-fade-size`), como nas abas; a folga `scroll-px-(--scroll-fade-size)`
+// leva a etapa trazida à vista para fora da ponta esmaecida.
 const scrollerClass =
-  "-m-2 overflow-x-auto overscroll-x-contain p-2 [mask-image:linear-gradient(to_right,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)] [--fade-end:0px] [--fade-start:0px]";
+  "-m-2 overflow-x-auto overscroll-x-contain p-2 scroll-px-(--scroll-fade-size)";
 
 interface StepperStripProps {
   /** Props da raiz (ou do cabeçalho, no assistente), com `data-layout` e `data-overflow`. */
   rootProps: ComponentProps<"div">;
   setScroller: (element: HTMLDivElement | null) => void;
-  edges: OverflowEdges;
-  measure: () => void;
+  /** As props da região que rola (`useScrollRegion`): esmaecimento, `data-scroll-*` e, quando é parada de Tab, `role` e nome. */
+  regionProps: Omit<ScrollRegionProps<HTMLDivElement>, "ref">;
   steps: ReadonlyArray<StepConfig>;
   statuses: StepStatus[];
   currentIndex: number;
   compact: boolean;
   label: string;
-  /** Alguma etapa é botão: então a faixa não precisa de foco próprio. */
-  clickable: boolean;
   handleClick: (index: number) => (() => void) | undefined;
   titleId: (index: number) => string;
   classNames?: ClassNames<StepperPart>;
@@ -444,40 +444,29 @@ interface StepperStripProps {
 export function StepperStrip({
   rootProps,
   setScroller,
-  edges,
-  measure,
+  regionProps: { className: regionClass, ...regionData },
   steps,
   statuses,
   currentIndex,
   compact,
   label,
-  clickable,
   handleClick,
   titleId,
   classNames,
   slots,
   tooltipProps,
 }: StepperStripProps) {
-  // Faixa que estoura sem etapa clicável não tem onde parar o Tab: o foco na
-  // própria faixa deixa rolar pelas setas do teclado. Focável, ela vira uma
-  // região com o nome da lista, para o leitor de tela não anunciar um foco mudo.
-  const focusableStrip = !clickable && (edges.start || edges.end);
+  // Faixa que estoura sem etapa clicável não tem onde parar o Tab: o
+  // `regionProps` a torna focável, como região com o nome da lista, para rolar
+  // pelas setas do teclado sem o leitor de tela anunciar um foco mudo.
   return (
     <div {...rootProps} className={cn("flow-root", rootProps.className)}>
       {/* Interno (`stepper-scroll`): só rola; a largura e o espaço são da raiz (`className`). */}
       <div
+        {...regionData}
         ref={setScroller}
         data-slot="stepper-scroll"
-        onScroll={measure}
-        tabIndex={focusableStrip ? 0 : undefined}
-        role={focusableStrip ? "region" : undefined}
-        aria-label={focusableStrip ? label : undefined}
-        className={cn(
-          scrollerClass,
-          "focus-visible:focus-outline-inset",
-          edges.start && "[--fade-start:--spacing(6)]",
-          edges.end && "[--fade-end:--spacing(6)]",
-        )}
+        className={cn(regionClass, scrollerClass, "focus-visible:focus-outline-inset")}
       >
         {/* `min-w-min`: com estouro, a lista cresce até o mínimo das etapas e
             a faixa rola, em vez de as etapas vazarem da lista. */}
