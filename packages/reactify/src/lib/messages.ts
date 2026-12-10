@@ -327,6 +327,14 @@ export interface KitMessages {
   /** Nome da moldura de uma tabela do `Markdown` larga demais, que rola na horizontal. */
   scrollableTable: string;
 
+  // Região que rola (`useScrollRegion`) e fileira deslizante (`ScrollRow`).
+  /** Nome padrão de uma região que rola quando ela vira parada de Tab (sem `label` nem `labelledBy`). */
+  scrollableRegion: string;
+  /** Nome da seta do `ScrollRow` que rola para os itens anteriores. */
+  scrollRowPrevious: string;
+  /** Nome da seta do `ScrollRow` que rola para os próximos itens. */
+  scrollRowNext: string;
+
   // Questionário (primitivo `Questionnaire`).
   /** Nome acessível da barra de progresso do questionário. */
   questionnaireProgressLabel: string;
@@ -631,6 +639,9 @@ export const defaultMessages: KitMessages = {
   unpinNavigation: "Soltar menu",
 
   scrollableTable: "Tabela com rolagem lateral",
+  scrollableRegion: "Área com rolagem",
+  scrollRowPrevious: "Itens anteriores",
+  scrollRowNext: "Próximos itens",
 
   questionnaireProgressLabel: "Progresso do questionário",
   questionnaireProgress: (current, total) => `Pergunta ${ptBR(current)} de ${ptBR(total)}`,

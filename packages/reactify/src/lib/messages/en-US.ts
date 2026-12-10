@@ -268,6 +268,9 @@ export const enUSMessages: KitMessages = {
   unpinNavigation: "Unpin menu",
 
   scrollableTable: "Horizontally scrollable table",
+  scrollableRegion: "Scrollable area",
+  scrollRowPrevious: "Previous items",
+  scrollRowNext: "Next items",
 
   questionnaireProgressLabel: "Questionnaire progress",
   questionnaireProgress: (current, total) => `Question ${enUS(current)} of ${enUS(total)}`,
