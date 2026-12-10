@@ -12,7 +12,6 @@ import { warnOnce } from "../../../lib/dev-warning";
 import { gridColumnsClass, type GridColumns } from "../../../lib/grid-columns";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
-import { responsiveClasses } from "../../../lib/responsive-classes";
 import { useScopeElement } from "../../../lib/responsive-scope";
 import { useResponsiveValue } from "../../../lib/use-container-display";
 import { cn } from "../../../lib/utils";
@@ -24,7 +23,7 @@ import {
   itemClass,
   itemFullWidthClass,
   labelClass,
-  layoutTables,
+  layoutClass,
   listClass,
   rootClass,
   valueClass,
@@ -86,7 +85,10 @@ export const descriptionListResponsiveProps = ["layout", "columns", "density"] a
 const PLACEHOLDER_ITEMS = 3;
 
 export interface DescriptionListOwnProps extends KitCommonProps {
-  /** Os pares, na ordem: `{ label, value }`, com `icon`, `fullWidth`, `id` e `className` opcionais. */
+  /**
+   * Os pares, na ordem: `{ label, value }`, com `icon`, `fullWidth`, `id` e
+   * `className` opcionais.
+   */
   items: readonly DescriptionListItem[];
   /**
    * Como cada par se arruma: `inline`, o rótulo à esquerda e o valor à
@@ -188,11 +190,7 @@ export function DescriptionList(allProps: DescriptionListProps) {
 
   // A raiz é o contêiner: as classes de breakpoint são sempre as de contêiner.
   const scoped = { scope: "container", mobileBreakpoint } as const;
-  const layoutClass = responsiveClasses(layout, layoutTables, {
-    ...scoped,
-    fallback: "inline",
-    label,
-  });
+  const layoutClassName = layoutClass(layout, mobileBreakpoint, label);
   const columnsClass = gridColumnsClass(columns, 1, mobileBreakpoint, "DescriptionList.columns");
   const densityClassName = densityClass(density, "row", {
     ...scoped,
@@ -214,7 +212,7 @@ export function DescriptionList(allProps: DescriptionListProps) {
             data-slot="description-list-item"
             className={cn(
               itemClass,
-              layoutClass,
+              layoutClassName,
               densityClassName,
               item.fullWidth && itemFullWidthClass,
               classNames?.item,
@@ -247,7 +245,10 @@ export function DescriptionList(allProps: DescriptionListProps) {
                   hasContent(item.value) ? (
                     item.value
                   ) : (
-                    <span aria-label={messages.noValue}>—</span>
+                    <>
+                      <span aria-hidden>—</span>
+                      <span className="sr-only">{messages.noValue}</span>
+                    </>
                   ),
                 )
               )}

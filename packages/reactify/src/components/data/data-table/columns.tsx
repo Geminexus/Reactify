@@ -220,8 +220,9 @@ export function cellValue<R>(column: ColumnConfig<R>, row: R): unknown {
 function Missing() {
   const { messages } = useKit();
   return (
-    <span className="text-muted-foreground" aria-label={messages.noValue}>
-      —
+    <span className="text-muted-foreground">
+      <span aria-hidden>—</span>
+      <span className="sr-only">{messages.noValue}</span>
     </span>
   );
 }

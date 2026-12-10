@@ -1,6 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { KitDefaults } from "../../../lib/kit-defaults";
 import { DescriptionList } from "./description-list";
 
 const order = [
@@ -24,7 +25,7 @@ describe("DescriptionList — pares", () => {
 
     const definitions = screen.getAllByRole("definition");
     for (const empty of definitions.slice(0, 3)) {
-      expect(within(empty).getByLabelText("Sem valor")).toBeInTheDocument();
+      expect(within(empty).getByText("Sem valor")).toBeInTheDocument();
     }
     expect(definitions[3]).toHaveTextContent("0");
   });
@@ -78,6 +79,23 @@ describe("DescriptionList — layout", () => {
 
     rerender(<DescriptionList items={order} layout={{ base: "stacked", md: "inline" }} />);
     expect(container.firstElementChild).toHaveAttribute("data-layout", "stacked");
+  });
+});
+
+describe("DescriptionList — layout no celular", () => {
+  // Bug: o degrau de contêiner do padrão casava junto do `max-md:` do celular
+  // num tablet em retrato; os degraus ficam presos à tela a partir do celular.
+  it("`{ mobile }` composto com o KitDefaults prende os degraus de contêiner à tela", () => {
+    const { container } = render(
+      <KitDefaults value={{ DescriptionList: { layout: { base: "stacked", sm: "inline" } } }}>
+        <DescriptionList items={order} layout={{ mobile: "stacked" }} />
+      </KitDefaults>,
+    );
+
+    const classes = container.querySelector("dl > div")!.className.split(" ");
+    expect(classes).toContain("md:@kit-sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]");
+    expect(classes).toContain("max-md:grid-cols-1");
+    expect(classes).not.toContain("@kit-sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]");
   });
 });
 

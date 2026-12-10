@@ -285,7 +285,10 @@ export function Metric(allProps: MetricProps) {
                 text !== undefined ? (
                   <ValueText text={text} />
                 ) : (
-                  <span aria-label={messages.noValue}>—</span>
+                  <>
+                    <span aria-hidden>—</span>
+                    <span className="sr-only">{messages.noValue}</span>
+                  </>
                 ),
               )}
             </span>
