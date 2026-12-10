@@ -220,7 +220,7 @@ export interface KitComponentDefaults {
    */
   Card: PickDefaults<
     CardProps,
-    "variant" | "density" | "layout" | "className" | "classNames" | "slots" | "defaults"
+    "variant" | "align" | "density" | "layout" | "className" | "classNames" | "slots" | "defaults"
   >;
   CheckboxField: { classNames?: ClassNames<CheckboxFieldPart> };
   /**
@@ -360,6 +360,7 @@ export interface KitComponentDefaults {
   Page: PickDefaults<
     PageProps,
     | "headerVariant"
+    | "divider"
     | "width"
     | "actionsPlacement"
     | "breadcrumbsPlacement"
@@ -654,6 +655,7 @@ const valueKeys: ValueKeys = {
   },
   Card: {
     variant: ["outlined", "flat", "tonal", "plain"],
+    align: false,
     density: true,
     layout: false,
     defaults: false,
@@ -708,6 +710,7 @@ const valueKeys: ValueKeys = {
   OtpField: {},
   Page: {
     headerVariant: false,
+    divider: false,
     width: false,
     actionsPlacement: false,
     breadcrumbsPlacement: false,
