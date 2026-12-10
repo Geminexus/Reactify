@@ -9,8 +9,9 @@ describePieceContract({
   slot: "card",
   parts: cardParts,
   states: cardStates,
-  // O link do título (`card-link`) é a âncora do `linkRenderer`, sem classe própria.
-  internalSlots: ["card-link"],
+  // O link do título (`card-link`) é a âncora do `linkRenderer`, sem classe
+  // própria; o botão do `onClick` (`card-button`) é o par dele.
+  internalSlots: ["card-link", "card-button"],
   // A barra do carregando é o `Progress` do kit: a guarda dele a cobre.
   subpieceSlots: ["progress"],
   render: (probe) => (
@@ -36,5 +37,10 @@ describePieceContract({
       </Card>
     ),
     () => <Card variant="plain">Só conteúdo</Card>,
+    () => (
+      <Card align="center" color="primary" variant="tonal" title="Pedido 1042" onClick={() => {}}>
+        Botão do cartão
+      </Card>
+    ),
   ],
 });

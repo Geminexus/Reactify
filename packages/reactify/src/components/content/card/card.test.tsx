@@ -1,5 +1,6 @@
 import { createRef } from "react";
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Card } from "./card";
@@ -105,6 +106,39 @@ describe("Card como seção", () => {
     expect(screen.getByTestId("raiz")).toHaveAttribute("aria-labelledby", "externo");
   });
 
+  it("color pinta a superfície pelo vocabulário, com a cor livre na variável", () => {
+    render(
+      <Card variant="flat" color="hsl(250 38% 24%)" title="Nº 1" data-testid="raiz">
+        destaque
+      </Card>,
+    );
+    const root = screen.getByTestId("raiz");
+    expect(root).toHaveAttribute("data-color", "hsl(250 38% 24%)");
+    expect(root).toHaveClass("bg-(--kit-color)");
+    expect(root).not.toHaveClass("bg-card");
+    expect(root.style.getPropertyValue("--kit-color")).toBe("hsl(250 38% 24%)");
+  });
+
+  it("align center centra o conteúdo e põe o cabeçalho em coluna", () => {
+    render(
+      <Card
+        align="center"
+        title="Ana Souza"
+        subtitle="Cliente desde 2021"
+        headerActions={<button type="button">Seguir</button>}
+        data-testid="raiz"
+      >
+        12 pedidos
+      </Card>,
+    );
+    const root = screen.getByTestId("raiz");
+    expect(root).toHaveAttribute("data-align", "center");
+    expect(root).toHaveClass("text-center");
+    const header = screen.getByText("Ana Souza").closest("div.flex-col")!.parentElement!;
+    expect(header).toHaveClass("items-center");
+    expect(header).not.toHaveClass("sm:flex-row");
+  });
+
   it("repassa props nativas à raiz", () => {
     render(<Card data-testid="raiz">conteúdo</Card>);
     expect(screen.getByTestId("raiz")).toHaveTextContent("conteúdo");
@@ -197,6 +231,31 @@ describe("Card clicável e carregando", () => {
     );
     expect(screen.getByTestId("raiz")).not.toHaveAttribute("aria-busy");
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+  });
+
+  it("onClick vira um botão só, nomeado pelo título, que age no cartão inteiro", async () => {
+    const onClick = vi.fn();
+    render(
+      <Card title="Pedido 1042" subtitle="3 itens" onClick={onClick} data-testid="raiz">
+        Entrega na terça.
+      </Card>,
+    );
+    const buttons = screen.getAllByRole("button");
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0]).toHaveAccessibleName("Pedido 1042");
+    await userEvent.click(buttons[0]!);
+    expect(onClick).toHaveBeenCalledTimes(1);
+    // O botão se estica sobre o cartão: o clique fora do texto também chega a ele.
+    expect(buttons[0]).toHaveClass("after:absolute", "after:inset-0");
+  });
+
+  it("href e onClick juntos: vale o href, com aviso em dev", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<Card title="Pedido 1042" href="/pedidos/1042" onClick={() => {}} />);
+    expect(screen.getByRole("link", { name: "Pedido 1042" })).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("`href` e `onClick` juntos"));
+    error.mockRestore();
   });
 
   it("href sem title avisa em dev", () => {

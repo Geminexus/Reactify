@@ -35,6 +35,7 @@ import {
 import { headingTag } from "../../../lib/heading";
 import {
   cardActionsTables,
+  cardColorSurface,
   cardDensityVarTables,
   cardFlowTables,
   cardMediaTables,
@@ -52,6 +53,13 @@ export type CardVariant = "outlined" | "flat" | "tonal" | "plain";
  * as ações à direita, uma embaixo da outra).
  */
 export type CardLayout = "vertical" | "horizontal";
+
+/**
+ * O alinhamento do conteúdo: `start` (padrão: à esquerda, o cabeçalho em
+ * linha) ou `center` (ícone, título, apoio, conteúdo e ações centrados, em
+ * coluna: o cartão de destaque, de pessoa ou de artista).
+ */
+export type CardAlign = "start" | "center";
 
 // No cabeçalho, a `ActionBar` não recolhe (a caixa mede o conteúdo, não a linha).
 const headerActionsDefaults: KitDefaults = { ActionBar: { overflowBelow: false } };
@@ -90,6 +98,17 @@ export const cardStates = [
   },
   {
     part: "root",
+    attr: "data-color",
+    when: "Com `color`: o tom do kit ou a cor livre dada.",
+  },
+  {
+    part: "root",
+    attr: "data-align",
+    values: ["start", "center"],
+    when: "O alinhamento do conteúdo (`align`).",
+  },
+  {
+    part: "root",
     attr: "data-loading",
     when: "Carregando (`loading`), com a barra no topo e `aria-busy`.",
   },
@@ -119,7 +138,9 @@ export interface CardSlotProps {
 }
 
 export interface CardProps
-  extends Omit<ComponentProps<"section">, "title" | "className" | "children">, KitCommonProps {
+  extends
+    Omit<ComponentProps<"section">, "title" | "className" | "children" | "onClick" | "color">,
+    KitCommonProps {
   /**
    * De onde vêm os breakpoints do conteúdo (`hide`, valores por breakpoint).
    * Padrão: segue o escopo de fora (a tela, ou o painel, drawer ou diálogo em
@@ -144,6 +165,23 @@ export interface CardProps
    * @default "outlined"
    */
   variant?: CardVariant;
+  /**
+   * Cor da superfície: um tom do kit ou uma cor CSS livre, como no `Chip` e
+   * no `Avatar`. No `flat`, o fundo sólido na cor com o texto de contraste
+   * (preto ou branco); no `tonal`, o fundo tingido; no `outlined`, o fio e o
+   * texto na cor; no `plain`, só o texto. No `flat` e no `tonal`, o texto de
+   * apoio segue o do cartão. Sem ela, as superfícies neutras do tema. O AA
+   * da cor livre fica com quem a passa.
+   *
+   * @example
+   * <Card variant="flat" color="hsl(250 38% 24%)" title="Nº 1 da semana" />
+   */
+  color?: KitColor;
+  /**
+   * Alinhamento do conteúdo: `start` (padrão) ou `center` (cabeçalho em
+   * coluna, textos e ações centrados). Sai em `data-align`.
+   */
+  align?: CardAlign;
   /**
    * Nível do título (`1` a `6`). Com ele, o `title` vai num heading (`h1`–`h6`)
    * e a raiz vira `<section>` nomeada por ele (landmark `region`). Sem ele, a
@@ -214,6 +252,17 @@ export interface CardProps
    */
   href?: string;
   /**
+   * Ação do cartão inteiro na mesma tela (abrir o detalhe, escolher): o
+   * título vira um botão que se estica sobre o cartão, como o do `ListItem`
+   * (nome acessível é o título, o único elemento focável). As `actions` e o
+   * `headerActions` ficam acima dele. Exige `title`; com `href` junto, vale o
+   * `href` (aviso em dev). Por isso o `onClick` não chega à raiz.
+   *
+   * @example
+   * <Card title="Pedido 1042" subtitle="3 itens" onClick={() => abrir("1042")} />
+   */
+  onClick?: () => void;
+  /**
    * Carregando: barra indeterminada no topo do cartão (o `Progress` do kit,
    * anunciada como `messages.loading`) e `aria-busy` na raiz. O conteúdo
    * segue à mostra.
@@ -270,11 +319,15 @@ export interface CardProps
  */
 export const cardResponsiveProps = ["density", "layout"] as const;
 
-function warnLinkWithoutTitle() {
-  warnOnce(
+// Uso que não desenha o que a prop pede.
+const cardWarnings = {
+  hrefWithoutTitle:
     "Card: `href` sem `title` não desenha o link (ele fica no título e é nomeado por ele). Passe o `title`.",
-  );
-}
+  clickWithoutTitle:
+    "Card: `onClick` sem `title` não desenha o botão do cartão (ele fica no título e é nomeado por ele). Passe o `title`.",
+  hrefAndClick:
+    "Card: `href` e `onClick` juntos; vale o `href` e o `onClick` é ignorado. Escolha um dos dois.",
+} as const;
 
 // O padding da densidade e a variável que a mídia lê, por breakpoint.
 function useCardDensity(density: Responsive<KitDensity> | undefined): string {
@@ -286,6 +339,53 @@ function useCardDensity(density: Responsive<KitDensity> | undefined): string {
     "Card.density",
   );
   return cn(padding, blockVar);
+}
+
+// O uso que não desenha o que a prop pede avisa, um aviso por caso.
+function warnCardMisuse(href: string | undefined, onClick: unknown, hasTitle: boolean) {
+  const misuse =
+    href !== undefined && !hasTitle
+      ? "hrefWithoutTitle"
+      : onClick !== undefined && !hasTitle
+        ? "clickWithoutTitle"
+        : href !== undefined && onClick !== undefined
+          ? "hrefAndClick"
+          : null;
+  if (misuse) warnOnce(cardWarnings[misuse]);
+}
+
+// O link (`href`, que vence) ou o botão (`onClick`) do título. O `after` o
+// estica sobre o cartão; o foco desenha o anel na raiz. Sem superfície
+// (`plain`), o hover sublinha o título.
+function CardTitleAction({
+  href,
+  onClick,
+  framed,
+  children,
+}: {
+  href: string | undefined;
+  onClick: (() => void) | undefined;
+  framed: boolean;
+  children: ReactNode;
+}) {
+  const { linkRenderer: renderLink } = useKit();
+  const stretched = cn(
+    "outline-none after:absolute after:inset-0",
+    !framed && "underline-offset-4 hover:underline",
+  );
+  if (href !== undefined) {
+    return renderLink(href, children, { "data-slot": "card-link", className: stretched });
+  }
+  return (
+    <button
+      type="button"
+      data-slot="card-button"
+      onClick={onClick}
+      className={cn(stretched, "cursor-pointer [text-align:inherit]")}
+    >
+      {children}
+    </button>
+  );
 }
 
 // Se a parte tem o que desenhar: a lista (`children` com vários filhos) conta
@@ -303,12 +403,14 @@ function CardHeaderContent({
   prependIcon,
   headerActions,
   raised,
+  centered,
   classNames,
 }: {
   texts: ReactNode;
   prependIcon: ReactNode;
   headerActions: ReactNode;
   raised: boolean;
+  centered: boolean;
   classNames?: ClassNames<CardPart>;
 }) {
   const icon = prependIcon != null && (
@@ -323,9 +425,11 @@ function CardHeaderContent({
       {prependIcon}
     </span>
   );
-  const textBlock = <div className="flex min-w-0 flex-col gap-1">{texts}</div>;
+  const textBlock = (
+    <div className={cn("flex min-w-0 flex-col gap-1", centered && "items-center")}>{texts}</div>
+  );
   const lead = icon ? (
-    <div className="flex min-w-0 items-start gap-3">
+    <div className={cn("flex min-w-0 gap-3", centered ? "flex-col items-center" : "items-start")}>
       {icon}
       {textBlock}
     </div>
@@ -394,6 +498,8 @@ function CardHeaderContent({
 export function Card(allProps: CardProps) {
   const {
     variant: variantProp,
+    color,
+    align = "start",
     density,
     layout = "vertical",
     title,
@@ -404,6 +510,7 @@ export function Card(allProps: CardProps) {
     children,
     media,
     href,
+    onClick,
     loading = false,
     prependIcon,
     className,
@@ -417,30 +524,29 @@ export function Card(allProps: CardProps) {
   const variant =
     withoutBreakpoints(variantProp, "Card.variant", cardResponsiveProps) ?? "outlined";
   const densityClassName = useCardDensity(density);
-  const { linkRenderer: renderLink } = useKit();
   const headingId = useId();
   // Com o opt-in, a raiz é o contêiner do escopo, com o `ref` de quem usa no
   // mesmo nó; sem ele, o `ref` vai direto (nada de estado a mais).
   const [element, setElement] = useScopeElement(rest.ref);
   const titleText = renderSlot(slots?.title, { title }, () => title);
   const hasTitle = hasContent(titleText);
-  if (href !== undefined && !hasTitle) warnLinkWithoutTitle();
-  const linked = href !== undefined && hasTitle;
+  warnCardMisuse(href, onClick, hasTitle);
+  // O cartão inteiro é a área de clique: o link (`href`, que vence) ou o botão
+  // (`onClick`) do título se esticam sobre ele.
+  const linked = hasTitle && (href !== undefined || onClick !== undefined);
   const framed = variant !== "plain";
+  const centered = align === "center";
+  const colored = color === undefined ? undefined : cardColorSurface(variant, color, linked);
   const hasHeader = hasTitle || subtitle != null || headerActions != null || prependIcon != null;
   const Root = headingLevel ? "section" : "div";
   const Title = headingLevel ? headingTag(headingLevel) : "div";
-  const titleContent = linked
-    ? renderLink(href, titleText, {
-        "data-slot": "card-link",
-        // O `after` estica o link sobre o cartão; o foco desenha o anel na raiz.
-        // Sem superfície (`plain`), o hover sublinha o título.
-        className: cn(
-          "outline-none after:absolute after:inset-0",
-          !framed && "underline-offset-4 hover:underline",
-        ),
-      })
-    : titleText;
+  const titleContent = linked ? (
+    <CardTitleAction href={href} onClick={onClick} framed={framed}>
+      {titleText}
+    </CardTitleAction>
+  ) : (
+    titleText
+  );
   const texts = (
     <>
       {hasTitle && (
@@ -476,6 +582,7 @@ export function Card(allProps: CardProps) {
             prependIcon={prependIcon}
             headerActions={headerActions}
             raised={linked}
+            centered={centered}
             classNames={classNames}
           />
         ))
@@ -483,7 +590,9 @@ export function Card(allProps: CardProps) {
   // A linha com as ações do cabeçalho vale para o conteúdo padrão (também
   // quando o slot o embrulha); o slot em nó troca tudo e fica na coluna.
   const headerRow =
-    headerActions != null && (headerSlot === undefined || typeof headerSlot === "function");
+    !centered &&
+    headerActions != null &&
+    (headerSlot === undefined || typeof headerSlot === "function");
   const mediaContent = renderSlot(slots?.media, { media }, () => media);
   const footer = renderSlot(slots?.actions, { actions }, () => actions);
   // Padrões do conteúdo: só envolve os filhos quando há `defaults` (prop ou chave).
@@ -501,6 +610,8 @@ export function Card(allProps: CardProps) {
             ref={(breakpointsOf === "container" ? setElement : rest.ref) as Ref<HTMLDivElement>}
             data-slot="card"
             data-variant={variant}
+            data-color={color}
+            data-align={align}
             data-layout={resolved.layout}
             data-loading={loading || undefined}
             aria-labelledby={headingLevel && hasTitle ? headingId : rest["aria-labelledby"]}
@@ -512,13 +623,16 @@ export function Card(allProps: CardProps) {
               framed && "rounded-xl border border-transparent",
               framed && densityClassName,
               (linked || loading) && "relative",
-              linked && "has-[[data-slot=card-link]:focus-visible]:focus-outline",
+              linked &&
+                "has-[[data-slot=card-link]:focus-visible]:focus-outline has-[[data-slot=card-button]:focus-visible]:focus-outline",
               linked && framed && "transition-colors",
               // Sem quadro, o anel ganha o raio do kit (o afastamento é o do utilitário).
               linked && !framed && "rounded-xl",
-              cardSurface(variant, linked),
+              colored ? colored.className : cardSurface(variant, linked),
+              centered && "text-center",
               className,
             )}
+            style={colored?.style ? { ...colored.style, ...rest.style } : rest.style}
           >
             {/* No `vertical`, as duas caixas são `contents` e as partes ficam
                 na coluna da raiz; no `horizontal`, a de fora é a linha e a de
@@ -548,6 +662,8 @@ export function Card(allProps: CardProps) {
                         headerRow
                           ? "flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
                           : "flex min-w-0 flex-col gap-1",
+                        centered && "items-center",
+                        centered && headerActions != null && "gap-3",
                         classNames?.header,
                       )}
                     >
@@ -573,6 +689,8 @@ export function Card(allProps: CardProps) {
                     className={cn(
                       "flex shrink-0 gap-2",
                       resolved.actions,
+                      // Centrado, as ações ficam no meio em qualquer layout.
+                      centered && "justify-center!",
                       linked && "relative z-1",
                       classNames?.actions,
                     )}

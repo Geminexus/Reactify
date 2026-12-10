@@ -31,7 +31,7 @@ const stockActions = (
 
 // O Uso desenha o cartão do estoque; o código traz as props fixas e as dos controles.
 function StockCard(
-  props: Pick<CardProps, "variant" | "density" | "layout" | "prependIcon" | "loading">,
+  props: Pick<CardProps, "variant" | "align" | "density" | "layout" | "prependIcon" | "loading">,
 ) {
   return (
     <Card
@@ -53,7 +53,7 @@ export default defineComponentDoc({
   slug: "card",
   category: "contencao",
   summary:
-    "Superfície de quadro com mídia, título, conteúdo e ações, empilhados ou lado a lado (`layout`), com cada região trocável por `slots`. Vira link inteiro com `href`, seção da página com `headingLevel` e contêiner de breakpoint com `breakpointsOf`.",
+    "Superfície de quadro com mídia, título, conteúdo e ações, empilhados ou lado a lado (`layout`), com cada região trocável por `slots`. Vira link inteiro com `href` (ou botão com `onClick`), ganha cor com `color`, centra com `align`, seção da página com `headingLevel` e contêiner de breakpoint com `breakpointsOf`.",
   thumbnail: (
     <Card
       className="w-56"
@@ -93,6 +93,7 @@ export default defineComponentDoc({
         options: ["vertical", "horizontal"],
         initial: "vertical",
       },
+      { prop: "align", kind: "segment", options: ["start", "center"], initial: "start" },
       {
         prop: "density",
         kind: "segment",

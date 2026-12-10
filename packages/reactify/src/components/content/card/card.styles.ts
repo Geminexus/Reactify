@@ -1,6 +1,8 @@
+import type { CSSProperties } from "react";
+
 import { cn } from "../../../lib/utils";
 import type { ResponsiveTables } from "../../../lib/responsive-classes";
-import { surfaceProps, type DensityStep } from "../../../foundations/vocabulary";
+import { surfaceProps, type DensityStep, type KitColor } from "../../../foundations/vocabulary";
 import type { CardLayout, CardVariant } from "./card";
 
 /*
@@ -266,6 +268,27 @@ export function cardSurface(variant: CardVariant, interactive: boolean): string 
       interactive && "hover:border-input",
     );
   return cn("bg-card text-card-foreground [--surface:var(--card)]", hover);
+}
+
+// O cartão com `color`: a superfície do vocabulário na cor, como no `Chip` e
+// no `Avatar` (`flat` sólido com o texto de contraste, `tonal` tingido,
+// `outlined` com o fio e o texto na cor, sobre a folha; `plain` só o texto).
+// No `flat` e no `tonal`, o texto de apoio (`text-muted-foreground`) segue o
+// texto do cartão: o cinza do tema não tem par AA garantido sobre a cor.
+export function cardColorSurface(
+  variant: CardVariant,
+  color: KitColor,
+  interactive: boolean,
+): { className: string; style?: CSSProperties } {
+  const surface = surfaceProps(variant, color, { interactive });
+  return {
+    className: cn(
+      surface.className,
+      variant === "outlined" && "bg-card [--surface:var(--card)]",
+      (variant === "flat" || variant === "tonal") && "[--muted-foreground:currentColor]",
+    ),
+    style: surface.style,
+  };
 }
 
 // O raio do quadro menos o fio de 1px: a mídia e a camada da barra encostam na
