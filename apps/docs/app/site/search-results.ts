@@ -115,3 +115,19 @@ export function groupHits(
     .map(([section, hits]) => ({ section, hits }))
     .sort((a, b) => rank(a.section) - rank(b.section));
 }
+
+/**
+ * Os `max` primeiros resultados, com a página de título igual ao termo (sem
+ * caixa nem espaço nas pontas) à frente, na ordem do Pagefind entre elas. O
+ * Pagefind favorece a página curta: sem isto, os tipos da API com o nome do
+ * termo empurravam a página dele para fora do corte da paleta.
+ */
+export function topResults<T extends Pick<PagefindResultData, "meta">>(
+  results: readonly T[],
+  query: string,
+  max: number,
+): T[] {
+  const term = query.trim().toLowerCase();
+  const exact = (result: T) => result.meta.title?.trim().toLowerCase() === term;
+  return [...results.filter(exact), ...results.filter((result) => !exact(result))].slice(0, max);
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { excerptParts, groupHits } from "./search-results";
+import { excerptParts, groupHits, topResults } from "./search-results";
 
 describe("excerptParts", () => {
   it("separa os trechos marcados e decodifica as entidades", () => {
@@ -72,5 +72,29 @@ describe("groupHits", () => {
     expect(groups.map((group) => group.section)).toEqual(["nova", ""]);
     expect(groups[0].hits[0].path).toBe("/x");
     expect(groups[1].hits[0].path).toBe("/");
+  });
+});
+
+describe("topResults", () => {
+  const page = (url: string, title?: string) => ({ url, meta: title ? { title } : {} });
+
+  it("põe à frente a página de título igual ao termo e corta depois", () => {
+    const results = [
+      page("/api/tipos/ButtonProps/", "ButtonProps"),
+      page("/api/tipos/ScrollRowButtonProps/", "ScrollRowButtonProps"),
+      page("/sem-titulo/"),
+      page("/api/Button/", "Button"),
+      page("/componentes/button/", " button "),
+    ];
+    expect(topResults(results, "Button", 3).map((result) => result.url)).toEqual([
+      "/api/Button/",
+      "/componentes/button/",
+      "/api/tipos/ButtonProps/",
+    ]);
+  });
+
+  it("sem título igual, fica a ordem do Pagefind", () => {
+    const results = [page("/a/", "Chip"), page("/b/", "ChipGroup"), page("/c/", "Card")];
+    expect(topResults(results, "Chi", 2).map((result) => result.url)).toEqual(["/a/", "/b/"]);
   });
 });

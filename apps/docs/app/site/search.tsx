@@ -21,7 +21,7 @@ import { useSiteLocale, type SiteMessages } from "../i18n";
 import { pathFor } from "../lib/locale";
 import { buildNav, sectionIds } from "../lib/nav";
 import { contentEntries } from "./content";
-import { groupHits, type ExcerptPart, type PagefindResultData } from "./search-results";
+import { groupHits, topResults, type ExcerptPart, type PagefindResultData } from "./search-results";
 
 // ── Pagefind ───────────────────────────────────────────────────────────────
 
@@ -61,6 +61,9 @@ function loadPagefind(): Promise<Pagefind> {
 
 // Quantos resultados a paleta mostra: o resto pede uma busca mais precisa.
 const MAX_RESULTS = 12;
+// Quantos ela lê do índice antes do corte: a página de título igual ao termo
+// que o Pagefind pôs depois do 12º (atrás das páginas curtas) ainda entra.
+const FETCH_RESULTS = 24;
 
 type SearchState =
   | { status: "idle" }
@@ -85,9 +88,10 @@ function usePagefindSearch(query: string): SearchState {
       .then(async (search) => {
         // `null`: uma tecla depois desta já pediu outra busca.
         if (!search || !current) return;
-        const results = await Promise.all(
-          search.results.slice(0, MAX_RESULTS).map((result) => result.data()),
+        const fetched = await Promise.all(
+          search.results.slice(0, FETCH_RESULTS).map((result) => result.data()),
         );
+        const results = topResults(fetched, trimmed, MAX_RESULTS);
         if (current) setState({ status: "done", query: trimmed, results });
       })
       .catch(() => {
