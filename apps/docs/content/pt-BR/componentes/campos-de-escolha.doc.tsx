@@ -14,6 +14,7 @@ import { customers } from "../../../examples/campos-de-escolha/clientes";
 import { deliveryOptions, orderStatuses } from "../../../examples/campos-de-escolha/pedidos";
 import avisoAoCliente from "../../../examples/campos-de-escolha/aviso-ao-cliente.example.tsx?raw";
 import avisoAoClienteFormulario from "../../../examples/campos-de-escolha/aviso-ao-cliente-formulario.example.tsx?raw";
+import permissoes from "../../../examples/campos-de-escolha/permissoes.example.tsx?raw";
 import canaisDeVenda from "../../../examples/campos-de-escolha/canais-de-venda.example.tsx?raw";
 import cliente from "../../../examples/campos-de-escolha/cliente.example.tsx?raw";
 import clienteFormulario from "../../../examples/campos-de-escolha/cliente-formulario.example.tsx?raw";
@@ -230,11 +231,16 @@ export default defineComponentDoc({
       },
       {
         title: "Várias escolhas e grupos",
-        text: "Com `multiple`, o valor é a lista dos `value` e a lista segue aberta a cada escolha; o gatilho mostra dois rótulos e “+N”. A opção com `group` vai para o grupo dela; com `disabled`, aparece sem poder ser escolhida.",
+        text: "Com `multiple`, o valor é a lista dos `value` e a lista segue aberta a cada escolha; o gatilho mostra dois rótulos e “+N”. A opção com `group` vai para o grupo dela: texto, ou `{ label, textValue }` para um cabeçalho com ícone (o `textValue` junta as opções e nomeia o grupo). Com `disabled`, a opção aparece sem poder ser escolhida.",
         example: exampleRef("campos-de-escolha-produtos-do-kit", {
           "produtos-do-kit.tsx": produtosDoKit,
           "pedidos.ts": pedidos,
         }),
+      },
+      {
+        title: "Marcar todas",
+        text: "No `CheckboxField` em grupo, `selectAll` põe a caixa mestre antes das opções: marca ou desmarca as que se escolhem, fica mista com parte marcada e mostra a contagem. `true` usa o texto do kit; um texto ou nó é o rótulo. O `onChange` recebe a lista com o tipo das `options`.",
+        example: exampleRef("campos-de-escolha-permissoes", { "permissoes.tsx": permissoes }),
       },
       {
         title: "Opção desenhada",

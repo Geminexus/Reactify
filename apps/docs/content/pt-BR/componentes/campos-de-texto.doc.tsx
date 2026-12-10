@@ -10,6 +10,7 @@ import {
 } from "@geminexus/reactify";
 
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
+import barraDeBusca from "../../../examples/campos-de-texto/barra-de-busca.example.tsx?raw";
 import codigoDeEntrega from "../../../examples/campos-de-texto/codigo-de-entrega.example.tsx?raw";
 import codigoDeEntregaFormulario from "../../../examples/campos-de-texto/codigo-de-entrega-formulario.example.tsx?raw";
 import desabilitado from "../../../examples/campos-de-texto/desabilitado.example.tsx?raw";
@@ -66,7 +67,11 @@ export default defineComponentDoc({
       defaultValue: `"${companyName}"`,
     },
     controls: [
-      { prop: "variant", kind: "segment", options: ["outlined", "filled", "underlined"] },
+      {
+        prop: "variant",
+        kind: "segment",
+        options: ["outlined", "filled", "tonal", "underlined"],
+      },
       {
         prop: "density",
         kind: "segment",
@@ -161,8 +166,15 @@ export default defineComponentDoc({
       },
       {
         title: "Estilo da moldura",
-        text: "`variant` troca a moldura de todo campo: `outlined` (o padrão, a borda inteira), `filled` (fundo e fio de baixo) e `underlined` (só o fio de baixo, que engrossa no foco e fica tracejado no `readonly`), para a busca numa barra ou um formulário enxuto. No `underlined`, o `rounded` não vale.",
+        text: '`variant` troca a moldura de todo campo: `outlined` (o padrão, a borda inteira), `filled` (fundo e fio de baixo), `tonal` (fundo, fio discreto e o raio inteiro: com `rounded="full"`, a pílula preenchida) e `underlined` (só o fio de baixo, que engrossa no foco e fica tracejado no `readonly`), para a busca numa barra ou um formulário enxuto. No `underlined`, o `rounded` não vale.',
         example: exampleRef("campos-de-texto-variantes", { "variantes.tsx": variantes }),
+      },
+      {
+        title: "Rótulo, largura e atributos do input",
+        text: '`labelPlacement="hidden"` deixa o rótulo só para o leitor de tela (a busca em pílula); `"inline"` o põe ao lado do controle, numa barra. `width` dá a largura do campo numa fileira: `"auto"` (o tamanho do controle), um token ou um valor CSS, também por breakpoint. `slotProps.input` leva os atributos nativos do input (`maxLength`, `autoComplete`, `enterKeyHint`). O `labelPlacement` e o `slotProps.input` aceitam padrão pela chave `Field` do `KitDefaults`.',
+        example: exampleRef("campos-de-texto-barra-de-busca", {
+          "barra-de-busca.tsx": barraDeBusca,
+        }),
       },
       {
         title: "Máscara, prefixo e contador",
