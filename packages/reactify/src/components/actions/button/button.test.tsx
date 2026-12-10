@@ -428,6 +428,14 @@ describe("Button com variant, color e ícones", () => {
       <Button key="3" href="/pedidos" ref={createRef<HTMLButtonElement>()}>
         Pedidos
       </Button>,
+      // @ts-expect-error `download` é de `<a>`: sem `href`, não compila.
+      <Button key="d" download>
+        Pedidos
+      </Button>,
+      // @ts-expect-error `target` é de `<a>`: sem `href`, não compila.
+      <Button key="t" target="_blank">
+        Pedidos
+      </Button>,
       <Button
         key="6"
         href="/faturas/88.pdf"
@@ -444,7 +452,28 @@ describe("Button com variant, color e ícones", () => {
       </Button>,
       <Button key="8" href="/pedidos" size="icon" aria-label="Pedidos" />,
     ];
-    expect(elements).toHaveLength(6);
+    expect(elements).toHaveLength(8);
+  });
+
+  it("link desabilitado vira <button> sem as props de <a>", () => {
+    render(
+      <Button
+        href="/faturas/88.pdf"
+        download="fatura-88.pdf"
+        rel="noopener"
+        hrefLang="pt-BR"
+        referrerPolicy="no-referrer"
+        target="_blank"
+        disabled
+      >
+        Baixar fatura
+      </Button>,
+    );
+
+    const button = screen.getByRole("button", { name: "Baixar fatura" });
+    for (const attr of ["download", "rel", "hreflang", "referrerpolicy", "target"]) {
+      expect(button).not.toHaveAttribute(attr);
+    }
   });
 
   it("com href, o ref recebe o <a> e as props de link chegam nele", () => {

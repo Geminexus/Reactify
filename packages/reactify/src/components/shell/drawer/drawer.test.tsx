@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { createRef, type ReactNode } from "react";
 import { renderToString } from "react-dom/server";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -68,6 +68,20 @@ function shellState(overrides: Partial<AppShellState> = {}): AppShellState {
     scroll: "main",
     ...overrides,
   };
+}
+
+// Contrato de tipos: as props e o `ref` são os de `HTMLElement` (o `aside`
+// ou o painel da temporária). A função nunca roda; só o compilador a lê.
+export function drawerTypeContract() {
+  return (
+    <>
+      <Drawer location="end" ref={createRef<HTMLElement>()} id="detalhes" tabIndex={-1}>
+        Pedido 1042
+      </Drawer>
+      {/* @ts-expect-error a raiz não é link: sem `href` */}
+      <Drawer href="/pedidos">Pedido 1042</Drawer>
+    </>
+  );
 }
 
 describe("Drawer permanente", () => {

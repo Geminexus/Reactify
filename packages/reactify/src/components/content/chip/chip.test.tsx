@@ -151,6 +151,24 @@ describe("Chip clicável", () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
+  it("slotProps.tooltip chega à dica do motivo", async () => {
+    render(
+      <Chip
+        disabled="Sem estoque no depósito"
+        onClick={() => {}}
+        slotProps={{ tooltip: { className: "dica-do-app" } }}
+      >
+        Calçados
+      </Chip>,
+    );
+
+    await userEvent.hover(screen.getByRole("button", { name: "Calçados" }));
+
+    expect(
+      await screen.findByText("Sem estoque no depósito", { selector: ".dica-do-app" }),
+    ).toBeInTheDocument();
+  });
+
   it("link com motivo: papel de link, focável, sem href e descrito pelo motivo", async () => {
     render(
       <Chip href="/faturas" disabled="Fechamento em andamento">
@@ -322,8 +340,18 @@ export function chipTypeContract() {
       <KitDefaults value={{ Chip: { variant: "plain" } }}>
         <Chip>Estático</Chip>
       </KitDefaults>
-      {/* @ts-expect-error chip estático é `span`: não aceita props de botão */}
-      <Chip type="button">Estático</Chip>
+      {/* @ts-expect-error chip estático é `span`: não aceita props de formulário */}
+      <Chip form="f">Estático</Chip>
+      {/* @ts-expect-error chip estático é `span`: não aceita props de link */}
+      <Chip target="_blank">Estático</Chip>
+      {/* @ts-expect-error chip botão não aceita props de link */}
+      <Chip onClick={() => {}} download>
+        Pedidos
+      </Chip>
+      {/* @ts-expect-error o link não aceita props de formulário */}
+      <Chip href="/pedidos" form="f">
+        Pedidos
+      </Chip>
       {/* @ts-expect-error o chip clicável é sempre `type="button"` */}
       <Chip type="submit" onClick={() => {}}>
         Pedidos

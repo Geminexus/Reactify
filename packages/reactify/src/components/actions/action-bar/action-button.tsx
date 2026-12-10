@@ -68,22 +68,26 @@ export function ActionButton({
   );
   // Com `href`, o `Button` é o link do app (papel de link, não de botão);
   // desabilitado, vira botão, porque link não tem estado desabilitado.
-  return (
+  const shared = {
+    variant: look.variant,
+    color: look.color,
+    rounded: look.rounded,
+    classNames: look.classNames,
+    size,
+    disabled: action.disabled,
+    loading: action.loading,
+    prependIcon: actionIcon(action, icons),
+    children: action.label,
+  };
+  // Um ramo por elemento: o `href` do link é `string`, e o tipo de cada forma
+  // só aceita as props do seu elemento.
+  return action.href === undefined ? (
+    <Button {...(dom as Omit<ButtonProps, "size" | "aria-label">)} {...shared} />
+  ) : (
     <Button
       {...(dom as Omit<ButtonLinkProps, "size" | "aria-label" | "href">)}
-      // O tipo do link pede `string`; sem destino (`undefined`), o Button
-      // desenha o `<button>`, como antes.
-      href={action.href as string}
-      variant={look.variant}
-      color={look.color}
-      rounded={look.rounded}
-      classNames={look.classNames}
-      size={size}
-      disabled={action.disabled}
-      loading={action.loading}
-      prependIcon={actionIcon(action, icons)}
-    >
-      {action.label}
-    </Button>
+      {...shared}
+      href={action.href}
+    />
   );
 }

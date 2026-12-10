@@ -37,6 +37,7 @@ import { resolveResponsive, withoutBreakpoints, type Responsive } from "../../..
 import { useResponsiveClasses } from "../../../lib/responsive-classes";
 import { useResponsiveValue } from "../../../lib/use-container-display";
 import { LoadingBorder, loadingRadiusClass } from "../../../lib/loading-border";
+import type { WithoutAnchorProps, WithoutFormProps } from "../../../lib/element-exclusive-props";
 import {
   roundedClass,
   surfaceProps,
@@ -319,10 +320,13 @@ interface IconButtonProps extends ButtonOwnProps {
 }
 
 /** Sem `href`: as props do `<button>` (do `Button` do Base UI) e o `ref` dele. */
-interface ButtonElementProps extends Omit<
-  ButtonPrimitive.Props,
-  "className" | "color" | "disabled" | "children"
-> {
+interface ButtonElementProps
+  extends
+    Omit<
+      ButtonPrimitive.Props,
+      "className" | "color" | "disabled" | "children" | keyof WithoutAnchorProps
+    >,
+    WithoutAnchorProps {
   /** Conteúdo do botão: o rótulo. */
   children?: ReactNode;
   href?: undefined;
@@ -337,7 +341,8 @@ interface ButtonElementProps extends Omit<
 interface ButtonAnchorProps
   extends
     Omit<ComponentProps<"a">, "className" | "color" | "href" | "type" | "ref" | "children">,
-    Pick<ButtonPrimitive.Props, "render" | "nativeButton" | "focusableWhenDisabled"> {
+    Pick<ButtonPrimitive.Props, "render" | "nativeButton" | "focusableWhenDisabled">,
+    WithoutFormProps {
   /** Conteúdo do link: o rótulo. */
   children?: ReactNode;
   /**
@@ -350,9 +355,6 @@ interface ButtonAnchorProps
   target?: string;
   /** Ref do `<a>` (do `<button>` desabilitado, quando volta a ser botão). */
   ref?: Ref<HTMLAnchorElement>;
-  type?: never;
-  form?: never;
-  formAction?: never;
 }
 
 /**
@@ -373,8 +375,11 @@ type ButtonAnyProps = ButtonOwnProps &
   Omit<ButtonPrimitive.Props, "className" | "color" | "disabled"> & {
     size?: Responsive<ButtonSizeName>;
     href?: string;
-    target?: string;
-  };
+  } & Pick<ComponentProps<"a">, AnchorOnlyProp>;
+
+// As props só de `<a>`: vão ao `linkRenderer` e nunca ao `<button>` (o link
+// desabilitado ou carregando volta a ser botão).
+type AnchorOnlyProp = "target" | "rel" | "download" | "hrefLang" | "referrerPolicy";
 
 // Quanto tempo o sucesso fica à vista; mora com o hook do sucesso.
 export { SUCCESS_VISIBLE_MS };
@@ -431,6 +436,10 @@ export function Button(publicProps: ButtonProps | ButtonLinkProps) {
     children,
     href,
     target,
+    rel,
+    download,
+    hrefLang,
+    referrerPolicy,
     render,
     nativeButton,
     onKeyUp,
@@ -518,7 +527,12 @@ export function Button(publicProps: ButtonProps | ButtonLinkProps) {
               renderLink(href, linkProps.children, {
                 ...(linkProps as unknown as LinkRenderProps),
                 role: undefined,
+                // As props só de `<a>` chegam só aqui, nunca ao `<button>`.
                 ...(target ? { target } : {}),
+                rel,
+                download,
+                hrefLang,
+                referrerPolicy,
                 ...(target === "_blank" ? { rel: "noopener noreferrer" } : {}),
               })
           : render

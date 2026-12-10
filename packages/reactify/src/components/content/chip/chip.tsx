@@ -1,7 +1,12 @@
 import { useId, type ComponentProps, type MouseEvent, type ReactNode, type Ref } from "react";
 
 import { cn } from "../../../lib/utils";
-import { resolvePartClass, type ClassNames, type StateAttribute } from "../../../lib/customization";
+import {
+  resolvePartClass,
+  type ClassNames,
+  type SlotProps,
+  type StateAttribute,
+} from "../../../lib/customization";
 import { useKit, type LinkRenderProps } from "../../../lib/kit-provider";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { IconSlot } from "../../../lib/icon-slot";
@@ -18,7 +23,8 @@ import {
   type KitVariant,
 } from "../../../foundations/vocabulary";
 import { Button } from "../../actions/button/button";
-import { ButtonSiblings } from "../../actions/button/button-parts";
+import { ButtonSiblings, type ReasonTooltipProps } from "../../actions/button/button-parts";
+import type { WithoutAnchorProps, WithoutFormProps } from "../../../lib/element-exclusive-props";
 import { useChipSizeClasses, type ChipSize } from "./chip-sizes";
 
 export type { ChipSize };
@@ -71,6 +77,20 @@ interface ChipBaseProps extends KitCommonProps {
    * `{ label: ({ selected }) => (selected ? "font-semibold" : undefined) }`.
    */
   classNames?: ClassNames<ChipPart, ChipClassState>;
+  /**
+   * Props das subpeças do kit (`ChipSlotProps`): `tooltip`, a dica do motivo do
+   * `disabled` em texto (lado, alinhamento e classes do balão).
+   *
+   * @example
+   * <Chip onClick={filtrar} disabled="Sem estoque" slotProps={{ tooltip: { side: "bottom" } }}>Brinquedos</Chip>
+   */
+  slotProps?: SlotProps<ChipSlotProps>;
+}
+
+/** As subpeças do kit que o Chip desenha, para o `slotProps`. */
+export interface ChipSlotProps {
+  /** A dica do motivo do desabilitado (`disabled` em texto). */
+  tooltip: ReasonTooltipProps;
 }
 
 /**
@@ -86,14 +106,22 @@ export interface ChipClassState {
 }
 
 // As props nativas do elemento desenhado, sem as que o Chip define ou fixa.
+// As de `<a>` e as de formulário saem de todas; o link e o botão as devolvem.
 type ChipNativeProps<T extends "span" | "button" | "a"> = Omit<
   ComponentProps<T>,
-  "children" | "color" | "onClick" | "ref" | "disabled" | "href" | "type"
+  | "children"
+  | "color"
+  | "onClick"
+  | "ref"
+  | "disabled"
+  | "href"
+  | keyof WithoutAnchorProps
+  | keyof WithoutFormProps
 >;
 
 /** Chip estático: superfície sem ação; só o fechar é interativo. */
-interface ChipStatic extends ChipNativeProps<"span"> {
-  /** Ref da raiz, o `<span>`. */
+interface ChipStatic extends ChipNativeProps<"span">, WithoutAnchorProps, WithoutFormProps {
+  /** A raiz: o elemento desenhado, `span`, `button` ou `a` (pela forma do chip). */
   ref?: Ref<HTMLSpanElement>;
   /** Estilo da superfície. Padrão: `tonal`. `plain` só vale em chip clicável. */
   variant?: Exclude<ChipVariant, "plain">;
@@ -130,10 +158,15 @@ interface ChipClickableBase {
 }
 
 /** Chip botão: `onClick` desenha um `<button type="button">`, com as props de `<button>`. */
-interface ChipButton extends ChipClickableBase, ChipNativeProps<"button"> {
-  /** Ref da raiz, o `<button>`. */
+interface ChipButton
+  extends
+    ChipClickableBase,
+    ChipNativeProps<"button">,
+    Pick<ComponentProps<"button">, "form" | "formAction">,
+    WithoutAnchorProps {
+  /** A raiz: o elemento desenhado, `span`, `button` ou `a` (pela forma do chip). */
   ref?: Ref<HTMLButtonElement>;
-  /** Sempre `button`: o chip não envia formulário. */
+  /** Só vale com `onClick`, e sempre `button`: o chip não envia formulário. */
   type?: "button";
   /** Chamado no clique, com o evento; desenha um botão. */
   onClick: (event: MouseEvent<HTMLButtonElement>) => void;
@@ -149,8 +182,13 @@ interface ChipButton extends ChipClickableBase, ChipNativeProps<"button"> {
  * Chip link: `href` desenha o link do `linkRenderer`, com as props de `<a>`
  * (`target`, `rel`, `download`), que ele espalha no elemento.
  */
-interface ChipLink extends ChipClickableBase, ChipNativeProps<"a"> {
-  /** Ref da raiz, o `<a>` do `linkRenderer` (o `<span>` quando desabilitado). */
+interface ChipLink
+  extends
+    ChipClickableBase,
+    ChipNativeProps<"a">,
+    Pick<ComponentProps<"a">, "target" | "rel" | "download" | "hrefLang" | "referrerPolicy">,
+    WithoutFormProps {
+  /** A raiz: o elemento desenhado, `span`, `button` ou `a` (pela forma do chip). */
   ref?: Ref<HTMLAnchorElement>;
   /** Destino; desenha o link do `linkRenderer`. */
   href: string;
@@ -161,7 +199,10 @@ interface ChipLink extends ChipClickableBase, ChipNativeProps<"a"> {
 /**
  * As props do Chip, pela forma: estático (`<span>`), botão (`onClick`) ou
  * link (`href`). Cada forma aceita as props nativas e o `ref` do elemento que
- * desenha; uma prop de outro elemento não compila.
+ * desenha. As de `<a>` (`target`, `download`, `hrefLang`, `referrerPolicy`)
+ * só compilam no link (o `rel` é atributo global no React e vale em todas), e
+ * as de formulário (`type`, `form`, `formAction`), só no botão. O link
+ * desabilitado desenha um `<span>`, que é o que o `ref` recebe nele.
  */
 export type ChipProps = ChipBaseProps & (ChipStatic | ChipButton | ChipLink);
 
@@ -465,6 +506,7 @@ export function Chip(allProps: ChipProps) {
     classNames,
     variant: _variant,
     "aria-describedby": describedBy,
+    slotProps,
     ...rest
   } = defaults;
   const disabled = Boolean(disabledValue);
@@ -568,7 +610,14 @@ export function Chip(allProps: ChipProps) {
   const root = chipRoot();
   if (reason === undefined) return root;
   // O motivo, como no `Button`: tooltip (mouse, foco e toque) e descrição `sr-only`.
-  return <ButtonSiblings button={root} reason={reason} reasonId={reasonId} />;
+  return (
+    <ButtonSiblings
+      button={root}
+      reason={reason}
+      reasonId={reasonId}
+      tooltipProps={slotProps?.tooltip}
+    />
+  );
 
   // A raiz pela forma. Cada forma recebe as props nativas do próprio elemento
   // (o tipo `ChipProps` já as separa; aqui o `rest` é a união das três).
