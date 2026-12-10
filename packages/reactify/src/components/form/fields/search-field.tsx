@@ -1,4 +1,11 @@
-import { useMemo, useRef, type ReactElement, type ReactNode, type Ref } from "react";
+import {
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  type ReactElement,
+  type ReactNode,
+  type Ref,
+} from "react";
 import { Autocomplete as AutocompletePrimitive } from "@base-ui/react";
 
 import type {
@@ -14,11 +21,13 @@ import { groupEntries, SearchPopup, type SearchEntry } from "./search-options";
 import {
   emptyMessage,
   hasLabel,
-  hasPopupContent,
+  hasNode,
   popupControlsOf,
+  resolvePopupContent,
   searchCommit,
   searchInputProps,
   useAnnounceCount,
+  useListDensity,
   useSearchOpen,
   useSearchQuery,
   useVisibleEntries,
@@ -92,6 +101,7 @@ export function SearchFieldRenderer({
     debounce: config.debounce,
   });
   const own = defaults.classNames;
+  const listDensity = useListDensity(config);
   const where = `SearchField "${config.name}"`;
   const text = typeof value === "string" ? value : "";
   const loading = !!config.loading;
@@ -99,37 +109,43 @@ export function SearchFieldRenderer({
   const localInput = useRef<HTMLInputElement>(null);
   const actions = useRef<AutocompletePrimitive.Root.Actions | null>(null);
   const highlighted = useRef<SearchEntry | undefined>(undefined);
-  const { query, changeText, cancelPending } = useSearchQuery(config, onChange, defaults.debounce);
-  const clearText = () => changeText("");
-
+  const search = useSearchQuery(config, onChange, defaults.debounce);
+  const { query, changeText, cancelPending } = search;
   const visible = useVisibleEntries(config, text, where);
-
-  const popupControls = popupControlsOf(text, actions, clearText, localInput);
-  const close = popupControls.close;
-  const emptyText = emptyMessage(messages, loading, text, !!onSubmit);
+  const blocked = readonly || disabled;
   const panel = useSearchOpen({
     open: openProp,
     defaultOpen: !!config.defaultOpen,
     onOpenChange,
     openOnFocus,
-    blocked: readonly || disabled,
-    hasContent:
-      visible.length > 0 || emptyText !== undefined || hasPopupContent(config, popupControls),
+    blocked,
     box,
     input: localInput,
   });
-  const open = panel.open;
-
-  useAnnounceCount(open && !loading && query !== "", visible.length);
+  // Limpar mostra o painel do campo vazio (as recentes, o cabeçalho).
+  const clearText = () => {
+    changeText("");
+    panel.request(true);
+  };
+  const popupControls = popupControlsOf(text, actions, clearText, localInput);
+  const close = popupControls.close;
+  const header = resolvePopupContent(config.popupHeader, popupControls);
+  const footer = resolvePopupContent(config.popupFooter, popupControls);
+  const emptyText = emptyMessage(messages, loading, text, !!onSubmit);
+  const hasContent =
+    visible.length > 0 || emptyText !== undefined || hasNode(header) || hasNode(footer);
+  // O pedido de abrir vale só com algo a mostrar.
+  const open = panel.requested && hasContent && !blocked;
+  useAnnounceCount(open && !loading && query !== "", visible.length, query);
 
   const { choose, onKeyDown } = searchCommit({
     config,
-    onChange,
+    commitText: search.commitText,
     onSubmit,
     standalone,
     where,
     close,
-    closePanel: panel.close,
+    closePanel: () => panel.request(false),
     cancelPending,
     canPick: () => open && highlighted.current !== undefined,
   });
@@ -200,12 +216,15 @@ export function SearchFieldRenderer({
             onKeyDown={onKeyDown}
             onFocus={panel.onFocus}
             onBlur={() => {
-              panel.onBlur();
+              panel.onBlur(open);
               onBlur();
             }}
           />
           <SearchPopup
             config={config}
+            header={header}
+            footer={footer}
+            listDensity={listDensity}
             anchor={box}
             inputRef={localInput}
             controls={popupControls}
@@ -247,25 +266,27 @@ type SearchItemsProps<T> = {
  * registro do app, com `render` convertendo. O valor é o texto (limpar
  * entrega `undefined`).
  */
-export type SearchFieldProps<T = SearchItem | string> = Omit<
+export type SearchFieldProps<T = SearchItem | string> = SearchFieldBaseProps & SearchItemsProps<T>;
+
+/** As props do `SearchField` que não dependem do tipo do item. */
+export interface SearchFieldBaseProps extends Omit<
   ConventionalProps<SearchFieldConfig, string | null>,
   "label" | "items" | "onSelect" | "renderItem" | "itemProps" | "filter" | "onSubmit"
-> &
-  SearchItemsProps<T> & {
-    /** Rótulo visível. Sem ele, o nome acessível é `messages.search` ("Buscar"). */
-    label?: ReactNode;
-    /**
-     * Enter sem sugestão destacada, com o texto aparado e não vazio. Com ele, o
-     * Enter não envia o `<form>` em volta.
-     */
-    onSubmit?: (text: string) => void;
-    /** Painel aberto (controlado); abre de fato só com algo a mostrar. */
-    open?: boolean;
-    /** Chamado a cada pedido de abrir ou fechar (digitação, ↓, Esc, clique fora). */
-    onOpenChange?: (open: boolean) => void;
-    /** Abre ao receber foco (pelo Tab também). Padrão `false`: abre no toque, na digitação e na ↓. */
-    openOnFocus?: boolean;
-  };
+> {
+  /** Rótulo visível. Sem ele, o nome acessível é `messages.search` ("Buscar"). */
+  label?: ReactNode;
+  /**
+   * Enter sem sugestão destacada, com o texto aparado e não vazio. Com ele, o
+   * Enter não envia o `<form>` em volta.
+   */
+  onSubmit?: (text: string) => void;
+  /** Painel aberto (controlado); abre de fato só com algo a mostrar. */
+  open?: boolean;
+  /** Chamado a cada pedido de abrir ou fechar (digitação, ↓, Esc, clique fora). */
+  onOpenChange?: (open: boolean) => void;
+  /** Abre ao receber foco (pelo Tab também). Padrão `false`: abre no toque, na digitação e na ↓. */
+  openOnFocus?: boolean;
+}
 
 /**
  * Campo de busca com sugestões fora do `FormBuilder`: o texto digitado é a
@@ -290,19 +311,27 @@ export function SearchField<T = SearchItem | string>(props: SearchFieldProps<T>)
     openOnFocus,
     ...rest
   } = props as SearchFieldProps<T> & { render?: (item: T) => SearchItem };
-  // O registro do app vira sugestão; a escolha devolve o registro.
+  // O registro do app vira sugestão; a escolha devolve o registro. O
+  // conversor vai por ref: o `render` em linha (recriado a cada render) não
+  // refaz a conversão; só `items` novo refaz.
+  const convert = useRef(toItem);
+  useLayoutEffect(() => {
+    convert.current = toItem;
+  });
+  const converting = toItem !== undefined;
   const { converted, origin } = useMemo(() => {
     const map = new Map<SearchItem | string, T>();
-    if (!items || !toItem)
+    const toSuggestion = convert.current;
+    if (!items || !converting || !toSuggestion)
       return { converted: items as readonly (SearchItem | string)[], origin: map };
     const list = items.map((item) => {
-      const next = toItem(item);
+      const next = toSuggestion(item);
       map.set(next, item);
       return next;
     });
     return { converted: list, origin: map };
-  }, [items, toItem]);
-  const back = (item: SearchItem | string): T => (toItem ? origin.get(item) : item) as T;
+  }, [items, converting]);
+  const back = (item: SearchItem | string): T => (converting ? origin.get(item) : item) as T;
   const field = useConventionalField<SearchFieldConfig, string | null>(
     "search",
     {

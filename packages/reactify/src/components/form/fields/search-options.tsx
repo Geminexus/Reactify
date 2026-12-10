@@ -19,6 +19,7 @@ import { textOf } from "../../../lib/item-text";
 import { mergeItemProps } from "../../../lib/item-props";
 import { useKit, type LinkRenderProps } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
+import type { KitDensity } from "../../../foundations/vocabulary";
 
 type SearchFieldConfig = Extract<FieldConfig, { type: "search" }>;
 
@@ -207,10 +208,13 @@ export function SearchOptionList({
   label,
   classNames,
   listItem,
+  listDensity,
   ...shared
 }: Omit<OptionShared, "listItem"> & {
-  /** O `slotProps.listItem` do campo, somado ao `compact` do kit. */
+  /** O `slotProps.listItem` do campo, somado à densidade do kit. */
   listItem?: Partial<ListItemSlot>;
+  /** A densidade do item, pela do campo (`useListDensity`). */
+  listDensity: KitDensity;
   /** Id do rótulo do campo, que dá nome à lista; sem rótulo, `label`. */
   labelledBy?: string;
   label?: string;
@@ -220,7 +224,7 @@ export function SearchOptionList({
     <SearchOption
       key={entry.id}
       entry={entry}
-      listItem={mergeSlotProps<ListItemSlot>({ density: "compact" }, listItem)}
+      listItem={mergeSlotProps<ListItemSlot>({ density: listDensity }, listItem)}
       {...shared}
     />
   );
@@ -255,6 +259,8 @@ export function SearchOptionList({
  */
 export function SearchPopup({
   config,
+  header,
+  footer,
   anchor,
   inputRef,
   controls,
@@ -263,6 +269,9 @@ export function SearchPopup({
   ...list
 }: Omit<Parameters<typeof SearchOptionList>[0], "renderItem" | "itemProps" | "className"> & {
   config: SearchFieldConfig;
+  /** O cabeçalho e o rodapé já resolvidos (a função do app roda uma vez por render). */
+  header: ReactNode;
+  footer: ReactNode;
   anchor: RefObject<HTMLElement | null>;
   inputRef: RefObject<HTMLInputElement | null>;
   controls: FieldPopupControls;
@@ -274,8 +283,8 @@ export function SearchPopup({
       slot="search-field"
       anchor={anchor}
       inputRef={inputRef}
-      header={config.popupHeader}
-      footer={config.popupFooter}
+      header={header}
+      footer={footer}
       controls={controls}
       empty={empty}
       classNames={classNames}
