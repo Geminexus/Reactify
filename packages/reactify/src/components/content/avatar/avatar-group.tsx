@@ -62,11 +62,18 @@ export interface AvatarGroupProps extends ComponentProps<"div">, KitCommonProps 
    * Conteúdo do "+N" (`more`). O kit mantém a casa redonda no tamanho do
    * grupo; o padrão (`renderDefault`) é o texto "+N" lido por extenso. Para
    * torná-lo acionável, embrulhe o padrão num botão: o nome dele vem do
-   * anúncio.
+   * anúncio. Dê ao botão `size-full rounded-full` para ele ocupar a casa
+   * inteira: a área de toque passa a ser o círculo, não só o texto "+N".
    *
    * @example
    * slots={{ more: ({ hidden }, renderDefault) => (
-   *   <button type="button" onClick={() => abrir(hidden)}>{renderDefault()}</button>
+   *   <button
+   *     type="button"
+   *     className="size-full rounded-full"
+   *     onClick={() => abrir(hidden)}
+   *   >
+   *     {renderDefault()}
+   *   </button>
    * ) }}
    */
   slots?: Slots<AvatarGroupSlots>;

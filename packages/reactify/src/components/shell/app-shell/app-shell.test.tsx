@@ -707,4 +707,17 @@ describe("AppShell: banner", () => {
     );
     expect(container.querySelector('[data-slot="app-shell-banner"]')).toHaveClass("banner-extra");
   });
+
+  it("no inset, o respiro de cima do banner só existe abaixo da barra", () => {
+    stubMatchMedia(desktop);
+    const { container, rerender } = render(<Shell variant="inset" banner={<p>Aviso</p>} />, {
+      wrapper: RouterLinks,
+    });
+    const banner = () => container.querySelector('[data-slot="app-shell-banner"]');
+    expect(banner()).toHaveClass("mt-1");
+
+    // Sem barra, o `p-1` da região já afasta o banner da borda.
+    rerender(<Shell variant="inset" appBar={null} banner={<p>Aviso</p>} />);
+    expect(banner()).not.toHaveClass("mt-1");
+  });
 });

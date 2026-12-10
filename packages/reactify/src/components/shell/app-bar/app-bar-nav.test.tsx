@@ -245,6 +245,22 @@ describe("AppBar: nav", () => {
     await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
     expect(group).toHaveFocus();
   });
+
+  it("classNames.navMenu chega no menu do grupo; o navItem fica só na fila", async () => {
+    const user = userEvent.setup();
+    render(
+      <At>
+        <AppBar nav={nav} classNames={{ navMenu: "menu-extra", navItem: "item-extra" }} />
+      </At>,
+    );
+    const group = screen.getByRole("button", { name: "Catálogo" });
+    expect(group).toHaveClass("item-extra");
+    act(() => group.focus());
+    await user.keyboard("{ArrowDown}");
+    const menu = await screen.findByRole("menu");
+    expect(menu).toHaveClass("menu-extra");
+    expect(within(menu).getByRole("menuitem", { name: "Produtos" })).not.toHaveClass("item-extra");
+  });
 });
 
 describe("AppBar: brandHref", () => {
