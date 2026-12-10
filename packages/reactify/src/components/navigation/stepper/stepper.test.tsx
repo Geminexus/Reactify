@@ -241,7 +241,11 @@ describe("Stepper", () => {
 
     const { rerender } = render(<Stepper steps={invoiceSteps} value="send" />);
     // "Envio" termina em 828px; a vista acaba em 400px menos os 24px da ponta esmaecida.
-    expect(scrollBy).toHaveBeenLastCalledWith({ left: 828 - (VIEW_WIDTH - 24) });
+    // Na montagem, sem animar; a troca depois segue a rolagem do CSS (suave).
+    expect(scrollBy).toHaveBeenLastCalledWith({
+      left: 828 - (VIEW_WIDTH - 24),
+      behavior: "instant",
+    });
 
     rerender(<Stepper steps={invoiceSteps} value="paid" />);
     expect(scrollBy).toHaveBeenLastCalledWith({ left: 948 - (VIEW_WIDTH - 24) });
