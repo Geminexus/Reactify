@@ -1,0 +1,27 @@
+@import "tailwindcss" source(none);
+@source "./";
+@import "@geminexus/reactify/styles/theme.css";
+@import "@geminexus/reactify/styles/base.css";
+
+/*
+ * Tema do playground vazio. A marca e as famílias vêm do `createKit`
+ * (kit.ts); aqui ficam os tokens que a config não cobre.
+ */
+:root {
+  /* A Inter carrega só 400, 500 e 600: o negrito do kit cai no 600, sem peso
+     sintético. */
+  --font-weight-bold: 600;
+
+  /* A Anton só tem o peso 400: os papéis que a usam ficam nele. */
+  --text-heading--font-weight: 400;
+  --text-display--font-weight: 400;
+}
+
+/* Barra de rolagem fina e quase preta, sobre trilho transparente. Na camada
+   `base`: a peça do kit que esconde a própria barra continua escondendo. */
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: oklch(0.2 0 0) transparent;
+  }
+}
