@@ -3,6 +3,22 @@ import { cn } from "./utils";
 
 type Dict = Record<string, unknown>;
 
+/**
+ * As chaves que o `itemProps` do app nunca troca, em toda peça: o papel, o
+ * foco, o motivo do desabilitado (`aria-describedby` aponta a dica do kit), o
+ * nome da parte (`data-slot`) e o estado comum (`data-variant`,
+ * `data-disabled`). Cada peça soma as dela (`aria-current`, `data-active`…).
+ */
+export const itemOwnedBaseKeys = [
+  "role",
+  "tabIndex",
+  "aria-disabled",
+  "aria-describedby",
+  "data-slot",
+  "data-variant",
+  "data-disabled",
+] as const;
+
 function isHandlerKey(key: string): boolean {
   return /^on[A-Z]/.test(key);
 }
@@ -12,9 +28,10 @@ function isHandlerKey(key: string): boolean {
  * um item: o kit vence nos atributos que ele põe; `className` e `style`
  * somam; os eventos encadeiam, o do kit primeiro (o `preventDefault` do
  * desabilitado age antes e o app vê o resultado). `undefined` do kit não
- * apaga o valor do app. As chaves de `owned` (o estado do item, como
- * `aria-current` e os `data-*` dos `States`) nunca vêm do app, mesmo quando o
- * kit não as põe. Interno: a navegação e as ações passam por aqui.
+ * apaga o valor do app. As chaves de `itemOwnedBaseKeys` e as de `owned` (o
+ * estado da peça, como `aria-current` e os `data-*` dos `States`) nunca vêm do
+ * app, mesmo quando o kit não as põe. Interno: a navegação e as ações passam
+ * por aqui.
  */
 export function mergeItemProps<K extends Dict>(
   kit: K,
@@ -23,6 +40,7 @@ export function mergeItemProps<K extends Dict>(
 ): K & ItemDomProps {
   if (!user) return kit as K & ItemDomProps;
   const merged: Dict = { ...user };
+  for (const key of itemOwnedBaseKeys) delete merged[key];
   for (const key of owned) delete merged[key];
   for (const [key, value] of Object.entries(kit)) {
     const mine = (user as Dict)[key];

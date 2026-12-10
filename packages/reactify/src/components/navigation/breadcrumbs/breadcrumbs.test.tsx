@@ -239,6 +239,19 @@ describe("Breadcrumbs: rótulo em nó e itemProps", () => {
     );
   });
 
+  it("itemProps não troca o data-slot nem o aria-describedby do nível", () => {
+    render(
+      <Breadcrumbs
+        items={items}
+        itemProps={() => ({ "data-slot": "do-app", "aria-describedby": "dica-do-app" })}
+      />,
+    );
+
+    const link = screen.getByRole("link", { name: "Clientes" });
+    expect(link).toHaveAttribute("data-slot", "breadcrumbs-link");
+    expect(link).not.toHaveAttribute("aria-describedby");
+  });
+
   it("itemProps soma classe e encadeia o evento, mas não muda aria-current", async () => {
     const onClick = vi.fn();
     render(

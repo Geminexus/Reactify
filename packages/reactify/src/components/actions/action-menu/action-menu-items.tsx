@@ -29,14 +29,7 @@ export type ActionMenuItemsPart = "item" | "icon" | "reason" | "separator";
 export type ActionMenuItemsSlot = "action-menu" | "context-menu";
 
 // Os atributos de estado do item são do kit: o `itemProps` não os troca.
-const actionOwnedKeys = [
-  "role",
-  "tabIndex",
-  "aria-disabled",
-  "aria-busy",
-  "data-variant",
-  "data-disabled",
-] as const;
+const actionOwnedKeys = ["aria-busy"] as const;
 
 interface ItemsProps {
   classNames?: ClassNames<ActionMenuItemsPart>;

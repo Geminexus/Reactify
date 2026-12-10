@@ -138,9 +138,13 @@ export type SlotProps<M> = { [K in keyof M]?: Partial<M[K]> };
 /**
  * Props do elemento interativo de um item (a aba, o item do menu, o botão da
  * barra), que o `itemProps` de uma peça devolve: eventos, `data-*`, `aria-*`,
- * `className` e `style`. O kit vence nos atributos que ele mesmo põe (`role`,
- * `aria-*` de estado, `tabIndex`, os `data-*` dos `States`); `className` e
- * `style` somam; os eventos encadeiam, o do kit primeiro e o seu depois.
+ * `className` e `style`. O kit vence nos atributos que ele mesmo põe; em toda
+ * peça, `role`, `tabIndex`, `aria-disabled`, `aria-describedby`, `data-slot`,
+ * `data-variant` e `data-disabled` nunca vêm do app, e cada peça soma o
+ * estado dela (`aria-current`, `aria-selected`, os `data-*` dos `States`).
+ * `className` soma; `style` soma por propriedade, e a do kit vence no
+ * conflito (a posição e o tamanho que ele calcula). Os eventos encadeiam, o
+ * do kit primeiro e o seu depois.
  *
  * @example
  * itemProps={(action) => ({ "data-testid": `acao-${action.id}`, onPointerEnter: preload })}
