@@ -7,7 +7,6 @@ import {
   Chip,
   DataTable,
   Dialog,
-  Image,
   ListItem,
   Page,
   RadioField,
@@ -21,6 +20,7 @@ import {
   type ColumnConfig,
 } from "@geminexus/reactify";
 
+import { AppOnly } from "../app-only";
 import { useLista } from "../app-state";
 import {
   albums,
@@ -82,8 +82,18 @@ function HeroCard({ song }: { song: Song }): ReactElement {
     <Card
       variant="flat"
       layout={{ base: "vertical", md: "horizontal" }}
-      media={<Image alt="" aspect="video" />}
-      title={song.title}
+      media={<SongCover hue={song.hue} size="2xl" aspect="video" />}
+      // Título em cartaz: o `title` aceita nó, com o papel de display.
+      title={<span className="text-display">{song.title}</span>}
+      // Sobretítulo acima do título: o `slots.header` com o padrão do kit.
+      slots={{
+        header: (_vars, renderDefault) => (
+          <Stack gap="xs">
+            <span className="text-label">Nº 1 mais cantada</span>
+            {renderDefault()}
+          </Stack>
+        ),
+      }}
       subtitle={`${song.artist} · ${formatNumber("compact", song.plays)} cantadas`}
       headingLevel={2}
       actions={
@@ -92,7 +102,6 @@ function HeroCard({ song }: { song: Song }): ReactElement {
         </Button>
       }
     >
-      <span className="text-label">Nº 1 mais cantada</span>
       <Stack direction="horizontal" gap="sm" align="center">
         <Chip size="md" variant="tonal" color="primary">
           {label}
@@ -107,13 +116,26 @@ const tableColumns: ColumnConfig<Song>[] = [
   {
     id: "title",
     header: "Título",
+    priority: 1,
     accessor: (s) => s.title,
     cell: (s) => (
-      <ListItem title={s.title} description={s.artist} cover={<SongCover />} density="compact" />
+      <ListItem
+        title={s.title}
+        description={s.artist}
+        cover={<SongCover hue={s.hue} />}
+        density="compact"
+      />
     ),
   },
-  { id: "album", header: "Álbum", accessor: (s) => s.album, priority: 2 },
-  { id: "plays", header: "Cantadas", type: "number", format: "compact", accessor: (s) => s.plays },
+  { id: "album", header: "Álbum", accessor: (s) => s.album, priority: 3 },
+  {
+    id: "plays",
+    header: "Cantadas",
+    type: "number",
+    format: "compact",
+    accessor: (s) => s.plays,
+    priority: 2,
+  },
   {
     id: "time",
     header: "Tempo",
@@ -125,6 +147,7 @@ const tableColumns: ColumnConfig<Song>[] = [
   {
     id: "code",
     header: "Código",
+    priority: 1,
     type: "custom",
     sortable: false,
     align: "end",
@@ -133,6 +156,7 @@ const tableColumns: ColumnConfig<Song>[] = [
   {
     id: "fav",
     header: "Favorito",
+    priority: 2,
     type: "custom",
     sortable: false,
     cell: (s) => <FavoriteButton song={s} />,
@@ -197,7 +221,7 @@ function TopAlbums(): ReactElement {
             <Card
               variant="plain"
               href={`/busca?q=${encodeURIComponent(b.title)}`}
-              media={<Image alt="" aspect="square" />}
+              media={<SongCover hue={b.hue} size="2xl" />}
               title={b.title}
               subtitle={`${b.artist} · ${b.year}`}
             />
@@ -289,6 +313,10 @@ export function HomeScreen(): ReactElement {
         <TopArtists />
         <TopAlbums />
         <SuggestCard />
+        <AppOnly icon="party" name="botão flutuante da sala">
+          O botão de confete que abre a sala de festa flutua sobre o app e se arrasta; fica com o
+          app.
+        </AppOnly>
       </Stack>
       <SystemPicker open={pickerOpen} onOpenChange={setPickerOpen} />
     </Page>

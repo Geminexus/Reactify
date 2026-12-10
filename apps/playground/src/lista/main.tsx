@@ -28,7 +28,8 @@ function ListaPage({ location }: { location: string }): ReactElement {
   if (path === "/onde") return <WhereScreen />;
   if (path === "/favoritos") return <FavoritesScreen />;
   if (path === "/perfil") return <ProfileScreen />;
-  if (path === "/sala") return <SalaScreen />;
+  if (path === "/sala")
+    return <SalaScreen account={queryOf(location, "conta") ? "Marina Souza" : undefined} />;
   if (path === "/busca") return <SearchScreen query={queryOf(location, "q")} />;
   return <HomeScreen />;
 }

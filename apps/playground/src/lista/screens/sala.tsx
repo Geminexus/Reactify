@@ -7,8 +7,8 @@ import {
   Button,
   Card,
   Chip,
+  confirm,
   Dialog,
-  Image,
   List,
   ListItem,
   ListItemActions,
@@ -32,8 +32,14 @@ import { Icon } from "../icons";
 import { FavoriteButton, SongCover } from "../song-parts";
 
 /** Entrada pelo QR: o nome na fila e o "Entrar na sala". */
-function EntryForm({ onEnter }: { onEnter: (name: string) => void }): ReactElement {
-  const [name, setName] = useState<string | undefined>();
+function EntryForm({
+  account,
+  onEnter,
+}: {
+  account?: string;
+  onEnter: (name: string) => void;
+}): ReactElement {
+  const [name, setName] = useState<string | undefined>(account);
   return (
     <Page title="Sala de festa" description="Você escaneou o QR da TV">
       <Stack gap="lg">
@@ -62,14 +68,22 @@ function EntryForm({ onEnter }: { onEnter: (name: string) => void }): ReactEleme
             />
           </Stack>
         </Card>
-        <TextField
-          label="Seu nome na fila"
-          placeholder="Como o pessoal te chama"
-          hint="Aparece ao lado das músicas que você colocar na fila."
-          value={name}
-          onChange={setName}
-          counter={20}
-        />
+        {account ? (
+          <ListItem
+            media={<Avatar name={account} />}
+            title={`Você entra como ${account}`}
+            description="O nome do seu perfil aparece ao lado das músicas que você pedir."
+          />
+        ) : (
+          <TextField
+            label="Seu nome na fila"
+            placeholder="Como o pessoal te chama"
+            hint="Aparece ao lado das músicas que você colocar na fila."
+            value={name}
+            onChange={setName}
+            counter={20}
+          />
+        )}
         <Stack direction={{ base: "vertical", sm: "horizontal" }} gap="sm">
           <Button
             variant="flat"
@@ -136,7 +150,7 @@ function SongPicker({
                 <ListItem
                   title={s.title}
                   description={`${s.artist} · código ${s.codes.raf}`}
-                  cover={<SongCover />}
+                  cover={<SongCover hue={s.hue} />}
                   actions={
                     <Button
                       variant={inQueue ? "outlined" : "flat"}
@@ -227,7 +241,7 @@ function QueueList({ entries }: { entries: ReadonlyArray<QueueEntry> }): ReactEl
 function Room({ guest, onLeave }: { guest: string; onLeave: () => void }): ReactElement {
   const [entries, setEntries] = useState<ReadonlyArray<QueueEntry>>(initialQueue);
   const [bell, setBell] = useState(false);
-  const [turn, setTurn] = useState<"none" | "next">("none");
+  const [turn, setTurn] = useState<"none" | "next" | "now">("none");
   const { formatPlural } = useFormat();
   const now = songById(room.nowPlaying.songId);
   const queued = new Set(entries.map((e) => e.songId));
@@ -276,9 +290,40 @@ function Room({ guest, onLeave }: { guest: string; onLeave: () => void }): React
               Fique perto da TV: a próxima música é a sua.
             </Alert>
           ) : null}
+          {turn === "now" ? (
+            <Alert
+              tone="success"
+              title="É a sua vez!"
+              actions={
+                <>
+                  <Button variant="flat" color="primary" onClick={() => setTurn("none")}>
+                    Vou cantar
+                  </Button>
+                  <Button
+                    variant="text"
+                    onClick={async () => {
+                      const ok = await confirm({
+                        title: "Passar a vez?",
+                        description: "O próximo canta agora e a sua música vem logo depois dele.",
+                        confirmLabel: "Passar",
+                      });
+                      if (ok) {
+                        setTurn("next");
+                        toast("Você passou a vez");
+                      }
+                    }}
+                  >
+                    Passar a vez
+                  </Button>
+                </>
+              }
+            >
+              Vá até o microfone. Sua música já está tocando.
+            </Alert>
+          ) : null}
           <Card
             layout="horizontal"
-            media={<Image alt="" aspect="square" />}
+            media={<SongCover hue={now.hue} size="xl" />}
             title={now.title}
             subtitle={`${now.artist} · ${room.nowPlaying.who}`}
             headerActions={<FavoriteButton song={now} />}
@@ -314,8 +359,8 @@ function Room({ guest, onLeave }: { guest: string; onLeave: () => void }): React
               ))}
             </AvatarGroup>
           </Card>
-          <Button variant="text" onClick={() => setTurn("next")}>
-            Protótipo: simular que chegou a minha vez
+          <Button variant="text" onClick={() => setTurn(turn === "next" ? "now" : "next")}>
+            Simular a minha vez
           </Button>
         </Stack>
       </SplitLayout>
@@ -323,8 +368,8 @@ function Room({ guest, onLeave }: { guest: string; onLeave: () => void }): React
   );
 }
 
-export function SalaScreen(): ReactElement {
+export function SalaScreen({ account }: { account?: string }): ReactElement {
   const [guest, setGuest] = useState<string | null>(null);
-  if (!guest) return <EntryForm onEnter={setGuest} />;
+  if (!guest) return <EntryForm account={account} onEnter={setGuest} />;
   return <Room guest={guest} onLeave={() => setGuest(null)} />;
 }
