@@ -420,9 +420,11 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `ActionBar` | As ações de uma página, de um painel ou de uma seleção: a principal sempre à vista e o resto recolhido em “Mais ações” quando falta largura. | `@geminexus/reactify` |
 | `ActionMenu` | As ações de uma linha ou de um cartão atrás das reticências (ou de um botão seu). Diz por que a ação está bloqueada e confirma antes de destruir. | `@geminexus/reactify` |
 | `Alert` | Aviso fixo na página, com ícone e texto em cada tom: o que aconteceu, o próximo passo e, se preciso, as ações. | `@geminexus/reactify` |
-| `AppBar` | A barra do topo da casca: botão de menu, marca, título, uma busca no meio e as ações à direita. | `@geminexus/reactify` |
+| `AppBar` | A barra do topo da casca: botão de menu, marca, navegação em linha, título, uma busca no meio e as ações à direita. | `@geminexus/reactify` |
 | `AppShell` | A casca da tela: barra do topo, painéis laterais, conteúdo e a navegação do celular, numa grade só. | `@geminexus/reactify` |
 | `AutocompleteField` | Busca entre muitas opções enquanto digita, sem caixa nem acento. | `@geminexus/reactify` |
+| `Avatar` | Foto de uma pessoa ou marca, com as iniciais do nome de reserva sem imagem, enquanto carrega e se falhar. Tem anel, marca no canto e o grupo com +N. | `@geminexus/reactify` |
+| `AvatarGroup` | Avatares lado a lado, cada um entrando um quarto do lado sobre o anterior. | `@geminexus/reactify` |
 | `BottomNav` | A navegação do celular: uma pílula fixa no pé da tela com os links, ações e grupos `mobile` da mesma config da Drawer. | `@geminexus/reactify` |
 | `Breadcrumbs` | A trilha até a página atual, a partir de links prontos. Recolhe o meio num menu quando é longa e mostra o nome inteiro do nível cortado. | `@geminexus/reactify` |
 | `Button` | Dispara uma ação ou leva a outra página. Diz por que está desabilitado, mostra o carregando e confirma antes de destruir. | `@geminexus/reactify` |
@@ -448,6 +450,8 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `FormDialog` | O FormBuilder num diálogo: abre pelo gatilho, envia e fecha, faz etapas e pergunta antes de perder o que foi digitado. | `@geminexus/reactify` |
 | `FormSections` | As seções e a grade do FormBuilder dentro do formulário do app: o `useForm`, o envio e o botão continuam dele. | `@geminexus/reactify` |
 | `FormSubmitError` | O erro do envio: lançado no `onSubmit`, mostra a falha do servidor no campo de mesmo `name` ou no topo do formulário. | `@geminexus/reactify` |
+| `Highlight` | O termo em destaque fora do campo, sem caixa nem acento: “cafe” marca “Café”. | `@geminexus/reactify` |
+| `Image` | Imagem com a caixa reservada antes de carregar, entrada suave e uma reserva no mesmo tamanho quando não há foto ou ela falha. | `@geminexus/reactify` |
 | `KitDefaults` | Padrões de props para uma área da tela: uma barra de ações compacta, um formulário com campos `outlined`. | `@geminexus/reactify` |
 | `KitProvider` | A fronteira do kit com o app: idioma, moeda, link do router, rota ativa, tela do celular e padrões de props, num provider só na raiz. | `@geminexus/reactify` |
 | `List` | Registros em linhas ou em grade de cartões, com mídia, carimbo, ações e destino, os estados de carregando, vazio e erro e a rolagem infinita (`hasMore` e `onEndReached`). | `@geminexus/reactify` |
@@ -468,6 +472,9 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `RadioField` | Poucas opções, todas à vista, cada uma com uma linha de apoio. | `@geminexus/reactify` |
 | `Row` | Grade de 12 colunas: a `Row` é a linha, cada `Col` diz a largura por breakpoint, e o `Container` limita e centra a página. | `@geminexus/reactify` |
 | `SaveBar` | A barra arredondada de alterações não salvas, com Descartar e Salvar (desce para uma segunda linha quando o texto não cabe), presa ao pé (ou ao topo) da área que rola. | `@geminexus/reactify` |
+| `ScrollRow` | Fileira que rola na horizontal: chips, avatares, cards e capas, com setas nas pontas, gesto, esmaecimento e seleção opcional. | `@geminexus/reactify` |
+| `ScrollRowItem` | Dá valor e estado a um item. | `@geminexus/reactify` |
+| `SearchField` | Busca de texto livre com sugestões: Enter busca o que foi digitado, e as sugestões são atalhos (link, ação ou preencher e buscar). | `@geminexus/reactify` |
 | `SecretField` | Senha e chave de acesso: o texto fica oculto e `revealable` põe o botão de mostrar. | `@geminexus/reactify` |
 | `SelectField` | Uma opção (ou várias, com `multiple`) de uma lista curta fora do `FormBuilder`. | `@geminexus/reactify` |
 | `Skeleton` | O lugar do conteúdo enquanto ele carrega, com a forma dele: texto, lista, cartão, tabela ou avatar. | `@geminexus/reactify` |
@@ -538,6 +545,14 @@ import { AppBar, AppShell, Drawer } from "@geminexus/reactify";
 >
   <Tela caminho="/pedidos" />
 </AppShell>
+```
+
+#### Avatar
+
+```tsx
+import { Avatar } from "@geminexus/reactify";
+
+<Avatar name="Maria da Silva" src={cliente.foto} size="lg" />
 ```
 
 #### BottomNav
@@ -614,6 +629,7 @@ import { ChipGroup } from "@geminexus/reactify";
   defaultValue={["separacao"]}
   filter
   multiple
+  size="md"
 />
 ```
 
@@ -760,6 +776,20 @@ import { FormSubmitError } from "@geminexus/reactify";
 throw new FormSubmitError({ fieldErrors: { sku: "SKU já cadastrado" }, formError: "Revise o produto." });
 ```
 
+#### Image
+
+```tsx
+import { Image } from "@geminexus/reactify";
+
+<Image
+  src={produto.foto}
+  alt="Caneca de cerâmica 350 ml"
+  className="w-48"
+  aspect="square"
+  rounded="xl"
+/>
+```
+
 #### KitProvider
 
 ```tsx
@@ -876,6 +906,35 @@ import { Col, Row } from "@geminexus/reactify";
 import { SaveBar } from "@geminexus/reactify";
 
 <SaveBar dirty={dirty} onSave={save} onDiscard={reset} />
+```
+
+#### ScrollRow
+
+```tsx
+import { Chip, ScrollRow, ScrollRowItem } from "@geminexus/reactify";
+
+<ScrollRow label="Categorias" defaultValue="Todas">
+  {categorias.map((nome) => (
+    <ScrollRowItem key={nome} value={nome}>
+      {({ selected, select }) => (
+        <Chip selected={selected} onClick={select}>{nome}</Chip>
+      )}
+    </ScrollRowItem>
+  ))}
+</ScrollRow>
+```
+
+#### SearchField
+
+```tsx
+import { SearchField } from "@geminexus/reactify";
+
+<SearchField
+  label="Buscar produtos"
+  items={suggestions}
+  filter={true}
+  onSubmit={(text) => navigate(`/busca?q=${encodeURIComponent(text)}`)}
+/>
 ```
 
 #### SelectField
@@ -1693,20 +1752,24 @@ página de API marca "aceita breakpoint". Hoje (lista gerada da API pelo
 
 - `align`: Row, Stack
 - `alignSelf`: Col
+- `arrows`: ScrollRow
+- `aspect`: Image
+- `bleed`: ScrollRow
 - `block`: Button
 - `cols`: Col
 - `columns`: List
 - `density`: Alert, ButtonToggle, Card, Chip, ChipGroup, DataTable, List, ListItem, Pagination, TableFilters
 - `direction`: Stack, Tabs
 - `fieldColumns`: TableFilters
-- `gap`: Row, Stack
+- `gap`: Row, ScrollRow, Stack
 - `iconOnly`: ButtonToggle
 - `justify`: Row, Stack
 - `layout`: Card, List, Pagination, Stepper
 - `mode`: Drawer
 - `offset`: Col
 - `order`: Col
-- `size`: Button, Dialog, FormDialog
+- `size`: Avatar, AvatarGroup, Button, Chip, ChipGroup, Dialog, FormDialog
+- `swipe`: ScrollRow
 
 <!-- /gerado -->
 
