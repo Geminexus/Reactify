@@ -227,6 +227,7 @@ describe("mensagens pt-BR com contagem", () => {
   const m = defaultMessages;
 
   it("fileTooMany", () => {
+    expect(m.fileTooMany(0)).toBe("Envie no máximo 0 arquivos.");
     expect(m.fileTooMany(1)).toBe("Envie só um arquivo.");
     expect(m.fileTooMany(2)).toBe("Envie no máximo 2 arquivos.");
     expect(m.fileTooMany(1000)).toBe("Envie no máximo 1.000 arquivos.");

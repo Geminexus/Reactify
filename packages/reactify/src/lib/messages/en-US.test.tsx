@@ -129,6 +129,7 @@ describe("enUSMessages com contagem", () => {
   const m = enUSMessages;
 
   it("fileTooMany", () => {
+    expect(m.fileTooMany(0)).toBe("Send at most 0 files.");
     expect(m.fileTooMany(1)).toBe("Send only one file.");
     expect(m.fileTooMany(2)).toBe("Send at most 2 files.");
     expect(m.fileTooMany(1000)).toBe("Send at most 1,000 files.");

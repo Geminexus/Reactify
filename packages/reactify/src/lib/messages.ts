@@ -572,7 +572,11 @@ export const defaultMessages: KitMessages = {
   fileTooMany: (max) =>
     formatPlural(
       max,
-      { one: "Envie só um arquivo.", other: "Envie no máximo # arquivos." },
+      {
+        0: "Envie no máximo # arquivos.",
+        one: "Envie só um arquivo.",
+        other: "Envie no máximo # arquivos.",
+      },
       "pt-BR",
     ),
   fileUploading: (name) => `Enviando ${name}`,
@@ -619,7 +623,11 @@ export const defaultMessages: KitMessages = {
   tableSummary: (total, filters) => {
     const items = formatPlural(total, { 0: "# itens", one: "# item", other: "# itens" }, "pt-BR");
     if (filters === 0) return items;
-    const filterCount = formatPlural(filters, { one: "# filtro", other: "# filtros" }, "pt-BR");
+    const filterCount = formatPlural(
+      filters,
+      { 0: "# filtros", one: "# filtro", other: "# filtros" },
+      "pt-BR",
+    );
     return `${items} · ${filterCount}`;
   },
   columns: "Colunas",
