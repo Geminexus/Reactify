@@ -176,10 +176,10 @@ export function SaveBar(allProps: SaveBarProps) {
     <div
       role="region"
       aria-label={messages.unsavedChangesLabel}
+      {...rest}
       data-slot="save-bar"
       data-placement={placement}
       data-saving={saving || undefined}
-      {...rest}
       style={{ ...offsetStyles[placement], ...style }}
       className={cn(
         "motion-rise-in sticky z-10 flex max-w-full flex-wrap items-center gap-x-3 gap-y-2 rounded-3xl border border-border bg-card py-2 ps-4 pe-2 text-card-foreground shadow-md",

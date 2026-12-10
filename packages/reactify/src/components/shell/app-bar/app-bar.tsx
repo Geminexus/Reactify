@@ -193,9 +193,9 @@ export function AppBar(allProps: AppBarProps) {
 
   return (
     <header
+      {...rest}
       data-slot="app-bar"
       data-variant={resolved}
-      {...rest}
       className={cn(
         "flex items-center gap-3 text-card-foreground",
         variantClass[resolved],

@@ -192,9 +192,9 @@ export function ToastCard({
   });
   return (
     <div
+      {...rest}
       data-slot="toast"
       data-tone={tone}
-      {...rest}
       className={cn(
         // `font-sans`: o host do sonner fixa a fonte do sistema.
         "flex items-start gap-3 rounded-xl border border-border bg-popover p-4 font-sans text-ui text-popover-foreground shadow-lg",

@@ -311,9 +311,6 @@ export function Confirmation(allProps: ConfirmationProps): ReactElement {
     <>
       {trigger && withOpenOnClick(trigger, () => setOpen(true), open)}
       <Dialog
-        // A raiz é a da confirmação (o `Dialog` marcaria `dialog`); as partes de
-        // dentro seguem as do `Dialog`, a subpeça.
-        data-slot="confirmation"
         {...rootProps}
         {...mergeSlotProps<DialogProps>(
           {
@@ -324,6 +321,9 @@ export function Confirmation(allProps: ConfirmationProps): ReactElement {
           },
           slotProps?.dialog,
         )}
+        // A raiz é a da confirmação (o `Dialog` marcaria `dialog`); as partes de
+        // dentro seguem as do `Dialog`, a subpeça.
+        data-slot="confirmation"
         open={open}
         onOpenChange={(next) => (next ? setOpen(true) : run.requestClose())}
         title={named(slots?.title, title)}

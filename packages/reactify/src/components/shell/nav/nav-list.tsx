@@ -175,9 +175,9 @@ export function NavList(allProps: NavListProps) {
   const { activeId } = useNavActive(nav, ownActiveId, { useShellNav: false });
   return (
     <nav
-      data-slot="nav-list"
       aria-label={label ?? messages.mainNavigation}
       {...rest}
+      data-slot="nav-list"
       className={cn("flex flex-col", resolvePartClass(classNames?.nav, idle), className)}
     >
       {nav.map((section) => (

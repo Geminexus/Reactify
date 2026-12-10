@@ -211,3 +211,17 @@ describe("Alert classNames", () => {
     );
   });
 });
+
+describe("Alert atributos da raiz", () => {
+  it("os data-* de estado do kit vencem os do app na raiz", () => {
+    const appProps = { "data-tone": "success", "data-slot": "meu-aviso" };
+    render(
+      <Alert tone="danger" title="Falha no envio" {...appProps}>
+        A fatura não foi enviada.
+      </Alert>,
+    );
+    const root = screen.getByRole("alert");
+    expect(root).toHaveAttribute("data-tone", "danger");
+    expect(root).toHaveAttribute("data-slot", "alert");
+  });
+});
