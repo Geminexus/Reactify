@@ -21,7 +21,12 @@
  *   breakpoint (`md:text-heading`), e a família e a caixa valem então em toda
  *   largura. O papel posto num descendente (`[&_code]:text-code`,
  *   `**:[[cmdk-group-heading]]:text-label`, `*:text-label`) fica de fora: a
- *   caixa e a família não descem para a peça inteira.
+ *   caixa e a família não descem para a peça inteira. A mesma exclusão
+ *   (`]:text-R`) deixa de fora as variantes com colchete do próprio elemento
+ *   (`data-[state=open]:`, `aria-[…]:`, `max-[600px]:`, `@[30rem]:`): nelas, o
+ *   app soma o utilitário (`uppercase`, `font-display`). Já as variantes de
+ *   pseudo-elemento (`placeholder:`, `before:`, `after:`, `file:`, `marker:`)
+ *   casam e põem a caixa e a família no próprio elemento.
  * - Fora da regra: `font-weight` (o navegador dá negrito a `strong`, `b` e
  *   `th`, e o papel sem peso não pode apagar isso), `letter-spacing` (o
  *   utilitário já o dá, por breakpoint) e a família dos papéis sem família
