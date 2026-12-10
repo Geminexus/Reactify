@@ -408,3 +408,252 @@ export function songById(id: string): Song {
   if (!found) throw new Error(`Música desconhecida: ${id}`);
   return found;
 }
+
+// ── Permissões, papéis, casas e pacotes (Administração) ────────────────────
+
+export type Level = "global" | "tenant" | "establishment";
+
+export const levelLabel: Record<Level, string> = {
+  global: "Plataforma",
+  tenant: "Casa",
+  establishment: "Bar",
+};
+
+export interface Permission {
+  code: string;
+  label: string;
+  description: string;
+  /** Níveis onde cabe: g = plataforma, t = casa, e = bar. */
+  levels: string;
+}
+
+export const permissionGroups: ReadonlyArray<{
+  id: string;
+  label: string;
+  items: ReadonlyArray<Permission>;
+}> = [
+  {
+    id: "plataforma",
+    label: "Plataforma",
+    items: [
+      {
+        code: "user:read",
+        label: "Ver contas",
+        description: "Lista e abre as contas das pessoas",
+        levels: "g",
+      },
+      {
+        code: "user:manage",
+        label: "Gerir contas",
+        description: "Criar, editar, desativar e convidar",
+        levels: "g",
+      },
+      {
+        code: "tenant:create",
+        label: "Criar casas",
+        description: "Cadastrar uma casa nova",
+        levels: "g",
+      },
+      {
+        code: "branding:update",
+        label: "Mudar a marca",
+        description: "Nome e cores da casa",
+        levels: "gt",
+      },
+    ],
+  },
+  {
+    id: "equipe",
+    label: "Equipe e acessos",
+    items: [
+      {
+        code: "member:manage",
+        label: "Gerir equipe",
+        description: "Dar e tirar papéis de pessoas",
+        levels: "gte",
+      },
+      {
+        code: "role:manage",
+        label: "Gerir papéis",
+        description: "Criar e editar papéis",
+        levels: "gte",
+      },
+      {
+        code: "grant:manage",
+        label: "Gerir concessões",
+        description: "Repassar permissões da casa para os bares",
+        levels: "gt",
+      },
+    ],
+  },
+  {
+    id: "maquinas",
+    label: "Máquinas",
+    items: [
+      {
+        code: "machine:read",
+        label: "Ver máquinas",
+        description: "Situação, fila e histórico",
+        levels: "gte",
+      },
+      {
+        code: "machine:pair",
+        label: "Parear e mover máquinas",
+        description: "Cadastrar, renomear, trocar de bar e desconectar",
+        levels: "gte",
+      },
+      {
+        code: "machine:credit",
+        label: "Dar crédito",
+        description: "Lançar crédito na máquina",
+        levels: "gte",
+      },
+      {
+        code: "machine:courtesy",
+        label: "Dar cortesia",
+        description: "Crédito grátis, com motivo",
+        levels: "gte",
+      },
+      {
+        code: "machine:queue-manage",
+        label: "Reordenar e tirar da fila",
+        description: "Mudar a ordem ou remover músicas",
+        levels: "gte",
+      },
+    ],
+  },
+];
+
+export interface Role {
+  id: string;
+  name: string;
+  level: Level;
+  owner: string;
+  system?: boolean;
+  perms: ReadonlyArray<string>;
+}
+
+export const roleList: ReadonlyArray<Role> = [
+  {
+    id: "r0",
+    name: "Administrador da plataforma",
+    level: "global",
+    owner: "Plataforma",
+    system: true,
+    perms: ["*"],
+  },
+  {
+    id: "r1",
+    name: "Dono da casa",
+    level: "tenant",
+    owner: "Plataforma",
+    perms: [
+      "member:manage",
+      "role:manage",
+      "grant:manage",
+      "branding:update",
+      "machine:read",
+      "machine:pair",
+      "machine:credit",
+      "machine:courtesy",
+      "machine:queue-manage",
+    ],
+  },
+  {
+    id: "r2",
+    name: "Gerente de bar",
+    level: "establishment",
+    owner: "Plataforma",
+    perms: [
+      "member:manage",
+      "machine:read",
+      "machine:credit",
+      "machine:courtesy",
+      "machine:queue-manage",
+    ],
+  },
+  {
+    id: "r3",
+    name: "Operador",
+    level: "establishment",
+    owner: "Casa Palco",
+    perms: ["machine:read", "machine:queue-manage"],
+  },
+  {
+    id: "r4",
+    name: "Caixa",
+    level: "establishment",
+    owner: "Bar do Palco",
+    perms: ["machine:read", "machine:credit"],
+  },
+];
+
+export interface Tenant {
+  id: string;
+  name: string;
+  domain: string;
+  systems: ReadonlyArray<CodeSystem>;
+  color: `#${string}`;
+  bars: number;
+  grants: ReadonlyArray<string>;
+}
+
+export const tenants: ReadonlyArray<Tenant> = [
+  {
+    id: "t1",
+    name: "Casa Palco",
+    domain: "palco.listademusicas.com.br",
+    systems: ["raf", "karaoke", "sustenido"],
+    color: "#0147cd",
+    bars: 2,
+    grants: [
+      "member:manage",
+      "role:manage",
+      "grant:manage",
+      "branding:update",
+      "machine:read",
+      "machine:pair",
+      "machine:credit",
+      "machine:courtesy",
+      "machine:queue-manage",
+    ],
+  },
+  {
+    id: "t2",
+    name: "Rede Microfone",
+    domain: "microfone.listademusicas.com.br",
+    systems: ["raf"],
+    color: "#7A3FD1",
+    bars: 1,
+    grants: ["member:manage", "machine:read", "machine:credit", "machine:courtesy"],
+  },
+];
+
+export const packages: ReadonlyArray<{
+  id: string;
+  name: string;
+  isDefault?: boolean;
+  perms: ReadonlyArray<string>;
+}> = [
+  { id: "p1", name: "Padrão", isDefault: true, perms: ["machine:read", "machine:credit"] },
+  {
+    id: "p2",
+    name: "Equipe do bar",
+    perms: [
+      "machine:read",
+      "machine:credit",
+      "machine:courtesy",
+      "machine:queue-manage",
+      "member:manage",
+    ],
+  },
+  { id: "p3", name: "Só leitura", perms: ["machine:read"] },
+];
+
+export const brandSwatches: ReadonlyArray<{ id: string; label: string; color: `#${string}` }> = [
+  { id: "azul", label: "Azul", color: "#0147cd" },
+  { id: "roxo", label: "Roxo", color: "#7A3FD1" },
+  { id: "verde", label: "Verde", color: "#0E7C66" },
+  { id: "laranja", label: "Laranja", color: "#C46A1A" },
+  { id: "vermelho", label: "Vermelho", color: "#B3263B" },
+];

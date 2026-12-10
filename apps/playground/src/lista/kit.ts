@@ -13,7 +13,9 @@ const defaults: KitDefaults = {
   Avatar: { size: "lg" },
   ScrollRow: { arrows: "auto", gap: "sm" },
   Card: { variant: "tonal" },
-  Page: { width: "full" },
+  // As ações do cabeçalho ficam à vista na linha do título (a barra mede o
+  // conteúdo; sem isto, recolhe tudo em "…").
+  Page: { width: "full", slotProps: { actionBar: { overflowBelow: false } } },
 };
 
 // Marca, raio e famílias: o tema da prova, num objeto só.

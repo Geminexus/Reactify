@@ -6,158 +6,222 @@ famílias; tokens de papel no `src/lista/theme.css`), `KitDefaults` e
 composição de peças. Regra seguida: nenhum `className` em peça do kit, nenhum
 seletor de `data-slot`, nenhum `!important`. O app usa `className` só para
 pôr um papel de texto do tema (`text-label`, `text-heading`, `text-display`,
-`text-title`) em elemento próprio.
+`text-title`) em elemento próprio, inclusive no `title` em nó do `Card`.
 
-Ficam no app, representados por um cartão "No app: …": mapa (Onde cantar),
-QR Code da sala (máquina em festa), botão flutuante arrastável da sala,
-campo de cor (Aparência) e reordenar a fila por arrasto (controle da máquina).
+Ficam no app, cada um marcado na tela com o cartão "No app: …" (`AppOnly`,
+com o ícone do item):
 
-Abrir: `make playground:up` e `http://localhost:16107/lista.html#/` (Lista),
-`#/sala`, `#/admin`, `#/admin/maquinas`, `#/admin/maquinas/m1`. Em `#/perfil`,
-"Simular sem conexão" mostra o `banner` do `AppShell`.
+| Item                               | Onde está o marcador                                                |
+| ---------------------------------- | ------------------------------------------------------------------- |
+| Botão flutuante arrastável da sala | Lista, Início (`#/`)                                                |
+| Mapa dos bares                     | Onde cantar (`#/onde`)                                              |
+| QR Code da sala                    | Administração, máquina em festa (`#/admin/maquinas/m1`)             |
+| Reordenar a fila por arrasto       | Administração, controle da máquina (`#/admin/maquinas/m1/controle`) |
+| Campo de cor livre                 | Administração, Aparência (`#/admin/aparencia`)                      |
+
+Abrir: `make playground:up` e `http://localhost:16107/lista.html#/`. Rotas:
+`#/`, `#/explorar`, `#/onde`, `#/favoritos`, `#/perfil`, `#/busca?q=rock`,
+`#/sala` (convidado) e `#/sala?conta=1` (com conta); `#/admin` (Pessoas),
+`#/admin/papeis`, `#/admin/papeis/r2`, `#/admin/papeis/novo`,
+`#/admin/concessoes`, `#/admin/clientes`, `#/admin/aparencia`,
+`#/admin/maquinas`, `#/admin/maquinas/m1`, `#/admin/maquinas/m1/controle` e
+`#/admin/maquinas/parear`. Em `#/perfil`, "Simular sem conexão" mostra o
+`banner` do `AppShell`.
 
 Cada item traz a tela, o que o canvas pede, o que o kit dá hoje e a porta
-genérica proposta. Ordem: impacto nas 19 pranchas.
+genérica proposta. A ordem segue o impacto nas 19 pranchas.
 
 ## Alto impacto
 
-1. **Rótulos da `BottomNav` quebram no meio da palavra (390).**
-   Tela: Lista (celular). Canvas: cinco abas com rótulo curto ("Início",
-   "Explorar", "Onde", "Favoritos", "Perfil"). Kit: com cinco itens e o
-   "Mais", "Início" vira "Iníci/o", "Favoritos" vira "Favorit/os"; não há
-   rótulo curto por item. Porta: rótulo nunca quebra palavra (corta com
-   reticências ou reduz o papel), mais `shortLabel` no `NavLink` para a
-   `BottomNav` e o rail.
+1. **Os rótulos da `BottomNav` quebram no meio da palavra (390).**
+   - Tela: Lista, no celular.
+   - Canvas: abas com rótulo curto de uma linha ("Início", "Explorar",
+     "Onde", "Favoritos"…). A sala abre pelo botão flutuante.
+   - Kit: com seis itens `mobile` (sem o "Mais"), sai "Iníci/o",
+     "Explo/rar" e "Favori/tos". O `wrap-anywhere` do rótulo quebra no meio
+     da palavra, e o item não tem rótulo curto. Com cinco itens e o "Mais"
+     (Sala sem `mobile`), o defeito era o mesmo. O "Mais" aparece sempre que a
+     drawer tem item fora da barra; no canvas, esses itens (Artistas,
+     Gêneros, Administração) ficam só no desktop.
+   - Porta:
+     - o rótulo quebra só entre palavras e, sem espaço, reduz o papel ou
+       corta com reticências;
+     - `shortLabel` no `NavLink` para a `BottomNav` e o rail;
+     - `more={false}` na `BottomNav`, para o app que dá outro caminho aos
+       itens que sobram.
 
-2. **Item do `ScrollRow` não tem largura própria.**
-   Telas: Lista (Artistas em alta, Álbuns). Canvas: cartões de largura fixa
-   (176 px artista, 150 px álbum). Kit: cada item mede o conteúdo; os
-   cartões saem de larguras diferentes e a capa quadrada muda de tamanho.
-   Porta: `itemWidth` (token ou valor CSS, por breakpoint) no `ScrollRow`,
-   com padrão em `KitDefaults.ScrollRow`.
+2. **O item do `ScrollRow` não tem largura própria.**
+   - Telas: Lista (Artistas em alta e Álbuns).
+   - Canvas: cartões de largura fixa (176 px no artista, 150 px no álbum).
+   - Kit: cada item mede o próprio conteúdo. Os cartões saem com larguras
+     diferentes, e a capa quadrada muda de tamanho de um item para o outro.
+   - Porta: `itemWidth` (token ou valor CSS, por breakpoint) no `ScrollRow`,
+     com padrão em `KitDefaults.ScrollRow`.
 
-3. **`meta` do `ListItem` só cabe uma linha.**
-   Telas: Lista (linha de música), Sala. Canvas: na ponta, o código grande
-   e o pacote embaixo. Kit: o `meta` mora na linha do título; com duas
-   linhas ele invade a descrição (as letras se sobrepõem). Hoje o pacote foi
-   para a descrição. Porta: a ponta ocupa as linhas do título e da
-   descrição (`meta` em coluna própria), ou `metaDescription` no item.
+3. **O `meta` do `ListItem` só cabe uma linha.**
+   - Telas: Lista (linha de música) e Sala.
+   - Canvas: na ponta, o código grande e o pacote embaixo.
+   - Kit: o `meta` mora na linha do título. Com duas linhas, invade a
+     descrição e as letras se sobrepõem. Hoje o pacote foi para a descrição.
+   - Porta: a ponta ocupa as linhas do título e da descrição (`meta` em
+     coluna própria), ou `metaDescription` no item.
 
-4. **As `actions` da `Page` vão sempre para o menu "…".**
-   Telas: Lista (Início), Sala. Canvas: o seletor do sistema ("RAF") e o
-   modo do app à vista, ao lado do título; o sino e o "Sair" na sala. Kit:
-   sem `primaryAction`, as ações ficam atrás de "…" até em 1440, numa linha
-   própria sob o título no celular. Porta: as ações seguem o recolhimento
-   da `ActionBar` (à vista enquanto cabem, `overflow`/`priority` por ação)
-   e ficam na linha do título.
+4. **O campo não tem largura própria numa fileira.**
+   - Telas: Administração (busca e "Filtros"; "Ver como" na barra).
+   - Canvas: a busca e o botão de filtros na mesma linha; o "Ver como" na
+     barra do topo.
+   - Kit: o campo convencional é `w-full`. A `Stack` horizontal quebra, e na
+     `AppBar` o seletor empurra o botão para baixo. Hoje o "Ver como" foi
+     para o rodapé da drawer.
+   - Porta: `width` no campo (`"auto"`, token ou valor por breakpoint) e
+     `labelPlacement: "hidden" | "inline"` para barras.
 
-5. **Campo sem largura própria numa fileira.**
-   Telas: Administração (busca + "Filtros"; "Ver como" na barra). Canvas:
-   busca e botão de filtros na mesma linha; o "Ver como" na barra do topo.
-   Kit: o campo convencional é `w-full` e a `Stack` horizontal quebra; na
-   `AppBar` o seletor empurra o botão para baixo. Hoje o "Ver como" foi para
-   o rodapé da drawer. Porta: `width` no campo (`"auto"`, token ou valor por
-   breakpoint) e `labelPlacement: "hidden" | "inline"` para barras.
-
-6. **Rótulo do campo sempre visível.**
-   Telas: Lista (busca), Sala (busca do catálogo), Administração. Canvas:
-   a busca em pílula sem rótulo, só o placeholder. Kit: `label` desenha o
-   texto acima; sem ele, o nome acessível vira o genérico "Buscar". Porta:
-   `hideLabel` (rótulo só para o leitor de tela), padrão por
-   `KitDefaults.SearchField`.
-
-7. **Capa de reserva sem cor por item.**
-   Telas: Lista, Sala (capas de música e álbum). Canvas: sem foto, a capa é
-   um fundo e uma forma no matiz do item. Kit: a reserva do `Image` é o
-   mesmo ícone cinza em toda capa. Porta: `fallbackColor` (tom do kit ou cor
-   CSS livre, como o `color` do `Avatar`) ou um preset de reserva gerado por
-   semente (`fallbackSeed`).
+5. **O rótulo do campo fica sempre visível.**
+   - Telas: Lista (busca), Sala (busca do catálogo) e Administração
+     (permissões, que repetem o título do cartão).
+   - Canvas: busca em pílula sem rótulo, só com o placeholder.
+   - Kit: o `label` desenha o texto acima do campo. Sem ele, o nome
+     acessível vira o genérico "Buscar".
+   - Porta: `hideLabel` (o rótulo só para o leitor de tela), com padrão por
+     `KitDefaults` em cada campo.
 
 ## Médio impacto
 
-8. **`Card` sem cabeçalho centrado nem título em cartaz.**
-   Telas: Lista (artista em alta, destaque "Nº 1"). Canvas: artista em
-   coluna, centrado; o título do destaque grande, na fonte de display. Kit:
-   o `Card` alinha à esquerda e o título é sempre o papel `title`. Porta:
-   `align: "start" | "center"` e `titleRole` (ou `size`) no `Card`.
+6. **O padrão da barra de ações da `Page` recolhe na linha do título.**
+   - Telas: Lista (Início) e Sala.
+   - Kit: a barra mede a própria largura. Na linha do título (caixa do
+     tamanho do conteúdo), sem `overflowBelow: false`, tudo vai para "…",
+     até em 1440. A prova resolve com `KitDefaults.Page.slotProps.actionBar.overflowBelow: false`,
+     porta que já existe. No celular, as ações descem para a linha de baixo,
+     como manda o kit.
+   - Porta: com `actionsPlacement="title"`, a `Page` passa
+     `overflowBelow: false` por padrão, como o `headerActions` do `Card` já
+     faz.
 
-9. **`Card` sem "sobretítulo" (eyebrow) nem `onClick`.**
-   Telas: Lista ("Nº 1 mais cantada"), Sala ("Tocando agora"). Canvas: o
-   rótulo em caixa alta acima do título; o cartão inteiro abre o detalhe na
-   mesma tela. Kit: o rótulo só cabe no corpo, depois do título; o cartão
-   inteiro só navega (`href`). Porta: `eyebrow` no `Card` (papel `label`) e
-   `onClick` com o mesmo botão esticado do `ListItem`.
+7. **O `Card` não centraliza nem abre na mesma tela.**
+   - Telas: Lista (artista em alta e o destaque "Nº 1").
+   - Canvas: o artista em coluna, centrado; o cartão inteiro abre o detalhe
+     na mesma tela.
+   - Kit: o `Card` alinha à esquerda e só navega por `href`. O título em
+     cartaz já sai com `title` em nó, e o sobretítulo, com `slots.header` e
+     `renderDefault` (usados na tela).
+   - Porta: `align: "start" | "center"` e `onClick` no `Card`, com o mesmo
+     botão esticado do `ListItem`.
 
-10. **`ListItem` por props não desenha a posição da `List ordered`.**
-    Telas: Lista (ranking), Sala (fila). Kit: o número sai só no `render`
-    por config ou compondo `ListItemPosition` à mão; com `title` por props,
-    some em silêncio. Hoje as linhas são compostas por partes. Porta: o
-    `ListItem` por props desenha a posição do contexto (e avisa em dev se
-    não der).
+8. **O `ListItem` por props não desenha a posição da `List ordered`.**
+   - Telas: Lista (ranking) e Sala (fila).
+   - Kit: o número sai só no `render` por config ou compondo
+     `ListItemPosition` à mão. Com `title` por props, some sem aviso. Hoje as
+     linhas são compostas por partes.
+   - Porta: o `ListItem` por props desenha a posição do contexto, ou avisa
+     em dev se não puder.
 
-11. **`Button` sem estado de alternância.**
-    Telas: Lista e Sala (favoritar), Sala (sino dos avisos). Canvas: coração
-    cheio quando marcado. Kit: o app passa `aria-pressed` nativo e troca o
-    ícone e a cor. Porta: `pressed`/`defaultPressed`/`onPressedChange` no
-    `Button` (pelo `useControllableState`), com `data-pressed` em
-    `buttonStates` e `pressedIcon`.
+9. **O `Button` não tem estado de alternância.**
+   - Telas: Lista e Sala (favoritar) e Sala (sino dos avisos).
+   - Canvas: o coração fica cheio quando marcado.
+   - Kit: o app passa o `aria-pressed` nativo e troca o ícone e a cor.
+   - Porta: `pressed`, `defaultPressed` e `onPressedChange` no `Button` (pelo
+     `useControllableState`), com `data-pressed` em `buttonStates` e
+     `pressedIcon`.
 
-12. **Papel "número em cartaz".**
-    Telas: Lista (código da música), Sala. Canvas: código na fonte de
-    display, tabular. Kit: `text-count` é pequeno e na fonte do texto;
-    `text-heading` serve no tamanho, mas sem `tabular-nums`. Porta: papel
-    `text-figure` (família de display, `tabular-nums`, tamanho por token),
-    o mesmo que o valor do `Metric` usa.
+10. **`global.rounded: "full"` arredonda a caixa do checkbox.**
+    - Tela: Administração (permissões de Papéis e Concessões).
+    - Kit: o padrão do app para pílulas vira círculo na caixa de marcar, e o
+      checkbox fica igual a um rádio.
+    - Porta: a caixa do checkbox limita o raio (no máximo `md`) ou ignora o
+      `rounded` global; o raio próprio fica em `KitDefaults.CheckboxField`.
 
-13. **`ButtonToggle` estoura a largura da drawer.**
-    Tela: Lista (desktop, "Sistema padrão" no rodapé da drawer). Kit: três
-    itens não cabem em 256 px e o último é cortado, sem rolagem nem quebra.
-    Porta: `block` (itens dividem a largura) e quebra/rolagem com sinal
-    quando não cabe.
+11. **Falta "marcar todas" no grupo de checkbox.**
+    - Tela: Administração (cada grupo de permissões).
+    - Canvas: uma caixa por grupo, com estado misto, e a contagem "3/5".
+    - Kit: o `CheckboxField` em grupo não tem a caixa mestre. O app usa um
+      botão "Marcar todas" e a contagem no subtítulo.
+    - Porta: `selectAll` (rótulo) no `CheckboxField` em grupo, com o estado
+      misto (`aria-checked="mixed"`).
 
-14. **Largura da `Drawer` `end`.**
-    Tela: Lista (detalhe da música no desktop). Canvas: painel de ~360 px.
-    Kit: a `Drawer` `end` usa a largura da navegação; o cabeçalho do cartão
-    do código quebra ("Código · RAF" em duas linhas). Porta: `width` na
-    `Drawer` (token ou valor CSS), com padrão por `KitDefaults.Drawer`.
+12. **Largura da `Drawer` `end`.**
+    - Tela: Lista (detalhe da música no desktop).
+    - Canvas: painel de cerca de 360 px.
+    - Kit: a `Drawer` `end` usa a largura da navegação, e o cabeçalho do
+      cartão do código quebra ("Código · RAF" em duas linhas).
+    - Porta: `width` na `Drawer` (token ou valor CSS), com padrão por
+      `KitDefaults.Drawer`.
 
-15. **Par rótulo/valor em texto.**
-    Telas: Sala (Máquina, Na sala agora), Administração (Situação, Último
-    acesso). Canvas: lista de pares chave/valor. Kit: o `Metric` só aceita
-    número; o app monta rótulo + valor com papéis soltos. Porta: peça
-    `DescriptionList` (`items: { label, value }[]`, em linha ou coluna por
-    breakpoint).
+13. **Par rótulo/valor em texto.**
+    - Telas: Sala (Máquina, Na sala agora) e Administração (Situação, Último
+      acesso).
+    - Canvas: lista de pares chave/valor.
+    - Kit: o `Metric` só aceita número, e o app monta o rótulo e o valor
+      com papéis soltos.
+    - Porta: peça `DescriptionList` (`items: { label, value }[]`, em linha ou
+      em coluna por breakpoint).
 
-16. **`Button` sem selo de contagem.**
-    Tela: Administração ("Filtros" com quantos estão ligados). Kit: o app
-    escreve "Filtros · 2" no rótulo. Porta: `badge` no `Button` (a mesma
-    contagem do `NavIconBadge`).
+14. **Amostra de cor pura.**
+    - Tela: Administração, Aparência (cor da marca).
+    - Canvas: botões redondos na cor exata.
+    - Kit: o `Avatar` com `color` usa a superfície `tonal` (cor apagada sobre
+      fundo escuro), e a amostra não mostra a cor. O campo de cor livre fica
+      com o app (marcado).
+    - Porta: `color` por item no `ChipGroup` (o ponto na cor exata), ou
+      `variant="flat"` no `Avatar`.
 
-17. **Grade de métricas pronta.**
-    Tela: Administração (máquinas no ar, festas, sem conexão). Kit: o guia
-    pede `@container` + `grid` com classe; a prova usou `Row`/`Col` (que
-    segue a tela, não o contêiner). Porta: `MetricGroup` (ou `columns` no
-    `Row` por contêiner).
+15. **A primária da `Page` não abre um `Dialog`.**
+    - Tela: Administração, Clientes ("Nova casa").
+    - Kit: `primaryAction` é `ActionConfig` (`onSelect` ou `href`). O
+      diálogo fica controlado no app (`open` e `onOpenChange`), sem o
+      `trigger` sem estado.
+    - Porta: `dialog` no `ActionConfig` (as props do `Dialog`), aberto pela
+      própria ação, como o `confirm`.
 
 ## Baixo impacto
 
-18. **`Highlight` separa a palavra.** Tela: Lista (busca, "Lin" em
-    "Linkin"). O respiro do `mark` abre um vão no meio da palavra. Porta:
-    sem `padding` horizontal no trecho dentro da palavra.
+16. **A `AppBar` do celular esconde a marca com o botão de menu.**
+    Tela: Administração. Em 390 aparecem só o menu e o "Voltar ao app"; o
+    nome "Administração" some. Porta: a marca (ou o `title`) fica entre o
+    menu e as ações quando cabe.
 
-19. **Foco do `underlined` com canto vivo.** Tela: Sala (busca do
-    catálogo). O anel de foco é um retângulo em volta de um campo só com o
-    fio de baixo (já anotado na E5). Porta: o anel segue o raio do campo.
+17. **Falta `tabular-nums` no papel de cartaz.** Tela: Lista (código da
+    música). O `text-heading` já usa a fonte de display; só os algarismos não
+    são tabulares. Porta: `--text-heading--font-variant-numeric` (e o mesmo
+    nos outros papéis), lido pelo `typography.css`.
 
-20. **`isExternalHref` não é público.** O `linkRenderer` de um roteador por
-    hash precisa saber o que sai do app; o app repete a regra. Porta:
+18. **Cor de reserva declarativa no `Image`.** Telas: Lista e Sala. A capa
+    no matiz do item sai pelo slot `fallback` (um `Avatar` com cor livre),
+    como usado na tela. Atalho proposto: `fallbackColor` no `Image`, para
+    não montar o `Avatar`.
+
+19. **`isExternalHref` não é público.** O `linkRenderer` de um roteador por
+    hash precisa saber o que sai do app, e o app repete a regra. Porta:
     `isExternalHref` em `helpers`.
 
-21. **Atributo nativo do `input` no campo convencional.** Tela: Sala (nome
-    na fila, `maxLength`). O tipo não aceita; a prova usou `counter={20}`,
-    que conta mas não limita. Porta: `slotProps.input` (ou repasse de
-    `maxLength`/`autoComplete`/`enterKeyHint`) no campo convencional.
+20. **Atributo nativo do `input` no campo convencional.** Tela: Sala (nome
+    na fila, `maxLength`). O tipo não aceita esse atributo, e a prova usou
+    `counter={20}`, que conta mas não limita. Porta: `slotProps.input` (ou o
+    repasse de `maxLength`, `autoComplete` e `enterKeyHint`) no campo
+    convencional.
 
-22. **`AvatarGroup` pequeno corta as iniciais.** Tela: Sala ("Na sala
-    agora", `size="sm"`): "AP" fica apertado. Porta: no `xs`/`sm`, uma
+21. **O `AvatarGroup` pequeno corta as iniciais.** Tela: Sala ("Na sala
+    agora", `size="sm"`): "AP" fica apertado. Porta: no `xs` e no `sm`, uma
     inicial só.
+
+22. **O `onChange` do `CheckboxField` em grupo não infere o tipo.** Tela:
+    Administração. Com `options`, o parâmetro sai `any` implícito, e o app
+    anota `unknown`. Porta: o tipo do valor segue `options` (array de
+    `value`).
+
+## Conferidas e descartadas
+
+- **Grade de métricas:** `Row` e `Col` têm tabelas de contêiner. No conteúdo
+  principal, seguir a tela é o certo.
+- **`ButtonToggle` na drawer:** a barra já rola, com esmaecimento. O corte
+  da captura anterior vinha do `dist` velho.
+- **`Highlight` e o foco do `underlined`:** estão sendo corrigidos no pacote
+  nesta onda e ficam fora daqui.
+
+## Fontes
+
+O Inter e o Anton entram por Google Fonts (`lista.html`). O
+`@fontsource-variable/inter` existe no workspace, mas instalá-lo no
+playground pede rede (o `pnpm install --offline` falha na checagem da cadeia
+de suprimentos). O Anton não tem pacote no workspace. Sem rede, cai no Impact
+e na fonte do sistema.

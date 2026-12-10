@@ -17,7 +17,7 @@ import {
 import { useLista } from "../app-state";
 import { artists, genres, hueColor, songs } from "../data";
 import { SongList } from "../song-parts";
-import { AppOnly } from "./admin";
+import { AppOnly } from "../app-only";
 
 export function ExploreScreen(): ReactElement {
   const { formatPlural, formatNumber } = useFormat();
@@ -102,7 +102,9 @@ export function WhereScreen(): ReactElement {
   return (
     <Page title="Onde cantar" description="Bares com máquina perto de você">
       <Stack gap="lg">
-        <AppOnly name="mapa">O mapa dos bares fica no app (o kit não desenha mapa).</AppOnly>
+        <AppOnly icon="map" name="mapa">
+          O mapa dos bares fica no app (o kit não desenha mapa).
+        </AppOnly>
         <List
           label="Bares"
           items={[

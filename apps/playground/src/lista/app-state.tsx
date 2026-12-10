@@ -37,7 +37,17 @@ export function ListaStateProvider({ children }: { children: ReactNode }) {
         setFavorites(next);
         const { title } = songById(songId);
         toast(removed ? `${title} saiu dos favoritos` : `${title} nos favoritos`, {
-          action: { label: "Desfazer", onSelect: () => setFavorites(favorites) },
+          // Desfaz só esta troca, sobre o conjunto do momento do clique em Desfazer.
+          action: {
+            label: "Desfazer",
+            onSelect: () =>
+              setFavorites((current) => {
+                const undone = new Set(current);
+                if (removed) undone.add(songId);
+                else undone.delete(songId);
+                return undone;
+              }),
+          },
         });
       },
       openSongId,

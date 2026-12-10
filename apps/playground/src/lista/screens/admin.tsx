@@ -34,10 +34,20 @@ import {
   bars,
   machines as initialMachines,
   people,
+  roleList,
   roles,
   type Machine,
   type Person,
 } from "../data";
+import { AppOnly } from "../app-only";
+import {
+  AppearanceScreen,
+  ClientsScreen,
+  GrantsScreen,
+  MachineControlScreen,
+  RoleScreen,
+  RolesScreen,
+} from "./admin-sections";
 import { Icon } from "../icons";
 import { navigate } from "../router";
 
@@ -357,18 +367,6 @@ function MachinesScreen({ items }: { items: ReadonlyArray<Machine> }): ReactElem
   );
 }
 
-/** Marcador do que fica no app (QR, mapa, arrastar): o kit não desenha. */
-export function AppOnly({ name, children }: { name: string; children: string }): ReactElement {
-  return (
-    <Card
-      variant="outlined"
-      prependIcon={<Icon name="qr" />}
-      title={`No app: ${name}`}
-      subtitle={children}
-    />
-  );
-}
-
 function MachineScreen({
   machine,
   onSave,
@@ -390,6 +388,12 @@ function MachineScreen({
         />
       }
       title={`Editar ${machine.name}`}
+      primaryAction={{
+        id: "control",
+        label: "Controle da máquina",
+        icon: <Icon name="machine" />,
+        href: `/admin/maquinas/${machine.id}/controle`,
+      }}
       meta={
         <Stack direction="horizontal" gap="sm" wrap>
           <Chip size="md" prependIcon={<Icon name={machine.online ? "wifi" : "wifiOff"} />}>
@@ -429,7 +433,7 @@ function MachineScreen({
         />
         {partyOn ? (
           <>
-            <AppOnly name="QR Code da sala">
+            <AppOnly icon="qr" name="QR Code da sala">
               Mostre na TV ou imprima. Cada máquina tem o seu.
             </AppOnly>
             <Button
@@ -506,23 +510,15 @@ function PairScreen(): ReactElement {
   );
 }
 
-function OutOfScope({ title }: { title: string }): ReactElement {
+function NotFound({ title }: { title: string }): ReactElement {
   return (
     <Page title={title}>
-      <Alert tone="info" title="Fora da prova">
-        Esta seção segue o mesmo vocabulário (lista, chips, busca, interruptor) e não traz peça
-        nova.
+      <Alert tone="warning" title="Não encontrado">
+        Ele pode ter sido removido. Volte à lista e escolha de novo.
       </Alert>
     </Page>
   );
 }
-
-const titles: Record<string, string> = {
-  papeis: "Papéis",
-  concessoes: "Concessões",
-  clientes: "Clientes",
-  aparencia: "Aparência",
-};
 
 function AdminRoutes({ path }: { path: string }): ReactElement {
   const [machines, setMachines] = useState<ReadonlyArray<Machine>>(initialMachines);
@@ -534,7 +530,8 @@ function AdminRoutes({ path }: { path: string }): ReactElement {
     if (!id) return <MachinesScreen items={machines} />;
     if (id === "parear") return <PairScreen />;
     const machine = machines.find((m) => m.id === id);
-    if (!machine) return <OutOfScope title="Máquina não encontrada" />;
+    if (!machine) return <NotFound title="Máquina não encontrada" />;
+    if (parts[3] === "controle") return <MachineControlScreen machine={machine} />;
     return (
       <MachineScreen
         key={machine.id}
@@ -543,7 +540,27 @@ function AdminRoutes({ path }: { path: string }): ReactElement {
       />
     );
   }
-  return <OutOfScope title={titles[section] ?? "Seção"} />;
+  if (section === "papeis") {
+    if (parts[2] === "novo")
+      return (
+        <RoleScreen
+          role={{
+            id: "novo",
+            name: "Papel novo",
+            level: "establishment",
+            owner: "Casa Palco",
+            perms: [],
+          }}
+        />
+      );
+    const role = roleList.find((r) => r.id === parts[2]);
+    if (parts[2] && !role) return <NotFound title="Papel não encontrado" />;
+    return role ? <RoleScreen key={role.id} role={role} /> : <RolesScreen />;
+  }
+  if (section === "concessoes") return <GrantsScreen />;
+  if (section === "clientes") return <ClientsScreen />;
+  if (section === "aparencia") return <AppearanceScreen />;
+  return <NotFound title="Seção não encontrada" />;
 }
 
 function ViewAs(): ReactElement {

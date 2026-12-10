@@ -1,6 +1,8 @@
 import type { ReactElement } from "react";
 
 import {
+  Avatar,
+  type AvatarSize,
   Button,
   Card,
   Chip,
@@ -22,12 +24,31 @@ import {
 } from "@geminexus/reactify";
 
 import { useLista } from "./app-state";
-import { codeSystems, songById, type Song } from "./data";
+import { codeSystems, hueColor, songById, type Song } from "./data";
 import { Icon } from "./icons";
 
-/** A capa: sem foto no exemplo, cai na reserva do `Image` (lacuna: capa gerada). */
-export function SongCover(): ReactElement {
-  return <Image alt="" aspect="square" />;
+/**
+ * A capa: sem foto no exemplo, a reserva do `Image` (slot `fallback`) é uma
+ * placa no matiz do item, desenhada pelo `Avatar` com cor livre.
+ */
+export function SongCover({
+  hue,
+  size = "md",
+  aspect = "square",
+}: {
+  hue: number;
+  size?: AvatarSize;
+  aspect?: "square" | "video";
+}): ReactElement {
+  return (
+    <Image
+      alt=""
+      aspect={aspect}
+      fallback={
+        <Avatar alt="" color={hueColor(hue)} size={size} fallback={<Icon name="music" />} />
+      }
+    />
+  );
 }
 
 /** O código no sistema escolhido (a ponta da linha). */
@@ -79,7 +100,7 @@ export function SongRow({ song }: { song: Song }): ReactElement {
     <ListItem textValue={song.title} onClick={() => openSong(song.id)}>
       <ListItemPosition />
       <ListItemCover>
-        <SongCover />
+        <SongCover hue={song.hue} />
       </ListItemCover>
       <ListItemTitle>
         <SongTitle song={song} />
@@ -128,7 +149,7 @@ function SongDetail({ song }: { song: Song }): ReactElement {
         title={song.title}
         description={`${song.artist} · ${song.album}`}
         details={`${formatNumber("compact", song.plays)} cantadas · ${formatNumber("duration", song.durationMs)}`}
-        cover={<SongCover />}
+        cover={<SongCover hue={song.hue} />}
       />
       <Card
         title={`Código · ${current.label}`}
