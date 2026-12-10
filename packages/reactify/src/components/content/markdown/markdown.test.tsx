@@ -615,6 +615,22 @@ describe("Markdown: classNames", () => {
     expect(container.querySelector("[data-slot=code-block]")).toHaveClass("custom-code");
   });
 
+  it("slotProps.codeBlock chega ao CodeBlock e soma à classNames.codeBlock", async () => {
+    const { container } = render(
+      <Markdown
+        classNames={{ codeBlock: "custom-code" }}
+        slotProps={{ codeBlock: { className: "slot-code", classNames: { header: "slot-header" } } }}
+      >
+        {"```txt\nok\n```"}
+      </Markdown>,
+    );
+
+    await screen.findByRole("button", { name: "Copiar código" });
+    const block = container.querySelector("[data-slot=code-block]");
+    expect(block).toHaveClass("custom-code", "slot-code");
+    expect(container.querySelector("[data-slot=code-block-header]")).toHaveClass("slot-header");
+  });
+
   it("rerender com classNames iguais em objeto novo não remonta o bloco de código nem a caixa", async () => {
     const text = "- [x] Separar\n\n```txt\nok\n```";
     const { rerender } = render(<Markdown classNames={{ li: "custom-item" }}>{text}</Markdown>);

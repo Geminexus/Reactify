@@ -295,6 +295,7 @@ export function Markdown(props: MarkdownProps) {
     () => ({
       classNames,
       slots,
+      codeBlockProps,
       allowedOrigins: allowedKey ? allowedKey.split(" ") : [],
       externalLabel,
       externalLinks,
