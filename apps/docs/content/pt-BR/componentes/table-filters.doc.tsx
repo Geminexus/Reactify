@@ -118,7 +118,7 @@ export default defineComponentDoc({
       },
       {
         title: "Painel no contêiner estreito",
-        text: "Abaixo de 480px de contêiner (`collapse`, medido na área dos filtros, não na tela), os campos vão para um painel: a barra fica com os campos `inline` e o botão Filtros, com o contador. No celular o painel é uma folha de baixo, e nada se aplica até Aplicar. Troque a largura do quadro.",
+        text: "Abaixo de 480px de contêiner (`collapse`, medido na área dos filtros, não na tela), os campos vão para um painel: a barra fica com os campos `inline` e o botão Filtros, com o contador. No celular o painel é uma folha de baixo, e nada se aplica até Aplicar. Troque a largura do quadro. O `slotProps` ajusta as subpeças: `card`, `dialog` (o painel), `chip` (as pílulas) e `clearButton`.",
         example: exampleRef(
           "table-filters-painel",
           { "painel.tsx": painel, "entregas.ts": entregas },

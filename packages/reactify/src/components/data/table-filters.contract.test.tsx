@@ -1,7 +1,13 @@
-import type { RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
+import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, screen } from "@testing-library/react";
 
 import { Card } from "../content/card/card";
-import { describePieceContract } from "../../test/piece-contract";
+import {
+  collectPieceViolations,
+  describePieceContract,
+  type PieceContract,
+} from "../../test/piece-contract";
 import { TableFilters, tableFiltersParts, tableFiltersStates } from "./table-filters";
 import type { FilterFieldConfig } from "./table-filters";
 
@@ -21,7 +27,7 @@ const fields: FilterFieldConfig[] = [
 
 const applied = { status: "late" };
 
-describePieceContract({
+const contract: PieceContract = {
   name: "TableFilters",
   slot: "table-filters",
   parts: tableFiltersParts,
@@ -48,4 +54,34 @@ describePieceContract({
       </Card>
     ),
   ],
+};
+
+describePieceContract(contract);
+
+/** O painel de filtros aberto na montagem (a guarda renderiza e checa sem interação). */
+function OpenPanel() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    ref.current?.querySelector<HTMLButtonElement>("button[aria-haspopup=dialog]")?.click();
+  }, []);
+  return (
+    <div ref={ref}>
+      <TableFilters fields={fields} defaultValues={applied} collapse="always" />
+    </div>
+  );
+}
+
+describe("TableFilters: contrato com o painel aberto", () => {
+  afterEach(cleanup);
+  it("o Dialog do painel só leva data-slot e data-* do contrato", () => {
+    const violations = collectPieceViolations({
+      ...contract,
+      render: () => <OpenPanel />,
+      extra: [],
+      root: () => screen.getByRole("dialog"),
+    });
+    // A sonda (className, ref, evento) é da raiz do cartão, não do Dialog.
+    expect(violations.filter((violation) => !violation.startsWith("raiz"))).toEqual([]);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
 });
