@@ -68,3 +68,13 @@
 .dark {
   --border: oklch(1 0 0 / 0.08);
 }
+
+/* Campo tonal só com o fundo, sem o contorno que o kit põe (o botão tonal
+   também não tem): como o protótipo. No foco e no erro, a borda do kit volta.
+   Fica abaixo dos 3:1 de limite de componente que o kit garante. */
+[data-slot="field-box"][data-variant="tonal"]:not(
+    :has([data-field-control]:focus-visible),
+    :has([aria-invalid="true"])
+  ) {
+  border-color: transparent;
+}
