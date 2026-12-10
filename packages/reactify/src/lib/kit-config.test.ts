@@ -21,7 +21,7 @@ describe("createKit", () => {
     vi.stubGlobal("CSS", fakeCss);
     const spy = spyError();
     const config: KitConfig = {
-      brand: "#e11d48",
+      brand: "#16a34a",
       radius: "lg",
       font: { sans: "Inter, sans-serif" },
       scale: { base: 1, md: 1.2 },
@@ -147,5 +147,33 @@ describe("createKit", () => {
     const bare = Object.create(null) as unknown;
     expect(() => createKit({ brand: bare } as unknown as KitConfig)).not.toThrow();
     expect(spy).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("guarda de matiz da marca", () => {
+  it("marca perto do erro avisa uma vez com a distância calculada", () => {
+    const spy = spyError();
+    const config = createKit({ brand: "#e11d48" });
+    expect(config).toEqual({ brand: "#e11d48" });
+    const hue = spy.mock.calls.filter(([m]) => /matiz/.test(String(m)));
+    expect(hue).toHaveLength(1);
+    expect(hue[0]?.[0]).toMatch(/createKit: a marca \(#e11d48\) tem o matiz a 22\.4° do erro/);
+    expect(hue[0]?.[0]).toMatch(/--destructive/);
+  });
+
+  it("marca perto do andamento avisa citando o andamento", () => {
+    const spy = spyError();
+    createKit({ brand: "oklch(0.55 0.2 290)" });
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(spy.mock.calls[0]?.[0]).toMatch(/do andamento/);
+  });
+
+  it("marca longe dos dois, cinza ou em notação não lida não avisa nem lança", () => {
+    vi.stubGlobal("CSS", fakeCss);
+    const spy = spyError();
+    createKit({ brand: "#16a34a" });
+    createKit({ brand: "#808080" });
+    createKit({ brand: "red" });
+    expect(spy).not.toHaveBeenCalled();
   });
 });
