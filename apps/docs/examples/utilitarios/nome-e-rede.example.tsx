@@ -4,12 +4,15 @@ const customers = ["Maria da Silva", "João Pedro Alves", "Mercado Central", "É
 
 export default function NameAndNetwork() {
   const { locale } = useKit();
-  // #region online
   const online = useOnline();
-  // #endregion
   return (
     <div className="flex w-full max-w-sm flex-col gap-4">
-      <Chip variant="tonal" color={online ? "success" : "warning"} density="compact">
+      <Chip
+        variant="tonal"
+        color={online ? "success" : "warning"}
+        density="compact"
+        className="self-start"
+      >
         {online ? "Com rede" : "Sem rede: as alterações ficam na fila"}
       </Chip>
       <table className="w-full text-body">
@@ -24,10 +27,8 @@ export default function NameAndNetwork() {
           {customers.map((name) => (
             <tr key={name} className="border-t border-border">
               <td className="py-2">{name}</td>
-              {/* #region initials */}
               <td className="py-2">{initials(name, locale)}</td>
               <td className="py-2">{initials(name, locale, { max: 1 })}</td>
-              {/* #endregion */}
             </tr>
           ))}
         </tbody>
