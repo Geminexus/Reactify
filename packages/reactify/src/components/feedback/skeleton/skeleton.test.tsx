@@ -225,3 +225,12 @@ describe("Skeleton: densidade por breakpoint e cardBelow", () => {
     expect(screen.getByRole("status")).toHaveAttribute("data-card-below", "none");
   });
 });
+
+it("o cardBelow do KitDefaults.Skeleton chega ao preset table", () => {
+  render(
+    <KitDefaults value={{ Skeleton: { cardBelow: "lg" } }}>
+      <Skeleton preset="table" rows={1} columns={1} />
+    </KitDefaults>,
+  );
+  expect(screen.getByRole("status")).toHaveAttribute("data-card-below", "lg");
+});

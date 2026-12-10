@@ -114,7 +114,8 @@ export type SkeletonProps =
       preset: "table";
       /**
        * O mesmo `cardBelow` da `DataTable` que o esqueleto imita: abaixo dessa
-       * largura do contêiner, cartões; `false`, sempre tabela. Padrão `"md"`.
+       * largura do contêiner, cartões; `false`, sempre tabela. Padrão `"md"`;
+       * aceita padrão pelo `KitDefaults` (chave `Skeleton`).
        */
       cardBelow?: KitBreakpoint | false;
       /** Linhas abaixo do cabeçalho. Padrão: 5. */
@@ -187,15 +188,14 @@ export function Skeleton(allProps: SkeletonProps) {
   // Só `table`, `list` e `card` têm densidade; os demais ignoram o valor resolvido.
   const {
     density,
+    cardBelow = "md",
     className: ownClassName,
     classNames,
   } = useKitDefaults(
     "Skeleton",
     {
-      density:
-        props.preset === "table" || props.preset === "list" || props.preset === "card"
-          ? props.density
-          : undefined,
+      density: "density" in props ? props.density : undefined,
+      cardBelow: "cardBelow" in props ? props.cardBelow : undefined,
       className: props.className,
       classNames: props.classNames,
       hide: false,
@@ -249,7 +249,7 @@ export function Skeleton(allProps: SkeletonProps) {
         preset: _preset,
         rows = 5,
         columns = 4,
-        cardBelow = "md",
+        cardBelow: _cardBelow,
         density: _density,
         classNames: _cn,
         loading: _loading,

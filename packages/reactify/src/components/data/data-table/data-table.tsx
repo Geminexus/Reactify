@@ -144,7 +144,7 @@ interface DataTableBaseProps<R> extends KitCommonProps {
    * Fio entre as linhas na tabela larga: `"line"` (padrão) ou `"none"` (o
    * hover marca a linha). No cartão, cada um tem a própria borda.
    */
-  divider?: "line" | "none";
+  divider?: DataTableDivider;
   /**
    * Opções do seletor de itens por página. O `state.pageSize` precisa ser uma
    * delas: fora da lista, a tabela lança erro (o seletor ficaria sem valor).
@@ -267,6 +267,9 @@ interface DataTableBaseProps<R> extends KitCommonProps {
 
 export type { TableTextVars };
 
+/** O fio entre as linhas da DataTable (`divider`). */
+export type DataTableDivider = "line" | "none";
+
 /** As props da DataTable que aceitam valor por breakpoint. */
 export const dataTableResponsiveProps = ["density"] as const;
 
@@ -375,6 +378,30 @@ export type DataTableProps<R> = DataTableBaseProps<R> &
         defaultState?: never;
       }
   );
+
+// O `filterOptions` é da instância: vence o `slotProps.tableFilters` (que pode
+// vir dos padrões); o `slotProps` de dentro mescla subpeça a subpeça.
+function useTableFiltersProps(
+  fromSlotProps: DataTableSlotProps["tableFilters"] | undefined,
+  filterOptions: DataTableSlotProps["tableFilters"] | undefined,
+) {
+  return useMemo(
+    () => mergeSlotProps<DataTableSlotProps["tableFilters"]>(fromSlotProps, filterOptions),
+    [fromSlotProps, filterOptions],
+  );
+}
+
+// As linhas do esqueleto: `skeletonRows`, ou a página até 8. Fora de inteiro
+// positivo, avisa e fica no padrão.
+function skeletonRowsOf(rows: number | undefined, pageSize: number): number {
+  const fallback = Math.min(pageSize, 8);
+  if (rows === undefined) return fallback;
+  if (Number.isInteger(rows) && rows > 0) return rows;
+  warnOnce(
+    `DataTable: \`skeletonRows\` precisa ser um inteiro maior que 0 (veio ${rows}); passe, por exemplo, \`skeletonRows={5}\`.`,
+  );
+  return fallback;
+}
 
 /**
  * Tabela de dados sobre `@tanstack/react-table`, por configuração de colunas.
@@ -495,6 +522,7 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
     ...rest
   } = props;
   const cellDensity = useCellDensity(density);
+  const tableFiltersProps = useTableFiltersProps(slotProps?.tableFilters, filterOptions);
   // Os dois abrem a linha: o link vence, para o destino continuar real.
   if (itemHref && props.onItemClick) {
     warnOnce(
@@ -634,6 +662,8 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
     slotProps,
     cardBelow,
     divider: divider === "line",
+    // A região que rola na tabela larga leva o nome da tabela, quando há.
+    region: { label: rest["aria-label"], labelledBy: rest["aria-labelledby"] },
     hidden: hiddenColumns,
     onHiddenChange: setHiddenColumns,
     classNames,
@@ -658,7 +688,7 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
     <TableView
       {...viewProps}
       refreshing={false}
-      loadingRows={skeletonRows ?? Math.min(state.pageSize, 8)}
+      loadingRows={skeletonRowsOf(skeletonRows, state.pageSize)}
       bulkBar={bulkBar}
     />
   );
@@ -674,12 +704,7 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
       >
         {stripFields.length > 0 && (
           <TableFilters
-            // O `filterOptions` é da instância: vence o `slotProps.tableFilters`
-            // (que pode vir dos padrões).
-            {...mergeSlotProps<DataTableSlotProps["tableFilters"]>(
-              slotProps?.tableFilters,
-              filterOptions,
-            )}
+            {...tableFiltersProps}
             fields={stripFields}
             values={stripValues}
             onChange={setFilters}

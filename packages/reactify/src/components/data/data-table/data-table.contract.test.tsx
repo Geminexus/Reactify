@@ -60,6 +60,9 @@ describePieceContract({
     "data-row-actions",
     "data-label",
     "data-sort-label",
+    // As pontas escondidas da rolagem (`useScrollRegion`): a tabela larga e a barra de ordem.
+    "data-scroll-start",
+    "data-scroll-end",
   ],
   // As subpeças do kit dentro da tabela: a guarda delas as cobre.
   subpieceSlots: [

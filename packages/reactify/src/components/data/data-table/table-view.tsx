@@ -160,6 +160,24 @@ function isFixedLayout<R>(columns: readonly ColumnConfig<R>[]): boolean {
   );
 }
 
+/**
+ * A tabela larga que não cabe rola por dentro, com o esmaecimento na ponta
+ * escondida e, se não há controle nas linhas, parada de Tab com o nome da
+ * tabela (`region`; o `labelledBy` vence). No cartão não rola nem esmaece.
+ */
+function useTableScroll(
+  content: string,
+  card: boolean,
+  region: { label?: string; labelledBy?: string } | undefined,
+) {
+  return useScrollRegion({
+    content,
+    fade: !card,
+    label: region?.labelledBy ? undefined : region?.label,
+    labelledBy: region?.labelledBy,
+  });
+}
+
 export interface TableViewProps<R extends RowData> {
   table: DataTableModel<R>["table"];
   /** Todas as colunas: o nome da linha sai delas mesmo com a coluna escondida. */
@@ -212,6 +230,11 @@ export interface TableViewProps<R extends RowData> {
   cardBelow: CardBelow;
   /** O fio entre as linhas na tabela larga (`divider="line"` da `DataTable`). */
   divider: boolean;
+  /**
+   * O `aria-label` e o `aria-labelledby` da `DataTable`: o nome da região que
+   * rola, quando ela é parada de Tab (o `labelledBy` vence).
+   */
+  region?: { label?: string; labelledBy?: string };
 }
 
 export function TableView<R extends RowData>({
@@ -241,6 +264,7 @@ export function TableView<R extends RowData>({
   slotProps,
   cardBelow,
   divider,
+  region,
 }: TableViewProps<R>) {
   const { messages } = useKit();
   // "Atualizando" sai pela região viva única do kit, só se a recarga passar de 400 ms.
@@ -287,12 +311,7 @@ export function TableView<R extends RowData>({
   // O mesmo corte do `table-card:`, medido na largura da tabela: a semântica do cabeçalho.
   const [view, setView] = useState<HTMLDivElement | null>(null);
   const card = useCardLayout(view, cardBelow);
-  // A tabela larga que não cabe rola por dentro, com o esmaecimento na ponta
-  // escondida (e parada de Tab, se não há controle nas linhas); no cartão não rola.
-  const scroll = useScrollRegion({
-    content: `${rows.length}:${visibleColumns.length}:${loading}`,
-    fade: !card,
-  });
+  const scroll = useTableScroll(`${rows.length}:${visibleColumns.length}:${loading}`, card, region);
 
   const setRowExpanded = (id: string, open: boolean) =>
     setExpanded((current) => {
