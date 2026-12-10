@@ -556,6 +556,18 @@ describe("campo autocomplete: limpar, chips, filtro e busca mínima", () => {
     expect(screen.getByRole("button", { name: "Abrir opções" })).toBeInTheDocument();
   });
 
+  it("a moldura tem data-open com a lista aberta, como no SearchField", async () => {
+    const user = userEvent.setup();
+    const input = setupField({ options: channels }, {});
+    const box = input.closest('[data-slot="field-box"]');
+    expect(box).not.toHaveAttribute("data-open");
+    await user.click(screen.getByRole("button", { name: "Abrir opções" }));
+    await screen.findByRole("listbox");
+    expect(box).toHaveAttribute("data-open");
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(box).not.toHaveAttribute("data-open"));
+  });
+
   it("maxChips mostra os primeiros e o +N", async () => {
     setupField(
       { options: channels, multiple: true, maxChips: 2 },

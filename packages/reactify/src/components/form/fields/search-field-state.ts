@@ -10,8 +10,9 @@ import {
 import type { Autocomplete as AutocompletePrimitive } from "@base-ui/react";
 import type { BaseUIEvent } from "@base-ui/react/types";
 
-import type { FieldConfig, FieldPopupContent, FieldPopupControls } from "../field-types";
+import type { FieldConfig, FieldPopupControls } from "../field-types";
 import { describedBy, fieldControlAttrs, fieldControlClass } from "./field-frame";
+import { contentControlsOf, hasContent, resolveContent } from "./field-popup";
 import { toSearchEntry, visibleEntries, type SearchEntry } from "./search-options";
 import { useAnnounce } from "../../../lib/announcer";
 import { warnOnce } from "../../../lib/dev-warning";
@@ -33,22 +34,6 @@ type SearchFieldConfig = Extract<FieldConfig, { type: "search" }>;
 
 /** Pausa padrão do `onQueryChange`, sem a chave `SearchField.debounce`. */
 const DEFAULT_SEARCH_DEBOUNCE_MS = 250;
-
-/**
- * O cabeçalho ou o rodapé resolvido com os controles: a função do app roda uma
- * vez por render, e o nó vai pronto ao `FieldPopup`.
- */
-export function resolvePopupContent(
-  content: FieldPopupContent | undefined,
-  controls: FieldPopupControls,
-): ReactNode {
-  return typeof content === "function" ? content(controls) : content;
-}
-
-/** O nó resolvido tem algo a mostrar. */
-export function hasNode(node: ReactNode): boolean {
-  return node !== undefined && node !== null && node !== false;
-}
 
 /** Os controles do conteúdo em função do painel: o texto, fechar, apagar e focar o input. */
 export function popupControlsOf(
@@ -351,11 +336,14 @@ export function useListDensity(config: SearchFieldConfig): KitDensity {
 
 /**
  * O conteúdo do painel: o cabeçalho e o rodapé resolvidos (a função do app
- * roda uma vez por render), o vazio padrão e se há algo a mostrar.
+ * roda uma vez por render, e o nó vai pronto ao `FieldPopup`), o vazio padrão
+ * e se há algo a mostrar. O `close` do conteúdo devolve o foco ao input
+ * (`contentControlsOf`, o mesmo do `AutocompleteField`), com `onReturnFocus`.
  */
 export function popupContent({
   config,
   controls,
+  onReturnFocus,
   messages,
   text,
   canSubmit,
@@ -363,14 +351,16 @@ export function popupContent({
 }: {
   config: SearchFieldConfig;
   controls: FieldPopupControls;
+  onReturnFocus: () => void;
   messages: KitMessages;
   text: string;
   canSubmit: boolean;
   count: number;
 }) {
-  const header = resolvePopupContent(config.popupHeader, controls);
-  const footer = resolvePopupContent(config.popupFooter, controls);
+  const contentControls = contentControlsOf(controls, onReturnFocus);
+  const header = resolveContent(config.popupHeader, contentControls);
+  const footer = resolveContent(config.popupFooter, contentControls);
   const emptyText = emptyMessage(messages, !!config.loading, text, canSubmit);
-  const hasContent = count > 0 || emptyText !== undefined || hasNode(header) || hasNode(footer);
-  return { header, footer, emptyText, hasContent };
+  const showing = count > 0 || emptyText !== undefined || hasContent(header) || hasContent(footer);
+  return { header, footer, emptyText, hasContent: showing };
 }

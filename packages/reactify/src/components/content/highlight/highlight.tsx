@@ -36,7 +36,10 @@ export function Highlight(allProps: HighlightProps) {
           <mark
             key={index}
             data-slot="highlight-mark"
-            className={cn("rounded-xs bg-primary/15 text-inherit", classNames?.mark)}
+            className={cn(
+              "rounded-xs bg-text-highlight px-0 text-text-highlight-foreground",
+              classNames?.mark,
+            )}
           >
             {part.text}
           </mark>
