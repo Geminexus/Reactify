@@ -16,7 +16,7 @@ Densidade:
 
 Padrões:
 
-- Chave `KitDefaults.Timing`: `debounce` (padrão 300 ms) e `success` (padrão 2000 ms).
+- Chave `KitDefaults.Timing`: `debounce` (padrão 300 ms) e `success` (padrão 2000 ms); o `Timing.success` ganha leitores: o sucesso do `Button`, o envio do `FormBuilder` e o `useCopy`.
 - A espera da digitação unificada em 300 ms: a busca do `AutocompleteField` e o `SearchField` eram 250 ms; o filtro de texto da `DataTable` já era 300. O `debounce` da instância (ou da chave `SearchField`) segue vencendo.
 - O "feito" unificado em 2000 ms: o sucesso do `Button` e do envio do `FormBuilder` eram 1600 ms.
 - `Toaster.actionDuration` (padrão 8000 ms): o tempo do toast com ação; o `duration` da chamada vence.

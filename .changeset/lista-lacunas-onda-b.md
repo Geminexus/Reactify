@@ -39,9 +39,6 @@ Quebra (antes da 1.0, entra como minor):
 - `CheckboxField` passa a ter duas assinaturas (grupo com `options` e caixa solta), com o tipo do valor inferido das `options`: um `onChange` anotado com um tipo que não casa com o das `options` deixa de compilar.
 - `FieldVariant` ganha `tonal`, e `KitDefaults.Field.slotProps` ganha `input`: só quebra quem trata todos os valores ou monta o tipo completo.
 - `checkboxFieldParts` ganha `selectAll`, e `fieldStates` ganha `data-label-placement` (a ordem das listas muda).
-- `FieldBase.labelPlacement` e `KitDefaults.Field.labelPlacement` são `Responsive<FieldLabelPlacement>`: quem lê o valor como texto estreita o tipo.
-- `KitMessages.optionsChecked` recebe um 3º argumento, `count`: quem tipa um catálogo completo ajusta a função.
-- O fio do campo `tonal` fica mais forte (o tom do texto apagado).
 - No `AutocompleteField` `multiple`, o input vazio e sem foco deixa de ocupar 64px na linha dos chips (cresce com o foco ou o texto).
 - O `ListItem` por props numa `List ordered` passa a mostrar a posição (antes, não mostrava nada).
 - No celular, com menu e sem `title`, a marca da `AppBar` aparece quando cabe; antes, saía sempre.
