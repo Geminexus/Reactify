@@ -266,3 +266,27 @@ describe("ListItem composto", () => {
     expect(screen.getByText("Sem estoque")).toHaveClass("motivo-custom");
   });
 });
+
+describe("ListItem por props com capa", () => {
+  const cover = <img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" />;
+  function slotsOf(props: Partial<ListItemProps>) {
+    const { container, unmount } = render(<ListItem title="Caneca" cover={cover} {...props} />);
+    const found = {
+      cover: container.querySelector("[data-slot=list-item-cover]") !== null,
+      media: container.querySelector("[data-slot=list-item-media]") !== null,
+      icon: container.querySelector("[data-testid=icon]") !== null,
+    };
+    unmount();
+    return found;
+  }
+
+  it("fora da grade, a capa vira a miniatura só sem mídia e toma a casa do ícone", () => {
+    expect(slotsOf({})).toEqual({ cover: true, media: false, icon: false });
+    expect(slotsOf({ media: <span>CN</span> })).toEqual({ cover: false, media: true, icon: false });
+    expect(slotsOf({ icon: <svg data-testid="icon" /> })).toEqual({
+      cover: true,
+      media: false,
+      icon: false,
+    });
+  });
+});
