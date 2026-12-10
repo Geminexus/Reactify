@@ -1,6 +1,8 @@
 import type { ReactElement } from "react";
 
-// Os ícones do app (traço de 24px). O kit dimensiona o ícone por CSS.
+// Os ícones do app (traço de 24px). O kit os desenha com 16px (`size-4`); o
+// `size-*` explícito vence e os deixa com 19px antes da escala (20px com ela),
+// como o protótipo.
 const paths = {
   home: "M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z",
   artists:
@@ -23,6 +25,7 @@ export function Icon({ name }: { name: IconName }): ReactElement {
   return (
     <svg
       aria-hidden="true"
+      className="size-[calc(var(--spacing)*4.75)]"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
