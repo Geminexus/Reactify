@@ -8,7 +8,6 @@ import {
   Chip,
   Dialog,
   Drawer,
-  Image,
   List,
   ListItem,
   ListItemActions,
@@ -28,25 +27,18 @@ import { codeSystems, hueColor, songById, type Song } from "./data";
 import { Icon } from "./icons";
 
 /**
- * A capa: sem foto no exemplo, a reserva do `Image` (slot `fallback`) é uma
- * placa no matiz do item, desenhada pelo `Avatar` com cor livre.
+ * A capa: sem foto no exemplo, uma placa quadrada (raio `lg`) no matiz do
+ * item, desenhada pelo `Avatar` com cor livre. Com foto, o mesmo `Avatar`
+ * recebe o `src`.
  */
-export function SongCover({
-  hue,
-  size = "md",
-  aspect = "square",
-}: {
-  hue: number;
-  size?: AvatarSize;
-  aspect?: "square" | "video";
-}): ReactElement {
+export function SongCover({ hue, size }: { hue: number; size?: AvatarSize }): ReactElement {
   return (
-    <Image
+    <Avatar
       alt=""
-      aspect={aspect}
-      fallback={
-        <Avatar alt="" color={hueColor(hue)} size={size} fallback={<Icon name="music" />} />
-      }
+      color={hueColor(hue)}
+      size={size}
+      rounded="lg"
+      fallback={<Icon name="music" />}
     />
   );
 }
@@ -91,21 +83,24 @@ function SongTitle({ song }: { song: Song }): ReactElement {
 }
 
 /** A linha de música (o "SongRow" do canvas) por composição do `ListItem`. */
-export function SongRow({ song }: { song: Song }): ReactElement {
+export function SongRow({ song, position }: { song: Song; position?: number }): ReactElement {
   const { openSong } = useLista();
   const { formatNumber } = useFormat();
   return (
     // Por partes: o `ListItem` por props não desenha a posição da `List ordered`
     // (lacuna anotada); as partes a desenham.
     <ListItem textValue={song.title} onClick={() => openSong(song.id)}>
-      <ListItemPosition />
+      {/* A posição em cartaz: o filho troca o número do contexto. */}
+      <ListItemPosition>
+        {position === undefined ? null : <span className="text-heading">{position}</span>}
+      </ListItemPosition>
       <ListItemCover>
         <SongCover hue={song.hue} />
       </ListItemCover>
       <ListItemTitle>
         <SongTitle song={song} />
       </ListItemTitle>
-      <ListItemDescription>{`${song.artist} · ${formatNumber("compact", song.plays)} cantadas · pacote ${song.pack}`}</ListItemDescription>
+      <ListItemDescription>{`${song.artist} · ${formatNumber("compact", song.plays)} cantadas`}</ListItemDescription>
       <ListItemMeta>
         <SongCode song={song} />
       </ListItemMeta>
@@ -116,23 +111,28 @@ export function SongRow({ song }: { song: Song }): ReactElement {
   );
 }
 
-/** Lista de músicas: numerada no ranking (`ordered`). */
+/** Lista de músicas: numerada no ranking (`ordered`, a partir de `start`). */
 export function SongList({
   label,
   items,
   ordered,
+  start,
 }: {
   label: string;
   items: ReadonlyArray<Song>;
   ordered?: boolean;
+  start?: number;
 }): ReactElement {
   return (
     <List
       label={label}
       items={items}
       ordered={ordered}
+      start={start}
       getItemId={(song) => song.id}
-      renderItem={(song) => <SongRow song={song} />}
+      renderItem={(song, { position }) => (
+        <SongRow song={song} position={ordered ? position : undefined} />
+      )}
       empty={{ title: "Nenhuma música aqui", description: "Tente outro gênero ou a busca." }}
     />
   );
@@ -170,7 +170,6 @@ function SongDetail({ song }: { song: Song }): ReactElement {
       <List
         label="Outros códigos"
         items={others}
-        divider="line"
         render={(other) => ({
           id: other.id,
           title: other.label,
@@ -184,7 +183,7 @@ function SongDetail({ song }: { song: Song }): ReactElement {
       />
       <Stack direction="horizontal" gap="sm" align="center">
         <Button
-          variant="outlined"
+          variant="tonal"
           href="https://player.example.com"
           target="_blank"
           prependIcon={<Icon name="play" />}
@@ -194,9 +193,9 @@ function SongDetail({ song }: { song: Song }): ReactElement {
         <FavoriteButton song={song} />
       </Stack>
       <Stack direction="horizontal" gap="sm" wrap>
-        <Chip variant="outlined">{song.genre}</Chip>
-        <Chip variant="outlined">{song.album}</Chip>
-        <Chip variant="outlined">{formatNumber("duration", song.durationMs)}</Chip>
+        <Chip variant="tonal">{song.genre}</Chip>
+        <Chip variant="tonal">{song.album}</Chip>
+        <Chip variant="tonal">{formatNumber("duration", song.durationMs)}</Chip>
       </Stack>
       <Button
         variant="text"

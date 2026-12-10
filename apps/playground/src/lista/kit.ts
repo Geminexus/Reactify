@@ -1,27 +1,42 @@
+import { createElement } from "react";
+
 import { createKit, type KitDefaults } from "@geminexus/reactify";
 
 // Padrões do app inteiro: só vocabulário do kit, sem classe. É o "tema de
-// componentes" da prova: pílulas (`rounded: "full"`), campos em pílula e
-// chips grandes, como no canvas.
+// componentes" da prova: pílulas (`rounded: "full"`), campos em pílula com
+// altura de toque, chips de 40 px e ações do cabeçalho em superfície tonal
+// (sem contorno), como no canvas.
 const defaults: KitDefaults = {
   global: { rounded: "full" },
-  Field: { variant: "outlined", rounded: "full" },
-  Chip: { size: "lg" },
-  ChipGroup: { size: "lg" },
+  Field: { variant: "outlined", rounded: "full", density: "comfortable" },
+  Button: { size: "lg" },
+  Chip: { size: "md" },
+  ChipGroup: { size: "md", variant: "tonal" },
   Alert: { rounded: "lg" },
   List: { mediaSize: "lg" },
   Avatar: { size: "lg" },
   ScrollRow: { arrows: "auto", gap: "sm" },
   Card: { variant: "tonal" },
-  // As ações do cabeçalho ficam à vista na linha do título (a barra mede o
-  // conteúdo; sem isto, recolhe tudo em "…").
-  Page: { width: "full", slotProps: { actionBar: { overflowBelow: false } } },
+  // O título da página em cartaz (papel de display, num nó próprio: o da
+  // `Page` é o mesmo do h2; lacuna anotada). As ações do cabeçalho ficam à
+  // vista na linha do título (a barra mede o conteúdo; sem isto, recolhe tudo
+  // em "…"), em pílula tonal.
+  Page: {
+    width: "full",
+    slots: { title: ({ title }) => createElement("span", { className: "text-display" }, title) },
+    slotProps: {
+      actionBar: { overflowBelow: false, slotProps: { button: { variant: "tonal" } } },
+    },
+  },
 };
 
-// Marca, raio e famílias: o tema da prova, num objeto só.
+// Marca, raio, famílias e densidade: o tema da prova, num objeto só. A
+// densidade confortável dá a altura de toque do canvas aos campos, às linhas e
+// aos chips.
 export const listaKit = createKit({
   brand: "#0147cd",
   radius: "lg",
+  density: "comfortable",
   font: {
     sans: "'Inter', ui-sans-serif, system-ui, sans-serif",
     display: "'Anton', 'Impact', ui-sans-serif, sans-serif",

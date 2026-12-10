@@ -5,9 +5,7 @@ import {
   Button,
   Card,
   Chip,
-  DataTable,
   Dialog,
-  ListItem,
   Page,
   RadioField,
   ScrollRow,
@@ -17,7 +15,6 @@ import {
   toast,
   useDisplay,
   useFormat,
-  type ColumnConfig,
 } from "@geminexus/reactify";
 
 import { AppOnly } from "../app-only";
@@ -34,7 +31,7 @@ import {
 } from "../data";
 import { Icon } from "../icons";
 import { ListaSearch } from "../lista-shell";
-import { FavoriteButton, SongCode, SongCover, SongList } from "../song-parts";
+import { SongCover, SongList } from "../song-parts";
 
 function greeting(): string {
   const hour = new Date().getHours();
@@ -73,24 +70,33 @@ function SystemPicker({
   );
 }
 
-/** O destaque "Nº 1 mais cantada": cartão com capa, código e ação. */
+/**
+ * O destaque "Nº 1 mais cantada": cartão com capa, código e ação. No desktop
+ * a capa é a mídia do cartão; no celular, uma capa de 96 px ao lado do título
+ * (a mídia do cartão horizontal estica até a altura dele).
+ */
 function HeroCard({ song }: { song: Song }): ReactElement {
   const { system, openSong } = useLista();
   const { formatNumber } = useFormat();
+  const { mobile } = useDisplay();
   const label = codeSystems.find((s) => s.id === system)?.label ?? "";
   return (
     <Card
       variant="flat"
-      layout={{ base: "vertical", md: "horizontal" }}
-      media={<SongCover hue={song.hue} size="2xl" aspect="video" />}
+      layout="horizontal"
+      media={mobile ? undefined : <SongCover hue={song.hue} size="2xl" />}
       // Título em cartaz: o `title` aceita nó, com o papel de display.
       title={<span className="text-display">{song.title}</span>}
-      // Sobretítulo acima do título: o `slots.header` com o padrão do kit.
+      // Sobretítulo acima do título (e a capa ao lado, no celular): o
+      // `slots.header` com o padrão do kit.
       slots={{
         header: (_vars, renderDefault) => (
-          <Stack gap="xs">
-            <span className="text-label">Nº 1 mais cantada</span>
-            {renderDefault()}
+          <Stack direction="horizontal" gap="md" align="center" wrap={false}>
+            {mobile ? <SongCover hue={song.hue} size="xl" /> : null}
+            <Stack gap="xs">
+              <span className="text-label">Nº 1 mais cantada</span>
+              {renderDefault()}
+            </Stack>
           </Stack>
         ),
       }}
@@ -112,61 +118,13 @@ function HeroCard({ song }: { song: Song }): ReactElement {
   );
 }
 
-const tableColumns: ColumnConfig<Song>[] = [
-  {
-    id: "title",
-    header: "Título",
-    priority: 1,
-    accessor: (s) => s.title,
-    cell: (s) => (
-      <ListItem
-        title={s.title}
-        description={s.artist}
-        cover={<SongCover hue={s.hue} />}
-        density="compact"
-      />
-    ),
-  },
-  { id: "album", header: "Álbum", accessor: (s) => s.album, priority: 3 },
-  {
-    id: "plays",
-    header: "Cantadas",
-    type: "number",
-    format: "compact",
-    accessor: (s) => s.plays,
-    priority: 2,
-  },
-  {
-    id: "time",
-    header: "Tempo",
-    type: "number",
-    format: "duration",
-    accessor: (s) => s.durationMs,
-    priority: 3,
-  },
-  {
-    id: "code",
-    header: "Código",
-    priority: 1,
-    type: "custom",
-    sortable: false,
-    align: "end",
-    cell: (s) => <SongCode song={s} />,
-  },
-  {
-    id: "fav",
-    header: "Favorito",
-    priority: 2,
-    type: "custom",
-    sortable: false,
-    cell: (s) => <FavoriteButton song={s} />,
-  },
-];
-
-/** "Mais cantadas": linhas no celular, tabela no desktop (como no canvas). */
+/**
+ * "Mais cantadas": a mesma lista de linhas no celular e no desktop (o canvas
+ * desenha uma lista, sem contagem, ordem nem paginação). Começa no 2: o 1 é o
+ * destaque.
+ */
 function Ranking({ items }: { items: ReadonlyArray<Song> }): ReactElement {
-  const { mobile } = useDisplay();
-  const { openSong, system } = useLista();
+  const { system } = useLista();
   const label = codeSystems.find((s) => s.id === system)?.label ?? "";
   return (
     <Stack gap="sm">
@@ -174,16 +132,7 @@ function Ranking({ items }: { items: ReadonlyArray<Song> }): ReactElement {
         <h2>Mais cantadas</h2>
         <small>códigos {label}</small>
       </Stack>
-      {mobile ? (
-        <SongList label="Mais cantadas" items={items} ordered />
-      ) : (
-        <DataTable
-          items={[...items]}
-          columns={tableColumns}
-          onItemClick={(s) => openSong(s.id)}
-          aria-label="Mais cantadas"
-        />
-      )}
+      <SongList label="Mais cantadas" items={items} ordered start={2} />
     </Stack>
   );
 }
@@ -305,8 +254,8 @@ export function HomeScreen(): ReactElement {
         {top ? <HeroCard song={top} /> : null}
         <Card
           href="/sala"
-          prependIcon={<Icon name="party" />}
-          title="Você está no Bar do Palco"
+          prependIcon={<Avatar alt="" color="primary" size="md" fallback={<Icon name="party" />} />}
+          title={<span className="text-heading">Você está no Bar do Palco</span>}
           subtitle="A sala de festa está aberta. Peça músicas pelo celular."
         />
         <Ranking items={rest} />

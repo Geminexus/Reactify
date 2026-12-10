@@ -21,14 +21,54 @@ import { useLista } from "./app-state";
 import { artists, codeSystems, genres, songs, type CodeSystem } from "./data";
 import { Icon } from "./icons";
 import { navigate } from "./router";
-import { SongDrawer, SongPanel } from "./song-parts";
+import { SongCover, SongDrawer, SongPanel } from "./song-parts";
 
-// A mesma config alimenta a Drawer (desktop) e a BottomNav (celular, os
-// itens com `mobile`).
+// A config da Drawer (desktop). A BottomNav do celular tem a sua (abaixo).
 const nav: NavConfig = [
   {
     id: "descobrir",
     label: "Descobrir",
+    items: [
+      {
+        id: "inicio",
+        label: "Início",
+        href: "/",
+        exact: true,
+        icon: <Icon name="home" />,
+      },
+      {
+        id: "explorar",
+        label: "Explorar",
+        href: "/explorar",
+        icon: <Icon name="compass" />,
+      },
+      { id: "onde", label: "Onde cantar", href: "/onde", icon: <Icon name="pin" /> },
+    ],
+  },
+  {
+    id: "minha",
+    label: "Minha área",
+    items: [
+      {
+        id: "favoritos",
+        label: "Favoritos",
+        href: "/favoritos",
+        icon: <Icon name="heart" />,
+        badge: 2,
+      },
+      { id: "sala", label: "Sala de festa", href: "/sala", icon: <Icon name="party" /> },
+      { id: "perfil", label: "Perfil", href: "/perfil", icon: <Icon name="user" /> },
+    ],
+  },
+];
+
+// A barra do celular: cinco abas de rótulo curto, como no canvas. A sala abre
+// pelo cartão do Início (no canvas, pelo botão flutuante). Com uma config só
+// dela, todos os itens cabem na barra e o "Mais" não aparece.
+const mobileNav: NavConfig = [
+  {
+    id: "celular",
+    label: "Navegação",
     items: [
       {
         id: "inicio",
@@ -45,26 +85,13 @@ const nav: NavConfig = [
         icon: <Icon name="compass" />,
         mobile: true,
       },
-      { id: "onde", label: "Onde cantar", href: "/onde", icon: <Icon name="pin" />, mobile: true },
-    ],
-  },
-  {
-    id: "minha",
-    label: "Minha área",
-    items: [
+      { id: "onde", label: "Onde", href: "/onde", icon: <Icon name="pin" />, mobile: true },
       {
         id: "favoritos",
         label: "Favoritos",
         href: "/favoritos",
         icon: <Icon name="heart" />,
         badge: 2,
-        mobile: true,
-      },
-      {
-        id: "sala",
-        label: "Sala de festa",
-        href: "/sala",
-        icon: <Icon name="party" />,
         mobile: true,
       },
       { id: "perfil", label: "Perfil", href: "/perfil", icon: <Icon name="user" />, mobile: true },
@@ -135,10 +162,12 @@ function SideRecents(): ReactElement {
       label="Recentes"
       items={songs.slice(0, 3)}
       density="compact"
+      mediaSize="md"
       render={(s) => ({
         id: s.id,
         title: s.title,
         description: s.artist,
+        cover: <SongCover hue={s.hue} />,
         onClick: () => openSong(s.id),
       })}
     />
@@ -149,7 +178,7 @@ function Brand(): ReactElement {
   return (
     <Stack direction="horizontal" gap="sm" align="center">
       <Avatar name="Lista de músicas" fallback={<Icon name="mic" />} color="primary" size="md" />
-      <span className="text-title">Lista de músicas</span>
+      <span className="text-heading">Lista de músicas</span>
     </Stack>
   );
 }
@@ -185,7 +214,7 @@ export function ListaShell({ children }: { children: ReactElement }): ReactEleme
           hide="mobile"
           actions={
             <Stack direction="horizontal" gap="sm" align="center">
-              <Button variant="outlined" prependIcon={<Icon name="plus" />} href="/sugerir">
+              <Button variant="tonal" prependIcon={<Icon name="plus" />} href="/sugerir">
                 Sugerir
               </Button>
               <Avatar name="Marina Souza" size="md" />
@@ -209,7 +238,7 @@ export function ListaShell({ children }: { children: ReactElement }): ReactEleme
         />
       }
       end={<SongDrawer />}
-      mobileNav={<BottomNav label="Navegação principal" />}
+      mobileNav={<BottomNav nav={mobileNav} label="Navegação principal" />}
     >
       <>
         {children}

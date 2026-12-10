@@ -1,4 +1,4 @@
-# Lacunas do kit achadas nas telas de prova (onda A)
+# Lacunas do kit achadas nas telas de prova (ondas A e B)
 
 As telas `lista.html` do playground (Lista, Administração e Sala de festa)
 montam o canvas "Lista de músicas" só com tema (`createKit`: marca, raio,
@@ -49,6 +49,9 @@ genérica proposta. A ordem segue o impacto nas 19 pranchas.
      - `shortLabel` no `NavLink` para a `BottomNav` e o rail;
      - `more={false}` na `BottomNav`, para o app que dá outro caminho aos
        itens que sobram.
+   - Hoje: a `BottomNav` recebe uma `nav` só dela, com cinco itens de rótulo
+     curto ("Onde" no lugar de "Onde cantar"), e a Sala sai da barra. É
+     config, mas repete os itens da drawer.
 
 2. **O item do `ScrollRow` não tem largura própria.**
    - Telas: Lista (Artistas em alta e Álbuns).
@@ -188,10 +191,11 @@ genérica proposta. A ordem segue o impacto nas 19 pranchas.
     são tabulares. Porta: `--text-heading--font-variant-numeric` (e o mesmo
     nos outros papéis), lido pelo `typography.css`.
 
-18. **Cor de reserva declarativa no `Image`.** Telas: Lista e Sala. A capa
-    no matiz do item sai pelo slot `fallback` (um `Avatar` com cor livre),
-    como usado na tela. Atalho proposto: `fallbackColor` no `Image`, para
-    não montar o `Avatar`.
+18. **Cor de reserva declarativa no `Image`.** Telas: Lista e Sala. Pelo
+    slot `fallback`, o `Avatar` com cor livre fica pequeno no meio da placa
+    cinza do `Image` (parecia imagem quebrada). A tela passou a usar o
+    `Avatar` direto, quadrado (`rounded="lg"`). Atalho proposto:
+    `fallbackColor` no `Image`, que pinta a placa inteira.
 
 19. **`isExternalHref` não é público.** O `linkRenderer` de um roteador por
     hash precisa saber o que sai do app, e o app repete a regra. Porta:
@@ -211,6 +215,116 @@ genérica proposta. A ordem segue o impacto nas 19 pranchas.
     Administração. Com `options`, o parâmetro sai `any` implícito, e o app
     anota `unknown`. Porta: o tipo do valor segue `options` (array de
     `value`).
+
+## Achadas na comparação com o canvas (onda B)
+
+A comparação medida entre o canvas e o playground (fundo, escala, fio, alvo
+de toque e cor) achou estas lacunas. O que era configuração já foi para o
+tema, os `KitDefaults` e a composição.
+
+23. **O título da `Page` tem o papel do h2.** Classe C. Todas as telas.
+    - Canvas: h1 em cartaz de 32 px no celular e 48 px no desktop; o h2 das
+      seções tem 22 px.
+    - Kit: o título usa `text-heading`, o mesmo papel dos h2. Subir o token
+      sobe os dois, e o h1 não se destaca (era o sinal mais forte de
+      "genérico").
+    - Hoje: o app troca o conteúdo pelo `slots.title` do `KitDefaults.Page`,
+      com `text-display` num nó próprio.
+    - Porta: o título da `Page` no `text-display`, ou um token
+      `--page-title-*`.
+
+24. **O fio do cabeçalho da `Page` não sai.** Classe B. Todas as telas.
+    - Canvas: o cabeçalho não tem fio; a separação sai do espaço.
+    - Kit: o `headerVariant="plain"` sempre desenha o `border-b`.
+    - Porta: `divider={false}` (com padrão em `KitDefaults.Page`), ou
+      `headerVariant: "bare"`.
+
+25. **A `AppBar` não tem variante sem superfície.** Classe B. Lista no
+    desktop.
+    - Canvas: a barra do topo tem o fundo da página, sem fio.
+    - Kit: `docked`, `floating` e `inset` desenham `bg-card` e fio.
+    - Porta: `variant: "plain"` (sem fundo nem fio).
+
+26. **A `DataTable` tem fio fixo em cada linha.** Classe B. Ranking no
+    desktop.
+    - Canvas: lista com colunas, linhas de 64 px sem fio, raio no hover.
+    - Kit: a linha tem `border-b` fixo, sem `divider`. Contagem, ordem e
+      paginação saem por slot e `sortable: false`, mas o fio fica.
+    - Hoje: o ranking do desktop usa a mesma lista de linhas do celular.
+    - Porta: `divider: "none" | "line"` na `DataTable`, como na `List`.
+
+27. **O `Card` não tem cor.** Classe B. Lista (destaque "Nº 1").
+    - Canvas: o cartão é tingido no matiz da música (`hsl(h 38% 24%)`).
+    - Kit: o `Card` só tem superfícies neutras (`tonal`, `flat`,
+      `outlined`, `plain`).
+    - Porta: `color` no `Card` (tom do kit ou cor CSS), como no `Chip` e no
+      `Avatar`.
+
+28. **Tonal sobre tonal não muda de degrau.** Classe C. Administração
+    (selo "Sistema" em Papéis) e toda lista dentro de um cartão.
+    - Canvas: o grupo (`#18181D`) leva marcas e selos num degrau acima
+      (`#26262E`).
+    - Kit: o `Card` tonal e o `Chip`/`Avatar` tonal neutros usam o mesmo
+      `--secondary`. Dentro do cartão, o selo e a marca perdem o fundo.
+    - Hoje: as marcas das pessoas vão na cor da marca (`color="primary"`).
+    - Porta: a superfície tonal aninhada sobe um degrau (`--surface`
+      relativo), ou um token `--secondary-raised`.
+
+29. **O cartão não serve de grupo de lista.** Classe B. Administração.
+    - Canvas: grupo tonal de raio 28 e respiro de 6 px, com as linhas de
+      ponta a ponta.
+    - Kit: o `Card` `compact` ainda deixa 24 a 32 px de respiro em volta da
+      `List`.
+    - Porta: `variant="tonal"` na própria `List` (grupo), ou `density` de
+      respiro zero no `Card`.
+
+30. **A mídia do `Card` horizontal estica até a altura do cartão.** Classe
+    B. Lista no celular (destaque).
+    - Canvas: capa quadrada de 96 px ao lado do título.
+    - Kit: a coluna da mídia ocupa a altura toda, e a capa vira um retângulo.
+    - Hoje: no celular, a capa vai no `slots.header`, ao lado do título.
+    - Porta: `mediaSize` (ou `aspect`) na mídia do cartão horizontal.
+
+31. **Os itens da navegação não seguem a densidade.** Classe B. Lista e
+    Administração no desktop.
+    - Canvas: itens de 48 px, raio 24, 15/600.
+    - Kit: `min-h-9` fixo no desktop (36 px). A densidade `comfortable` do
+      app não alcança a `Drawer`.
+    - Porta: a altura do item lê a densidade, ou `density` no `NavList`.
+
+32. **O `Button` grande tem 40 px no desktop.** Classe B. Todas as telas.
+    - Canvas: botões de 48 a 56 px.
+    - Kit: o `lg` (padrão do app) dá 48 px no celular e 40 px a partir de
+      `sm`, e o botão não segue a densidade.
+    - Porta: tamanho `xl`, ou altura pela densidade.
+
+33. **O peso do título do `ListItem` não tem token.** Classe B. Lista
+    (linha de música).
+    - Canvas: título 16/600.
+    - Kit: 500 fixo; só muda por `classNames`.
+    - Porta: `--list-item-title-weight` (e o papel do título).
+
+34. **O `Avatar` não tem papel de fonte para as iniciais.** Classe B. Lista
+    (artistas) e Administração (pessoas).
+    - Canvas: iniciais em cartaz (Anton).
+    - Kit: as iniciais saem na fonte do texto, 600.
+    - Porta: `--avatar-font-family` (e o peso).
+
+35. **A `Page` não tem sobretítulo nem fundo de cabeçalho.** Classe B.
+    Lista no desktop e Sala.
+    - Canvas: sobretítulo em caixa-alta acima do título e, no desktop, a
+      faixa do cabeçalho em degradê.
+    - Hoje: o sobretítulo sai pelo `slots.header` com `renderDefault`. O
+      degradê pede CSS do app e ficou fora.
+    - Porta: `eyebrow` na `Page`, e um fundo de cabeçalho por token.
+
+36. **O `prependIcon` do `Card` não contém um avatar.** Classe C, baixo
+    impacto. Perfil.
+    - Kit: a placa do ícone tem 40 px; um `Avatar` maior transborda por cima
+      do título.
+    - Hoje: o avatar vai no tamanho `md`.
+    - Porta: a placa mede o conteúdo quando ele não é um ícone, ou avisa em
+      dev.
 
 ## Conferidas e descartadas
 

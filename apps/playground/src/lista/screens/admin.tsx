@@ -188,7 +188,7 @@ function PeopleScreen(): ReactElement {
             title="Filtros"
             trigger={
               <Button
-                variant={activeFilters ? "tonal" : "outlined"}
+                variant="tonal"
                 color={activeFilters ? "primary" : "neutral"}
                 prependIcon={<Icon name="filter" />}
               >
@@ -251,30 +251,34 @@ function PeopleScreen(): ReactElement {
             ))}
           </Stack>
         ) : null}
-        <List
-          label="Pessoas"
-          items={items}
-          layout="media"
-          divider="line"
-          mediaFrame="none"
-          empty={{
-            title: "Ninguém com esse filtro",
-            description: "Tire um filtro ou mude a busca.",
-          }}
-          render={(p) => ({
-            id: p.id,
-            title: p.name,
-            description: p.email,
-            details: p.roles.length ? p.roles.join(", ") : "Sem papel",
-            media: <Avatar name={p.name} />,
-            status: (
-              <Chip variant="stamp" color={statusChip[p.status].color} size="md">
-                {statusChip[p.status].label}
-              </Chip>
-            ),
-            actions: personActions(p),
-          })}
-        />
+        <Card density="compact">
+          <List
+            label="Pessoas"
+            items={items}
+            layout="media"
+            mediaFrame="none"
+            mediaSize="md"
+            empty={{
+              title: "Ninguém com esse filtro",
+              description: "Tire um filtro ou mude a busca.",
+            }}
+            render={(p) => ({
+              id: p.id,
+              title: p.name,
+              // E-mail e papel numa linha só, como no canvas.
+              description: `${p.email} · ${p.roles.length ? p.roles.join(", ") : "sem papel"}`,
+              // Marca quadrada (raio `lg`), como no canvas; na cor da marca, que
+              // se destaca do grupo tonal.
+              media: <Avatar name={p.name} rounded="lg" size="md" color="primary" />,
+              status: (
+                <Chip variant="tonal" color={statusChip[p.status].color} size="md">
+                  {statusChip[p.status].label}
+                </Chip>
+              ),
+              actions: personActions(p),
+            })}
+          />
+        </Card>
       </Stack>
     </Page>
   );
@@ -338,30 +342,31 @@ function MachinesScreen({ items }: { items: ReadonlyArray<Machine> }): ReactElem
           onValueChange={setFilter}
           mandatory
         />
-        <List
-          label="Máquinas"
-          items={shown}
-          layout="media"
-          divider="line"
-          empty={{ title: "Nenhuma máquina com esse filtro" }}
-          render={(m) => {
-            const state = machineState(m);
-            return {
-              id: m.id,
-              title: m.name,
-              description: `${m.bar || "Sem bar"} · ${m.device || "sem aparelho"}`,
-              details: `Visto ${m.seen}`,
-              media: <Icon name={m.party && m.online ? "party" : "machine"} />,
-              accent: m.online ? (m.party ? "progress" : "success") : undefined,
-              status: (
-                <Chip variant="stamp" color={state.color} size="md">
-                  {state.label}
-                </Chip>
-              ),
-              href: `/admin/maquinas/${m.id}`,
-            };
-          }}
-        />
+        <Card density="compact">
+          <List
+            label="Máquinas"
+            items={shown}
+            layout="media"
+            empty={{ title: "Nenhuma máquina com esse filtro" }}
+            render={(m) => {
+              const state = machineState(m);
+              return {
+                id: m.id,
+                title: m.name,
+                description: `${m.bar || "Sem bar"} · ${m.device || "sem aparelho"}`,
+                details: `Visto ${m.seen}`,
+                media: <Icon name={m.party && m.online ? "party" : "machine"} />,
+                accent: m.online ? (m.party ? "progress" : "success") : undefined,
+                status: (
+                  <Chip variant="tonal" color={state.color} size="md">
+                    {state.label}
+                  </Chip>
+                ),
+                href: `/admin/maquinas/${m.id}`,
+              };
+            }}
+          />
+        </Card>
       </Stack>
     </Page>
   );
@@ -437,7 +442,7 @@ function MachineScreen({
               Mostre na TV ou imprima. Cada máquina tem o seu.
             </AppOnly>
             <Button
-              variant="outlined"
+              variant="tonal"
               prependIcon={<Icon name="copy" />}
               onClick={() => toast("Link da sala copiado")}
             >
@@ -589,7 +594,7 @@ export function AdminScreen({ path }: { path: string }): ReactElement {
           brandHref="/admin"
           actions={
             <Button
-              variant="outlined"
+              variant="tonal"
               href="/"
               prependIcon={<Icon name="home" />}
               size={{ base: "icon", md: "md" }}

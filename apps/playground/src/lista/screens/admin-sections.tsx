@@ -128,31 +128,34 @@ export function RolesScreen(): ReactElement {
         href: "/admin/papeis/novo",
       }}
     >
-      <List
-        label="Papéis"
-        items={roleList}
-        layout="media"
-        divider="line"
-        render={(r) => ({
-          id: r.id,
-          title: r.name,
-          description: `${levelLabel[r.level]} · de ${r.owner}`,
-          details: r.perms.includes("*")
-            ? "Todas as permissões"
-            : formatPlural(r.perms.length, { one: "# permissão", other: "# permissões" }),
-          media: (
-            <Icon
-              name={r.level === "global" ? "shield" : r.level === "tenant" ? "building" : "machine"}
-            />
-          ),
-          status: r.system ? (
-            <Chip variant="stamp" size="md">
-              Sistema
-            </Chip>
-          ) : undefined,
-          href: `/admin/papeis/${r.id}`,
-        })}
-      />
+      <Card density="compact">
+        <List
+          label="Papéis"
+          items={roleList}
+          layout="media"
+          render={(r) => ({
+            id: r.id,
+            title: r.name,
+            description: `${levelLabel[r.level]} · de ${r.owner}`,
+            details: r.perms.includes("*")
+              ? "Todas as permissões"
+              : formatPlural(r.perms.length, { one: "# permissão", other: "# permissões" }),
+            media: (
+              <Icon
+                name={
+                  r.level === "global" ? "shield" : r.level === "tenant" ? "building" : "machine"
+                }
+              />
+            ),
+            status: r.system ? (
+              <Chip variant="tonal" size="md">
+                Sistema
+              </Chip>
+            ) : undefined,
+            href: `/admin/papeis/${r.id}`,
+          })}
+        />
+      </Card>
     </Page>
   );
 }
@@ -248,42 +251,43 @@ export function GrantsScreen(): ReactElement {
           }}
         />
         <h2>Pacotes</h2>
-        <List
-          label="Pacotes de permissões"
-          items={packages}
-          divider="line"
-          render={(p) => ({
-            id: p.id,
-            title: p.name,
-            description: `${p.perms.length} permissões`,
-            status: p.isDefault ? (
-              <Chip variant="tonal" color="primary" size="md">
-                Padrão
-              </Chip>
-            ) : undefined,
-            actions: [
-              {
-                id: "apply",
-                label: "Aplicar pacote",
-                onSelect: () => {
-                  setGrants({ ...grants, [tenant.id]: p.perms });
-                  toast.success(`“${p.name}” aplicado a ${tenant.name}`);
+        <Card density="compact">
+          <List
+            label="Pacotes de permissões"
+            items={packages}
+            render={(p) => ({
+              id: p.id,
+              title: p.name,
+              description: `${p.perms.length} permissões`,
+              status: p.isDefault ? (
+                <Chip variant="tonal" color="primary" size="md">
+                  Padrão
+                </Chip>
+              ) : undefined,
+              actions: [
+                {
+                  id: "apply",
+                  label: "Aplicar pacote",
+                  onSelect: () => {
+                    setGrants({ ...grants, [tenant.id]: p.perms });
+                    toast.success(`“${p.name}” aplicado a ${tenant.name}`);
+                  },
                 },
-              },
-              {
-                id: "delete",
-                label: "Apagar pacote",
-                destructive: true,
-                disabled: p.isDefault ? "O pacote padrão não se apaga" : false,
-                confirm: {
-                  title: `Apagar o pacote “${p.name}”?`,
-                  description: "As casas que o receberam continuam com as permissões.",
+                {
+                  id: "delete",
+                  label: "Apagar pacote",
+                  destructive: true,
+                  disabled: p.isDefault ? "O pacote padrão não se apaga" : false,
+                  confirm: {
+                    title: `Apagar o pacote “${p.name}”?`,
+                    description: "As casas que o receberam continuam com as permissões.",
+                  },
+                  onSelect: () => toast.warning("Pacote apagado"),
                 },
-                onSelect: () => toast.warning("Pacote apagado"),
-              },
-            ],
-          })}
-        />
+              ],
+            })}
+          />
+        </Card>
       </Stack>
     </Page>
   );
@@ -352,26 +356,31 @@ export function ClientsScreen(): ReactElement {
     >
       <NewTenantDialog open={creating} onOpenChange={setCreating} />
       <Stack gap="lg">
-        <List
-          label="Casas"
-          items={tenants}
-          layout="media"
-          divider="line"
-          mediaFrame="none"
-          render={(t) => ({
-            id: t.id,
-            title: t.name,
-            description: t.domain,
-            details: `${formatPlural(t.bars, { one: "# bar", other: "# bares" })} · ${t.systems
-              .map((s) => codeSystems.find((c) => c.id === s)?.label)
-              .join(", ")}`,
-            media: <Avatar name={t.name} color={t.color} />,
-            actions: [
-              { id: "domain", label: "Mudar o domínio", onSelect: () => toast("Fora da prova") },
-              { id: "systems", label: "Liberar sistemas", onSelect: () => toast("Fora da prova") },
-            ],
-          })}
-        />
+        <Card density="compact">
+          <List
+            label="Casas"
+            items={tenants}
+            layout="media"
+            mediaFrame="none"
+            render={(t) => ({
+              id: t.id,
+              title: t.name,
+              description: t.domain,
+              details: `${formatPlural(t.bars, { one: "# bar", other: "# bares" })} · ${t.systems
+                .map((s) => codeSystems.find((c) => c.id === s)?.label)
+                .join(", ")}`,
+              media: <Avatar name={t.name} color={t.color} rounded="lg" />,
+              actions: [
+                { id: "domain", label: "Mudar o domínio", onSelect: () => toast("Fora da prova") },
+                {
+                  id: "systems",
+                  label: "Liberar sistemas",
+                  onSelect: () => toast("Fora da prova"),
+                },
+              ],
+            })}
+          />
+        </Card>
       </Stack>
     </Page>
   );
@@ -552,31 +561,32 @@ export function MachineControlScreen({ machine }: { machine: Machine }): ReactEl
           Arrastar a alça (ou setas para cima e para baixo) muda a ordem; o kit não tem lista
           reordenável.
         </AppOnly>
-        <List
-          label="Fila da máquina"
-          items={entries}
-          ordered
-          divider="line"
-          empty={{ title: "A fila está vazia" }}
-          render={(e) => {
-            const song = songById(e.songId);
-            return {
-              id: e.id,
-              title: song.title,
-              description: `${song.artist} · ${e.who}`,
-              details: `~${e.etaMin} min`,
-              actions: [
-                {
-                  id: "remove",
-                  label: "Tirar da fila",
-                  destructive: true,
-                  confirm: { title: `Tirar ${song.title} da fila?` },
-                  onSelect: () => setEntries(entries.filter((x) => x.id !== e.id)),
-                },
-              ],
-            };
-          }}
-        />
+        <Card density="compact">
+          <List
+            label="Fila da máquina"
+            items={entries}
+            ordered
+            empty={{ title: "A fila está vazia" }}
+            render={(e) => {
+              const song = songById(e.songId);
+              return {
+                id: e.id,
+                title: song.title,
+                description: `${song.artist} · ${e.who}`,
+                details: `~${e.etaMin} min`,
+                actions: [
+                  {
+                    id: "remove",
+                    label: "Tirar da fila",
+                    destructive: true,
+                    confirm: { title: `Tirar ${song.title} da fila?` },
+                    onSelect: () => setEntries(entries.filter((x) => x.id !== e.id)),
+                  },
+                ],
+              };
+            }}
+          />
+        </Card>
         <Button
           variant="text"
           onClick={async () => {

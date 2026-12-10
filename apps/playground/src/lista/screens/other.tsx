@@ -131,7 +131,8 @@ export function ProfileScreen(): ReactElement {
     <Page title="Perfil">
       <Stack gap="lg">
         <Card
-          prependIcon={<Avatar name="Marina Souza" size="xl" />}
+          // A placa do `prependIcon` tem 40 px: o avatar segue o tamanho dela.
+          prependIcon={<Avatar name="Marina Souza" size="md" color="primary" />}
           title="Marina Souza"
           subtitle="marina@exemplo.com"
         />

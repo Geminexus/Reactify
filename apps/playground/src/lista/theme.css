@@ -10,8 +10,43 @@
  * ficam nele, sem negrito sintético.
  */
 :root {
+  /* Neutro quase cinza (croma baixo, matiz frio de 285): tira o azul-marinho
+     de todos os neutros derivados (fundo, cartão, borda, texto de apoio). */
+  --neutral: oklch(0.6 0.02 285);
+
+  /* Escala em cartaz: o título da página salta do h2 das seções. */
+  --text-display: calc(2rem * var(--kit-scale));
+  --text-display--line-height: calc(2.5rem * var(--kit-scale));
   --text-display--font-weight: 400;
   --text-display--letter-spacing: 0.01em;
+  --text-heading: calc(1.375rem * var(--kit-scale));
+  --text-heading--line-height: calc(1.875rem * var(--kit-scale));
   --text-heading--font-weight: 400;
   --text-heading--letter-spacing: 0.01em;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --text-display: calc(2.75rem * var(--kit-scale));
+    --text-display--line-height: calc(3.25rem * var(--kit-scale));
+  }
+}
+
+/*
+ * O escuro do canvas: neutro quase preto, superfícies tonais em degraus
+ * curtos (página, grupo, cartão) e fio discreto. O agrupamento sai do fundo,
+ * não do fio.
+ */
+.dark {
+  --background: #0e0e11;
+  --foreground: #f4f4f6;
+  --muted: #18181d;
+  --card: #1b1b21;
+  --popover: #1b1b21;
+  --secondary: #1b1b21;
+  --accent: #26262e;
+  --muted-foreground: #a0a0ac;
+  --border: #26262e;
+  --sidebar: #121216;
+  --sidebar-accent: #26262e;
 }

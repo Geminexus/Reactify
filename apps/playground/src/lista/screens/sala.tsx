@@ -41,17 +41,27 @@ function EntryForm({
 }): ReactElement {
   const [name, setName] = useState<string | undefined>(account);
   return (
-    <Page title="Sala de festa" description="Você escaneou o QR da TV">
+    // Coluna estreita e centrada, como no canvas (520 px).
+    <Page
+      width="narrow"
+      title="Sala de festa"
+      // Sobretítulo acima do cabeçalho: o `slots.header` com o padrão do kit.
+      slots={{
+        header: ({ renderDefault }) => (
+          <Stack gap="xs">
+            <span className="text-label">Você escaneou o QR da TV</span>
+            {renderDefault()}
+          </Stack>
+        ),
+      }}
+      description="Peça músicas pelo celular e acompanhe a fila. A máquina continua tocando por ordem de chegada."
+    >
       <Stack gap="lg">
-        <p>
-          Peça músicas pelo celular e acompanhe a fila. A máquina continua tocando por ordem de
-          chegada.
-        </p>
         <Card
-          title={room.bar}
+          title={<span className="text-heading">{room.bar}</span>}
           subtitle={room.address}
           headerActions={
-            <Chip variant="tonal" color="success" size="md">
+            <Chip variant="tonal" color="primary" size="md">
               Sala aberta
             </Chip>
           }
@@ -84,17 +94,18 @@ function EntryForm({
             counter={20}
           />
         )}
-        <Stack direction={{ base: "vertical", sm: "horizontal" }} gap="sm">
+        <Stack gap="sm">
           <Button
             variant="flat"
             color="primary"
             size="lg"
+            block
             disabled={name?.trim() ? false : "Escreva o seu nome para entrar"}
             onClick={() => name && onEnter(name.trim())}
           >
             Entrar na sala
           </Button>
-          <Button variant="text" size="lg" href="/">
+          <Button variant="text" size="lg" block href="/">
             Agora não
           </Button>
         </Stack>
@@ -178,7 +189,7 @@ function SongPicker({
 function QueueStatus({ entry }: { entry: QueueEntry }): ReactElement {
   if (entry.refused)
     return (
-      <Chip variant="stamp" color="danger" size="md">
+      <Chip variant="tonal" color="danger" size="md">
         {entry.refused}
       </Chip>
     );
@@ -331,7 +342,11 @@ function Room({ guest, onLeave }: { guest: string; onLeave: () => void }): React
             <span className="text-label">Tocando agora</span>
           </Card>
           <Card
-            title={mine.length ? "Você está na fila" : "Você ainda não pediu"}
+            title={
+              <span className="text-heading">
+                {mine.length ? "Você está na fila" : "Você ainda não pediu"}
+              </span>
+            }
             subtitle={
               mine.length
                 ? formatPlural(mine.length, {
