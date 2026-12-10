@@ -10,6 +10,7 @@ import {
 import { cn } from "../../../lib/utils";
 import type { ClassNames } from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
+import { isThenable } from "../../../lib/is-thenable";
 import { useVisited } from "../../../hooks/use-visited";
 import { Button } from "../../actions/button/button";
 import type { StepConfig, StepperControls, StepperLayout, StepperPart } from "./stepper";
@@ -43,10 +44,6 @@ interface StepperWizardProps {
 
 const missingFinish =
   "Stepper: assistente com a linha de ações e sem `onFinish`: o Concluir da última etapa não faz nada. Passe `onFinish`, ou `actions={false}` com o painel conduzindo.";
-
-function isThenable(value: unknown): value is PromiseLike<unknown> {
-  return typeof (value as PromiseLike<unknown> | null)?.then === "function";
-}
 
 /** Índice da etapa habilitada mais perto de `from`, para frente (`1`) ou para trás (`-1`); `-1` se não há. */
 function enabledFrom(steps: ReadonlyArray<StepConfig>, from: number, direction: 1 | -1): number {

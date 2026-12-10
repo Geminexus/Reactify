@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 
-import { deepEqual } from "./form-base";
+import { deepEqual } from "./deep-equal";
 
 /** O rascunho de um valor salvo, com o que a barra de salvar precisa. */
 export interface Draft<T> {

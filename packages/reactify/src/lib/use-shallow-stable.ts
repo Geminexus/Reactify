@@ -1,35 +1,6 @@
-import { isValidElement, useState } from "react";
+import { useState } from "react";
 
-function isPlainRecord(value: unknown): value is Record<PropertyKey, unknown> {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
-  const proto = Object.getPrototypeOf(value);
-  return proto === Object.prototype || proto === null;
-}
-
-function sameRecord(a: Record<PropertyKey, unknown>, b: Record<PropertyKey, unknown>): boolean {
-  const keys = Object.keys(a);
-  if (keys.length !== Object.keys(b).length) return false;
-  return keys.every((key) => Object.hasOwn(b, key) && deepEqual(a[key], b[key]));
-}
-
-// Igualdade recursiva de dados: objetos planos e arrays chave a chave, elementos
-// React por tipo, key e props (também recursivas). Funções e demais objetos
-// (Date, Map, instâncias) comparam por identidade.
-export function deepEqual(a: unknown, b: unknown): boolean {
-  if (Object.is(a, b)) return true;
-  if (isValidElement(a) && isValidElement(b)) {
-    return (
-      a.type === b.type &&
-      a.key === b.key &&
-      deepEqual(a.props as Record<PropertyKey, unknown>, b.props as Record<PropertyKey, unknown>)
-    );
-  }
-  if (Array.isArray(a) && Array.isArray(b)) {
-    return a.length === b.length && a.every((item, index) => deepEqual(item, b[index]));
-  }
-  if (isPlainRecord(a) && isPlainRecord(b)) return sameRecord(a, b);
-  return false;
-}
+import { deepEqual } from "./deep-equal";
 
 /**
  * Devolve a mesma referência enquanto o valor é igual ao anterior em

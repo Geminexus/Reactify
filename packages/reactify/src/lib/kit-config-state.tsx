@@ -11,7 +11,8 @@ import {
 import { warnOnce } from "./dev-warning";
 import { validateKitConfig, type KitConfig } from "./kit-config";
 import type { KitVisualConfig } from "./kit-init";
-import { deepEqual, useShallowStable } from "./use-shallow-stable";
+import { deepEqual } from "./deep-equal";
+import { useShallowStable } from "./use-shallow-stable";
 
 /** A config em vigor e como trocá-la em tempo de execução. */
 export interface KitConfigValue {

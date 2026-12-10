@@ -38,7 +38,8 @@ import { isOptionalPath } from "./schema-paths";
 import { emptyTextAsUndefined } from "./empty-text";
 import { cloneValue } from "./repeat-values";
 import { createKitErrorMap } from "../../lib/error-map";
-import { deepEqual, formBase, leafEntries, mergeDeep } from "../../lib/form-base";
+import { deepEqual } from "../../lib/deep-equal";
+import { formBase, leafEntries, mergeDeep } from "../../lib/form-base";
 import { warnOnce } from "../../lib/dev-warning";
 import { useKit } from "../../lib/kit-provider";
 

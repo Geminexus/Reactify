@@ -32,26 +32,6 @@ export function mergeDeep(base: Record<string, unknown>, patch: Record<string, u
   return merged;
 }
 
-/**
- * Igualdade profunda de valores de formulário: objeto literal e array por
- * conteúdo, `Date` pelo instante, o resto (`File`, função) pela identidade.
- */
-export function deepEqual(a: unknown, b: unknown): boolean {
-  if (Object.is(a, b)) return true;
-  if (a instanceof Date && b instanceof Date) return a.getTime() === b.getTime();
-  if (Array.isArray(a) && Array.isArray(b)) {
-    return a.length === b.length && a.every((item, index) => deepEqual(item, b[index]));
-  }
-  if (isPlainObject(a) && isPlainObject(b)) {
-    const keys = Object.keys(a);
-    return (
-      keys.length === Object.keys(b).length &&
-      keys.every((key) => Object.hasOwn(b, key) && deepEqual(a[key], b[key]))
-    );
-  }
-  return false;
-}
-
 /** O caminho existe como chave (mesmo com `undefined`); `null` quando um pai não é objeto. */
 function hasKeyAt(values: Record<string, unknown>, path: readonly string[]): boolean | null {
   const [head, ...rest] = path;
