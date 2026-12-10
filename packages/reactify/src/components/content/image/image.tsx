@@ -1,0 +1,279 @@
+import {
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentProps,
+  type CSSProperties,
+  type ReactNode,
+  type SyntheticEvent,
+} from "react";
+
+import { cn } from "../../../lib/utils";
+import {
+  mergeSlotProps,
+  renderSlot,
+  resolvePartClass,
+  type ClassNames,
+  type Slot,
+  type SlotProps,
+  type StateAttribute,
+} from "../../../lib/customization";
+import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
+import { KitIcon } from "../../../lib/kit-icon";
+import type { Responsive } from "../../../lib/breakpoints";
+import { useResponsiveClasses } from "../../../lib/responsive-classes";
+import { roundedClass, type KitRounded } from "../../../foundations/vocabulary";
+import {
+  imageAspectTables,
+  imageFallbackClass,
+  imageFitClass,
+  imageImageClass,
+  imageRootClass,
+  type ImageAspect,
+} from "./image.styles";
+
+export type { ImageAspect } from "./image.styles";
+
+/** As partes da Image que aceitam classe em `classNames`. */
+export const imageParts = ["image", "fallback"] as const;
+export type ImagePart = (typeof imageParts)[number];
+
+/**
+ * O estado que a função de cada parte em `classNames` recebe, com os nomes
+ * dos `data-*` da raiz (`imageStates`).
+ */
+export interface ImageClassState {
+  loading: boolean;
+  error: boolean;
+}
+
+/** Os atributos `data-*` estáveis da Image (`StateAttribute`). */
+export const imageStates = [
+  { part: "root", attr: "data-loading", when: "A imagem ainda não carregou." },
+  {
+    part: "root",
+    attr: "data-error",
+    when: "Sem `src`, ou o carregamento falhou: a reserva está à vista.",
+  },
+] as const satisfies readonly StateAttribute<ImagePart>[];
+
+/** As props da Image que aceitam valor por breakpoint. */
+export const imageResponsiveProps = ["aspect"] as const;
+
+type ImgProps = Omit<ComponentProps<"img">, "src" | "srcSet" | "sizes" | "alt">;
+
+/** As subpeças da Image, para o `slotProps`. */
+export interface ImageSlotProps {
+  /** O `<img>` (`ref`, `draggable`, `useMap`…). */
+  image: ImgProps;
+}
+
+/** As variáveis do `fallback` em forma de função. */
+export interface ImageFallbackVars {
+  /** O `alt` da imagem (`""` quando ela é decorativa). */
+  alt: string;
+}
+
+export interface ImageProps
+  extends
+    Omit<ComponentProps<"span">, "children" | "onLoad" | "onError">,
+    Pick<
+      ComponentProps<"img">,
+      | "src"
+      | "srcSet"
+      | "sizes"
+      | "width"
+      | "height"
+      | "loading"
+      | "decoding"
+      | "fetchPriority"
+      | "crossOrigin"
+      | "referrerPolicy"
+      | "onLoad"
+      | "onError"
+    >,
+    KitCommonProps {
+  /** Obrigatório. `""` quando a imagem é decorativa (o texto ao lado já diz). */
+  alt: string;
+  /**
+   * Proporção da caixa, reservada antes de carregar: `square` 1:1, `video`
+   * 16:9, `photo` 4:3, `portrait` 3:4. Com `auto`, a caixa segue a imagem,
+   * ou a proporção de `width` e `height` quando os dois vêm. Aceita valor por
+   * breakpoint (`{ base: "square", md: "video" }`).
+   *
+   * @default "auto"
+   */
+  aspect?: Responsive<ImageAspect>;
+  /**
+   * Como a imagem ocupa a caixa: `cover` recorta para preencher, `contain`
+   * mostra inteira sobre o fundo da reserva.
+   *
+   * @default "cover"
+   */
+  fit?: "cover" | "contain";
+  /**
+   * Raio. Quem contém a imagem (o `Card`) já recorta.
+   *
+   * @default "none"
+   */
+  rounded?: KitRounded;
+  /**
+   * O que aparece sem `src` ou se a imagem falhar, na caixa da imagem. Padrão:
+   * a placa neutra com o ícone `image` do `KitProvider`. Em função, recebe o
+   * `alt` e o `renderDefault` (para somar um texto ao ícone). O nome
+   * acessível continua o `alt`.
+   */
+  fallback?: Slot<ImageFallbackVars>;
+  /**
+   * Classes por parte (`imageParts`): `image` (o `<img>`) e `fallback` (a
+   * placa de reserva). Cada parte aceita texto ou função do estado
+   * (`ImageClassState`). A raiz (a caixa) segue no `className`.
+   */
+  classNames?: ClassNames<ImagePart, ImageClassState>;
+  /** Props das subpeças (`ImageSlotProps`): o `<img>` em `image`. */
+  slotProps?: SlotProps<ImageSlotProps>;
+}
+
+type LoadResult = { key: string; status: "loaded" | "error" };
+
+/**
+ * Imagem com a caixa reservada antes de carregar (`aspect`), entrada por
+ * opacidade e reserva sem `src` ou com erro, no mesmo tamanho. Carrega
+ * preguiçosa (`loading="lazy"`, `decoding="async"`): na imagem do topo da
+ * página, passe `loading="eager"` e `fetchPriority="high"`.
+ *
+ * `aspect`, `fit` e `fallback` aceitam padrão pelo `KitDefaults` (chave
+ * `Image`), junto de `className`, `classNames` e `slotProps`. Para um raio
+ * em todas, use `className` no padrão.
+ *
+ * @example
+ * <Image src={produto.foto} alt={produto.nome} aspect="square" rounded="xl" />
+ */
+export function Image(allProps: ImageProps) {
+  const props = useKitDefaults("Image", allProps, { aspect: "auto" });
+  const {
+    src,
+    srcSet,
+    sizes,
+    width,
+    height,
+    alt,
+    aspect = "auto",
+    fit = "cover",
+    rounded = "none",
+    fallback,
+    loading,
+    decoding,
+    fetchPriority,
+    crossOrigin,
+    referrerPolicy,
+    onLoad,
+    onError,
+    className,
+    classNames,
+    slotProps,
+    style,
+    ...rest
+  } = props;
+  const imgRef = useRef<HTMLImageElement>(null);
+  const hasSource = Boolean(src || srcSet);
+  const sourceKey = hasSource ? `${src ?? ""}\n${srcSet ?? ""}` : "";
+  const [result, setResult] = useState<LoadResult | null>(null);
+  // O resultado vale só para a fonte em que foi lido: trocar o `src` volta a
+  // carregar sem efeito de limpeza.
+  const status = !hasSource ? "error" : result?.key === sourceKey ? result.status : "loading";
+
+  // O `load` ou o `error` podem chegar antes da hidratação (o HTML do
+  // servidor) ou do cache: lidos aqui, antes da pintura.
+  useLayoutEffect(() => {
+    const node = imgRef.current;
+    if (!node || !node.complete) return;
+    setResult({ key: sourceKey, status: node.naturalWidth === 0 ? "error" : "loaded" });
+  }, [sourceKey]);
+
+  const { ref: slotRef, ...imageSlot } = slotProps?.image ?? {};
+  const imageRef = useMemo(
+    () => (slotRef ? mergeSlotProps<ImgProps>({ ref: imgRef }, { ref: slotRef }).ref : imgRef),
+    [slotRef],
+  );
+  const aspectClass = useResponsiveClasses(aspect, imageAspectTables, "auto", "Image.aspect");
+  const state: ImageClassState = { loading: status === "loading", error: status === "error" };
+  const part = (partName: ImagePart) => resolvePartClass(classNames?.[partName], state);
+  const ratio = numericRatio(width, height);
+  const decorative = alt === "";
+
+  const handleLoad = (event: SyntheticEvent<HTMLImageElement, Event>) => {
+    setResult({ key: sourceKey, status: "loaded" });
+    imageSlot.onLoad?.(event);
+    onLoad?.(event);
+  };
+  const handleError = (event: SyntheticEvent<HTMLImageElement, Event>) => {
+    setResult({ key: sourceKey, status: "error" });
+    imageSlot.onError?.(event);
+    onError?.(event);
+  };
+
+  return (
+    <span
+      {...rest}
+      data-slot="image"
+      data-loading={status === "loading" || undefined}
+      data-error={status === "error" || undefined}
+      className={cn(imageRootClass, aspectClass, roundedClass(rounded), className)}
+      style={
+        // Sem medida da imagem, a reserva em `auto` toma a proporção de foto.
+        ratio || status === "error"
+          ? ({ "--image-ratio": ratio ?? "4 / 3", ...style } as CSSProperties)
+          : style
+      }
+    >
+      {status !== "error" ? (
+        <img
+          {...imageSlot}
+          ref={imageRef}
+          data-slot="image-image"
+          src={src}
+          srcSet={srcSet}
+          sizes={sizes}
+          width={width}
+          height={height}
+          alt={alt}
+          loading={loading ?? imageSlot.loading ?? "lazy"}
+          decoding={decoding ?? imageSlot.decoding ?? "async"}
+          fetchPriority={fetchPriority ?? imageSlot.fetchPriority}
+          crossOrigin={crossOrigin ?? imageSlot.crossOrigin}
+          referrerPolicy={referrerPolicy ?? imageSlot.referrerPolicy}
+          onLoad={handleLoad}
+          onError={handleError}
+          className={cn(imageImageClass, imageFitClass[fit], imageSlot.className, part("image"))}
+        />
+      ) : (
+        <span
+          data-slot="image-fallback"
+          role={decorative ? undefined : "img"}
+          aria-label={decorative ? undefined : alt}
+          aria-hidden={decorative || undefined}
+          className={cn(imageFallbackClass, part("fallback"))}
+        >
+          {/* O nome vem do `aria-label`: o conteúdo da placa fica fora da leitura. */}
+          <span aria-hidden className="contents">
+            {renderSlot(fallback, { alt }, () => (
+              <KitIcon name="image" />
+            ))}
+          </span>
+        </span>
+      )}
+    </span>
+  );
+}
+
+// A proporção de `width` e `height` em número (os dois, maiores que zero).
+function numericRatio(
+  width: ImageProps["width"],
+  height: ImageProps["height"],
+): string | undefined {
+  const w = Number(width);
+  const h = Number(height);
+  return w > 0 && h > 0 ? `${w} / ${h}` : undefined;
+}

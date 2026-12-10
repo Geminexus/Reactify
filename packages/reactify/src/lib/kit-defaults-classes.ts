@@ -22,6 +22,7 @@ export const classStateComponents = new Set<KitComponentName>([
   "Chip",
   // Só as partes da lista de navegação (repassadas à `NavList`) têm estado.
   "Drawer",
+  "Image",
   "ListItem",
   "NavList",
   "ScrollRow",

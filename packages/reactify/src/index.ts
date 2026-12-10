@@ -25,6 +25,7 @@ export * from "./components/content/chip/chip";
 export * from "./components/content/chip/chip-group";
 export * from "./components/content/code-block/code-block";
 export * from "./components/content/highlight/highlight";
+export * from "./components/content/image/image";
 export * from "./components/content/markdown/markdown";
 export * from "./components/content/truncated-text/truncated-text";
 
