@@ -18,6 +18,7 @@ const paths = {
   profile: "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8",
   chevronLeft: "m15 18-6-6 6-6",
   plus: "M12 5v14M5 12h14",
+  undo: "M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11",
   chevronDown: "m6 9 6 6 6-6",
 } as const;
 

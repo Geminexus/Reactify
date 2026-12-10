@@ -7,8 +7,7 @@ export function notifyCodeSystemChanged(label: string, undo: () => void): void {
   // O id fixo faz a troca seguida substituir o aviso, em vez de empilhar.
   notify({
     id: "code-system-changed",
-    title: `Códigos em ${label}`,
-    description: "A lista, o ranking e a busca já mostram os códigos desse sistema.",
+    title: `Sistema agora em ${label}`,
     tone: "success",
     undo,
   });

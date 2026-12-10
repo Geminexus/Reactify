@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 
 import { toast, type ToastAction, type ToastId } from "@geminexus/reactify";
 
+import { Icon } from "../ui/icon";
+
 /** O tom do aviso: o ícone e a cor vêm do kit. */
 export type NotifyTone = "default" | "success" | "info" | "warning" | "error";
 
@@ -39,7 +41,9 @@ export function notify({
   action,
   ...options
 }: NotifyOptions): ToastId {
-  const resolved = action ?? (undo ? { label: "Desfazer", onSelect: undo } : undefined);
+  const resolved =
+    action ??
+    (undo ? { label: "Desfazer", icon: <Icon name="undo" />, onSelect: undo } : undefined);
   const show = tone === "default" ? toast : toast[tone];
   return show(title, { ...options, action: resolved });
 }
