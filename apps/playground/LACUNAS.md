@@ -292,11 +292,13 @@ tema, os `KitDefaults` e a composição.
       app não alcança a `Drawer`.
     - Porta: a altura do item lê a densidade, ou `density` no `NavList`.
 
-32. **O `Button` grande tem 40 px no desktop.** Classe B. Todas as telas.
-    - Canvas: botões de 48 a 56 px.
-    - Kit: o `lg` (padrão do app) dá 48 px no celular e 40 px a partir de
-      `sm`, e o botão não segue a densidade.
-    - Porta: tamanho `xl`, ou altura pela densidade.
+32. **Botão e campo têm 40 px no desktop.** Classe B. Todas as telas.
+    - Canvas: botões de 48 a 56 px e campos de 54 px.
+    - Kit: o `Button` `lg` (padrão do app) dá 48 px no celular e 40 px a
+      partir de `sm`, e o botão não segue a densidade. O campo
+      `comfortable` dá cerca de 49 px no celular e 40 px no desktop.
+    - Porta: tamanho `xl` no botão e uma densidade de toque no desktop (ou a
+      altura do campo por token).
 
 33. **O peso do título do `ListItem` não tem token.** Classe B. Lista
     (linha de música).
