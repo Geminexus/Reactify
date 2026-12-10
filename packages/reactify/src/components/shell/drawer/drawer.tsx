@@ -414,10 +414,6 @@ export function Drawer(allProps: DrawerProps) {
   );
 }
 
-// O modo do maior breakpoint ativo (`base` vale abaixo de `sm`), da tela ou do
-// escopo de contêiner do pai: o hook roda fora do escopo que a própria Drawer
-// cria para o conteúdo. No servidor, o modo `base`: o HTML sai como antes da
-// engine de breakpoints.
 // O rail `start` do shell: o `open` controlado vai ao `railPinned` (por `pin`)
 // quando muda, e o `defaultOpen` fixa a expansão na primeira vez.
 function useSeedRailPinned(
@@ -451,6 +447,10 @@ function useReportStartMode(
   }, [setStartMode, location, mode]);
 }
 
+// O modo do maior breakpoint ativo (`base` vale abaixo de `sm`), da tela ou do
+// escopo de contêiner do pai: o hook roda fora do escopo que a própria Drawer
+// cria para o conteúdo. No servidor, o modo `base`: o HTML sai como antes da
+// engine de breakpoints.
 function useResolvedMode(value: Responsive<DrawerMode>): DrawerMode {
   return useResponsiveValue(value, { fallback: "permanent", label: "Drawer.mode" }) ?? "permanent";
 }
