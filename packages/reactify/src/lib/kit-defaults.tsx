@@ -224,6 +224,7 @@ export interface KitComponentDefaults {
     size?: ChipProps["size"];
     className?: string;
     classNames?: ChipProps["classNames"];
+    slotProps?: ChipProps["slotProps"];
   };
   ChipGroup: PickDefaults<
     ChipGroupProps,
