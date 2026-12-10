@@ -158,9 +158,10 @@ export const CincoItens = meta.story({
 /**
  * As medidas da barra no degrau `x-large` em 390px: o rótulo não cresce com o
  * degrau (é o do padrão, 14,93px), nada passa da borda da barra, nenhuma
- * palavra quebra no meio, nenhum rótulo sai cortado e os ícones ficam na
- * mesma linha. Devolve as alturas dos rótulos, para a story dizer se algum
- * quebrou.
+ * palavra quebra no meio (cada uma cabe na coluna ou sai cortada com
+ * reticências, numa linha só), o rótulo tem no máximo duas linhas e os ícones
+ * ficam na mesma linha. Devolve a altura de cada rótulo e as palavras cortadas,
+ * para a story dizer o que quebrou e o que cortou.
  */
 async function expectXLargeBarFits(canvasElement: HTMLElement) {
   await canvasElement.ownerDocument.fonts.ready;
@@ -181,7 +182,8 @@ async function expectXLargeBarFits(canvasElement: HTMLElement) {
   await expect(xLarge).toEqual(standard);
   for (const size of standard) await expect(size).toBeCloseTo(14.93, 1);
   const tops: number[] = [];
-  const heights: number[] = [];
+  const heights: Record<string, number> = {};
+  const cut: string[] = [];
   for (const item of barItems(canvasElement)) {
     const itemBox = item.getBoundingClientRect();
     await expect(itemBox.left).toBeGreaterThanOrEqual(barBox.left - 1);
@@ -195,28 +197,23 @@ async function expectXLargeBarFits(canvasElement: HTMLElement) {
       2 * parseFloat(getComputedStyle(label).lineHeight) + 1,
     );
     await expect(labelBox.right).toBeLessThanOrEqual(itemBox.right + 1);
-    // Nenhuma palavra quebra no meio: cada palavra, na fonte do rótulo e numa linha só,
-    // cabe na largura do rótulo.
-    // A sonda nasce dentro do item e herda a fonte dele, sem copiar estilo.
-    const holder = label.parentElement!;
-    // O sufixo da contagem (`sr-only`) não aparece: fica fora da medida.
-    const visible = label.cloneNode(true) as HTMLElement;
-    visible.querySelectorAll(".sr-only").forEach((node) => node.remove());
-    for (const text of (visible.textContent ?? "").split(/\s+/).filter(Boolean)) {
-      const probe = document.createElement("span");
-      probe.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap";
-      probe.textContent = text;
-      holder.append(probe);
-      const width = probe.getBoundingClientRect().width;
-      probe.remove();
-      await expect(width).toBeLessThanOrEqual(label.clientWidth + 1);
+    // Nenhuma palavra quebra no meio: cada palavra é uma caixa de uma linha
+    // (o sufixo `sr-only` da contagem fica de fora) que cabe na coluna ou sai
+    // cortada com reticências.
+    const lineHeight = parseFloat(getComputedStyle(label).lineHeight);
+    for (const word of label.querySelectorAll<HTMLElement>(":scope > span:not(.sr-only)")) {
+      await expect(word.getBoundingClientRect().height).toBeLessThanOrEqual(lineHeight + 1);
+      if (word.scrollWidth > word.clientWidth + 1) {
+        await expect(getComputedStyle(word).textOverflow).toBe("ellipsis");
+        cut.push(word.textContent ?? "");
+      }
     }
     tops.push(item.firstElementChild!.getBoundingClientRect().top);
-    heights.push(labelBox.height);
+    heights[label.parentElement!.dataset.label ?? ""] = labelBox.height;
   }
   // Os ícones seguem na mesma linha, quebre ou não algum rótulo.
   await expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(1);
-  return heights;
+  return { heights, cut };
 }
 
 export const CincoItensXLarge = meta.story({
@@ -233,7 +230,9 @@ export const CincoItensXLarge = meta.story({
     },
   },
   play: async ({ canvasElement }) => {
-    await expectXLargeBarFits(canvasElement);
+    // Os cinco inteiros: nenhuma palavra cortada.
+    const { cut } = await expectXLargeBarFits(canvasElement);
+    await expect(cut).toEqual([]);
   },
 });
 
@@ -243,7 +242,13 @@ const withTwoWordLabel: NavConfig = [
     items: [
       { id: "home", label: "Início", icon: <HouseIcon />, href: "#inicio", mobile: true },
       nav[0]!.items[0]!,
-      nav[0]!.items[1]!,
+      {
+        id: "stock",
+        label: "Movimentações",
+        icon: <PackageIcon />,
+        href: "#estoque",
+        mobile: true,
+      },
       {
         id: "tax",
         label: "Notas fiscais",
@@ -265,14 +270,17 @@ export const RotuloDeDuasLinhasXLarge = meta.story({
     docs: {
       description: {
         story:
-          "Um rótulo de duas palavras (Notas fiscais) quebra em duas linhas, nunca no meio da palavra, e os ícones de todos os itens seguem na mesma linha.",
+          "Um rótulo de duas palavras (Notas fiscais) quebra em duas linhas, entre as palavras; a palavra única que não cabe (Movimentações) sai cortada com reticências, nunca quebrada no meio. Os ícones de todos os itens seguem na mesma linha.",
       },
     },
   },
   play: async ({ canvasElement }) => {
-    const heights = await expectXLargeBarFits(canvasElement);
-    // O caso só vale se algum rótulo de fato quebrou.
-    await expect(Math.max(...heights)).toBeGreaterThan(Math.min(...heights) + 5);
+    const { heights, cut } = await expectXLargeBarFits(canvasElement);
+    // As duas palavras em duas linhas: mais alto que o rótulo de uma linha.
+    await expect(heights["Notas fiscais"]).toBeGreaterThan(heights["Início"]! + 5);
+    // A palavra única que não cabe corta com reticências, numa linha só.
+    await expect(cut).toContain("Movimentações");
+    await expect(heights["Movimentações"]).toBeCloseTo(heights["Início"]!, 0);
   },
 });
 
