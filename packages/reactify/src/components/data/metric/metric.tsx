@@ -2,10 +2,15 @@ import { Fragment, type ComponentPropsWithRef, type ReactNode } from "react";
 
 import { splitAtSpaces, type NumberFormat } from "../../../lib/format";
 import { cn } from "../../../lib/utils";
-import type { ClassNames, StateAttribute } from "../../../lib/customization";
+import {
+  mergeSlotProps,
+  type ClassNames,
+  type SlotProps,
+  type StateAttribute,
+} from "../../../lib/customization";
 import { textOf } from "../../../lib/item-text";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
-import { useKit } from "../../../lib/kit-provider";
+import { useKit, type LinkRenderProps } from "../../../lib/kit-provider";
 import { KitIcon } from "../../../lib/kit-icon";
 import { useFormat } from "../../../lib/use-format";
 import { TruncatedText } from "../../content/truncated-text/truncated-text";
@@ -83,14 +88,19 @@ export interface MetricOwnProps extends KitCommonProps {
    * `delta`, `trend` não aparece.
    */
   classNames?: ClassNames<MetricPart>;
+  /**
+   * Props da subpeça: `link`, o link do `href` (`className`, `target`, `rel`,
+   * `onClick`…), somadas às do kit e ao padrão do `KitDefaults`.
+   */
+  slotProps?: SlotProps<{ link: LinkRenderProps }>;
 }
 
 /**
  * As props da Metric: as próprias mais as nativas do `dl` (`id`, `aria-*`,
  * `data-*`, eventos, `ref`), que chegam à raiz.
  */
-export type MetricProps = MetricOwnProps &
-  Omit<ComponentPropsWithRef<"dl">, keyof MetricOwnProps | "children">;
+export interface MetricProps
+  extends Omit<ComponentPropsWithRef<"dl">, keyof MetricOwnProps | "children">, MetricOwnProps {}
 
 /** As partes da Metric que aceitam classe em `classNames`. */
 export const metricParts = ["label", "value", "trend", "icon"] as const;
@@ -151,6 +161,7 @@ export function Metric(allProps: MetricProps) {
     href,
     className,
     classNames,
+    slotProps,
     ...rest
   } = useKitDefaults("Metric", allProps);
   const { formatNumber } = useFormat();
@@ -187,12 +198,19 @@ export function Metric(allProps: MetricProps) {
           className={cn("min-w-0 flex-1 break-words", classNames?.label)}
         >
           {href !== undefined
-            ? renderLink(href, label, {
-                className: stretchedLink,
-                ...(textValue !== undefined && typeof label !== "string"
-                  ? { "aria-label": name }
-                  : {}),
-              })
+            ? renderLink(
+                href,
+                label,
+                mergeSlotProps<LinkRenderProps>(
+                  {
+                    className: stretchedLink,
+                    ...(textValue !== undefined && typeof label !== "string"
+                      ? { "aria-label": name }
+                      : {}),
+                  },
+                  slotProps?.link,
+                ),
+              )
             : label}
         </span>
         {href !== undefined && (
