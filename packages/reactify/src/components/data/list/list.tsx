@@ -543,10 +543,7 @@ export function List<R>(allProps: ListProps<R>) {
   const end = useListEnd(allProps, items.length);
   const listClass =
     layout === "grid"
-      ? cn(
-          gridClass,
-          gridColumnsClass(columns, defaultColumns, display.mobileBreakpoint, "List.columns"),
-        )
+      ? gridListClass(columns, display.mobileBreakpoint)
       : cn(rowsClass[divider], density === undefined && listRowDensityClass);
   const rowClassName: ListRowContextValue["rowClassName"] = ({ selected, interactive }) =>
     itemVariants({ layout, divider, interactive, selected });
@@ -643,6 +640,15 @@ export function List<R>(allProps: ListProps<R>) {
       </QueryState>
     </div>
   );
+}
+
+// A classe do `ul` da grade: o espaço entre os cartões e as colunas pela
+// largura da lista.
+function gridListClass(
+  columns: Responsive<ListColumns>,
+  mobileBreakpoint: Parameters<typeof gridColumnsClass>[2],
+): string {
+  return cn(gridClass, gridColumnsClass(columns, defaultColumns, mobileBreakpoint, "List.columns"));
 }
 
 // Os avisos de uso inválido da List (regra 5), lidos da prop da instância.
