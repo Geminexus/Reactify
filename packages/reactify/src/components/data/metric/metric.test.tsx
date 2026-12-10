@@ -1,6 +1,6 @@
 import { createRef } from "react";
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
 import { KitProvider } from "../../../lib/kit-provider";
@@ -176,5 +176,47 @@ describe("Metric — label em nó e props nativas", () => {
     expect(screen.getByTestId("metric")).toBe(ref.current);
     expect(ref.current).toHaveAttribute("id", "m1");
     expect(ref.current).toHaveAttribute("aria-describedby", "x");
+  });
+});
+
+describe("Metric — sem textValue, estados e slotProps", () => {
+  it("label em nó sem textValue avisa em dev e o carregando cai no texto padrão", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<Metric label={<em>Receita</em>} loading />);
+
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("textValue"));
+    expect(screen.getByRole("status", { name: "Carregando" })).toBeInTheDocument();
+    error.mockRestore();
+  });
+
+  it("data-direction e data-tone: queda ruim e zero plano", () => {
+    const { rerender } = render(
+      <Metric label="Receita" value={10} delta={{ value: -2, goodWhen: "up" }} />,
+    );
+    const trend = () => document.querySelector("[data-slot='metric-trend']");
+    expect(trend()).toHaveAttribute("data-direction", "down");
+    expect(trend()).toHaveAttribute("data-tone", "bad");
+
+    rerender(<Metric label="Receita" value={10} delta={{ value: 0, goodWhen: "up" }} />);
+    expect(trend()).toHaveAttribute("data-direction", "flat");
+    expect(trend()).toHaveAttribute("data-tone", "neutral");
+  });
+
+  it("slotProps.link soma ao link do href", () => {
+    const onClick = vi.fn();
+    render(
+      <Metric
+        label="Pedidos"
+        value={3}
+        href="/pedidos"
+        slotProps={{ link: { className: "meu-link", target: "_blank", rel: "noopener", onClick } }}
+      />,
+    );
+    const link = screen.getByRole("link", { name: "Pedidos" });
+    expect(link).toHaveClass("meu-link");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener");
+    link.click();
+    expect(onClick).toHaveBeenCalled();
   });
 });
