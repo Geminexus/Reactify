@@ -355,15 +355,7 @@ export function ScrollRow(allProps: ScrollRowProps) {
     side: undefined,
   } satisfies ScrollRowClassState;
 
-  const {
-    arrowClass,
-    arrowSpaceClass,
-    swipeClass,
-    bleedClass,
-    gapClasses,
-    gapVars,
-    itemWidthClass,
-  } = useScrollRowClasses({ arrows, swipe, bleed, gap, itemWidth });
+  const layout = useScrollRowClasses({ arrows, swipe, bleed, gap, itemWidth });
 
   const renderArrow = (side: "start" | "end") => (
     <ScrollRowArrow
@@ -372,7 +364,7 @@ export function ScrollRow(allProps: ScrollRowProps) {
       icon={side === "start" ? icons.prev : icons.next}
       controls={viewportId}
       atEdge={side === "start" ? !edges.start : !edges.end}
-      modeClass={arrowClass}
+      modeClass={layout.arrowClass}
       slotProps={slotProps?.scrollButton}
       slot={slots?.scrollButton}
       partClass={resolvePartClass(classNames?.scrollButton, { ...state, side })}
@@ -388,7 +380,7 @@ export function ScrollRow(allProps: ScrollRowProps) {
       data-scroll-start={edges.start || undefined}
       data-scroll-end={edges.end || undefined}
       data-dragging={dragging || undefined}
-      className={cn(rootClass, arrowSpaceClass, className)}
+      className={cn(rootClass, layout.arrowSpaceClass, className)}
     >
       {renderArrow("start")}
       <div
@@ -396,12 +388,12 @@ export function ScrollRow(allProps: ScrollRowProps) {
         ref={viewportRef}
         id={viewportId}
         data-slot="scroll-row-viewport"
-        style={gapVars as CSSProperties}
+        style={layout.viewportVars as CSSProperties}
         className={cn(
           regionProps.className,
           viewportClass,
-          swipeClass,
-          bleedClass,
+          layout.swipeClass,
+          layout.bleedClass,
           snap && viewportSnapClass,
           resolvePartClass(classNames?.viewport, state),
         )}
@@ -412,7 +404,7 @@ export function ScrollRow(allProps: ScrollRowProps) {
           role="list"
           aria-label={label}
           data-slot="scroll-row-list"
-          className={cn(listClass, gapClasses, resolvePartClass(classNames?.list, state))}
+          className={cn(listClass, layout.gapClasses, resolvePartClass(classNames?.list, state))}
           onKeyDown={onListKeyDown}
           onPointerDownCapture={pointerFocus.onPointerDown}
         >
@@ -424,7 +416,7 @@ export function ScrollRow(allProps: ScrollRowProps) {
               snap={snap}
               centerActive={centerActive}
               classNames={classNames}
-              widthClass={itemWidthClass}
+              widthClass={layout.itemWidthClass}
               state={state}
               reveal={reveal}
               onSelect={setValue}

@@ -77,7 +77,7 @@ export function useScrollRowClasses({ arrows, swipe, bleed, gap, itemWidth }: La
     gapClasses: cssEntries<SpaceToken>(gap, { ...gapOptions, scope, fallback: "sm" }).map(
       ([name, , at]) => gapTables[at][name],
     ),
-    gapVars: { ...gapStyle(gap, "srg", "sm", gapOptions), ...width.vars },
+    viewportVars: { ...gapStyle(gap, "srg", "sm", gapOptions), ...width.vars },
     itemWidthClass: width.className,
   };
 }
