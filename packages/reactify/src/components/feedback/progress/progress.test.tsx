@@ -27,6 +27,29 @@ describe("Progress", () => {
     },
   );
 
+  it.each(["linear", "circular"] as const)(
+    "%s com label em nó mostra o nó e tira o nome do textValue",
+    (type) => {
+      render(
+        <Progress
+          type={type}
+          value={30}
+          label={
+            <>
+              Importando <strong>1.200 pedidos</strong>
+            </>
+          }
+          textValue="Importando pedidos da loja"
+        />,
+      );
+
+      expect(
+        screen.getByRole("progressbar", { name: "Importando pedidos da loja" }),
+      ).toBeInTheDocument();
+      expect(screen.getByText("1.200 pedidos")).toBeVisible();
+    },
+  );
+
   it("indeterminado com max próprio mantém o texto padrão, sem aria-valuetext vazio", () => {
     render(
       <>
