@@ -298,3 +298,29 @@ export const gapTables: BreakpointClassTables = {
     xl: "@kit-xl:gap-x-(--srgx-xl)",
   },
 };
+
+/**
+ * A largura do item (`itemWidth`): liga a variável por breakpoint
+ * (`--sriw-*`, na viewport) à largura do `li`. Com ela, o filho cresce até a
+ * largura do item e pode encolher abaixo do próprio conteúdo (o texto quebra):
+ * os cartões saem todos iguais. `auto` mede o conteúdo.
+ */
+export const itemWidthTables: BreakpointClassTables = {
+  screen: {
+    base: "w-(--sriw-base)",
+    sm: "sm:w-(--sriw-sm)",
+    md: "md:w-(--sriw-md)",
+    lg: "lg:w-(--sriw-lg)",
+    xl: "xl:w-(--sriw-xl)",
+  },
+  container: {
+    base: "w-(--sriw-base)",
+    sm: "@kit-sm:w-(--sriw-sm)",
+    md: "@kit-md:w-(--sriw-md)",
+    lg: "@kit-lg:w-(--sriw-lg)",
+    xl: "@kit-xl:w-(--sriw-xl)",
+  },
+};
+
+/** O filho do item com largura própria: ocupa o item inteiro. */
+export const itemSizedClass = "*:min-w-0 *:grow";

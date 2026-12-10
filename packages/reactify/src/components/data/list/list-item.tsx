@@ -36,6 +36,7 @@ import {
   ListItemDetails,
   ListItemMedia,
   ListItemMeta,
+  ListItemPosition,
   ListItemReason,
   ListItemStatus,
   ListItemTitle,
@@ -109,7 +110,12 @@ export interface ListItemProps
    * da mídia. Com `media`, a capa só aparece na grade.
    */
   cover?: ReactNode;
-  /** Dado curto à direita do título (data, contagem, indicador), antes das ações; nunca desce. */
+  /**
+   * Dado curto na ponta (data, contagem, indicador, código), antes das ações,
+   * numa coluna que ocupa as linhas do título e da descrição: a descrição
+   * para antes dela. Cada filho de bloco (`div`) é uma linha (o código e o
+   * pacote embaixo); nunca desce para baixo do texto.
+   */
   meta?: ReactNode;
   /**
    * Situação do registro, em geral um `Chip`. De `sm` do contêiner para cima
@@ -211,7 +217,8 @@ export const listItemStates = [
  * `List`, a raiz é o `li` da linha.
  *
  * Duas formas sobre o mesmo desenho. Por props (com `title`), os `children`
- * são o conteúdo extra sob o texto. Composta (sem `title`), os `children` são
+ * são o conteúdo extra sob o texto, e na `List ordered` a posição entra
+ * sozinha. Composta (sem `title`), os `children` são
  * as partes, cada uma posicionada sozinha: `ListItemPosition`, `ListItemCover`, `ListItemMedia`,
  * `ListItemTitle`, `ListItemDescription`, `ListItemDetails`, `ListItemMeta`,
  * `ListItemStatus` e `ListItemActions`. Props nativas e eventos chegam à raiz.
@@ -284,6 +291,7 @@ export function ListItem(allProps: ListItemProps) {
     titleIsNode: false,
     description: false,
     actionsConfig: false,
+    position: false,
   }).current;
   const [titleText, setTitleText] = useState(() => textOf(title, undefined, undefined));
   useItemWarnings({
@@ -297,6 +305,7 @@ export function ListItem(allProps: ListItemProps) {
     open,
     textValue,
     hasDescription: description !== undefined && description !== null && description !== false,
+    position: row?.position,
   });
   const context: ListItemContextValue = {
     title,
@@ -396,9 +405,12 @@ function useItemWarnings(input: {
   open: (() => void) | undefined;
   textValue: string | undefined;
   hasDescription: boolean;
+  /** A posição da `List ordered` (`undefined` fora dela). */
+  position: number | undefined;
 }) {
   const { seen, composed, row, disabled, reason, href, onClick, open, textValue, hasDescription } =
     input;
+  const { position } = input;
   if (href !== undefined && onClick !== undefined) {
     warnOnce(
       "ListItem: `href` e `onClick` juntos; vale o `href`. Use um só: `href` para ir a outra página, `onClick` para abrir algo na mesma tela.",
@@ -418,6 +430,11 @@ function useItemWarnings(input: {
     if (seen.actionsConfig && seen.titleIsNode && textValue === undefined) {
       warnOnce(
         "ListItem: título que não é texto e menu de `actions` sem nome; passe `textValue` (o menu usa `messages.moreActions` até lá).",
+      );
+    }
+    if (composed && position !== undefined && !seen.position) {
+      warnOnce(
+        "ListItem: na `List ordered`, o item composto sem `ListItemPosition` não mostra a posição; ponha um `<ListItemPosition />` nos filhos (ou monte o item por props, com `title`).",
       );
     }
     if (seen.actionsConfig && !seen.title && textValue === undefined) {
@@ -451,6 +468,8 @@ function ListItemPropsBody(props: ListItemProps) {
   const coverInCell = showCover && !grid;
   return (
     <>
+      {/* Na `List ordered`, a posição do contexto; fora dela, não desenha. */}
+      <ListItemPosition />
       {showCover ? <ListItemCover>{cover}</ListItemCover> : null}
       {media ? (
         <ListItemMedia size="auto" frame="none">

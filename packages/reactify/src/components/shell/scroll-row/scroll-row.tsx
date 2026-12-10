@@ -97,7 +97,7 @@ export const scrollRowStates = [
 ] as const satisfies readonly StateAttribute<ScrollRowPart>[];
 
 /** As props da `ScrollRow` que aceitam valor por breakpoint. */
-export const scrollRowResponsiveProps = ["arrows", "swipe", "bleed", "gap"] as const;
+export const scrollRowResponsiveProps = ["arrows", "swipe", "bleed", "gap", "itemWidth"] as const;
 
 /**
  * As props do `Button` que a seta aceita: as de estilo e as nativas do
@@ -164,6 +164,17 @@ export interface ScrollRowProps
   bleed?: Responsive<boolean>;
   /** Espaço entre os itens, da escala. Por breakpoint. Padrão: `"sm"`. */
   gap?: Responsive<SpaceToken>;
+  /**
+   * Largura de cada item: um token de espaço (`"44"`, 44 × `--spacing`), um
+   * valor CSS (`"176px"`, `"11rem"`, `"var(--capa)"`) ou `"auto"`. Por
+   * breakpoint (`{ base: "36", md: "44" }`); abaixo do primeiro breakpoint
+   * dado, `auto`. O conteúdo do item ocupa a largura toda e encolhe com ela
+   * (o texto quebra): cartões e capas saem do mesmo tamanho. Valor inválido
+   * lança erro dizendo o formato. Padrão: sem largura (cada item mede o
+   * próprio conteúdo). Um item só muda pelo `style` ou `className` do
+   * `ScrollRowItem`.
+   */
+  itemWidth?: Responsive<string>;
   /** Item marcado (controlado). `null`: nenhum. */
   value?: string | null;
   /** Item marcado no início (não controlado). Padrão: `null`. */
@@ -231,8 +242,8 @@ export interface ScrollRowScrollButtonSlot {
  *
  * Para um grupo de opções com papel próprio, use `ChipGroup`, `ButtonToggle`
  * ou `Tabs`; para uma faixa própria, o `useScrollRegion` de `helpers`.
- * `arrows`, `swipe`, `step`, `snap`, `centerActive` e `gap` aceitam padrão
- * pelo `KitDefaults` (chave `ScrollRow`).
+ * `arrows`, `swipe`, `step`, `snap`, `centerActive`, `gap` e `itemWidth`
+ * aceitam padrão pelo `KitDefaults` (chave `ScrollRow`).
  *
  * @example
  * <ScrollRow label="Categorias">{categorias.map((c) => <Chip key={c.id} href={c.href}>{c.nome}</Chip>)}</ScrollRow>
@@ -270,6 +281,7 @@ export function ScrollRow(allProps: ScrollRowProps) {
     centerActive = false,
     bleed = false,
     gap = "sm",
+    itemWidth,
     value: valueProp,
     defaultValue = null,
     onValueChange,
@@ -343,8 +355,15 @@ export function ScrollRow(allProps: ScrollRowProps) {
     side: undefined,
   } satisfies ScrollRowClassState;
 
-  const { arrowClass, arrowSpaceClass, swipeClass, bleedClass, gapClasses, gapVars } =
-    useScrollRowClasses({ arrows, swipe, bleed, gap });
+  const {
+    arrowClass,
+    arrowSpaceClass,
+    swipeClass,
+    bleedClass,
+    gapClasses,
+    gapVars,
+    itemWidthClass,
+  } = useScrollRowClasses({ arrows, swipe, bleed, gap, itemWidth });
 
   const renderArrow = (side: "start" | "end") => (
     <ScrollRowArrow
@@ -405,6 +424,7 @@ export function ScrollRow(allProps: ScrollRowProps) {
               snap={snap}
               centerActive={centerActive}
               classNames={classNames}
+              widthClass={itemWidthClass}
               state={state}
               reveal={reveal}
               onSelect={setValue}

@@ -13,6 +13,8 @@ export default function MaisVendidos() {
         // Ao soltar o gesto, o card para alinhado ao início.
         snap="start"
         gap="md"
+        // Todos os cards da mesma largura: 160px no celular, 176px a partir de `md`.
+        itemWidth={{ base: "40", md: "44" }}
         bleed={{ mobile: true }}
       >
         {produtos.map((produto) => (
@@ -20,7 +22,6 @@ export default function MaisVendidos() {
           <Card
             key={produto.id}
             href={`#produto-${produto.id}`}
-            className="w-44"
             media={<Image src={produto.foto} alt="" aspect="photo" />}
             title={produto.nome}
             subtitle={

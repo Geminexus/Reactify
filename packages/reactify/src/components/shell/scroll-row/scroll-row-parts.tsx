@@ -8,7 +8,7 @@ import {
 } from "react";
 
 import { Button } from "../../actions/button/button";
-import { cssEntries, type Responsive } from "../../../lib/breakpoints";
+import { cssEntries, type KitBreakpoint, type Responsive } from "../../../lib/breakpoints";
 import {
   mergeSlotProps,
   renderSlot,
@@ -17,9 +17,10 @@ import {
   type Slot,
 } from "../../../lib/customization";
 import { gapStyle } from "../../../lib/flex-tables";
+import { resolveCssLength } from "../../../lib/css-length";
 import { useKit } from "../../../lib/kit-provider";
 import { useResponsiveClasses } from "../../../lib/responsive-classes";
-import { useResponsiveScope } from "../../../lib/responsive-scope";
+import { useResponsiveScope, type ResponsiveScope } from "../../../lib/responsive-scope";
 import type { SpaceToken } from "../../../lib/space";
 import type { ScrollRegion } from "../../../lib/use-scroll-region";
 import { cn } from "../../../lib/utils";
@@ -30,6 +31,8 @@ import {
   bleedTables,
   gapTables,
   itemClass,
+  itemSizedClass,
+  itemWidthTables,
   itemSnapClass,
   scrollButtonClass,
   scrollButtonSideClass,
@@ -54,16 +57,18 @@ interface LayoutValues {
   swipe: Responsive<boolean>;
   bleed: Responsive<boolean>;
   gap: Responsive<SpaceToken>;
+  itemWidth: Responsive<string> | undefined;
 }
 
 /**
  * As classes das props por breakpoint, das tabelas estáticas no escopo em
- * vigor (tela ou contêiner), e as variáveis do `gap`.
+ * vigor (tela ou contêiner), e as variáveis do `gap` e do `itemWidth`.
  */
-export function useScrollRowClasses({ arrows, swipe, bleed, gap }: LayoutValues) {
+export function useScrollRowClasses({ arrows, swipe, bleed, gap, itemWidth }: LayoutValues) {
   const scope = useResponsiveScope();
   const { mobileBreakpoint } = useKit().display;
   const gapOptions = { mobileBreakpoint, label: "ScrollRow.gap" };
+  const width = itemWidthLayout(itemWidth, { mobileBreakpoint, scope });
   return {
     arrowClass: useResponsiveClasses(arrows, arrowTables, "auto", "ScrollRow.arrows"),
     arrowSpaceClass: useResponsiveClasses(arrows, arrowSpaceTables, "auto"),
@@ -72,8 +77,34 @@ export function useScrollRowClasses({ arrows, swipe, bleed, gap }: LayoutValues)
     gapClasses: cssEntries<SpaceToken>(gap, { ...gapOptions, scope, fallback: "sm" }).map(
       ([name, , at]) => gapTables[at][name],
     ),
-    gapVars: gapStyle(gap, "srg", "sm", gapOptions),
+    gapVars: { ...gapStyle(gap, "srg", "sm", gapOptions), ...width.vars },
+    itemWidthClass: width.className,
   };
+}
+
+/**
+ * O `itemWidth` em variáveis por breakpoint (`--sriw-<bp>`, token de espaço
+ * ou valor CSS, por `resolveCssLength`; `auto` mede o conteúdo) e nas classes
+ * do item que as leem. Abaixo do primeiro breakpoint dado, `auto`.
+ */
+function itemWidthLayout(
+  itemWidth: Responsive<string> | undefined,
+  options: { mobileBreakpoint: KitBreakpoint; scope: ResponsiveScope },
+): { vars: Record<string, string>; className: string | undefined } {
+  if (itemWidth === undefined) return { vars: {}, className: undefined };
+  const entries = cssEntries<string>(itemWidth, {
+    ...options,
+    fallback: "auto",
+    label: "ScrollRow.itemWidth",
+  });
+  const vars: Record<string, string> = {};
+  const classes = [itemSizedClass];
+  for (const [name, value, at] of entries) {
+    vars[`--sriw-${name}`] =
+      value === "auto" ? "auto" : resolveCssLength(value, "ScrollRow: itemWidth");
+    classes.push(itemWidthTables[at][name]);
+  }
+  return { vars, className: cn(classes) };
 }
 
 interface ArrowProps {
@@ -154,6 +185,8 @@ interface ItemViewProps {
   snap: ScrollRowSnap | false;
   centerActive: boolean;
   classNames: ClassNames<ScrollRowPart, ScrollRowClassState> | undefined;
+  /** A largura de todos os itens (`itemWidth`), antes das classes da parte e do item. */
+  widthClass: string | undefined;
   state: ScrollRowClassState;
   reveal: ScrollRegion["reveal"];
   /** Marca o valor (a fileira guarda o estado). */
@@ -201,6 +234,7 @@ export function ScrollRowItemView(view: ItemViewProps) {
       data-disabled={blocked || undefined}
       className={cn(
         itemClass,
+        view.widthClass,
         snap && itemSnapClass[snap],
         resolvePartClass(classNames?.item, { ...state, selected }),
         className,

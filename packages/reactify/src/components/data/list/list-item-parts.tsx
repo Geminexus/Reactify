@@ -87,9 +87,16 @@ export interface ListItemContextValue {
   disabled: boolean;
   /**
    * O que as partes registram para os avisos de dev, que o `ListItem` confere
-   * depois de montar: o título (e se ele é um nó), a descrição e o menu de `actions`.
+   * depois de montar: o título (e se ele é um nó), a descrição, o menu de
+   * `actions` e a posição.
    */
-  seen: { title: boolean; titleIsNode: boolean; description: boolean; actionsConfig: boolean };
+  seen: {
+    title: boolean;
+    titleIsNode: boolean;
+    description: boolean;
+    actionsConfig: boolean;
+    position: boolean;
+  };
   /** A classe da parte: `classNames` do item somada à da List. */
   partClass: (name: ListItemPartName) => string | undefined;
 }
@@ -127,6 +134,10 @@ export const listItemGridClass =
 
 // Texto da coluna do meio até a borda: descrição, motivo, detalhes e o extra.
 const textSpan = "col-start-3 col-end-[-1]";
+// Com `meta`, a descrição para antes da coluna dele (que ocupa as linhas do
+// título e da descrição); sem ele, vai até a borda. As partes são filhas
+// diretas da raiz do item (`data-slot="list-item"`).
+const besideMeta = "[[data-slot=list-item]:has(>[data-slot=list-item-meta])>&]:col-end-4";
 // A altura de uma linha do título; centra a ponta nela.
 const endCell = "flex h-lh items-center text-ui";
 
@@ -142,6 +153,10 @@ export function ListItemPosition({
 }: ListItemPartProps): ReactElement | null {
   const item = useItem("ListItemPosition");
   const row = item?.row;
+  const seen = item?.seen;
+  useEffect(() => {
+    if (seen) seen.position = true;
+  });
   const { formatNumber } = useFormat();
   const content =
     children ?? (row?.position !== undefined ? formatNumber("integer", row.position) : null);
@@ -360,6 +375,7 @@ export function ListItemDescription({
       data-slot="list-item-description"
       className={cn(
         textSpan,
+        besideMeta,
         "row-start-2 mt-0.5 min-w-0 text-meta [overflow-wrap:anywhere] text-pretty text-muted-foreground",
         item.partClass("description"),
         className,
@@ -391,18 +407,28 @@ export function ListItemDetails({
   );
 }
 
-/** Dado curto na ponta, na linha do título (data, contagem, indicador); nunca desce. */
+/**
+ * Dado curto na ponta (data, contagem, indicador, código), numa coluna
+ * própria que ocupa as linhas do título e da descrição: a descrição para
+ * antes dela. O conteúdo corre em linha, alinhado à ponta; cada filho de
+ * bloco (`div`) é uma linha, e a segunda (o pacote sob o código) desce ao
+ * lado da descrição, sem invadi-la. Nunca desce para baixo do texto.
+ *
+ * @example
+ * <ListItemMeta><div className="text-title">A-12</div><div>Pacote 3</div></ListItemMeta>
+ */
 export function ListItemMeta({ className, ref, ...rest }: ListItemPartProps): ReactElement | null {
   const item = useItem("ListItemMeta");
   if (!item) return null;
   return (
-    <span
+    <div
       {...rest}
-      ref={ref}
+      ref={ref as Ref<HTMLDivElement>}
       data-slot="list-item-meta"
       className={cn(
-        endCell,
-        "col-start-4 row-start-1 ms-3 shrink-0 text-meta text-muted-foreground tabular-nums",
+        // Bloco: o texto com ícone segue numa linha, e o ícone fica no meio
+        // dela (`align-middle`); os filhos de bloco empilham.
+        "col-start-4 row-span-2 row-start-1 ms-3 min-h-lh shrink-0 text-end text-meta text-muted-foreground tabular-nums *:align-middle",
         item.partClass("meta"),
         className,
       )}

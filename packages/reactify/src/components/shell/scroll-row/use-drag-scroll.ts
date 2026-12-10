@@ -3,8 +3,12 @@ import { useEffect, useState } from "react";
 /** Quanto o mouse anda antes de o gesto virar arraste (abaixo disso é clique). */
 export const DRAG_THRESHOLD_PX = 6;
 
-// Campo de texto: o arraste nele seleciona texto, não rola.
-const TEXT_FIELD = "input, textarea, select, [contenteditable]:not([contenteditable='false'])";
+/**
+ * Campo de texto: o arraste nele seleciona texto, não rola, e as setas do
+ * teclado movem o cursor, não o foco entre os itens (`useRovingItems`).
+ */
+export const TEXT_FIELD =
+  "input, textarea, select, [contenteditable]:not([contenteditable='false'])";
 
 /**
  * Arraste do mouse na caixa que rola (o toque e o trackpad já são nativos).

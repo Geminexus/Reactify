@@ -209,6 +209,43 @@ describe("ListItem composto", () => {
     expect(screen.getByRole("button", { name: "Mais vendido" })).toBeInTheDocument();
   });
 
+  it("por props, dentro da List ordered, desenha a posição do contexto", () => {
+    render(
+      <ListRowContext value={{ layout: "simple", divider: "none", position: 3 }}>
+        <ul>
+          <ListItem title="Pedido 1042" meta="há 2 dias" />
+        </ul>
+      </ListRowContext>,
+    );
+    expect(screen.getByRole("listitem")).toHaveTextContent(/^3Pedido 1042/);
+  });
+
+  it("por props, fora da List ordered, não desenha posição", () => {
+    render(
+      <ListRowContext value={{ layout: "simple", divider: "none" }}>
+        <ul>
+          <ListItem title="Pedido 1042" />
+        </ul>
+      </ListRowContext>,
+    );
+    expect(screen.getByRole("listitem")).toHaveTextContent(/^Pedido 1042$/);
+  });
+
+  it("composto, na List ordered, sem ListItemPosition avisa em dev", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <ListRowContext value={{ layout: "simple", divider: "none", position: 4 }}>
+        <ul>
+          <ListItem>
+            <ListItemTitle>Fatura 88</ListItemTitle>
+          </ListItem>
+        </ul>
+      </ListRowContext>,
+    );
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("ListItemPosition"));
+    error.mockRestore();
+  });
+
   it("item solto com href tem a raiz posicionada, para o link esticado não cobrir o ancestral", () => {
     render(<ListItem title="Pedido 1042" href="/pedidos/1042" data-testid="item" />);
     expect(screen.getByTestId("item")).toHaveClass("relative");

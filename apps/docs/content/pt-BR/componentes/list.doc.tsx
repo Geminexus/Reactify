@@ -109,7 +109,7 @@ export default defineComponentDoc({
   members: [
     {
       name: "ListItem",
-      text: 'Um item de lista: ícone ou mídia, título, descrição, `meta` e ações. `href` ou `onClick` o tornam clicável, e `disabled` aceita o motivo (`disabled="Sem estoque"`). Vale na forma por props ou composta, com `ListItemMedia`, `ListItemTitle` e as outras peças. Dentro da `List` é o próprio `li`; sozinho, serve para montar uma lista própria.',
+      text: 'Um item de lista: ícone ou mídia, título, descrição, `meta` e ações. O `meta` fica numa coluna própria, ao lado do título e da descrição: com dois filhos de bloco, o código e o pacote embaixo, sem invadir a descrição. Por props, na `List ordered`, a posição entra sozinha. `href` ou `onClick` o tornam clicável, e `disabled` aceita o motivo (`disabled="Sem estoque"`). Vale na forma por props ou composta, com `ListItemMedia`, `ListItemTitle` e as outras peças. Dentro da `List` é o próprio `li`; sozinho, serve para montar uma lista própria.',
       example: exampleRef("list-list-item", { "list-item.tsx": listItem }, "wide"),
       thumbnail: (
         <ListItem

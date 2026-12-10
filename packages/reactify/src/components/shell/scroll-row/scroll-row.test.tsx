@@ -5,6 +5,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { ScrollRow, ScrollRowItem, type ScrollRowItemProps } from "./scroll-row";
 import { Container } from "../row/row";
 import { Page } from "../page/page";
+import { KitDefaults } from "../../../lib/kit-defaults";
 
 /** Largura visível da viewport; o conteúdo tem 1000px. */
 const VIEW = 400;
@@ -409,6 +410,25 @@ describe("ScrollRow", () => {
       expect(screen.getByRole("button", { name: "Sapatos" })).toHaveFocus();
     });
 
+    it("as setas num campo de texto ficam com o campo (cursor), sem mover o foco", () => {
+      render(
+        <ScrollRow label="Quantidades">
+          <ScrollRowItem value="a">
+            {() => <input aria-label="Quantidade de camisetas" defaultValue="12" />}
+          </ScrollRowItem>
+          <ScrollRowItem value="b">{() => <button type="button">Calças</button>}</ScrollRowItem>
+        </ScrollRow>,
+      );
+      const field = screen.getByRole("textbox", { name: "Quantidade de camisetas" });
+      act(() => field.focus());
+      for (const key of ["ArrowRight", "ArrowLeft", "Home", "End"]) {
+        const event = fireEvent.keyDown(field, { key });
+        // `fireEvent` devolve `false` quando o kit chamou `preventDefault`.
+        expect(event).toBe(true);
+        expect(field).toHaveFocus();
+      }
+    });
+
     it("ao perder a seleção, os controles voltam ao tabIndex de antes", () => {
       const row = (withValues: boolean) => (
         <ScrollRow label="Tamanhos">
@@ -601,6 +621,64 @@ describe("ScrollRow", () => {
       );
       expect(spy).toHaveBeenCalledWith(expect.stringContaining("`lg`"));
     });
+  });
+});
+
+describe("ScrollRow itemWidth", () => {
+  const covers = (props: Partial<Parameters<typeof ScrollRow>[0]> = {}) => (
+    <ScrollRow label="Álbuns" {...props}>
+      <a href="/albuns/1">Capa 1</a>
+      <a href="/albuns/2">Capa 2</a>
+    </ScrollRow>
+  );
+  const viewportOf = (container: HTMLElement) =>
+    container.querySelector<HTMLElement>('[data-slot="scroll-row-viewport"]');
+
+  it("sem itemWidth, cada item mede o próprio conteúdo (nenhuma largura)", () => {
+    const { container } = render(covers());
+    expect(viewportOf(container)?.style.getPropertyValue("--sriw-base")).toBe("");
+    for (const item of screen.getAllByRole("listitem")) {
+      expect(item.className).not.toContain("--sriw");
+    }
+  });
+
+  it("token e valor CSS por breakpoint viram a largura de todos os itens", () => {
+    const { container } = render(covers({ itemWidth: { base: "36", md: "11rem" } }));
+    const viewport = viewportOf(container);
+    expect(viewport?.style.getPropertyValue("--sriw-base")).toBe("calc(var(--spacing) * 36)");
+    expect(viewport?.style.getPropertyValue("--sriw-md")).toBe("11rem");
+    for (const item of screen.getAllByRole("listitem")) {
+      expect(item).toHaveClass("w-(--sriw-base)", "md:w-(--sriw-md)");
+    }
+  });
+
+  it("só a partir de um breakpoint: abaixo dele o item mede o conteúdo", () => {
+    const { container } = render(covers({ itemWidth: { md: "176px" } }));
+    const viewport = viewportOf(container);
+    expect(viewport?.style.getPropertyValue("--sriw-base")).toBe("auto");
+    expect(viewport?.style.getPropertyValue("--sriw-md")).toBe("176px");
+  });
+
+  it("o padrão vem do KitDefaults, e a instância vence", () => {
+    const { container, rerender } = render(
+      <KitDefaults value={{ ScrollRow: { itemWidth: "40" } }}>{covers()}</KitDefaults>,
+    );
+    expect(viewportOf(container)?.style.getPropertyValue("--sriw-base")).toBe(
+      "calc(var(--spacing) * 40)",
+    );
+    rerender(
+      <KitDefaults value={{ ScrollRow: { itemWidth: "40" } }}>
+        {covers({ itemWidth: "150px" })}
+      </KitDefaults>,
+    );
+    expect(viewportOf(container)?.style.getPropertyValue("--sriw-base")).toBe("150px");
+  });
+
+  it("valor inválido diz como corrigir", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(() => render(covers({ itemWidth: "largo" }))).toThrow(
+      "ScrollRow: itemWidth: valor inválido",
+    );
   });
 });
 

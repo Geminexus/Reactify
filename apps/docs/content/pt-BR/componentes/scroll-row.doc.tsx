@@ -105,7 +105,7 @@ export default defineComponentDoc({
     props: [
       {
         title: "Capas com snap e sangria",
-        text: 'Qualquer filho vira item: aqui, `Card`s de produto, que ficam da mesma altura. `snap="start"` para o card alinhado ao soltar o gesto. Com `bleed={{ mobile: true }}`, abaixo de 768px (`md`) a fileira corre até a borda da tela (a calha `--page-gutter` da `Page` e do `Container`) e o primeiro card segue alinhado ao título. As setas aparecem só a partir de `md` e só com estouro; no celular, o gesto e o esmaecimento bastam.',
+        text: 'Qualquer filho vira item: aqui, `Card`s de produto, que ficam da mesma altura. `itemWidth` dá a mesma largura a todos (token de espaço ou valor CSS, por breakpoint; padrão em `KitDefaults.ScrollRow`), e o card ocupa o item inteiro. `snap="start"` para o card alinhado ao soltar o gesto. Com `bleed={{ mobile: true }}`, abaixo de 768px (`md`) a fileira corre até a borda da tela (a calha `--page-gutter` da `Page` e do `Container`) e o primeiro card segue alinhado ao título. As setas aparecem só a partir de `md` e só com estouro; no celular, o gesto e o esmaecimento bastam.',
         example: exampleRef(
           "scroll-row-capas",
           { "capas.tsx": capas, "produtos.ts": produtos },

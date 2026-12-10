@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, type KeyboardEvent } from "react";
 import { focusable } from "tabbable";
 
+import { TEXT_FIELD } from "./use-drag-scroll";
+
 // Sem checagem de caixa: a fileira está à vista, e o item fora da vista
 // (rolado para longe) continua focável.
 const FOCUSABLE_OPTIONS = { displayCheck: "none" } as const;
@@ -25,7 +27,8 @@ export interface RovingItemsOptions {
  * Foco itinerante entre os itens da `ScrollRow` com seleção: uma parada de
  * Tab, no primeiro focável do item `stopIndex`; `←`/`→` (invertidas em RTL),
  * `Home` e `End` movem o foco entre os itens, pulando os de `skip`. `Enter` e
- * `Espaço` ficam com o controle de dentro.
+ * `Espaço` ficam com o controle de dentro, e as quatro teclas, com o campo de
+ * texto de dentro (`TEXT_FIELD`), onde movem o cursor.
  *
  * Depois de cada commit (e quando a lista ganha ou perde elemento por dentro,
  * pelo `MutationObserver`, uma passada por lote), põe `tabIndex` 0/-1 no
@@ -96,6 +99,8 @@ export function useRovingItems(list: HTMLElement | null, options: RovingItemsOpt
   return useCallback(
     (event: KeyboardEvent<HTMLElement>) => {
       if (!enabled || !list || event.defaultPrevented) return;
+      // Num campo de texto, `←`/`→`, `Home` e `End` movem o cursor: ficam com ele.
+      if (event.target instanceof Element && event.target.closest(TEXT_FIELD)) return;
       const items = Array.from(list.children);
       const current = items.findIndex((item) => item.contains(event.target as Node));
       if (current < 0) return;
