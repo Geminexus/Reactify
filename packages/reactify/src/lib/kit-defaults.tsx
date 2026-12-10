@@ -434,7 +434,7 @@ export interface KitComponentDefaults {
      */
     success?: number;
   };
-  Toast: PickDefaults<ToastOptions, "className" | "classNames">;
+  Toast: PickDefaults<ToastOptions, "className" | "classNames" | "headingLevel">;
   /**
    * O `delay` vale também para o grupo de dicas que o `KitProvider` monta
    * (inclusive as dicas do primitivo); o `KitProvider` aninhado monta um
