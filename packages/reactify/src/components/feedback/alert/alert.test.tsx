@@ -4,7 +4,8 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
-import { Alert, getDismissDirection } from "./alert";
+import { Alert } from "./alert";
+import { getDismissDirection } from "./alert-dismiss";
 
 // Os tokens de movimento entram zerados pelo setup dos testes (como no
 // movimento reduzido): a saída vira troca direta e nada espera fim de animação.

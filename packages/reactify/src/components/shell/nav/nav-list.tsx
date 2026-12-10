@@ -11,7 +11,8 @@ import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { KitIcon } from "../../../lib/kit-icon";
 import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
-import { NavIconBadge, NavItemLabel, navItemName, visibleCount } from "./nav-badge";
+import { NavIconBadge, NavItemLabel } from "./nav-badge";
+import { navItemName, visibleCount } from "./nav-count";
 import {
   disabledReason,
   groupContains,

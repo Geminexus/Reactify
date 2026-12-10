@@ -253,6 +253,13 @@ describe("fronteira do pacote (dist)", () => {
       "SUCCESS_VISIBLE_MS",
       "NAV_BADGE_MAX",
       "badgeText",
+      // Saíram da raiz na E8: a guarda impede a volta por um `export *`.
+      "useIsClipped",
+      "useSaveBarPlacement",
+      "visibleCount",
+      "navItemName",
+      "TEXT_FILTER_DELAY_MS",
+      "getDismissDirection",
       "ListItemReason",
       "ListItemContext",
       "ListRowContext",

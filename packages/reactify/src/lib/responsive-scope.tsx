@@ -36,7 +36,7 @@ export interface ResponsiveScopeProviderProps {
 
 /**
  * Diz à subárvore de onde vêm os breakpoints: com `scope="container"`, a prop
- * `hide`, as classes por breakpoint (`useResponsiveClasses`) e o
+ * `hide` (e o `useHideClass`), as classes por breakpoint (`useResponsiveClasses`) e o
  * `useResponsiveValue` das peças de dentro seguem a largura do contêiner, não
  * a da tela. O elemento do contêiner precisa da classe `@container` no CSS.
  * Sem provider, o escopo é a tela.

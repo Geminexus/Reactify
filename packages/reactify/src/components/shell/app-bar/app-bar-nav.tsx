@@ -2,7 +2,8 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { useAppShell } from "../app-shell/app-shell-context";
 import { ScrollRow } from "../scroll-row/scroll-row";
-import { NavItemLabel, visibleCount } from "../nav/nav-badge";
+import { NavItemLabel } from "../nav/nav-badge";
+import { visibleCount } from "../nav/nav-count";
 import { NavFlyout } from "../nav/nav-flyout";
 import { ActionButton, Count, ItemTip, stateMarks, testId } from "../nav/nav-menu-items";
 import { renderNavLink, withItemProps } from "../nav/render-nav-link";

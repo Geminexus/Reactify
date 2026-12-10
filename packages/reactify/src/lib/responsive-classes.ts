@@ -230,10 +230,16 @@ function knownKeys(value: boolean | Responsive<boolean>, label: string | undefin
 
 /**
  * A classe do `hide` com o escopo (`ResponsiveScopeProvider`) e o breakpoint
- * de celular (`display.mobileBreakpoint`) em vigor (interno: as peças a usam
- * pela prop `hide`).
+ * de celular (`display.mobileBreakpoint`) em vigor: é o que a prop `hide` das
+ * peças usa, para a peça própria do app esconder igual. `label` dá nome ao
+ * aviso de dev de um valor inválido. Sem React, use `hideClass`.
+ *
+ * @example
+ * function OrderTotals({ hide }: { hide?: HideValue }) {
+ *   return <aside className={useHideClass(hide, "OrderTotals.hide")}>…</aside>;
+ * }
  */
-export function useHideClass(value: HideValue | undefined, label: string): string {
+export function useHideClass(value: HideValue | undefined, label?: string): string {
   const scope = useResponsiveScope();
   const { mobileBreakpoint } = useKit().display;
   return hideClass(value, { scope, mobileBreakpoint, label });

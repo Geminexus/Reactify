@@ -1,4 +1,4 @@
-import { NavItemLabel, navItemName, useKit } from "@geminexus/reactify";
+import { NavItemLabel, useKit } from "@geminexus/reactify";
 import { ClipboardCheckIcon } from "lucide-react";
 
 const aprovacoes = 4;
@@ -27,7 +27,7 @@ export default function RotuloComContagem() {
       </button>
       <p className="m-0 text-meta text-muted-foreground">
         Nome acessível:{" "}
-        <code className="font-mono">{navItemName("Aprovações", aprovacoes, messages)}</code>
+        <code className="font-mono">{messages.navItemWithCount("Aprovações", aprovacoes)}</code>
       </p>
     </div>
   );

@@ -3,10 +3,9 @@ import type { ReactNode } from "react";
 import { IconSlot } from "../../../lib/icon-slot";
 import { initials } from "../../../lib/initials";
 import { useKit } from "../../../lib/kit-provider";
-import type { KitMessages } from "../../../lib/messages";
 import { useFormat } from "../../../lib/use-format";
 import { cn } from "../../../lib/utils";
-import { badgeText } from "./nav-count";
+import { badgeText, visibleCount } from "./nav-count";
 
 /*
  * Selo de contagem e nome acessível dos itens de navegação, iguais nos três
@@ -15,17 +14,6 @@ import { badgeText } from "./nav-count";
  * (`navItemWithCount`) e pelo sufixo oculto do rótulo nos demais
  * (`navItemCount`); o número visível é só visual.
  */
-
-/** A contagem que aparece: só a positiva. */
-export function visibleCount(badge: number | undefined): number | undefined {
-  return badge !== undefined && badge > 0 ? badge : undefined;
-}
-
-/** O nome acessível do item, com a contagem positiva. */
-export function navItemName(label: string, badge: number | undefined, messages: KitMessages) {
-  const count = visibleCount(badge);
-  return count === undefined ? label : messages.navItemWithCount(label, count);
-}
 
 /**
  * O rótulo visível do item, num nó só: o texto fica na árvore acessível e só a

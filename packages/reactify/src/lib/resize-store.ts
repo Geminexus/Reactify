@@ -119,7 +119,12 @@ export function hasBox(element: Element, entry?: ResizeObserverEntry): boolean {
  * estado só muda quando o valor muda (`Object.is`): medida que devolve um
  * nome ou um booleano não renderiza a cada pixel. `deps` refaz a medida e a
  * assinatura (conteúdo novo que muda a medida sem mudar o tamanho). Sem
- * elemento (alvo `null`), volta ao `initial`.
+ * elemento (alvo `null`), volta ao `initial`. Todos os usos dividem um
+ * `ResizeObserver` só. É a base do `useElementSize` e do `useContainerDisplay`.
+ *
+ * @example
+ * const [list, setList] = useState<HTMLElement | null>(null);
+ * const overflows = useElementMeasure(list, (el) => el.scrollHeight > el.clientHeight, false);
  */
 export function useElementMeasure<T>(
   target: ElementTarget,

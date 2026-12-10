@@ -32,9 +32,6 @@ import { SUBTREE_DENSITY } from "../../../lib/use-density-class";
 
 import { useAlertDismiss } from "./alert-dismiss";
 
-// O limiar do gesto mora com o gesto; sai pela peça, como antes.
-export { getDismissDirection } from "./alert-dismiss";
-
 export type AlertTone = "info" | "success" | "warning" | "danger";
 
 /**

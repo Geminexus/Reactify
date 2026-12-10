@@ -8,6 +8,7 @@ import {
   type StateAttribute,
 } from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
+import { isThenable } from "../../../lib/is-thenable";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
@@ -87,24 +88,6 @@ export interface SaveBarProps extends Omit<ComponentProps<"div">, "children">, K
     discard: { saving: boolean };
     save: { saving: boolean };
   }>;
-}
-
-/**
- * A posição que a `SaveBar` vai ter: a da instância, ou a do `KitDefaults`
- * (chave `SaveBar`), ou `bottom`. Quem monta a barra (`Page`, `FormBuilder`)
- * usa isto para decidir onde pô-la no fluxo, com a mesma fonte do `SaveBar`.
- */
-export function useSaveBarPlacement(placement?: SaveBarPlacement): SaveBarPlacement {
-  return useKitDefaults("SaveBar", { placement }).placement ?? "bottom";
-}
-
-/** `Promise` ou outro objeto com `then` (de outra biblioteca ou outro frame). */
-function isThenable(value: unknown): value is PromiseLike<unknown> {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    typeof (value as { then?: unknown }).then === "function"
-  );
 }
 
 /**
@@ -239,3 +222,7 @@ export function SaveBar(allProps: SaveBarProps) {
     </div>
   );
 }
+
+// Provisório: a `Page` ainda importa daqui; sai quando ela passar a importar de
+// `save-bar-placement` (a guarda do `exports.test.ts` cobra).
+export { useSaveBarPlacement } from "./save-bar-placement";

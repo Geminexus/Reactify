@@ -20,7 +20,8 @@ import { textOf } from "../../../lib/item-text";
 import { useKit } from "../../../lib/kit-provider";
 import { useFormat } from "../../../lib/use-format";
 import { cn } from "../../../lib/utils";
-import { NavItemLabel, visibleCount } from "./nav-badge";
+import { NavItemLabel } from "./nav-badge";
+import { visibleCount } from "./nav-count";
 import { badgeText } from "./nav-count";
 import {
   disabledReason,
