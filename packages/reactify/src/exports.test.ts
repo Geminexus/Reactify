@@ -437,6 +437,13 @@ describe("fronteira do pacote (dist)", () => {
     expect(theme).toContain('@import "../foundations/tokens.css";');
     expect(theme).toContain('@import "../foundations/shell.css";');
     expect(theme).toContain('@import "../foundations/typography.css";');
+    // A família de título lê o `--font-display` no próprio elemento (fallback do
+    // `var()`), não um token resolvido no `:root`: trocá-lo num contêiner muda o título.
+    const typography = readFileSync(path.join(distDir, "foundations/typography.css"), "utf8");
+    expect(typography).toContain("var(--text-display--font-family, var(--font-display))");
+    expect(typography).toContain("var(--text-heading--font-family, var(--font-display))");
+    const tokens = readFileSync(path.join(distDir, "foundations/tokens.css"), "utf8");
+    expect(tokens).not.toMatch(/--text-(display|heading|code)--font-family:/);
     // O `@source` do `dist` inteiro vem do próprio arquivo: o app não escreve caminho.
     expect(theme).toContain('@source "../";');
   });
