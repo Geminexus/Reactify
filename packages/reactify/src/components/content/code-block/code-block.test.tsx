@@ -159,7 +159,11 @@ describe("CodeBlock: slotProps.copy", () => {
     fireEvent.click(copy);
 
     expect(onClick).toHaveBeenCalledTimes(1);
-    expect(copy).toHaveAttribute("data-variant", "outline");
+    // A variante do primitivo é só classe: a `outline` difere da `ghost` padrão.
+    const plain = render(<CodeBlock code="echo ok" language="bash" />);
+    const [, defaultCopy] = await screen.findAllByRole("button", { name: "Copiar código" });
+    expect(copy.className).not.toBe(defaultCopy.className);
+    plain.unmount();
     vi.unstubAllGlobals();
   });
 });
