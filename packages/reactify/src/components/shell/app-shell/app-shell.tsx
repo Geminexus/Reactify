@@ -12,6 +12,7 @@ import {
 import {
   AppShellContext,
   useAppShell,
+  type AppShellBarVariant,
   type AppShellScroll,
   type AppShellState,
   type AppShellVariant,
@@ -73,7 +74,7 @@ export const appShellStates = [
   {
     part: "appBar",
     attr: "data-app-bar-variant",
-    values: ["docked", "floating", "inset"],
+    values: ["docked", "floating", "inset", "plain"],
     when: "A variante resolvida da `AppBar` do kit na região (registrada por ela, depois de hidratar); sem `AppBar` do kit, ausente.",
   },
 ] as const satisfies readonly StateAttribute<AppShellPart>[];
@@ -242,6 +243,25 @@ function useMainHeight(main: HTMLElement | null, documentScroll: boolean) {
   }, [main, documentScroll]);
 }
 
+/**
+ * O registro das `AppBar` da região da barra, por `id` (o `useId` de cada
+ * uma): a que sai tira só o próprio registro. Vale a última registrada; sem
+ * nenhuma, `null`.
+ */
+function useBarVariantRegistry(): [
+  AppShellBarVariant | null,
+  (id: string, variant: AppShellBarVariant | null) => void,
+] {
+  const [entries, setEntries] = useState<ReadonlyArray<readonly [string, AppShellBarVariant]>>([]);
+  const register = useCallback((id: string, variant: AppShellBarVariant | null) => {
+    setEntries((current) => {
+      const others = current.filter(([key]) => key !== id);
+      return variant === null ? others : [...others, [id, variant] as const];
+    });
+  }, []);
+  return [entries[entries.length - 1]?.[1] ?? null, register];
+}
+
 const measureOffsetHeight = (element: Element) => (element as HTMLElement).offsetHeight;
 
 /** Altura do elemento (`offsetHeight`), medida só com `enabled`; senão `0`. */
@@ -379,7 +399,7 @@ export function AppShell(allProps: AppShellProps) {
   const [railPinned, setRailPinned] = useState(false);
   const [startHidden, setStartHidden] = useState(false);
   const [startMode, setStartMode] = useState<AppShellState["startMode"]>(null);
-  const [appBarVariant, setAppBarVariant] = useState<AppShellState["appBarVariant"]>(null);
+  const [appBarVariant, setAppBarVariant] = useBarVariantRegistry();
   const [wasMobile, setWasMobile] = useState(isMobile);
   // Trocou de lado do breakpoint (ajuste de estado no render). Saindo do celular,
   // as temporárias fecham. Nas duas direções a `end` fecha: um `endButton`
@@ -433,6 +453,7 @@ export function AppShell(allProps: AppShellProps) {
       startHidden,
       startMode,
       appBarVariant,
+      setAppBarVariant,
       hasEnd,
       endOpen,
       nav,

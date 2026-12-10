@@ -765,6 +765,24 @@ describe("AppShell: banner", () => {
     expect(banner()).not.toHaveClass("rounded-xl");
   });
 
+  it("com duas AppBar na região, a que sai tira só o próprio registro", () => {
+    stubMatchMedia(desktop);
+    const bars = (both: boolean) => (
+      <>
+        <AppBar variant="floating" brand="Acme" />
+        {both && <AppBar variant="docked" brand="Acme" />}
+      </>
+    );
+    const { container, rerender } = render(<Shell appBar={bars(true)} />, {
+      wrapper: RouterLinks,
+    });
+    const region = () => container.querySelector('[data-slot="app-shell-app-bar"]');
+    expect(region()).toHaveAttribute("data-app-bar-variant", "docked");
+
+    rerender(<Shell appBar={bars(false)} />);
+    expect(region()).toHaveAttribute("data-app-bar-variant", "floating");
+  });
+
   it("sem banner a barra registrada não muda nada; ao sair, o registro some", () => {
     stubMatchMedia(desktop);
     const { container, rerender } = render(

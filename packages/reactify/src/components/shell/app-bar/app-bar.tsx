@@ -60,7 +60,7 @@ export const appBarStates = [
   {
     part: "root",
     attr: "data-variant",
-    values: ["docked", "floating", "inset"],
+    values: ["docked", "floating", "inset", "plain"],
     when: "O acabamento em vigor: o `variant` dado ou, sem ele, `inset` dentro de um `AppShell` `inset` (no desktop) e `docked` no resto.",
   },
   {
@@ -86,8 +86,9 @@ export interface AppBarMenuButtonVars {
 /**
  * `docked`: faixa na largura toda, com filete embaixo, sem raio nem sombra.
  * `floating`: pílula com sombra, afastada das bordas.
+ * `plain`: a faixa do `docked` sem superfície: o fundo da página, sem fio.
  */
-export type AppBarVariant = "docked" | "floating";
+export type AppBarVariant = "docked" | "floating" | "plain";
 
 export interface AppBarProps extends Omit<ComponentProps<"header">, "title">, KitCommonProps {
   /**
@@ -200,18 +201,21 @@ const brandUnnamed =
 /**
  * Registra no shell a variante resolvida da barra que está na região da barra
  * (embrulhada ou não pelo app): o `banner` acompanha a pílula da `floating`.
- * Uma `AppBar` em outra região (num cartão do conteúdo) não registra. O
+ * Uma `AppBar` em outra região (num cartão do conteúdo) não registra. Cada
+ * barra registra pelo próprio `useId`: com duas na região (uma do celular e
+ * uma do desktop), a que sai tira só o próprio registro, e vale a outra. O
  * `useLayoutEffect` aplica antes da pintura; no HTML do servidor o banner sai
  * sem o ajuste até hidratar.
  */
 function useRegisterBarVariant(shell: AppShellState | null, resolved: AppShellBarVariant) {
+  const id = useId();
   const inBarRegion = useContext(ShellRegionContext) === "appBar";
   const register = inBarRegion ? shell?.setAppBarVariant : undefined;
   useLayoutEffect(() => {
     if (!register) return;
-    register(resolved);
-    return () => register(null);
-  }, [register, resolved]);
+    register(id, resolved);
+    return () => register(id, null);
+  }, [register, id, resolved]);
 }
 
 const variantClass = {
@@ -220,6 +224,8 @@ const variantClass = {
     "min-h-[calc(--spacing(14)+env(safe-area-inset-top,0px))] border-b border-border bg-card pt-[env(safe-area-inset-top,0px)] pl-[max(--spacing(4),env(safe-area-inset-left,0px))] pr-[max(--spacing(4),env(safe-area-inset-right,0px))]",
   floating: "min-h-14 rounded-full border border-border bg-card px-3 shadow-sm",
   inset: "min-h-14 rounded-xl border border-border bg-card px-4",
+  plain:
+    "min-h-[calc(--spacing(14)+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top,0px)] pl-[max(--spacing(4),env(safe-area-inset-left,0px))] pr-[max(--spacing(4),env(safe-area-inset-right,0px))] text-foreground",
 } as const;
 
 /**
@@ -228,9 +234,10 @@ const variantClass = {
  * (link com `brandHref`), navegação em linha (`nav`, a partir do breakpoint
  * de celular), título, `children` (o meio, como uma busca) e ações. A raiz é um
  * `<header>` (região `banner` quando é filha direta do `body`). Com o botão
- * de menu à vista, abaixo de `sm` (640px) a marca sai e o título fica com o
- * espaço; um `classNames.brand` que mude a exibição usa o mesmo prefixo
- * (`sm:`).
+ * de menu à vista e um `title` (ou `children`), abaixo de `sm` (640px) a
+ * marca sai e o título fica com o espaço; sem eles, a marca fica entre o
+ * menu e as ações. Um `classNames.brand` que mude a exibição usa o mesmo
+ * prefixo (`sm:`).
  *
  * O `variant` vem da instância, do `KitDefaults` ou da casca: dentro de um
  * `AppShell` `inset` a barra é `inset` (painel), senão `docked`; `floating`
@@ -330,9 +337,10 @@ export function AppBar(allProps: AppBarProps) {
   useRegisterBarVariant(shell, resolved);
   const brandClass = cn(
     "shrink-0 items-center gap-2 text-ui font-semibold",
-    // Com o botão de menu, abaixo de `sm` a marca sai e o título fica com o
-    // espaço (a marca segue na drawer).
-    showMenu ? "hidden sm:flex" : "flex",
+    // Com o botão de menu e um título (ou o meio) disputando a linha, abaixo
+    // de `sm` a marca sai e o título fica com o espaço (a marca segue na
+    // drawer). Sem eles, a marca cabe entre o menu e as ações e fica.
+    showMenu && (hasContent(title) || hasContent(children)) ? "hidden sm:flex" : "flex",
     classNames?.brand,
   );
 

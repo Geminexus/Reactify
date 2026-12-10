@@ -13,7 +13,7 @@ export type AppShellVariant = "flat" | "inset";
  * A variante resolvida da `AppBar` dentro da casca (a `AppBarVariant` ou o
  * `inset` que ela herda do `AppShell`), exposta em `data-app-bar-variant`.
  */
-export type AppShellBarVariant = "docked" | "floating" | "inset";
+export type AppShellBarVariant = "docked" | "floating" | "inset" | "plain";
 
 /**
  * Quem rola no celular: `main` (só o conteúdo; a raiz fica na altura da tela)
@@ -66,10 +66,12 @@ export interface AppShellState {
   /**
    * A variante resolvida da `AppBar` na região da barra, que ela mesma
    * registra (`null` sem `AppBar` do kit): o `banner` acompanha a pílula da
-   * `floating`. Opcional, para o estado montado à mão (mock, teste).
+   * `floating`. Cada barra registra pelo próprio `id` (`null` tira o
+   * registro); com várias, vale a última registrada. Opcional, para o estado
+   * montado à mão (mock, teste).
    */
   appBarVariant?: AppShellBarVariant | null;
-  setAppBarVariant?: (variant: AppShellBarVariant | null) => void;
+  setAppBarVariant?: (id: string, variant: AppShellBarVariant | null) => void;
   /** Se o shell tem drawer `end` (a região `end` com conteúdo). */
   hasEnd: boolean;
   /**

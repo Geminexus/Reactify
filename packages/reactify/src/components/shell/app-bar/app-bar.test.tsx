@@ -100,6 +100,25 @@ describe("AppBar", () => {
     expect(screen.queryByRole("heading")).toBeNull();
   });
 
+  it("plain fica sem superfície: nem fundo nem fio", () => {
+    render(<AppBar variant="plain" brand="Loja Centro" data-testid="bar" />);
+    const bar = screen.getByTestId("bar");
+    expect(bar).toHaveAttribute("data-variant", "plain");
+    expect(bar).toHaveClass("text-foreground");
+    expect(bar).not.toHaveClass("bg-card");
+    expect(bar).not.toHaveClass("border-b");
+  });
+
+  it("no celular com o menu, a marca fica sem título e sai com ele", () => {
+    const brand = () => screen.getByText("Loja Centro");
+    const { rerender } = render(inShell(shellState(), <AppBar brand="Loja Centro" />));
+    expect(brand()).toHaveClass("flex");
+    expect(brand()).not.toHaveClass("hidden");
+
+    rerender(inShell(shellState(), <AppBar brand="Loja Centro" title="Pedidos" />));
+    expect(brand()).toHaveClass("hidden", "sm:flex");
+  });
+
   it("fora do shell não tem botão de menu", () => {
     render(<AppBar title="Pedidos" />);
     expect(screen.queryByRole("button", { name: "Abrir menu" })).not.toBeInTheDocument();

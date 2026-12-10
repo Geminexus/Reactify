@@ -47,7 +47,7 @@ export default defineComponentDoc({
   usage: {
     component: BarraDoUso,
     codeProps: { brand: "<Marca />", title: '"Pedidos"', actions: "<AcoesDaBarra />" },
-    controls: [{ prop: "variant", kind: "segment", options: ["docked", "floating"] }],
+    controls: [{ prop: "variant", kind: "segment", options: ["docked", "floating", "plain"] }],
   },
   api: ["AppBar"],
   anatomy: {
