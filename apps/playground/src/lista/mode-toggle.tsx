@@ -14,7 +14,10 @@ export function ModeToggle({ mode }: { mode: "client" | "admin" }): ReactElement
     <ButtonToggle
       label="Modo do app"
       iconOnly
-      variant="tonal"
+      // Sem trilho: o marcado sai no tonal da marca. No `tonal`, o marcado usa
+      // o `--card`, que no tema fica abaixo do trilho (lacuna anotada).
+      variant="text"
+      color="primary"
       mandatory
       items={[
         { value: "client", label: "Cliente", icon: <Icon name="user" /> },

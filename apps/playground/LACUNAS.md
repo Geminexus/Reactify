@@ -3,10 +3,11 @@
 As telas `lista.html` do playground (Lista, Administração e Sala de festa)
 montam o canvas "Lista de músicas" só com tema (`createKit`: marca, raio,
 famílias; tokens de papel no `src/lista/theme.css`), `KitDefaults` e
-composição de peças. Regra seguida: nenhum `className` em peça do kit, nenhum
-seletor de `data-slot`, nenhum `!important`. O app usa `className` só para
+composição de peças. Regra seguida: nenhum `className` solto em peça do kit,
+nenhum seletor de `data-slot`, nenhum `!important`. O app usa classe só para
 pôr um papel de texto do tema (`text-label`, `text-heading`, `text-display`,
-`text-title`) em elemento próprio, inclusive no `title` em nó do `Card`.
+`text-title`): em elemento próprio, inclusive no `title` em nó do `Card`, e
+no título da `Page`, pela parte `title` de `KitDefaults.Page.classNames`.
 
 Ficam no app, cada um marcado na tela com o cartão "No app: …" (`AppOnly`,
 com o ícone do item):
@@ -94,12 +95,11 @@ genérica proposta. A ordem segue o impacto nas 19 pranchas.
    - Kit: o título usa `text-heading`, o mesmo papel dos h2. Subir o token
      sobe os dois, e o h1 não se destaca (era o sinal mais forte de
      "genérico").
-   - Hoje: o app troca o `h1` pelo `slots.title` do `KitDefaults.Page`, com
-     `text-display`. O slot substitui o `h1` inteiro: para não perder o
-     equilíbrio e a quebra do título, o app repete as classes do kit
-     (`text-balance`, `wrap-anywhere`, `text-foreground`).
-   - Porta: o título da `Page` no `text-display`, ou um token
-     `--page-title-*`.
+   - Hoje: o app põe `text-display` na parte `title` pelo
+     `KitDefaults.Page.classNames` (o `cn` do kit descarta o `text-heading`).
+     O `h1`, o equilíbrio e a quebra do kit ficam.
+   - Porta: o padrão do título da `Page` no `text-display` (ou um token
+     `--page-title-*`), sem precisar de classe no app.
 
 7. **O fio do cabeçalho da `Page` não sai.** Classe B. Todas as telas.
    - Canvas: o cabeçalho não tem fio; a separação sai do espaço.
@@ -125,7 +125,8 @@ genérica proposta. A ordem segue o impacto nas 19 pranchas.
      e o seletor de modo sumiam na `AppBar`.
    - Hoje: as marcas das pessoas vão na cor da marca (`color="primary"`), o
      "Sugerir" vai no tonal da marca e o tema põe o `--card` um degrau
-     abaixo do `--secondary`.
+     abaixo do `--secondary` (o que afunda o marcado do `ButtonToggle`
+     tonal: lacuna 28).
    - Porta: a superfície tonal aninhada sobe um degrau (`--surface`
      relativo), ou um token `--secondary-raised`.
 
@@ -281,70 +282,83 @@ genérica proposta. A ordem segue o impacto nas 19 pranchas.
     - Porta: um degrau menor (`compact`, cerca de 32 rem), ou largura por
       token.
 
+28. **O marcado do `ButtonToggle` tonal afunda no escuro.** Classe C. Lista
+    (seletor de modo e "Sistema padrão") e Administração (seletor de modo).
+    - Kit: no `tonal`, o trilho é `--secondary` e o marcado é `--card` com
+      sombra. No escuro, o `--card` fica abaixo do `--secondary` (também no
+      tema padrão do kit: L 0,22 contra 0,28), e o marcado parece afundado,
+      mais escuro que o trilho.
+    - Hoje: os dois seletores usam `variant="text"` com `color="primary"`
+      (sem trilho, o marcado no tonal da marca). Subir o `--card` acima do
+      `--secondary` clareava a barra do topo, que no canvas tem o fundo da
+      página.
+    - Porta: o marcado do `tonal` usa uma superfície acima do trilho
+      (`--secondary-raised`, ou `--popover` no escuro).
+
 ## Baixo impacto
 
-28. **A `Drawer` `end` não tem largura própria.** Tela: Lista (detalhe da
+29. **A `Drawer` `end` não tem largura própria.** Tela: Lista (detalhe da
     música no desktop, painel de cerca de 360 px no canvas). O token
     `--drawer-width` (16rem) já existe, mas vale para as duas drawers: no tema,
     ele alarga também a navegação. A prova ficou nos 16rem (o cabeçalho do
     cartão do código quebra em duas linhas). Porta: `--drawer-end-width`, ou
     `width` na `Drawer`.
 
-29. **A `AppBar` do celular esconde a marca com o botão de menu.**
+30. **A `AppBar` do celular esconde a marca com o botão de menu.**
     Tela: Administração. Em 390 aparecem só o menu e o "Voltar ao app"; o
     nome "Administração" some. Porta: a marca (ou o `title`) fica entre o
     menu e as ações quando cabe.
 
-30. **Falta `tabular-nums` no papel de cartaz.** Tela: Lista (código da
+31. **Falta `tabular-nums` no papel de cartaz.** Tela: Lista (código da
     música). O `text-heading` já usa a fonte de display; só os algarismos não
     são tabulares. Porta: `--text-heading--font-variant-numeric` (e o mesmo
     nos outros papéis), lido pelo `typography.css`.
 
-31. **Cor de reserva declarativa no `Image`.** Telas: Lista e Sala. Pelo
+32. **Cor de reserva declarativa no `Image`.** Telas: Lista e Sala. Pelo
     slot `fallback`, o `Avatar` com cor livre fica pequeno no meio da placa
     cinza do `Image` (parecia imagem quebrada). A tela passou a usar o
     `Avatar` direto, quadrado (`rounded="lg"`). Atalho proposto:
     `fallbackColor` no `Image`, que pinta a placa inteira.
 
-32. **`isExternalHref` não é público.** O `linkRenderer` de um roteador por
+33. **`isExternalHref` não é público.** O `linkRenderer` de um roteador por
     hash precisa saber o que sai do app, e o app repete a regra. Porta:
     `isExternalHref` em `helpers`.
 
-33. **Atributo nativo do `input` no campo convencional.** Tela: Sala (nome
+34. **Atributo nativo do `input` no campo convencional.** Tela: Sala (nome
     na fila, `maxLength`). O tipo não aceita esse atributo, e a prova usou
     `counter={20}`, que conta mas não limita. Porta: `slotProps.input` (ou o
     repasse de `maxLength`, `autoComplete` e `enterKeyHint`) no campo
     convencional.
 
-34. **O `AvatarGroup` pequeno corta as iniciais.** Tela: Sala ("Na sala
+35. **O `AvatarGroup` pequeno corta as iniciais.** Tela: Sala ("Na sala
     agora", `size="sm"`): "AP" fica apertado. Porta: no `xs` e no `sm`, uma
     inicial só.
 
-35. **O `onChange` do `CheckboxField` em grupo não infere o tipo.** Tela:
+36. **O `onChange` do `CheckboxField` em grupo não infere o tipo.** Tela:
     Administração. Com `options`, o parâmetro sai `any` implícito, e o app
     anota `unknown`. Porta: o tipo do valor segue `options` (array de
     `value`).
 
-36. **O peso do título do `ListItem` não tem token.** Classe B. Lista
+37. **O peso do título do `ListItem` não tem token.** Classe B. Lista
     (linha de música).
     - Canvas: título 16/600.
     - Kit: 500 fixo; só muda por `classNames`.
     - Porta: `--list-item-title-weight` (e o papel do título).
 
-37. **O `Avatar` não tem papel de fonte para as iniciais.** Classe B. Lista
+38. **O `Avatar` não tem papel de fonte para as iniciais.** Classe B. Lista
     (artistas) e Administração (pessoas).
     - Canvas: iniciais em cartaz (Anton).
     - Kit: as iniciais saem na fonte do texto, 600.
     - Porta: `--avatar-font-family` (e o peso).
 
-38. **O `prependIcon` do `Card` não contém um avatar.** Classe C. Perfil.
+39. **O `prependIcon` do `Card` não contém um avatar.** Classe C. Perfil.
     - Kit: a placa do ícone tem 40 px; um `Avatar` maior transborda por cima
       do título.
     - Hoje: o avatar vai no tamanho `md`.
     - Porta: a placa mede o conteúdo quando ele não é um ícone, ou avisa em
       dev.
 
-39. **A casa da mídia do `ListItem` recorta com raio fixo.** Classe C. Lista
+40. **A casa da mídia do `ListItem` recorta com raio fixo.** Classe C. Lista
     (Recentes da barra lateral).
     - Canvas: capas quadradas arredondadas também pequenas (36 px, raio 10).
     - Kit: a casa da mídia (`media` e `cover`) recorta com `--radius-md`

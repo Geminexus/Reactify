@@ -1,11 +1,10 @@
-import { createElement } from "react";
-
 import { createKit, type KitDefaults } from "@geminexus/reactify";
 
-// Padrões do app inteiro: só vocabulário do kit, sem classe. É o "tema de
-// componentes" da prova: pílulas (`rounded: "full"`), campos em pílula com
-// altura de toque, chips de 40 px e ações do cabeçalho em superfície tonal
-// (sem contorno), como no canvas.
+// Padrões do app inteiro: vocabulário do kit e, como única classe, um papel de
+// texto do tema no título da página. É o "tema de componentes" da prova:
+// pílulas (`rounded: "full"`), campos preenchidos com altura de toque, chips
+// de 40 px e ações do cabeçalho em superfície tonal (sem contorno), como no
+// canvas.
 const defaults: KitDefaults = {
   global: { rounded: "full" },
   // Campo preenchido (fundo tingido), como a pílula do canvas.
@@ -18,21 +17,13 @@ const defaults: KitDefaults = {
   Avatar: { size: "lg" },
   ScrollRow: { arrows: "auto", gap: "sm" },
   Card: { variant: "tonal" },
-  // O título da página em cartaz: o `h1` com o papel de display (o da `Page` é
-  // o mesmo do h2; lacuna anotada). O slot troca o `h1` inteiro, então repete
-  // o equilíbrio e a quebra do título do kit. As ações do cabeçalho ficam à
-  // vista na linha do título (a barra mede o conteúdo; sem isto, recolhe tudo
-  // em "…"), em pílula tonal.
+  // O título da página em cartaz: o papel de display na parte `title` (o
+  // padrão do kit é o mesmo papel do h2; lacuna anotada). As ações do
+  // cabeçalho ficam à vista na linha do título (a barra mede o conteúdo; sem
+  // isto, recolhe tudo em "…"), em pílula tonal.
   Page: {
     width: "full",
-    slots: {
-      title: ({ title }) =>
-        createElement(
-          "h1",
-          { className: "text-display text-balance wrap-anywhere text-foreground" },
-          title,
-        ),
-    },
+    classNames: { title: "text-display" },
     slotProps: {
       actionBar: { overflowBelow: false, slotProps: { button: { variant: "tonal" } } },
     },

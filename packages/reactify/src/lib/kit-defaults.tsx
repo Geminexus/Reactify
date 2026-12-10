@@ -40,6 +40,7 @@ import type { ListItemProps } from "../components/data/list/list-item";
 import type { MetricProps } from "../components/data/metric/metric";
 import type { TableFiltersProps } from "../components/data/table-filters";
 import type { AlertProps } from "../components/feedback/alert/alert";
+import type { EmptyStateProps } from "../components/feedback/empty-state/empty-state";
 import type { ProgressProps } from "../components/feedback/progress/progress";
 import type { QueryStateProps } from "../components/feedback/query-state/query-state";
 import type { SaveBarProps } from "../components/feedback/save-bar/save-bar";
@@ -262,6 +263,11 @@ export interface KitComponentDefaults {
     DrawerProps,
     "mode" | "expandOnHover" | "submenu" | "className" | "classNames"
   >;
+  /**
+   * O vazio do `EmptyState` e os quadros do vazio e do erro que o
+   * `QueryState`, a `List` e a `DataTable` desenham com ele.
+   */
+  EmptyState: PickDefaults<EmptyStateProps, "frame" | "headingLevel" | "className" | "classNames">;
   Field: PickDefaults<FieldBoxStyle, "variant" | "density" | "rounded"> & {
     /**
      * Marca no rótulo: `"required"` põe ` *` (decorativo, `aria-hidden`) nos
@@ -349,7 +355,14 @@ export interface KitComponentDefaults {
   Progress: PickDefaults<ProgressProps, "type" | "size" | "color" | "className" | "classNames">;
   QueryState: PickDefaults<
     QueryStateProps<never>,
-    "empty" | "errorMessage" | "className" | "classNames" | "slots"
+    | "empty"
+    | "error"
+    | "errorMessage"
+    | "frame"
+    | "headingLevel"
+    | "className"
+    | "classNames"
+    | "slots"
   >;
   RadioField: { classNames?: ClassNames<RadioFieldPart> };
   Row: PickDefaults<RowProps, "gap" | "className">;
@@ -629,6 +642,7 @@ const valueKeys: ValueKeys = {
   DateField: {},
   Dialog: { size: false, mobile: false, fullscreen: false, closable: false },
   Drawer: { mode: false, expandOnHover: false, submenu: false },
+  EmptyState: { frame: false, headingLevel: false },
   Field: {
     variant: ["outlined"],
     density: "scalar",
@@ -663,7 +677,13 @@ const valueKeys: ValueKeys = {
   },
   Popover: { offset: false },
   Progress: { type: false, size: false, color: false },
-  QueryState: { empty: false, errorMessage: false },
+  QueryState: {
+    empty: false,
+    error: false,
+    errorMessage: false,
+    frame: false,
+    headingLevel: false,
+  },
   RadioField: {},
   Row: { gap: false },
   Col: {},

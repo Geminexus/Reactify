@@ -7,7 +7,7 @@ import {
   Avatar,
   BottomNav,
   Button,
-  ButtonToggle,
+  ChipGroup,
   Drawer,
   List,
   SearchField,
@@ -142,16 +142,17 @@ export function ListaSearch({ hideAt }: { hideAt?: "md" | "mobile" }): ReactElem
   );
 }
 
+// Grupo de chips de escolha única: quebra linha na largura da barra lateral
+// (o `ButtonToggle` não quebra e cortava o "Sustenido" em 256 px).
 function SystemToggle(): ReactElement {
   const { system, setSystem } = useLista();
   return (
-    <ButtonToggle
+    <ChipGroup
       label="Sistema de código padrão"
       items={codeSystems.map((s) => ({ value: s.id, label: s.label }))}
       value={[system]}
       onValueChange={(value) => value[0] && setSystem(value[0] as CodeSystem)}
       mandatory
-      density="compact"
     />
   );
 }
