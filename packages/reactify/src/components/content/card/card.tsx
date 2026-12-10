@@ -3,8 +3,10 @@ import { Children, useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "../../../lib/utils";
 import {
   hasContent,
+  mergeSlotProps,
   renderSlot,
   type ClassNames,
+  type SlotProps,
   type Slots,
   type StateAttribute,
 } from "../../../lib/customization";
@@ -17,13 +19,18 @@ import {
   useResponsiveScopeContainer,
   useScopeElement,
 } from "../../../lib/responsive-scope";
-import { Progress } from "../../feedback/progress/progress";
+import { Progress, type ProgressPart, type ProgressSize } from "../../feedback/progress/progress";
 import { InsideCardContext } from "./card-context";
 import { withoutBreakpoints, type Responsive } from "../../../lib/breakpoints";
 import { useResponsiveClasses, type ResponsiveTables } from "../../../lib/responsive-classes";
 import { useResponsiveValue } from "../../../lib/use-container-display";
 import { SUBTREE_DENSITY, useDensityClass } from "../../../lib/use-density-class";
-import { surfaceProps, type DensityStep, type KitDensity } from "../../../foundations/vocabulary";
+import {
+  surfaceProps,
+  type DensityStep,
+  type KitColor,
+  type KitDensity,
+} from "../../../foundations/vocabulary";
 
 export type CardVariant = "outlined" | "flat" | "tonal" | "plain";
 
@@ -65,6 +72,12 @@ export type CardPart = (typeof cardParts)[number];
 export const cardStates = [
   {
     part: "root",
+    attr: "data-variant",
+    values: ["outlined", "flat", "tonal", "plain"],
+    when: "A superfície em vigor (`variant`).",
+  },
+  {
+    part: "root",
     attr: "data-loading",
     when: "Carregando (`loading`), com a barra no topo e `aria-busy`.",
   },
@@ -75,6 +88,23 @@ export const cardStates = [
     when: "O layout em vigor: o `layout` resolvido pelo breakpoint (da tela ou do contêiner, como o desenho). No servidor e antes da medida, vale o da `base`.",
   },
 ] as const satisfies readonly StateAttribute<CardPart>[];
+
+/**
+ * A subpeça do kit que o cartão desenha, para o `slotProps`. Soma às props do
+ * cartão e vence os padrões do `Progress`.
+ */
+export interface CardSlotProps {
+  /**
+   * A barra do `loading`: `size`, `color`, `className` e `classNames` (as
+   * partes do `Progress`).
+   */
+  progress: {
+    size?: ProgressSize;
+    color?: KitColor;
+    className?: string;
+    classNames?: ClassNames<ProgressPart>;
+  };
+}
 
 export interface CardProps
   extends Omit<ComponentProps<"div">, "title" | "className" | "children">, KitCommonProps {
@@ -186,6 +216,14 @@ export interface CardProps
    * às do kit e às dos padrões; no conflito, vence a daqui.
    */
   classNames?: ClassNames<CardPart>;
+  /**
+   * Props da subpeça `progress` (`CardSlotProps`), somadas às do cartão: o
+   * tamanho, a cor e as classes da barra do `loading`.
+   *
+   * @example
+   * <Card loading title="Pedido" slotProps={{ progress: { color: "success" } }} />
+   */
+  slotProps?: SlotProps<CardSlotProps>;
   /**
    * Conteúdo das partes, para usar o cartão como esqueleto e trocar uma
    * região: `media`, `header` (o cabeçalho inteiro: ícone, textos e
@@ -624,6 +662,7 @@ export function Card(allProps: CardProps) {
     className,
     classNames,
     slots,
+    slotProps,
     defaults,
     breakpointsOf,
     ...rest
@@ -803,7 +842,12 @@ export function Card(allProps: CardProps) {
                   classNames?.loader,
                 )}
               >
-                <Progress size="sm" className="gap-0" classNames={{ track: "rounded-none" }} />
+                <Progress
+                  {...mergeSlotProps<CardSlotProps["progress"]>(
+                    { size: "sm", className: "gap-0", classNames: { track: "rounded-none" } },
+                    slotProps?.progress,
+                  )}
+                />
               </div>
             )}
           </Root>

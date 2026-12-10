@@ -1,4 +1,4 @@
-import { useId, type HTMLAttributes, type ReactNode } from "react";
+import { useId, type ComponentPropsWithRef, type ReactNode } from "react";
 
 import { useHighlightedCode } from "../../../hooks/use-highlighted-code";
 import type { ClassNames } from "../../../lib/customization";
@@ -21,7 +21,7 @@ export const codeBlockParts = ["header", "title", "actions", "copy", "content", 
 export type CodeBlockPart = (typeof codeBlockParts)[number];
 
 export interface CodeBlockProps
-  extends Omit<HTMLAttributes<HTMLDivElement>, "title" | "children">, KitCommonProps {
+  extends Omit<ComponentPropsWithRef<"div">, "title" | "children">, KitCommonProps {
   /** O código a mostrar, como texto puro; o botão de copiar copia este valor. */
   code: string;
   /** Linguagem para o destaque ("ts", "json", "bash"…); fora da lista, sai sem cor. */
@@ -92,6 +92,8 @@ export function CodeBlock(props: CodeBlockProps) {
       {extraActions}
       <CodeBlockCopyButton
         value={code}
+        // O nome da parte `copy`, no prefixo da raiz.
+        data-slot="code-block-copy"
         className={cn("pointer-coarse:size-11", classNames?.copy)}
       />
     </CodeBlockActions>

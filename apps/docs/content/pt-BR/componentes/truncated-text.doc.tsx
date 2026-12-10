@@ -46,7 +46,7 @@ export default defineComponentDoc({
     props: [
       {
         title: "Uma linha",
-        text: "A largura vem do pai ou do `className` (`max-w-*`). Cortado, o texto vira parada de Tab e abre inteiro no tooltip; inteiro, nada muda.",
+        text: "A largura vem do pai ou do `className` (`max-w-*`). Cortado, o texto vira parada de Tab e abre inteiro no tooltip; inteiro, nada muda. `slotProps.tooltip` ajusta o balão (`align`, `className`).",
         example: exampleRef("truncated-text-uma-linha", { "uma-linha.tsx": umaLinha }),
       },
       {

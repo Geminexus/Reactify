@@ -198,7 +198,7 @@ export default defineComponentDoc({
       },
       {
         title: "Carregando",
-        text: "Clique em Atualizar: `loading` corre a barra no topo e marca `aria-busy`, e o número anterior fica à mostra até o novo chegar.",
+        text: "Clique em Atualizar: `loading` corre a barra no topo e marca `aria-busy`, e o número anterior fica à mostra até o novo chegar. `slotProps.progress` ajusta a barra (`size`, `color`, classes).",
         example: exampleRef("card-carregando", { "carregando.tsx": carregando }),
       },
       {

@@ -9,7 +9,7 @@ import {
 } from "react";
 
 import { cn } from "../../../lib/utils";
-import type { ClassNames } from "../../../lib/customization";
+import { mergeSlotProps, type ClassNames, type SlotProps } from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useElementMeasure } from "../../../lib/resize-store";
@@ -51,6 +51,18 @@ export function useIsClipped(element: HTMLElement | null, content: unknown): boo
 const measureClipped = (element: Element) =>
   element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight;
 
+/**
+ * A subpeça do kit que o texto desenha, para o `slotProps`. Soma às props do
+ * texto e vence os padrões do `Tooltip`.
+ */
+export interface TruncatedTextSlotProps {
+  /** O balão com o texto inteiro: `align` e `className` (some à `classNames.tooltip`). */
+  tooltip: {
+    align?: "start" | "center" | "end";
+    className?: string;
+  };
+}
+
 export interface TruncatedTextProps
   extends Omit<ComponentProps<"span">, "children">, KitCommonProps {
   /**
@@ -80,6 +92,14 @@ export interface TruncatedTextProps
   render?: ReactElement;
   /** Classes por parte (`truncatedTextParts`): `tooltip`, o balão com o texto inteiro. */
   classNames?: ClassNames<TruncatedTextPart>;
+  /**
+   * Props da subpeça `tooltip` (`TruncatedTextSlotProps`), somadas às do
+   * texto: o alinhamento do balão e a classe dele.
+   *
+   * @example
+   * <TruncatedText text={nome} slotProps={{ tooltip: { align: "start" } }} />
+   */
+  slotProps?: SlotProps<TruncatedTextSlotProps>;
 }
 
 /** As partes do TruncatedText que aceitam classe em `classNames`. */
@@ -107,6 +127,7 @@ export function TruncatedText(allProps: TruncatedTextProps) {
     lines: linesProp = 1,
     className,
     classNames,
+    slotProps,
     render,
     ref,
     style,
@@ -133,6 +154,10 @@ export function TruncatedText(allProps: TruncatedTextProps) {
     [ref],
   );
 
+  const tooltipLayer = mergeSlotProps<TruncatedTextSlotProps["tooltip"]>(
+    { className: cn("text-meta break-words", classNames?.tooltip) },
+    slotProps?.tooltip,
+  );
   const tooltip = (
     <Tooltip open={open && clipped} onOpenChange={setOpen}>
       <TooltipTrigger
@@ -159,7 +184,7 @@ export function TruncatedText(allProps: TruncatedTextProps) {
       >
         {children ?? text}
       </TooltipTrigger>
-      <TooltipContent className={cn("text-meta break-words", classNames?.tooltip)}>
+      <TooltipContent align={tooltipLayer.align} className={tooltipLayer.className}>
         {text}
       </TooltipContent>
     </Tooltip>

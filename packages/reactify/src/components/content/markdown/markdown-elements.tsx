@@ -12,11 +12,21 @@ import {
 } from "react";
 import type { Components, ExtraProps } from "react-markdown";
 
-import type { MarkdownExternalLinks, MarkdownPart, MarkdownSlotVars } from "./markdown";
+import type {
+  MarkdownExternalLinks,
+  MarkdownPart,
+  MarkdownSlotProps,
+  MarkdownSlotVars,
+} from "./markdown";
 import { useOverflowEdges } from "../../../hooks/use-overflow-edges";
 import { isExternalHref } from "../../../lib/active-path";
 import { anchorLink } from "../../../lib/anchor-link";
-import { renderSlot, type ClassNames, type Slots } from "../../../lib/customization";
+import {
+  mergeSlotProps,
+  renderSlot,
+  type ClassNames,
+  type Slots,
+} from "../../../lib/customization";
 import { useKit, type LinkRenderer } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
 
@@ -35,6 +45,8 @@ const CodeBlock = lazy(() =>
 export interface MarkdownCustomization {
   classNames?: ClassNames<MarkdownPart>;
   slots?: Slots<MarkdownSlotVars>;
+  /** Props da subpeça `codeBlock` (o `CodeBlock` do bloco cercado). */
+  codeBlockProps?: Partial<MarkdownSlotProps["codeBlock"]>;
   allowedOrigins: ReadonlyArray<string>;
   externalLabel: string;
   externalLinks: MarkdownExternalLinks;
@@ -360,15 +372,20 @@ function MarkdownRule() {
 }
 
 function MarkdownCode({ node }: ElementProps) {
-  const { slots, classNames } = useContext(MarkdownCustomizationContext);
+  const { slots, classNames, codeBlockProps } = useContext(MarkdownCustomizationContext);
   const vars = codeOf(node);
+  // `classNames.codeBlock` é a camada mais fraca; o `slotProps` a soma e vence.
+  const look = mergeSlotProps<MarkdownSlotProps["codeBlock"]>(
+    { className: classNames?.codeBlock },
+    codeBlockProps,
+  );
   return renderSlot(slots?.codeBlock, vars, () => (
     <Suspense
       fallback={
-        <CodeFallback code={vars.code} language={vars.language} className={classNames?.codeBlock} />
+        <CodeFallback code={vars.code} language={vars.language} className={look.className} />
       }
     >
-      <CodeBlock code={vars.code} language={vars.language} className={classNames?.codeBlock} />
+      <CodeBlock code={vars.code} language={vars.language} {...look} />
     </Suspense>
   ));
 }
@@ -398,9 +415,10 @@ function ScrollFrame({ children, className }: { children: ReactNode; className?:
   const scrolls = edges.start || edges.end;
   return (
     // O fio fica numa caixa de fora: a máscara esmaece só o que rola, não a borda.
-    <div className="max-w-full rounded-xl border border-border">
+    <div data-slot="markdown-table-border" className="max-w-full rounded-xl border border-border">
       <div
         ref={setFrame}
+        data-slot="markdown-table-frame"
         onScroll={measure}
         tabIndex={scrolls ? 0 : undefined}
         role={scrolls ? "region" : undefined}
