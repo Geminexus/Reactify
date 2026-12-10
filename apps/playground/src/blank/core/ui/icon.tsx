@@ -8,6 +8,7 @@ const paths = {
   artists:
     "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",
   genres: "M4 9h16M4 15h16M10 3 8 21M16 3l-2 18",
+  explore: "M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z",
   venues:
     "M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12ZM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
   partyRoom:
@@ -22,15 +23,21 @@ const paths = {
 
 export type IconName = keyof typeof paths;
 
-export function Icon({ name }: { name: IconName }): ReactElement {
+/**
+ * Com `filled`, o ícone sai preenchido (o ativo do menu): as formas fechadas
+ * ganham o preenchimento, o furo (o alfinete) fica vazado e o traço engrossa
+ * nos ícones só de linha (o #).
+ */
+export function Icon({ name, filled = false }: { name: IconName; filled?: boolean }): ReactElement {
   return (
     <svg
       aria-hidden="true"
       className="size-[calc(var(--spacing)*4.75)]"
       viewBox="0 0 24 24"
-      fill="none"
+      fill={filled ? "currentColor" : "none"}
+      fillRule="evenodd"
       stroke="currentColor"
-      strokeWidth={2.2}
+      strokeWidth={filled && name === "genres" ? 3 : 2.2}
       strokeLinecap="round"
       strokeLinejoin="round"
     >
