@@ -17,7 +17,12 @@ function stubLayout() {
   vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(VIEW);
   vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockImplementation(() => scrollWidth);
   vi.spyOn(Element.prototype, "scrollLeft", "get").mockImplementation(() => scrollLeft);
+  vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(VIEW);
+  vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockImplementation(() => scrollWidth);
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    // Linha do eixo `block`: a linha i vai de `120i` a `120i + 100` na vertical.
+    const row = this.getAttribute("data-row");
+    if (row !== null) return new DOMRect(0, Number(row) * 120, VIEW, 100);
     const index = this.getAttribute("data-index");
     if (index === null) return new DOMRect(0, 0, VIEW, 40);
     return new DOMRect(Number(index) * 120, 0, 100, 40);
@@ -252,6 +257,51 @@ describe("useScrollRegion", () => {
       render(<Region onRegion={(region) => (api = region)}>{items}</Region>);
       api?.reveal(screen.getByText("Pedido 4"));
       expect(scrollBy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("eixo block", () => {
+    const rows = [0, 1, 2, 3, 4].map((row) => (
+      <p key={row} data-row={row}>
+        Entrega {row}
+      </p>
+    ));
+
+    it("scrollStep e reveal rolam pelo top", () => {
+      let api: ScrollRegion | undefined;
+      render(
+        <Region options={{ axis: "block", itemSelector: "[data-row]" }} onRegion={(r) => (api = r)}>
+          {rows}
+        </Region>,
+      );
+      // A linha 3 (360–460) é a primeira cortada embaixo; sem folga, vai a 0.
+      api?.scrollStep("next");
+      expect(scrollBy).toHaveBeenLastCalledWith({ top: 360 });
+      // A linha 4 (480–580) entra à vista: o fim dela vai ao fim da vista (400).
+      api?.reveal(screen.getByText("Entrega 4"));
+      expect(scrollBy).toHaveBeenLastCalledWith({ top: 180 });
+    });
+  });
+
+  describe("regionProps", () => {
+    it("leva só as chaves definidas: o spread não apaga as props de quem usa", () => {
+      scrollWidth = VIEW;
+      let api: ScrollRegion | undefined;
+      render(<Region onRegion={(region) => (api = region)} />);
+      expect(Object.keys(api?.regionProps ?? {}).sort()).toEqual(["className", "ref"]);
+    });
+
+    it("com label e labelledBy juntos avisa em dev e fica só com o labelledBy", () => {
+      const error = vi.spyOn(console, "error").mockImplementation(() => {});
+      render(
+        <>
+          <h2 id="titulo-clientes">Clientes</h2>
+          <Region options={{ focusable: true, label: "Lista", labelledBy: "titulo-clientes" }} />
+        </>,
+      );
+      const region = screen.getByRole("region", { name: "Clientes" });
+      expect(region).not.toHaveAttribute("aria-label");
+      expect(error).toHaveBeenCalledWith(expect.stringContaining("useScrollRegion"));
     });
   });
 });

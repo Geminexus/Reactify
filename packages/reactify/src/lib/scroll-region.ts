@@ -115,3 +115,14 @@ function lastMatch<T>(list: readonly T[] | undefined, test: (item: T) => boolean
   }
   return undefined;
 }
+
+/**
+ * Lê um `scroll-padding` computado: px como vem, porcentagem contra o
+ * tamanho visível da região (o valor computado mantém o `%`); sem valor (ou
+ * `auto`), a folga é 0.
+ */
+export function scrollPaddingPx(value: string, size: number): number {
+  const parsed = Number.parseFloat(value);
+  if (!Number.isFinite(parsed)) return 0;
+  return value.trim().endsWith("%") ? (parsed / 100) * size : parsed;
+}

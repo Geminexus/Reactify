@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { revealOffset, stepOffset, toLogicalSpan } from "./scroll-region";
+import { revealOffset, scrollPaddingPx, stepOffset, toLogicalSpan } from "./scroll-region";
 
 // Vista de 400px com 24px de folga em cada ponta: a área "à vista" vai de 24 a 376.
 const view = { size: 400, paddingStart: 24, paddingEnd: 24 };
@@ -91,5 +91,14 @@ describe("toLogicalSpan", () => {
   it("no eixo block mede do topo, com ou sem RTL", () => {
     const rect = { left: 0, right: 0, top: 60, bottom: 110 };
     expect(toLogicalSpan(rect, region, "block", true)).toEqual({ start: 50, end: 100 });
+  });
+});
+
+describe("scrollPaddingPx", () => {
+  it("lê px, resolve a porcentagem contra o tamanho visível e trata auto como 0", () => {
+    expect(scrollPaddingPx("24px", 400)).toBe(24);
+    expect(scrollPaddingPx("10%", 400)).toBe(40);
+    expect(scrollPaddingPx("auto", 400)).toBe(0);
+    expect(scrollPaddingPx("", 400)).toBe(0);
   });
 });

@@ -133,9 +133,10 @@ describe("notesOf com página vazia, miniatura e rolagem sem sinal", () => {
 
 describe("hiddenScrolls", () => {
   // Monta o DOM mínimo que a função lê: a raiz (moldura) com os atributos de
-  // ponta e o trilho que rola, com a máscara e o `--scroll-fade-*` computados
-  // (registrados no CSS, já em px).
-  function run({ rootAttrs, mask, fades }) {
+  // ponta e o trilho que rola, com as classes, a máscara e o `--scroll-fade-*`
+  // computados. As variáveis são registradas no CSS: valem 0px em todo
+  // elemento, nunca "".
+  function run({ rootAttrs, mask, fades, classes = ["scroll-fade-x", "scroll-fade-edges"] }) {
     const root = {
       parentElement: null,
       hasAttribute: (name) => rootAttrs.includes(name),
@@ -150,6 +151,7 @@ describe("hiddenScrolls", () => {
       hasAttribute: () => false,
       getClientRects: () => [{}],
       getAttribute: () => "button-toggle-track",
+      classList: classes,
       style: {
         maskImage: mask,
         overflowX: "auto",
@@ -192,12 +194,16 @@ describe("hiddenScrolls", () => {
     expect(found).toEqual([]);
   });
 
-  it("aceita a máscara sem as variáveis do esmaecimento: não dá para medir", () => {
-    expect(run({ rootAttrs: [], mask: gradient, fades: {} })).toEqual([]);
+  it("aceita a máscara que não é do scroll-fade: não dá para medir, vale como sinal", () => {
+    expect(run({ rootAttrs: [], mask: gradient, fades: closed, classes: ["mask-fade"] })).toEqual(
+      [],
+    );
   });
 
   it("aceita a marca de ponta quando não há máscara", () => {
-    expect(run({ rootAttrs: ["data-scroll-end"], mask: "none", fades: {} })).toEqual([]);
+    expect(
+      run({ rootAttrs: ["data-scroll-end"], mask: "none", fades: closed, classes: [] }),
+    ).toEqual([]);
   });
 });
 

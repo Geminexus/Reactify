@@ -1,4 +1,11 @@
-import { useCallback, useLayoutEffect, useMemo, useState, type RefCallback } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+  type RefCallback,
+} from "react";
 import { tabbable } from "tabbable";
 
 import {
@@ -6,9 +13,11 @@ import {
   type OverflowAxis,
   type OverflowEdges,
 } from "../hooks/use-overflow-edges";
+import { warnOnce } from "./dev-warning";
 import { useKit } from "./kit-provider";
 import {
   revealOffset,
+  scrollPaddingPx,
   stepOffset,
   toLogicalSpan,
   type PhysicalRect,
@@ -36,6 +45,7 @@ export interface ScrollRegionOptions {
   focusable?: "auto" | boolean;
   /** Nome da região quando ela vira parada de Tab (um dos dois; sem nenhum, `messages.scrollableRegion`). */
   label?: string;
+  /** O id do elemento que nomeia a região. Com `label` junto, avisa em dev e vale o `labelledBy`. */
   labelledBy?: string;
 }
 
@@ -84,12 +94,6 @@ const PLAIN_CLASS = "motion-safe:scroll-smooth";
 /** Folga de 1px: arredondamento de subpixel não conta como estouro. */
 const OVERFLOW_TOLERANCE_PX = 1;
 
-/** Lê um `scroll-padding` computado em px; sem valor (ou `auto`), a folga é 0. */
-function paddingPx(value: string): number {
-  const parsed = Number.parseFloat(value);
-  return Number.isFinite(parsed) ? parsed : 0;
-}
-
 /** A medida da região no eixo: a caixa visível, a folga, o sentido e o estouro. */
 function measureRegion(region: HTMLElement, axis: OverflowAxis) {
   const style = getComputedStyle(region);
@@ -118,7 +122,11 @@ function measureRegion(region: HTMLElement, axis: OverflowAxis) {
           style.scrollPaddingInlineStart,
           style.scrollPaddingInlineEnd,
         ];
-  const view: ScrollView = { size, paddingStart: paddingPx(start), paddingEnd: paddingPx(end) };
+  const view: ScrollView = {
+    size,
+    paddingStart: scrollPaddingPx(start, size),
+    paddingEnd: scrollPaddingPx(end, size),
+  };
   return { rect, view, rtl, overflows: total > size + OVERFLOW_TOLERANCE_PX };
 }
 
@@ -145,7 +153,16 @@ function scrollByLogical(
  * região (nunca a página) e vira parada de Tab quando o teclado não teria
  * como rolar. Quem usa põe o `overflow` e a barra; a margem de "à vista" é a
  * `scroll-padding-inline` (ou `-block`) da região, a mesma do foco nativo e
- * do snap.
+ * do snap (em comprimento ou em `%` da largura visível).
+ *
+ * RTL: vem do atributo `dir="rtl"` na região ou num ancestral. O passo e o
+ * "trazer à vista" leem o `direction` computado, mas o esmaecimento (o
+ * `scroll-fade-x` do shadcn) segue só o atributo: com `direction: rtl` posto
+ * só por CSS, o passo inverte e o esmaecimento não.
+ *
+ * Espalhe `regionProps` e junte a `className` com a sua. O objeto leva só as
+ * chaves com valor, então não apaga um `role` ou `tabIndex` de quem usa
+ * quando a região não é parada de Tab.
  *
  * @example
  * const { regionProps, edges, scrollStep } = useScrollRegion({ content: pedidos, itemSelector: "[data-pedido]" });
@@ -207,21 +224,31 @@ export function useScrollRegion<E extends HTMLElement = HTMLDivElement>(
     [element, axis],
   );
 
-  const regionProps = useMemo<ScrollRegionProps<E>>(
-    () => ({
+  useEffect(() => {
+    if (label !== undefined && labelledBy !== undefined) {
+      warnOnce(
+        "useScrollRegion: passe `label` ou `labelledBy`, não os dois. O nome da região fica com o `labelledBy`.",
+      );
+    }
+  }, [label, labelledBy]);
+
+  // Só as chaves com valor: num `<div role=… {...regionProps}>`, uma chave
+  // `undefined` apagaria a prop de quem usa.
+  const regionProps = useMemo<ScrollRegionProps<E>>(() => {
+    const props: ScrollRegionProps<E> = {
       ref: setElement,
       className: fade ? FADE_CLASS[axis] : PLAIN_CLASS,
-      "data-scroll-start": edges.start || undefined,
-      "data-scroll-end": edges.end || undefined,
-      tabIndex: stop ? 0 : undefined,
-      role: stop ? "region" : undefined,
-      "aria-label": stop
-        ? (label ?? (labelledBy ? undefined : messages.scrollableRegion))
-        : undefined,
-      "aria-labelledby": stop ? labelledBy : undefined,
-    }),
-    [fade, axis, edges.start, edges.end, stop, label, labelledBy, messages.scrollableRegion],
-  );
+    };
+    if (edges.start) props["data-scroll-start"] = true;
+    if (edges.end) props["data-scroll-end"] = true;
+    if (stop) {
+      props.tabIndex = 0;
+      props.role = "region";
+      if (labelledBy !== undefined) props["aria-labelledby"] = labelledBy;
+      else props["aria-label"] = label ?? messages.scrollableRegion;
+    }
+    return props;
+  }, [fade, axis, edges.start, edges.end, stop, label, labelledBy, messages.scrollableRegion]);
 
   return { regionProps, edges, overflows, scrollStep, reveal };
 }
