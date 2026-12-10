@@ -469,7 +469,7 @@ function Shell({ children }: { children: ReactNode }) {
   com conteúdo. Ela é presa junto com a barra (`scroll="document"`) e entra na
   faixa que a E3 mede: o `--shell-top`, que popovers, toasts e o "voltar ao
   topo" já somam.
-- No `inset`, ela herda o respiro de 8px da região.
+- No `inset`, ela é um painel com borda e raio e o mesmo respiro da barra (o `p-1` da região e `mt-1` abaixo da barra: 8px entre os painéis). Sob uma `AppBar` `floating`, acompanha a pílula (margens laterais, `mt-2`, borda e raio), pela variante que a barra registra no shell (`data-app-bar-variant`).
 
 ### 8. `Metric` com plural
 
