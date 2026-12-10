@@ -1,6 +1,7 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { startsOnDragOwner, swipeCommits, swipeIntent } from "./use-swipe-gesture";
+import { startsOnDragOwner, swipeCommits, swipeIntent, useSwipeGesture } from "./use-swipe-gesture";
 
 describe("motor de arrasto", () => {
   it("só começa no eixo claro, a favor do sentido; cruzado e contrário cancelam", () => {
@@ -38,5 +39,36 @@ describe("motor de arrasto", () => {
     expect(startsOnDragOwner(at("text"), null)).toBe(false);
     expect(startsOnDragOwner(at("item"), at("panel"))).toBe(false);
     expect(startsOnDragOwner(at("slider"), at("panel"))).toBe(true);
+  });
+});
+
+describe("useSwipeGesture: o gesto nativo", () => {
+  // Sem cancelar o `touchmove`, o navegador segue com a rolagem do eixo livre
+  // e a inércia dela come o próximo toque (o clique não sai). Bug da drawer
+  // aberta arrastando: o primeiro toque num item ou no fundo não agia.
+  it("cancela o touchmove do navegador enquanto o gesto é seu, e só então", () => {
+    renderHook(() => useSwipeGesture({ direction: "right" }));
+    const pointer = (type: string, x: number) =>
+      document.body.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          pointerId: 1,
+          pointerType: "touch",
+          clientX: x,
+          clientY: 100,
+        }),
+      );
+    const touchMove = () => {
+      const event = new Event("touchmove", { bubbles: true, cancelable: true });
+      document.body.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    pointer("pointerdown", 100);
+    pointer("pointermove", 104);
+    expect(touchMove()).toBe(false);
+    pointer("pointermove", 160);
+    expect(touchMove()).toBe(true);
+    pointer("pointerup", 160);
+    expect(touchMove()).toBe(false);
   });
 });

@@ -260,15 +260,24 @@ export function useSwipeGesture(options: SwipeGestureOptions): void {
           commit: !canceled && swipeCommits(current, threshold, minVelocity),
         });
       };
+      // Com o gesto decidido, o `touchmove` cancelado tira o toque do navegador:
+      // sem isso, ele rola o eixo livre junto e a inércia dessa rolagem come o
+      // próximo toque (o clique não sai). O `pointermove` vem antes do
+      // `touchmove` do mesmo movimento, então a fase já está certa aqui.
+      const onTouchMove = (event: TouchEvent) => {
+        if (phase === "dragging" && event.cancelable) event.preventDefault();
+      };
       const stop = () => {
         if (frame) cancelAnimationFrame(frame);
         frame = 0;
         document.removeEventListener("pointermove", onMove);
+        document.removeEventListener("touchmove", onTouchMove);
         document.removeEventListener("pointerup", onUp);
         document.removeEventListener("pointercancel", onUp);
         active.current = null;
       };
       document.addEventListener("pointermove", onMove, { passive: true });
+      document.addEventListener("touchmove", onTouchMove, { passive: false });
       document.addEventListener("pointerup", onUp);
       document.addEventListener("pointercancel", onUp);
       active.current = stop;
