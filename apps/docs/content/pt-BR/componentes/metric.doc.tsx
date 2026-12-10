@@ -132,6 +132,7 @@ export default defineComponentDoc({
       "A métrica é uma lista de definição (`dl`): o rótulo é o termo e o valor, a definição.",
       "A variação é lida em palavras (aumento de 12%, queda de R$ 1,25, sem variação), não só pela cor.",
       "O carregando anuncia Carregando com o nome da métrica.",
+      "O `label` aceita um nó (selo, ênfase): passe `textValue` com o texto, que dá o nome do link e do carregando.",
       "Valor ausente aparece como — e é lido como sem valor.",
     ],
   },

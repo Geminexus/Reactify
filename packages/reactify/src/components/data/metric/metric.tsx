@@ -1,8 +1,9 @@
-import { Fragment, type ReactNode } from "react";
+import { Fragment, type ComponentPropsWithRef, type ReactNode } from "react";
 
 import { splitAtSpaces, type NumberFormat } from "../../../lib/format";
 import { cn } from "../../../lib/utils";
-import type { ClassNames } from "../../../lib/customization";
+import type { ClassNames, StateAttribute } from "../../../lib/customization";
+import { textOf } from "../../../lib/item-text";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import { KitIcon } from "../../../lib/kit-icon";
@@ -34,9 +35,15 @@ export interface MetricDelta {
   fractionDigits?: number;
 }
 
-export interface MetricProps extends KitCommonProps {
-  /** O que o número mede ("Receita no mês", "Pedidos em aberto"). */
-  label: string;
+export interface MetricOwnProps extends KitCommonProps {
+  /**
+   * O que o número mede ("Receita no mês", "Pedidos em aberto"). Aceita um nó
+   * (com selo, ênfase); então passe `textValue`, que dá o nome do link e do
+   * carregando.
+   */
+  label: ReactNode;
+  /** O texto do `label` quando ele não é texto; o nome acessível do link e do carregando. */
+  textValue?: string;
   /**
    * Valor numérico; ausente ou inválido aparece como "—". Com `loading`, pode
    * faltar: o esqueleto ocupa o lugar.
@@ -78,9 +85,36 @@ export interface MetricProps extends KitCommonProps {
   classNames?: ClassNames<MetricPart>;
 }
 
+/**
+ * As props da Metric: as próprias mais as nativas do `dl` (`id`, `aria-*`,
+ * `data-*`, eventos, `ref`), que chegam à raiz.
+ */
+export type MetricProps = MetricOwnProps &
+  Omit<ComponentPropsWithRef<"dl">, keyof MetricOwnProps | "children">;
+
 /** As partes da Metric que aceitam classe em `classNames`. */
 export const metricParts = ["label", "value", "trend", "icon"] as const;
 export type MetricPart = (typeof metricParts)[number];
+
+/**
+ * Os atributos `data-*` estáveis da Metric (`StateAttribute`). São do kit: a
+ * Metric os escreve por cima dos que vierem nas props.
+ */
+export const metricStates = [
+  { part: "root", attr: "data-loading", when: "Carregando (`loading`)." },
+  {
+    part: "trend",
+    attr: "data-direction",
+    values: ["up", "down", "flat"],
+    when: "A direção da variação (`delta`).",
+  },
+  {
+    part: "trend",
+    attr: "data-tone",
+    values: ["good", "bad", "neutral"],
+    when: "Se a direção é boa, ruim ou neutra (`delta.goodWhen`).",
+  },
+] as const satisfies readonly StateAttribute<MetricPart>[];
 
 // O `after` do link cobre a métrica inteira (a raiz é `relative`): o clique
 // vale no cartão todo, e o único elemento focável é o link.
@@ -107,6 +141,7 @@ const stretchedLink =
 export function Metric(allProps: MetricProps) {
   const {
     label,
+    textValue,
     value,
     format = "integer",
     fractionDigits,
@@ -116,9 +151,11 @@ export function Metric(allProps: MetricProps) {
     href,
     className,
     classNames,
+    ...rest
   } = useKitDefaults("Metric", allProps);
   const { formatNumber } = useFormat();
   const { messages, linkRenderer: renderLink } = useKit();
+  const name = textOf(label, textValue, "Metric");
   const text = formatNumber(format, value, { fractionDigits });
   const deltaFormat = delta?.format ?? format;
   // As casas da métrica valem na variação só quando ela usa o formato da métrica.
@@ -126,7 +163,9 @@ export function Metric(allProps: MetricProps) {
 
   return (
     <dl
+      {...rest}
       data-slot="metric"
+      data-loading={loading ? "" : undefined}
       className={cn(
         "flex min-w-0 flex-col gap-1",
         href && "group/metric relative has-[a:focus-visible]:focus-outline",
@@ -143,8 +182,18 @@ export function Metric(allProps: MetricProps) {
             {prependIcon}
           </span>
         )}
-        <span className={cn("min-w-0 flex-1 break-words", classNames?.label)}>
-          {href !== undefined ? renderLink(href, label, { className: stretchedLink }) : label}
+        <span
+          data-slot="metric-label"
+          className={cn("min-w-0 flex-1 break-words", classNames?.label)}
+        >
+          {href !== undefined
+            ? renderLink(href, label, {
+                className: stretchedLink,
+                ...(textValue !== undefined && typeof label !== "string"
+                  ? { "aria-label": name }
+                  : {}),
+              })
+            : label}
         </span>
         {href !== undefined && (
           <KitIcon
@@ -155,13 +204,16 @@ export function Metric(allProps: MetricProps) {
       </dt>
       <dd className="flex min-w-0 flex-col gap-1">
         {loading ? (
-          <LoadingRegion aria-label={messages.metricLoading(label)}>
+          <LoadingRegion
+            aria-label={name !== undefined ? messages.metricLoading(name) : messages.loading}
+          >
             <SkeletonBlock className="h-lh w-28 max-w-full text-heading" />
             {delta && <SkeletonBlock className="mt-1 h-lh w-16 rounded-full text-meta" />}
           </LoadingRegion>
         ) : (
           <>
             <span
+              data-slot="metric-value"
               className={cn("min-w-0 text-heading tabular-nums text-foreground", classNames?.value)}
             >
               {text !== undefined ? (
@@ -246,6 +298,9 @@ function Delta({
     // O período fica fora do selo e quebra linha: nunca é cortado.
     <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-meta">
       <span
+        data-slot="metric-trend"
+        data-direction={direction}
+        data-tone={good ? "good" : bad ? "bad" : "neutral"}
         className={cn(
           "inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-px",
           good && "bg-state-success text-state-success-foreground",
