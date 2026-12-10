@@ -108,11 +108,32 @@ export function swipeCommits(
 const FIELD_SELECTOR =
   "input, textarea, select, [contenteditable]:not([contenteditable=false]), [data-swipe-ignore]";
 
-// O gesto não começa em campo de texto (nem no que pede `data-swipe-ignore`)
-// nem em elemento que rola no mesmo eixo, do alvo do toque até a raiz.
+/**
+ * Elementos com arrasto próprio, onde o gesto não começa: o toast (sonner),
+ * o slider, a alça do sheet do `Dialog` e todo painel de sobreposição
+ * (`role=dialog`: sheet, diálogo, a drawer temporária). Elemento de fora que
+ * arrasta sozinho pede `data-swipe-ignore`.
+ */
+export const SWIPE_OWNERS_SELECTOR =
+  "[data-sonner-toast], [data-sonner-toaster], [role=slider], [data-slot=slider], [data-slot=dialog-handle], [role=dialog]";
+
+/**
+ * Se o toque começa num elemento que arrasta sozinho (`SWIPE_OWNERS_SELECTOR`)
+ * dentro do alvo do gesto. O próprio alvo, ou um ancestral dele, não conta:
+ * o painel de uma drawer (`role=dialog`) é o alvo do gesto de fechar.
+ */
+export function startsOnDragOwner(target: Element, root: Element | null): boolean {
+  const owner = target.closest(SWIPE_OWNERS_SELECTOR);
+  return owner !== null && !(root && owner.contains(root));
+}
+
+// O gesto não começa em campo de texto (nem no que pede `data-swipe-ignore`),
+// em elemento com arrasto próprio nem em elemento que rola no mesmo eixo, do
+// alvo do toque até a raiz.
 function blocksSwipe(target: EventTarget | null, axis: "x" | "y", root: Element | null): boolean {
   if (!(target instanceof Element)) return true;
   if (target.closest(FIELD_SELECTOR)) return true;
+  if (startsOnDragOwner(target, root)) return true;
   for (let node: Element | null = target; node; node = node.parentElement) {
     const overflows =
       axis === "x" ? node.scrollWidth > node.clientWidth : node.scrollHeight > node.clientHeight;
@@ -137,8 +158,10 @@ function resolveTarget(target: SwipeTarget | undefined): HTMLElement | "document
  * com trava de eixo, folga de início, faixa de borda, velocidade e decisão
  * ao soltar (distância ou velocidade). Quem usa move o que quiser em
  * `onMove`, chamado por quadro sem render; com movimento reduzido, só
- * `onStart` e `onEnd`. Não começa em campo de texto nem em elemento que rola
- * no mesmo eixo, e põe o `touch-action` do eixo no alvo (no documento, no
+ * `onStart` e `onEnd`. Não começa em campo de texto, em elemento que rola
+ * no mesmo eixo nem em elemento com arrasto próprio (toast, slider, alça e
+ * painel de sobreposição, `SWIPE_OWNERS_SELECTOR`; outro, marque com
+ * `data-swipe-ignore`), e põe o `touch-action` do eixo no alvo (no documento, no
  * `html`) enquanto ligado, para o navegador seguir com a rolagem do outro
  * eixo e o zoom.
  *

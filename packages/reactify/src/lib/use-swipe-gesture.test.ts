@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { swipeCommits, swipeIntent } from "./use-swipe-gesture";
+import { startsOnDragOwner, swipeCommits, swipeIntent } from "./use-swipe-gesture";
 
 describe("motor de arrasto", () => {
   it("só começa no eixo claro, a favor do sentido; cruzado e contrário cancelam", () => {
@@ -25,5 +25,18 @@ describe("motor de arrasto", () => {
   it("respeita fração e velocidade próprias", () => {
     expect(swipeCommits({ offset: 100, velocity: 0, size: 300 }, 0.3)).toBe(true);
     expect(swipeCommits({ offset: 10, velocity: 0.3, size: 300 }, 0.4, 0.2)).toBe(true);
+  });
+
+  it("não começa em elemento com arrasto próprio, salvo o próprio alvo do gesto", () => {
+    document.body.innerHTML = `
+      <ol data-sonner-toaster><li data-sonner-toast><p id="toast">Pedido salvo</p></li></ol>
+      <div role="dialog" id="panel"><a id="item" href="#/pedidos">Pedidos</a><span role="slider" id="slider"></span></div>
+      <main><p id="text">Entregas</p></main>`;
+    const at = (id: string) => document.getElementById(id)!;
+    expect(startsOnDragOwner(at("toast"), null)).toBe(true);
+    expect(startsOnDragOwner(at("item"), null)).toBe(true);
+    expect(startsOnDragOwner(at("text"), null)).toBe(false);
+    expect(startsOnDragOwner(at("item"), at("panel"))).toBe(false);
+    expect(startsOnDragOwner(at("slider"), at("panel"))).toBe(true);
   });
 });
