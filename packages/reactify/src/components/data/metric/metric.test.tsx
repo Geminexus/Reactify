@@ -220,3 +220,44 @@ describe("Metric — sem textValue, estados e slotProps", () => {
     expect(onClick).toHaveBeenCalled();
   });
 });
+
+describe("Metric — rótulo no plural", () => {
+  const forms = { 0: "nenhum pedido", one: "pedido em aberto", other: "pedidos em aberto" };
+
+  it("escolhe a forma pelo valor, com a chave 0 vencendo a categoria", () => {
+    const { rerender } = render(<Metric label={forms} value={5} />);
+    expect(screen.getByText("pedidos em aberto")).toBeInTheDocument();
+
+    rerender(<Metric label={forms} value={1} />);
+    expect(screen.getByText("pedido em aberto")).toBeInTheDocument();
+
+    rerender(<Metric label={forms} value={0} />);
+    expect(screen.getByText("nenhum pedido")).toBeInTheDocument();
+  });
+
+  it("sem valor ou carregando, vale other; o nome do carregando usa a forma", () => {
+    const { rerender } = render(<Metric label={forms} value={null} />);
+    expect(screen.getByText("pedidos em aberto")).toBeInTheDocument();
+
+    rerender(<Metric label={forms} value={1} loading />);
+    expect(screen.getByText("pedidos em aberto")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveAccessibleName(/pedidos em aberto/);
+  });
+
+  it("o nome do link usa a forma escolhida", () => {
+    render(<Metric label={forms} value={1} href="/pedidos" />);
+    expect(screen.getByRole("link", { name: "pedido em aberto" })).toBeInTheDocument();
+  });
+
+  it("nó React segue como rótulo, sem ser lido como formas", () => {
+    render(<Metric label={<em>Pedidos</em>} textValue="Pedidos" value={1} />);
+    expect(screen.getByText("Pedidos").tagName).toBe("EM");
+  });
+
+  it("forma com # avisa em dev", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<Metric label={{ other: "# pedidos em aberto na fila" }} value={3} />);
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("#"));
+    error.mockRestore();
+  });
+});
