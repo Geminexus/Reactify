@@ -245,13 +245,13 @@ function useMainHeight(main: HTMLElement | null, documentScroll: boolean) {
 
 /**
  * O registro das `AppBar` da região da barra, por `id` (o `useId` de cada
- * uma): a que sai tira só o próprio registro. Vale a última registrada; sem
- * nenhuma, `null`.
+ * uma): a que sai tira só o próprio registro. Com duas à vista ao mesmo
+ * tempo, vale a última registrada (a montada por último ou a que trocou de
+ * variante por último); sem nenhuma, `null`. Devolve o par do
+ * `AppShellState` (`appBarVariant`, `setAppBarVariant`), estável enquanto a
+ * variante em vigor não muda.
  */
-function useBarVariantRegistry(): [
-  AppShellBarVariant | null,
-  (id: string, variant: AppShellBarVariant | null) => void,
-] {
+function useBarVariantRegistry(): Pick<AppShellState, "appBarVariant" | "setAppBarVariant"> {
   const [entries, setEntries] = useState<ReadonlyArray<readonly [string, AppShellBarVariant]>>([]);
   const register = useCallback((id: string, variant: AppShellBarVariant | null) => {
     setEntries((current) => {
@@ -259,7 +259,8 @@ function useBarVariantRegistry(): [
       return variant === null ? others : [...others, [id, variant] as const];
     });
   }, []);
-  return [entries[entries.length - 1]?.[1] ?? null, register];
+  const appBarVariant = entries[entries.length - 1]?.[1] ?? null;
+  return useMemo(() => ({ appBarVariant, setAppBarVariant: register }), [appBarVariant, register]);
 }
 
 const measureOffsetHeight = (element: Element) => (element as HTMLElement).offsetHeight;
@@ -399,7 +400,8 @@ export function AppShell(allProps: AppShellProps) {
   const [railPinned, setRailPinned] = useState(false);
   const [startHidden, setStartHidden] = useState(false);
   const [startMode, setStartMode] = useState<AppShellState["startMode"]>(null);
-  const [appBarVariant, setAppBarVariant] = useBarVariantRegistry();
+  const barRegistry = useBarVariantRegistry();
+  const { appBarVariant } = barRegistry;
   const [wasMobile, setWasMobile] = useState(isMobile);
   // Trocou de lado do breakpoint (ajuste de estado no render). Saindo do celular,
   // as temporárias fecham. Nas duas direções a `end` fecha: um `endButton`
@@ -430,8 +432,7 @@ export function AppShell(allProps: AppShellProps) {
       setStartHidden,
       startMode,
       setStartMode,
-      appBarVariant,
-      setAppBarVariant,
+      ...barRegistry,
       hasEnd,
       endOpen,
       setEndOpen,
@@ -452,8 +453,7 @@ export function AppShell(allProps: AppShellProps) {
       railPinned,
       startHidden,
       startMode,
-      appBarVariant,
-      setAppBarVariant,
+      barRegistry,
       hasEnd,
       endOpen,
       nav,
