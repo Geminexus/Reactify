@@ -17,7 +17,7 @@ import {
   type KitVariant,
 } from "../../../foundations/vocabulary";
 import { Button } from "../../actions/button/button";
-import { chipSizeTables, chipSizeTextTables, type ChipSize } from "./chip-sizes";
+import { useChipSizeClasses, type ChipSize } from "./chip-sizes";
 
 export type { ChipSize };
 
@@ -426,13 +426,7 @@ export function Chip(allProps: ChipProps) {
     "inherit",
     "Chip.density",
   );
-  const sizeClassName = useResponsiveClasses(size ?? "md", chipSizeTables, "md", "Chip.size");
-  const sizeTextClassName = useResponsiveClasses(
-    size ?? "md",
-    chipSizeTextTables,
-    "md",
-    "Chip.size",
-  );
+  const sizeClasses = useChipSizeClasses(size);
   const closableClassName = useResponsiveClasses(
     closable ? (density ?? "inherit") : undefined,
     chipClosableTables,
@@ -447,8 +441,8 @@ export function Chip(allProps: ChipProps) {
   });
   const rootClass = cn(
     "inline-flex max-w-full items-start border border-transparent",
-    sizeClassName,
-    stamp ? "text-caption" : sizeTextClassName,
+    sizeClasses.box,
+    stamp ? "text-caption" : sizeClasses.text,
     densityClassName,
     closableClassName,
     surface.className,
