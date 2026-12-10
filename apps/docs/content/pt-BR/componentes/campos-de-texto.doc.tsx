@@ -26,6 +26,7 @@ import quantidadeFormulario from "../../../examples/campos-de-texto/quantidade-f
 import senha from "../../../examples/campos-de-texto/senha.example.tsx?raw";
 import senhaFormulario from "../../../examples/campos-de-texto/senha-formulario.example.tsx?raw";
 import somenteLeitura from "../../../examples/campos-de-texto/somente-leitura.example.tsx?raw";
+import variantes from "../../../examples/campos-de-texto/variantes.example.tsx?raw";
 
 const companyName = "Mercado Bom Preço Ltda.";
 
@@ -157,6 +158,11 @@ export default defineComponentDoc({
           "convencional.tsx": endereco,
           "schema.tsx": enderecoFormulario,
         }),
+      },
+      {
+        title: "Estilo da moldura",
+        text: "`variant` troca a moldura de todo campo: `outlined` (o padrão, a borda inteira), `filled` (fundo e fio de baixo) e `underlined` (só o fio de baixo, que engrossa no foco e fica tracejado no `readonly`), para a busca numa barra ou um formulário enxuto. No `underlined`, o `rounded` não vale.",
+        example: exampleRef("campos-de-texto-variantes", { "variantes.tsx": variantes }),
       },
       {
         title: "Máscara, prefixo e contador",
