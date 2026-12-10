@@ -1,7 +1,7 @@
 import { Children, type ComponentProps, type ReactNode } from "react";
 
 import { cn } from "../../../lib/utils";
-import type { ClassNames } from "../../../lib/customization";
+import { renderSlot, type ClassNames, type Slots } from "../../../lib/customization";
 import type { Responsive } from "../../../lib/breakpoints";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKit } from "../../../lib/kit-provider";
@@ -19,6 +19,22 @@ import {
 /** As partes do AvatarGroup que aceitam classe em `classNames`. */
 export const avatarGroupParts = ["more"] as const;
 export type AvatarGroupPart = (typeof avatarGroupParts)[number];
+
+/**
+ * As variáveis que o slot `more` recebe: quantos não aparecem (`count`), o
+ * nome por extenso (`label`, da mensagem `avatarMore`) e os avatares ocultos
+ * (`hidden`), para listá-los num popover.
+ */
+export interface AvatarGroupMoreVars {
+  count: number;
+  label: string;
+  hidden: ReactNode[];
+}
+
+/** As partes do AvatarGroup que aceitam conteúdo em `slots`. */
+export interface AvatarGroupSlots {
+  more: AvatarGroupMoreVars;
+}
 
 /** As props do AvatarGroup que aceitam valor por breakpoint. */
 export const avatarGroupResponsiveProps = ["size"] as const;
@@ -42,6 +58,18 @@ export interface AvatarGroupProps extends ComponentProps<"div">, KitCommonProps 
   children: ReactNode;
   /** Classes por parte (`avatarGroupParts`): `more` (o "+N"). A raiz segue no `className`. */
   classNames?: ClassNames<AvatarGroupPart>;
+  /**
+   * Conteúdo do "+N" (`more`). O kit mantém a casa redonda no tamanho do
+   * grupo; o padrão (`renderDefault`) é o texto "+N" lido por extenso. Para
+   * torná-lo acionável, embrulhe o padrão num botão: o nome dele vem do
+   * anúncio.
+   *
+   * @example
+   * slots={{ more: ({ hidden }, renderDefault) => (
+   *   <button type="button" onClick={() => abrir(hidden)}>{renderDefault()}</button>
+   * ) }}
+   */
+  slots?: Slots<AvatarGroupSlots>;
 }
 
 /**
@@ -58,14 +86,21 @@ export interface AvatarGroupProps extends ComponentProps<"div">, KitCommonProps 
  * </AvatarGroup>
  */
 export function AvatarGroup(allProps: AvatarGroupProps) {
-  const { max, size, label, children, className, classNames, ...rest } = useKitDefaults(
+  const { max, size, label, children, className, classNames, slots, ...rest } = useKitDefaults(
     "AvatarGroup",
     allProps,
     { size: "md" },
   );
   const { messages } = useKit();
   const { formatCount } = useFormat();
-  const sizeClass = useResponsiveClasses(size ?? "md", avatarSizeTables, "md", "AvatarGroup.size");
+  // O "+N" segue o mesmo padrão dos avatares: o do grupo e, sem ele, o do Avatar.
+  const moreSize = useKitDefaults("Avatar", { size }, { size: "md" }).size;
+  const sizeClass = useResponsiveClasses(
+    moreSize ?? "md",
+    avatarSizeTables,
+    "md",
+    "AvatarGroup.size",
+  );
   const items = Children.toArray(children);
   const validMax = max === undefined || (Number.isInteger(max) && max >= 1);
   if (!validMax) {
@@ -74,7 +109,9 @@ export function AvatarGroup(allProps: AvatarGroupProps) {
     );
   }
   const shown = validMax && max !== undefined ? items.slice(0, max) : items;
-  const hidden = items.length - shown.length;
+  const hiddenItems = items.slice(shown.length);
+  const hidden = hiddenItems.length;
+  const moreLabel = hidden > 0 ? messages.avatarMore(formatCount(hidden), hidden) : "";
   return (
     <div
       role="group"
@@ -86,12 +123,14 @@ export function AvatarGroup(allProps: AvatarGroupProps) {
       <AvatarGroupSizeContext.Provider value={size}>{shown}</AvatarGroupSizeContext.Provider>
       {hidden > 0 ? (
         <span
-          role="img"
-          aria-label={messages.avatarMore(formatCount(hidden), hidden)}
           data-slot="avatar-group-more"
           className={cn(avatarGroupMoreClass, sizeClass, classNames?.more)}
         >
-          <span aria-hidden>+{formatCount(hidden)}</span>
+          {renderSlot(slots?.more, { count: hidden, label: moreLabel, hidden: hiddenItems }, () => (
+            <span role="img" aria-label={moreLabel}>
+              <span aria-hidden>+{formatCount(hidden)}</span>
+            </span>
+          ))}
         </span>
       ) : null}
     </div>

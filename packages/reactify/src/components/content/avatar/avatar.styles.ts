@@ -112,7 +112,7 @@ export const avatarRootClass =
  * cor (`--avatar-ring-color`). Não é `outline`, que é do foco.
  */
 export const avatarRingClass =
-  "shadow-[0_0_0_2px_var(--color-surface),0_0_0_calc(2px+var(--avatar-ring))_var(--avatar-ring-color)]";
+  "shadow-[0_0_0_2px_var(--surface,var(--background)),0_0_0_calc(2px+var(--avatar-ring))_var(--avatar-ring-color)]";
 
 /** A imagem, no raio da raiz. */
 export const avatarImageClass = "rounded-[inherit]";

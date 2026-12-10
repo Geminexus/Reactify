@@ -116,6 +116,8 @@ export interface AvatarProps
   /**
    * Marca no canto do fim (presença, contagem), num anel da superfície. O
    * estado vai em texto, não só na cor (um `sr-only` com "Online").
+   * A posição segue a prop `rounded` (na borda do círculo com `full`, no canto
+   * com os outros): com o raio mudado só por `className`, passe também `rounded`.
    */
   badge?: ReactNode;
   /**
@@ -155,7 +157,7 @@ type ImageStatus = "idle" | "loading" | "loaded" | "error";
  * `size`, `color` e `ring` aceitam padrão pelo `KitDefaults` (chave
  * `Avatar`), junto de `className`, `classNames` e `slotProps`. Para outro
  * raio em todos, use `className` no padrão (`rounded-md`): a foto e a reserva
- * seguem o raio da raiz.
+ * seguem o raio da raiz; o `badge` segue a prop `rounded`, não o `className`.
  *
  * @example
  * <Avatar name="Maria da Silva" src={cliente.foto} />
