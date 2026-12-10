@@ -228,7 +228,7 @@ export function FieldPopup({
       }}
       onKeyDown={onPopupKeyDown}
       // A lista encolhe (e rola) entre o cabeçalho e o rodapé fixos.
-      className={cn("flex flex-col *:data-[slot=combobox-list]:min-h-0", classNames?.popup)}
+      className={cn("flex flex-col *:[[role=listbox]]:min-h-0", classNames?.popup)}
     >
       {hasContent(top) && (
         <div

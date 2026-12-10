@@ -301,7 +301,12 @@ export function ActionMenu(allProps: ActionMenuProps) {
     <>
       <ActionDialogContext.Provider value={dialogScope}>
         <DropdownMenu open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
-          <DropdownMenuTrigger render={activator} />
+          {/* O `data-slot` do primitivo não sai da peça: o botão de reticências
+              segue `button`, e o gatilho do app leva o prefixo do menu. */}
+          <DropdownMenuTrigger
+            data-slot={trigger ? "action-menu-trigger" : "button"}
+            render={activator}
+          />
           <DropdownMenuContent
             {...mergeSlotProps<ActionMenuSlotProps["popup"]>({ align: "end" }, slotProps?.popup)}
             data-slot="action-menu-popup"

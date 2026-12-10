@@ -18,6 +18,8 @@ const actions = [{ id: "edit", label: "Editar", onSelect: () => {} }];
 describePieceContract({
   name: "ListItem",
   slot: "list-item",
+  // Os botões das ações do item são o `Button`, com guarda própria.
+  subpieceSlots: ["button"],
   parts: listItemParts,
   states: listItemStates,
   // Moldura interna: o extra (`children`) da forma por props.

@@ -33,7 +33,7 @@ const contract: PieceContract = {
   parts: tableFiltersParts,
   states: tableFiltersStates,
   // As subpeças do kit (cartão, pílula, botões, campos): a guarda delas as cobre.
-  subpieceSlots: ["card", "chip", "button", "dialog"],
+  subpieceSlots: ["card", "chip", "button", "dialog", "field"],
   render: (probe) => (
     <TableFilters
       {...probe}

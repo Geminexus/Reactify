@@ -28,6 +28,9 @@ describePieceContract({
   slot: "drawer",
   parts: drawerParts,
   states: drawerStates,
+  // O título da folha temporária só para o leitor de tela (o `SheetTitle` do
+  // primitivo, com o prefixo da peça): não é parte visível.
+  internalSlots: ["drawer-title"],
   // A lista de navegação é a `NavList`, com guarda própria.
   subpieceSlots: ["nav-list"],
   render: (probe) => <Drawer {...probe} {...shared} location="end" />,

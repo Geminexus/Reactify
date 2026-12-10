@@ -67,6 +67,7 @@ describePieceContract({
   // As subpeças do kit dentro da tabela: a guarda delas as cobre.
   subpieceSlots: [
     "button",
+    "card",
     "action-menu",
     "action-bar",
     "chip",

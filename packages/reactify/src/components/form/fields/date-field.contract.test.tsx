@@ -5,6 +5,8 @@ import { DateField } from "./date-field";
 describeFieldContract({
   name: "DateField",
   slot: "date-field",
+  // O calendário do painel é o `Calendar` do primitivo.
+  subpieceSlots: ["calendar"],
   parts: dateFieldParts,
   render: (probe) => (
     <DateField

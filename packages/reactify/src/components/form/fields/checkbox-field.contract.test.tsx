@@ -5,6 +5,8 @@ import { CheckboxField } from "./checkbox-field";
 describeFieldContract({
   name: "CheckboxField",
   slot: "checkbox-field",
+  // A caixa de cada opção é o `Checkbox` do primitivo.
+  subpieceSlots: ["checkbox"],
   parts: checkboxFieldParts,
   render: (probe) => (
     <CheckboxField

@@ -17,7 +17,7 @@ describePieceContract({
   parts: listParts,
   states: listStates,
   // `list-item*` é o `ListItem` (a guarda dele cobre as partes do item).
-  subpieceSlots: ["list-item"],
+  subpieceSlots: ["list-item", "query-state", "skeleton", "button"],
   render: (probe) => (
     <List
       {...probe}

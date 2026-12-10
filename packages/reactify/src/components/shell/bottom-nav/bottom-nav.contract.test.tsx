@@ -34,6 +34,8 @@ describePieceContract({
   slot: "bottom-nav",
   parts: bottomNavParts,
   states: bottomNavStates,
+  // A dica do motivo do desabilitado é o `Tooltip`, com guarda própria.
+  subpieceSlots: ["tooltip"],
   // `data-label` alimenta o `::after` que reserva a largura do negrito.
   internalAttrs: ["data-label"],
   render: (probe) => <BottomNav nav={nav} activeId="orders" {...probe} />,

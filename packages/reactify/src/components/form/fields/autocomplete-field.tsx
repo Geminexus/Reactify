@@ -530,6 +530,7 @@ function OptionsList({
     // a lista de nome enquanto ela está aberta, e no fechamento animado ela
     // segue montada sem ele.
     <ComboboxList
+      data-slot="autocomplete-field-list"
       aria-labelledby={labelledBy}
       className="[--density-row-padding-y:var(--density-option-padding-y)]"
     >

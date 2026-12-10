@@ -50,6 +50,11 @@ const subpiecesWithoutContract: Record<string, string> = {
   // contrato), tire a declaração daqui: a guarda volta a conferir a subpeça.
   checkbox: "primitivo",
   select: "primitivo",
+  // O botão de cada opção do `RadioField` é o `RadioGroupItem` do primitivo.
+  "radio-group": "primitivo",
+  // O calendário do `DateField` é o `Calendar` do primitivo, cujo CSS lê o
+  // `data-slot` dele.
+  calendar: "primitivo",
 };
 
 function kebab(name: string): string {

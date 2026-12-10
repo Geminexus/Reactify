@@ -246,6 +246,7 @@ export function SearchOptionList({
   );
   return (
     <ComboboxList
+      data-slot="search-field-list"
       aria-labelledby={labelledBy}
       aria-label={label}
       // No celular, a lista vai até a altura disponível; a partir de `md`, até

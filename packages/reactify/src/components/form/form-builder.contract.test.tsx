@@ -50,7 +50,7 @@ describePieceContract({
   slot: "form-builder",
   parts: formBuilderParts,
   // Os campos, o cartão da seção, o botão, o aviso e a barra têm guarda própria.
-  subpieceSlots: ["card", "button", "alert", "save-bar", "field"],
+  subpieceSlots: ["card", "button", "alert", "save-bar", "field", "skeleton"],
   render: (probe) => (
     <FormBuilder
       {...probe}

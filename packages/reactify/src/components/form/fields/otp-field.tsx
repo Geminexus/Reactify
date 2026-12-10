@@ -177,7 +177,7 @@ export function OtpFieldRenderer({
             className={cn(cellWidth, classNames?.box, own?.cell)}
           >
             <Input
-              {...fieldControlAttrs()}
+              {...fieldControlAttrs(undefined, "otp-field-input")}
               id={index === 0 ? id : undefined}
               ref={(element) => {
                 boxes.current[index] = element;

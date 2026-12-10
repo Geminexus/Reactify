@@ -5,6 +5,8 @@ import { SelectField } from "./select-field";
 describeFieldContract({
   name: "SelectField",
   slot: "select-field",
+  // Cada opção é o `ListItem`, com guarda própria.
+  subpieceSlots: ["list-item"],
   parts: selectFieldParts,
   states: selectFieldStates,
   // Marca do primitivo da lista (`data-align-trigger`: a lista alinhada à escolha).

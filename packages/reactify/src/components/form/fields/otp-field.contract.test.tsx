@@ -7,6 +7,8 @@ describeFieldContract({
   slot: "otp-field",
   parts: otpFieldParts,
   states: otpFieldStates,
+  // O input de cada casa (a parte visível é a casa, `cell`).
+  internalSlots: ["otp-field-input"],
   // A marca do controle dentro da casa (foco e anel da moldura).
   internalAttrs: ["data-field-control"],
   render: (probe) => (

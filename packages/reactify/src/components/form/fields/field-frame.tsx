@@ -160,10 +160,16 @@ export function describedBy(id: string, { prefix, suffix, hint, counter, error }
  * Atributos do controle principal dentro da `FieldBox`. A marca faz o foco
  * nele acender o anel da moldura e o clique no ícone ou na borda levar o foco
  * até ele; com `loading`, o controle fica `aria-busy` (o traço na borda é só
- * visual) e segue editável.
+ * visual) e segue editável. O `data-slot` é o da parte `control` (o do
+ * primitivo, como `input`, não sai da peça); a casa do `otp` e o gatilho do
+ * select (o `Select` do primitivo) passam o deles.
  */
-export function fieldControlAttrs(loading?: boolean) {
-  return { "data-field-control": "", "aria-busy": loading || undefined } as const;
+export function fieldControlAttrs(loading?: boolean, slot = "field-control") {
+  return {
+    "data-slot": slot,
+    "data-field-control": "",
+    "aria-busy": loading || undefined,
+  } as const;
 }
 
 /**

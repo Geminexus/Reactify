@@ -7,6 +7,8 @@ const contract = { name: "contrato.pdf", url: "/arquivos/contrato.pdf", size: 12
 describeFieldContract({
   name: "FileField",
   slot: "file-field",
+  // O seletor e o remover de cada arquivo são o `Button`, com guarda própria.
+  subpieceSlots: ["button"],
   parts: fileFieldParts,
   states: fileFieldStates,
   render: (probe) => (

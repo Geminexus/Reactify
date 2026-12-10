@@ -29,8 +29,15 @@ describePieceContract({
   slot: "nav-list",
   parts: navListParts,
   states: navListStates,
-  // Marcador da ação: a Drawer temporária o lê para fechar no clique.
-  internalSlots: ["nav-list-action"],
+  internalSlots: [
+    // Marcador da ação: a Drawer temporária o lê para fechar no clique.
+    "nav-list-action",
+    // O invólucro do grupo que abre (o `Collapsible` do primitivo, com o
+    // prefixo da peça): o botão e o `submenu` são as partes visíveis.
+    "nav-list-group",
+  ],
+  // A dica do motivo e do rail é o `Tooltip`, com guarda própria.
+  subpieceSlots: ["tooltip"],
   // Chave do botão do grupo: a Drawer rail a usa para devolver o foco.
   internalAttrs: ["data-nav-id"],
   render: (probe) => <NavList nav={nav} activeId="orders" {...probe} />,

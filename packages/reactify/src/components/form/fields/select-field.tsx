@@ -409,7 +409,8 @@ export function SelectFieldRenderer({
 
   const trigger = (
     <SelectTrigger
-      {...fieldControlAttrs(config.loading)}
+      // O gatilho é o `Select` do primitivo (subpeça), com o nome dele.
+      {...fieldControlAttrs(config.loading, "select-trigger")}
       id={id}
       onBlur={onBlur}
       aria-required={required || undefined}

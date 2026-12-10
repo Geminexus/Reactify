@@ -11,7 +11,10 @@ import type { StateAttribute } from "../lib/customization";
  * Três checagens, com todas as violações numa mensagem só:
  * 1. a raiz recebe props nativas e eventos (`className`, `ref`, `onPointerEnter`);
  * 2. todo `data-slot` da peça é a raiz, uma parte (`${slot}-${kebab(parte)}`)
- *    ou está em `internalSlots`;
+ *    ou está em `internalSlots`; e o `data-slot` de fora (de um primitivo,
+ *    como `popover-trigger`) logo dentro de um elemento da peça é uma subpeça
+ *    declarada em `subpieceSlots` ou está em `internalSlots`: a peça que expõe
+ *    o elemento de um primitivo põe o próprio prefixo nele;
  * 3. todo `data-*` de um elemento da peça é estado (`states`) ou está em
  *    `internalAttrs`.
  */
@@ -83,6 +86,13 @@ const BASE_UI_ATTRS = new Set([
   "data-composite-item-active",
   "data-swipe-direction",
 ]);
+
+/**
+ * Molduras internas de `lib/` que várias peças usam, sem partes nem estado: a
+ * casa do ícone (`IconSlot`) e o traço do carregando (`LoadingBorder`). O
+ * ajuste delas é pela parte da peça em volta.
+ */
+const SHARED_SLOTS = new Set(["icon-slot", "loading-border"]);
 
 /** Toda marca `data-base-ui-*` (foco, portal, inércia, gatilhos) é do Base UI. */
 const BASE_UI_PREFIX = "data-base-ui-";
@@ -156,6 +166,22 @@ export function checkSlotsAndAttrs(
       violations.push(
         `${label}: data-slot "${dataSlot}" não é a raiz, nem parte (${contract.slot}-<parte>), nem está em internalSlots`,
       );
+    }
+    if (
+      dataSlot !== null &&
+      !allowedSlots.has(dataSlot) &&
+      !SHARED_SLOTS.has(dataSlot) &&
+      !ownerOf(dataSlot, prefixes)
+    ) {
+      // O `data-slot` de fora logo dentro da peça: um primitivo exposto sem o
+      // prefixo da peça, ou uma subpeça do kit não declarada.
+      const host = el.parentElement?.closest("[data-slot]")?.getAttribute("data-slot") ?? null;
+      if (owned(host)) {
+        violations.push(
+          `${label}: data-slot "${dataSlot}" de fora dentro de "${host}": ponha o prefixo ` +
+            `${contract.slot}- (parte ou internalSlots) ou declare a subpeça em subpieceSlots`,
+        );
+      }
     }
     const closest = el.closest("[data-slot]")?.getAttribute("data-slot") ?? null;
     if (!owned(closest)) continue;

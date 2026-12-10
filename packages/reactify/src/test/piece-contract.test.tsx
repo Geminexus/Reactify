@@ -27,7 +27,7 @@ const base = {
   slot: "order-card",
   parts: ["prependIcon", "title"],
   states,
-  subpieceSlots: ["order-card-line"],
+  subpieceSlots: ["order-card-line", "button"],
 } as const;
 
 describePieceContract({
@@ -59,6 +59,23 @@ describe("guarda de contrato: violações", () => {
     expect(text).toContain("onPointerEnter foi chamado 0");
     expect(text).toContain('data-slot "order-card-footer"');
     expect(text).toContain("data-mood");
+  });
+
+  it("acusa o data-slot de um primitivo dentro da peça, sem o prefixo dela", () => {
+    const violations = collectPieceViolations({
+      ...base,
+      render: (probe) => (
+        <Fixture probe={probe}>
+          <button type="button" data-slot="popover-trigger" />
+          <span data-slot="order-card-title">
+            <span data-slot="badge" />
+          </span>
+        </Fixture>
+      ),
+    });
+    const text = violations.join("\n");
+    expect(text).toContain('data-slot "popover-trigger" de fora dentro de "order-card"');
+    expect(text).toContain('data-slot "badge" de fora dentro de "order-card-title"');
   });
 
   it("aceita internalSlots e internalAttrs", () => {

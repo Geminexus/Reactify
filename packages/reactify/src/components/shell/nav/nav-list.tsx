@@ -372,7 +372,11 @@ function AccordionGroup({
     { ...state, level },
   );
   return (
-    <Collapsible open={open && !disabled} onOpenChange={(next) => !disabled && setOpen(next)}>
+    <Collapsible
+      data-slot="nav-list-group"
+      open={open && !disabled}
+      onOpenChange={(next) => !disabled && setOpen(next)}
+    >
       <ItemTip reason={reason}>
         <CollapsibleTrigger {...props}>
           <ItemContent

@@ -15,6 +15,8 @@ function OpenEllipsis({ children }: { children: ReactNode }) {
 describePieceContract({
   name: "Breadcrumbs",
   slot: "breadcrumbs",
+  // O rótulo longo do nível é o `TruncatedText`, com guarda própria.
+  subpieceSlots: ["truncated-text"],
   parts: breadcrumbsParts,
   states: breadcrumbsStates,
   // A seta decorativa dentro do botão `…` é moldura do botão, sem classe própria.

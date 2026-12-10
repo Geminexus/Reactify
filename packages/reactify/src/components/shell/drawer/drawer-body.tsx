@@ -221,7 +221,9 @@ export function renderTemporaryDrawer(options: TemporaryDrawerOptions) {
           className,
         )}
       >
-        <SheetTitle className="sr-only">{name}</SheetTitle>
+        <SheetTitle data-slot="drawer-title" className="sr-only">
+          {name}
+        </SheetTitle>
         {body(
           false,
           undefined,

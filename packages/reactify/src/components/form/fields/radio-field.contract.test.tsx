@@ -5,6 +5,8 @@ import { RadioField } from "./radio-field";
 describeFieldContract({
   name: "RadioField",
   slot: "radio-field",
+  // O botão de cada opção é o `RadioGroupItem` do primitivo.
+  subpieceSlots: ["radio-group"],
   parts: radioFieldParts,
   render: (probe) => (
     <RadioField

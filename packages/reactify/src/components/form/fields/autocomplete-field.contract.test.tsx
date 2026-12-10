@@ -11,9 +11,14 @@ const products = [
 describeFieldContract({
   name: "AutocompleteField",
   slot: "autocomplete-field",
+  // Cada opção é o `ListItem`, com guarda própria.
+  subpieceSlots: ["list-item"],
   parts: autocompleteFieldParts,
   states: autocompleteFieldStates,
   // Marca do primitivo da lista (`data-chips`: a lista ancorada nos chips).
+  // A lista de opções (o `ComboboxList` do primitivo, com o prefixo da peça):
+  // a caixa visível é a parte `popup`.
+  internalSlots: ["autocomplete-field-list"],
   internalAttrs: ["data-chips"],
   render: (probe) => (
     <AutocompleteField

@@ -18,7 +18,7 @@ describePieceContract({
   parts: actionBarParts,
   states: actionBarStates,
   // Os botões são `Button` e o "Mais ações" é um `ActionMenu`: a guarda deles os cobre.
-  subpieceSlots: ["button", "action-menu"],
+  subpieceSlots: ["button", "action-menu", "truncated-text"],
   render: (probe) => (
     <ActionBar
       {...probe}

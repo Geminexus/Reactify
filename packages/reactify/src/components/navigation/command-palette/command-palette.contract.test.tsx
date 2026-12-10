@@ -47,7 +47,12 @@ describePieceContract({
     "data-color",
   ],
   // A moldura do cmdk entre o quadro e as partes (a raiz da busca e da lista).
-  internalSlots: ["command-palette-frame"],
+  internalSlots: [
+    "command-palette-frame",
+    // O invólucro da busca do `CommandInput`, primitivo `legacy` que não
+    // repassa props a ele (R10): fica com o nome do primitivo.
+    "command-input-wrapper",
+  ],
   // O conteúdo do comando e o resto são de subpeças do kit, com a guarda delas.
   subpieceSlots: ["list-item", "button", "kbd", "skeleton"],
   // O quadro do diálogo é a raiz (ref, className e eventos chegam nele).

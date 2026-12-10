@@ -17,9 +17,14 @@ const suggestions: SearchItem[] = [
 describeFieldContract({
   name: "SearchField",
   slot: "search-field",
+  // Cada opção é o `ListItem`, com guarda própria.
+  subpieceSlots: ["list-item"],
   parts: searchFieldParts,
   states: searchFieldStates,
   // Marca do primitivo do painel (`data-chips`: o painel ancorado na moldura).
+  // A lista de sugestões (o `ComboboxList` do primitivo, com o prefixo da
+  // peça): a caixa visível é a parte `popup`.
+  internalSlots: ["search-field-list"],
   internalAttrs: ["data-chips"],
   render: (probe) => (
     <SearchField

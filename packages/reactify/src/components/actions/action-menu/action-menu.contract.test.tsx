@@ -20,6 +20,8 @@ describePieceContract({
   states: actionMenuStates,
   // A raiz é o botão de reticências: um `Button` (a guarda dele o cobre).
   subpieceSlots: ["button"],
+  // O gatilho dado pelo app (`trigger`), marcado com o prefixo do menu.
+  internalSlots: ["action-menu-trigger"],
   render: (probe) => (
     <ActionMenu
       {...probe}
