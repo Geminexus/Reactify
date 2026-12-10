@@ -179,7 +179,7 @@ export function NavList(allProps: NavListProps) {
           {section.label && !collapsed && (
             <p
               className={cn(
-                "px-3 pb-1 text-caption uppercase text-muted-foreground",
+                "px-3 pb-1 text-label text-muted-foreground",
                 resolvePartClass(classNames?.sectionLabel, idle),
               )}
             >

@@ -416,15 +416,21 @@ function CommandPaletteGroups({ recent, groups, ...shared }: GroupsProps) {
       heading={
         <span
           data-slot="command-palette-group-heading"
-          className={cn("block px-2 py-1.5", classNames?.groupHeading)}
+          className={cn("block px-2 py-1.5 text-label", classNames?.groupHeading)}
         >
           {heading}
         </span>
       }
       data-slot="command-palette-group"
-      // O recuo do título sai do `[cmdk-group-heading]` do primitivo e vai ao
-      // `span` da parte `groupHeading`: o `classNames` dela o troca.
-      className={cn("**:[[cmdk-group-heading]]:p-0", classNames?.group)}
+      // O recuo e o papel do título saem do `[cmdk-group-heading]` do primitivo
+      // e vão ao `span` da parte `groupHeading`: o `classNames` dela os troca. O
+      // `normal-case` tira a caixa alta fixa do primitivo; a caixa vem do token
+      // do `text-label`, lido no próprio `span` (o papel posto num descendente
+      // não leva a caixa).
+      className={cn(
+        "**:[[cmdk-group-heading]]:p-0 **:[[cmdk-group-heading]]:normal-case",
+        classNames?.group,
+      )}
     >
       {items.map((item) => (
         <CommandPaletteItem key={item.id} item={item} {...shared} />

@@ -210,7 +210,7 @@ export function Count({ value, hidden = false }: { value: number; hidden?: boole
   return (
     <span
       aria-hidden={hidden || undefined}
-      className="rounded-full bg-muted px-1.5 text-meta tabular-nums text-foreground"
+      className="rounded-full bg-muted px-1.5 text-count text-foreground"
     >
       {badgeText(value, formatCount)}
     </span>

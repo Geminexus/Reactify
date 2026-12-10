@@ -79,7 +79,7 @@ export function NavIconBadge({
           aria-hidden
           className={cn(
             "absolute -top-2 -end-2.5 min-w-5 rounded-full bg-foreground px-1 text-center",
-            "text-caption leading-5 tabular-nums text-background",
+            "text-count leading-5 text-background",
           )}
         >
           {badgeText(count, formatCount)}
