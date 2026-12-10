@@ -169,10 +169,11 @@ export interface ScrollRowProps
    * valor CSS (`"176px"`, `"11rem"`, `"var(--capa)"`) ou `"auto"`. Por
    * breakpoint (`{ base: "36", md: "44" }`); abaixo do primeiro breakpoint
    * dado, `auto`. O conteúdo do item ocupa a largura toda e encolhe com ela
-   * (o texto quebra): cartões e capas saem do mesmo tamanho. Valor inválido
-   * lança erro dizendo o formato. Padrão: sem largura (cada item mede o
-   * próprio conteúdo). Um item só muda pelo `style` ou `className` do
-   * `ScrollRowItem`.
+   * (o texto quebra): cartões e capas saem do mesmo tamanho. `%` não vale (a
+   * lista cresce com os itens); valor inválido avisa em dev e vale `auto`.
+   * Padrão: sem largura (cada item mede o próprio conteúdo). Um item só muda
+   * pelo `style={{ width }}` do `ScrollRowItem` (uma classe de largura perde
+   * para a do breakpoint).
    */
   itemWidth?: Responsive<string>;
   /** Item marcado (controlado). `null`: nenhum. */

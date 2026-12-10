@@ -18,6 +18,7 @@ import {
 } from "../../../lib/customization";
 import { gapStyle } from "../../../lib/flex-tables";
 import { resolveCssLength } from "../../../lib/css-length";
+import { warnOnce } from "../../../lib/dev-warning";
 import { useKit } from "../../../lib/kit-provider";
 import { useResponsiveClasses } from "../../../lib/responsive-classes";
 import { useResponsiveScope, type ResponsiveScope } from "../../../lib/responsive-scope";
@@ -83,8 +84,29 @@ export function useScrollRowClasses({ arrows, swipe, bleed, gap, itemWidth }: La
 }
 
 /**
+ * Um valor do `itemWidth` em CSS. Inválido (ou com `%`, que não tem base: a
+ * lista cresce com os itens) avisa em dev e vale `auto`, sem derrubar a tela.
+ */
+function itemWidthValue(value: string): string {
+  if (value === "auto") return "auto";
+  if (!value.includes("%")) {
+    try {
+      return resolveCssLength(value, "ScrollRow: itemWidth");
+    } catch {
+      // Cai no aviso abaixo.
+    }
+  }
+  warnOnce(
+    `ScrollRow: itemWidth inválido (${JSON.stringify(value)}); o item mede o próprio conteúdo. ` +
+      'Use um token de espaço ("44") ou um valor CSS como "176px", "11rem" ou "var(--capa)"; ' +
+      "`%` não vale, porque a lista cresce com os itens.",
+  );
+  return "auto";
+}
+
+/**
  * O `itemWidth` em variáveis por breakpoint (`--sriw-<bp>`, token de espaço
- * ou valor CSS, por `resolveCssLength`; `auto` mede o conteúdo) e nas classes
+ * ou valor CSS, por `itemWidthValue`; `auto` mede o conteúdo) e nas classes
  * do item que as leem. Abaixo do primeiro breakpoint dado, `auto`.
  */
 function itemWidthLayout(
@@ -100,8 +122,7 @@ function itemWidthLayout(
   const vars: Record<string, string> = {};
   const classes = [itemSizedClass];
   for (const [name, value, at] of entries) {
-    vars[`--sriw-${name}`] =
-      value === "auto" ? "auto" : resolveCssLength(value, "ScrollRow: itemWidth");
+    vars[`--sriw-${name}`] = itemWidthValue(value);
     classes.push(itemWidthTables[at][name]);
   }
   return { vars, className: cn(classes) };

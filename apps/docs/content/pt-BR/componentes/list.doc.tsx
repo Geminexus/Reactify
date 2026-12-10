@@ -5,6 +5,7 @@ import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
 import entregasDoDia from "../../../examples/list/entregas-do-dia.example.tsx?raw";
 import estados from "../../../examples/list/estados.example.tsx?raw";
 import listItem from "../../../examples/list/list-item.example.tsx?raw";
+import metaEmColuna from "../../../examples/list/meta-em-coluna.example.tsx?raw";
 import produtosComCapa from "../../../examples/list/produtos-com-capa.example.tsx?raw";
 import produtosComFoto from "../../../examples/list/produtos-com-foto.ts?raw";
 import produtosEmGrade from "../../../examples/list/produtos-em-grade.example.tsx?raw";
@@ -109,7 +110,7 @@ export default defineComponentDoc({
   members: [
     {
       name: "ListItem",
-      text: 'Um item de lista: ícone ou mídia, título, descrição, `meta` e ações. O `meta` fica numa coluna própria, ao lado do título e da descrição: com dois filhos de bloco, o código e o pacote embaixo, sem invadir a descrição. Por props, na `List ordered`, a posição entra sozinha. `href` ou `onClick` o tornam clicável, e `disabled` aceita o motivo (`disabled="Sem estoque"`). Vale na forma por props ou composta, com `ListItemMedia`, `ListItemTitle` e as outras peças. Dentro da `List` é o próprio `li`; sozinho, serve para montar uma lista própria.',
+      text: 'Um item de lista: ícone ou mídia, título, descrição, `meta` e ações. Por props, na `List ordered`, a posição entra sozinha. `href` ou `onClick` o tornam clicável, e `disabled` aceita o motivo (`disabled="Sem estoque"`). Vale na forma por props ou composta, com `ListItemMedia`, `ListItemTitle` e as outras peças. Dentro da `List` é o próprio `li`; sozinho, serve para montar uma lista própria.',
       example: exampleRef("list-list-item", { "list-item.tsx": listItem }, "wide"),
       thumbnail: (
         <ListItem
@@ -169,6 +170,11 @@ export default defineComponentDoc({
           { "produtos-por-codigo.tsx": produtosPorCodigo },
           "wide",
         ),
+      },
+      {
+        title: "Meta em coluna",
+        text: 'O `meta` fica na linha do título, e a descrição usa a linha de baixo inteira. Com `metaLayout="column"` (ou o padrão em `KitDefaults.ListItem`), ele vira uma coluna ao lado do título e da descrição: cada filho de bloco é uma linha, aqui o código e os pacotes, e a descrição para antes dela. Por props, na lista `ordered`, a posição entra sozinha.',
+        example: exampleRef("list-meta-em-coluna", { "meta-em-coluna.tsx": metaEmColuna }, "wide"),
       },
       {
         title: "Rolagem infinita",

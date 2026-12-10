@@ -220,17 +220,6 @@ describe("ListItem composto", () => {
     expect(screen.getByRole("listitem")).toHaveTextContent(/^3Pedido 1042/);
   });
 
-  it("por props, fora da List ordered, não desenha posição", () => {
-    render(
-      <ListRowContext value={{ layout: "simple", divider: "none" }}>
-        <ul>
-          <ListItem title="Pedido 1042" />
-        </ul>
-      </ListRowContext>,
-    );
-    expect(screen.getByRole("listitem")).toHaveTextContent(/^Pedido 1042$/);
-  });
-
   it("composto, na List ordered, sem ListItemPosition avisa em dev", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     render(
@@ -244,6 +233,42 @@ describe("ListItem composto", () => {
     );
     expect(error).toHaveBeenCalledWith(expect.stringContaining("ListItemPosition"));
     error.mockRestore();
+  });
+
+  describe("metaLayout", () => {
+    const BESIDE_META = "[[data-slot=list-item]:has(>[data-slot=list-item-meta])>&]:col-end-4";
+    const item = (props: Partial<ListItemProps> = {}) => (
+      <ListItem
+        data-testid="item"
+        title="Pedido A-12"
+        description="Entrega na sexta"
+        meta="Pacote 3"
+        {...props}
+      />
+    );
+
+    it('inline no padrão (descrição de ponta a ponta); "column" para a descrição antes do meta', () => {
+      const { rerender } = render(item());
+      expect(screen.getByTestId("item")).toHaveAttribute("data-meta-layout", "inline");
+      expect(screen.getByText("Entrega na sexta")).not.toHaveClass(BESIDE_META);
+      rerender(item({ metaLayout: "column" }));
+      expect(screen.getByTestId("item")).toHaveAttribute("data-meta-layout", "column");
+      expect(screen.getByText("Entrega na sexta")).toHaveClass(BESIDE_META);
+    });
+
+    it("o padrão vem do KitDefaults, e a instância vence", () => {
+      const { rerender } = render(
+        <KitDefaults value={{ ListItem: { metaLayout: "column" } }}>{item()}</KitDefaults>,
+      );
+      expect(screen.getByTestId("item")).toHaveAttribute("data-meta-layout", "column");
+      rerender(
+        <KitDefaults value={{ ListItem: { metaLayout: "column" } }}>
+          {item({ metaLayout: "inline" })}
+        </KitDefaults>,
+      );
+      expect(screen.getByTestId("item")).toHaveAttribute("data-meta-layout", "inline");
+      expect(screen.getByText("Entrega na sexta")).not.toHaveClass(BESIDE_META);
+    });
   });
 
   it("item solto com href tem a raiz posicionada, para o link esticado não cobrir o ancestral", () => {

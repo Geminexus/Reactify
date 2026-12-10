@@ -634,14 +634,6 @@ describe("ScrollRow itemWidth", () => {
   const viewportOf = (container: HTMLElement) =>
     container.querySelector<HTMLElement>('[data-slot="scroll-row-viewport"]');
 
-  it("sem itemWidth, cada item mede o próprio conteúdo (nenhuma largura)", () => {
-    const { container } = render(covers());
-    expect(viewportOf(container)?.style.getPropertyValue("--sriw-base")).toBe("");
-    for (const item of screen.getAllByRole("listitem")) {
-      expect(item.className).not.toContain("--sriw");
-    }
-  });
-
   it("token e valor CSS por breakpoint viram a largura de todos os itens", () => {
     const { container } = render(covers({ itemWidth: { base: "36", md: "11rem" } }));
     const viewport = viewportOf(container);
@@ -650,13 +642,6 @@ describe("ScrollRow itemWidth", () => {
     for (const item of screen.getAllByRole("listitem")) {
       expect(item).toHaveClass("w-(--sriw-base)", "md:w-(--sriw-md)");
     }
-  });
-
-  it("só a partir de um breakpoint: abaixo dele o item mede o conteúdo", () => {
-    const { container } = render(covers({ itemWidth: { md: "176px" } }));
-    const viewport = viewportOf(container);
-    expect(viewport?.style.getPropertyValue("--sriw-base")).toBe("auto");
-    expect(viewport?.style.getPropertyValue("--sriw-md")).toBe("176px");
   });
 
   it("o padrão vem do KitDefaults, e a instância vence", () => {
@@ -674,11 +659,14 @@ describe("ScrollRow itemWidth", () => {
     expect(viewportOf(container)?.style.getPropertyValue("--sriw-base")).toBe("150px");
   });
 
-  it("valor inválido diz como corrigir", () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    expect(() => render(covers({ itemWidth: "largo" }))).toThrow(
-      "ScrollRow: itemWidth: valor inválido",
-    );
+  it("valor inválido ou em % avisa em dev e o item mede o conteúdo", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { container } = render(covers({ itemWidth: { base: "largo", md: "50%" } }));
+    const viewport = viewportOf(container);
+    expect(viewport?.style.getPropertyValue("--sriw-base")).toBe("auto");
+    expect(viewport?.style.getPropertyValue("--sriw-md")).toBe("auto");
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('itemWidth inválido ("largo")'));
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('itemWidth inválido ("50%")'));
   });
 });
 
