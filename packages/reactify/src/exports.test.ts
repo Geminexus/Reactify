@@ -421,6 +421,7 @@ describe("fronteira do pacote (dist)", () => {
       "foundations/scroll.css",
       "foundations/shell.css",
       "foundations/tokens.css",
+      "foundations/typography.css",
       "styles/theme.css",
     ]);
     const theme = readFileSync(path.join(distDir, "styles/theme.css"), "utf8");
@@ -435,6 +436,7 @@ describe("fronteira do pacote (dist)", () => {
     expect(theme).toContain("@property --tw-animation-delay");
     expect(theme).toContain('@import "../foundations/tokens.css";');
     expect(theme).toContain('@import "../foundations/shell.css";');
+    expect(theme).toContain('@import "../foundations/typography.css";');
     // O `@source` do `dist` inteiro vem do próprio arquivo: o app não escreve caminho.
     expect(theme).toContain('@source "../";');
   });

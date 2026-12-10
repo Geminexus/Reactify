@@ -1,7 +1,7 @@
 import { createCn } from "cn/config";
 
 /**
- * `cn` do kit. A escala tipográfica por papel (`text-caption`, `text-ui`…) vem
+ * `cn` do kit. A escala tipográfica por papel (`text-caption`, `text-ui`, `text-label`…) vem
  * de tokens próprios em `foundations/tokens.css`; sem esta extensão o `cn`
  * padrão lê esses nomes como cor e descarta `text-foreground` e afins no merge.
  * O contorno de foco do kit (`focus-outline`, `-inset`, `-flush`, em
@@ -15,7 +15,22 @@ import { createCn } from "cn/config";
 export const cn: ReturnType<typeof createCn> = createCn({
   extend: {
     classGroups: {
-      "font-size": [{ text: ["caption", "meta", "body", "ui", "title", "heading", "display"] }],
+      "font-size": [
+        {
+          text: [
+            "caption",
+            "meta",
+            "body",
+            "ui",
+            "title",
+            "heading",
+            "display",
+            "label",
+            "count",
+            "code",
+          ],
+        },
+      ],
       "focus-outline": [{ "focus-outline": ["", "inset", "flush"] }],
     },
     conflictingClassGroups: {
