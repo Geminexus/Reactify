@@ -43,7 +43,7 @@ const trilha = <Breadcrumbs items={[{ label: "Vendas", href: "#vendas" }, { labe
 // O Uso desenha uma página de pedidos; o código mostra só as props dos
 // controles (o título em texto, de `slots.title`, fica fora dele).
 function PaginaDePedidos(
-  props: Pick<PageProps, "headerVariant" | "actionsPlacement" | "breadcrumbsPlacement">,
+  props: Pick<PageProps, "headerVariant" | "divider" | "actionsPlacement" | "breadcrumbsPlacement">,
 ) {
   return (
     <div className="w-full rounded-lg bg-background">
@@ -130,6 +130,7 @@ export default defineComponentDoc({
     codeProps: { title: '"Pedidos"' },
     controls: [
       { prop: "headerVariant", kind: "segment", options: ["plain", "surface"] },
+      { prop: "divider", kind: "segment", options: ["line", "none"] },
       { prop: "actionsPlacement", kind: "segment", options: ["title", "below"] },
       { prop: "breadcrumbsPlacement", kind: "segment", options: ["top", "bottom"] },
     ],

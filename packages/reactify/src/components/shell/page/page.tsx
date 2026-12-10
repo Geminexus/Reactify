@@ -11,7 +11,8 @@ import { PageHeader, hasPageHeader } from "./page-header";
 import type { ActionConfig } from "../../actions/action-menu/action-menu";
 import type { ActionBarProps } from "../../actions/action-bar/action-bar";
 import { Alert, type AlertProps } from "../../feedback/alert/alert";
-import { SaveBar, useSaveBarPlacement, type SaveBarProps } from "../../feedback/save-bar/save-bar";
+import { SaveBar, type SaveBarProps } from "../../feedback/save-bar/save-bar";
+import { useSaveBarPlacement } from "../../feedback/save-bar/save-bar-placement";
 import { Tabs, type TabsProps } from "../../navigation/tabs/tabs";
 import { gutterClass } from "../../../lib/page-gutter";
 import { Container, type ContainerWidth } from "../row/row";
@@ -27,6 +28,9 @@ import {
 import { warnRenamedProp } from "../../../lib/dev-warning";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { observeResize } from "../../../lib/resize-store";
+
+/** O fio sob o cabeçalho `plain` da Page: `line` ou `none` (como o `divider` da `List`). */
+export type PageDivider = "none" | "line";
 
 /** Um aviso fixo no topo da página; `id` é a chave estável na lista. */
 export type PageAlert = AlertProps & { id: string };
@@ -128,12 +132,25 @@ export interface PageProps
    * a página não tem cabeçalho.
    */
   title?: ReactNode;
-  /** Onde ficam as ações: ao lado do título ou abaixo da descrição, à direita. */
+  /**
+   * Onde ficam as ações: ao lado do título ou abaixo da descrição, à direita.
+   * Ao lado do título, a barra não recolhe pela largura (`overflowBelow:
+   * false`, que o `slotProps.actionBar` troca): a caixa dela mede o conteúdo.
+   */
   actionsPlacement?: "title" | "below";
   /** Onde fica a trilha: acima do cabeçalho ou dentro dele, depois de um separador. */
   breadcrumbsPlacement?: "top" | "bottom";
   /** Aparência do cabeçalho: solto com um fio, ou numa superfície de cartão. */
   headerVariant?: "plain" | "surface";
+  /**
+   * O fio sob o cabeçalho `plain`: `line` (padrão) ou `none`, quando o espaço
+   * já separa o cabeçalho do conteúdo. O `surface` tem a borda do cartão e não
+   * lê esta prop. Aceita padrão pelo `KitDefaults` (chave `Page`).
+   *
+   * @example
+   * <KitDefaults value={{ Page: { divider: "none" } }}>…</KitDefaults>
+   */
+  divider?: PageDivider;
   /** @deprecated use `headerVariant`. */
   header?: "plain" | "surface";
   /**
@@ -197,7 +214,9 @@ export interface PageProps
   description?: ReactNode;
   /**
    * Nível do título (`h1`…`h6`). Sem ele, `h1`; passe outro quando a página
-   * vive dentro de um painel ou de um detalhe, abaixo de outro título.
+   * vive dentro de um painel ou de um detalhe, abaixo de outro título. O `h1`
+   * usa o papel `display` (o cartaz da tela, acima do `h2` das seções; o
+   * tamanho sai do token `--text-display`); os outros níveis, o `heading`.
    */
   headingLevel?: HeadingLevel;
   /** Ícone numa placa à esquerda do título. Decorativo. */
@@ -273,6 +292,7 @@ export function Page(allProps: PageProps) {
     breadcrumbsPlacement = "top",
     headerVariant: headerVariantProp,
     header: _legacyHeader,
+    divider = "line",
     width = "full",
     stickyHeader = false,
     tabs,
@@ -316,6 +336,7 @@ export function Page(allProps: PageProps) {
     actionsPlacement,
     breadcrumbsPlacement,
     headerVariant,
+    divider,
     stickyHeader,
     classNames,
     slots,

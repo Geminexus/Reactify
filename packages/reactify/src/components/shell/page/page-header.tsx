@@ -9,9 +9,10 @@ import { headingTag } from "../../../lib/heading";
 import { densityClass } from "../../../foundations/vocabulary";
 import { cn } from "../../../lib/utils";
 
-// Aparência do cabeçalho por valor de `headerVariant`.
+// Aparência do cabeçalho por valor de `headerVariant`; o fio do `plain` sai
+// do `divider`.
 const headerClasses = {
-  plain: "border-b border-border pb-4",
+  plain: "pb-4",
   surface: "rounded-xl border border-border bg-card text-card-foreground",
 } as const;
 
@@ -28,6 +29,7 @@ type HeaderProps = Pick<
   | "actionsPlacement"
   | "breadcrumbsPlacement"
   | "headerVariant"
+  | "divider"
   | "stickyHeader"
   | "classNames"
   | "slots"
@@ -78,6 +80,7 @@ export function PageHeader({
   actionsPlacement = "title",
   breadcrumbsPlacement = "top",
   headerVariant = "plain",
+  divider = "line",
   stickyHeader = false,
   classNames,
   slots,
@@ -86,8 +89,16 @@ export function PageHeader({
   const [element, setElement] = useState<HTMLElement | null>(null);
   const stuck = useHeaderStuck(element, stickyHeader);
   const hasActions = Boolean(primaryAction) || (actions?.length ?? 0) > 0;
+  // Na linha do título, a caixa das ações mede o conteúdo, não a linha: a
+  // barra se veria sempre estreita e recolheria tudo. Lá ela não recolhe pela
+  // largura (como no `headerActions` do `Card`); o `slotProps` vence.
+  const barProps = {
+    ...slotProps?.actionBar,
+    overflowBelow:
+      slotProps?.actionBar?.overflowBelow ?? (actionsPlacement === "title" ? false : undefined),
+  };
   const renderActions = (): ReactNode => (
-    <ActionBar {...slotProps?.actionBar} primaryAction={primaryAction} actions={actions} />
+    <ActionBar {...barProps} primaryAction={primaryAction} actions={actions} />
   );
   const actionsNode = hasActions
     ? renderSlot(slots?.actions, { renderActions }, renderActions)
@@ -119,7 +130,10 @@ export function PageHeader({
                 <Title
                   data-slot="page-title"
                   className={cn(
-                    "text-heading text-balance [overflow-wrap:anywhere] text-foreground",
+                    // O `h1` da tela tem papel próprio (`display`), acima do
+                    // `h2` das seções; o título rebaixado fica no `heading`.
+                    Title === "h1" ? "text-display" : "text-heading",
+                    "text-balance [overflow-wrap:anywhere] text-foreground",
                     classNames?.title,
                   )}
                 >
@@ -185,6 +199,7 @@ export function PageHeader({
       className={cn(
         "flex flex-col gap-4",
         headerClasses[headerVariant],
+        headerVariant === "plain" && divider === "line" && "border-b border-border",
         headerVariant === "surface" && densityClass(undefined, "block"),
         // Preso abaixo da app bar quando o documento rola (`--shell-sticky-top`
         // do `AppShell`); `0px` quando o `main` rola ou fora do shell.

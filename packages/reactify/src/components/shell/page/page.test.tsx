@@ -150,6 +150,56 @@ describe("Page — ações do cabeçalho", () => {
 
     expect(screen.getByRole("button", { name: "Exportar" })).toBeInTheDocument();
   });
+
+  it("na linha do título a barra não recolhe pela largura; abaixo, recolhe", () => {
+    // A barra mede 300 px (abaixo dos 360 do padrão do `overflowBelow`).
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(private callback: ResizeObserverCallback) {}
+        observe(target: Element) {
+          this.callback(
+            [{ target, contentRect: { width: 300 } } as unknown as ResizeObserverEntry],
+            this as unknown as ResizeObserver,
+          );
+        }
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    const props = {
+      title: "Pedido 4521",
+      primaryAction: { id: "invoice", label: "Faturar pedido", onSelect: () => {} },
+      actions: [{ id: "export", label: "Exportar", onSelect: () => {} }],
+    };
+    const bar = () => document.querySelector("[data-slot='action-bar']");
+    const { rerender } = render(<Page {...props} />);
+    expect(bar()).toHaveAttribute("data-overflow", "none");
+
+    rerender(<Page {...props} actionsPlacement="below" />);
+    expect(bar()).toHaveAttribute("data-overflow", "collapsed");
+  });
+});
+
+describe("Page — título e fio do cabeçalho", () => {
+  it("o h1 usa o papel display; o título rebaixado, o heading", () => {
+    const { rerender } = render(<Page title="Pedidos" />);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveClass("text-display");
+
+    rerender(<Page title="Pedidos" headingLevel={2} />);
+    const heading = screen.getByRole("heading", { level: 2 });
+    expect(heading).toHaveClass("text-heading");
+    expect(heading).not.toHaveClass("text-display");
+  });
+
+  it("divider none tira o fio do cabeçalho plain", () => {
+    const header = () => document.querySelector("[data-slot='page-header']");
+    const { rerender } = render(<Page title="Pedidos" />);
+    expect(header()).toHaveClass("border-b");
+
+    rerender(<Page title="Pedidos" divider="none" />);
+    expect(header()).not.toHaveClass("border-b");
+  });
 });
 
 describe("Page — barra de salvar", () => {
