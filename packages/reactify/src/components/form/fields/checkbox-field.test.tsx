@@ -81,6 +81,64 @@ describe("campo checkbox", () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
+  it("o onChange do grupo recebe os valores com o tipo das opções", async () => {
+    const seen: string[][] = [];
+    render(
+      <CheckboxField
+        label="Avisos por"
+        options={channels}
+        // Sem anotação: o tipo vem das `options` (texto), e `toUpperCase` compila.
+        onChange={(values) => seen.push(values.map((value) => value.toUpperCase()))}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("checkbox", { name: "SMS" }));
+
+    expect(seen).toEqual([["SMS"]]);
+  });
+
+  it("selectAll marca e desmarca as que se escolhem, fica misto e conta", async () => {
+    const onChange = vi.fn();
+    render(
+      <CheckboxField
+        label="Avisos por"
+        options={channels}
+        defaultValue={["sms"]}
+        selectAll
+        onChange={onChange}
+      />,
+    );
+    const master = screen.getByRole("checkbox", { name: "Marcar todas" });
+    expect(master).toHaveAttribute("aria-checked", "mixed");
+    expect(master).toHaveAccessibleDescription("1 de 3 marcadas");
+
+    await userEvent.click(master);
+    // A desabilitada ("push") fica como estava.
+    expect(onChange).toHaveBeenLastCalledWith(["email", "sms"]);
+    expect(master).toHaveAttribute("aria-checked", "true");
+    expect(master).toHaveAccessibleDescription("2 de 3 marcadas");
+
+    await userEvent.click(master);
+    expect(onChange).toHaveBeenLastCalledWith([]);
+    expect(master).toHaveAttribute("aria-checked", "false");
+  });
+
+  it("labelPlacement hidden tira o rótulo da tela e mantém o nome", () => {
+    render(<CheckboxField label="Com nota fiscal" labelPlacement="hidden" />);
+
+    const box = screen.getByRole("checkbox", { name: "Com nota fiscal" });
+    expect(screen.getByText("Com nota fiscal")).toHaveClass("sr-only");
+    expect(box).toBeInTheDocument();
+  });
+
+  it("a caixa tem o raio com teto de um quarto do lado", () => {
+    render(<CheckboxField label="Com nota fiscal" />);
+
+    expect(screen.getByRole("checkbox", { name: "Com nota fiscal" })).toHaveClass(
+      "rounded-[min(var(--radius-xs),25%)]",
+    );
+  });
+
   it("sem options segue sim ou não", async () => {
     const onChange = vi.fn();
     render(<CheckboxField label="Com nota fiscal" onChange={onChange} />);

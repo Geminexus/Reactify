@@ -16,6 +16,7 @@ import {
 import { formatMoney, formatMoneyInput, parseMoney } from "../../../lib/format";
 import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
+import { useFieldInputProps } from "./field-input";
 
 export type CurrencyFieldConfig = Extract<FieldConfig, { type: "currency" }>;
 
@@ -62,12 +63,14 @@ export function CurrencyFieldRenderer({
   const [draft, setDraft] = useState<string | null>(null);
   const display = draft ?? (amount === undefined ? "" : formatMoney(amount, locale, currency));
   const classNames = useFieldClassNames(config.classNames);
+  const inputProps = useFieldInputProps(config.slotProps);
   const clearable = useFieldClearable(config.clearable);
 
   return (
     <FieldFrame
       id={id}
       label={config.label}
+      labelPlacement={config.labelPlacement}
       hint={config.hint}
       error={error}
       required={required}
@@ -97,6 +100,7 @@ export function CurrencyFieldRenderer({
           ref={inputRef as Ref<HTMLInputElement>}
           name={config.name}
           inputMode="decimal"
+          {...inputProps}
           value={display}
           onFocus={() => {
             if (readonly) return;

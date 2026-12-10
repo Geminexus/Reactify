@@ -32,6 +32,7 @@ import {
 import { Input } from "../../../primitives/input";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
+import { useFieldInputProps } from "./field-input";
 
 export type SearchFieldConfig = Extract<FieldConfig, { type: "search" }>;
 
@@ -194,6 +195,7 @@ export function SearchFieldRenderer({
     debounce: config.debounce,
   });
   const own = defaults.classNames;
+  const inputProps = useFieldInputProps(defaults.slotProps);
   const {
     text,
     loading,
@@ -233,6 +235,7 @@ export function SearchFieldRenderer({
     <FieldFrame
       id={id}
       label={config.label}
+      labelPlacement={config.labelPlacement}
       labelMode={labelled ? "control" : "none"}
       hint={config.hint}
       error={error}
@@ -290,6 +293,7 @@ export function SearchFieldRenderer({
               className: classNames?.control,
               messages,
             })}
+            {...inputProps}
             onKeyDown={onKeyDown}
             onFocus={panel.onFocus}
             onBlur={() => (panel.onBlur(open), onBlur())}

@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, type MouseEvent, type ReactNode, type Ref 
 
 import type {
   FieldBoxStyle,
+  FieldLabelPlacement,
   FieldOption,
   FieldOptionRender,
   FieldPart,
@@ -27,6 +28,9 @@ import { SUBTREE_DENSITY, useDensityClass } from "../../../lib/use-density-class
 import { fieldHintClass } from "./field-hint";
 import { usePillLoadingRadiusClass } from "./field-box-density";
 import { Field, FieldLabel, FieldTitle } from "../../../primitives/field";
+import { FieldLabelText, useFieldLabelPlacement } from "./field-label";
+
+export { FieldLabelText, useFieldLabelPlacement };
 
 /**
  * Layout das opções à vista (radio e checkbox em grupo): coluna e, com
@@ -185,6 +189,10 @@ const boxBaseClass =
 // `muted-foreground` (o `input` não chega a 3:1 sobre `muted`), com os cantos
 // de baixo retos para o fio não se curvar. Texto, placeholder, fio e anel de
 // foco sobre `muted` estão em `contrast.test.ts`, nos dois temas.
+// `tonal` tinge o fundo com `muted` como o `filled`, mas com o raio inteiro e
+// um fio discreto em volta (`border`), sem sombra: com `rounded: "full"`, a
+// pílula preenchida (a busca). O fio é decorativo; o fundo e o anel de foco
+// marcam o campo, como no `filled`.
 // `underlined` é só o fio de baixo em `muted-foreground` (o mesmo par do
 // `filled`, 3:1 de componente sobre o fundo), sem fundo, sombra nem raio. No
 // foco o fio vira `ring` com 2px aparentes (1px de borda e 1px de sombra
@@ -193,6 +201,7 @@ const boxBaseClass =
 const boxVariantClasses: Record<FieldVariant, string> = {
   outlined: "border-input bg-transparent shadow-xs dark:bg-input/30",
   filled: "rounded-b-none border-transparent border-b-muted-foreground bg-muted",
+  tonal: "border-border bg-muted",
   underlined: [
     "rounded-none border-transparent border-b-muted-foreground bg-transparent",
     "has-[[data-field-control]:focus-visible]:border-transparent has-[[data-field-control]:focus-visible]:border-b-ring has-[[data-field-control]:focus-visible]:shadow-[inset_0_-1px_0_0_var(--color-ring)]",
@@ -293,6 +302,8 @@ export function FieldBox(
   const heightClass = useDensityClass(density, "field", "Field.density");
   const pillRadiusClass = usePillLoadingRadiusClass(density);
   const underlined = variant === "underlined";
+  // O traço do carregamento anda no fio de baixo onde só ele existe.
+  const lineLoading = variant === "filled" || underlined;
   // Avisa só do `rounded` da instância: o dos padrões (`KitDefaults`) vale para as
   // outras variantes e é ignorado aqui em silêncio.
   if (underlined && allProps.rounded !== undefined) {
@@ -322,7 +333,7 @@ export function FieldBox(
         disabled && "cursor-not-allowed opacity-50",
         // No `filled` e no `underlined`, o traço anda só no fio de baixo.
         loading &&
-          (variant === "filled" || underlined
+          (lineLoading
             ? "motion-loading-line"
             : [
                 "motion-loading-border",
@@ -369,7 +380,7 @@ export function FieldBox(
       )}
       {appendIcon && <IconSlot className="pr-2.5 text-muted-foreground">{appendIcon}</IconSlot>}
       {/* Depois dos filhos: é `absolute`, e assim não é o primeiro filho (o alinhamento do `underlined`). */}
-      {loading && <LoadingBorder shape={variant === "outlined" ? "box" : "line"} />}
+      {loading && <LoadingBorder shape={lineLoading ? "line" : "box"} />}
     </div>
   );
 }
@@ -494,55 +505,6 @@ export function FieldErrorText({
   );
 }
 
-type RequiredMarkProps = { requiredMark?: "required" | "optional" | false };
-
-/**
- * O texto do rótulo com a marca (`requiredMark` da chave `Field`): o
- * asterisco, decorativo e fora do nome acessível, nos obrigatórios
- * (`"required"`), ou o "(opcional)", que entra no nome acessível, nos que não
- * são (`"optional"`). Sem `required` (ou com o padrão `false`), devolve o
- * rótulo como veio. Vai dentro do `<label>` (ou do título do grupo).
- */
-export function FieldLabelText({
-  label,
-  required,
-  dimmed,
-}: {
-  label: ReactNode;
-  required?: boolean;
-  /** Esmaece o texto: o rótulo próprio do checkbox e do switch, que o primitivo do rótulo não cobre. */
-  dimmed?: boolean;
-}) {
-  const { messages } = useKit();
-  const { requiredMark = false } = useKitDefaults("Field", {} as RequiredMarkProps);
-  let mark: ReactNode = null;
-  if (required !== undefined && requiredMark === "required" && required) {
-    mark = (
-      <>
-        {" "}
-        <span aria-hidden="true" className="text-destructive">
-          *
-        </span>
-      </>
-    );
-  } else if (required === false && requiredMark === "optional") {
-    // O espaço fica fora do `<span>` da marca: dentro dele, o nome acessível o descarta.
-    mark = (
-      <>
-        {" "}
-        <span className="text-muted-foreground">({messages.optionalMark})</span>
-      </>
-    );
-  }
-  if (!mark && !dimmed) return <>{label}</>;
-  return (
-    <span className={dimmed ? "opacity-50" : undefined}>
-      {label}
-      {mark}
-    </span>
-  );
-}
-
 interface FieldFrameProps {
   id: string;
   label: ReactNode;
@@ -575,6 +537,11 @@ interface FieldFrameProps {
    * rótulo (checkbox, switch).
    */
   labelMode?: "control" | "group" | "none";
+  /**
+   * Onde fica o rótulo (`labelPlacement` da config; sem ele, o padrão da
+   * chave `Field`). No `labelMode: "none"`, o campo cuida do próprio rótulo.
+   */
+  labelPlacement?: FieldLabelPlacement;
   children: ReactNode;
   className?: string;
   /**
@@ -628,6 +595,7 @@ export function FieldFrame({
   counterOver: over,
   error,
   labelMode = "control",
+  labelPlacement,
   children,
   className,
   classNames,
@@ -635,6 +603,30 @@ export function FieldFrame({
   rootProps,
 }: FieldFrameProps) {
   useCounterOverAnnounce(over);
+  const placement = useFieldLabelPlacement(labelPlacement);
+  // `hidden`: o rótulo segue ligado ao controle, só some da tela.
+  const labelClass = cn(
+    "text-ui text-foreground",
+    placement === "hidden" && "sr-only",
+    placement === "inline" && "shrink-0",
+    classNames?.label,
+  );
+  let labelNode: ReactNode = null;
+  if (labelMode === "control") {
+    // O id deixa outra parte do campo usar o rótulo como nome (a lista do autocomplete).
+    labelNode = (
+      <FieldLabel htmlFor={id} id={labelId(id)} className={labelClass}>
+        <FieldLabelText label={label} required={required} />
+      </FieldLabel>
+    );
+  } else if (labelMode === "group") {
+    labelNode = (
+      <FieldTitle id={labelId(id)} className={labelClass}>
+        <FieldLabelText label={label} required={required} />
+      </FieldTitle>
+    );
+  }
+  const inline = placement === "inline" && labelNode !== null;
   const hintText = hint && (
     // A ajuda não esmaece com o campo: ela explica por que ele está
     // desabilitado e precisa seguir legível (contraste AA).
@@ -653,24 +645,22 @@ export function FieldFrame({
       {...rootProps}
       data-invalid={!!error || undefined}
       data-disabled={disabled || undefined}
+      data-label-placement={placement === "top" ? undefined : placement}
       className={cn("gap-2", className)}
     >
-      {labelMode === "control" && (
-        // O id deixa outra parte do campo usar o rótulo como nome (a lista do autocomplete).
-        <FieldLabel
-          htmlFor={id}
-          id={labelId(id)}
-          className={cn("text-ui text-foreground", classNames?.label)}
-        >
-          <FieldLabelText label={label} required={required} />
-        </FieldLabel>
+      {inline ? (
+        // Rótulo e controle na mesma linha, alinhados pela linha de base do
+        // texto; a ajuda e o erro seguem embaixo, na largura toda.
+        <div data-slot="field-inline" className="flex items-baseline gap-3">
+          {labelNode}
+          <div className="min-w-0 flex-1">{children}</div>
+        </div>
+      ) : (
+        <>
+          {labelNode}
+          {children}
+        </>
       )}
-      {labelMode === "group" && (
-        <FieldTitle id={labelId(id)} className={cn("text-ui text-foreground", classNames?.label)}>
-          <FieldLabelText label={label} required={required} />
-        </FieldTitle>
-      )}
-      {children}
       {counter === undefined ? (
         hintText
       ) : (

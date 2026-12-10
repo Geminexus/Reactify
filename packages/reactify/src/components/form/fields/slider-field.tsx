@@ -129,6 +129,7 @@ export function SliderFieldRenderer({
     <FieldFrame
       id={id}
       label={config.label}
+      labelPlacement={config.labelPlacement}
       hint={config.hint}
       error={error}
       required={required}

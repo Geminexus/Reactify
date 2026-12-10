@@ -19,6 +19,7 @@ import { textOf } from "../../../lib/item-text";
 import { mergeItemProps } from "../../../lib/item-props";
 import { useKit, type LinkRenderProps } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
+import { OptionGroupLabel, optionGroupKey, type OptionGroup } from "./option-group";
 
 type SearchFieldConfig = Extract<FieldConfig, { type: "search" }>;
 
@@ -32,13 +33,15 @@ export interface SearchEntry {
   description?: ReactNode;
   media?: ReactNode;
   href?: string;
-  group?: string;
+  group?: OptionGroup;
   disabled?: boolean | string;
 }
 
 /** Um grupo de sugestões (o formato de grupo do Base UI: `items`). */
 export interface SearchEntryGroup {
-  label: string | undefined;
+  /** A chave do grupo (`optionGroupKey`); sem grupo, `""`. */
+  key: string;
+  label: OptionGroup | undefined;
   items: SearchEntry[];
 }
 
@@ -78,14 +81,14 @@ export function groupEntries(
   entries: readonly SearchEntry[],
 ): readonly SearchEntry[] | SearchEntryGroup[] {
   if (!entries.some((entry) => entry.group !== undefined)) return entries;
-  const groups = new Map<string, SearchEntry[]>();
+  const groups = new Map<string, SearchEntryGroup>();
   for (const entry of entries) {
-    const key = entry.group ?? "";
-    const list = groups.get(key);
-    if (list) list.push(entry);
-    else groups.set(key, [entry]);
+    const key = optionGroupKey(entry.group) ?? "";
+    const group = groups.get(key);
+    if (group) group.items.push(entry);
+    else groups.set(key, { key, label: key === "" ? undefined : entry.group, items: [entry] });
   }
-  return [...groups].map(([label, items]) => ({ label: label || undefined, items }));
+  return [...groups.values()];
 }
 
 function isGroup(node: SearchEntry | SearchEntryGroup): node is SearchEntryGroup {
@@ -252,13 +255,13 @@ export function SearchOptionList({
     >
       {(node: SearchEntry | SearchEntryGroup) =>
         isGroup(node) ? (
-          <AutocompletePrimitive.Group key={`group:${node.label ?? ""}`} items={node.items}>
+          <AutocompletePrimitive.Group key={`group:${node.key}`} items={node.items}>
             {node.label !== undefined && (
               <AutocompletePrimitive.GroupLabel
                 data-slot="search-field-group"
                 className={cn("px-2 py-1.5 text-meta text-muted-foreground", classNames?.group)}
               >
-                {node.label}
+                <OptionGroupLabel group={node.label} />
               </AutocompletePrimitive.GroupLabel>
             )}
             <AutocompletePrimitive.Collection>{renderOption}</AutocompletePrimitive.Collection>

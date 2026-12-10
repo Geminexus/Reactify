@@ -154,6 +154,8 @@ export {
   CheckboxField,
   type CheckboxFieldConfig,
   type CheckboxFieldProps,
+  type CheckboxGroupProps,
+  type CheckboxSingleProps,
 } from "./components/form/fields/checkbox-field";
 export {
   SwitchField,

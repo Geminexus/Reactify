@@ -7,11 +7,13 @@ import type {
   FieldType,
   FieldUploads,
 } from "../field-types";
+import type { Responsive } from "../../../lib/breakpoints";
 import type { KitCommonProps } from "../../../lib/kit-defaults";
 import { useHideClass } from "../../../lib/responsive-classes";
 import { useControllableState } from "../../../lib/use-controllable-state";
 import { cn } from "../../../lib/utils";
 import { useUploadStore } from "../use-upload-store";
+import { useFieldWidth } from "./field-width";
 
 /**
  * Chaves da config que só fazem sentido dentro do `FormBuilder` (posição na
@@ -59,6 +61,18 @@ type ConventionalOwnProps<C extends FieldConfig, V> = Omit<C, FormOnlyKeys> &
     required?: boolean;
     /** Classes da raiz do campo. */
     className?: string;
+    /**
+     * Largura do campo (rótulo, moldura, ajuda e erro): `"full"` (padrão, a
+     * linha toda), `"auto"` (o tamanho natural do controle, para uma fileira
+     * ou barra), um token de espaço (`"64"`, 64 × `--spacing`) ou um valor CSS
+     * (`"16rem"`, `"40%"`, `"var(--busca)"`). Por breakpoint
+     * (`{ base: "full", md: "auto" }`), no escopo em vigor (tela ou
+     * contêiner); abaixo do primeiro breakpoint dado, a linha toda. No
+     * `FormBuilder`, a largura é a do `colSpan`.
+     *
+     * @example <SelectField label="Ver como" labelPlacement="inline" width="auto" options={papeis} />
+     */
+    width?: Responsive<string>;
     /** Chega ao controle: o foco no primeiro erro (`Controller`) usa. */
     ref?: Ref<HTMLElement>;
   };
@@ -92,6 +106,7 @@ const configKeys: Record<ConfigKey, true> = {
   slotProps: true,
   label: true,
   hint: true,
+  labelPlacement: true,
   placeholder: true,
   colSpan: true,
   show: true,
@@ -148,6 +163,7 @@ const configKeys: Record<ConfigKey, true> = {
   onSelect: true,
   itemProps: true,
   inline: true,
+  selectAll: true,
   marks: true,
   snap: true,
   range: true,
@@ -249,10 +265,12 @@ export function useConventionalField<C extends FieldConfig, V>(
     className,
     ref,
     hide,
+    width,
     ...rest
   } = props;
   // O campo convencional não lê `KitDefaults` na raiz: o `hide` é só o da instância.
   const hidden = useHideClass(hide, `${componentNames[type]}.hide`);
+  const sized = useFieldWidth(width, `${componentNames[type]}.width`);
   const generatedId = useId();
   const id = givenId ?? generatedId;
   // Controlado pela presença da prop: `value={undefined}` já é controlado.
@@ -271,7 +289,9 @@ export function useConventionalField<C extends FieldConfig, V>(
   const split = splitRootProps(rest);
   return {
     config: { ...split.config, type, name: name ?? id } as unknown as C,
-    rootProps: split.root,
+    rootProps: sized.style
+      ? { ...split.root, style: { ...sized.style, ...split.root.style } }
+      : split.root,
     id,
     value: current === null ? undefined : current,
     onChange: (next) => setCurrent((next === undefined ? empty : next) as V),
@@ -280,7 +300,7 @@ export function useConventionalField<C extends FieldConfig, V>(
     disabled: disabled ?? false,
     readonly: readonly ?? false,
     required: required ?? false,
-    className: hidden ? cn(className, hidden) : className,
+    className: cn(sized.className, className, hidden) || undefined,
     error: errorList(error),
     uploads: noUploads,
   };

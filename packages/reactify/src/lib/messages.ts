@@ -153,6 +153,8 @@ export const defaultMessages: KitMessages = {
     ),
   clearInput: "Limpar",
   optionalMark: "opcional",
+  selectAllOptions: "Marcar todas",
+  optionsChecked: (checked, total) => `${checked} de ${total} marcadas`,
   characterCount: (count, max) => (max === undefined ? ptBR(count) : `${ptBR(count)}/${ptBR(max)}`),
   counterOver: (max) =>
     formatPlural(

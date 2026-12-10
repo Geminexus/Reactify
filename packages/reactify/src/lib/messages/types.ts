@@ -143,6 +143,10 @@ export interface KitMessages {
   clearInput: string;
   /** Marca do campo não obrigatório (`requiredMark: "optional"`), depois do rótulo. */
   optionalMark: string;
+  /** Rótulo padrão da caixa mestre do `CheckboxField` em grupo (`selectAll: true`). */
+  selectAllOptions: string;
+  /** A contagem da caixa mestre para o leitor de tela ("3 de 5 marcadas"); números já formatados. */
+  optionsChecked: (checked: string, total: string) => string;
   characterCount: (count: number, max?: number) => string;
   /** Aviso (região viva) de que o texto passou do limite do contador. */
   counterOver: (max: number) => string;

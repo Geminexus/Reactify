@@ -58,6 +58,7 @@ import { ListItem } from "../../data/list/list-item";
 import { useDebouncedCallback } from "../../../lib/use-debounced";
 import { cn } from "../../../lib/utils";
 import { useKit } from "../../../lib/kit-provider";
+import { useFieldInputProps } from "./field-input";
 import { useFormat } from "../../../lib/use-format";
 import { KitIcon } from "../../../lib/kit-icon";
 import type { KitMessages } from "../../../lib/messages";
@@ -633,6 +634,7 @@ export function AutocompleteFieldRenderer({
     classNames: config.classNames,
     slotProps: config.slotProps,
   });
+  const inputProps = useFieldInputProps(slotProps);
   const multiple = config.multiple ?? false;
   const customFilter = config.filter;
   // A moldura inteira (com o ícone e o Limpar) é a âncora do painel.
@@ -771,6 +773,7 @@ export function AutocompleteFieldRenderer({
       render={<Input />}
       ref={localInput}
       {...fieldControlAttrs(busy)}
+      {...inputProps}
       id={id}
       onBlur={onBlur}
       onKeyDown={onKeyDown}
@@ -782,7 +785,14 @@ export function AutocompleteFieldRenderer({
       }
       aria-invalid={!!error || undefined}
       aria-describedby={describedBy(id, { hint: config.hint, error })}
-      className={cn(fieldControlClass, multiple && "min-w-16 px-1", classNames?.control)}
+      className={cn(
+        fieldControlClass,
+        // Com chips, o input parado e vazio encolhe (sem ele, numa linha estreita
+        // ele quebra sozinho e deixa uma faixa vazia sob os chips); com texto ou
+        // foco, abre espaço para digitar.
+        multiple && ["px-1", text === "" ? "min-w-4 focus:min-w-16" : "min-w-16"],
+        classNames?.control,
+      )}
     />
   );
 
@@ -790,6 +800,7 @@ export function AutocompleteFieldRenderer({
     <FieldFrame
       id={id}
       label={config.label}
+      labelPlacement={config.labelPlacement}
       hint={config.hint}
       error={error}
       required={required}

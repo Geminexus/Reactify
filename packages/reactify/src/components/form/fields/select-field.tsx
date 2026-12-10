@@ -59,6 +59,7 @@ import { useKitDefaults } from "../../../lib/kit-defaults";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useFormat } from "../../../lib/use-format";
 import { useElementMeasure } from "../../../lib/resize-store";
+import { OptionGroupLabel, optionGroupKey, type OptionGroup } from "./option-group";
 
 const measureWidth = (element: Element) => element.clientWidth;
 
@@ -122,16 +123,19 @@ function storedValues(value: unknown, multiple: boolean): unknown[] {
 
 /** Seção da lista: as opções sem grupo ou as de um grupo, na ordem da primeira aparição. */
 interface OptionSection {
-  group?: string;
+  /** A chave do grupo (`optionGroupKey`); sem grupo, `undefined`. */
+  key?: string;
+  group?: OptionGroup;
   options: FieldOption[];
 }
 
 function sectionsOf(options: readonly FieldOption[]): OptionSection[] {
   const sections: OptionSection[] = [];
   for (const option of options) {
-    const section = sections.find((item) => item.group === option.group);
+    const key = optionGroupKey(option.group);
+    const section = sections.find((item) => item.key === key);
     if (section) section.options.push(option);
-    else sections.push({ group: option.group, options: [option] });
+    else sections.push({ key, group: option.group, options: [option] });
   }
   return sections;
 }
@@ -263,7 +267,7 @@ function SelectOptions({
           section.options.map(renderOption)
         ) : (
           <SelectGroup
-            key={`group:${section.group}`}
+            key={`group:${section.key}`}
             data-slot="select-field-group"
             className={classNames?.group}
           >
@@ -271,7 +275,7 @@ function SelectOptions({
               data-slot="select-field-group-label"
               className={cn("text-meta font-medium", classNames?.groupLabel)}
             >
-              {section.group}
+              <OptionGroupLabel group={section.group} />
             </SelectLabel>
             {section.options.map(renderOption)}
           </SelectGroup>
@@ -437,6 +441,7 @@ export function SelectFieldRenderer({
     <FieldFrame
       id={id}
       label={config.label}
+      labelPlacement={config.labelPlacement}
       hint={config.hint}
       error={error}
       required={required}

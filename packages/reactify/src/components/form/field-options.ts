@@ -1,6 +1,6 @@
 import { isValidElement, type ReactNode } from "react";
 
-import type { FieldOption, FieldOptionValue, FieldOptions } from "./field-types";
+import type { FieldOption, FieldOptionGroup, FieldOptionValue, FieldOptions } from "./field-types";
 import { warnOnce } from "../../lib/dev-warning";
 import { textOf } from "../../lib/item-text";
 
@@ -15,6 +15,17 @@ function isNode(value: unknown): value is ReactNode {
   return typeof value === "string" || typeof value === "number" || isValidElement(value);
 }
 
+/** O cabeçalho de grupo em nó (`FieldOptionGroup`): `label` e `textValue` em texto. */
+function isOptionGroup(value: unknown): value is FieldOptionGroup {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "textValue" in value &&
+    typeof value.textValue === "string" &&
+    "label" in value
+  );
+}
+
 /**
  * Copia `textValue`, `description`, `disabled` e `group` do item, quando têm
  * o tipo certo.
@@ -27,6 +38,7 @@ function extras(item: Record<string, unknown>): Partial<FieldOption> {
     out.disabled = item.disabled;
   }
   if (typeof item.group === "string") out.group = item.group;
+  else if (isOptionGroup(item.group)) out.group = item.group;
   return out;
 }
 

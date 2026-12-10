@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { z } from "zod";
 
@@ -274,6 +274,23 @@ describe("SearchField: painel", () => {
     expect(group).toBeInTheDocument();
     expect(screen.queryByRole("group", { name: "Produtos" })).not.toBeInTheDocument();
     expect(screen.getAllByRole("option")).toHaveLength(1);
+  });
+
+  it("grupo em nó: o textValue junta e nomeia o grupo", async () => {
+    const user = userEvent.setup();
+    const brands = () => ({ label: <strong>Marcas</strong>, textValue: "Marcas" });
+    render(
+      <SearchField
+        label="Buscar"
+        items={[
+          { id: "m1", label: "Cerâmica Sol", group: brands() },
+          { id: "m2", label: "Cerâmica Lua", group: brands() },
+        ]}
+      />,
+    );
+    await user.type(screen.getByRole("combobox", { name: "Buscar" }), "c");
+    const group = await screen.findByRole("group", { name: "Marcas" });
+    expect(within(group).getAllByRole("option")).toHaveLength(2);
   });
 
   it("sugestão desabilitada com motivo: o motivo é a descrição e não se escolhe", async () => {

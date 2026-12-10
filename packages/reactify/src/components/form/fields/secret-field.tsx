@@ -15,6 +15,7 @@ import {
 } from "./field-frame";
 import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
+import { useFieldInputProps } from "./field-input";
 
 export type SecretFieldConfig = Extract<FieldConfig, { type: "secret" }>;
 
@@ -49,11 +50,13 @@ export function SecretFieldRenderer({
   // Só a exibição: o valor é o mesmo à vista ou oculto.
   const [revealed, setRevealed] = useState(false);
   const classNames = useFieldClassNames(config.classNames);
+  const inputProps = useFieldInputProps(config.slotProps);
 
   return (
     <FieldFrame
       id={id}
       label={config.label}
+      labelPlacement={config.labelPlacement}
       hint={config.hint}
       error={error}
       required={required}
@@ -76,6 +79,7 @@ export function SecretFieldRenderer({
           name={config.name}
           type={revealed ? "text" : "password"}
           autoComplete={config.autoComplete ?? "new-password"}
+          {...inputProps}
           readOnly={readonly}
           disabled={disabled}
           aria-required={required || undefined}

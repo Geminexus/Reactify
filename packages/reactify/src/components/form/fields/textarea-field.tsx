@@ -17,6 +17,7 @@ import {
 } from "./field-frame";
 import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
+import { useFieldInputProps } from "./field-input";
 
 export type TextareaFieldConfig = Extract<FieldConfig, { type: "textarea" }>;
 
@@ -51,12 +52,14 @@ export function TextareaFieldRenderer({
 }: FieldRendererProps<TextareaFieldConfig>) {
   const { messages } = useKit();
   const classNames = useFieldClassNames(config.classNames);
+  const inputProps = useFieldInputProps(config.slotProps);
   const clearable = useFieldClearable(config.clearable);
   const text = typeof value === "string" ? value : "";
   return (
     <FieldFrame
       id={id}
       label={config.label}
+      labelPlacement={config.labelPlacement}
       hint={config.hint}
       counter={counterText(messages, config.counter, text)}
       counterOver={counterOver(config.counter, text)}
@@ -77,6 +80,7 @@ export function TextareaFieldRenderer({
       >
         <Textarea
           {...fieldControlAttrs(config.loading)}
+          {...inputProps}
           id={id}
           ref={inputRef as Ref<HTMLTextAreaElement>}
           name={config.name}

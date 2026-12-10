@@ -21,6 +21,7 @@ import { useConventionalField, type ConventionalProps } from "./conventional";
 import { useKit } from "../../../lib/kit-provider";
 import { caretAfterTokens, countTokens, createMask, maskInputMode } from "../../../lib/masks";
 import { cn } from "../../../lib/utils";
+import { useFieldInputProps } from "./field-input";
 
 export type TextFieldConfig = Extract<FieldConfig, { type: "text" }>;
 
@@ -54,6 +55,7 @@ export function TextFieldRenderer({
   const { messages } = useKit();
   const classNames = useFieldClassNames(config.classNames);
   const clearable = useFieldClearable(config.clearable);
+  const inputProps = useFieldInputProps(config.slotProps);
   const text = typeof value === "string" ? value : "";
   const mask = useMemo(() => (config.mask ? createMask(config.mask) : undefined), [config.mask]);
   const display = mask ? mask.masked(text) : text;
@@ -87,6 +89,7 @@ export function TextFieldRenderer({
     <FieldFrame
       id={id}
       label={config.label}
+      labelPlacement={config.labelPlacement}
       hint={config.hint}
       counter={counterText(messages, config.counter, text)}
       counterOver={counterOver(config.counter, text)}
@@ -118,6 +121,7 @@ export function TextFieldRenderer({
           type={config.inputType}
           inputMode={maskInputMode(config.mask)}
           autoComplete={config.autoComplete}
+          {...inputProps}
           value={display}
           onChange={(event) => change(event.target)}
           onBlur={onBlur}

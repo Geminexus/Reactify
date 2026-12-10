@@ -2,6 +2,7 @@ import type {
   ComponentPropsWithoutRef,
   ComponentType,
   HTMLAttributes,
+  InputHTMLAttributes,
   ReactNode,
   Ref,
 } from "react";
@@ -39,10 +40,12 @@ export type FieldPart = (typeof fieldParts)[number];
 
 /**
  * Estilo da moldura: `outlined` (padrão) tem o fio de campo em volta;
- * `filled` tem fundo tingido e o fio só embaixo; `underlined` tem só o fio de baixo,
- * sem fundo, sombra nem raio (`rounded` não vale nele).
+ * `filled` tem fundo tingido e o fio só embaixo; `tonal` tem fundo tingido,
+ * fio discreto em volta e o raio inteiro (com `rounded: "full"`, a pílula
+ * preenchida); `underlined` tem só o fio de baixo, sem fundo, sombra nem raio
+ * (`rounded` não vale nele).
  */
-export const fieldVariants = ["outlined", "filled", "underlined"] as const;
+export const fieldVariants = ["outlined", "filled", "tonal", "underlined"] as const;
 
 export type FieldVariant = (typeof fieldVariants)[number];
 
@@ -58,8 +61,14 @@ export const fieldStates = [
   {
     part: "box",
     attr: "data-variant",
-    values: ["outlined", "filled", "underlined"],
+    values: ["outlined", "filled", "tonal", "underlined"],
     when: "O estilo da moldura em vigor (`variant`, da config ou dos padrões).",
+  },
+  {
+    part: "root",
+    attr: "data-label-placement",
+    values: ["hidden", "inline"],
+    when: "O rótulo fora do lugar de sempre (`labelPlacement`); ausente no `top`.",
   },
   {
     part: "counter",
@@ -167,7 +176,7 @@ export const otpFieldStates = [
   {
     part: "cell",
     attr: "data-variant",
-    values: ["outlined", "filled", "underlined"],
+    values: ["outlined", "filled", "tonal", "underlined"],
     when: "O estilo da moldura em vigor (`variant`, da config ou dos padrões).",
   },
 ] as const satisfies readonly StateAttribute<OtpFieldPart>[];
@@ -185,15 +194,17 @@ export type RadioFieldPart = (typeof radioFieldParts)[number];
 
 /**
  * Partes próprias do `checkbox` (chave `CheckboxField`): a caixa de marcar e,
- * no grupo (com `options`), a linha de cada opção, o rótulo dela e a linha de
- * apoio (a descrição ou o motivo do `disabled`). O `control` da chave
- * `Field` não chega nele (é o controle dentro da moldura).
+ * no grupo (com `options`), a linha de cada opção, o rótulo dela, a linha de
+ * apoio (a descrição ou o motivo do `disabled`) e a linha da caixa mestre
+ * (`selectAll`, com a contagem). O `control` da chave `Field` não chega nele
+ * (é o controle dentro da moldura).
  */
 export const checkboxFieldParts = [
   "control",
   "option",
   "optionLabel",
   "optionDescription",
+  "selectAll",
 ] as const;
 export type CheckboxFieldPart = (typeof checkboxFieldParts)[number];
 
@@ -255,15 +266,31 @@ export interface FieldOption<T = unknown> {
   /**
    * Cabeçalho do grupo na lista do `select`: as opções do mesmo grupo ficam
    * juntas num `role="group"` com esse nome, na ordem da primeira aparição.
-   * O radio e o autocomplete não agrupam.
+   * Texto, ou nó com o texto (`FieldOptionGroup`). O radio e o autocomplete
+   * não agrupam.
    */
-  group?: string;
+  group?: string | FieldOptionGroup;
   /**
    * O objeto original da API, quando as `options` são lidas por
    * `optionLabel`/`optionValue`: o `renderItem` chega ao avatar e aos dados
    * dele. Vazio nas opções no formato do kit e nos textos.
    */
   item?: T;
+}
+
+/**
+ * Cabeçalho de grupo em nó (ícone, selo, ênfase): o `label` desenha e o
+ * `textValue` é o nome do grupo para o leitor de tela e a chave que junta as
+ * opções (as do mesmo `textValue` ficam no mesmo grupo). Declare uma vez e
+ * repita o objeto nas opções.
+ *
+ * @example
+ * const bebidas = { label: <><CupIcon aria-hidden /> Bebidas</>, textValue: "Bebidas" };
+ * options: [{ value: "cafe", label: "Café", group: bebidas }]
+ */
+export interface FieldOptionGroup {
+  label: ReactNode;
+  textValue: string;
 }
 
 /**
@@ -391,8 +418,11 @@ export interface SearchItem {
   media?: ReactNode;
   /** A sugestão leva a outra página: o item vira o link do `linkRenderer`. */
   href?: string;
-  /** Grupo: os do mesmo `group` ficam juntos, com o nome, na ordem da primeira aparição. */
-  group?: string;
+  /**
+   * Grupo: os do mesmo `group` ficam juntos, com o nome, na ordem da primeira
+   * aparição. Texto, ou nó com o texto (`FieldOptionGroup`).
+   */
+  group?: string | FieldOptionGroup;
   /** Não se escolhe; texto é o motivo, mostrado e lido junto do item. */
   disabled?: boolean | string;
 }
@@ -415,7 +445,7 @@ export type SearchItemNativeProps = Omit<
  * As subpeças do `search`, além das da moldura: o `ListItem` da sugestão
  * padrão (sem `renderItem`).
  */
-export interface SearchFieldSlotProps extends FieldSlotProps {
+export interface SearchFieldSlotProps extends InputSlotProps {
   /** O `ListItem` da sugestão padrão: `density`, `className`, `classNames`. */
   listItem: Pick<ListItemProps, "density" | "className" | "classNames">;
 }
@@ -438,6 +468,36 @@ export interface FieldSlotProps {
 }
 
 /**
+ * Os atributos nativos do controle de texto que o kit não decide: limite de
+ * caracteres, preenchimento automático, teclado e tecla Enter do celular,
+ * correção e `data-*`. Os que o kit controla (valor, `id`, `aria-*`, eventos)
+ * ficam com ele. Num campo com máscara, o `inputMode` daqui vence o do preset.
+ *
+ * @example slotProps: { input: { maxLength: 20, enterKeyHint: "send" } }
+ */
+export type FieldInputProps = Pick<
+  InputHTMLAttributes<HTMLInputElement>,
+  | "maxLength"
+  | "minLength"
+  | "autoComplete"
+  | "autoCapitalize"
+  | "autoCorrect"
+  | "spellCheck"
+  | "enterKeyHint"
+  | "inputMode"
+> & { [key: `data-${string}`]: string | undefined };
+
+/**
+ * As subpeças dos campos de texto (texto, área de texto, número, moeda,
+ * segredo, busca e autocomplete), além das da moldura: o `input` (ou o
+ * `textarea`), com os atributos nativos de `FieldInputProps`.
+ */
+export interface InputSlotProps extends FieldSlotProps {
+  /** Atributos nativos do controle (`maxLength`, `autoComplete`, `enterKeyHint`…). */
+  input: FieldInputProps;
+}
+
+/**
  * As subpeças do `select`, além das da moldura: o `ListItem` da opção padrão
  * (sem `renderItem`).
  */
@@ -451,7 +511,7 @@ export interface SelectFieldSlotProps extends FieldSlotProps {
  * padrão (sem `renderItem`) e do item "Criar", e o `Chip` de cada escolha do
  * `multiple`.
  */
-export interface AutocompleteFieldSlotProps extends FieldSlotProps {
+export interface AutocompleteFieldSlotProps extends InputSlotProps {
   /** O `ListItem` da opção padrão e do "Criar": `density`, `className`, `classNames`. */
   listItem: Pick<ListItemProps, "density" | "className" | "classNames">;
   /** O `Chip` de cada escolha do `multiple`: `variant`, `color`, `density`, `className`, `classNames`. */
@@ -460,6 +520,9 @@ export interface AutocompleteFieldSlotProps extends FieldSlotProps {
     variant?: Exclude<ChipVariant, "plain">;
   };
 }
+
+/** Onde fica o rótulo do campo (`labelPlacement`). */
+export type FieldLabelPlacement = "top" | "hidden" | "inline";
 
 /**
  * `P`: as partes próprias do tipo do campo, além das da moldura (`FieldPart`).
@@ -490,6 +553,16 @@ interface FieldBase<V extends FieldValues, P extends string = never, S = FieldSl
   label: ReactNode;
   /** Texto de apoio sob o campo; entra na descrição acessível do controle. */
   hint?: ReactNode;
+  /**
+   * Onde fica o rótulo: `top` (padrão) acima do controle; `hidden` só para o
+   * leitor de tela (a busca em pílula, o campo de uma barra), e o controle
+   * segue com o nome; `inline` ao lado do controle, na mesma linha (barra de
+   * filtros). A ajuda e o erro seguem embaixo. Padrão do app pela chave
+   * `Field` do `KitDefaults`.
+   *
+   * @example <SearchField label="Buscar músicas" labelPlacement="hidden" />
+   */
+  labelPlacement?: FieldLabelPlacement;
   placeholder?: string;
   /** Largura na grade (ver `ColSpan`): `6`, ou por breakpoint, `{ base: 12, sm: 6, lg: 4 }`. */
   colSpan?: ColSpan | Responsive<ColSpan>;
@@ -565,8 +638,10 @@ export interface CustomFieldProps {
 export interface FieldBoxStyle {
   /**
    * Estilo da moldura: `outlined` tem o fio em volta; `filled`, fundo tingido
-   * e o fio só embaixo; `underlined`, só o fio de baixo (sem fundo, sombra nem
-   * raio: o `rounded` é ignorado, com aviso em dev).
+   * e o fio só embaixo; `tonal`, fundo tingido, fio discreto em volta e o raio
+   * inteiro (`rounded: "full"` dá a pílula preenchida); `underlined`, só o
+   * fio de baixo (sem fundo, sombra nem raio: o `rounded` é ignorado, com
+   * aviso em dev).
    *
    * @default "outlined"
    */
@@ -576,7 +651,9 @@ export interface FieldBoxStyle {
    * a prop nem padrão (`KitDefaults`, chave `Field`), segue a densidade da
    * subárvore (`data-density` num ancestral; `default` sem nenhum). Aceita
    * valor por breakpoint (`{ base: "compact", md: "default" }`), resolvido por
-   * CSS no escopo em vigor (tela ou contêiner).
+   * CSS no escopo em vigor (tela ou contêiner). A altura de cada densidade é
+   * token (`--density-<densidade>-field-height`): o tema do app a troca no
+   * CSS, sem prop (um campo de toque também na tela larga).
    *
    * @example
    * <TextField name="sku" label="SKU" density={{ base: "compact", md: "default" }} />
@@ -776,7 +853,7 @@ type AutocompleteSource =
     };
 
 export type FieldConfig<V extends FieldValues = FieldValues> =
-  | (FieldBase<V> &
+  | (FieldBase<V, never, InputSlotProps> &
       FieldBoxStyle &
       ClearableConfig &
       CounterConfig &
@@ -792,7 +869,7 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
         /** O `autocomplete` nativo do input (`"email"`, `"postal-code"`, `"off"`…). */
         autoComplete?: string;
       })
-  | (FieldBase<V> &
+  | (FieldBase<V, never, InputSlotProps> &
       FieldBoxStyle &
       ClearableConfig &
       CounterConfig & {
@@ -802,7 +879,7 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
         /** Altura máxima, em linhas; o texto rola depois dela. Sem ela, a área cresce sem limite. */
         maxRows?: number;
       })
-  | (FieldBase<V> &
+  | (FieldBase<V, never, InputSlotProps> &
       FieldBoxStyle &
       ClearableConfig &
       AffixConfig &
@@ -817,7 +894,7 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
         /** Casas decimais fixas na exibição, no `locale` do `KitProvider`. */
         precision?: number;
       })
-  | (FieldBase<V> &
+  | (FieldBase<V, never, InputSlotProps> &
       FieldBoxStyle &
       ClearableConfig & {
         type: "currency";
@@ -958,6 +1035,16 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
          * celular seguem em coluna. Sem efeito sem `options`.
          */
         inline?: boolean;
+        /**
+         * Em grupo (com `options`), a caixa mestre antes das opções: marca ou
+         * desmarca todas as que se escolhem, fica mista (`aria-checked="mixed"`)
+         * com parte marcada e mostra a contagem ("3/5"). `true` usa o texto do
+         * kit (`messages.selectAllOptions`); um nó é o rótulo. Sem efeito sem
+         * `options`.
+         *
+         * @example selectAll: "Todas as permissões"
+         */
+        selectAll?: ReactNode;
       })
   | (FieldBase<V, SwitchFieldPart> & { type: "switch" })
   | (FieldBase<V, RadioFieldPart> &
@@ -1031,7 +1118,7 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
          */
         valueFormat?: "date" | "iso";
       })
-  | (FieldBase<V> &
+  | (FieldBase<V, never, InputSlotProps> &
       FieldBoxStyle & {
         type: "secret";
         /**

@@ -1,7 +1,8 @@
-import { useEffect, useId, useMemo, type ReactElement, type Ref } from "react";
+import { useEffect, useId, useMemo, type ReactElement, type ReactNode, type Ref } from "react";
 
 import type {
   FieldConfig,
+  FieldOption,
   FieldOptionAccessors,
   FieldOptionRender,
   FieldOptionValue,
@@ -18,7 +19,10 @@ import {
 } from "../field-options";
 import { useConventionalField, type ConventionalProps } from "./conventional";
 import { Checkbox } from "../../../primitives/checkbox";
+import { checkboxShapeClass } from "../../../lib/checkbox-shape";
+import { useKit } from "../../../lib/kit-provider";
 import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useFormat } from "../../../lib/use-format";
 import { warnOnce } from "../../../lib/dev-warning";
 import { cn } from "../../../lib/utils";
 import {
@@ -31,6 +35,7 @@ import {
   FieldLabelText,
   labelId,
   useFieldClassNames,
+  useFieldLabelPlacement,
 } from "./field-frame";
 
 export type CheckboxFieldConfig = Extract<FieldConfig, { type: "checkbox" }>;
@@ -90,18 +95,25 @@ function SingleCheckboxRenderer({
 }: FieldRendererProps<CheckboxFieldConfig>) {
   const classNames = useFieldClassNames(config.classNames);
   const own = useKitDefaults("CheckboxField", { classNames: config.classNames }).classNames;
-  const { inline, name } = config;
+  const labelPlacement = useFieldLabelPlacement(config.labelPlacement);
+  const { inline, selectAll, name } = config;
   useEffect(() => {
     if (inline) {
       warnOnce(
         `CheckboxField "${name}": \`inline\` só vale com \`options\` (grupo de caixas); passe \`options\` ou remova \`inline\`.`,
       );
     }
-  }, [inline, name]);
+    if (selectAll !== undefined && selectAll !== false) {
+      warnOnce(
+        `CheckboxField "${name}": \`selectAll\` só vale com \`options\` (grupo de caixas); passe \`options\` ou remova \`selectAll\`.`,
+      );
+    }
+  }, [inline, selectAll, name]);
   return (
     <FieldFrame
       id={id}
       label={config.label}
+      labelPlacement={config.labelPlacement}
       hint={config.hint}
       error={error}
       disabled={disabled}
@@ -131,9 +143,14 @@ function SingleCheckboxRenderer({
           aria-required={required || undefined}
           aria-invalid={!!error || undefined}
           aria-describedby={describedBy(id, { hint: config.hint, error })}
-          className={own?.control}
+          className={cn(checkboxShapeClass, own?.control)}
         />
-        <FieldLabelText label={config.label} required={required} dimmed={disabled} />
+        <FieldLabelText
+          label={config.label}
+          required={required}
+          dimmed={disabled}
+          hidden={labelPlacement === "hidden"}
+        />
       </label>
     </FieldFrame>
   );
@@ -189,10 +206,23 @@ function CheckboxGroupRenderer({
         .map((option) => option.value),
     ]);
 
+  // A caixa mestre marca ou desmarca as opções que se escolhem; as
+  // desabilitadas e os valores soltos ficam como estão.
+  const isOn = (option: FieldOption) => checked.some((item) => sameOptionValue(item, option.value));
+  const free = options.filter((option) => !option.disabled);
+  const toggleAll = (on: boolean) =>
+    onChange([
+      ...unknown,
+      ...options
+        .filter((option) => (option.disabled ? isOn(option) : on))
+        .map((option) => option.value),
+    ]);
+
   return (
     <FieldFrame
       id={id}
       label={config.label}
+      labelPlacement={config.labelPlacement}
       hint={config.hint}
       error={error}
       required={required}
@@ -211,9 +241,24 @@ function CheckboxGroupRenderer({
         aria-describedby={describedBy(id, { hint: config.hint, error })}
         className={cn("grid w-full", choiceListClass(config.inline), disabled && "opacity-50")}
       >
+        {config.selectAll !== undefined && config.selectAll !== false && (
+          <SelectAllRow
+            label={config.selectAll}
+            checkedCount={options.filter(isOn).length}
+            total={options.length}
+            all={free.length > 0 && free.every(isOn)}
+            some={free.some(isOn)}
+            onToggle={toggleAll}
+            disabled={disabled || free.length === 0}
+            readonly={readonly}
+            invalid={!!error}
+            className={own?.selectAll}
+            controlClassName={own?.control}
+          />
+        )}
         {options.map((option, index) => {
           const off = disabled || !!option.disabled;
-          const on = checked.some((item) => sameOptionValue(item, option.value));
+          const on = isOn(option);
           const supportId = `${baseId}-${index}-support`;
           return (
             <label
@@ -242,7 +287,7 @@ function CheckboxGroupRenderer({
                   option,
                   !config.renderItem && optionSupport(option) !== undefined ? supportId : undefined,
                 )}
-                className={cn("mt-0.5", own?.control)}
+                className={cn("mt-0.5", checkboxShapeClass, own?.control)}
               />
               <ChoiceOptionText
                 option={option}
@@ -261,48 +306,139 @@ function CheckboxGroupRenderer({
   );
 }
 
+/**
+ * A linha da caixa mestre do grupo (`selectAll`): marca ou desmarca todas,
+ * fica mista com parte marcada e mostra a contagem ("3/5"), que o leitor de
+ * tela ouve por extenso na descrição da caixa.
+ */
+function SelectAllRow({
+  label,
+  checkedCount,
+  total,
+  all,
+  some,
+  onToggle,
+  disabled,
+  readonly,
+  invalid,
+  className,
+  controlClassName,
+}: {
+  label: ReactNode;
+  checkedCount: number;
+  total: number;
+  all: boolean;
+  some: boolean;
+  onToggle: (on: boolean) => void;
+  disabled: boolean;
+  readonly: boolean;
+  invalid: boolean;
+  /** A parte `selectAll`. */
+  className?: string;
+  /** A parte `control` (a caixa). */
+  controlClassName?: string;
+}) {
+  const { messages } = useKit();
+  const { formatCount } = useFormat();
+  const countId = useId();
+  const checkedText = formatCount(checkedCount);
+  const totalText = formatCount(total);
+  // A descrição fica fora do `<label>`: dentro, entraria no nome da caixa.
+  return (
+    <>
+      <label
+        data-slot="checkbox-field-select-all"
+        className={cn(
+          choiceRowClass,
+          // No `inline`, a caixa mestre fica sozinha na primeira linha.
+          "basis-full items-center font-medium",
+          disabled && "cursor-not-allowed",
+          className,
+        )}
+      >
+        <Checkbox
+          checked={all}
+          indeterminate={some && !all}
+          onCheckedChange={(next) => onToggle(next)}
+          disabled={disabled}
+          readOnly={readonly}
+          aria-invalid={invalid || undefined}
+          aria-describedby={countId}
+          className={cn(checkboxShapeClass, controlClassName)}
+        />
+        <span className="min-w-0">{label === true ? messages.selectAllOptions : label}</span>
+        <span
+          aria-hidden="true"
+          className="ml-auto text-meta font-normal text-muted-foreground tabular-nums"
+        >
+          {`${checkedText}/${totalText}`}
+        </span>
+      </label>
+      <span id={countId} className="sr-only">
+        {messages.optionsChecked(checkedText, totalText)}
+      </span>
+    </>
+  );
+}
+
 type CheckboxBaseProps<V> = Omit<
   ConventionalProps<CheckboxFieldConfig, V>,
   "options" | "optionLabel" | "optionValue" | "renderItem"
 >;
 
+/** As props do `CheckboxField` sem `options`: sim ou não. */
+export type CheckboxSingleProps = CheckboxBaseProps<boolean> & {
+  options?: never;
+  optionLabel?: never;
+  optionValue?: never;
+  renderItem?: never;
+};
+
+/**
+ * As props do `CheckboxField` em grupo (com `options`). `V` sai das
+ * `options` (o `value` de cada uma, ou o próprio texto), do `value`, do
+ * `defaultValue` ou do `onChange`; com objetos da API (`T`), do `optionValue`.
+ */
+export type CheckboxGroupProps<
+  T = unknown,
+  V extends FieldOptionValue = FieldOptionValue,
+> = CheckboxBaseProps<V[]> &
+  FieldOptionAccessors<T> & {
+    options: readonly (FieldOption & { value: V })[] | readonly V[] | FieldOptions<T>;
+    /** Desenha o texto ao lado da caixa de cada opção; `option.item` é o objeto da API. */
+    renderItem?: FieldOptionRender<T>;
+  };
+
 /**
  * Props do `CheckboxField`: a config do tipo `checkbox` mais o contrato de
- * valor. Sem `options`, o valor é `boolean`; com `options`, a lista dos
- * `value` marcados (`[]` sem marca). `T` é o item de `options` quando são
- * objetos da API: `optionLabel` e `optionValue` conferem as chaves dele. `V`
- * é o tipo dos valores, inferido do `value`, do `defaultValue` ou do
+ * valor. Sem `options`, o valor é `boolean` (`CheckboxSingleProps`); com
+ * `options`, a lista dos `value` marcados, `[]` sem marca
+ * (`CheckboxGroupProps`). `T` é o item de `options` quando são objetos da
+ * API: `optionLabel` e `optionValue` conferem as chaves dele. `V` é o tipo
+ * dos valores, inferido das `options`, do `value`, do `defaultValue` ou do
  * `onChange`.
  */
 export type CheckboxFieldProps<T = unknown, V extends FieldOptionValue = FieldOptionValue> =
-  | (CheckboxBaseProps<boolean> & {
-      options?: never;
-      optionLabel?: never;
-      optionValue?: never;
-      renderItem?: never;
-    })
-  | (CheckboxBaseProps<V[]> &
-      FieldOptionAccessors<T> & {
-        options: FieldOptions<T>;
-        /** Desenha o texto ao lado da caixa de cada opção; `option.item` é o objeto da API. */
-        renderItem?: FieldOptionRender<T>;
-      });
+  CheckboxSingleProps | CheckboxGroupProps<T, V>;
 
 // Vazio estável do modo em grupo: o mesmo array a cada render.
 const noItems: FieldOptionValue[] = [];
 
 /**
- * Sim ou não com caixa de seleção, fora do `FormBuilder`. O valor é `boolean`; controlado com `value`, não controlado com `defaultValue`. Com `options`, vira um grupo de caixas e o valor é a lista dos `value` marcados (`[]` sem marca).
+ * Sim ou não com caixa de seleção, fora do `FormBuilder`. O valor é `boolean`; controlado com `value`, não controlado com `defaultValue`. Com `options`, vira um grupo de caixas e o valor é a lista dos `value` marcados (`[]` sem marca), com o tipo das `options` no `onChange`.
  *
  * @example <CheckboxField label="Com nota fiscal" defaultValue />
  */
 export function CheckboxField<T = unknown, V extends FieldOptionValue = FieldOptionValue>(
-  props: CheckboxFieldProps<T, V>,
-): ReactElement {
+  props: CheckboxGroupProps<T, V>,
+): ReactElement;
+export function CheckboxField(props: CheckboxSingleProps): ReactElement;
+// A implementação aceita as duas formas; o tipo de cada uma vem das assinaturas acima.
+export function CheckboxField(props: { options?: unknown }): ReactElement {
   type Value = boolean | FieldOptionValue[];
   // As duas formas do valor dividem o mesmo renderizador; o cast só junta a
-  // união, e `options` decide o vazio. A segurança de tipos vem da união
-  // pública (`CheckboxFieldProps`), não deste cast interno.
+  // união, e `options` decide o vazio. A segurança de tipos vem das
+  // assinaturas públicas (uma por forma), não deste cast interno.
   return (
     <CheckboxFieldRenderer
       {...useConventionalField<CheckboxFieldConfig, Value>(

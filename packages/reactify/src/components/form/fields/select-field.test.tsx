@@ -299,6 +299,33 @@ describe("campo select", () => {
     ).toEqual(["São Paulo", "Rio de Janeiro"]);
   });
 
+  it("grupo em nó junta pelo textValue, que é o nome do grupo", async () => {
+    // Um objeto por opção, como sai de um `map`: a chave é o `textValue`.
+    const southeast = () => ({
+      label: (
+        <>
+          Sudeste <span>2 centros</span>
+        </>
+      ),
+      textValue: "Sudeste",
+    });
+    render(
+      <SelectField
+        label="Centro de distribuição"
+        options={[
+          { value: "sp", label: "São Paulo", group: southeast() },
+          { value: "poa", label: "Porto Alegre", group: "Sul" },
+          { value: "rj", label: "Rio de Janeiro", group: southeast() },
+        ]}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("combobox", { name: "Centro de distribuição" }));
+    const group = await screen.findByRole("group", { name: "Sudeste" });
+    expect(within(group).getAllByRole("option")).toHaveLength(2);
+    expect(within(group).getByText("2 centros")).toBeVisible();
+  });
+
   it("radio aceita valor numérico", async () => {
     const onChange = vi.fn();
     render(

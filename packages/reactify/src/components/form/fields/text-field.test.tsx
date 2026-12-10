@@ -394,3 +394,58 @@ describe("máscara: cursor, função e valor desconhecido", () => {
     consoleError.mockRestore();
   });
 });
+
+describe("moldura: rótulo, largura, atributos do input e tonal", () => {
+  it("labelPlacement hidden: o rótulo sai da tela e segue como nome do input", () => {
+    render(<TextField label="Buscar pedidos" labelPlacement="hidden" />);
+
+    expect(screen.getByRole("textbox", { name: "Buscar pedidos" })).toBeInTheDocument();
+    expect(screen.getByText("Buscar pedidos")).toHaveClass("sr-only");
+  });
+
+  it("labelPlacement inline põe o rótulo e a moldura na mesma linha, com o padrão do KitDefaults", () => {
+    const { container } = render(
+      <KitDefaults value={{ Field: { labelPlacement: "inline" } }}>
+        <TextField label="Cliente" hint="Nome fantasia." />
+      </KitDefaults>,
+    );
+
+    const row = container.querySelector('[data-slot="field-inline"]');
+    expect(row).toContainElement(screen.getByText("Cliente"));
+    expect(row).toContainElement(screen.getByRole("textbox", { name: "Cliente" }));
+    // A ajuda fica fora da linha, embaixo.
+    expect(row).not.toContainElement(screen.getByText("Nome fantasia."));
+    expect(container.querySelector('[data-label-placement="inline"]')).toBeInTheDocument();
+  });
+
+  it("width liga a largura por breakpoint na raiz do campo", () => {
+    render(<TextField label="Cliente" width={{ base: "full", md: "auto" }} data-testid="campo" />);
+
+    const root = screen.getByTestId("campo");
+    expect(root).toHaveClass("w-(--fw-base)", "md:w-(--fw-md)");
+    expect(root.style.getPropertyValue("--fw-base")).toBe("100%");
+    expect(root.style.getPropertyValue("--fw-md")).toBe("fit-content");
+  });
+
+  it("slotProps.input leva os atributos nativos ao input, sob o padrão do KitDefaults", () => {
+    render(
+      <KitDefaults value={{ Field: { slotProps: { input: { autoComplete: "off" } } } }}>
+        <TextField label="Apelido" slotProps={{ input: { maxLength: 20, enterKeyHint: "send" } }} />
+      </KitDefaults>,
+    );
+
+    const input = screen.getByRole("textbox", { name: "Apelido" });
+    expect(input).toHaveAttribute("maxlength", "20");
+    expect(input).toHaveAttribute("enterkeyhint", "send");
+    expect(input).toHaveAttribute("autocomplete", "off");
+  });
+
+  it("tonal com rounded full arredonda os quatro cantos (a pílula preenchida)", () => {
+    const { container } = render(<TextField label="Buscar" variant="tonal" rounded="full" />);
+
+    const box = container.querySelector('[data-slot="field-box"]');
+    expect(box).toHaveAttribute("data-variant", "tonal");
+    expect(box).toHaveClass("rounded-full", "bg-muted");
+    expect(box).not.toHaveClass("rounded-b-none");
+  });
+});

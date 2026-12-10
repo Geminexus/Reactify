@@ -5,7 +5,13 @@ import { useConventionalField, type ConventionalProps } from "./conventional";
 import { Switch } from "../../../primitives/switch";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
-import { describedBy, FieldFrame, FieldLabelText, useFieldClassNames } from "./field-frame";
+import {
+  describedBy,
+  FieldFrame,
+  FieldLabelText,
+  useFieldClassNames,
+  useFieldLabelPlacement,
+} from "./field-frame";
 
 export type SwitchFieldConfig = Extract<FieldConfig, { type: "switch" }>;
 
@@ -36,10 +42,12 @@ export function SwitchFieldRenderer({
 }: FieldRendererProps<SwitchFieldConfig>) {
   const classNames = useFieldClassNames(config.classNames);
   const own = useKitDefaults("SwitchField", { classNames: config.classNames }).classNames;
+  const labelPlacement = useFieldLabelPlacement(config.labelPlacement);
   return (
     <FieldFrame
       id={id}
       label={config.label}
+      labelPlacement={config.labelPlacement}
       hint={config.hint}
       error={error}
       disabled={disabled}
@@ -57,7 +65,12 @@ export function SwitchFieldRenderer({
           classNames?.label,
         )}
       >
-        <FieldLabelText label={config.label} required={required} dimmed={disabled} />
+        <FieldLabelText
+          label={config.label}
+          required={required}
+          dimmed={disabled}
+          hidden={labelPlacement === "hidden"}
+        />
         <Switch
           disabled={disabled}
           readOnly={readonly}

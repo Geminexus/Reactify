@@ -18,6 +18,7 @@ import {
 import { useKit } from "../../../lib/kit-provider";
 import { KitIcon } from "../../../lib/kit-icon";
 import { cn } from "../../../lib/utils";
+import { useFieldInputProps } from "./field-input";
 
 export type NumberFieldConfig = Extract<FieldConfig, { type: "number" }>;
 
@@ -56,6 +57,7 @@ export function NumberFieldRenderer({
 }: FieldRendererProps<NumberFieldConfig>) {
   const { messages, locale } = useKit();
   const classNames = useFieldClassNames(config.classNames);
+  const inputProps = useFieldInputProps(config.slotProps);
   const clearable = useFieldClearable(config.clearable);
   // Sem os botões, o número não precisa dos fios nem do centro entre eles.
   const hidden = config.controls === "hidden";
@@ -64,6 +66,7 @@ export function NumberFieldRenderer({
     <FieldFrame
       id={id}
       label={config.label}
+      labelPlacement={config.labelPlacement}
       hint={config.hint}
       error={error}
       required={required}
@@ -132,6 +135,7 @@ export function NumberFieldRenderer({
               )}
               <NumberFieldPrimitive.Input
                 {...fieldControlAttrs(config.loading)}
+                {...inputProps}
                 onBlur={onBlur}
                 aria-required={required || undefined}
                 placeholder={config.placeholder}
