@@ -53,8 +53,9 @@ import type {
   CheckboxFieldPart,
   DateFieldPart,
   FieldBoxStyle,
+  FieldLabelPlacement,
   FieldPart,
-  FieldSlotProps,
+  InputSlotProps,
   FileFieldPart,
   OtpFieldPart,
   RadioFieldPart,
@@ -300,9 +301,14 @@ export interface KitComponentDefaults {
      * `false`.
      */
     clearable?: boolean;
+    /** Onde fica o rótulo de todo campo (`labelPlacement`); a config do campo vence. */
+    labelPlacement?: FieldLabelPlacement;
     classNames?: ClassNames<FieldPart>;
-    /** As subpeças da moldura de todo campo (`FieldSlotProps`: o `popover` dos demais erros). */
-    slotProps?: SlotProps<FieldSlotProps>;
+    /**
+     * As subpeças da moldura de todo campo: o `popover` dos demais erros e o
+     * `input` dos campos de texto (`InputSlotProps`, atributos nativos).
+     */
+    slotProps?: SlotProps<InputSlotProps>;
   };
   FileField: { classNames?: ClassNames<FileFieldPart> };
   /** O `validateOn` (quando o campo valida), além de `className` e `classNames`. */
@@ -687,6 +693,7 @@ const valueKeys: ValueKeys = {
     rounded: true,
     requiredMark: false,
     clearable: false,
+    labelPlacement: false,
   },
   FileField: {},
   FormBuilder: { validateOn: false },
