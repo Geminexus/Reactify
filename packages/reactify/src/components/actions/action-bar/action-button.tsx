@@ -1,4 +1,4 @@
-import { Button, type ButtonProps } from "../button/button";
+import { Button, type ButtonLinkProps, type ButtonProps } from "../button/button";
 import { actionIcon, type ActionConfig } from "../action-menu/action-menu";
 import { actionName } from "../action-menu/action-config";
 import { runAction } from "../action-menu/run-action";
@@ -70,8 +70,10 @@ export function ActionButton({
   // desabilitado, vira botão, porque link não tem estado desabilitado.
   return (
     <Button
-      {...(dom as Omit<ButtonProps, "size" | "aria-label">)}
-      href={action.href}
+      {...(dom as Omit<ButtonLinkProps, "size" | "aria-label" | "href">)}
+      // O tipo do link pede `string`; sem destino (`undefined`), o Button
+      // desenha o `<button>`, como antes.
+      href={action.href as string}
       variant={look.variant}
       color={look.color}
       rounded={look.rounded}

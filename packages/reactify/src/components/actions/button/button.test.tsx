@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { CheckIcon, DownloadIcon, SaveIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { createRef, type ReactNode } from "react";
 import { renderToString } from "react-dom/server";
 
 import { Button, SUCCESS_VISIBLE_MS, type ButtonProps } from "./button";
@@ -411,6 +411,53 @@ describe("Button com variant, color e ícones", () => {
     // @ts-expect-error `aria-label` é obrigatório com `size="icon"`.
     const missing = <Button size="icon" />;
     expect(missing).toBeDefined();
+  });
+
+  it("com href, as props são de <a>: as de <button> não compilam", () => {
+    const anchor = createRef<HTMLAnchorElement>();
+    const elements = [
+      // @ts-expect-error link não envia formulário: sem `type`.
+      <Button key="1" href="/pedidos" type="submit">
+        Pedidos
+      </Button>,
+      // @ts-expect-error link não envia formulário: sem `form`.
+      <Button key="2" href="/pedidos" form="pedido">
+        Pedidos
+      </Button>,
+      // @ts-expect-error o ref do link é de `<a>`.
+      <Button key="3" href="/pedidos" ref={createRef<HTMLButtonElement>()}>
+        Pedidos
+      </Button>,
+      <Button
+        key="6"
+        href="/faturas/88.pdf"
+        download
+        rel="noopener"
+        hrefLang="pt-BR"
+        referrerPolicy="no-referrer"
+        ref={anchor}
+      >
+        Baixar fatura
+      </Button>,
+      <Button key="7" type="submit" form="pedido" ref={createRef<HTMLButtonElement>()}>
+        Salvar
+      </Button>,
+      <Button key="8" href="/pedidos" size="icon" aria-label="Pedidos" />,
+    ];
+    expect(elements).toHaveLength(6);
+  });
+
+  it("com href, o ref recebe o <a> e as props de link chegam nele", () => {
+    const anchor = createRef<HTMLAnchorElement>();
+    render(
+      <Button href="/faturas/88.pdf" download="fatura-88.pdf" ref={anchor}>
+        Baixar fatura
+      </Button>,
+    );
+
+    const link = screen.getByRole("link", { name: "Baixar fatura" });
+    expect(anchor.current).toBe(link);
+    expect(link).toHaveAttribute("download", "fatura-88.pdf");
   });
 });
 

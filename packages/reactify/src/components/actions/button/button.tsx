@@ -1,4 +1,12 @@
-import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  type ComponentProps,
+  type CSSProperties,
+  type ReactNode,
+  type Ref,
+} from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 
 import {
@@ -180,8 +188,8 @@ export interface ButtonSlotProps {
   tooltip: ReasonTooltipProps;
 }
 
-interface ButtonOwnProps
-  extends Omit<ButtonPrimitive.Props, "className" | "color" | "disabled">, KitCommonProps {
+// As props do kit, comuns ao botão e ao link (`href`).
+interface ButtonOwnProps extends KitCommonProps {
   /**
    * Bloqueia a ação. Texto não vazio é o motivo: o botão segue desabilitado,
    * mas focável, e o motivo abre num tooltip (mouse, foco e toque) e vira a
@@ -267,14 +275,6 @@ interface ButtonOwnProps
   onSuccessEnd?: () => void;
   /** Rótulo curto do sucesso. Padrão: o `saved` das mensagens do kit ("Salvo"). */
   successLabel?: string;
-  /**
-   * Destino: o botão vira o link do app (`linkRenderer` do kit), com a cara de
-   * botão e o papel de link. Desabilitado ou carregando, volta a ser um
-   * `<button>` desabilitado, que não navega. Com `render`, vale o `render`.
-   */
-  href?: string;
-  /** Alvo do link (`href`). Em `_blank`, o link leva `rel="noopener noreferrer"`. */
-  target?: string;
   /** Classes extras no botão; vencem as do kit no merge. */
   className?: string;
   /**
@@ -318,11 +318,63 @@ interface IconButtonProps extends ButtonOwnProps {
   "aria-label": string;
 }
 
+/** Sem `href`: as props do `<button>` (do `Button` do Base UI) e o `ref` dele. */
+interface ButtonElementProps extends Omit<
+  ButtonPrimitive.Props,
+  "className" | "color" | "disabled" | "children"
+> {
+  /** Conteúdo do botão: o rótulo. */
+  children?: ReactNode;
+  href?: undefined;
+}
+
 /**
- * Botão com `icon` no `size` (sempre ou num breakpoint) exige `aria-label` no
- * tipo: sem ele, não compila.
+ * Com `href`: as props de `<a>` (`target`, `rel`, `download`, `hrefLang`,
+ * `referrerPolicy`) e o `ref` dele, sem as de formulário (`type`, `form`,
+ * `formAction`). Desabilitado ou carregando, o elemento volta a ser um
+ * `<button>` desabilitado: o `ref` recebe o que estiver na tela.
  */
-export type ButtonProps = TextButtonProps | IconButtonProps;
+interface ButtonAnchorProps
+  extends
+    Omit<ComponentProps<"a">, "className" | "color" | "href" | "type" | "ref" | "children">,
+    Pick<ButtonPrimitive.Props, "render" | "nativeButton" | "focusableWhenDisabled"> {
+  /** Conteúdo do link: o rótulo. */
+  children?: ReactNode;
+  /**
+   * Destino: o botão vira o link do app (`linkRenderer` do kit), com a cara de
+   * botão e o papel de link. Desabilitado ou carregando, volta a ser um
+   * `<button>` desabilitado, que não navega. Com `render`, vale o `render`.
+   */
+  href: string;
+  /** Alvo do link. Em `_blank`, o link leva `rel="noopener noreferrer"`. */
+  target?: string;
+  /** Ref do `<a>` (do `<button>` desabilitado, quando volta a ser botão). */
+  ref?: Ref<HTMLAnchorElement>;
+  type?: never;
+  form?: never;
+  formAction?: never;
+}
+
+/**
+ * As props do Button sem `href`: o tamanho (com `icon`, exige `aria-label`:
+ * sem ele, não compila) e as props e o `ref` de `<button>`.
+ */
+export type ButtonProps = (TextButtonProps | IconButtonProps) & ButtonElementProps;
+
+/**
+ * As props do Button com `href`: as de `<a>` e o `ref` dele; as de formulário
+ * (`type`, `form`, `formAction`) não compilam.
+ */
+export type ButtonLinkProps = (TextButtonProps | IconButtonProps) & ButtonAnchorProps;
+
+// O que o corpo do Button lê, sem a separação por elemento do tipo público:
+// as props seguem ao Base UI (botão) ou ao `linkRenderer` (link) como vieram.
+type ButtonAnyProps = ButtonOwnProps &
+  Omit<ButtonPrimitive.Props, "className" | "color" | "disabled"> & {
+    size?: Responsive<ButtonSizeName>;
+    href?: string;
+    target?: string;
+  };
 
 // Quanto tempo o sucesso fica à vista; mora com o hook do sucesso.
 export { SUCCESS_VISIBLE_MS };
@@ -348,7 +400,9 @@ export type { ReasonTooltipProps };
  * @example
  * <Button variant="flat" color="primary" block={{ mobile: true }}>Salvar pedido</Button>
  */
-export function Button(allProps: ButtonProps) {
+export function Button(publicProps: ButtonProps | ButtonLinkProps) {
+  // O tipo público separa as props por elemento; o corpo as lê juntas.
+  const allProps = publicProps as ButtonAnyProps;
   // O padrão de tamanho nunca traz `icon` (o tipo da chave o exclui): o `icon`
   // fixo passa por fora de `useKitDefaults`. O por breakpoint (mesmo com
   // `icon`) passa por ele, que aplica a precedência (`{ mobile: v }` compõe).
@@ -590,7 +644,7 @@ interface ButtonSizeState {
 // `resolved` já vem com a precedência do `useKitDefaults` (o `{ mobile: v }`
 // composto com o padrão); o `fallback` é o padrão da peça.
 function useButtonSize(
-  props: ButtonProps,
+  props: ButtonAnyProps,
   resolved: Responsive<ButtonSizeName> | undefined,
   prependIcon: ReactNode,
   appendIcon: ReactNode,
