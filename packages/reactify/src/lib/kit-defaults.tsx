@@ -322,7 +322,7 @@ export interface KitComponentDefaults {
   >;
   ListItem: PickDefaults<ListItemProps, "density" | "className" | "classNames">;
   Markdown: PickDefaults<MarkdownProps, "externalLinks" | "className" | "classNames" | "slots">;
-  Metric: PickDefaults<MetricProps, "className" | "classNames">;
+  Metric: PickDefaults<MetricProps, "className" | "classNames" | "slots">;
   /**
    * A navegação por config da `Drawer`. O `submenu` vale quando a `Drawer`
    * não recebe o dela (nem o tem na chave `Drawer`).
@@ -707,7 +707,7 @@ const valueKeys: ValueKeys = {
   TableFilters: { collapse: false, fieldColumns: false },
   Tabs: { variant: false, keepMounted: false, direction: false, align: false },
   Timing: { debounce: false, success: false },
-  Toast: {},
+  Toast: { headingLevel: false },
   Tooltip: { delay: false, align: false },
   TruncatedText: {},
 };
