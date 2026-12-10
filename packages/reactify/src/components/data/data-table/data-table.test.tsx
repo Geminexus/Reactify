@@ -487,7 +487,9 @@ function OrdersHarness({
   onChange,
   slots,
   selection,
+  classNames,
 }: {
+  classNames?: DataTableProps<OrderRow>["classNames"];
   start: TableState;
   onChange?: (state: TableState) => void;
   slots?: DataTableProps<OrderRow>["slots"];
@@ -503,6 +505,7 @@ function OrdersHarness({
       query={successQuery}
       empty={{ title: "Nenhum pedido ainda" }}
       slots={slots}
+      classNames={classNames}
       selection={selection}
       state={state}
       onStateChange={(next) => {
@@ -575,6 +578,19 @@ describe("DataTable: itens por página", () => {
       { from: 11, to: 20, total: 40, page: 2, pageCount: 4, selected: 1, filters: 0 },
       expect.any(Function),
     );
+  });
+
+  it("slots.summary nulo, sem mais nada na faixa, não monta a faixa do topo", () => {
+    const { container } = render(
+      <OrdersHarness
+        start={{ page: 1, pageSize: 10, filters: {} }}
+        slots={{ summary: null }}
+        classNames={{ summary: "faixa-topo" }}
+      />,
+    );
+
+    expect(screen.queryByText("40 itens")).not.toBeInTheDocument();
+    expect(container.querySelector(".faixa-topo")).toBeNull();
   });
 
   it("slots.pageInfo como nó troca o intervalo do rodapé", () => {

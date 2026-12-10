@@ -321,6 +321,9 @@ export function TableView<R extends RowData>({
       return next;
     });
 
+  const hasSummary =
+    summary !== null && summary !== undefined && summary !== false && summary !== "";
+
   return (
     <div ref={setView} className="flex flex-col gap-3">
       {(opens || selectable || hasActions) &&
@@ -336,29 +339,32 @@ export function TableView<R extends RowData>({
             />
           )),
         )}
-      <div
-        className={cn(
-          "flex min-h-8 flex-wrap items-center justify-between gap-2",
-          classNames?.summary,
-        )}
-      >
-        {loading ? (
-          <SkeletonBlock aria-hidden className="h-4 w-24" />
-        ) : (
-          <div className="flex flex-wrap items-center gap-x-1">
-            <div className="text-meta text-muted-foreground tabular-nums">{summary}</div>
-            {selectFiltered && <SelectFilteredButton {...selectFiltered} />}
-          </div>
-        )}
-        {columnVisibility && (
-          <ColumnMenu
-            columns={columns}
-            hidden={hidden}
-            onHiddenChange={onHiddenChange}
-            lockedId={lockedId}
-          />
-        )}
-      </div>
+      {/* Sem resumo, sem "selecionar todos" e sem menu de colunas, a faixa não monta. */}
+      {(loading || hasSummary || selectFiltered || columnVisibility) && (
+        <div
+          className={cn(
+            "flex min-h-8 flex-wrap items-center justify-between gap-2",
+            classNames?.summary,
+          )}
+        >
+          {loading ? (
+            <SkeletonBlock aria-hidden className="h-4 w-24" />
+          ) : (
+            <div className="flex flex-wrap items-center gap-x-1">
+              <div className="text-meta text-muted-foreground tabular-nums">{summary}</div>
+              {selectFiltered && <SelectFilteredButton {...selectFiltered} />}
+            </div>
+          )}
+          {columnVisibility && (
+            <ColumnMenu
+              columns={columns}
+              hidden={hidden}
+              onHiddenChange={onHiddenChange}
+              lockedId={lockedId}
+            />
+          )}
+        </div>
+      )}
       {/* A barra fica fora da rolagem para cobrir a largura visível, e em
           posição absoluta: aparecer e sumir não muda a altura de nada. */}
       <div className="relative">
