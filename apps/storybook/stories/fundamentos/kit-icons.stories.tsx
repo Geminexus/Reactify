@@ -66,6 +66,8 @@ const roles = {
   trendFlat: "Sem variação (Metric).",
   forbidden: "Sem acesso (QueryState).",
   hint: "Ajuda de uma coluna, com o texto num tooltip (DataTable).",
+  user: "Reserva do Avatar sem imagem nem nome.",
+  image: "Reserva da Image sem src ou com erro.",
 } satisfies Record<KitIconName, string>;
 
 function IconTable() {

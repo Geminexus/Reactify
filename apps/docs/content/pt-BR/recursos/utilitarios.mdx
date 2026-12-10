@@ -26,6 +26,7 @@ O que o kit usa por dentro e serve ao app sai de um lugar só: `@geminexus/react
 | Erro e navegação                                      | `errorStatus`, `errorDetail`, `findActiveNavId`                                                                     |
 | Classes e movimento                                   | `cn`, `listItemPresence`                                                                                            |
 | Rolagem e casca                                       | `useInView`, `useShellGeometry`                                                                                     |
+| Nome e rede                                           | `initials`, `useOnline`                                                                                             |
 
 ## Máscaras
 
@@ -78,3 +79,8 @@ Sem `fields`, o motor lê as propriedades do item. Ele devolve a página (`items
 
 - **`useInView(alvo, { rootMargin, threshold, once, enabled, onChange })`**: se o elemento está na área visível do rolador da casca (o `main`, ou a tela fora dela). Renderiza só quando vira, e alvos com as mesmas opções dividem um observer. É a base da rolagem infinita da `List`.
 - **`useShellGeometry()`**: `scroller` (o `main` que rola, ou `null` quando é o documento), `scrollMode`, `insets` (o que a app bar, a `BottomNav` e a área segura cobrem, em px), `inShell` e `scrollToTop()` (suave, instantâneo com movimento reduzido). Os mesmos números estão no CSS como `--shell-top`, `--shell-bottom`, `--shell-left` e `--shell-right`.
+
+## Nome e rede
+
+- **`initials(nome, locale, { max })`**: a primeira letra da primeira e da última palavra, em caixa alta no `locale` (`initials("Maria da Silva", "pt-BR")` dá `"MS"`; `max: 1` dá só `"M"`). Pula o que não é letra nem número e conta grafemas.
+- **`useOnline()`**: `true` com rede, pelo `navigator.onLine` e pelos eventos `online` e `offline`. No servidor e antes de hidratar, `true`. Não diz se o servidor responde: falha de requisição é do `QueryState`.

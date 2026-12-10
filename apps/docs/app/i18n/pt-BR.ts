@@ -504,6 +504,8 @@ export const ptBR: SiteMessages = {
         trendFlat: "Sem variação (Metric).",
         forbidden: "Sem acesso (QueryState).",
         hint: "Ajuda de um rótulo, num tooltip: hint da coluna da DataTable.",
+        user: "Reserva do Avatar sem imagem nem nome.",
+        image: "Reserva da Image sem src ou com erro.",
       },
     },
     motion: { token: "Token", value: "Valor" },

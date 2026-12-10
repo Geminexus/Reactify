@@ -24,6 +24,7 @@ import {
   FileIcon,
   FilterXIcon,
   FunnelIcon,
+  ImageIcon,
   InfoIcon,
   Loader2Icon,
   LockIcon,
@@ -38,6 +39,7 @@ import {
   Trash2Icon,
   TriangleAlertIcon,
   UploadIcon,
+  UserIcon,
   XIcon,
 } from "lucide-react";
 
@@ -152,6 +154,10 @@ export const kitIconNames = [
   "forbidden",
   /** Ajuda de um rótulo, com o texto num tooltip: `hint` da coluna da DataTable. */
   "hint",
+  /** Reserva do Avatar sem imagem nem nome. */
+  "user",
+  /** Reserva da Image sem src ou com erro. */
+  "image",
 ] as const;
 
 /** O papel de um ícone do kit (um dos `kitIconNames`). */
@@ -211,4 +217,6 @@ export const defaultIcons: KitIcons = {
   trendFlat: <MinusIcon aria-hidden />,
   forbidden: <LockIcon aria-hidden />,
   hint: <CircleHelpIcon aria-hidden />,
+  user: <UserIcon aria-hidden />,
+  image: <ImageIcon aria-hidden />,
 };
