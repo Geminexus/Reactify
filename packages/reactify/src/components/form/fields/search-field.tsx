@@ -1,0 +1,333 @@
+import { useMemo, useRef, type ReactElement, type ReactNode, type Ref } from "react";
+import { Autocomplete as AutocompletePrimitive } from "@base-ui/react";
+
+import type {
+  FieldConfig,
+  FieldRendererProps,
+  SearchItem,
+  SearchItemNativeProps,
+  SearchItemState,
+} from "../field-types";
+import { useConventionalField, type ConventionalProps } from "./conventional";
+import { FieldBox, fieldBoxStyle, FieldFrame, labelId, useFieldClassNames } from "./field-frame";
+import { groupEntries, SearchPopup, type SearchEntry } from "./search-options";
+import {
+  emptyMessage,
+  hasLabel,
+  hasPopupContent,
+  popupControlsOf,
+  searchCommit,
+  searchInputProps,
+  useAnnounceCount,
+  useSearchOpen,
+  useSearchQuery,
+  useVisibleEntries,
+} from "./search-field-state";
+import { Input } from "../../../primitives/input";
+import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useKit } from "../../../lib/kit-provider";
+
+export type SearchFieldConfig = Extract<FieldConfig, { type: "search" }>;
+
+/** O que só o `SearchField` (fora do `FormBuilder`) passa ao renderizador. */
+interface SearchFieldExtras {
+  /** Enter sem sugestão destacada, com o texto aparado e não vazio. */
+  onSubmit?: (text: string) => void;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  openOnFocus?: boolean;
+  /** Campo solto: escolher sugestão sem `onSelect` nem `onSubmit` avisa em dev. */
+  standalone?: boolean;
+}
+
+/**
+ * Busca de texto livre com sugestões, sobre o `Autocomplete` do Base UI. O
+ * texto digitado é o valor e a busca: Enter sem sugestão destacada chama
+ * `onSubmit` (no `FormBuilder`, envia o formulário). As sugestões são atalhos:
+ * com `href`, o item é o link (`linkRenderer`); sem, `onSelect(item)`; sem
+ * `onSelect`, o texto da sugestão preenche o campo e vai ao `onSubmit`. O
+ * texto nunca é reescrito ao fechar o painel nem ao escolher.
+ *
+ * O painel abre só com algo a mostrar (sugestões, cabeçalho ou rodapé,
+ * "Buscando…" com `loading`, ou o vazio padrão com texto e `onSubmit`) e se
+ * ancora na moldura inteira. `onQueryChange` sai depois da pausa na digitação
+ * (`debounce`, ou `KitDefaults.SearchField.debounce`, 250 ms); o texto vazio e
+ * o Limpar saem na hora, e o Enter cancela o pendente.
+ *
+ * Partes: as da chave `Field` e as próprias (`searchFieldParts`, chave
+ * `SearchField`): `popup`, `popupHeader`, `popupFooter`, `group` (o rótulo de
+ * cada grupo), `option` e `empty`. A sugestão tem 44px de altura mínima
+ * abaixo de `md` e 32px a partir dele.
+ *
+ * Interno: usado pelo `FormBuilder` e pelo `SearchField`.
+ *
+ * @internal
+ */
+export function SearchFieldRenderer({
+  config,
+  id,
+  value,
+  onChange,
+  onBlur,
+  inputRef,
+  error,
+  disabled,
+  readonly,
+  required,
+  className,
+  rootProps,
+  onSubmit,
+  open: openProp,
+  onOpenChange,
+  openOnFocus = false,
+  standalone = false,
+}: FieldRendererProps<SearchFieldConfig> & SearchFieldExtras) {
+  const { messages, icons } = useKit();
+  const classNames = useFieldClassNames(config.classNames);
+  // As classes, o `slotProps` e a pausa da chave `SearchField`, sob os da config.
+  const defaults = useKitDefaults("SearchField", {
+    className,
+    classNames: config.classNames,
+    slotProps: config.slotProps,
+    debounce: config.debounce,
+  });
+  const own = defaults.classNames;
+  const where = `SearchField "${config.name}"`;
+  const text = typeof value === "string" ? value : "";
+  const loading = !!config.loading;
+  const box = useRef<HTMLDivElement>(null);
+  const localInput = useRef<HTMLInputElement>(null);
+  const actions = useRef<AutocompletePrimitive.Root.Actions | null>(null);
+  const highlighted = useRef<SearchEntry | undefined>(undefined);
+  const { query, changeText, cancelPending } = useSearchQuery(config, onChange, defaults.debounce);
+  const clearText = () => changeText("");
+
+  const visible = useVisibleEntries(config, text, where);
+
+  const popupControls = popupControlsOf(text, actions, clearText, localInput);
+  const close = popupControls.close;
+  const emptyText = emptyMessage(messages, loading, text, !!onSubmit);
+  const panel = useSearchOpen({
+    open: openProp,
+    defaultOpen: !!config.defaultOpen,
+    onOpenChange,
+    openOnFocus,
+    blocked: readonly || disabled,
+    hasContent:
+      visible.length > 0 || emptyText !== undefined || hasPopupContent(config, popupControls),
+    box,
+    input: localInput,
+  });
+  const open = panel.open;
+
+  useAnnounceCount(open && !loading && query !== "", visible.length);
+
+  const { choose, onKeyDown } = searchCommit({
+    config,
+    onChange,
+    onSubmit,
+    standalone,
+    where,
+    close,
+    closePanel: panel.close,
+    cancelPending,
+    canPick: () => open && highlighted.current !== undefined,
+  });
+
+  const labelled = hasLabel(config.label);
+
+  return (
+    <FieldFrame
+      id={id}
+      label={config.label}
+      labelMode={labelled ? "control" : "none"}
+      hint={config.hint}
+      error={error}
+      required={required}
+      disabled={disabled}
+      className={defaults.className}
+      classNames={classNames}
+      slotProps={defaults.slotProps}
+      rootProps={rootProps}
+    >
+      <FieldBox
+        ref={box}
+        {...fieldBoxStyle(config)}
+        // A lupa por padrão; `null` a tira.
+        prependIcon={config.prependIcon === undefined ? icons.search : config.prependIcon}
+        loading={loading}
+        readonly={readonly}
+        disabled={disabled}
+        open={open}
+        onClear={(config.clearable ?? true) && !readonly && text !== "" ? clearText : undefined}
+        className={classNames?.box}
+      >
+        <AutocompletePrimitive.Root
+          items={groupEntries(visible) as readonly SearchEntry[]}
+          // Sem filtro do Base UI: as sugestões vêm filtradas (pelo app ou pelo kit).
+          mode="none"
+          value={text}
+          onValueChange={(next, details) => {
+            // O preenchimento ao escolher é do kit (`choose`), nunca do Base UI.
+            if (details.reason !== "item-press") changeText(next);
+          }}
+          open={open}
+          onOpenChange={panel.handleOpenChange}
+          openOnInputClick
+          autoHighlight={false}
+          actionsRef={actions}
+          onItemHighlighted={(entry: SearchEntry | undefined) => {
+            highlighted.current = entry;
+          }}
+          itemToStringValue={(entry: SearchEntry) => entry.text}
+          inputRef={inputRef as Ref<HTMLInputElement>}
+          readOnly={readonly}
+          disabled={disabled}
+        >
+          <AutocompletePrimitive.Input
+            render={<Input />}
+            ref={localInput}
+            {...searchInputProps({
+              id,
+              config,
+              loading,
+              labelled,
+              required,
+              error,
+              className: classNames?.control,
+              messages,
+            })}
+            onKeyDown={onKeyDown}
+            onFocus={panel.onFocus}
+            onBlur={() => {
+              panel.onBlur();
+              onBlur();
+            }}
+          />
+          <SearchPopup
+            config={config}
+            anchor={box}
+            inputRef={localInput}
+            controls={popupControls}
+            empty={emptyText}
+            classNames={own}
+            labelledBy={labelled ? labelId(id) : undefined}
+            label={labelled ? undefined : messages.search}
+            query={query}
+            listItem={defaults.slotProps?.listItem}
+            onChoose={choose}
+            onFollowLink={close}
+          />
+        </AutocompletePrimitive.Root>
+      </FieldBox>
+    </FieldFrame>
+  );
+}
+
+type SearchItemsProps<T> = {
+  /** Sugestões. Texto puro serve como sugestão de busca. */
+  items?: readonly T[];
+  /** Escolha de uma sugestão sem `href`. Sem ele, a sugestão preenche o campo e vai ao `onSubmit`. */
+  onSelect?: (item: T) => void;
+  /** Desenha o conteúdo de cada sugestão; o papel de opção e o teclado seguem do campo. */
+  renderItem?: (item: T, state: SearchItemState) => ReactNode;
+  /** Atributos e eventos de cada sugestão. */
+  itemProps?: (item: T) => SearchItemNativeProps;
+  /** `false` (padrão): os itens como vieram. `true`: o kit filtra pelo texto, sem caixa nem acento. */
+  filter?: boolean | ((item: T, query: string) => boolean);
+} & ([T] extends [SearchItem | string]
+  ? { render?: never }
+  : {
+      /** Converte o registro do app na sugestão (o mesmo conversor da `List`). */
+      render: (item: T) => SearchItem;
+    });
+
+/**
+ * Props do `SearchField`. `T` é o item de `items`: `SearchItem`, texto ou o
+ * registro do app, com `render` convertendo. O valor é o texto (limpar
+ * entrega `undefined`).
+ */
+export type SearchFieldProps<T = SearchItem | string> = Omit<
+  ConventionalProps<SearchFieldConfig, string | null>,
+  "label" | "items" | "onSelect" | "renderItem" | "itemProps" | "filter" | "onSubmit"
+> &
+  SearchItemsProps<T> & {
+    /** Rótulo visível. Sem ele, o nome acessível é `messages.search` ("Buscar"). */
+    label?: ReactNode;
+    /**
+     * Enter sem sugestão destacada, com o texto aparado e não vazio. Com ele, o
+     * Enter não envia o `<form>` em volta.
+     */
+    onSubmit?: (text: string) => void;
+    /** Painel aberto (controlado); abre de fato só com algo a mostrar. */
+    open?: boolean;
+    /** Chamado a cada pedido de abrir ou fechar (digitação, ↓, Esc, clique fora). */
+    onOpenChange?: (open: boolean) => void;
+    /** Abre ao receber foco (pelo Tab também). Padrão `false`: abre no toque, na digitação e na ↓. */
+    openOnFocus?: boolean;
+  };
+
+/**
+ * Campo de busca com sugestões fora do `FormBuilder`: o texto digitado é a
+ * busca (Enter chama `onSubmit`) e as sugestões são atalhos. Com o painel,
+ * `loading`, Limpar e a lupa de padrão; o conteúdo das sugestões e de onde
+ * elas vêm ficam com o app (`items`, `onQueryChange`, `loading`).
+ *
+ * @example
+ * <SearchField onSubmit={(text) => navigate(`/busca?q=${encodeURIComponent(text)}`)} />
+ */
+export function SearchField<T = SearchItem | string>(props: SearchFieldProps<T>): ReactElement {
+  const {
+    items,
+    render: toItem,
+    onSelect,
+    renderItem,
+    itemProps,
+    filter,
+    onSubmit,
+    open,
+    onOpenChange,
+    openOnFocus,
+    ...rest
+  } = props as SearchFieldProps<T> & { render?: (item: T) => SearchItem };
+  // O registro do app vira sugestão; a escolha devolve o registro.
+  const { converted, origin } = useMemo(() => {
+    const map = new Map<SearchItem | string, T>();
+    if (!items || !toItem)
+      return { converted: items as readonly (SearchItem | string)[], origin: map };
+    const list = items.map((item) => {
+      const next = toItem(item);
+      map.set(next, item);
+      return next;
+    });
+    return { converted: list, origin: map };
+  }, [items, toItem]);
+  const back = (item: SearchItem | string): T => (toItem ? origin.get(item) : item) as T;
+  const field = useConventionalField<SearchFieldConfig, string | null>(
+    "search",
+    {
+      ...rest,
+      items: converted,
+      onSelect: onSelect && ((item: SearchItem | string) => onSelect(back(item))),
+      renderItem:
+        renderItem &&
+        ((item: SearchItem | string, state: SearchItemState) => renderItem(back(item), state)),
+      itemProps: itemProps && ((item: SearchItem | string) => itemProps(back(item))),
+      filter:
+        typeof filter === "function"
+          ? (item: SearchItem | string, query: string) => filter(back(item), query)
+          : filter,
+    } as ConventionalProps<SearchFieldConfig, string | null>,
+    null,
+  );
+  return (
+    <SearchFieldRenderer
+      {...field}
+      onSubmit={onSubmit}
+      open={open}
+      onOpenChange={onOpenChange}
+      openOnFocus={openOnFocus}
+      standalone
+    />
+  );
+}
