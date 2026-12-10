@@ -460,6 +460,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `CurrencyField` | Dinheiro no formato do `locale`, com a moeda do `KitProvider`; o valor vai como número puro, e vazio vai como `undefined`. | `@geminexus/reactify` |
 | `DataTable` | Tabela por configuração de colunas: ordena, filtra, busca e pagina sozinha ou pelo servidor, marca linhas para ações em lote e vira cartões no celular. | `@geminexus/reactify` |
 | `DateField` | Uma data ou um intervalo, digitado na máscara do `locale` ou escolhido no calendário, com limites, dias bloqueados e feriados. Serve solto ou no `FormBuilder`, pelo `type: "date"`. | `@geminexus/reactify` |
+| `DescriptionList` | Pares de rótulo e valor em texto, como os dados de um pedido ou de um cliente, em linha ou empilhados pela largura da própria lista. | `@geminexus/reactify` |
 | `Dialog` | Diálogo modal com título, corpo que rola e rodapé de ações. Abre pelo gatilho sem estado no app, vira bottom sheet no celular e pergunta antes de perder o que foi digitado. | `@geminexus/reactify` |
 | `Drawer` | O painel lateral da casca: permanente, rail ou temporário, com a navegação por config ou um conteúdo livre. | `@geminexus/reactify` |
 | `FileField` | Arquivos por arrastar e soltar ou pelo seletor, com tipo, tamanho e quantidade conferidos, o envio de cada um com progresso e os anexos que já estão no servidor. Serve solto ou no `FormBuilder`, pelo `type: "file"`. | `@geminexus/reactify` |
@@ -705,6 +706,16 @@ import { DataTable } from "@geminexus/reactify";
 import { DateField } from "@geminexus/reactify";
 
 <DateField label="Data de entrega" defaultValue={new Date(2026, 11, 15)} />
+```
+
+#### DescriptionList
+
+```tsx
+import { DescriptionList } from "@geminexus/reactify";
+
+<DescriptionList
+  items={[{ label: "Cliente", value: "Ana Souza" }, { label: "Total", value: "R$ 182,40" }]}
+/>
 ```
 
 #### Dialog
