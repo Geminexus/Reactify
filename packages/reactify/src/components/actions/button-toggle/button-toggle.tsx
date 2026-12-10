@@ -1,6 +1,8 @@
 import {
+  useCallback,
   useId,
   useLayoutEffect,
+  useRef,
   useState,
   type ComponentProps,
   type ReactNode,
@@ -36,7 +38,7 @@ import { IconSlot } from "../../../lib/icon-slot";
 import { warnOnce } from "../../../lib/dev-warning";
 import { disabledReasonText } from "../../../lib/disabled-reason";
 import { useToggleGroupValue } from "../../../lib/use-toggle-group-value";
-import { overflowsInline, useOverflowEdges } from "../../../hooks/use-overflow-edges";
+import { useScrollRegion } from "../../../lib/use-scroll-region";
 import {
   roundedClass,
   type KitColor,
@@ -90,12 +92,12 @@ export const buttonToggleStates = [
   { part: "item", attr: "data-pressed", when: "Item escolhido." },
   { part: "item", attr: "data-disabled", when: "Item bloqueado (`disabled` do item ou do grupo)." },
   {
-    part: "root",
+    part: ["root", "track"],
     attr: "data-scroll-start",
     when: "Os itens não cabem e há item escondido antes da vista (o trilho rola).",
   },
   {
-    part: "root",
+    part: ["root", "track"],
     attr: "data-scroll-end",
     when: "Os itens não cabem e há item escondido depois da vista (o trilho rola).",
   },
@@ -210,13 +212,11 @@ const trackGapClasses: Record<ButtonToggleVariant, string> = {
 };
 
 // Quando os itens não cabem, o trilho rola na horizontal (como as Tabs e a
-// Stepper), sem barra, e esmaece a ponta que esconde itens: nada some em
-// silêncio. Os atributos `data-scroll-*` ficam na moldura (a raiz, que traz o
-// `group/toggle-group`), por isso as variantes leem o grupo e não o próprio
-// trilho. A faixa que rola corta o que passa dela, então o foco de todo item
-// entra para dentro.
-const scrollClass =
-  "no-scrollbar flex min-w-0 items-center overflow-x-auto overscroll-x-contain [--fade-end:0px] [--fade-start:0px] group-data-scroll-start/toggle-group:[--fade-start:--spacing(6)] group-data-scroll-end/toggle-group:[--fade-end:--spacing(6)] [mask-image:linear-gradient(to_right,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)]";
+// Stepper), sem barra, e esmaece a ponta que esconde itens pelo mecanismo
+// único (`useScrollRegion`): nada some em silêncio. Os `data-scroll-*` ficam
+// no trilho e também na moldura (a raiz, estado público). A faixa que rola
+// corta o que passa dela, então o foco de todo item entra para dentro.
+const scrollClass = "no-scrollbar flex min-w-0 items-center overflow-x-auto overscroll-x-contain";
 
 // O fio em volta corta o canto dos itens; cada item depois do primeiro
 // desenha o divisor à esquerda.
@@ -225,20 +225,6 @@ const itemClasses: Record<ButtonToggleVariant, string> = {
   tonal: "",
   text: "",
 };
-
-/**
- * Traz o item marcado à vista dentro do grupo que rola, sem rolar a página
- * (o `scrollIntoView` rolaria a página na montagem).
- */
-function revealPressed(group: HTMLElement) {
-  if (!overflowsInline(group)) return;
-  const pressed = group.querySelector("[data-pressed]");
-  if (!pressed) return;
-  const view = group.getBoundingClientRect();
-  const item = pressed.getBoundingClientRect();
-  if (item.left < view.left) group.scrollBy({ left: item.left - view.left });
-  else if (item.right > view.right) group.scrollBy({ left: item.right - view.right });
-}
 
 // No trilho `tonal`, o item fica 2px para dentro (o `p-0.5`): o raio dele é o
 // do grupo menos 2px, para os cantos ficarem paralelos.
@@ -373,7 +359,7 @@ function ButtonToggleButton({
  *
  * Quando os itens não cabem na largura, o trilho de dentro rola na horizontal
  * e esmaece a ponta que esconde itens (`data-scroll-start`, `data-scroll-end`,
- * na raiz), sem apagar a borda da moldura; o
+ * na raiz e no trilho), sem apagar a borda da moldura; o
  * item marcado entra à vista ao montar e a cada troca.
  *
  * `variant`, `color`, `rounded` e `density` aceitam padrão pelo `KitProvider`
@@ -409,8 +395,20 @@ export function ButtonToggle(allProps: ButtonToggleProps) {
   } = useKitDefaults("ButtonToggle", allProps, { density: SUBTREE_DENSITY });
   // O trilho é quem rola: a medida do estouro sai dele, e o `ref` de quem usa
   // fica na raiz (a moldura).
-  const [track, setTrack] = useState<HTMLDivElement | null>(null);
-  const { edges, measure } = useOverflowEdges(track, items);
+  // Não vira parada de Tab: os itens já são focáveis.
+  const {
+    regionProps: { ref: setRegion, className: regionClass, ...regionData },
+    edges,
+    reveal,
+  } = useScrollRegion({ content: items, focusable: false });
+  const [track, setTrackNode] = useState<HTMLDivElement | null>(null);
+  const setTrack = useCallback(
+    (node: HTMLDivElement | null) => {
+      setTrackNode(node);
+      setRegion(node);
+    },
+    [setRegion],
+  );
   // As de forma sem breakpoint: objeto avisa em dev e fica no padrão.
   const accepted = buttonToggleResponsiveProps;
   const variant = withoutBreakpoints(variantProp, "ButtonToggle.variant", accepted) ?? "outlined";
@@ -444,10 +442,17 @@ export function ButtonToggle(allProps: ButtonToggleProps) {
     }
   }
 
+  // O marcado entra à vista rolando só o trilho, nunca a página: na montagem
+  // de uma vez (`instant`) e, a cada troca, com a rolagem do CSS (suave, ou
+  // sem animação com movimento reduzido).
   const pressedKey = selected.join("\n");
+  const revealed = useRef(false);
   useLayoutEffect(() => {
-    if (track) revealPressed(track);
-  }, [track, pressedKey]);
+    const pressed = track?.querySelector("[data-pressed]");
+    if (!pressed) return;
+    reveal(pressed, { instant: !revealed.current });
+    revealed.current = true;
+  }, [track, pressedKey, reveal]);
 
   return (
     <ToggleGroup
@@ -471,13 +476,11 @@ export function ButtonToggle(allProps: ButtonToggleProps) {
       )}
     >
       <div
+        {...regionData}
         ref={setTrack}
         data-slot="button-toggle-track"
-        onScroll={(event) => {
-          measure();
-          onScroll?.(event);
-        }}
-        className={cn(scrollClass, trackGapClasses[variant], classNames?.track)}
+        onScroll={onScroll}
+        className={cn(regionClass, scrollClass, trackGapClasses[variant], classNames?.track)}
       >
         {items.map((item) => (
           <ButtonToggleButton

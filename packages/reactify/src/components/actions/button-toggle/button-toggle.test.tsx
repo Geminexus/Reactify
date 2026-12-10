@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { renderToString } from "react-dom/server";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -177,6 +177,33 @@ describe("ButtonToggle rolagem", () => {
     const root = screen.getByRole("group", { name: "Período" });
     expect(root).not.toHaveAttribute("data-scroll-start");
     expect(root).toHaveAttribute("data-scroll-end");
+  });
+
+  it("o marcado entra à vista na montagem sem animar e, depois, pelo CSS (suave)", async () => {
+    stubTrack(0);
+    // Trilho de 0 a 100 e itens de 100px lado a lado.
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: Element,
+    ) {
+      const index = [...(this.parentElement?.children ?? [])].indexOf(this);
+      const left = this.getAttribute("data-slot") === "button-toggle-track" ? 0 : 100 * index;
+      return DOMRect.fromRect({ x: left, y: 0, width: 100, height: 0 });
+    });
+    // O jsdom não implementa a rolagem programática: troca e devolve o método.
+    const originalScrollBy = HTMLElement.prototype.scrollBy;
+    onTestFinished(() => {
+      HTMLElement.prototype.scrollBy = originalScrollBy;
+    });
+    const scrollBy = vi.fn();
+    HTMLElement.prototype.scrollBy = scrollBy;
+    const user = userEvent.setup();
+    render(<ButtonToggle label="Período" items={items} defaultValue={["90"]} />);
+
+    expect(scrollBy).toHaveBeenLastCalledWith({ left: 200, behavior: "instant" });
+
+    await user.click(screen.getByRole("button", { name: "30 dias" }));
+
+    expect(scrollBy).toHaveBeenLastCalledWith({ left: 100 });
   });
 
   it("o trilho contém os itens e recebe classNames.track", () => {
