@@ -7,6 +7,7 @@ import { FileFieldRenderer } from "./fields/file-field";
 import { NumberFieldRenderer } from "./fields/number-field";
 import { OtpFieldRenderer } from "./fields/otp-field";
 import { RadioFieldRenderer } from "./fields/radio-field";
+import { SearchFieldRenderer } from "./fields/search-field";
 import { SecretFieldRenderer } from "./fields/secret-field";
 import { SelectFieldRenderer } from "./fields/select-field";
 import { SliderFieldRenderer } from "./fields/slider-field";
@@ -29,6 +30,7 @@ export const fieldRegistry = {
   otp: OtpFieldRenderer,
   select: SelectFieldRenderer,
   autocomplete: AutocompleteFieldRenderer,
+  search: SearchFieldRenderer,
   checkbox: CheckboxFieldRenderer,
   switch: SwitchFieldRenderer,
   radio: RadioFieldRenderer,

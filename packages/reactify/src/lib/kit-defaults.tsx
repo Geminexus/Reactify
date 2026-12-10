@@ -53,6 +53,8 @@ import type {
   FileFieldPart,
   OtpFieldPart,
   RadioFieldPart,
+  SearchFieldPart,
+  SearchFieldSlotProps,
   SelectFieldPart,
   SelectFieldSlotProps,
   SliderFieldPart,
@@ -338,6 +340,17 @@ export interface KitComponentDefaults {
     ScrollRowProps,
     "arrows" | "swipe" | "step" | "snap" | "centerActive" | "gap" | "className" | "classNames"
   >;
+  /**
+   * A busca: a pausa do `onQueryChange` (`debounce`, padrão 250 ms), as
+   * classes da raiz e das partes próprias e o `slotProps` (o `ListItem` da
+   * sugestão e o `popover` da moldura).
+   */
+  SearchField: {
+    debounce?: number;
+    className?: string;
+    classNames?: ClassNames<SearchFieldPart>;
+    slotProps?: SlotProps<SearchFieldSlotProps>;
+  };
   /** As partes próprias do select e o `slotProps` dele (o `ListItem` da opção e o `popover` da moldura). */
   SelectField: {
     classNames?: ClassNames<SelectFieldPart>;
@@ -481,6 +494,7 @@ type KitComponentWithoutHide =
   | "OtpField"
   | "Popover"
   | "RadioField"
+  | "SearchField"
   | "SelectField"
   | "SliderField"
   | "SwitchField"
@@ -627,6 +641,7 @@ const valueKeys: ValueKeys = {
     centerActive: false,
     gap: false,
   },
+  SearchField: { debounce: false },
   SelectField: {},
   Skeleton: { density: "scalar" },
   SliderField: {},

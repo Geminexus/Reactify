@@ -64,6 +64,7 @@ export const componentCategories: Readonly<Record<string, ComponentGroupId>> = {
   DateField: "formulario",
   SelectField: "formulario",
   AutocompleteField: "formulario",
+  SearchField: "formulario",
   RadioField: "formulario",
   CheckboxField: "formulario",
   SwitchField: "formulario",

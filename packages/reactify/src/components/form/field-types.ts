@@ -1,4 +1,10 @@
-import type { ComponentPropsWithoutRef, ComponentType, ReactNode, Ref } from "react";
+import type {
+  ComponentPropsWithoutRef,
+  ComponentType,
+  HTMLAttributes,
+  ReactNode,
+  Ref,
+} from "react";
 import type { FieldValues, Path } from "react-hook-form";
 
 import type { KitDensity, KitRounded } from "../../foundations/vocabulary";
@@ -96,6 +102,33 @@ export const autocompleteFieldStates = [
   { part: "option", attr: "data-selected", when: "A opção está no valor do campo." },
   { part: "option", attr: "data-disabled", when: "A opção não se escolhe (`disabled`)." },
 ] as const satisfies readonly StateAttribute<AutocompleteFieldPart>[];
+
+/**
+ * Partes próprias do `search` (chave `SearchField`): o painel de sugestões
+ * (`popup`), o cabeçalho e o rodapé dele (`popupHeader`, `popupFooter`), o
+ * rótulo de cada grupo (`group`), cada sugestão (`option`) e o texto do
+ * painel sem sugestões (`empty`).
+ */
+export const searchFieldParts = [
+  "popup",
+  "popupHeader",
+  "popupFooter",
+  "group",
+  "option",
+  "empty",
+] as const;
+export type SearchFieldPart = (typeof searchFieldParts)[number];
+
+/** Os `data-*` próprios da busca, além dos de todo campo (`fieldStates`). */
+export const searchFieldStates = [
+  { part: "box", attr: "data-open", when: "O painel de sugestões está aberto." },
+  {
+    part: "popup",
+    attr: "data-empty",
+    when: "O painel está sem sugestões (o vazio, o “Buscando…” ou só o cabeçalho e o rodapé).",
+  },
+  { part: "option", attr: "data-disabled", when: "A sugestão não se escolhe (`disabled`)." },
+] as const satisfies readonly StateAttribute<FieldPart | SearchFieldPart>[];
 
 /** Partes próprias da `date` (chave `DateField`): o popover e o calendário dentro dele. */
 export const dateFieldParts = ["popup", "calendar"] as const;
@@ -331,6 +364,55 @@ interface PopupContentConfig {
   popupHeader?: FieldPopupContent;
   /** Fixo no pé do painel, abaixo da lista. Mesmo teclado do `popupHeader`. */
   popupFooter?: FieldPopupContent;
+}
+
+/**
+ * Uma sugestão do `search`. Rótulo em nó pede `textValue`.
+ *
+ * @example { id: "p1", label: "Caneca esmaltada", description: "Cozinha", href: "/produtos/p1" }
+ */
+export interface SearchItem {
+  /** Chave estável. */
+  id: string;
+  label: ReactNode;
+  /**
+   * O texto da sugestão: nome acessível, destaque do termo e o que vai ao
+   * campo no preenchimento. Padrão: o `label`, se for texto.
+   */
+  textValue?: string;
+  /** Linha de apoio sob o rótulo. */
+  description?: ReactNode;
+  /** Ícone, avatar ou capa à frente. */
+  media?: ReactNode;
+  /** A sugestão leva a outra página: o item vira o link do `linkRenderer`. */
+  href?: string;
+  /** Grupo: os do mesmo `group` ficam juntos, com o nome, na ordem da primeira aparição. */
+  group?: string;
+  /** Não se escolhe; texto é o motivo, mostrado e lido junto do item. */
+  disabled?: boolean | string;
+}
+
+/** O que o `renderItem` do `search` recebe além do item. */
+export interface SearchItemState {
+  /** Destacado (seta ou ponteiro): Enter o escolhe. */
+  highlighted: boolean;
+  /** O texto que gerou as sugestões (o último `onQueryChange`). */
+  query: string;
+}
+
+/** Atributos e eventos por sugestão (`itemProps`): os do papel `option` ficam com o kit. */
+export type SearchItemNativeProps = Omit<
+  HTMLAttributes<HTMLElement>,
+  "role" | "id" | "children" | "aria-selected" | "aria-disabled"
+>;
+
+/**
+ * As subpeças do `search`, além das da moldura: o `ListItem` da sugestão
+ * padrão (sem `renderItem`).
+ */
+export interface SearchFieldSlotProps extends FieldSlotProps {
+  /** O `ListItem` da sugestão padrão: `density`, `className`, `classNames`. */
+  listItem: Pick<ListItemProps, "density" | "className" | "classNames">;
 }
 
 interface RenderItemConfig {
@@ -812,6 +894,43 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
          * buscas de `loadOptions`.
          */
         allowCreate?: boolean;
+      })
+  | (FieldBase<V, SearchFieldPart, SearchFieldSlotProps> &
+      FieldBoxStyle &
+      ClearableConfig &
+      DefaultOpenConfig &
+      PopupContentConfig & {
+        /**
+         * Busca de texto livre com sugestões: o texto digitado é o valor (vazio,
+         * `undefined`), e Enter sem sugestão destacada envia o formulário. As
+         * sugestões são atalhos: com `href`, levam à página; sem, `onSelect`;
+         * sem `onSelect`, preenchem o campo com o texto delas.
+         */
+        type: "search";
+        /** Sugestões, já filtradas pelo app (ver `filter`). Texto puro serve como sugestão. */
+        items?: readonly (SearchItem | string)[];
+        /**
+         * O texto para buscar sugestões, depois da pausa na digitação. Texto
+         * vazio (e o Limpar) sai na hora; Enter cancela o pendente.
+         */
+        onQueryChange?: (query: string) => void;
+        /** Pausa, em ms, antes do `onQueryChange`. Padrão: `KitDefaults.SearchField.debounce` (250). */
+        debounce?: number;
+        /** Chamado ao escolher uma sugestão sem `href`. */
+        onSelect?: (item: SearchItem | string) => void;
+        /**
+         * `false` (padrão): as sugestões como vieram. `true`: o kit filtra pelo
+         * texto, sem caixa nem acento. Função: o critério próprio.
+         */
+        filter?: boolean | ((item: SearchItem | string, query: string) => boolean);
+        /**
+         * Desenha o conteúdo de cada sugestão. O padrão é o do kit: a mídia, o
+         * rótulo com o termo destacado e a descrição. O papel de opção e o
+         * teclado continuam do campo.
+         */
+        renderItem?: (item: SearchItem | string, state: SearchItemState) => ReactNode;
+        /** Atributos e eventos de cada sugestão (`data-*`, `onPointerEnter`). */
+        itemProps?: (item: SearchItem | string) => SearchItemNativeProps;
       })
   | (FieldBase<V, CheckboxFieldPart> &
       Partial<OptionsConfig> &

@@ -134,6 +134,11 @@ export {
   type AutocompleteFieldProps,
 } from "./components/form/fields/autocomplete-field";
 export {
+  SearchField,
+  type SearchFieldConfig,
+  type SearchFieldProps,
+} from "./components/form/fields/search-field";
+export {
   RadioField,
   type RadioFieldConfig,
   type RadioFieldProps,

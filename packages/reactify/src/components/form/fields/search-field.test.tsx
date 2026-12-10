@@ -1,0 +1,270 @@
+import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { z } from "zod";
+
+import { FormBuilder } from "../form-builder";
+import type { SearchItem } from "../field-types";
+import { SearchField } from "./search-field";
+
+const products: SearchItem[] = [
+  { id: "p1", label: "Caneca esmaltada", group: "Produtos" },
+  { id: "p2", label: "Caneca térmica", group: "Produtos" },
+  { id: "m1", label: "Cerâmica Sol", group: "Marcas" },
+];
+
+describe("SearchField: Enter busca o texto", () => {
+  it("Enter sem destaque chama onSubmit com o texto aparado e não envia o <form>", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    const onFormSubmit = vi.fn((event: SubmitEvent) => event.preventDefault());
+    render(
+      <form onSubmit={(event) => onFormSubmit(event.nativeEvent as SubmitEvent)}>
+        <SearchField label="Buscar" items={products} onSubmit={onSubmit} />
+      </form>,
+    );
+    const input = screen.getByRole("combobox", { name: "Buscar" });
+    await user.type(input, "  caneca  ");
+    await user.keyboard("{Enter}");
+
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onSubmit).toHaveBeenCalledWith("caneca");
+    expect(onFormSubmit).not.toHaveBeenCalled();
+  });
+
+  it("durante a composição (IME) e com o texto vazio, o Enter não chama onSubmit", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    render(<SearchField label="Buscar" onSubmit={onSubmit} />);
+    const input = screen.getByRole("combobox", { name: "Buscar" });
+
+    await user.click(input);
+    await user.keyboard("   {Enter}");
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    await user.type(input, "pão");
+    fireEvent.keyDown(input, { key: "Enter", keyCode: 229, isComposing: true });
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("↓ + Enter chama onSelect, não onSubmit, e o texto fica o digitado", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    const onSelect = vi.fn();
+    render(<SearchField label="Buscar" items={products} onSubmit={onSubmit} onSelect={onSelect} />);
+    const input = screen.getByRole("combobox", { name: "Buscar" });
+    await user.type(input, "can");
+    await screen.findByRole("listbox");
+    await user.keyboard("{ArrowDown}{Enter}");
+
+    expect(onSelect).toHaveBeenCalledWith(products[0]);
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(input).toHaveValue("can");
+    await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
+  });
+
+  it("sugestão em texto sem onSelect preenche o campo e chama onSubmit", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    render(<SearchField label="Buscar" items={["caneca azul", "prato"]} onSubmit={onSubmit} />);
+    const input = screen.getByRole("combobox", { name: "Buscar" });
+    await user.type(input, "ca");
+    await user.click(await screen.findByRole("option", { name: "caneca azul" }));
+
+    expect(input).toHaveValue("caneca azul");
+    expect(onSubmit).toHaveBeenCalledWith("caneca azul");
+  });
+
+  it("o registro do app passa pelo render, e o onSelect recebe o registro", async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    const records = [{ sku: "C-1", name: "Caneca" }];
+    render(
+      <SearchField
+        label="Buscar"
+        items={records}
+        render={(record) => ({ id: record.sku, label: record.name })}
+        onSelect={onSelect}
+      />,
+    );
+    await user.type(screen.getByRole("combobox", { name: "Buscar" }), "c");
+    await user.click(await screen.findByRole("option", { name: "Caneca" }));
+    expect(onSelect).toHaveBeenCalledWith(records[0]);
+  });
+
+  it("sugestão com href é o link e fecha o painel ao ser escolhida", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    render(
+      <SearchField
+        label="Buscar"
+        items={[{ id: "p1", label: "Caneca", href: "#produto-1" }]}
+        onSubmit={onSubmit}
+      />,
+    );
+    await user.type(screen.getByRole("combobox", { name: "Buscar" }), "ca");
+    const option = await screen.findByRole("option", { name: "Caneca" });
+    expect(option.tagName).toBe("A");
+    expect(option).toHaveAttribute("href", "#produto-1");
+    await user.click(option);
+    await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+});
+
+describe("SearchField: o texto é do campo", () => {
+  it("digitar, fechar com Esc e clicar fora: o texto continua", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <SearchField label="Buscar" items={products} />
+        <button type="button">Fora</button>
+      </>,
+    );
+    const input = screen.getByRole("combobox", { name: "Buscar" });
+    await user.type(input, "cer");
+    await screen.findByRole("listbox");
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
+    expect(input).toHaveValue("cer");
+
+    await user.type(input, "a");
+    await screen.findByRole("listbox");
+    // Com o painel aberto, o resto da página fica fora da árvore acessível.
+    await user.click(screen.getByText("Fora"));
+    await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
+    expect(input).toHaveValue("cera");
+  });
+
+  it("onQueryChange sai uma vez depois da pausa; Limpar o chama com '' na hora e devolve o foco", async () => {
+    const user = userEvent.setup();
+    const onQueryChange = vi.fn();
+    const onChange = vi.fn();
+    render(
+      <SearchField
+        label="Buscar"
+        debounce={300}
+        onQueryChange={onQueryChange}
+        onChange={onChange}
+      />,
+    );
+    const input = screen.getByRole("combobox", { name: "Buscar" });
+    await user.type(input, "pão");
+    expect(onQueryChange).not.toHaveBeenCalled();
+    await waitFor(() => expect(onQueryChange).toHaveBeenCalledTimes(1));
+    expect(onQueryChange).toHaveBeenLastCalledWith("pão");
+
+    await user.click(screen.getByRole("button", { name: "Limpar" }));
+    expect(onQueryChange).toHaveBeenCalledTimes(2);
+    expect(onQueryChange).toHaveBeenLastCalledWith("");
+    expect(onChange).toHaveBeenLastCalledWith(undefined);
+    expect(input).toHaveValue("");
+    expect(input).toHaveFocus();
+  });
+
+  it("o Enter cancela a busca pendente do onQueryChange", async () => {
+    const user = userEvent.setup();
+    const onQueryChange = vi.fn();
+    render(
+      <SearchField
+        label="Buscar"
+        debounce={300}
+        onQueryChange={onQueryChange}
+        onSubmit={() => {}}
+      />,
+    );
+    await user.type(screen.getByRole("combobox", { name: "Buscar" }), "pão{Enter}");
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    expect(onQueryChange).not.toHaveBeenCalled();
+  });
+});
+
+describe("SearchField: painel", () => {
+  it("não abre sem nada a mostrar; com texto e onSubmit, mostra o vazio padrão", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<SearchField label="Buscar" />);
+    const input = screen.getByRole("combobox", { name: "Buscar" });
+    await user.type(input, "xyz");
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+
+    rerender(<SearchField label="Buscar" onSubmit={() => {}} />);
+    await user.type(input, "w");
+    expect(
+      await screen.findByText("Nenhuma sugestão. Aperte Enter para buscar “xyzw”."),
+    ).toBeInTheDocument();
+  });
+
+  it("agrupa pelo group, com o nome do grupo, e filtra com filter", async () => {
+    const user = userEvent.setup();
+    render(<SearchField label="Buscar" items={products} filter />);
+    await user.type(screen.getByRole("combobox", { name: "Buscar" }), "ceramica");
+    const group = await screen.findByRole("group", { name: "Marcas" });
+    expect(group).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Produtos" })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("option")).toHaveLength(1);
+  });
+
+  it("sugestão desabilitada com motivo: o motivo é a descrição e não se escolhe", async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    render(
+      <SearchField
+        label="Buscar"
+        items={[{ id: "p1", label: "Caneca", disabled: "Sem estoque" }]}
+        onSelect={onSelect}
+      />,
+    );
+    await user.type(screen.getByRole("combobox", { name: "Buscar" }), "c");
+    const option = await screen.findByRole("option", { name: "Caneca" });
+    expect(option).toHaveAccessibleDescription("Sem estoque");
+    await user.click(option);
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it("Tab do input chega ao botão do popupHeader; Esc nele fecha e devolve o foco ao input", async () => {
+    const user = userEvent.setup();
+    render(
+      <SearchField
+        label="Buscar"
+        items={["caneca", "prato"]}
+        openOnFocus
+        popupHeader={({ clear }) => (
+          <button type="button" onClick={clear}>
+            Limpar recentes
+          </button>
+        )}
+      />,
+    );
+    const input = screen.getByRole("combobox", { name: "Buscar" });
+    await user.click(input);
+    await screen.findByRole("listbox");
+
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Limpar recentes" })).toHaveFocus();
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
+    expect(input).toHaveFocus();
+  });
+
+  it("sem rótulo, o nome do campo é o de messages.search", () => {
+    render(<SearchField onSubmit={() => {}} />);
+    expect(screen.getByRole("combobox", { name: "Buscar" })).toHaveAttribute("type", "search");
+  });
+});
+
+describe("SearchField no FormBuilder", () => {
+  it("type: 'search' guarda o texto e o Enter sem onSubmit envia o formulário", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn(async () => {});
+    render(
+      <FormBuilder
+        schema={z.object({ q: z.string().optional() })}
+        sections={[{ fields: [{ type: "search", name: "q", label: "Termo" }] }]}
+        onSubmit={onSubmit}
+        submitLabel="Buscar"
+      />,
+    );
+    await user.type(screen.getByRole("combobox", { name: "Termo" }), "caneca{Enter}");
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ q: "caneca" }));
+  });
+});
