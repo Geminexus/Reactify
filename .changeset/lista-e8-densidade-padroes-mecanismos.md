@@ -4,6 +4,8 @@
 
 Densidade, padrões ajustáveis e mecanismos únicos: opções, menus, abas, nav e paleta seguem a densidade, os tempos que a pessoa percebe moram no `KitDefaults.Timing` e os mecanismos que o kit usa por dentro viram públicos em `helpers`.
 
+**Quebra (antes da 1.0, entra como minor):** saem da raiz `useIsClipped`, `useSaveBarPlacement`, `visibleCount`, `navItemName`, `getDismissDirection`, `SUCCESS_VISIBLE_MS` e `TEXT_FILTER_DELAY_MS`; a `List` com densidade passa à escala da célula; a `DataTable` vira cartão abaixo de 48rem, com a variante `table-card:` no lugar do `@max-2xl:`. A lista completa, com o substituto de cada uma, está na seção "Quebra" no fim.
+
 Densidade:
 
 - Tokens novos de altura por papel, nos 19 blocos do `density.css`: `--density-item-height` (aba, item de nav, de menu e da paleta), `--density-option-height` (opção do `SelectField` e do `AutocompleteField`; 44px no celular e 28/32/36px a partir de `md`) e `--density-option-padding-y` (o respiro do `ListItem` nas opções e na paleta).
@@ -36,7 +38,7 @@ Quebra (antes da 1.0, entra como minor):
 - Saem da raiz do pacote, sem substituto público, porque eram mecanismo interno de uma peça: `useIsClipped` (use o `TruncatedText`), `useSaveBarPlacement` (a `Page` e o `FormBuilder` já posicionam a `SaveBar`), `visibleCount` e `navItemName` (use `messages.navItemWithCount(rótulo, contagem)`), `getDismissDirection` (interno do gesto do `Alert`). Os arquivos seguem nos subcaminhos `./components/*`, sem garantia.
 - Saem sem substituto com o mesmo nome: `SUCCESS_VISIBLE_MS` (use `Timing.success` no `KitDefaults`) e `TEXT_FILTER_DELAY_MS` (use `Timing.debounce`).
 - `KitMessages` ganha `copied` e `copyFailed`: só quebra quem tipa um catálogo completo; o `messages` é parcial; num idioma sem catálogo, os textos novos saem em pt-BR até traduzir.
-- A `List` em linhas, sem densidade, passa de 16px (`comfortable`) a 12px de respiro; com `density` na prop ou no `KitDefaults.List`, a escala passa de 4/8/12px a 8/12/16px.
+- A `List` em linhas com densidade (a prop, o `KitDefaults.List`, um `data-density` de ancestral ou a `global`) passa da escala 4/8/12px à da célula, 8/12/16px; sem densidade nenhuma, segue em 12px. Dentro de uma `List` em linhas, a `density` própria do `ListItem` também passa à escala da célula (8/12/16px); o `ListItem` solto segue em 4/8/12px.
 - `KitDefaults.ListItem.density` passa a alcançar as opções do `SelectField` e os itens da paleta (antes, `compact` fixo); `KitDefaults.Skeleton.density` chega ao esqueleto da paleta.
 - `SearchField` com `Field.density` `comfortable` não troca mais o item da lista por `default`: o item segue o token de opção da subárvore. Sai a prop interna `listDensity` das opções de busca.
 - Um objeto por breakpoint em `KitDefaults.global.density` agora chega aos campos e ao `Skeleton` (antes avisava e ficava no padrão).

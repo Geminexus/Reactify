@@ -1981,9 +1981,9 @@ celular, passe
   `isExternalHref(href)` diz se o destino sai do app (para o `linkRenderer`
   escolher entre o roteador e o `<a>`);
 - `useHideClass(hide, rótulo?)`: a classe do `hide` no escopo em vigor, para a
-  peça própria esconder como as do kit; `useElementMeasure(alvo, medir,
-inicial)`: uma medida do elemento refeita a cada mudança de tamanho, num
-  observer só;
+  peça própria esconder como as do kit;
+- `useElementMeasure(alvo, medir, inicial)`: uma medida do elemento refeita a
+  cada mudança de tamanho, num observer só;
 - `useControllableState({ value, defaultValue, onChange, name })`: estado
   que aceita os dois modos (controlado por `value`, ou não controlado por
   `defaultValue`), para a peça própria que segue o mesmo contrato do kit;
