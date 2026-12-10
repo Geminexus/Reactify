@@ -95,9 +95,9 @@ import type { StackProps } from "../components/shell/stack/stack";
  * (`Button: { color: "primary" }`).
  *
  * `density` aceita valor por breakpoint (`{ base: "compact", md: "default" }`):
- * vale nas peças cuja `density` aceita breakpoint. Os campos de formulário
- * (chave `Field`) e o `Skeleton` só recebem o valor simples; o objeto avisa em
- * dev e os deixa no próprio padrão.
+ * vale nas peças cuja `density` aceita breakpoint, inclusive os campos de
+ * formulário (chave `Field`). O `Skeleton` só recebe o valor simples; o
+ * objeto avisa em dev e o deixa no próprio padrão.
  */
 export interface VocabularyDefaults {
   variant: KitVariant;
@@ -412,8 +412,13 @@ export interface KitComponentDefaults {
     classNames?: ClassNames<SearchFieldPart>;
     slotProps?: SlotProps<SearchFieldSlotProps>;
   };
-  /** As partes próprias do select e o `slotProps` dele (o `ListItem` da opção e o `popover` da moldura). */
+  /**
+   * As partes próprias do select, o `slotProps` dele (o `ListItem` da opção e
+   * o `popover` da moldura) e o `maxLabels` (rótulos no gatilho do
+   * `multiple` antes do "+N").
+   */
   SelectField: {
+    maxLabels?: number;
     classNames?: ClassNames<SelectFieldPart>;
     slotProps?: SlotProps<SelectFieldSlotProps>;
   };
@@ -578,7 +583,7 @@ type GlobalSubset<C extends KitComponentName, K extends keyof VocabularyDefaults
 // valor comum cabe ou a prop não é do vocabulário. O tipo obriga a lista a ser
 // subconjunto do vocabulário comum e do tipo da prop. `"scalar"` é para a prop
 // que aceita todo valor simples comum, mas não o objeto por breakpoint (a
-// `density` dos campos): o objeto da global avisa e deixa a peça no padrão.
+// `density` do `Skeleton`): o objeto da global avisa e deixa a peça no padrão.
 type GlobalRule<C extends KitComponentName, K> = K extends keyof VocabularyDefaults
   ? VocabularyDefaults[K] extends NonNullable<
       KitComponentDefaults[C][K & keyof KitComponentDefaults[C]]
@@ -675,7 +680,7 @@ const valueKeys: ValueKeys = {
   EmptyState: { frame: false, headingLevel: false },
   Field: {
     variant: ["outlined"],
-    density: "scalar",
+    density: true,
     rounded: true,
     requiredMark: false,
     clearable: false,
@@ -728,7 +733,7 @@ const valueKeys: ValueKeys = {
     itemWidth: false,
   },
   SearchField: { debounce: false },
-  SelectField: {},
+  SelectField: { maxLabels: false },
   Skeleton: { density: "scalar" },
   SliderField: {},
   SplitLayout: { asideWidth: false, asideSide: false, stackBelow: false, stickyOffset: false },
