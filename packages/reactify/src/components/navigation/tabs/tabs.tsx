@@ -13,7 +13,6 @@ import {
 import { matchActivePath } from "../../../lib/active-path";
 import { warnOnce } from "../../../lib/dev-warning";
 import { disabledReasonText } from "../../../lib/disabled-reason";
-import { mergeItemProps } from "../../../lib/item-props";
 import { textOf } from "../../../lib/item-text";
 import { useControllableState } from "../../../lib/use-controllable-state";
 
