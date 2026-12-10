@@ -5,6 +5,7 @@ import {
   AppBar,
   AppShell,
   Avatar,
+  BottomNav,
   Breadcrumbs,
   Button,
   Card,
@@ -49,6 +50,7 @@ import {
   RolesScreen,
 } from "./admin-sections";
 import { Icon } from "../icons";
+import { ModeToggle } from "../mode-toggle";
 import { navigate } from "../router";
 
 const noEndpoint = "Sem endpoint ainda";
@@ -105,6 +107,58 @@ const adminNav: NavConfig = [
         href: "/admin/auditoria",
         icon: <Icon name="hash" />,
         disabled: noEndpoint,
+      },
+    ],
+  },
+];
+
+// A barra do celular da administração: as quatro seções mais usadas, como no
+// canvas; as outras ficam no "Mais", que abre a drawer.
+const adminMobileNav: NavConfig = [
+  {
+    id: "admin-celular",
+    label: "Administração",
+    items: [
+      {
+        id: "pessoas",
+        label: "Pessoas",
+        href: "/admin",
+        exact: true,
+        icon: <Icon name="users" />,
+        mobile: true,
+      },
+      {
+        id: "papeis",
+        label: "Papéis",
+        href: "/admin/papeis",
+        icon: <Icon name="shield" />,
+        mobile: true,
+      },
+      {
+        id: "maquinas",
+        label: "Máquinas",
+        href: "/admin/maquinas",
+        icon: <Icon name="machine" />,
+        mobile: true,
+      },
+      {
+        id: "clientes",
+        label: "Clientes",
+        href: "/admin/clientes",
+        icon: <Icon name="building" />,
+        mobile: true,
+      },
+      {
+        id: "concessoes",
+        label: "Concessões",
+        href: "/admin/concessoes",
+        icon: <Icon name="key" />,
+      },
+      {
+        id: "aparencia",
+        label: "Aparência",
+        href: "/admin/aparencia",
+        icon: <Icon name="palette" />,
       },
     ],
   },
@@ -257,7 +311,6 @@ function PeopleScreen(): ReactElement {
             items={items}
             layout="media"
             mediaFrame="none"
-            mediaSize="md"
             empty={{
               title: "Ninguém com esse filtro",
               description: "Tire um filtro ou mude a busca.",
@@ -267,9 +320,10 @@ function PeopleScreen(): ReactElement {
               title: p.name,
               // E-mail e papel numa linha só, como no canvas.
               description: `${p.email} · ${p.roles.length ? p.roles.join(", ") : "sem papel"}`,
-              // Marca quadrada (raio `lg`), como no canvas; na cor da marca, que
-              // se destaca do grupo tonal.
-              media: <Avatar name={p.name} rounded="lg" size="md" color="primary" />,
+              // Marca quadrada arredondada de 56 px (54 px com raio 14 no canvas): a
+              // capa na casa da mídia, que recorta com o raio dela. Na cor da marca,
+              // que se destaca do grupo tonal.
+              cover: <Avatar name={p.name} color="primary" rounded="sm" />,
               status: (
                 <Chip variant="tonal" color={statusChip[p.status].color} size="md">
                   {statusChip[p.status].label}
@@ -592,17 +646,7 @@ export function AdminScreen({ path }: { path: string }): ReactElement {
         <AppBar
           brand={<span className="text-title">Administração</span>}
           brandHref="/admin"
-          actions={
-            <Button
-              variant="tonal"
-              href="/"
-              prependIcon={<Icon name="home" />}
-              size={{ base: "icon", md: "md" }}
-              aria-label="Voltar ao app"
-            >
-              Voltar ao app
-            </Button>
-          }
+          actions={<ModeToggle mode="admin" />}
         />
       }
       start={
@@ -619,6 +663,7 @@ export function AdminScreen({ path }: { path: string }): ReactElement {
           }
         />
       }
+      mobileNav={<BottomNav nav={adminMobileNav} label="Seções da administração" />}
     >
       <AdminRoutes path={path} />
     </AppShell>

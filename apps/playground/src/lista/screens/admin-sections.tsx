@@ -369,7 +369,7 @@ export function ClientsScreen(): ReactElement {
               details: `${formatPlural(t.bars, { one: "# bar", other: "# bares" })} · ${t.systems
                 .map((s) => codeSystems.find((c) => c.id === s)?.label)
                 .join(", ")}`,
-              media: <Avatar name={t.name} color={t.color} rounded="lg" />,
+              media: <Avatar name={t.name} color={t.color} rounded="sm" />,
               actions: [
                 { id: "domain", label: "Mudar o domínio", onSelect: () => toast("Fora da prova") },
                 {

@@ -88,46 +88,103 @@ genérica proposta. A ordem segue o impacto nas 19 pranchas.
    - Porta: `hideLabel` (o rótulo só para o leitor de tela), com padrão por
      `KitDefaults` em cada campo.
 
+6. **O título da `Page` tem o papel do h2.** Classe C. Todas as telas.
+   - Canvas: h1 em cartaz de 32 px no celular e 48 px no desktop; o h2 das
+     seções tem 22 px.
+   - Kit: o título usa `text-heading`, o mesmo papel dos h2. Subir o token
+     sobe os dois, e o h1 não se destaca (era o sinal mais forte de
+     "genérico").
+   - Hoje: o app troca o `h1` pelo `slots.title` do `KitDefaults.Page`, com
+     `text-display`. O slot substitui o `h1` inteiro: para não perder o
+     equilíbrio e a quebra do título, o app repete as classes do kit
+     (`text-balance`, `wrap-anywhere`, `text-foreground`).
+   - Porta: o título da `Page` no `text-display`, ou um token
+     `--page-title-*`.
+
+7. **O fio do cabeçalho da `Page` não sai.** Classe B. Todas as telas.
+   - Canvas: o cabeçalho não tem fio; a separação sai do espaço.
+   - Kit: o `headerVariant="plain"` sempre desenha o `border-b`.
+   - Porta: `divider={false}` (com padrão em `KitDefaults.Page`), ou
+     `headerVariant: "bare"`.
+
+8. **O `Card` não tem cor.** Classe B. Lista (destaque "Nº 1").
+   - Canvas: o cartão é tingido no matiz da música (`hsl(h 38% 24%)`).
+   - Kit: o `Card` só tem superfícies neutras (`tonal`, `flat`,
+     `outlined`, `plain`).
+   - Porta: `color` no `Card` (tom do kit ou cor CSS), como no `Chip` e no
+     `Avatar`.
+
+9. **Tonal sobre tonal não muda de degrau.** Classe C. Administração
+   (selo "Sistema" em Papéis), toda lista dentro de um cartão e a barra do
+   topo.
+   - Canvas: o grupo (`#18181D`) leva marcas e selos num degrau acima
+     (`#26262E`).
+   - Kit: o `Card` tonal e o `Chip`/`Avatar` tonal neutros usam o mesmo
+     `--secondary`. Dentro do cartão, o selo e a marca perdem o fundo.
+   - Também na folha: com `--card` igual ao `--secondary`, o "Sugerir" tonal
+     e o seletor de modo sumiam na `AppBar`.
+   - Hoje: as marcas das pessoas vão na cor da marca (`color="primary"`), o
+     "Sugerir" vai no tonal da marca e o tema põe o `--card` um degrau
+     abaixo do `--secondary`.
+   - Porta: a superfície tonal aninhada sobe um degrau (`--surface`
+     relativo), ou um token `--secondary-raised`.
+
+10. **Botão e campo têm 40 px no desktop.** Classe B. Todas as telas.
+    - Canvas: botões de 48 a 56 px e campos de 54 px.
+    - Kit: o `Button` `lg` (padrão do app) dá 48 px no celular e 40 px a
+      partir de `sm`, e o botão não segue a densidade. O campo
+      `comfortable` dá cerca de 49 px no celular e 40 px no desktop.
+    - Porta: tamanho `xl` no botão e uma densidade de toque no desktop (ou a
+      altura do campo por token).
+
+11. **O campo `filled` não tem raio inteiro.** Classe B. Lista (busca),
+    Sala e Administração.
+    - Canvas: pílula preenchida (fundo `#1F1F26`, fio de 6 % em volta, raio
+      inteiro).
+    - Kit: o `filled` arredonda só os cantos de cima e põe o fio embaixo; com
+      `rounded: "full"`, vira uma aba. O app usa `rounded: "lg"`.
+    - Porta: variante `tonal` (fundo, raio inteiro, fio discreto em volta).
+
 ## Médio impacto
 
-6. **O padrão da barra de ações da `Page` recolhe na linha do título.**
-   - Telas: Lista (Início) e Sala.
-   - Kit: a barra mede a própria largura. Na linha do título (caixa do
-     tamanho do conteúdo), sem `overflowBelow: false`, tudo vai para "…",
-     até em 1440. A prova resolve com `KitDefaults.Page.slotProps.actionBar.overflowBelow: false`,
-     porta que já existe. No celular, as ações descem para a linha de baixo,
-     como manda o kit.
-   - Porta: com `actionsPlacement="title"`, a `Page` passa
-     `overflowBelow: false` por padrão, como o `headerActions` do `Card` já
-     faz.
+12. **O padrão da barra de ações da `Page` recolhe na linha do título.**
+    - Telas: Lista (Início) e Sala.
+    - Kit: a barra mede a própria largura. Na linha do título (caixa do
+      tamanho do conteúdo), sem `overflowBelow: false`, tudo vai para "…",
+      até em 1440. A prova resolve com `KitDefaults.Page.slotProps.actionBar.overflowBelow: false`,
+      porta que já existe. No celular, as ações descem para a linha de baixo,
+      como manda o kit.
+    - Porta: com `actionsPlacement="title"`, a `Page` passa
+      `overflowBelow: false` por padrão, como o `headerActions` do `Card` já
+      faz.
 
-7. **O `Card` não centraliza nem abre na mesma tela.**
-   - Telas: Lista (artista em alta e o destaque "Nº 1").
-   - Canvas: o artista em coluna, centrado; o cartão inteiro abre o detalhe
-     na mesma tela.
-   - Kit: o `Card` alinha à esquerda e só navega por `href`. O título em
-     cartaz já sai com `title` em nó, e o sobretítulo, com `slots.header` e
-     `renderDefault` (usados na tela).
-   - Porta: `align: "start" | "center"` e `onClick` no `Card`, com o mesmo
-     botão esticado do `ListItem`.
+13. **O `Card` não centraliza nem abre na mesma tela.**
+    - Telas: Lista (artista em alta e o destaque "Nº 1").
+    - Canvas: o artista em coluna, centrado; o cartão inteiro abre o detalhe
+      na mesma tela.
+    - Kit: o `Card` alinha à esquerda e só navega por `href`. O título em
+      cartaz já sai com `title` em nó, e o sobretítulo, com `slots.header` e
+      `renderDefault` (usados na tela).
+    - Porta: `align: "start" | "center"` e `onClick` no `Card`, com o mesmo
+      botão esticado do `ListItem`.
 
-8. **O `ListItem` por props não desenha a posição da `List ordered`.**
-   - Telas: Lista (ranking) e Sala (fila).
-   - Kit: o número sai só no `render` por config ou compondo
-     `ListItemPosition` à mão. Com `title` por props, some sem aviso. Hoje as
-     linhas são compostas por partes.
-   - Porta: o `ListItem` por props desenha a posição do contexto, ou avisa
-     em dev se não puder.
+14. **O `ListItem` por props não desenha a posição da `List ordered`.**
+    - Telas: Lista (ranking) e Sala (fila).
+    - Kit: o número sai só no `render` por config ou compondo
+      `ListItemPosition` à mão. Com `title` por props, some sem aviso. Hoje as
+      linhas são compostas por partes.
+    - Porta: o `ListItem` por props desenha a posição do contexto, ou avisa
+      em dev se não puder.
 
-9. **O `Button` não tem estado de alternância.**
-   - Telas: Lista e Sala (favoritar) e Sala (sino dos avisos).
-   - Canvas: o coração fica cheio quando marcado.
-   - Kit: o app passa o `aria-pressed` nativo e troca o ícone e a cor.
-   - Porta: `pressed`, `defaultPressed` e `onPressedChange` no `Button` (pelo
-     `useControllableState`), com `data-pressed` em `buttonStates` e
-     `pressedIcon`.
+15. **O `Button` não tem estado de alternância.**
+    - Telas: Lista e Sala (favoritar) e Sala (sino dos avisos).
+    - Canvas: o coração fica cheio quando marcado.
+    - Kit: o app passa o `aria-pressed` nativo e troca o ícone e a cor.
+    - Porta: `pressed`, `defaultPressed` e `onPressedChange` no `Button` (pelo
+      `useControllableState`), com `data-pressed` em `buttonStates` e
+      `pressedIcon`.
 
-10. **A escala do raio deixa a caixa do checkbox redonda.**
+16. **A escala do raio deixa a caixa do checkbox redonda.**
     - Tela: Administração (permissões de Papéis e Concessões).
     - Causa: o checkbox usa `rounded-xs` fixo e não lê o `rounded` global.
       Mas o `--radius-xs` cresce com `--kit-radius-factor`: com `radius: "lg"`
@@ -138,7 +195,7 @@ genérica proposta. A ordem segue o impacto nas 19 pranchas.
       teto proporcional ao lado (`min(var(--radius-xs), 25%)`), para a forma
       do controle não mudar de sentido com o tema.
 
-11. **Falta "marcar todas" no grupo de checkbox.**
+17. **Falta "marcar todas" no grupo de checkbox.**
     - Tela: Administração (cada grupo de permissões).
     - Canvas: uma caixa por grupo, com estado misto, e a contagem "3/5".
     - Kit: o `CheckboxField` em grupo não tem a caixa mestre. O app usa um
@@ -146,7 +203,7 @@ genérica proposta. A ordem segue o impacto nas 19 pranchas.
     - Porta: `selectAll` (rótulo) no `CheckboxField` em grupo, com o estado
       misto (`aria-checked="mixed"`).
 
-12. **Par rótulo/valor em texto.**
+18. **Par rótulo/valor em texto.**
     - Telas: Sala (Máquina, Na sala agora) e Administração (Situação, Último
       acesso).
     - Canvas: lista de pares chave/valor.
@@ -155,7 +212,7 @@ genérica proposta. A ordem segue o impacto nas 19 pranchas.
     - Porta: peça `DescriptionList` (`items: { label, value }[]`, em linha ou
       em coluna por breakpoint).
 
-13. **Amostra de cor pura.**
+19. **Amostra de cor pura.**
     - Tela: Administração, Aparência (cor da marca).
     - Canvas: botões redondos na cor exata.
     - Kit: o `Avatar` com `color` usa a superfície `tonal` (cor apagada sobre
@@ -164,7 +221,7 @@ genérica proposta. A ordem segue o impacto nas 19 pranchas.
     - Porta: `color` por item no `ChipGroup` (o ponto na cor exata), ou
       `variant="flat"` no `Avatar`.
 
-14. **A primária da `Page` não abre um `Dialog`.**
+20. **A primária da `Page` não abre um `Dialog`.**
     - Tela: Administração, Clientes ("Nova casa").
     - Kit: `primaryAction` é `ActionConfig` (`onSelect` ou `href`). O
       diálogo fica controlado no app (`open` e `onOpenChange`), sem o
@@ -172,80 +229,13 @@ genérica proposta. A ordem segue o impacto nas 19 pranchas.
     - Porta: `dialog` no `ActionConfig` (as props do `Dialog`), aberto pela
       própria ação, como o `confirm`.
 
-## Baixo impacto
-
-15. **A `Drawer` `end` não tem largura própria.** Tela: Lista (detalhe da
-    música no desktop, painel de cerca de 360 px no canvas). O token
-    `--drawer-width` (16rem) já existe, mas vale para as duas drawers: no tema,
-    ele alarga também a navegação. A prova ficou nos 16rem (o cabeçalho do
-    cartão do código quebra em duas linhas). Porta: `--drawer-end-width`, ou
-    `width` na `Drawer`.
-
-16. **A `AppBar` do celular esconde a marca com o botão de menu.**
-    Tela: Administração. Em 390 aparecem só o menu e o "Voltar ao app"; o
-    nome "Administração" some. Porta: a marca (ou o `title`) fica entre o
-    menu e as ações quando cabe.
-
-17. **Falta `tabular-nums` no papel de cartaz.** Tela: Lista (código da
-    música). O `text-heading` já usa a fonte de display; só os algarismos não
-    são tabulares. Porta: `--text-heading--font-variant-numeric` (e o mesmo
-    nos outros papéis), lido pelo `typography.css`.
-
-18. **Cor de reserva declarativa no `Image`.** Telas: Lista e Sala. Pelo
-    slot `fallback`, o `Avatar` com cor livre fica pequeno no meio da placa
-    cinza do `Image` (parecia imagem quebrada). A tela passou a usar o
-    `Avatar` direto, quadrado (`rounded="lg"`). Atalho proposto:
-    `fallbackColor` no `Image`, que pinta a placa inteira.
-
-19. **`isExternalHref` não é público.** O `linkRenderer` de um roteador por
-    hash precisa saber o que sai do app, e o app repete a regra. Porta:
-    `isExternalHref` em `helpers`.
-
-20. **Atributo nativo do `input` no campo convencional.** Tela: Sala (nome
-    na fila, `maxLength`). O tipo não aceita esse atributo, e a prova usou
-    `counter={20}`, que conta mas não limita. Porta: `slotProps.input` (ou o
-    repasse de `maxLength`, `autoComplete` e `enterKeyHint`) no campo
-    convencional.
-
-21. **O `AvatarGroup` pequeno corta as iniciais.** Tela: Sala ("Na sala
-    agora", `size="sm"`): "AP" fica apertado. Porta: no `xs` e no `sm`, uma
-    inicial só.
-
-22. **O `onChange` do `CheckboxField` em grupo não infere o tipo.** Tela:
-    Administração. Com `options`, o parâmetro sai `any` implícito, e o app
-    anota `unknown`. Porta: o tipo do valor segue `options` (array de
-    `value`).
-
-## Achadas na comparação com o canvas (onda B)
-
-A comparação medida entre o canvas e o playground (fundo, escala, fio, alvo
-de toque e cor) achou estas lacunas. O que era configuração já foi para o
-tema, os `KitDefaults` e a composição.
-
-23. **O título da `Page` tem o papel do h2.** Classe C. Todas as telas.
-    - Canvas: h1 em cartaz de 32 px no celular e 48 px no desktop; o h2 das
-      seções tem 22 px.
-    - Kit: o título usa `text-heading`, o mesmo papel dos h2. Subir o token
-      sobe os dois, e o h1 não se destaca (era o sinal mais forte de
-      "genérico").
-    - Hoje: o app troca o conteúdo pelo `slots.title` do `KitDefaults.Page`,
-      com `text-display` num nó próprio.
-    - Porta: o título da `Page` no `text-display`, ou um token
-      `--page-title-*`.
-
-24. **O fio do cabeçalho da `Page` não sai.** Classe B. Todas as telas.
-    - Canvas: o cabeçalho não tem fio; a separação sai do espaço.
-    - Kit: o `headerVariant="plain"` sempre desenha o `border-b`.
-    - Porta: `divider={false}` (com padrão em `KitDefaults.Page`), ou
-      `headerVariant: "bare"`.
-
-25. **A `AppBar` não tem variante sem superfície.** Classe B. Lista no
+21. **A `AppBar` não tem variante sem superfície.** Classe B. Lista no
     desktop.
     - Canvas: a barra do topo tem o fundo da página, sem fio.
     - Kit: `docked`, `floating` e `inset` desenham `bg-card` e fio.
     - Porta: `variant: "plain"` (sem fundo nem fio).
 
-26. **A `DataTable` tem fio fixo em cada linha.** Classe B. Ranking no
+22. **A `DataTable` tem fio fixo em cada linha.** Classe B. Ranking no
     desktop.
     - Canvas: lista com colunas, linhas de 64 px sem fio, raio no hover.
     - Kit: a linha tem `border-b` fixo, sem `divider`. Contagem, ordem e
@@ -253,24 +243,7 @@ tema, os `KitDefaults` e a composição.
     - Hoje: o ranking do desktop usa a mesma lista de linhas do celular.
     - Porta: `divider: "none" | "line"` na `DataTable`, como na `List`.
 
-27. **O `Card` não tem cor.** Classe B. Lista (destaque "Nº 1").
-    - Canvas: o cartão é tingido no matiz da música (`hsl(h 38% 24%)`).
-    - Kit: o `Card` só tem superfícies neutras (`tonal`, `flat`,
-      `outlined`, `plain`).
-    - Porta: `color` no `Card` (tom do kit ou cor CSS), como no `Chip` e no
-      `Avatar`.
-
-28. **Tonal sobre tonal não muda de degrau.** Classe C. Administração
-    (selo "Sistema" em Papéis) e toda lista dentro de um cartão.
-    - Canvas: o grupo (`#18181D`) leva marcas e selos num degrau acima
-      (`#26262E`).
-    - Kit: o `Card` tonal e o `Chip`/`Avatar` tonal neutros usam o mesmo
-      `--secondary`. Dentro do cartão, o selo e a marca perdem o fundo.
-    - Hoje: as marcas das pessoas vão na cor da marca (`color="primary"`).
-    - Porta: a superfície tonal aninhada sobe um degrau (`--surface`
-      relativo), ou um token `--secondary-raised`.
-
-29. **O cartão não serve de grupo de lista.** Classe B. Administração.
+23. **O cartão não serve de grupo de lista.** Classe B. Administração.
     - Canvas: grupo tonal de raio 28 e respiro de 6 px, com as linhas de
       ponta a ponta.
     - Kit: o `Card` `compact` ainda deixa 24 a 32 px de respiro em volta da
@@ -278,41 +251,21 @@ tema, os `KitDefaults` e a composição.
     - Porta: `variant="tonal"` na própria `List` (grupo), ou `density` de
       respiro zero no `Card`.
 
-30. **A mídia do `Card` horizontal estica até a altura do cartão.** Classe
+24. **A mídia do `Card` horizontal estica até a altura do cartão.** Classe
     B. Lista no celular (destaque).
     - Canvas: capa quadrada de 96 px ao lado do título.
     - Kit: a coluna da mídia ocupa a altura toda, e a capa vira um retângulo.
     - Hoje: no celular, a capa vai no `slots.header`, ao lado do título.
     - Porta: `mediaSize` (ou `aspect`) na mídia do cartão horizontal.
 
-31. **Os itens da navegação não seguem a densidade.** Classe B. Lista e
+25. **Os itens da navegação não seguem a densidade.** Classe B. Lista e
     Administração no desktop.
     - Canvas: itens de 48 px, raio 24, 15/600.
     - Kit: `min-h-9` fixo no desktop (36 px). A densidade `comfortable` do
       app não alcança a `Drawer`.
     - Porta: a altura do item lê a densidade, ou `density` no `NavList`.
 
-32. **Botão e campo têm 40 px no desktop.** Classe B. Todas as telas.
-    - Canvas: botões de 48 a 56 px e campos de 54 px.
-    - Kit: o `Button` `lg` (padrão do app) dá 48 px no celular e 40 px a
-      partir de `sm`, e o botão não segue a densidade. O campo
-      `comfortable` dá cerca de 49 px no celular e 40 px no desktop.
-    - Porta: tamanho `xl` no botão e uma densidade de toque no desktop (ou a
-      altura do campo por token).
-
-33. **O peso do título do `ListItem` não tem token.** Classe B. Lista
-    (linha de música).
-    - Canvas: título 16/600.
-    - Kit: 500 fixo; só muda por `classNames`.
-    - Porta: `--list-item-title-weight` (e o papel do título).
-
-34. **O `Avatar` não tem papel de fonte para as iniciais.** Classe B. Lista
-    (artistas) e Administração (pessoas).
-    - Canvas: iniciais em cartaz (Anton).
-    - Kit: as iniciais saem na fonte do texto, 600.
-    - Porta: `--avatar-font-family` (e o peso).
-
-35. **A `Page` não tem sobretítulo nem fundo de cabeçalho.** Classe B.
+26. **A `Page` não tem sobretítulo nem fundo de cabeçalho.** Classe B.
     Lista no desktop e Sala.
     - Canvas: sobretítulo em caixa-alta acima do título e, no desktop, a
       faixa do cabeçalho em degradê.
@@ -320,13 +273,87 @@ tema, os `KitDefaults` e a composição.
       degradê pede CSS do app e ficou fora.
     - Porta: `eyebrow` na `Page`, e um fundo de cabeçalho por token.
 
-36. **O `prependIcon` do `Card` não contém um avatar.** Classe C, baixo
-    impacto. Perfil.
+27. **A `Page` não tem largura de coluna estreita.** Classe B. Sala
+    (entrada).
+    - Canvas: coluna centrada de 520 px.
+    - Kit: o `width` da `Page` tem `full`, `contained` e `narrow`; o `narrow`
+      dá cerca de 768 px.
+    - Porta: um degrau menor (`compact`, cerca de 32 rem), ou largura por
+      token.
+
+## Baixo impacto
+
+28. **A `Drawer` `end` não tem largura própria.** Tela: Lista (detalhe da
+    música no desktop, painel de cerca de 360 px no canvas). O token
+    `--drawer-width` (16rem) já existe, mas vale para as duas drawers: no tema,
+    ele alarga também a navegação. A prova ficou nos 16rem (o cabeçalho do
+    cartão do código quebra em duas linhas). Porta: `--drawer-end-width`, ou
+    `width` na `Drawer`.
+
+29. **A `AppBar` do celular esconde a marca com o botão de menu.**
+    Tela: Administração. Em 390 aparecem só o menu e o "Voltar ao app"; o
+    nome "Administração" some. Porta: a marca (ou o `title`) fica entre o
+    menu e as ações quando cabe.
+
+30. **Falta `tabular-nums` no papel de cartaz.** Tela: Lista (código da
+    música). O `text-heading` já usa a fonte de display; só os algarismos não
+    são tabulares. Porta: `--text-heading--font-variant-numeric` (e o mesmo
+    nos outros papéis), lido pelo `typography.css`.
+
+31. **Cor de reserva declarativa no `Image`.** Telas: Lista e Sala. Pelo
+    slot `fallback`, o `Avatar` com cor livre fica pequeno no meio da placa
+    cinza do `Image` (parecia imagem quebrada). A tela passou a usar o
+    `Avatar` direto, quadrado (`rounded="lg"`). Atalho proposto:
+    `fallbackColor` no `Image`, que pinta a placa inteira.
+
+32. **`isExternalHref` não é público.** O `linkRenderer` de um roteador por
+    hash precisa saber o que sai do app, e o app repete a regra. Porta:
+    `isExternalHref` em `helpers`.
+
+33. **Atributo nativo do `input` no campo convencional.** Tela: Sala (nome
+    na fila, `maxLength`). O tipo não aceita esse atributo, e a prova usou
+    `counter={20}`, que conta mas não limita. Porta: `slotProps.input` (ou o
+    repasse de `maxLength`, `autoComplete` e `enterKeyHint`) no campo
+    convencional.
+
+34. **O `AvatarGroup` pequeno corta as iniciais.** Tela: Sala ("Na sala
+    agora", `size="sm"`): "AP" fica apertado. Porta: no `xs` e no `sm`, uma
+    inicial só.
+
+35. **O `onChange` do `CheckboxField` em grupo não infere o tipo.** Tela:
+    Administração. Com `options`, o parâmetro sai `any` implícito, e o app
+    anota `unknown`. Porta: o tipo do valor segue `options` (array de
+    `value`).
+
+36. **O peso do título do `ListItem` não tem token.** Classe B. Lista
+    (linha de música).
+    - Canvas: título 16/600.
+    - Kit: 500 fixo; só muda por `classNames`.
+    - Porta: `--list-item-title-weight` (e o papel do título).
+
+37. **O `Avatar` não tem papel de fonte para as iniciais.** Classe B. Lista
+    (artistas) e Administração (pessoas).
+    - Canvas: iniciais em cartaz (Anton).
+    - Kit: as iniciais saem na fonte do texto, 600.
+    - Porta: `--avatar-font-family` (e o peso).
+
+38. **O `prependIcon` do `Card` não contém um avatar.** Classe C. Perfil.
     - Kit: a placa do ícone tem 40 px; um `Avatar` maior transborda por cima
       do título.
     - Hoje: o avatar vai no tamanho `md`.
     - Porta: a placa mede o conteúdo quando ele não é um ícone, ou avisa em
       dev.
+
+39. **A casa da mídia do `ListItem` recorta com raio fixo.** Classe C. Lista
+    (Recentes da barra lateral).
+    - Canvas: capas quadradas arredondadas também pequenas (36 px, raio 10).
+    - Kit: a casa da mídia (`media` e `cover`) recorta com `--radius-md`
+      (18 px com o fator 1,5 do tema), mesmo com `mediaFrame="none"`. Em
+      40 px, a capa vira um círculo, e o `rounded` do `Avatar` não vale.
+    - Hoje: as pessoas da administração usam a capa de 56 px, onde o raio
+      fica perto do canvas; os Recentes (40 px) saem redondos.
+    - Porta: o raio da casa segue o tamanho (proporcional) ou o `rounded` da
+      lista, e o `mediaFrame="none"` não recorta.
 
 ## Conferidas e descartadas
 

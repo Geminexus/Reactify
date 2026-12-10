@@ -31,6 +31,7 @@ import {
 } from "../data";
 import { Icon } from "../icons";
 import { ListaSearch } from "../lista-shell";
+import { ModeToggle } from "../mode-toggle";
 import { SongCover, SongList } from "../song-parts";
 
 function greeting(): string {
@@ -82,7 +83,6 @@ function HeroCard({ song }: { song: Song }): ReactElement {
   const label = codeSystems.find((s) => s.id === system)?.label ?? "";
   return (
     <Card
-      variant="flat"
       layout="horizontal"
       media={mobile ? undefined : <SongCover hue={song.hue} size="2xl" />}
       // Título em cartaz: o `title` aceita nó, com o papel de display.
@@ -233,10 +233,25 @@ export function HomeScreen(): ReactElement {
     <Page
       title="Início"
       description={greeting()}
-      actions={[
-        { id: "system", label: `Sistema ${label}`, onSelect: () => setPickerOpen(true) },
-        { id: "admin", label: "Administração", href: "/admin", icon: <Icon name="shield" /> },
-      ]}
+      // O sistema de código e o seletor de modo ficam na linha do título, como
+      // no canvas (as ações da `Page` descem para baixo dele no celular).
+      slots={{
+        header: ({ renderDefault }) => (
+          <Stack direction="horizontal" justify="between" align="start" gap="sm" wrap={false}>
+            {renderDefault()}
+            <Stack direction="horizontal" gap="sm" align="center" wrap={false}>
+              <Button
+                variant="tonal"
+                aria-label={`Sistema de código: ${label}. Trocar`}
+                onClick={() => setPickerOpen(true)}
+              >
+                {label}
+              </Button>
+              <ModeToggle mode="client" />
+            </Stack>
+          </Stack>
+        ),
+      }}
     >
       <Stack gap="lg">
         <ListaSearch hideAt="md" />

@@ -17,7 +17,6 @@ import {
   ListItemPosition,
   ListItemStatus,
   ListItemTitle,
-  Metric,
   Page,
   SearchField,
   SplitLayout,
@@ -40,8 +39,10 @@ function EntryForm({
   onEnter: (name: string) => void;
 }): ReactElement {
   const [name, setName] = useState<string | undefined>(account);
+  const { formatPlural } = useFormat();
   return (
-    // Coluna estreita e centrada, como no canvas (520 px).
+    // Coluna estreita e centrada. O canvas usa 520 px; o `narrow` do kit dá
+    // cerca de 768 px, e não há largura menor (lacuna anotada).
     <Page
       width="narrow"
       title="Sala de festa"
@@ -72,10 +73,13 @@ function EntryForm({
               <span className="text-label">Máquina</span>
               <span className="text-title">{room.machine}</span>
             </Stack>
-            <Metric
-              label={{ one: "pessoa na sala", other: "pessoas na sala" }}
-              value={room.people.length}
-            />
+            {/* Os dois pares no mesmo papel: rótulo em `text-label`, valor em `text-title`. */}
+            <Stack gap="none">
+              <span className="text-label">Na sala agora</span>
+              <span className="text-title">
+                {formatPlural(room.people.length, { one: "# pessoa", other: "# pessoas" })}
+              </span>
+            </Stack>
           </Stack>
         </Card>
         {account ? (

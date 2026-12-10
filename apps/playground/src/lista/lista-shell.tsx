@@ -12,6 +12,7 @@ import {
   List,
   SearchField,
   Stack,
+  TruncatedText,
   useOnline,
   type NavConfig,
   type SearchItem,
@@ -166,8 +167,9 @@ function SideRecents(): ReactElement {
       render={(s) => ({
         id: s.id,
         title: s.title,
-        description: s.artist,
-        cover: <SongCover hue={s.hue} />,
+        // Uma linha só: o nome longo corta com reticências e abre inteiro na dica.
+        description: <TruncatedText text={s.artist} />,
+        cover: <SongCover hue={s.hue} size="md" />,
         onClick: () => openSong(s.id),
       })}
     />
@@ -214,7 +216,13 @@ export function ListaShell({ children }: { children: ReactElement }): ReactEleme
           hide="mobile"
           actions={
             <Stack direction="horizontal" gap="sm" align="center">
-              <Button variant="tonal" prependIcon={<Icon name="plus" />} href="/sugerir">
+              {/* Tonal da marca: o tonal neutro tem o tom da própria barra (lacuna 9). */}
+              <Button
+                variant="tonal"
+                color="primary"
+                prependIcon={<Icon name="plus" />}
+                href="/sugerir"
+              >
                 Sugerir
               </Button>
               <Avatar name="Marina Souza" size="md" />

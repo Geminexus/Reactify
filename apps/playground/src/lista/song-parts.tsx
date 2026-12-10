@@ -27,7 +27,17 @@ import { codeSystems, hueColor, songById, type Song } from "./data";
 import { Icon } from "./icons";
 
 /**
- * A capa: sem foto no exemplo, uma placa quadrada (raio `lg`) no matiz do
+ * O raio da capa por tamanho, perto do canvas (14 a 16 px em 54 px): o fator de
+ * raio do tema (1,5) deixaria a capa pequena redonda com um raio só.
+ */
+function coverRounded(size: AvatarSize | undefined): "xs" | "sm" | "lg" {
+  if (size === "xs" || size === "sm" || size === "md") return "xs";
+  if (size === "xl" || size === "2xl") return "lg";
+  return "sm";
+}
+
+/**
+ * A capa: sem foto no exemplo, uma placa quadrada arredondada no matiz do
  * item, desenhada pelo `Avatar` com cor livre. Com foto, o mesmo `Avatar`
  * recebe o `src`.
  */
@@ -37,7 +47,7 @@ export function SongCover({ hue, size }: { hue: number; size?: AvatarSize }): Re
       alt=""
       color={hueColor(hue)}
       size={size}
-      rounded="lg"
+      rounded={coverRounded(size)}
       fallback={<Icon name="music" />}
     />
   );
@@ -92,7 +102,9 @@ export function SongRow({ song, position }: { song: Song; position?: number }): 
     <ListItem textValue={song.title} onClick={() => openSong(song.id)}>
       {/* A posição em cartaz: o filho troca o número do contexto. */}
       <ListItemPosition>
-        {position === undefined ? null : <span className="text-heading">{position}</span>}
+        {position === undefined ? null : (
+          <span className="text-heading">{formatNumber("integer", position)}</span>
+        )}
       </ListItemPosition>
       <ListItemCover>
         <SongCover hue={song.hue} />

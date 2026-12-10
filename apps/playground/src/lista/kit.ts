@@ -8,7 +8,8 @@ import { createKit, type KitDefaults } from "@geminexus/reactify";
 // (sem contorno), como no canvas.
 const defaults: KitDefaults = {
   global: { rounded: "full" },
-  Field: { variant: "outlined", rounded: "full", density: "comfortable" },
+  // Campo preenchido (fundo tingido), como a pílula do canvas.
+  Field: { variant: "filled", rounded: "lg", density: "comfortable" },
   Button: { size: "lg" },
   Chip: { size: "md" },
   ChipGroup: { size: "md", variant: "tonal" },
@@ -17,13 +18,21 @@ const defaults: KitDefaults = {
   Avatar: { size: "lg" },
   ScrollRow: { arrows: "auto", gap: "sm" },
   Card: { variant: "tonal" },
-  // O título da página em cartaz (papel de display, num nó próprio: o da
-  // `Page` é o mesmo do h2; lacuna anotada). As ações do cabeçalho ficam à
+  // O título da página em cartaz: o `h1` com o papel de display (o da `Page` é
+  // o mesmo do h2; lacuna anotada). O slot troca o `h1` inteiro, então repete
+  // o equilíbrio e a quebra do título do kit. As ações do cabeçalho ficam à
   // vista na linha do título (a barra mede o conteúdo; sem isto, recolhe tudo
   // em "…"), em pílula tonal.
   Page: {
     width: "full",
-    slots: { title: ({ title }) => createElement("span", { className: "text-display" }, title) },
+    slots: {
+      title: ({ title }) =>
+        createElement(
+          "h1",
+          { className: "text-display text-balance wrap-anywhere text-foreground" },
+          title,
+        ),
+    },
     slotProps: {
       actionBar: { overflowBelow: false, slotProps: { button: { variant: "tonal" } } },
     },

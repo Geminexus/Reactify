@@ -35,13 +35,15 @@
 /*
  * O escuro do canvas: neutro quase preto, superfícies tonais em degraus
  * curtos (página, grupo, cartão) e fio discreto. O agrupamento sai do fundo,
- * não do fio.
+ * não do fio. A folha (`--card`: barra do topo, cartão com contorno) fica um
+ * degrau abaixo do tonal (`--secondary`), para o botão e o seletor tonais
+ * aparecerem sobre ela.
  */
 .dark {
   --background: #0e0e11;
   --foreground: #f4f4f6;
   --muted: #18181d;
-  --card: #1b1b21;
+  --card: #121216;
   --popover: #1b1b21;
   --secondary: #1b1b21;
   --accent: #26262e;
