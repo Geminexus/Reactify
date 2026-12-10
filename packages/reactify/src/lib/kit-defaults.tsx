@@ -603,7 +603,7 @@ const valueKeys: ValueKeys = {
   AutocompleteField: {},
   Avatar: { size: false, color: false, ring: false },
   AvatarGroup: { max: false, size: false },
-  BottomNav: {},
+  BottomNav: { more: false },
   Breadcrumbs: { maxItems: false },
   Button: { variant: true, color: false, rounded: true, size: false, block: false },
   ButtonToggle: {
