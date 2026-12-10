@@ -1,20 +1,13 @@
-import { useEffect, useId, useRef, useState, type ComponentProps } from "react";
+import { useId, useRef, useState, type ComponentProps } from "react";
 import type { FieldValues } from "react-hook-form";
-import { AnimatePresence, motion } from "motion/react";
 
-import { Button } from "../actions/button/button";
 import { Card, type CardProps } from "../content/card/card";
+import type { ChipProps, ChipVariant } from "../content/chip/chip";
+import type { ButtonProps } from "../actions/button/button";
 import { useInsideCard } from "../content/card/card-context";
-import { Chip } from "../content/chip/chip";
-import type { DateRangeValue, FieldConfig, FieldOptionValue } from "../form/field-types";
-import { configOptions, findOption, optionText } from "../form/field-options";
-import { rendererFor } from "../form/field-registry";
-import { noUploads } from "../form/fields/conventional";
+import type { FieldConfig } from "../form/field-types";
 import { filtersSignature, isEmptyFilter } from "../../lib/collection";
-import { formatDate } from "../../lib/format";
-import { listItemPresence } from "../../lib/presence";
 import { useKit } from "../../lib/kit-provider";
-import type { KitMessages } from "../../lib/messages";
 import { cn } from "../../lib/utils";
 import { useKitDefaults, type KitCommonProps } from "../../lib/kit-defaults";
 import { SUBTREE_DENSITY } from "../../lib/use-density-class";
@@ -33,6 +26,11 @@ import {
   type TableFiltersDialogProps,
   type TableFiltersPanelSlots,
 } from "./table-filters-panel";
+import { AppliedFilters } from "./table-filters-applied";
+import { DraftField, LiveFilter } from "./table-filters-fields";
+
+export type { TableFiltersDialogProps };
+export { TEXT_FILTER_DELAY_MS } from "./table-filters-fields";
 
 /**
  * Campo de filtro: o mesmo `FieldConfig` do formulário, com rótulo em texto.
@@ -72,6 +70,19 @@ export interface TableFiltersSlotProps {
    * `Dialog`). O título, o corpo e as ações seguem do kit.
    */
   dialog: TableFiltersDialogProps;
+  /**
+   * Cada pílula de filtro aplicado: `variant`, `color`, `density`, `className`
+   * e `classNames` (as partes do `Chip`). Vence o ajuste do quadro tonal.
+   */
+  chip: Pick<ChipProps, "color" | "density" | "className" | "classNames"> & {
+    /** O estilo da pílula; `plain` não vale no chip estático. */
+    variant?: Exclude<ChipVariant, "plain">;
+  };
+  /**
+   * O botão "Limpar filtros" (base `plain` e `neutral`): `variant`, `color`,
+   * `className` e `classNames` (as partes do `Button`).
+   */
+  clearButton: Pick<ButtonProps, "variant" | "color" | "className" | "classNames">;
 }
 
 export interface TableFiltersProps<V extends FieldValues>
@@ -138,7 +149,8 @@ export interface TableFiltersProps<V extends FieldValues>
   slots?: TableFiltersPanelSlots;
   /**
    * Props das subpeças do kit (`TableFiltersSlotProps`): `card` (o cartão
-   * próprio) e `dialog` (o painel). Somam às da peça e vencem os padrões.
+   * próprio), `dialog` (o painel), `chip` (as pílulas) e `clearButton`. Somam
+   * às da peça e vencem os padrões.
    */
   slotProps?: SlotProps<TableFiltersSlotProps>;
   /**
@@ -172,8 +184,9 @@ export const tableFiltersParts = [
 export type TableFiltersPart = (typeof tableFiltersParts)[number];
 
 /**
- * Os atributos `data-*` estáveis do TableFilters (`StateAttribute`), na área
- * de dentro do cartão (`role="search"`, o `data-slot="table-filters"`).
+ * Os atributos `data-*` estáveis do TableFilters (`StateAttribute`). Ficam na
+ * área `role="search"` (`data-slot="table-filters"`) dentro do `Card`, não na
+ * raiz que recebe `className`, `ref` e as props nativas.
  */
 export const tableFiltersStates = [
   {
@@ -193,115 +206,6 @@ export function compactFilters<V extends Record<string, unknown>>(values: V): Pa
     Object.entries(values).filter(([, value]) => !isEmptyFilter(value)),
   ) as Partial<V>;
 }
-
-/**
- * Texto do valor aplicado, na língua da tela: rótulo da opção, data como
- * data (o intervalo como "de – até"), o "sim" das mensagens. No autocomplete,
- * o rótulo vem de `resolved` (pedido a `loadOption`); enquanto não chega, o
- * próprio valor.
- */
-function valueLabel(
-  field: FieldConfig,
-  value: unknown,
-  resolved: ReadonlyMap<string, string>,
-  messages: KitMessages,
-  locale: string,
-): string {
-  const date = (raw: unknown) => formatDate(raw, "date", locale) ?? String(raw);
-  if (field.type === "date" && field.range && isDateRange(value)) {
-    return messages.dateRange(date(value.from), date(value.to));
-  }
-  if (field.type === "date") return date(value);
-  const options =
-    (field.type === "select" || field.type === "radio" || field.type === "autocomplete") &&
-    field.options
-      ? configOptions({ ...field, options: field.options }, "TableFilters", field.name)
-      : undefined;
-  const label = (raw: unknown) => {
-    const option = options && findOption(options, raw);
-    return option ? optionText(option, `TableFilters "${field.name}"`) : undefined;
-  };
-  const text = (raw: unknown) =>
-    label(raw) ??
-    (field.type === "autocomplete" && isOptionValue(raw)
-      ? resolved.get(labelKey(field.name, raw))
-      : undefined) ??
-    String(raw);
-  if (Array.isArray(value)) return value.map(text).join(", ");
-  if (value === true) return messages.yes;
-  if (value instanceof Date) return date(value);
-  return text(value);
-}
-
-function isDateRange(value: unknown): value is DateRangeValue {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "from" in value &&
-    "to" in value &&
-    value.from instanceof Date &&
-    value.to instanceof Date
-  );
-}
-
-// Em JSON, o texto "42" e o número 42 dão chaves diferentes.
-function labelKey(name: string, value: FieldOptionValue): string {
-  return `${name}\u0000${JSON.stringify(value)}`;
-}
-
-function isOptionValue(value: unknown): value is FieldOptionValue {
-  return typeof value === "string" || typeof value === "number";
-}
-
-/**
- * Rótulos dos valores de autocomplete aplicados, pedidos a `loadOption` uma
- * vez por valor (a pílula não mostra o id cru quando a busca sabe o nome).
- */
-function useAutocompleteLabels(
-  fields: readonly FieldConfig[],
-  values: Record<string, unknown>,
-): ReadonlyMap<string, string> {
-  const [labels, setLabels] = useState<ReadonlyMap<string, string>>(new Map());
-  const asked = useRef(new Set<string>());
-  const pending = fields.flatMap((field) => {
-    if (field.type !== "autocomplete" || !field.loadOption) return [];
-    const { loadOption } = field;
-    const raw = values[field.name];
-    // Com `multiple`, cada valor da lista pede o próprio rótulo.
-    const chosen = (Array.isArray(raw) ? raw : [raw]).filter(isOptionValue);
-    return chosen.map((value) => ({
-      key: labelKey(field.name, value),
-      name: field.name,
-      value,
-      loadOption,
-    }));
-  });
-  const pendingKeys = pending.map((item) => item.key).join("\n");
-
-  useEffect(() => {
-    for (const { key, name, value, loadOption } of pending) {
-      if (asked.current.has(key)) continue;
-      asked.current.add(key);
-      loadOption(value).then(
-        (option) => {
-          if (!option) return;
-          const text = optionText(option, `TableFilters "${name}"`);
-          setLabels((previous) => new Map(previous).set(key, text));
-        },
-        // Sem rótulo, a pílula mostra o valor; o erro não derruba a lista.
-        (error: unknown) => console.error("Falha ao buscar o rótulo do filtro.", error),
-      );
-    }
-    // Sem cancelamento: cada valor é pedido uma vez só (`asked`), e o rótulo
-    // que chega depois continua valendo se o filtro voltar.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- as chaves resumem `pending`.
-  }, [pendingKeys]);
-
-  return labels;
-}
-
-/** Pausa na digitação antes de um filtro de texto valer (cada valor vira URL e query). */
-export const TEXT_FILTER_DELAY_MS = 300;
 
 // As colunas da grade seguem a largura dos filtros (`gridColumnsClass`,
 // variantes `@kit-md:`, que seguem o `--container-kit-*` do app).
@@ -517,146 +421,10 @@ export function TableFilters<V extends FieldValues>(allProps: TableFiltersProps<
           onClearAll={showClearAll ? () => apply({}) : undefined}
           tonalFrame={variant === "tonal" && !insideCard}
           classNames={classNames}
+          slotProps={slotProps}
         />
       </div>
     </FiltersFrame>
-  );
-}
-
-/**
- * As pílulas dos filtros aplicados, cada uma com o fechar que remove o seu
- * filtro na hora, e o "Limpar filtros" (com `onClearAll`).
- */
-function AppliedFilters({
-  fields,
-  values,
-  onRemove,
-  onClearAll,
-  tonalFrame,
-  classNames,
-}: {
-  fields: readonly FilterFieldConfig[];
-  values: Record<string, unknown>;
-  onRemove: (name: string) => void;
-  onClearAll?: () => void;
-  /** O quadro é tonal (papel batido): a pílula tonal sumiria no fundo. */
-  tonalFrame: boolean;
-  classNames?: ClassNames<TableFiltersPart>;
-}) {
-  const { messages, locale } = useKit();
-  const applied = fields.filter((field) => !isEmptyFilter(values[field.name]));
-  const resolved = useAutocompleteLabels(applied, values);
-  return (
-    // A pílula aplicada entra e a removida sai; a faixa inteira entra com o
-    // primeiro filtro e sai com o último.
-    <AnimatePresence initial={false}>
-      {applied.length > 0 && (
-        <motion.ul
-          key="applied"
-          {...listItemPresence({ layout: false })}
-          aria-label={messages.appliedFilters}
-          data-slot="table-filters-chips"
-          className={cn("flex flex-wrap items-center gap-2", classNames?.chips)}
-        >
-          <AnimatePresence initial={false}>
-            {applied.map((field) => {
-              const text = `${field.label}: ${valueLabel(field, values[field.name], resolved, messages, locale)}`;
-              return (
-                <motion.li key={field.name} {...listItemPresence()} className="min-w-0">
-                  <Chip
-                    // No quadro tonal a pílula vira folha (`card`) com fio.
-                    {...(tonalFrame && { variant: "outlined" })}
-                    className={cn(tonalFrame && "bg-card", classNames?.chip)}
-                    closable
-                    closeLabel={messages.removeFilter(field.label)}
-                    onClose={() => onRemove(field.name)}
-                  >
-                    {text}
-                  </Chip>
-                </motion.li>
-              );
-            })}
-          </AnimatePresence>
-          {onClearAll && (
-            <motion.li layout="position" transition={listItemPresence().transition}>
-              <Button
-                variant="plain"
-                color="neutral"
-                className={classNames?.clear}
-                onClick={onClearAll}
-              >
-                {messages.clearFilters}
-              </Button>
-            </motion.li>
-          )}
-        </motion.ul>
-      )}
-    </AnimatePresence>
-  );
-}
-
-/** Data em digitação chega como `Date` inválido; não vale como filtro. */
-function isInvalidDate(value: unknown): boolean {
-  return value instanceof Date && Number.isNaN(value.getTime());
-}
-
-/** Campo que aplica sozinho (grade e barra): texto depois da pausa, o resto na hora. */
-function LiveFilter({
-  field,
-  id,
-  value,
-  onApply,
-}: {
-  field: FieldConfig;
-  id: string;
-  value: unknown;
-  onApply: (value: unknown) => void;
-}) {
-  if (field.type === "text") {
-    return <DraftTextFilter field={field} id={id} value={value} onCommit={onApply} />;
-  }
-  return (
-    <FilterField
-      field={field}
-      id={id}
-      value={value}
-      onChange={(next) => {
-        // No formulário, quem barra a data incompleta é o schema. Aqui não há
-        // schema: o filtro anterior fica até a data valer. Não vira vazio,
-        // senão o campo apagaria o texto que está sendo digitado.
-        if (isInvalidDate(next)) return;
-        onApply(next);
-      }}
-    />
-  );
-}
-
-/**
- * Campo do painel: edita o rascunho a cada mudança, sem pausa (nada se
- * aplica antes do "Aplicar"). Texto vazio é `""`, não `undefined`, para o
- * campo seguir controlado depois do "Limpar".
- */
-function DraftField({
-  field,
-  id,
-  value,
-  onChange,
-}: {
-  field: FieldConfig;
-  id: string;
-  value: unknown;
-  onChange: (value: unknown) => void;
-}) {
-  return (
-    <FilterField
-      field={field}
-      id={id}
-      value={field.type === "text" && value === undefined ? "" : value}
-      onChange={(next) => {
-        if (isInvalidDate(next)) return;
-        onChange(next);
-      }}
-    />
   );
 }
 
@@ -692,80 +460,3 @@ function FiltersFrame({
 }
 
 type CardFrameProps = Pick<CardProps, "variant" | "density" | "className" | "classNames">;
-
-function FilterField({
-  field,
-  id,
-  value,
-  onChange,
-}: {
-  field: FieldConfig;
-  id: string;
-  value: unknown;
-  onChange: (value: unknown) => void;
-}) {
-  const Renderer = rendererFor(field);
-  return (
-    <Renderer
-      config={field}
-      id={id}
-      value={value}
-      onChange={onChange}
-      onBlur={() => {}}
-      inputRef={() => {}}
-      disabled={false}
-      readonly={false}
-      required={false}
-      uploads={noUploads}
-    />
-  );
-}
-
-/**
- * Texto com rascunho local: digitar não aplica a cada tecla; a pausa aplica.
- * Valor que chega de fora (pílula removida, "Limpar filtros") troca o rascunho.
- */
-function DraftTextFilter({
-  field,
-  id,
-  value,
-  onCommit,
-}: {
-  field: FieldConfig;
-  id: string;
-  value: unknown;
-  onCommit: (value: unknown) => void;
-}) {
-  const external = typeof value === "string" ? value : "";
-  const [draft, setDraft] = useState(external);
-  const [synced, setSynced] = useState(external);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const commit = useRef(onCommit);
-  commit.current = onCommit;
-
-  // Ajuste durante a renderização (sem efeito): o valor de fora mudou e não
-  // foi este campo que o aplicou.
-  if (external !== synced) {
-    setSynced(external);
-    if (external !== draft) {
-      clearTimeout(timer.current);
-      setDraft(external);
-    }
-  }
-
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  return (
-    <FilterField
-      field={field}
-      id={id}
-      value={draft}
-      onChange={(next) => {
-        const text = typeof next === "string" ? next : "";
-        setDraft(text);
-        clearTimeout(timer.current);
-        timer.current = setTimeout(() => commit.current(text), TEXT_FILTER_DELAY_MS);
-      }}
-    />
-  );
-}

@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import { Card } from "../content/card/card";
+import { KitDefaults } from "../../lib/kit-defaults";
 import {
   TEXT_FILTER_DELAY_MS,
   TableFilters,
@@ -255,5 +257,88 @@ describe("TableFilters: slotProps", () => {
     expect(root).toHaveAttribute("data-collapsed", "true");
     expect(root.closest("[data-slot=card]")).toHaveAttribute("data-variant", "tonal");
     expect(root.closest("[data-slot=card]")).toHaveClass("custom-card");
+  });
+});
+
+describe("TableFilters: slotProps das pílulas e do limpar", () => {
+  const applied = { q: "fatura" };
+
+  it("slotProps.chip e slotProps.clearButton chegam à pílula e ao Limpar", () => {
+    render(
+      <TableFilters
+        fields={fields}
+        collapse={false}
+        values={applied}
+        onChange={() => {}}
+        slotProps={{
+          chip: { variant: "text", className: "custom-chip" },
+          clearButton: { variant: "text", className: "custom-clear" },
+        }}
+      />,
+    );
+    const chip = screen
+      .getByRole("button", { name: "Remover filtro Buscar pedido" })
+      .closest("[data-slot=chip]");
+    expect(chip).toHaveClass("custom-chip");
+    expect(chip).toHaveAttribute("data-variant", "text");
+    expect(screen.getByRole("button", { name: "Limpar filtros" })).toHaveClass("custom-clear");
+  });
+
+  it("slotProps.chip vence o ajuste do quadro tonal", () => {
+    render(
+      <TableFilters
+        fields={fields}
+        collapse={false}
+        variant="tonal"
+        values={applied}
+        onChange={() => {}}
+        slotProps={{ chip: { variant: "flat" } }}
+      />,
+    );
+    const chip = screen
+      .getByRole("button", { name: "Remover filtro Buscar pedido" })
+      .closest("[data-slot=chip]");
+    expect(chip).toHaveAttribute("data-variant", "flat");
+  });
+});
+
+describe("TableFilters: slotProps.card e padrões", () => {
+  it("slotProps.card é ignorado dentro de um Card", () => {
+    render(
+      <Card>
+        <TableFilters
+          fields={fields}
+          collapse="always"
+          slotProps={{ card: { variant: "tonal", className: "custom-card" } }}
+        />
+      </Card>,
+    );
+    expect(document.querySelectorAll("[data-slot=card]")).toHaveLength(1);
+    expect(document.querySelector(".custom-card")).toBeNull();
+  });
+
+  it("KitDefaults.TableFilters.slotProps soma e a instância vence", async () => {
+    render(
+      <KitDefaults
+        value={{
+          TableFilters: {
+            slotProps: { dialog: { className: "default-dialog" }, card: { variant: "flat" } },
+          },
+        }}
+      >
+        <TableFilters
+          fields={fields}
+          collapse="always"
+          slotProps={{ card: { variant: "tonal" }, dialog: { className: "own-dialog" } }}
+        />
+      </KitDefaults>,
+    );
+    expect(screen.getByRole("search").closest("[data-slot=card]")).toHaveAttribute(
+      "data-variant",
+      "tonal",
+    );
+    await userEvent.click(filtersButton());
+    const dialog = await screen.findByRole("dialog", { name: "Filtros" });
+    expect(dialog).toHaveClass("own-dialog");
   });
 });
