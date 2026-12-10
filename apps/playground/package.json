@@ -14,9 +14,12 @@
   },
   "dependencies": {
     "@geminexus/reactify": "workspace:*",
+    "axios": "^1.22.0",
+    "axios-mock-adapter": "^2.1.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-hook-form": "^7.92.0",
+    "react-router": "^8.5.3",
     "zod": "^4.4.3"
   },
   "devDependencies": {

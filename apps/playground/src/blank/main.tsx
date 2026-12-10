@@ -1,20 +1,21 @@
-import { StrictMode, type ReactElement } from "react";
+import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { RouterProvider } from "react-router";
 
-import { KitProvider } from "@geminexus/reactify";
-
-import { blankKit } from "./kit";
+import { router } from "./app/router";
+import { apiMockEnabled } from "./core/http/client";
 import "./theme.css";
 
-// Playground vazio, montado do zero: por enquanto só as bases (marca, fontes e
-// barra de rolagem).
+// Playground montado do zero: bases (marca, fontes, barra de rolagem), rotas
+// por módulo com layouts e a comunicação com o backend por repository.
 
-function App(): ReactElement {
-  return <KitProvider kit={blankKit}>{null}</KitProvider>;
+if (apiMockEnabled) {
+  const { startMocks } = await import("./app/mocks");
+  startMocks();
 }
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App />
+    <RouterProvider router={router} />
   </StrictMode>,
 );
