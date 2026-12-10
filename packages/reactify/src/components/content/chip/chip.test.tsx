@@ -151,6 +151,22 @@ describe("Chip clicável", () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
+  it("slotProps.tooltip vem do KitDefaults (chave Chip)", async () => {
+    render(
+      <KitDefaults value={{ Chip: { slotProps: { tooltip: { className: "dica-padrao" } } } }}>
+        <Chip disabled="Sem estoque no depósito" onClick={() => {}}>
+          Calçados
+        </Chip>
+      </KitDefaults>,
+    );
+
+    await userEvent.hover(screen.getByRole("button", { name: "Calçados" }));
+
+    expect(
+      await screen.findByText("Sem estoque no depósito", { selector: ".dica-padrao" }),
+    ).toBeInTheDocument();
+  });
+
   it("slotProps.tooltip chega à dica do motivo", async () => {
     render(
       <Chip
@@ -167,6 +183,28 @@ describe("Chip clicável", () => {
     expect(
       await screen.findByText("Sem estoque no depósito", { selector: ".dica-do-app" }),
     ).toBeInTheDocument();
+  });
+
+  it("link desabilitado vira <span> sem as props de <a>", () => {
+    render(
+      <Chip
+        href="/faturas/88.pdf"
+        download="fatura-88.pdf"
+        rel="noopener"
+        hrefLang="pt-BR"
+        referrerPolicy="no-referrer"
+        target="_blank"
+        disabled
+      >
+        Fatura 88
+      </Chip>,
+    );
+
+    const link = screen.getByRole("link", { name: "Fatura 88" });
+    expect(link.tagName).toBe("SPAN");
+    for (const attr of ["download", "rel", "hreflang", "referrerpolicy", "target"]) {
+      expect(link).not.toHaveAttribute(attr);
+    }
   });
 
   it("link com motivo: papel de link, focável, sem href e descrito pelo motivo", async () => {

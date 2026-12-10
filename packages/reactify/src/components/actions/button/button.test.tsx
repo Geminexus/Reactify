@@ -455,6 +455,30 @@ describe("Button com variant, color e ícones", () => {
     expect(elements).toHaveLength(8);
   });
 
+  it.each([
+    [undefined, "noopener noreferrer"],
+    ["external", "external noopener noreferrer"],
+    ["noopener external", "noopener external noreferrer"],
+  ])("em _blank, o rel %s soma noopener noreferrer sem repetir", (rel, expected) => {
+    render(
+      <Button href="/faturas" target="_blank" rel={rel}>
+        Faturas
+      </Button>,
+    );
+
+    expect(screen.getByRole("link", { name: "Faturas" })).toHaveAttribute("rel", expected);
+  });
+
+  it("fora de _blank, o rel dado chega como veio", () => {
+    render(
+      <Button href="/faturas" rel="external">
+        Faturas
+      </Button>,
+    );
+
+    expect(screen.getByRole("link", { name: "Faturas" })).toHaveAttribute("rel", "external");
+  });
+
   it("link desabilitado vira <button> sem as props de <a>", () => {
     render(
       <Button

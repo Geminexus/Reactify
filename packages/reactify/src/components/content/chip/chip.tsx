@@ -424,6 +424,19 @@ const chipClosableTables: ResponsiveTables<DensityStep> = {
 const touchTargetClass =
   "relative after:absolute after:inset-x-[min(0px,calc((100%_-_44px)/2_-_0.5px))] after:inset-y-[min(0px,calc((100%_-_44px)/2_-_0.5px))] sm:after:hidden";
 
+// O link desabilitado desenha um `<span>`: as props só de `<a>` ficam de fora.
+function withoutAnchorAttributes(props: object): ComponentProps<"span"> {
+  const {
+    target: _target,
+    rel: _rel,
+    download: _download,
+    hrefLang: _hrefLang,
+    referrerPolicy: _referrerPolicy,
+    ...rest
+  } = props as ComponentProps<"a">;
+  return rest as ComponentProps<"span">;
+}
+
 // As classes de densidade, fechar e tamanho da raiz, lidas das tabelas da peça.
 function useChipClasses(
   density: Responsive<KitDensity> | undefined,
@@ -648,7 +661,7 @@ export function Chip(allProps: ChipProps) {
           role="link"
           aria-disabled="true"
           tabIndex={reason === undefined ? undefined : 0}
-          {...(common as ComponentProps<"span">)}
+          {...withoutAnchorAttributes(common)}
           {...marks}
         >
           {content}

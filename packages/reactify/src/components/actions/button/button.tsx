@@ -351,8 +351,15 @@ interface ButtonAnchorProps
    * `<button>` desabilitado, que não navega. Com `render`, vale o `render`.
    */
   href: string;
-  /** Alvo do link. Em `_blank`, o link leva `rel="noopener noreferrer"`. */
+  /** Alvo do link. Em `_blank`, o `rel` ganha `noopener noreferrer`. */
   target?: string;
+  /**
+   * Relação do link com o destino. Só vale com `href` (no `<a>`; o link
+   * desabilitado ou carregando volta a `<button>` sem ele). Em `_blank`, soma
+   * `noopener noreferrer` aos tokens dados, sem repetir: `"external"` vira
+   * `"external noopener noreferrer"`.
+   */
+  rel?: string;
   /** Ref do `<a>` (do `<button>` desabilitado, quando volta a ser botão). */
   ref?: Ref<HTMLAnchorElement>;
 }
@@ -529,11 +536,10 @@ export function Button(publicProps: ButtonProps | ButtonLinkProps) {
                 role: undefined,
                 // As props só de `<a>` chegam só aqui, nunca ao `<button>`.
                 ...(target ? { target } : {}),
-                rel,
+                rel: linkRel(rel, target),
                 download,
                 hrefLang,
                 referrerPolicy,
-                ...(target === "_blank" ? { rel: "noopener noreferrer" } : {}),
               })
           : render
       }
@@ -704,6 +710,16 @@ function useButtonSize(
     iconOnly,
     collapsed: byBreakpoint && iconOnly,
   };
+}
+
+// O `rel` do link: em `_blank`, os tokens dados mais `noopener noreferrer`, sem
+// repetir; fora dele, o dado.
+function linkRel(rel: string | undefined, target: string | undefined): string | undefined {
+  if (target !== "_blank") return rel;
+  const tokens = new Set(rel?.split(/\s+/).filter(Boolean));
+  tokens.add("noopener");
+  tokens.add("noreferrer");
+  return [...tokens].join(" ");
 }
 
 type ButtonStyle = ButtonPrimitive.Props["style"];
