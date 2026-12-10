@@ -107,6 +107,17 @@ describe("CodeBlock: nome do código", () => {
   });
 });
 
+describe("CodeBlock: família do papel code", () => {
+  it("o código segue o token de família do papel, sem a mono fixa do primitivo", () => {
+    render(<CodeBlock code="select * from pedidos" language="sql" title="pedidos.sql" />);
+
+    const content = screen.getByRole("group", { name: "pedidos.sql" });
+    expect(content).not.toHaveClass("font-mono");
+    // O `code` de dentro herda do bloco, não leva a mono do preflight.
+    expect(content).toHaveClass("[&_code]:[font-family:inherit]");
+  });
+});
+
 describe("CodeBlock: classNames", () => {
   it("classNames.title chega no título e classNames.copy no botão de copiar", () => {
     render(
