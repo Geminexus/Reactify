@@ -339,7 +339,11 @@ export function SelectFieldRenderer({
   rootProps,
 }: FieldRendererProps<SelectFieldConfig>) {
   const classNames = useFieldClassNames(config.classNames);
-  const own = useKitDefaults("SelectField", { classNames: config.classNames }).classNames;
+  // As classes e o `slotProps` da chave `SelectField` dos padrões, sob os da config.
+  const { classNames: own, slotProps } = useKitDefaults("SelectField", {
+    classNames: config.classNames,
+    slotProps: config.slotProps,
+  });
   const clearable = useFieldClearable(config.clearable);
   const multiple = config.multiple ?? false;
   const { options: list, optionLabel, optionValue, name } = config;
@@ -400,7 +404,7 @@ export function SelectFieldRenderer({
       chosen={chosen}
       multiple={multiple}
       where={where}
-      config={config}
+      config={{ ...config, slotProps }}
       classNames={own}
     />
   );
@@ -415,7 +419,7 @@ export function SelectFieldRenderer({
       disabled={disabled}
       className={className}
       classNames={classNames}
-      slotProps={config.slotProps}
+      slotProps={slotProps}
       rootProps={rootProps}
     >
       <FieldBox

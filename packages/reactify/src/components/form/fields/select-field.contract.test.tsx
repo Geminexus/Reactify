@@ -7,8 +7,8 @@ describeFieldContract({
   slot: "select-field",
   parts: selectFieldParts,
   states: selectFieldStates,
-  // Marcas do Base UI e do primitivo da lista (`data-align-trigger`: a lista alinhada à escolha).
-  internalAttrs: ["data-base-ui-focusable", "data-align-trigger"],
+  // Marca do primitivo da lista (`data-align-trigger`: a lista alinhada à escolha).
+  internalAttrs: ["data-align-trigger"],
   render: (probe) => (
     <SelectField
       {...probe}

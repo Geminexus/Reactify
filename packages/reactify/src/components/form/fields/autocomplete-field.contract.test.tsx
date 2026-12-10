@@ -13,8 +13,8 @@ describeFieldContract({
   slot: "autocomplete-field",
   parts: autocompleteFieldParts,
   states: autocompleteFieldStates,
-  // Marcas do Base UI e do primitivo da lista (`data-chips`: a lista ancorada nos chips).
-  internalAttrs: ["data-base-ui-focusable", "data-chips"],
+  // Marca do primitivo da lista (`data-chips`: a lista ancorada nos chips).
+  internalAttrs: ["data-chips"],
   render: (probe) => (
     <AutocompleteField
       {...probe}

@@ -116,7 +116,7 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
     slots: false,
   },
   Collection: { where: "useCollection", parts: null, root: false, slots: false },
-  CommandPalette: { where: "CommandPalette", parts: commandPaletteParts, root: true, slots: false },
+  CommandPalette: { where: "CommandPalette", parts: commandPaletteParts, root: true, slots: true },
   Confirmation: {
     where: "confirm() e o Descartar do Dialog",
     parts: confirmationParts,
@@ -143,7 +143,7 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
     root: true,
     slots: false,
   },
-  List: { where: "List", parts: listParts, root: true, slots: false },
+  List: { where: "List", parts: listParts, root: true, slots: true },
   ListItem: { where: "ListItem", parts: listItemParts, root: true, slots: false },
   Markdown: { where: "Markdown", parts: markdownParts, root: true, slots: true },
   Metric: { where: "Metric", parts: metricParts, root: true, slots: false },

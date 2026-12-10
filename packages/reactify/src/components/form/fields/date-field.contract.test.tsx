@@ -6,8 +6,6 @@ describeFieldContract({
   name: "DateField",
   slot: "date-field",
   parts: dateFieldParts,
-  // Marca do Base UI no popup.
-  internalAttrs: ["data-base-ui-focusable"],
   render: (probe) => (
     <DateField
       {...probe}

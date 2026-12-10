@@ -65,6 +65,7 @@ const roles = {
   trendDown: "Variação para baixo (Metric).",
   trendFlat: "Sem variação (Metric).",
   forbidden: "Sem acesso (QueryState).",
+  hint: "Ajuda de uma coluna, com o texto num tooltip (DataTable).",
 } satisfies Record<KitIconName, string>;
 
 function IconTable() {

@@ -12,8 +12,6 @@ describePieceContract({
   parts: confirmationParts,
   states: confirmationStates,
   subpieceSlots: ["dialog", "button", "alert"],
-  // Marcas do Base UI no popup (foco e dono da árvore), fora do nosso estado.
-  internalAttrs: ["data-base-ui-focusable", "data-rootownerid"],
   root: () => document.querySelector<HTMLElement>('[data-testid="piece-contract-probe"]')!,
   render: (probe) => (
     <Confirmation

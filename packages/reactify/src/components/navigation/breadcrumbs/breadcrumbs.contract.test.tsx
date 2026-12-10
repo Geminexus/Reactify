@@ -19,16 +19,6 @@ describePieceContract({
   states: breadcrumbsStates,
   // A seta decorativa dentro do botão `…` é moldura do botão, sem classe própria.
   internalSlots: ["breadcrumbs-ellipsis-icon"],
-  // Marcas do Base UI: foco, gatilho do tooltip, dono da árvore e as guardas de
-  // foco (`data-base-ui-focus-guard`, `data-type`) que o menu do `…` aberto
-  // põe ao lado do gatilho, dentro do item da trilha.
-  internalAttrs: [
-    "data-base-ui-focusable",
-    "data-base-ui-tooltip-trigger",
-    "data-rootownerid",
-    "data-base-ui-focus-guard",
-    "data-type",
-  ],
   render: (probe) => (
     <Breadcrumbs
       {...probe}

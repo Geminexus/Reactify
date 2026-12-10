@@ -34,8 +34,7 @@ describePieceContract({
   slot: "bottom-nav",
   parts: bottomNavParts,
   states: bottomNavStates,
-  // `data-label` alimenta o `::after` que reserva a largura do negrito;
-  // `data-trigger-disabled` é do Tooltip (Base UI) no botão com motivo.
-  internalAttrs: ["data-label", "data-trigger-disabled"],
+  // `data-label` alimenta o `::after` que reserva a largura do negrito.
+  internalAttrs: ["data-label"],
   render: (probe) => <BottomNav nav={nav} activeId="orders" {...probe} />,
 });

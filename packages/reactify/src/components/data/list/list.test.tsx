@@ -676,6 +676,19 @@ describe("List com rolagem infinita", () => {
     expect(screen.getByRole("button", { name: "Carregar mais" })).toHaveFocus();
   });
 
+  it("slots.end pelo KitDefaults.List troca o fim de toda lista", () => {
+    stubIntersectionObserver();
+    render(
+      <KitDefaults
+        value={{ List: { slots: { end: ({ hasMore }) => hasMore && <p>Mais pedidos abaixo</p> } } }}
+      >
+        <OrderList hasMore onEndReached={() => {}} />
+      </KitDefaults>,
+    );
+
+    expect(screen.getByText("Mais pedidos abaixo")).toBeInTheDocument();
+  });
+
   it("slots.end com renderDefault mantém a carga automática", () => {
     const { intersect } = stubIntersectionObserver();
     const onEndReached = vi.fn();

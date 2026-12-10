@@ -659,16 +659,7 @@ describe("Markdown: guarda dos elementos renderizados", () => {
         parts: markdownParts,
         states: markdownStates,
         subpieceSlots: ["code-block", "button"],
-        internalAttrs: [
-          "data-variant",
-          "data-size",
-          "data-copied",
-          "data-wrap",
-          "data-numbered",
-          "data-base-ui-focusable",
-          "data-base-ui-tooltip-trigger",
-          "data-rootownerid",
-        ],
+        internalAttrs: ["data-variant", "data-size", "data-copied", "data-wrap", "data-numbered"],
       },
       "markdown",
     );

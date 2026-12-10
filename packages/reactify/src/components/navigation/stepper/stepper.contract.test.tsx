@@ -19,8 +19,6 @@ const wizardSteps: StepConfig[] = steps.map((step) => ({
 const common = {
   // O fio animado e o cabeçalho, a faixa e o botão da etapa são molduras internas.
   internalSlots: ["stepper-header", "stepper-scroll", "stepper-head", "stepper-connector-fill"],
-  // Marcas do Base UI (dica do motivo), fora do nosso estado.
-  internalAttrs: ["data-base-ui-focusable", "data-rootownerid", "data-base-ui-tooltip-trigger"],
   // O Button do assistente é uma subpeça com guarda própria.
   subpieceSlots: ["button"],
 } as const;

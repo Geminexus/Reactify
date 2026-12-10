@@ -30,8 +30,6 @@ describePieceContract({
   states: drawerStates,
   // A lista de navegação é a `NavList`, com guarda própria.
   subpieceSlots: ["nav-list"],
-  // Marca do Base UI no painel da temporária (o popup do diálogo).
-  internalAttrs: ["data-base-ui-focusable"],
   render: (probe) => <Drawer {...probe} {...shared} location="end" />,
   extra: [
     () => <Drawer {...shared} mode="rail" defaultOpen />,

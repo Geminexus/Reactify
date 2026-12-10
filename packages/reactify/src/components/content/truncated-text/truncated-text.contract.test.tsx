@@ -6,8 +6,6 @@ describePieceContract({
   name: "TruncatedText",
   slot: "truncated-text",
   parts: truncatedTextParts,
-  // Marcas do Base UI no gatilho do tooltip.
-  internalAttrs: ["data-base-ui-focusable", "data-base-ui-tooltip-trigger", "data-rootownerid"],
   render: (probe) => (
     <TruncatedText
       {...probe}

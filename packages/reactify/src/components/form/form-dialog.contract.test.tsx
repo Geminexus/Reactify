@@ -19,16 +19,7 @@ describePieceContract({
   // tem `data-slot` próprio, e o `Dialog`, o formulário, o `Stepper` e os campos têm guarda própria.
   slot: "form-dialog",
   parts: formDialogParts,
-  subpieceSlots: [
-    "dialog",
-    "form-builder",
-    "card",
-    "button",
-    "alert",
-    "stepper",
-    "text-field",
-    "field",
-  ],
+  subpieceSlots: ["dialog", "form-builder", "card", "button", "alert", "stepper", "field"],
   render: (probe) => (
     <FormDialog
       {...probe}

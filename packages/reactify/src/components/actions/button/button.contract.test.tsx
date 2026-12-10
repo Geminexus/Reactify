@@ -9,8 +9,6 @@ describePieceContract({
   slot: "button",
   parts: buttonParts,
   states: buttonStates,
-  // Marca do Base UI no botão com motivo, que é o gatilho do tooltip.
-  internalAttrs: ["data-base-ui-tooltip-trigger"],
   render: (probe) => (
     <Button
       {...probe}

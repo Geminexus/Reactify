@@ -9,8 +9,6 @@ describePieceContract({
   parts: popoverParts,
   // O gatilho é o elemento do app, marcado pelo primitivo.
   internalSlots: ["popover-trigger"],
-  // Marcas do Base UI no gatilho e no painel (foco e dono da árvore), fora do nosso estado.
-  internalAttrs: ["data-base-ui-focusable", "data-rootownerid", "data-base-ui-click-trigger"],
   // O painel em portal é a raiz (ref, className e eventos chegam nele).
   root: () => document.querySelector<HTMLElement>('[data-testid="piece-contract-probe"]')!,
   render: (probe) => (

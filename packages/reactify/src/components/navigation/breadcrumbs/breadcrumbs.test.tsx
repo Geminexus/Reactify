@@ -167,7 +167,9 @@ describe("Breadcrumbs ícone, slot e props nativas", () => {
   });
 
   it("slots.separator em função recebe o índice, a partir do 0", () => {
-    const separator = vi.fn(({ index }: { index: number }) => <b>{`/${index}`}</b>);
+    const separator = vi.fn(({ index }: { index: number; item?: { label: unknown } }) => (
+      <b>{`/${index}`}</b>
+    ));
     render(<Breadcrumbs items={items} slots={{ separator }} />);
 
     expect(screen.getByText("/0")).toBeInTheDocument();

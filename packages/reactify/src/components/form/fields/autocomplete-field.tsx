@@ -633,7 +633,11 @@ export function AutocompleteFieldRenderer({
   const { formatCount } = useFormat();
   const classNames = useFieldClassNames(config.classNames);
   const clearable = useFieldClearable(config.clearable);
-  const own = useKitDefaults("AutocompleteField", { classNames: config.classNames }).classNames;
+  // As classes e o `slotProps` da chave `AutocompleteField` dos padrões, sob os da config.
+  const { classNames: own, slotProps } = useKitDefaults("AutocompleteField", {
+    classNames: config.classNames,
+    slotProps: config.slotProps,
+  });
   const multiple = config.multiple ?? false;
   const customFilter = config.filter;
   const anchor = useComboboxAnchor();
@@ -734,10 +738,10 @@ export function AutocompleteFieldRenderer({
     }
   }, [askedMaxChips, multiple, fieldName]);
   const renderItem = config.renderItem;
-  const listItem = mergeSlotProps<ListItemSlot>({ density: "compact" }, config.slotProps?.listItem);
+  const listItem = mergeSlotProps<ListItemSlot>({ density: "compact" }, slotProps?.listItem);
   const chip = mergeSlotProps<AutocompleteFieldSlotProps["chip"]>(
     { density: "compact", className: own?.chip },
-    config.slotProps?.chip,
+    slotProps?.chip,
   );
 
   const input = (
@@ -770,7 +774,7 @@ export function AutocompleteFieldRenderer({
       disabled={disabled}
       className={className}
       classNames={classNames}
-      slotProps={config.slotProps}
+      slotProps={slotProps}
       rootProps={rootProps}
     >
       <FieldBox
