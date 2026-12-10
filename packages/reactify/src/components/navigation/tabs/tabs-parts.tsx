@@ -209,7 +209,12 @@ export function ScrollButton({
   children: ReactNode;
 }) {
   const look = mergeSlotProps<TabsSlotProps["scrollButton"]>(
-    { variant: "text", color: "neutral", className: cn("shrink-0", className) },
+    {
+      variant: "text",
+      color: "neutral",
+      // O ícone espelha em RTL: "anteriores" aponta para o início da leitura.
+      className: cn("shrink-0 rtl:[&_svg]:rotate-180", className),
+    },
     slotProps,
   );
   return (

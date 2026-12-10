@@ -97,6 +97,57 @@ describe("Tabs", () => {
     expect(scrollBy.mock.calls[0][0].left).toBeGreaterThan(0);
   });
 
+  // Abas de 100px lado a lado numa lista de 0 a 390 (em RTL, a partir da
+  // direita): "Entrega", a quarta (300 a 400), é a primeira cortada no fim.
+  function stubTabRects({ rtl = false } = {}) {
+    const real = window.getComputedStyle;
+    vi.spyOn(window, "getComputedStyle").mockImplementation((element, pseudo) => {
+      const style = real(element, pseudo);
+      return new Proxy(style, {
+        get: (target, key) => (key === "direction" && rtl ? "rtl" : Reflect.get(target, key)),
+      });
+    });
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: Element,
+    ) {
+      const tabs = [...(this.parentElement?.querySelectorAll('[role="tab"]') ?? [])];
+      const index = tabs.indexOf(this);
+      const [left, right] =
+        this.getAttribute("role") === "tablist"
+          ? [0, 390]
+          : rtl
+            ? [390 - 100 * (index + 1), 390 - 100 * index]
+            : [100 * index, 100 * (index + 1)];
+      return DOMRect.fromRect({ x: left, y: 0, width: right - left, height: 0 });
+    });
+  }
+
+  it("o passo das setas leva a primeira aba cortada à outra ponta, não 80% da largura", async () => {
+    stubListMetrics({ clientWidth: 390, scrollWidth: 500 });
+    stubTabRects();
+    const scrollBy = vi.fn();
+    HTMLElement.prototype.scrollBy = scrollBy;
+    const user = userEvent.setup();
+    render(<Tabs label="Seções do pedido" tabs={orderTabs} />);
+
+    await user.click(screen.getByRole("button", { name: "Próximas abas" }));
+
+    expect(scrollBy).toHaveBeenLastCalledWith({ left: 300 });
+  });
+
+  it("em RTL, o passo de próximas abas rola para a esquerda", async () => {
+    stubListMetrics({ clientWidth: 390, scrollWidth: 500 });
+    stubTabRects({ rtl: true });
+    const scrollBy = vi.fn();
+    HTMLElement.prototype.scrollBy = scrollBy;
+    const user = userEvent.setup();
+    render(<Tabs label="Seções do pedido" tabs={orderTabs} />);
+
+    await user.click(screen.getByRole("button", { name: "Próximas abas" }));
+
+    expect(scrollBy).toHaveBeenLastCalledWith({ left: -300 });
+  });
+
   it("o contador, formatado, entra no nome acessível da aba", () => {
     render(<Tabs label="Seções do pedido" tabs={orderTabs} />);
 

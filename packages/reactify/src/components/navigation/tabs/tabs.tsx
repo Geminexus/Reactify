@@ -42,7 +42,7 @@ import {
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { isByBreakpoint, resolveResponsive, type Responsive } from "../../../lib/breakpoints";
 import { useContainerDisplay, useResponsiveValue } from "../../../lib/use-container-display";
-import { revealInline, useOverflowEdges } from "../../../hooks/use-overflow-edges";
+import { useScrollRegion } from "../../../lib/use-scroll-region";
 import { useVisited } from "../../../hooks/use-visited";
 
 export interface TabConfig {
@@ -225,8 +225,8 @@ export interface TabsClassState {
 }
 
 /**
- * Os atributos `data-*` estáveis das Tabs (`StateAttribute`). Todos vêm do
- * Base UI.
+ * Os atributos `data-*` estáveis das Tabs (`StateAttribute`). Vêm do Base UI,
+ * menos os `data-scroll-*` da lista, da medida da rolagem (`useScrollRegion`).
  */
 export const tabsStates = [
   {
@@ -241,6 +241,12 @@ export const tabsStates = [
     values: ["line", "pill"],
     when: "A aparência da lista (`variant`).",
   },
+  {
+    part: "list",
+    attr: "data-scroll-start",
+    when: "Há abas escondidas antes do início da lista.",
+  },
+  { part: "list", attr: "data-scroll-end", when: "Há abas escondidas depois do fim da lista." },
   { part: "tab", attr: "data-active", when: "A aba ativa (também `aria-selected`)." },
   { part: "tab", attr: "data-disabled", when: "Aba desabilitada (`disabled` da `TabConfig`)." },
   { part: "panel", attr: "data-hidden", when: "O painel de uma aba que não é a ativa." },
@@ -249,19 +255,16 @@ export const tabsStates = [
 /** As props das Tabs que aceitam valor por breakpoint. */
 export const tabsResponsiveProps = ["direction"] as const;
 
-/** Quanto da largura visível cada clique nos botões rola. */
-const SCROLL_STEP_RATIO = 0.8;
-
 /**
  * Abas a partir de uma lista de configuração. Com muitas abas ou tela estreita
  * (em qualquer largura, não num breakpoint fixo), a lista rola na horizontal
  * em vez de quebrar ou espremer os rótulos: o gesto de arrastar ou rolar
  * funciona, e botões nas pontas fazem o mesmo, cada um só enquanto há abas
- * escondidas do seu lado. Os botões ficam fora da ordem do Tab: no teclado, as
- * setas percorrem as abas e a ativa entra na vista; o leitor de tela os alcança
- * pelo nome ("Próximas abas"). Trocar de aba traz a ativa para a vista rolando só a
- * lista, sem mover a página enquanto a lista está à vista (fora dela, o
- * `block: "nearest"` rola a página o mínimo para mostrá-la).
+ * escondidas do seu lado (cada clique leva a primeira aba cortada à outra
+ * ponta, e o ícone espelha em RTL). Os botões ficam fora da ordem do Tab: no
+ * teclado, as setas percorrem as abas e a ativa entra na vista; o leitor de
+ * tela os alcança pelo nome ("Próximas abas"). Na montagem e a cada troca, a
+ * aba ativa entra na vista rolando só a lista, nunca a página.
  *
  * O painel já aberto fica montado ao trocar de aba (`keepMounted`, padrão
  * `"visited"`): o que foi digitado nele não se perde.
@@ -322,8 +325,23 @@ export function Tabs(allProps: TabsProps) {
   const { mdAndUp } = useContainerDisplay(root);
   const vertical = direction === "vertical" && mdAndUp;
   useIgnoredAlignWarning(align, grow);
-  const [list, setList] = useState<HTMLDivElement | null>(null);
-  const { edges, measure } = useOverflowEdges(list, tabs);
+  // A lista é a região que rola do mecanismo único: mede as pontas, esmaece,
+  // dá o passo alinhado a uma aba e traz a ativa à vista. Não vira parada de
+  // Tab: as abas já são focáveis e as setas do teclado as percorrem.
+  const {
+    regionProps: { ref: setList, className: regionClass, ...regionData },
+    edges,
+    scrollStep,
+    reveal,
+  } = useScrollRegion({ content: tabs, itemSelector: '[role="tab"]', focusable: false });
+  const [list, setListNode] = useState<HTMLDivElement | null>(null);
+  const listRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      setListNode(node);
+      setList(node);
+    },
+    [setList],
+  );
 
   // Na montagem e a cada troca (clique, teclado ou `value` de fora), a aba
   // ativa entra na vista rolando só a lista: o `scrollIntoView` rolaria a
@@ -331,15 +349,10 @@ export function Tabs(allProps: TabsProps) {
   useLayoutEffect(() => {
     if (!list) return;
     const active = list.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
-    if (active) revealInline(list, active);
-  }, [activeValue, list]);
+    if (active) reveal(active);
+  }, [activeValue, list, reveal]);
 
   const { listState, tabState, scrollButtonClass } = classStates(vertical, activeValue, classNames);
-
-  const scrollByStep = (direction: 1 | -1) => {
-    if (!list) return;
-    list.scrollBy({ left: direction * list.clientWidth * SCROLL_STEP_RATIO });
-  };
 
   return (
     <TabsRoot
@@ -371,33 +384,32 @@ export function Tabs(allProps: TabsProps) {
             label={messages.tabsScrollPrevious}
             className={scrollButtonClass}
             slotProps={slotProps?.scrollButton}
-            onClick={() => scrollByStep(-1)}
+            onClick={() => scrollStep("previous", "page")}
           >
             {icons.prev}
           </ScrollButton>
         )}
-        {/* A ponta com abas escondidas esmaece em 24px (`--spacing(6)`), para a
-            aba cortada não encostar seca no botão de rolar. O `scroll-px-6`
-            acompanha o esmaecimento: a aba trazida para a vista para fora da
+        {/* A ponta com abas escondidas esmaece (`--scroll-fade-size`, o
+            esmaecimento único do kit), para a aba cortada não encostar seca no
+            botão de rolar. A folga `scroll-px-(--scroll-fade-size)` acompanha o
+            esmaecimento: a aba trazida à vista (e a do passo) para fora da
             faixa apagada; na primeira e na última não há esmaecimento, e a
             rolagem para no início e no fim exatos. */}
         <TabsList
-          ref={setList}
+          {...regionData}
+          ref={listRef}
           variant={variant}
           aria-label={label}
           indicatorClassName={resolvePartClass(classNames?.indicator, listState)}
-          onScroll={measure}
           className={cn(
             vertical
               ? "items-stretch"
               : [
-                  "no-scrollbar min-w-0 group-data-horizontal/tabs:h-auto flex-1 overflow-x-auto overscroll-x-contain scroll-px-6",
-                  "[--fade-end:0px] [--fade-start:0px] [mask-image:linear-gradient(to_right,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)]",
+                  regionClass,
+                  "no-scrollbar min-w-0 group-data-horizontal/tabs:h-auto flex-1 overflow-x-auto overscroll-x-contain scroll-px-(--scroll-fade-size)",
                   // `safe`: com estouro, a lista começa no início em vez de
                   // cortar as primeiras abas fora do alcance da rolagem.
                   alignClasses[align],
-                  edges.start && "[--fade-start:--spacing(6)]",
-                  edges.end && "[--fade-end:--spacing(6)]",
                 ],
             resolvePartClass(classNames?.list, listState),
           )}
@@ -421,7 +433,7 @@ export function Tabs(allProps: TabsProps) {
             label={messages.tabsScrollNext}
             className={scrollButtonClass}
             slotProps={slotProps?.scrollButton}
-            onClick={() => scrollByStep(1)}
+            onClick={() => scrollStep("next", "page")}
           >
             {icons.next}
           </ScrollButton>
