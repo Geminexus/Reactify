@@ -310,6 +310,45 @@ repassa `classNames` com função, `resolvePartClass(valor, estado)` (de
 `lib/customization`) dá a classe da parte; o tipo é
 `ClassNames<Parte, Estado>`.
 
+O `data-slot` que o kit põe nos elementos é detalhe interno, sempre com o
+prefixo da raiz (`data-table-cell`, `command-palette-item`): pode mudar de nome
+numa versão menor. Não o use como seletor no CSS nem no teste do app; para
+ajustar uma parte, use `classNames`; para achar um elemento, `data-testid` ou
+o papel acessível. Os `data-*` de estado (`<nome>States`) seguem contrato.
+
+### Subpeças: `slotProps`
+
+Peça que desenha outra peça do kit dentro dela (o `Button` da confirmação, a
+`Pagination` da tabela, o `Chip` do grupo) deixa ajustá-la por `slotProps`,
+par do `slots`: a chave é o nome da subpeça em lowerCamel, ou o papel quando
+são duas iguais (`confirmButton`, `cancelButton`), e o valor são as props que
+a peça deixa trocar (um `Pick` das props da subpeça, em `<Nome>SlotProps`).
+Subpeça ou prop fora do mapa não compila; o que a peça controla (`page`,
+`onPageChange`, `children`) fica de fora.
+
+```tsx
+<Confirmation
+  title="Cancelar o pedido?"
+  confirmLabel="Cancelar pedido"
+  destructive
+  onConfirm={cancelOrder}
+  slotProps={{ confirmButton: { variant: "tonal" }, dialog: { size: "md" } }}
+/>
+<DataTable items={orders} columns={columns} slotProps={{ pagination: { layout: "compact" } }} />
+```
+
+Precedência, do que vence para o que perde: o `slotProps` da instância, o
+`slotProps` da peça nos `KitDefaults` (`DataTable: { slotProps: { pagination:
+… } }`), o que a peça passa por dentro, a chave da própria subpeça nos
+`KitDefaults` (`Pagination: …`) e o padrão da subpeça. Valor: vence a camada
+mais forte que o define (`undefined` não conta, `null` conta). `className` e
+`classNames` somam em todas as camadas (no conflito, vence a mais forte);
+`slots` vence parte a parte; eventos (`on…`) encadeiam, o mais forte primeiro;
+`style` mescla por propriedade; `ref` vai a todas. Numa peça própria que
+compõe subpeças do kit, `mergeSlotProps(padrão, slotProps?.chave)` (de
+`lib/customization`) aplica as mesmas regras. Os caminhos achatados que já
+existiam (`classNames.confirm`/`cancel` da `Confirmation`) continuam e somam.
+
 ### Ícones
 
 `icons` troca os ícones que o kit desenha, por papel (`close`, `check`,
@@ -437,7 +476,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `Tabs` | Seções irmãs da mesma tela, uma de cada vez. Rola quando não cabe, guarda o que foi digitado no painel e segue a rota com `href`. | `@geminexus/reactify` |
 | `TextareaField` | Texto longo, que cresce com o conteúdo entre `rows` e `maxRows`; o contador mostra quanto falta. | `@geminexus/reactify` |
 | `TextField` | Texto de uma linha fora do `FormBuilder`, com o mesmo desenho e a mesma máscara do campo `text` do formulário. | `@geminexus/reactify` |
-| `toast` | Aviso passageiro de qualquer ponto do app: `toast()`, `toast.success`, `toast.error` e `toast.promise`, sem montar nada (o `KitProvider` já monta o host). | `@geminexus/reactify` |
+| `toast` | Aviso passageiro de qualquer ponto do app: `toast()`, `toast.success`, `toast.error` e `toast.promise`, sem montar nada (o `KitProvider` já monta o host). `toast.custom(({ id, close }) => <MeuCartao />, opções)` desenha o cartão inteiro do app e mantém o motor do kit (posição, tempo, pilha, arrasto, anúncio, `onClose`; o mesmo `id` substitui); `title` em texto é o que o leitor de tela anuncia. | `@geminexus/reactify` |
 | `Toaster` | O host dos avisos passageiros: o `KitProvider` já o monta, e o app chama `toast()` de qualquer lugar. | `@geminexus/reactify` |
 | `Tooltip` | Dica curta ao passar o mouse ou focar com o teclado: nomeia um botão só de ícone ou mostra o atalho de uma ação. | `@geminexus/reactify` |
 | `TruncatedText` | Texto que corta com reticências quando não cabe, em uma linha ou em várias. Cortado, abre o texto inteiro num tooltip no mouse e no foco. | `@geminexus/reactify` |
@@ -1111,6 +1150,14 @@ Os campos da tabela (`TextField`, `NumberField`, `SelectField`…) também serve
 soltos, com o mesmo desenho do campo do formulário. **Controlado é ter a prop
 `value`**; sem ela, o campo guarda o valor e parte do `defaultValue`. O
 `onChange` recebe o valor, não o evento.
+
+Props `aria-*`, `data-*`, `style` e eventos dados a um campo convencional vão
+à raiz `Field` (a moldura com rótulo, ajuda e erro), não ao controle; a `ref`
+fica no controle (é o foco do primeiro erro). O `slotProps` do campo alcança as
+subpeças da moldura (`popover` dos demais erros) e, no `SelectField` e no
+`AutocompleteField`, o `ListItem` da opção (e o `Chip` das escolhas); vale
+também nas chaves `Field`, `SelectField` e `AutocompleteField` dos
+`KitDefaults`.
 
 ```tsx
 // Não controlado
