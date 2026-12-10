@@ -109,3 +109,5 @@ export { highlightMatch } from "./lib/highlight-match";
 export type { HighlightSegment } from "./lib/highlight-match";
 export { useAnnounce } from "./lib/announcer";
 export type { Announce, AnnouncePoliteness } from "./lib/announcer";
+export { initials } from "./lib/initials";
+export { useOnline } from "./lib/use-online";
