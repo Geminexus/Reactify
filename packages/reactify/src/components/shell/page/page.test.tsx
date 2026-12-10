@@ -14,6 +14,24 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+// A barra de ações mede `width` px (o `ResizeObserver` falso responde já).
+function stubBarWidth(width: number) {
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      constructor(private callback: ResizeObserverCallback) {}
+      observe(target: Element) {
+        this.callback(
+          [{ target, contentRect: { width } } as unknown as ResizeObserverEntry],
+          this as unknown as ResizeObserver,
+        );
+      }
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+}
+
 function renderPage(saveBar: { dirty: boolean; saving?: boolean }) {
   const onSave = vi.fn();
   const onDiscard = vi.fn();
@@ -153,20 +171,7 @@ describe("Page — ações do cabeçalho", () => {
 
   it("na linha do título a barra não recolhe pela largura; abaixo, recolhe", () => {
     // A barra mede 300 px (abaixo dos 360 do padrão do `overflowBelow`).
-    vi.stubGlobal(
-      "ResizeObserver",
-      class {
-        constructor(private callback: ResizeObserverCallback) {}
-        observe(target: Element) {
-          this.callback(
-            [{ target, contentRect: { width: 300 } } as unknown as ResizeObserverEntry],
-            this as unknown as ResizeObserver,
-          );
-        }
-        unobserve() {}
-        disconnect() {}
-      },
-    );
+    stubBarWidth(300);
     const props = {
       title: "Pedido 4521",
       primaryAction: { id: "invoice", label: "Faturar pedido", onSelect: () => {} },
@@ -178,6 +183,22 @@ describe("Page — ações do cabeçalho", () => {
 
     rerender(<Page {...props} actionsPlacement="below" />);
     expect(bar()).toHaveAttribute("data-overflow", "collapsed");
+  });
+
+  it("no celular, ao lado do título a barra ocupa a linha e recolhe como sempre", () => {
+    stubMatchMedia(false);
+    stubBarWidth(300);
+    render(
+      <Page
+        title="Pedido 4521"
+        primaryAction={{ id: "invoice", label: "Faturar pedido", onSelect: () => {} }}
+        actions={[{ id: "export", label: "Exportar", onSelect: () => {} }]}
+      />,
+    );
+    expect(document.querySelector("[data-slot='action-bar']")).toHaveAttribute(
+      "data-overflow",
+      "collapsed",
+    );
   });
 });
 

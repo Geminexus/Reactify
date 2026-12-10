@@ -7,6 +7,7 @@ import { hasContent, renderSlot } from "../../../lib/customization";
 import { IconSlot } from "../../../lib/icon-slot";
 import { headingTag } from "../../../lib/heading";
 import { densityClass } from "../../../foundations/vocabulary";
+import { useBreakpoint } from "../../../lib/use-display";
 import { cn } from "../../../lib/utils";
 
 // Aparência do cabeçalho por valor de `headerVariant`; o fio do `plain` sai
@@ -89,13 +90,15 @@ export function PageHeader({
   const [element, setElement] = useState<HTMLElement | null>(null);
   const stuck = useHeaderStuck(element, stickyHeader);
   const hasActions = Boolean(primaryAction) || (actions?.length ?? 0) > 0;
-  // Na linha do título, a caixa das ações mede o conteúdo, não a linha: a
-  // barra se veria sempre estreita e recolheria tudo. Lá ela não recolhe pela
-  // largura (como no `headerActions` do `Card`); o `slotProps` vence.
+  // Ao lado do título (a partir de `sm`, onde o cabeçalho vira linha), a
+  // caixa das ações mede o conteúdo, não a linha: a barra se veria sempre
+  // estreita e recolheria tudo. Lá ela não recolhe pela largura (como no
+  // `headerActions` do `Card`); no celular, a barra desce para a linha toda e
+  // recolhe como sempre. O `slotProps` vence.
+  const besideTitle = useBreakpoint("sm") && actionsPlacement === "title";
   const barProps = {
     ...slotProps?.actionBar,
-    overflowBelow:
-      slotProps?.actionBar?.overflowBelow ?? (actionsPlacement === "title" ? false : undefined),
+    overflowBelow: slotProps?.actionBar?.overflowBelow ?? (besideTitle ? false : undefined),
   };
   const renderActions = (): ReactNode => (
     <ActionBar {...barProps} primaryAction={primaryAction} actions={actions} />

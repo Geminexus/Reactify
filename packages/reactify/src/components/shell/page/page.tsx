@@ -134,8 +134,9 @@ export interface PageProps
   title?: ReactNode;
   /**
    * Onde ficam as ações: ao lado do título ou abaixo da descrição, à direita.
-   * Ao lado do título, a barra não recolhe pela largura (`overflowBelow:
-   * false`, que o `slotProps.actionBar` troca): a caixa dela mede o conteúdo.
+   * Ao lado do título (a partir de `sm`), a barra não recolhe pela largura
+   * (`overflowBelow: false`, que o `slotProps.actionBar` troca): a caixa dela
+   * mede o conteúdo. No celular, ela ocupa a linha e recolhe como sempre.
    */
   actionsPlacement?: "title" | "below";
   /** Onde fica a trilha: acima do cabeçalho ou dentro dele, depois de um separador. */
