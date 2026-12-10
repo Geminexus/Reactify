@@ -41,8 +41,8 @@ export function CardTitleAction({
   framed,
   children,
 }: {
-  href: string | undefined;
-  onClick: (() => void) | undefined;
+  href?: string;
+  onClick?: () => void;
   framed: boolean;
   children: ReactNode;
 }) {

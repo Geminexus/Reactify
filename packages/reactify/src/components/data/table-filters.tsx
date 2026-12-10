@@ -1,4 +1,11 @@
-import { useId, useRef, useState, type ComponentProps } from "react";
+import {
+  useId,
+  useRef,
+  useState,
+  type ComponentProps,
+  type MouseEvent,
+  type MouseEventHandler,
+} from "react";
 import type { FieldValues } from "react-hook-form";
 
 import { Card, type CardProps } from "../content/card/card";
@@ -452,10 +459,19 @@ function FiltersFrame({
   // O que o `slotProps.card` define vence; a classe da raiz soma por último
   // entre as da instância.
   const card = mergeSlotProps<CardFrameProps>({ variant, density, className }, cardProps);
+  // O `onClick` do `Card` é o botão esticado do título: o da raiz dos filtros
+  // entra na captura (dispara para os mesmos cliques), depois da do app.
+  const { onClickCapture } = rest;
+  const capture = (event: MouseEvent<HTMLDivElement>) => {
+    onClickCapture?.(event);
+    onClick?.(event);
+  };
   return (
-    // O `onClick` do `Card` é o botão esticado do título: o da raiz dos
-    // filtros entra na captura, que dispara para os mesmos cliques.
-    <Card {...rest} onClickCapture={onClick} {...card}>
+    <Card
+      {...rest}
+      onClickCapture={onClick ? (capture as MouseEventHandler<HTMLElement>) : onClickCapture}
+      {...card}
+    >
       {children}
     </Card>
   );

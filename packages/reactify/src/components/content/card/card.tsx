@@ -19,19 +19,18 @@ import {
 } from "../../../lib/responsive-scope";
 import { Progress, type ProgressPart, type ProgressSize } from "../../feedback/progress/progress";
 import { InsideCardContext } from "./card-context";
-import { CardTitleAction, warnCardMisuse } from "./card-title-action";
+import { CardHeaderContent, CardTexts } from "./card-header";
+import { warnCardMisuse } from "./card-title-action";
 import { withoutBreakpoints, type Responsive } from "../../../lib/breakpoints";
 import { useResponsiveClasses } from "../../../lib/responsive-classes";
 import { useResponsiveValue } from "../../../lib/use-container-display";
 import { SUBTREE_DENSITY, useDensityClass } from "../../../lib/use-density-class";
 import {
-  surfaceProps,
   type DensityStep,
   type KitColor,
   type HeadingLevel,
   type KitDensity,
 } from "../../../foundations/vocabulary";
-import { headingTag } from "../../../lib/heading";
 import {
   cardActionsTables,
   cardColorSurface,
@@ -59,9 +58,6 @@ export type CardLayout = "vertical" | "horizontal";
  * coluna: o cartão de destaque, de pessoa ou de artista).
  */
 export type CardAlign = "start" | "center";
-
-// No cabeçalho, a `ActionBar` não recolhe (a caixa mede o conteúdo, não a linha).
-const headerActionsDefaults: KitDefaults = { ActionBar: { overflowBelow: false } };
 
 /**
  * As partes internas do cartão, para `classNames`: `media` (a caixa da mídia
@@ -255,7 +251,8 @@ export interface CardProps
    * título vira um botão que se estica sobre o cartão, como o do `ListItem`
    * (nome acessível é o título, o único elemento focável). As `actions` e o
    * `headerActions` ficam acima dele. Exige `title`; com `href` junto, vale o
-   * `href` (aviso em dev). Por isso o `onClick` não chega à raiz.
+   * `href` (aviso em dev). Por isso o `onClick` não chega à raiz: o clique
+   * nativo na raiz vai pelo `onClickCapture`.
    *
    * @example
    * <Card title="Pedido 1042" subtitle="3 itens" onClick={() => abrir("1042")} />
@@ -335,66 +332,6 @@ function useCardDensity(density: Responsive<KitDensity> | undefined): string {
 // caixa vazia (e um espaço a mais na coluna).
 function drawsSomething(node: ReactNode): boolean {
   return Array.isArray(node) ? Children.toArray(node).length > 0 : hasContent(node);
-}
-
-// O conteúdo padrão do cabeçalho: ícone, título e apoio e, com
-// `headerActions`, as ações ao lado. `raised` põe as ações acima do link
-// esticado do cartão clicável.
-function CardHeaderContent({
-  texts,
-  prependIcon,
-  headerActions,
-  raised,
-  centered,
-  classNames,
-}: {
-  texts: ReactNode;
-  prependIcon: ReactNode;
-  headerActions: ReactNode;
-  raised: boolean;
-  centered: boolean;
-  classNames?: ClassNames<CardPart>;
-}) {
-  const icon = prependIcon != null && (
-    <span
-      aria-hidden
-      className={cn(
-        "inline-flex size-10 shrink-0 items-center justify-center rounded-md [&_svg:not([class*='size-'])]:size-5",
-        surfaceProps("tonal", "primary", { interactive: false }).className,
-        classNames?.prependIcon,
-      )}
-    >
-      {prependIcon}
-    </span>
-  );
-  const textBlock = (
-    <div className={cn("flex min-w-0 flex-col gap-1", centered && "items-center")}>{texts}</div>
-  );
-  const lead = icon ? (
-    <div className={cn("flex min-w-0 gap-3", centered ? "flex-col items-center" : "items-start")}>
-      {icon}
-      {textBlock}
-    </div>
-  ) : (
-    textBlock
-  );
-  if (headerActions == null) return icon ? lead : texts;
-  return (
-    <>
-      {lead}
-      <div
-        className={cn(
-          "flex shrink-0 items-center gap-2",
-          raised && "relative z-1",
-          classNames?.headerActions,
-        )}
-      >
-        {/* A caixa das ações tem o tamanho delas: a `ActionBar` aqui se
-            veria sempre estreita e recolheria. A prop da instância vence. */}
-        <KitDefaults value={headerActionsDefaults}>{headerActions}</KitDefaults>
-      </div>
-    </>
-  );
 }
 
 /**
@@ -481,39 +418,15 @@ export function Card(allProps: CardProps) {
   const colored = color === undefined ? undefined : cardColorSurface(variant, color, linked);
   const hasHeader = hasTitle || subtitle != null || headerActions != null || prependIcon != null;
   const Root = headingLevel ? "section" : "div";
-  const Title = headingLevel ? headingTag(headingLevel) : "div";
-  const titleContent = linked ? (
-    <CardTitleAction href={href} onClick={onClick} framed={framed}>
-      {titleText}
-    </CardTitleAction>
-  ) : (
-    titleText
-  );
   const texts = (
-    <>
-      {hasTitle && (
-        <Title
-          id={headingLevel ? headingId : undefined}
-          className={cn(
-            "text-title text-balance [overflow-wrap:anywhere]",
-            headingLevel && "text-foreground",
-            classNames?.title,
-          )}
-        >
-          {titleContent}
-        </Title>
-      )}
-      {subtitle != null && (
-        <div
-          className={cn(
-            "max-w-[70ch] text-meta text-pretty text-muted-foreground",
-            classNames?.subtitle,
-          )}
-        >
-          {subtitle}
-        </div>
-      )}
-    </>
+    <CardTexts
+      title={titleText}
+      subtitle={subtitle}
+      headingLevel={headingLevel}
+      headingId={headingId}
+      action={linked ? { href, onClick, framed } : undefined}
+      classNames={classNames}
+    />
   );
   const headerSlot = slots?.header;
   const header =

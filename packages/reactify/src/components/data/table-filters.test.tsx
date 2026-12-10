@@ -265,3 +265,22 @@ describe("TableFilters classNames", () => {
     );
   });
 });
+
+describe("TableFilters: clique na raiz", () => {
+  it("onClick e onClickCapture do app chegam os dois no cartão dos filtros", async () => {
+    const onClick = vi.fn();
+    const onClickCapture = vi.fn();
+    render(
+      <TableFilters
+        fields={fields}
+        onChange={() => {}}
+        onClick={onClick}
+        onClickCapture={onClickCapture}
+        data-testid="filtros"
+      />,
+    );
+    await userEvent.click(screen.getByTestId("filtros"));
+    expect(onClickCapture).toHaveBeenCalledTimes(1);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+});
