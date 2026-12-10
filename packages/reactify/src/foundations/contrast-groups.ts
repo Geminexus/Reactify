@@ -114,7 +114,9 @@ export const progressPairs: ReadonlyArray<ContrastPair> = kitTones.flatMap((tone
 );
 
 // O tonal neutro um degrau acima, dentro do `Card` tonal: o texto sobre a
-// secundária elevada (chip e avatar tonais) e sobre o hover dela.
+// secundária elevada (chip e avatar tonais) e sobre o hover dela. Só o tonal
+// neutro lê o `--accent-raised` (pelo `--tonal-hover`): o texto apagado e o
+// erro sobre o `--accent` de lá seguem os pares do `--accent`.
 export const raisedSurfacePairs: ReadonlyArray<ContrastPair> = [
   {
     area: "surfaces",
@@ -125,8 +127,8 @@ export const raisedSurfacePairs: ReadonlyArray<ContrastPair> = [
   },
   {
     area: "surfaces",
-    name: "texto sobre accent elevado (hover dentro do cartão tonal)",
-    fg: "accent-foreground",
+    name: "texto do tonal neutro no hover dentro do cartão tonal (accent elevado)",
+    fg: "secondary-foreground",
     bg: "accent-raised",
     min: 4.5,
   },

@@ -252,8 +252,10 @@ export function cardSurface(variant: CardVariant, interactive: boolean): string 
     return cn(
       surfaceProps("tonal", "neutral", { interactive }).className,
       // Os filhos leem o tonal neutro um degrau acima (e o hover dele, um
-      // além): o chip e o avatar tonais não somem no fundo do cartão.
-      "[--surface:var(--secondary)] *:[--secondary:var(--secondary-raised)] *:[--accent:var(--accent-raised)]",
+      // além): o chip e o avatar tonais não somem no fundo do cartão. Só o
+      // hover do tonal neutro muda: o `--accent` dos outros (item da lista,
+      // menu) fica o do tema, com os pares de contraste dele.
+      "[--surface:var(--secondary)] *:[--secondary:var(--secondary-raised)] *:[--tonal-hover:var(--accent-raised)]",
     );
   if (variant === "plain") return "";
   const hover = interactive ? surfaceProps("text", "neutral").className : "";

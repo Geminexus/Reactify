@@ -154,7 +154,9 @@ const toneClasses: Record<KitTone, Record<KitVariant, SurfaceClasses>> = {
     },
     tonal: {
       base: "bg-secondary text-secondary-foreground",
-      hover: "hover:not-data-disabled:bg-accent",
+      // O hover lê `--tonal-hover` quando a superfície em volta o define (o
+      // `Card` tonal, com o `--accent-raised`); fora dela, o `--accent`.
+      hover: "hover:not-data-disabled:bg-[color:var(--tonal-hover,var(--accent))]",
     },
     outlined: { base: "border-input text-foreground", hover: "hover:not-data-disabled:bg-accent" },
     text: { base: "text-foreground", hover: "hover:not-data-disabled:bg-accent" },

@@ -369,6 +369,16 @@ genérica proposta. A ordem segue o impacto nas 19 pranchas.
     - Porta: o raio da casa segue o tamanho (proporcional) ou o `rounded` da
       lista, e o `mediaFrame="none"` não recorta.
 
+41. **O `Card` tonal dentro de outro tonal repete o sumiço do selo.** Classe C.
+    Sem tela hoje (achado da lacuna 9).
+    - Kit: o `Card` tonal sobe o tonal neutro dos filhos um degrau
+      (`--secondary-raised`, hover no `--accent-raised`). O cartão tonal de
+      dentro pinta o próprio fundo com esse degrau, e os filhos dele leem o
+      mesmo valor: o chip e o avatar tonais somem de novo.
+    - Hoje: nenhuma prancha aninha cartões tonais.
+    - Porta: o degrau relativo ao fundo em volta (`--surface` com
+      `color-mix`), ou um segundo degrau no tema.
+
 ## Conferidas e descartadas
 
 - **Grade de métricas:** `Row` e `Col` têm tabelas de contêiner. No conteúdo
