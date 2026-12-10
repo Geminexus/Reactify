@@ -51,6 +51,10 @@
   --color-brand: var(--brand);
   --color-brand-accent: var(--brand-accent);
   --color-brand-accent-foreground: var(--brand-accent-foreground);
+  --color-link: var(--link);
+  --color-link-decoration: var(--link-decoration);
+  --color-text-highlight: var(--text-highlight);
+  --color-text-highlight-foreground: var(--text-highlight-foreground);
   --color-state-warning: var(--state-warning);
   --color-state-warning-foreground: var(--state-warning-foreground);
   --color-state-info: var(--state-info);
@@ -202,10 +206,16 @@
    app herdar a marca dele em vez de voltar ao azul do kit. Os tokens de ação
    (`--primary`, `--primary-outline`) derivam dela em cada tema.
    `--brand-accent` (#00CBB9, teal) é o acento da marca: só marca pequena
-   decorativa, nunca texto nem ação; texto teal usa `--brand-accent-foreground`. */
+   decorativa, nunca texto nem ação; texto teal usa `--brand-accent-foreground`,
+   que deriva dele.
+   `--neutral` é a entrada dos neutros (fundo, tinta, cartão, borda, sombra):
+   o padrão é o literal da marca padrão, então os neutros não mudam quando o app
+   troca a marca; `:root { --neutral: var(--brand) }` os tinge pela marca, e uma
+   entrada menos saturada dá um neutro mais cinza (croma 0, cinza puro). */
 :where(:root) {
   --brand: oklch(0.5965 0.1962 255.42);
   --brand-accent: oklch(0.757 0.134 184);
+  --neutral: oklch(0.5965 0.1962 255.42);
 }
 
 /* Tema claro: no `:root` e em `.light`, para o claro voltar a valer numa
@@ -213,10 +223,17 @@
    repetiria as durações e desfaria o movimento reduzido na subárvore. */
 :root,
 .light {
-  /* Papel frio e tinta azul-marinho. */
-  --background: oklch(0.985 0.005 240);
-  --foreground: oklch(0.25 0.07 262);
-  --card: oklch(0.998 0.002 240);
+  /* Papel frio e tinta azul-marinho, derivados do `--neutral`. Cada neutro
+     guarda a luminosidade de hoje e tem o croma de hoje como teto: o fator
+     `c / 0.1962` dá o croma exato com o neutro padrão (croma 0,1962) e um
+     neutro mais cinza com uma entrada menos saturada. O desvio de matiz
+     (`h - 15.42`) guarda o matiz de hoje com o neutro padrão (255,42) e a
+     mesma diferença com outra entrada. */
+  --background: oklch(
+    from var(--neutral) 0.985 min(calc(c / 0.1962 * 0.005), 0.005) calc(h - 15.42)
+  );
+  --foreground: oklch(from var(--neutral) 0.25 min(calc(c / 0.1962 * 0.07), 0.07) calc(h + 6.58));
+  --card: oklch(from var(--neutral) 0.998 min(calc(c / 0.1962 * 0.002), 0.002) calc(h - 15.42));
   --card-foreground: var(--foreground);
   --popover: oklch(1 0 0);
   --popover-foreground: var(--foreground);
@@ -229,41 +246,61 @@
     from var(--primary) xyz-d65 calc(0.9505 * clamp(0, (0.179 - y) * 999, 1))
       clamp(0, (0.179 - y) * 999, 1) calc(1.089 * clamp(0, (0.179 - y) * 999, 1))
   );
-  --secondary: oklch(0.94 0.014 245);
+  --secondary: oklch(from var(--neutral) 0.94 min(calc(c / 0.1962 * 0.014), 0.014) calc(h - 10.42));
   --secondary-foreground: var(--foreground);
-  --muted: oklch(0.962 0.01 240);
-  --muted-foreground: oklch(0.48 0.035 255);
+  --muted: oklch(from var(--neutral) 0.962 min(calc(c / 0.1962 * 0.01), 0.01) calc(h - 15.42));
+  --muted-foreground: oklch(
+    from var(--neutral) 0.48 min(calc(c / 0.1962 * 0.035), 0.035) calc(h - 0.42)
+  );
   /* Bloco do esqueleto: o texto translúcido, para aparecer sobre o cartão e
      sobre o `muted` (o palco ou painel cinza), nos dois temas. */
   --skeleton: color-mix(in oklch, var(--foreground) 10%, transparent);
-  --accent: oklch(0.925 0.02 245);
+  /* Hover, item atual e item ativo: o sinal de seleção segue a marca (não o
+     neutro), no mesmo esquema de croma e matiz dos neutros. */
+  --accent: oklch(from var(--brand) 0.925 min(calc(c / 0.1962 * 0.02), 0.02) calc(h - 10.42));
   --accent-foreground: var(--foreground);
   /* Erro e ação destrutiva: tijolo, outro tom que não o da primária; sempre
      com ícone e texto. */
   --destructive: oklch(0.5 0.17 40);
   --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.89 0.015 245);
+  --border: oklch(from var(--neutral) 0.89 min(calc(c / 0.1962 * 0.015), 0.015) calc(h - 10.42));
   /* Borda de campo: 3:1 sobre fundo e cartão (WCAG 1.4.11), mais firme que `--border`. */
-  --input: oklch(0.64 0.015 250);
+  --input: oklch(from var(--neutral) 0.64 min(calc(c / 0.1962 * 0.015), 0.015) calc(h - 5.42));
   /* Anel de foco: a marca escurecida até L 0,603 (o azul padrão, de L 0,597,
      fica igual), para dar 3:1 sobre fundo, cartão e muted com qualquer marca
      (WCAG 1.4.11); uma marca clara, como o amarelo, escurece só no anel. */
   --ring: oklch(from var(--brand) min(l, 0.603) c h);
   /* Texto no teal da marca (rótulo de seção, número de destaque): o
      `--brand-accent` escurecido no mesmo matiz até passar AA sobre fundo e
-     cartão. O teal puro fica para a marca pequena que não é texto. */
-  --brand-accent-foreground: oklch(0.5 0.1 185);
+     cartão, com qualquer acento do app. O teal puro fica para a marca pequena
+     que não é texto. */
+  --brand-accent-foreground: oklch(from var(--brand-accent) min(l, 0.5) min(c, 0.1) h);
+  /* Link: a tinta do texto, sublinhada no anel de foco (a marca já ajustada a
+     3:1 sobre fundo, cartão e muted), visível também com uma marca clara. O
+     link azul é `--link: var(--primary-outline)`. */
+  --link: var(--foreground);
+  --link-decoration: var(--ring);
+  /* Destaque de texto (`mark`): a tinta clara da marca, com o texto do tema. */
+  --text-highlight: oklch(from var(--brand) 0.92 min(c, 0.06) h);
+  --text-highlight-foreground: var(--foreground);
 
   /* Estados em cor chapada: vias de estado (amarela, rosa), índigo de
      andamento e verde de baixa. O andamento é índigo, a cerca de 30° do azul
      da ação e longe do rosa da informação, para nunca ler como ação nem como
-     erro. */
+     erro. Com a marca a menos de 30° do 287, o matiz do andamento desce ou
+     sobe até 30° dela, do lado onde está o 287 (máximo de 317,5°, a 37,5° do
+     rosa); longe dele, fica em 287. Vale também com a marca só em CSS: usa só
+     `clamp`, `max` e `calc`. Os tokens do andamento leem o matiz desta cor. */
+  --state-progress-base: oklch(
+    from var(--brand) 0.5 0.1
+      calc(h + clamp(-1, (287.5 - h) * 999, 1) * max(30, max(287 - h, h - 287)))
+  );
   --state-warning: oklch(0.92 0.11 98);
   --state-warning-foreground: oklch(0.38 0.08 75);
   --state-info: oklch(0.91 0.06 355);
   --state-info-foreground: oklch(0.4 0.12 355);
-  --state-progress: oklch(0.91 0.045 287);
-  --state-progress-foreground: oklch(0.4 0.11 287);
+  --state-progress: oklch(from var(--state-progress-base) 0.91 0.045 h);
+  --state-progress-foreground: oklch(from var(--state-progress-base) 0.4 0.11 h);
   --state-success: oklch(0.91 0.07 155);
   --state-success-foreground: oklch(0.38 0.08 155);
   --state-danger: oklch(0.92 0.05 40);
@@ -279,7 +316,7 @@
   --state-warning-solid-foreground: oklch(0.3 0.06 75);
   --state-info-solid: oklch(0.5 0.16 355);
   --state-info-solid-foreground: oklch(1 0 0);
-  --state-progress-solid: oklch(0.5 0.14 287);
+  --state-progress-solid: oklch(from var(--state-progress-base) 0.5 0.14 h);
   --state-progress-solid-foreground: oklch(1 0 0);
   --state-success-solid: oklch(0.48 0.11 155);
   --state-success-solid-foreground: oklch(1 0 0);
@@ -287,31 +324,39 @@
   --state-danger-solid-foreground: oklch(1 0 0);
 
   --chart-1: var(--primary);
-  --chart-2: oklch(0.45 0.035 255);
+  --chart-2: oklch(from var(--neutral) 0.45 min(calc(c / 0.1962 * 0.035), 0.035) calc(h - 0.42));
   --chart-3: oklch(0.78 0.14 90);
   --chart-4: oklch(0.7 0.12 355);
   --chart-5: oklch(0.6 0.12 155);
 
-  --sidebar: oklch(0.97 0.01 240);
+  --sidebar: oklch(from var(--neutral) 0.97 min(calc(c / 0.1962 * 0.01), 0.01) calc(h - 15.42));
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: oklch(0.93 0.017 245);
+  --sidebar-accent: oklch(
+    from var(--brand) 0.93 min(calc(c / 0.1962 * 0.017), 0.017) calc(h - 10.42)
+  );
   --sidebar-accent-foreground: var(--foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
 
-  --shadow-color: oklch(0.3 0.06 260 / 0.08);
-  --shadow-strong: oklch(0.3 0.06 260 / 0.16);
+  --shadow-color: oklch(
+    from var(--neutral) 0.3 min(calc(c / 0.1962 * 0.06), 0.06) calc(h + 4.58) / 0.08
+  );
+  --shadow-strong: oklch(
+    from var(--neutral) 0.3 min(calc(c / 0.1962 * 0.06), 0.06) calc(h + 4.58) / 0.16
+  );
 }
 
 .dark {
   /* Azul-noite e texto de papel frio. Os aliases (`var(--x)`) do `:root` se repetem aqui: herdados de um
      ancestral, chegariam já resolvidos no tema claro. */
-  --background: oklch(0.19 0.035 258);
-  --foreground: oklch(0.96 0.012 240);
-  --card: oklch(0.22 0.038 258);
-  --popover: oklch(0.24 0.04 258);
+  --background: oklch(from var(--neutral) 0.19 min(calc(c / 0.1962 * 0.035), 0.035) calc(h + 2.58));
+  --foreground: oklch(
+    from var(--neutral) 0.96 min(calc(c / 0.1962 * 0.012), 0.012) calc(h - 15.42)
+  );
+  --card: oklch(from var(--neutral) 0.22 min(calc(c / 0.1962 * 0.038), 0.038) calc(h + 2.58));
+  --popover: oklch(from var(--neutral) 0.24 min(calc(c / 0.1962 * 0.04), 0.04) calc(h + 2.58));
   --card-foreground: var(--foreground);
   --popover-foreground: var(--foreground);
   --primary: oklch(from var(--brand) min(l, 0.56) min(c, 0.225) h);
@@ -319,29 +364,39 @@
     from var(--primary) xyz-d65 calc(0.9505 * clamp(0, (0.179 - y) * 999, 1))
       clamp(0, (0.179 - y) * 999, 1) calc(1.089 * clamp(0, (0.179 - y) * 999, 1))
   );
-  --secondary: oklch(0.28 0.04 258);
+  --secondary: oklch(from var(--neutral) 0.28 min(calc(c / 0.1962 * 0.04), 0.04) calc(h + 2.58));
   --secondary-foreground: var(--foreground);
-  --muted: oklch(0.25 0.038 258);
-  --muted-foreground: oklch(0.76 0.03 245);
+  --muted: oklch(from var(--neutral) 0.25 min(calc(c / 0.1962 * 0.038), 0.038) calc(h + 2.58));
+  --muted-foreground: oklch(
+    from var(--neutral) 0.76 min(calc(c / 0.1962 * 0.03), 0.03) calc(h - 10.42)
+  );
   --skeleton: color-mix(in oklch, var(--foreground) 12%, transparent);
-  --accent: oklch(0.3 0.045 258);
+  --accent: oklch(from var(--brand) 0.3 min(calc(c / 0.1962 * 0.045), 0.045) calc(h + 2.58));
   --accent-foreground: var(--foreground);
   --destructive: oklch(0.72 0.15 40);
   --destructive-foreground: oklch(0.165 0.004 60);
-  --border: oklch(0.33 0.04 258);
+  --border: oklch(from var(--neutral) 0.33 min(calc(c / 0.1962 * 0.04), 0.04) calc(h + 2.58));
   /* 3:1 sobre fundo e cartão (WCAG 1.4.11). */
-  --input: oklch(0.51 0.015 255);
+  --input: oklch(from var(--neutral) 0.51 min(calc(c / 0.1962 * 0.015), 0.015) calc(h - 0.42));
   /* Anel de foco: a marca clareada até L 0,603 (o azul padrão quase não
      muda), para dar 3:1 sobre o fundo escuro com qualquer marca. */
   --ring: oklch(from var(--brand) max(l, 0.603) c h);
-  --brand-accent-foreground: oklch(0.82 0.12 180);
+  --brand-accent-foreground: oklch(from var(--brand-accent) max(l, 0.82) min(c, 0.12) h);
+  --link: var(--foreground);
+  --link-decoration: var(--ring);
+  --text-highlight: oklch(from var(--brand) 0.36 min(c, 0.08) h);
+  --text-highlight-foreground: var(--foreground);
 
+  --state-progress-base: oklch(
+    from var(--brand) 0.5 0.1
+      calc(h + clamp(-1, (287.5 - h) * 999, 1) * max(30, max(287 - h, h - 287)))
+  );
   --state-warning: oklch(0.34 0.07 90);
   --state-warning-foreground: oklch(0.92 0.1 95);
   --state-info: oklch(0.32 0.07 355);
   --state-info-foreground: oklch(0.91 0.06 355);
-  --state-progress: oklch(0.32 0.07 287);
-  --state-progress-foreground: oklch(0.9 0.05 287);
+  --state-progress: oklch(from var(--state-progress-base) 0.32 0.07 h);
+  --state-progress-foreground: oklch(from var(--state-progress-base) 0.9 0.05 h);
   --state-success: oklch(0.32 0.06 155);
   --state-success-foreground: oklch(0.9 0.08 155);
   --state-danger: oklch(0.32 0.08 35);
@@ -353,7 +408,7 @@
   --state-warning-solid-foreground: oklch(0.165 0.004 60);
   --state-info-solid: oklch(0.78 0.11 355);
   --state-info-solid-foreground: oklch(0.165 0.004 60);
-  --state-progress-solid: oklch(0.78 0.1 287);
+  --state-progress-solid: oklch(from var(--state-progress-base) 0.78 0.1 h);
   --state-progress-solid-foreground: oklch(0.165 0.004 60);
   --state-success-solid: oklch(0.78 0.12 155);
   --state-success-solid-foreground: oklch(0.165 0.004 60);
@@ -361,13 +416,15 @@
   --state-danger-solid-foreground: oklch(0.165 0.004 60);
 
   --chart-1: var(--primary);
-  --chart-2: oklch(0.72 0.03 245);
+  --chart-2: oklch(from var(--neutral) 0.72 min(calc(c / 0.1962 * 0.03), 0.03) calc(h - 10.42));
 
-  --sidebar: oklch(0.21 0.036 258);
+  --sidebar: oklch(from var(--neutral) 0.21 min(calc(c / 0.1962 * 0.036), 0.036) calc(h + 2.58));
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: oklch(0.29 0.042 258);
+  --sidebar-accent: oklch(
+    from var(--brand) 0.29 min(calc(c / 0.1962 * 0.042), 0.042) calc(h + 2.58)
+  );
   --sidebar-accent-foreground: var(--foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);

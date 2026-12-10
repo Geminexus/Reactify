@@ -332,9 +332,7 @@ describe("contraste dos tokens", () => {
     expect(compositeOver("#087CF0", 1, "#FFFFFF")).toBe("#087cf0");
   });
 
-  // Task 702: o `tokens.css` ganha `--link`, `--text-highlight` e as
-  // derivações; ela troca este `it.fails` por `it`.
-  it.fails("todo par declarado passa o mínimo nos temas claro e escuro", () => {
+  it("todo par declarado passa o mínimo nos temas claro e escuro", () => {
     const failures = THEMES.flatMap((theme) =>
       checkThemeContrast(themeValues(theme), theme).map(
         ({ pair, ratio }) => `${theme} · ${pair.name}: ${ratio.toFixed(2)} < ${pair.min}`,
@@ -354,23 +352,19 @@ describe("contraste dos tokens", () => {
 });
 
 describe("entradas de cor", () => {
-  // Task 702: o `--neutral` entra no `:where(:root)`; ela troca por `it`.
-  it.fails("`--brand`, `--brand-accent` e `--neutral` moram só no `:where(:root)`", () => {
+  it("`--brand`, `--brand-accent` e `--neutral` moram só no `:where(:root)`", () => {
     expect([...BRAND_BLOCK.keys()].sort()).toEqual(["brand", "brand-accent", "neutral"]);
     for (const block of [LIGHT_BLOCK, BLOCKS.dark]) {
       for (const input of Object.keys(TOKEN_INPUTS)) expect(block.has(input)).toBe(false);
     }
   });
 
-  // Task 702: regrava o `kitThemeValues` com o que o CSS resolve; troca por `it`.
-  it.fails("`kitThemeValues` é o que o tokens.css resolve nos dois temas", () => {
+  it("`kitThemeValues` é o que o tokens.css resolve nos dois temas", () => {
     expect(themeValues("light")).toEqual(kitThemeValues.light);
     expect(themeValues("dark")).toEqual(kitThemeValues.dark);
   });
 
-  // Task 702: as derivações (neutros, acento, link, destaque, texto no acento)
-  // põem estes casos verdes; ela troca `it.fails.each` por `it.each`.
-  it.fails.each(THEME_CASES)(
+  it.each(THEME_CASES)(
     "com a marca $brand, o acento $brandAccent e o neutro de $neutralSource, o tema passa o contraste",
     (inputs) => {
       const failures = THEMES.flatMap((theme) =>
@@ -392,8 +386,7 @@ describe("matiz do andamento e do erro", () => {
     }
   });
 
-  // Task 702: o andamento passa a derivar da marca; troca por `it`.
-  it.fails("com qualquer marca da lista, o andamento fica a 30° dela nos dois temas", () => {
+  it("com qualquer marca da lista, o andamento fica a 30° dela nos dois temas", () => {
     const failures = BRANDS.flatMap((brand) =>
       THEMES.flatMap((theme) =>
         PROGRESS_TOKENS.flatMap((token) => {
