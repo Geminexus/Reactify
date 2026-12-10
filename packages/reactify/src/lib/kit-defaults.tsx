@@ -219,10 +219,10 @@ export interface KitComponentDefaults {
     color?: ChipProps["color"];
     density?: ChipProps["density"];
     className?: string;
+    size?: ChipProps["size"];
     classNames?: ChipProps["classNames"];
   };
   ChipGroup: PickDefaults<
-    size?: ChipProps["size"];
     ChipGroupProps,
     "variant" | "color" | "density" | "size" | "filter" | "className" | "classNames"
   >;
