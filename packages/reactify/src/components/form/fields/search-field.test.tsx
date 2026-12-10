@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { z } from "zod";
 
@@ -163,23 +163,95 @@ describe("SearchField: o texto é do campo", () => {
   });
 
   it("o Enter cancela a busca pendente do onQueryChange", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      const onQueryChange = vi.fn();
+      render(
+        <SearchField
+          label="Buscar"
+          debounce={300}
+          onQueryChange={onQueryChange}
+          onSubmit={() => {}}
+        />,
+      );
+      await user.type(screen.getByRole("combobox", { name: "Buscar" }), "pão{Enter}");
+      act(() => vi.advanceTimersByTime(400));
+      expect(onQueryChange).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("sugestão com rótulo em nó e sem textValue não busca texto vazio: avisa e não envia", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      render(
+        <SearchField
+          label="Buscar"
+          items={[{ id: "p1", label: <strong>Caneca</strong> }]}
+          onSubmit={onSubmit}
+        />,
+      );
+      const input = screen.getByRole("combobox", { name: "Buscar" });
+      await user.type(input, "ca");
+      await user.click(await screen.findByRole("option"));
+      expect(onSubmit).not.toHaveBeenCalled();
+      expect(input).toHaveValue("ca");
+      expect(error).toHaveBeenCalled();
+    } finally {
+      error.mockRestore();
+    }
+  });
+
+  it("escolher a sugestão atualiza o query na hora: o onQueryChange recebe o texto dela", async () => {
     const user = userEvent.setup();
     const onQueryChange = vi.fn();
     render(
       <SearchField
         label="Buscar"
-        debounce={300}
+        debounce={5000}
+        items={["caneca azul"]}
         onQueryChange={onQueryChange}
         onSubmit={() => {}}
       />,
     );
-    await user.type(screen.getByRole("combobox", { name: "Buscar" }), "pão{Enter}");
-    await new Promise((resolve) => setTimeout(resolve, 400));
-    expect(onQueryChange).not.toHaveBeenCalled();
+    await user.type(screen.getByRole("combobox", { name: "Buscar" }), "ca");
+    await user.click(await screen.findByRole("option", { name: "caneca azul" }));
+    expect(onQueryChange).toHaveBeenLastCalledWith("caneca azul");
   });
 });
 
 describe("SearchField: painel", () => {
+  it("Tab, Tab: o foco sai pelo Limpar e o painel fecha", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <SearchField label="Buscar" items={["caneca", "prato"]} />
+        <button type="button">Depois</button>
+      </>,
+    );
+    await user.type(screen.getByRole("combobox", { name: "Buscar" }), "ca");
+    await screen.findByRole("listbox");
+    await user.tab();
+    await user.tab();
+    await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
+  });
+
+  it("Limpar não fecha o painel e devolve o foco ao input", async () => {
+    const user = userEvent.setup();
+    render(<SearchField label="Buscar" items={["caneca", "prato"]} />);
+    const input = screen.getByRole("combobox", { name: "Buscar" });
+    await user.type(input, "ca");
+    await screen.findByRole("listbox");
+    await user.click(screen.getByRole("button", { name: "Limpar" }));
+    expect(input).toHaveValue("");
+    expect(input).toHaveFocus();
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+  });
+
   it("não abre sem nada a mostrar; com texto e onSubmit, mostra o vazio padrão", async () => {
     const user = userEvent.setup();
     const { rerender } = render(<SearchField label="Buscar" />);

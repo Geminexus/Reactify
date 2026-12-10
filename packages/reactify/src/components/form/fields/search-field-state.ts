@@ -3,7 +3,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type FocusEvent,
   type KeyboardEvent,
   type ReactNode,
   type RefObject,
@@ -16,12 +15,14 @@ import { describedBy, fieldControlAttrs, fieldControlClass } from "./field-frame
 import { toSearchEntry, visibleEntries, type SearchEntry } from "./search-options";
 import { useAnnounce } from "../../../lib/announcer";
 import { warnOnce } from "../../../lib/dev-warning";
+import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import type { KitMessages } from "../../../lib/messages";
 import { useControllableState } from "../../../lib/use-controllable-state";
 import { useDebouncedCallback } from "../../../lib/use-debounced";
 import { useFormat } from "../../../lib/use-format";
 import { cn } from "../../../lib/utils";
+import type { KitDensity } from "../../../foundations/vocabulary";
 
 /*
  * O estado e os comportamentos do `SearchField` (o texto e a busca, o painel,
@@ -30,21 +31,26 @@ import { cn } from "../../../lib/utils";
 
 type SearchFieldConfig = Extract<FieldConfig, { type: "search" }>;
 
+/** O `data-slot` do painel (o do `FieldPopup`, com o prefixo do campo). */
+const POPUP_SLOT = "search-field-popup";
+
 /** Pausa padrão do `onQueryChange`, sem a chave `SearchField.debounce`. */
 const DEFAULT_SEARCH_DEBOUNCE_MS = 250;
 
 /**
- * Janela em que o foco que volta ao input, depois de fechar o painel com o
- * foco nele (Esc no cabeçalho), não o reabre pelo `openOnFocus`.
+ * O cabeçalho ou o rodapé resolvido com os controles: a função do app roda uma
+ * vez por render, e o nó vai pronto ao `FieldPopup`.
  */
-const FOCUS_RETURN_MS = 300;
+export function resolvePopupContent(
+  content: FieldPopupContent | undefined,
+  controls: FieldPopupControls,
+): ReactNode {
+  return typeof content === "function" ? content(controls) : content;
+}
 
-/** O cabeçalho ou o rodapé (em nó ou em função) tem algo a mostrar. */
-export function hasPopupContent(config: SearchFieldConfig, controls: FieldPopupControls): boolean {
-  return [config.popupHeader, config.popupFooter].some((content: FieldPopupContent) => {
-    const node = typeof content === "function" ? content(controls) : content;
-    return node !== undefined && node !== null && node !== false;
-  });
+/** O nó resolvido tem algo a mostrar. */
+export function hasNode(node: ReactNode): boolean {
+  return node !== undefined && node !== null && node !== false;
 }
 
 /** Os controles do conteúdo em função do painel: o texto, fechar, apagar e focar o input. */
@@ -120,7 +126,8 @@ export function searchInputProps({
 /**
  * O texto e a busca: `changeText` grava o valor (vazio, `undefined`) e manda
  * o texto aparado ao `onQueryChange` depois da pausa; o vazio sai na hora.
- * `query` é o último texto enviado (o que gerou as sugestões).
+ * `commitText` (o preenchimento pela sugestão) grava e manda na hora, sem
+ * pausa. `query` é o último texto enviado (o que gerou as sugestões).
  */
 export function useSearchQuery(
   config: SearchFieldConfig,
@@ -141,14 +148,20 @@ export function useSearchQuery(
       emitQuery("");
     } else emitSoon(term);
   };
-  return { query, changeText, cancelPending: emitSoon.cancel };
+  const commitText = (next: string) => {
+    onChange(next === "" ? undefined : next);
+    emitSoon.cancel();
+    emitQuery(next.trim());
+  };
+  return { query, changeText, commitText, cancelPending: emitSoon.cancel };
 }
 
 /**
- * Abrir e fechar o painel. O pedido (do Base UI ou o `open` controlado) vale
- * só com algo a mostrar e fora do `readonly` e do `disabled`. Fechar pelo
- * Limpar (ou outro ponto da moldura) é cancelado; fechar com o foco no painel
- * marca a volta do foco ao input, que não reabre pelo `openOnFocus`.
+ * O pedido de abrir e fechar o painel (do Base UI ou o `open` controlado); o
+ * campo o junta ao "algo a mostrar" para o aberto de fato. O clique no Limpar
+ * (ou noutro ponto da moldura) não fecha; a saída do foco (Tab) fecha sempre.
+ * O foco que volta ao input vindo do painel (Esc no cabeçalho) não reabre pelo
+ * `openOnFocus`.
  */
 export function useSearchOpen({
   open: openProp,
@@ -156,7 +169,6 @@ export function useSearchOpen({
   onOpenChange,
   openOnFocus,
   blocked,
-  hasContent,
   box,
   input,
 }: {
@@ -165,19 +177,31 @@ export function useSearchOpen({
   onOpenChange?: (open: boolean) => void;
   openOnFocus: boolean;
   blocked: boolean;
-  hasContent: boolean;
   box: RefObject<HTMLDivElement | null>;
   input: RefObject<HTMLInputElement | null>;
 }) {
-  const [requested, setRequested] = useControllableState<boolean>({
+  const [requested, request] = useControllableState<boolean>({
     value: openProp,
     defaultValue: defaultOpen,
     onChange: onOpenChange,
     name: "SearchField.open",
   });
-  // Até quando o foco que volta ao input não reabre o painel.
-  const focusReturnUntil = useRef(0);
-  const open = requested && hasContent && !blocked;
+  // O painel fechou com o foco nele: o próximo foco, se for o input (a volta
+  // do Esc ou do `close`), não reabre; se for outro elemento, a marca cai.
+  const returning = useRef(false);
+  const markReturn = () => {
+    const doc = input.current?.ownerDocument;
+    const focused = doc?.activeElement;
+    if (!doc || !focused?.closest(`[data-slot="${POPUP_SLOT}"]`)) return;
+    returning.current = true;
+    doc.addEventListener(
+      "focusin",
+      (event) => {
+        if (event.target !== input.current) returning.current = false;
+      },
+      { once: true },
+    );
+  };
 
   const handleOpenChange = (
     next: boolean,
@@ -187,41 +211,53 @@ export function useSearchOpen({
       details.cancel();
       return;
     }
-    if (!next) {
-      // O Limpar e o resto da moldura não fecham o painel.
-      const event = details.event as unknown as Partial<FocusEvent> | undefined;
-      const target = event?.relatedTarget ?? event?.target;
-      if (target instanceof Node && target !== input.current && box.current?.contains(target)) {
-        details.cancel();
-        return;
-      }
-      const focused = input.current?.ownerDocument.activeElement;
-      if (focused && focused !== input.current && !box.current?.contains(focused)) {
-        focusReturnUntil.current = Date.now() + FOCUS_RETURN_MS;
-      }
+    // O toque no Limpar (e no resto da moldura) não fecha o painel.
+    const target = details.event?.target;
+    if (
+      !next &&
+      details.reason === "outside-press" &&
+      target instanceof Node &&
+      box.current?.contains(target)
+    ) {
+      details.cancel();
+      return;
     }
-    setRequested(next);
+    if (!next) markReturn();
+    request(next);
   };
   const onFocus = () => {
-    if (!openOnFocus || blocked || Date.now() < focusReturnUntil.current) return;
-    setRequested(true);
+    const back = returning.current;
+    returning.current = false;
+    if (!openOnFocus || blocked || back) return;
+    request(true);
   };
   // O pedido de abrir sem nada à vista não sobrevive à saída do campo.
-  const onBlur = () => {
-    if (!open) setRequested(false);
+  const onBlur = (open: boolean) => {
+    if (!open) request(false);
   };
-  return { open, handleOpenChange, onFocus, onBlur, close: () => setRequested(false) };
+  return { requested, request, handleOpenChange, onFocus, onBlur };
 }
 
-/** Anuncia a contagem de sugestões, depois da pausa (o vazio e o "Buscando…" o painel lê sozinho). */
-export function useAnnounceCount(active: boolean, count: number) {
+/**
+ * Anuncia a contagem de sugestões uma vez por `query` (o texto depois da
+ * pausa), quando ela assenta: com `filter` local, a contagem que muda a cada
+ * tecla não é lida. O vazio e o "Buscando…" o painel lê sozinho.
+ */
+export function useAnnounceCount(active: boolean, count: number, query: string) {
   const { messages } = useKit();
   const { formatCount } = useFormat();
   const announce = useAnnounce();
+  const announced = useRef<string | undefined>(undefined);
   useEffect(() => {
-    if (!active || count === 0) return;
+    // Fechado ou buscando: a próxima contagem que assentar é lida.
+    if (!active) {
+      announced.current = undefined;
+      return;
+    }
+    if (count === 0 || announced.current === query) return;
+    announced.current = query;
     announce(messages.suggestionCount(formatCount(count), count));
-  }, [active, count, announce, messages, formatCount]);
+  }, [active, count, query, announce, messages, formatCount]);
 }
 
 /**
@@ -232,7 +268,7 @@ export function useAnnounceCount(active: boolean, count: number) {
  */
 export function searchCommit({
   config,
-  onChange,
+  commitText,
   onSubmit,
   standalone,
   where,
@@ -242,7 +278,8 @@ export function searchCommit({
   canPick,
 }: {
   config: SearchFieldConfig;
-  onChange: (value: unknown) => void;
+  /** Preenche o campo e manda o `query` na hora. */
+  commitText: (text: string) => void;
   onSubmit?: (text: string) => void;
   standalone: boolean;
   where: string;
@@ -258,10 +295,17 @@ export function searchCommit({
       config.onSelect(entry.item);
       return;
     }
-    // Sem `onSelect`: a sugestão vira a busca.
-    cancelPending();
-    onChange(entry.text === "" ? undefined : entry.text);
-    if (onSubmit) onSubmit(entry.text);
+    // Sem `onSelect`: a sugestão vira a busca. Sem texto (rótulo em nó sem
+    // `textValue`), não há o que buscar.
+    const term = entry.text.trim();
+    if (term === "") {
+      warnOnce(
+        `${where}: a sugestão "${entry.id}" não tem texto para buscar; dê a ela \`textValue\` ou trate a escolha em \`onSelect\`.`,
+      );
+      return;
+    }
+    commitText(entry.text);
+    if (onSubmit) onSubmit(term);
     else if (standalone) {
       warnOnce(
         `${where}: a sugestão escolhida só preencheu o campo; passe \`onSubmit\` para buscar o texto ou \`onSelect\` para tratar a escolha.`,
@@ -301,4 +345,14 @@ export function emptyMessage(
 /** O rótulo é visível (não vazio). */
 export function hasLabel(label: ReactNode): boolean {
   return label !== undefined && label !== null && label !== false && label !== "";
+}
+
+/**
+ * A densidade do `ListItem` das sugestões, pela do campo (a prop ou o padrão
+ * da chave `Field`): `comfortable` dá o item `default`; o resto, `compact`
+ * (o visual padrão). O `slotProps.listItem.density` vence.
+ */
+export function useListDensity(config: SearchFieldConfig): KitDensity {
+  const { density } = useKitDefaults("Field", { density: config.density });
+  return density === "comfortable" ? "default" : "compact";
 }
