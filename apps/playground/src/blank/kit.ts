@@ -1,9 +1,10 @@
 import { createKit, type KitDefaults } from "@geminexus/reactify";
 
-// Padrões das peças: botão e campo em pílula. O chip já sai em pílula do kit.
+// Padrões das peças: botão e campo em pílula (o chip já sai em pílula do kit),
+// botão no maior tamanho e campo na densidade confortável.
 const defaults: KitDefaults = {
-  Button: { rounded: "full" },
-  Field: { rounded: "full" },
+  Button: { rounded: "full", size: "lg" },
+  Field: { rounded: "full", density: "comfortable" },
 };
 
 // Bases do playground: a marca, as duas famílias e o raio. Anton nos títulos
@@ -17,6 +18,7 @@ export const blankKit = createKit({
   brand: "#0147cd",
   radius: "lg",
   scale: 1.0667,
+  density: "comfortable",
   font: {
     sans: "'Inter', system-ui, sans-serif",
     display: "'Anton', Impact, sans-serif",
