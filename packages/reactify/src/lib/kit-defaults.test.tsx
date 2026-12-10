@@ -407,7 +407,7 @@ describe("padrões nos componentes", () => {
     expect(screen.getByRole("button", { name: "Padrão do kit" })).toHaveClass("h-8");
     expect(screen.getByRole("button", { name: "Instância grande" })).toHaveClass("h-12");
     const icon = screen.getByRole("button", { name: "Fechar painel" });
-    expect(icon).toHaveClass("size-11");
+    expect(icon).toHaveClass("size-(--density-control-height)");
     expect(icon).not.toHaveClass("h-8");
   });
 

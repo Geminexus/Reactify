@@ -745,7 +745,12 @@ describe("Button por breakpoint", () => {
     ["block só no celular", { block: { mobile: true } }, "screen", ["w-full", "md:w-auto"]],
     ["tamanho por breakpoint", { size: { base: "sm", md: "lg" } }, "screen", ["h-8", "md:h-10"]],
     // Sem `base`, abaixo do primeiro breakpoint vale o padrão `md`, não nada.
-    ["tamanho sem base", { size: { md: "lg" } }, "screen", ["h-11", "px-4", "md:h-10"]],
+    [
+      "tamanho sem base",
+      { size: { md: "lg" } },
+      "screen",
+      ["h-(--density-control-height)", "px-4", "md:h-10"],
+    ],
     [
       "tamanho no contêiner",
       { size: { base: "sm", md: "lg" } },
@@ -756,7 +761,7 @@ describe("Button por breakpoint", () => {
       "só ícone no celular",
       { size: { mobile: "icon" }, "aria-label": "Exportar pedidos", prependIcon: <DownloadIcon /> },
       "screen",
-      ["aspect-square", "md:aspect-auto", "md:h-9"],
+      ["aspect-square", "md:aspect-auto", "md:h-(--density-control-height)"],
     ],
   ])("%s resolve as classes da tabela", (_, props, scope, classes) => {
     render(
@@ -806,7 +811,7 @@ describe("Button por breakpoint", () => {
       </KitDefaults>,
     );
     const button = screen.getByRole("button");
-    expect(button).toHaveClass("h-11");
+    expect(button).toHaveClass("h-(--density-control-height)");
     expect(button).not.toHaveClass("lg:h-10");
   });
 

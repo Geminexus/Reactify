@@ -67,7 +67,7 @@ const sizeClasses: Record<ButtonSizeName, string> = {
   sm: `${buttonHeights.sm.height} px-3`,
   md: `${buttonHeights.md.height} px-4`,
   lg: `${buttonHeights.lg.height} px-5 text-title`,
-  icon: "size-11 sm:size-9",
+  icon: "size-(--density-control-height)",
 };
 
 type ButtonSize = ButtonSizeName;
