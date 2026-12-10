@@ -1,7 +1,6 @@
 import { useCallback, useLayoutEffect, useState } from "react";
 
 import { observeResize } from "../lib/resize-store";
-import { scrollPaddingPx } from "../lib/scroll-region";
 
 /** Folga de 1px na medida: arredondamento de subpixel não conta como estouro. */
 const EDGE_TOLERANCE_PX = 1;
@@ -71,32 +70,4 @@ export function useOverflowEdges(
     };
   }, [element, measure, content]);
   return { edges, measure };
-}
-
-/**
- * Traz `target` para a vista da faixa rolando só a faixa, nunca a página ou um
- * ancestral (o `scrollIntoView` rola todos, e escondia a aba sob a `AppBar`).
- * Rola o mínimo, na horizontal, para o alvo ficar a uma margem da ponta; a
- * margem é o `scroll-padding-inline-start`/`-end` computado da faixa (sem
- * valor, 0). Sem estouro na horizontal, ou com o alvo já à vista, não faz nada.
- */
-export function revealInline(scroller: HTMLElement, target: HTMLElement): void {
-  if (!overflowsInline(scroller)) return;
-  const style = getComputedStyle(scroller);
-  // Em RTL o início lógico é a direita: troca os lados para a margem física.
-  const rtl = style.direction === "rtl";
-  const marginLeft = scrollPaddingPx(
-    rtl ? style.scrollPaddingInlineEnd : style.scrollPaddingInlineStart,
-    scroller.clientWidth,
-  );
-  const marginRight = scrollPaddingPx(
-    rtl ? style.scrollPaddingInlineStart : style.scrollPaddingInlineEnd,
-    scroller.clientWidth,
-  );
-  const view = scroller.getBoundingClientRect();
-  const item = target.getBoundingClientRect();
-  const hiddenBefore = view.left + marginLeft - item.left;
-  const hiddenAfter = item.right - (view.right - marginRight);
-  if (hiddenBefore > 0) scroller.scrollBy({ left: -hiddenBefore });
-  else if (hiddenAfter > 0) scroller.scrollBy({ left: hiddenAfter });
 }
