@@ -149,7 +149,7 @@ function SingleCheckboxRenderer({
           label={config.label}
           required={required}
           dimmed={disabled}
-          hidden={labelPlacement === "hidden"}
+          className={labelPlacement.label}
         />
       </label>
     </FieldFrame>
@@ -191,6 +191,16 @@ function CheckboxGroupRenderer({
       warnUnknownValue("CheckboxField", name, item);
     }
   }, [unknownKey, name]);
+
+  // A caixa mestre sem texto fica sem nome acessível.
+  const { selectAll } = config;
+  useEffect(() => {
+    if (selectAll === null || selectAll === "") {
+      warnOnce(
+        `CheckboxField "${name}": \`selectAll\` vazio deixa a caixa mestre sem nome; passe \`true\` (o texto do kit) ou um rótulo.`,
+      );
+    }
+  }, [selectAll, name]);
 
   // O valor fora das opções (de uma lista antiga, arquivado) não tem caixa,
   // mas marcar ou desmarcar outra opção não o apaga: ele fica na frente.
@@ -241,11 +251,11 @@ function CheckboxGroupRenderer({
         aria-describedby={describedBy(id, { hint: config.hint, error })}
         className={cn("grid w-full", choiceListClass(config.inline), disabled && "opacity-50")}
       >
-        {config.selectAll !== undefined && config.selectAll !== false && (
+        {selectAll !== undefined && selectAll !== false && (
           <SelectAllRow
-            label={config.selectAll}
-            checkedCount={options.filter(isOn).length}
-            total={options.length}
+            label={selectAll}
+            checkedCount={free.filter(isOn).length}
+            total={free.length}
             all={free.length > 0 && free.every(isOn)}
             some={free.some(isOn)}
             onToggle={toggleAll}
@@ -375,7 +385,7 @@ function SelectAllRow({
         </span>
       </label>
       <span id={countId} className="sr-only">
-        {messages.optionsChecked(checkedText, totalText)}
+        {messages.optionsChecked(checkedText, totalText, checkedCount)}
       </span>
     </>
   );
@@ -433,6 +443,10 @@ export function CheckboxField<T = unknown, V extends FieldOptionValue = FieldOpt
   props: CheckboxGroupProps<T, V>,
 ): ReactElement;
 export function CheckboxField(props: CheckboxSingleProps): ReactElement;
+// Quem repassa a união (um invólucro com `CheckboxFieldProps`) cai nesta.
+export function CheckboxField<T = unknown, V extends FieldOptionValue = FieldOptionValue>(
+  props: CheckboxFieldProps<T, V>,
+): ReactElement;
 // A implementação aceita as duas formas; o tipo de cada uma vem das assinaturas acima.
 export function CheckboxField(props: { options?: unknown }): ReactElement {
   type Value = boolean | FieldOptionValue[];

@@ -69,7 +69,7 @@ export function SwitchFieldRenderer({
           label={config.label}
           required={required}
           dimmed={disabled}
-          hidden={labelPlacement === "hidden"}
+          className={labelPlacement.label}
         />
         <Switch
           disabled={disabled}

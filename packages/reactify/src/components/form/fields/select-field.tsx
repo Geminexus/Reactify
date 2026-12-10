@@ -135,7 +135,13 @@ function sectionsOf(options: readonly FieldOption[]): OptionSection[] {
     const key = optionGroupKey(option.group);
     const section = sections.find((item) => item.key === key);
     if (section) section.options.push(option);
-    else sections.push({ key, group: option.group, options: [option] });
+    // Grupo sem chave (nó sem `textValue`, já avisado) fica sem cabeçalho.
+    else
+      sections.push({
+        key,
+        group: key === undefined ? undefined : option.group,
+        options: [option],
+      });
   }
   return sections;
 }

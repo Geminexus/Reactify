@@ -145,8 +145,12 @@ export interface KitMessages {
   optionalMark: string;
   /** Rótulo padrão da caixa mestre do `CheckboxField` em grupo (`selectAll: true`). */
   selectAllOptions: string;
-  /** A contagem da caixa mestre para o leitor de tela ("3 de 5 marcadas"); números já formatados. */
-  optionsChecked: (checked: string, total: string) => string;
+  /**
+   * A contagem da caixa mestre para o leitor de tela ("3 de 5 marcadas"):
+   * `checked` e `total` já formatados; `count` (as marcadas) escolhe a forma
+   * pelo `formatPlural`.
+   */
+  optionsChecked: (checked: string, total: string, count: number) => string;
   characterCount: (count: number, max?: number) => string;
   /** Aviso (região viva) de que o texto passou do limite do contador. */
   counterOver: (max: number) => string;

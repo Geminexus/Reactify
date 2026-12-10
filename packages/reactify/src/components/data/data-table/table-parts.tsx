@@ -17,6 +17,7 @@ import { labelFamilyClass } from "../../../lib/role-family";
 import { tableHeaderCellClass } from "../../../lib/table-header";
 import { cn } from "../../../lib/utils";
 import { Checkbox } from "../../../primitives/checkbox";
+import { checkboxShapeClass } from "../../../lib/checkbox-shape";
 import {
   Select,
   SelectContent,
@@ -520,7 +521,7 @@ export function SelectAllHeader({
           labelClassName,
         )}
       >
-        <Checkbox {...props} />
+        <Checkbox {...props} className={checkboxShapeClass} />
         <span className="sr-only table-card:not-sr-only">{messages.selectAllOnPage}</span>
       </label>
     </th>

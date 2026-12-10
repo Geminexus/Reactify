@@ -32,6 +32,7 @@ import {
   type KitBreakpoint,
 } from "../../../lib/breakpoints";
 import { Checkbox } from "../../../primitives/checkbox";
+import { checkboxShapeClass } from "../../../lib/checkbox-shape";
 import type { CardBelow } from "./card-below";
 
 /*
@@ -212,7 +213,7 @@ function SelectionCell({
           aria-label={messages.selectRow(label)}
           tabIndex={-1}
           // No cartão (celular), a área de toque chega a 44px (16 + 2 × 14).
-          className="table-card:after:-inset-3.5"
+          className={cn(checkboxShapeClass, "table-card:after:-inset-3.5")}
           checked={selected}
           disabled={locked}
           onCheckedChange={onToggle}

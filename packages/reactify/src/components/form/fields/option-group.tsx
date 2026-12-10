@@ -1,11 +1,21 @@
 import type { FieldOptionGroup } from "../field-types";
+import { warnOnce } from "../../../lib/dev-warning";
 
 /** O `group` de uma opção ou sugestão: texto ou nó com o texto. */
 export type OptionGroup = string | FieldOptionGroup;
 
-/** A chave que junta as opções do mesmo grupo: o texto, ou o `textValue` do nó. */
+/**
+ * A chave que junta as opções do mesmo grupo: o texto, ou o `textValue` do
+ * nó. Nó sem `textValue` (o tipo pede, mas o dado da API pode faltar) avisa
+ * em dev e fica sem grupo.
+ */
 export function optionGroupKey(group: OptionGroup | undefined): string | undefined {
-  return typeof group === "object" ? group.textValue : group;
+  if (typeof group !== "object") return group;
+  if (typeof group.textValue === "string") return group.textValue;
+  warnOnce(
+    "Grupo de opção em nó sem `textValue`: a opção fica sem grupo. Passe `{ label, textValue }`, com o texto do grupo.",
+  );
+  return undefined;
 }
 
 /**

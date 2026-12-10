@@ -418,6 +418,20 @@ describe("moldura: rótulo, largura, atributos do input e tonal", () => {
     expect(container.querySelector('[data-label-placement="inline"]')).toBeInTheDocument();
   });
 
+  it("labelPlacement por breakpoint resolve por CSS, com o base no data-*", () => {
+    const { container } = render(
+      <TextField label="Buscar" labelPlacement={{ base: "hidden", md: "inline" }} />,
+    );
+
+    expect(screen.getByRole("textbox", { name: "Buscar" })).toBeInTheDocument();
+    expect(screen.getByText("Buscar")).toHaveClass("sr-only", "md:not-sr-only");
+    expect(container.querySelector('[data-slot="field-inline"]')).toHaveClass(
+      "flex-col",
+      "md:flex-row",
+    );
+    expect(container.querySelector('[data-label-placement="hidden"]')).toBeInTheDocument();
+  });
+
   it("width liga a largura por breakpoint na raiz do campo", () => {
     render(<TextField label="Cliente" width={{ base: "full", md: "auto" }} data-testid="campo" />);
 

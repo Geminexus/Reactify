@@ -41,7 +41,7 @@ export type FieldPart = (typeof fieldParts)[number];
 /**
  * Estilo da moldura: `outlined` (padrão) tem o fio de campo em volta;
  * `filled` tem fundo tingido e o fio só embaixo; `tonal` tem fundo tingido,
- * fio discreto em volta e o raio inteiro (com `rounded: "full"`, a pílula
+ * fio apagado em volta e o raio inteiro (com `rounded: "full"`, a pílula
  * preenchida); `underlined` tem só o fio de baixo, sem fundo, sombra nem raio
  * (`rounded` não vale nele).
  */
@@ -68,7 +68,7 @@ export const fieldStates = [
     part: "root",
     attr: "data-label-placement",
     values: ["hidden", "inline"],
-    when: "O rótulo fora do lugar de sempre (`labelPlacement`); ausente no `top`.",
+    when: "O rótulo fora do lugar de sempre no `base` (`labelPlacement`); ausente no `top`.",
   },
   {
     part: "counter",
@@ -557,12 +557,14 @@ interface FieldBase<V extends FieldValues, P extends string = never, S = FieldSl
    * Onde fica o rótulo: `top` (padrão) acima do controle; `hidden` só para o
    * leitor de tela (a busca em pílula, o campo de uma barra), e o controle
    * segue com o nome; `inline` ao lado do controle, na mesma linha (barra de
-   * filtros). A ajuda e o erro seguem embaixo. Padrão do app pela chave
-   * `Field` do `KitDefaults`.
+   * filtros). A ajuda e o erro seguem embaixo. Por breakpoint
+   * (`{ base: "hidden", md: "inline" }`), resolvido por CSS no escopo em vigor
+   * (tela ou contêiner); o `data-label-placement` leva o valor do `base`.
+   * Padrão do app pela chave `Field` do `KitDefaults`.
    *
    * @example <SearchField label="Buscar músicas" labelPlacement="hidden" />
    */
-  labelPlacement?: FieldLabelPlacement;
+  labelPlacement?: Responsive<FieldLabelPlacement>;
   placeholder?: string;
   /** Largura na grade (ver `ColSpan`): `6`, ou por breakpoint, `{ base: 12, sm: 6, lg: 4 }`. */
   colSpan?: ColSpan | Responsive<ColSpan>;
@@ -638,7 +640,7 @@ export interface CustomFieldProps {
 export interface FieldBoxStyle {
   /**
    * Estilo da moldura: `outlined` tem o fio em volta; `filled`, fundo tingido
-   * e o fio só embaixo; `tonal`, fundo tingido, fio discreto em volta e o raio
+   * e o fio só embaixo; `tonal`, fundo tingido, fio apagado em volta e o raio
    * inteiro (`rounded: "full"` dá a pílula preenchida); `underlined`, só o
    * fio de baixo (sem fundo, sombra nem raio: o `rounded` é ignorado, com
    * aviso em dev).
@@ -683,6 +685,9 @@ export interface FieldBoxStyle {
 
 /** As props da moldura que aceitam valor por breakpoint. */
 export const fieldBoxResponsiveProps = ["density"] as const;
+
+/** As props de todo campo (a moldura em volta do controle) que aceitam valor por breakpoint. */
+export const fieldResponsiveProps = ["labelPlacement"] as const;
 
 /*
  * Props comuns dos campos de texto (os que têm moldura). `hint`, `label`,
@@ -866,7 +871,10 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
          * telefone já vem do preset.
          */
         inputType?: "text" | "email" | "tel" | "url" | "search";
-        /** O `autocomplete` nativo do input (`"email"`, `"postal-code"`, `"off"`…). */
+        /**
+         * O `autocomplete` nativo do input (`"email"`, `"postal-code"`, `"off"`…).
+         * O `slotProps.input.autoComplete` vence este.
+         */
         autoComplete?: string;
       })
   | (FieldBase<V, never, InputSlotProps> &
@@ -1038,7 +1046,8 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
         /**
          * Em grupo (com `options`), a caixa mestre antes das opções: marca ou
          * desmarca todas as que se escolhem, fica mista (`aria-checked="mixed"`)
-         * com parte marcada e mostra a contagem ("3/5"). `true` usa o texto do
+         * com parte marcada e mostra a contagem das que se escolhem ("3/5"; as
+         * desabilitadas não entram). `true` usa o texto do
          * kit (`messages.selectAllOptions`); um nó é o rótulo. Sem efeito sem
          * `options`.
          *
@@ -1129,7 +1138,7 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
         /**
          * O `autocomplete` do input. Padrão `"new-password"` (cadastro e troca
          * de senha); use `"current-password"` num login, para o gerenciador de
-         * senhas preencher.
+         * senhas preencher. O `slotProps.input.autoComplete` vence este.
          */
         autoComplete?: "new-password" | "current-password" | "off";
       })

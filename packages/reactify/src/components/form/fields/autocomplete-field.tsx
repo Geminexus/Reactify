@@ -790,10 +790,11 @@ export function AutocompleteFieldRenderer({
         fieldControlClass,
         // Com chips, o input parado e vazio não ocupa a linha (numa linha
         // estreita ele quebrava sozinho e deixava uma faixa vazia sob os
-        // chips); com foco ou texto, abre 4rem para digitar. A base é fixa, no
+        // chips); com foco ou texto, abre 4rem para digitar; sem chip, o
+        // placeholder fica com o respiro de sempre. A base é fixa, no
         // lugar do `flex-1`: com `0%`, o `w-full` do input venceria.
         multiple &&
-          (text === ""
+          (text === "" && values.length > 0
             ? "flex-[1_1_0px] px-0 focus:flex-[1_1_4rem] focus:px-1"
             : "flex-[1_1_4rem] px-1"),
         classNames?.control,

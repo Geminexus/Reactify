@@ -216,6 +216,16 @@ describe("DataTable: seleção persistente no modo cliente", () => {
     expect(pageBox()).toHaveAttribute("aria-disabled", "true");
   });
 
+  it("as caixas da seleção têm a forma do kit: raio com teto e traço no misto", async () => {
+    render(<ClientTable selection={archiveSelection(vi.fn())} />);
+    await check("p01");
+
+    const shape = "rounded-[min(var(--radius-xs),25%)]";
+    expect(pageBox()).toHaveAttribute("aria-checked", "mixed");
+    expect(pageBox()).toHaveClass(shape, "data-indeterminate:bg-primary");
+    for (const box of screen.getAllByRole("checkbox")) expect(box).toHaveClass(shape);
+  });
+
   it("uma caixa só marca a página, na tabela e no cartão", async () => {
     const archive = vi.fn();
     render(<ClientTable selection={archiveSelection(archive)} />);

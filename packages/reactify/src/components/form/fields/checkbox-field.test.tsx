@@ -2,7 +2,12 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { CheckboxField } from "./checkbox-field";
+import { CheckboxField, type CheckboxFieldProps } from "./checkbox-field";
+
+// Um invólucro do app que repassa a união inteira: precisa compilar.
+function AppCheckbox(props: CheckboxFieldProps) {
+  return <CheckboxField {...props} />;
+}
 
 const channels = [
   { value: "email", label: "E-mail" },
@@ -110,13 +115,14 @@ describe("campo checkbox", () => {
     );
     const master = screen.getByRole("checkbox", { name: "Marcar todas" });
     expect(master).toHaveAttribute("aria-checked", "mixed");
-    expect(master).toHaveAccessibleDescription("1 de 3 marcadas");
+    // O total conta só as que se escolhem; a forma segue o plural.
+    expect(master).toHaveAccessibleDescription("1 de 2 marcada");
 
     await userEvent.click(master);
     // A desabilitada ("push") fica como estava.
     expect(onChange).toHaveBeenLastCalledWith(["email", "sms"]);
     expect(master).toHaveAttribute("aria-checked", "true");
-    expect(master).toHaveAccessibleDescription("2 de 3 marcadas");
+    expect(master).toHaveAccessibleDescription("2 de 2 marcadas");
 
     await userEvent.click(master);
     expect(onChange).toHaveBeenLastCalledWith([]);
@@ -137,6 +143,18 @@ describe("campo checkbox", () => {
     expect(screen.getByRole("checkbox", { name: "Com nota fiscal" })).toHaveClass(
       "rounded-[min(var(--radius-xs),25%)]",
     );
+  });
+
+  it("o invólucro com CheckboxFieldProps repassa as duas formas", () => {
+    render(
+      <>
+        <AppCheckbox label="Com nota fiscal" />
+        <AppCheckbox label="Avisos por" options={channels} />
+      </>,
+    );
+
+    expect(screen.getByRole("checkbox", { name: "Com nota fiscal" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Avisos por" })).toBeInTheDocument();
   });
 
   it("sem options segue sim ou não", async () => {

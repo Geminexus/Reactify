@@ -1,3 +1,4 @@
+import type { Responsive } from "../../../lib/breakpoints";
 import { Fragment, useEffect, useRef, type MouseEvent, type ReactNode, type Ref } from "react";
 
 import type {
@@ -196,9 +197,9 @@ const boxBaseClass =
 // de baixo retos para o fio não se curvar. Texto, placeholder, fio e anel de
 // foco sobre `muted` estão em `contrast.test.ts`, nos dois temas.
 // `tonal` tinge o fundo com `muted` como o `filled`, mas com o raio inteiro e
-// um fio discreto em volta (`border`), sem sombra: com `rounded: "full"`, a
-// pílula preenchida (a busca). O fio é decorativo; o fundo e o anel de foco
-// marcam o campo, como no `filled`.
+// o fio em volta em `muted-foreground` (os 3:1 de componente sobre o fundo e
+// sobre a página, em `contrast.ts`), sem sombra: com `rounded: "full"`, a
+// pílula preenchida (a busca).
 // `underlined` é só o fio de baixo em `muted-foreground` (o mesmo par do
 // `filled`, 3:1 de componente sobre o fundo), sem fundo, sombra nem raio. No
 // foco o fio vira `ring` com 2px aparentes (1px de borda e 1px de sombra
@@ -207,7 +208,7 @@ const boxBaseClass =
 const boxVariantClasses: Record<FieldVariant, string> = {
   outlined: "border-input bg-transparent shadow-xs dark:bg-input/30",
   filled: "rounded-b-none border-transparent border-b-muted-foreground bg-muted",
-  tonal: "border-border bg-muted",
+  tonal: "border-muted-foreground bg-muted",
   underlined: [
     "rounded-none border-transparent border-b-muted-foreground bg-transparent",
     "has-[[data-field-control]:focus-visible]:border-transparent has-[[data-field-control]:focus-visible]:border-b-ring has-[[data-field-control]:focus-visible]:shadow-[inset_0_-1px_0_0_var(--color-ring)]",
@@ -547,7 +548,7 @@ interface FieldFrameProps {
    * Onde fica o rótulo (`labelPlacement` da config; sem ele, o padrão da
    * chave `Field`). No `labelMode: "none"`, o campo cuida do próprio rótulo.
    */
-  labelPlacement?: FieldLabelPlacement;
+  labelPlacement?: Responsive<FieldLabelPlacement>;
   children: ReactNode;
   className?: string;
   /**
@@ -611,12 +612,7 @@ export function FieldFrame({
   useCounterOverAnnounce(over);
   const placement = useFieldLabelPlacement(labelPlacement);
   // `hidden`: o rótulo segue ligado ao controle, só some da tela.
-  const labelClass = cn(
-    "text-ui text-foreground",
-    placement === "hidden" && "sr-only",
-    placement === "inline" && "shrink-0",
-    classNames?.label,
-  );
+  const labelClass = cn("text-ui text-foreground", placement.label, classNames?.label);
   let labelNode: ReactNode = null;
   if (labelMode === "control") {
     // O id deixa outra parte do campo usar o rótulo como nome (a lista do autocomplete).
@@ -632,7 +628,7 @@ export function FieldFrame({
       </FieldTitle>
     );
   }
-  const inline = placement === "inline" && labelNode !== null;
+  const inline = placement.inline && labelNode !== null;
   const hintText = hint && (
     // A ajuda não esmaece com o campo: ela explica por que ele está
     // desabilitado e precisa seguir legível (contraste AA).
@@ -651,13 +647,13 @@ export function FieldFrame({
       {...rootProps}
       data-invalid={!!error || undefined}
       data-disabled={disabled || undefined}
-      data-label-placement={placement === "top" ? undefined : placement}
+      data-label-placement={placement.base === "top" ? undefined : placement.base}
       className={cn("gap-2", className)}
     >
       {inline ? (
         // Rótulo e controle na mesma linha, alinhados pela linha de base do
         // texto; a ajuda e o erro seguem embaixo, na largura toda.
-        <div data-slot="field-inline" className="flex items-baseline gap-3">
+        <div data-slot="field-inline" className={cn("flex", placement.row)}>
           {labelNode}
           <div className="min-w-0 flex-1">{children}</div>
         </div>

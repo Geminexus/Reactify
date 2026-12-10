@@ -144,7 +144,12 @@ export const enUSMessages: KitMessages = {
   clearInput: "Clear",
   optionalMark: "optional",
   selectAllOptions: "Select all",
-  optionsChecked: (checked, total) => `${checked} of ${total} selected`,
+  optionsChecked: (checked, total, count) =>
+    formatPlural(
+      count,
+      { one: `${checked} of ${total} selected`, other: `${checked} of ${total} selected` },
+      "en-US",
+    ),
   characterCount: (count, max) => (max === undefined ? enUS(count) : `${enUS(count)}/${enUS(max)}`),
   counterOver: (max) =>
     formatPlural(

@@ -15,15 +15,12 @@ function isNode(value: unknown): value is ReactNode {
   return typeof value === "string" || typeof value === "number" || isValidElement(value);
 }
 
-/** O cabeçalho de grupo em nó (`FieldOptionGroup`): `label` e `textValue` em texto. */
+/**
+ * O cabeçalho de grupo em nó (`FieldOptionGroup`). Sem `textValue` em texto,
+ * passa adiante: o `optionGroupKey` avisa em dev e deixa a opção sem grupo.
+ */
 function isOptionGroup(value: unknown): value is FieldOptionGroup {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "textValue" in value &&
-    typeof value.textValue === "string" &&
-    "label" in value
-  );
+  return typeof value === "object" && value !== null && "label" in value;
 }
 
 /**
