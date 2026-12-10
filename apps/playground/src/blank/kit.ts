@@ -11,8 +11,14 @@ const defaults: KitDefaults = {
   Button: { rounded: "full", size: "lg", className: "md:h-(--density-comfortable-field-height)" },
   Field: { rounded: "full", density: "comfortable" },
   // Título da janela e da folha no papel de título do app (Anton) e a
-  // descrição no texto de leitura, como o cabeçalho das páginas.
-  Dialog: { classNames: { title: "text-heading", description: "text-body text-muted-foreground" } },
+  // descrição como a do cabeçalho das páginas (leitura no desktop, interface no
+  // celular).
+  Dialog: {
+    classNames: {
+      title: "text-heading",
+      description: "text-body text-muted-foreground max-md:text-ui",
+    },
+  },
   // Alternador em pílula, com o marcado preenchido na marca, como o botão
   // Entrar. O trilho não segue o `rounded` no kit: vai pela classe.
   ButtonToggle: {

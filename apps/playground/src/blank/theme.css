@@ -35,6 +35,12 @@
   --text-label: calc(0.75rem * var(--kit-scale));
   --text-label--line-height: calc(1rem * var(--kit-scale));
 
+  /* Título de seção, janela, folha e drawer (Anton): 24px com a escala, como a
+     folha do protótipo. */
+  --text-heading: calc(1.40625rem * var(--kit-scale));
+  --text-heading--line-height: calc(1.875rem * var(--kit-scale));
+  --text-heading--letter-spacing: 0.01em;
+
   /* Título de cartaz (Anton): 32px no celular e 48px no desktop, com a escala. */
   --text-display: calc(1.875rem * var(--kit-scale));
   --text-display--line-height: calc(2.5rem * var(--kit-scale));
