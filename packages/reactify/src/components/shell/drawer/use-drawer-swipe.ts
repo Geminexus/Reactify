@@ -13,6 +13,8 @@ export const SWIPE_SLOP = 12;
 export const SWIPE_OPEN_RATIO = 0.4;
 /** Velocidade (px/ms) que abre a drawer ao soltar, mesmo antes da fração. */
 export const SWIPE_FLING_VELOCITY = 0.5;
+// Prazo (ms) em que o clique sintético do gesto que abriu ainda pode chegar.
+const CLICK_SUPPRESS_MS = 400;
 // O horizontal precisa vencer o vertical com folga: vertical é rolagem.
 const DIRECTION_LOCK = 1.5;
 
@@ -37,13 +39,15 @@ export function swipeShouldOpen(offset: number, width: number, velocity: number)
   return offset >= width * SWIPE_OPEN_RATIO || velocity >= SWIPE_FLING_VELOCITY;
 }
 
-// Onde o gesto não começa: campo de texto, diálogo ou drawer já aberta e
-// elemento que rola na horizontal (carrossel, `ScrollRow`, tabela larga).
+// Onde o gesto não começa: campo de texto, diálogo, drawer já aberta (o
+// painel e o fundo dela) e elemento que rola na horizontal (carrossel,
+// `ScrollRow`, tabela larga). O toque no fundo de uma drawer aberta é de
+// quem fecha: nenhuma outra drawer o trata.
 function blocksSwipe(target: EventTarget | null): boolean {
   if (!(target instanceof Element)) return true;
   if (
     target.closest(
-      "input, textarea, select, [contenteditable]:not([contenteditable=false]), [role=dialog], [data-slot=drawer]",
+      "input, textarea, select, [contenteditable]:not([contenteditable=false]), [role=dialog], [data-slot=drawer], [data-slot=sheet-overlay]",
     )
   )
     return true;
@@ -100,6 +104,8 @@ export function useDrawerSwipe(options: DrawerSwipeOptions) {
     let drag: Drag | null = null;
     let frame = 0;
     let reduced = false;
+    // Desliga a supressão do clique do gesto que abriu (ver `suppressClick`).
+    let releaseClick: (() => void) | null = null;
 
     // Rolagem vertical e zoom seguem com o navegador; o arrasto horizontal
     // fica com a página, para o gesto não virar `pointercancel`. Vale no
@@ -132,8 +138,32 @@ export function useDrawerSwipe(options: DrawerSwipeOptions) {
       panelStyle("", "");
     };
 
+    // O soltar do gesto que abriu não pode virar "toque fora" no fundo da
+    // drawer recém-aberta: engole só o clique que vier dele, uma vez. Um novo
+    // toque (`pointerdown`) ou o prazo desligam a supressão, e o toque
+    // seguinte fecha a drawer como na aberta pelo botão.
+    const suppressClick = () => {
+      releaseClick?.();
+      const swallow = (event: MouseEvent) => {
+        event.stopPropagation();
+        event.preventDefault();
+        release();
+      };
+      const timer = window.setTimeout(() => release(), CLICK_SUPPRESS_MS);
+      const release = () => {
+        window.clearTimeout(timer);
+        window.removeEventListener("click", swallow, true);
+        window.removeEventListener("pointerdown", release, true);
+        releaseClick = null;
+      };
+      window.addEventListener("click", swallow, true);
+      window.addEventListener("pointerdown", release, true);
+      releaseClick = release;
+    };
+
     const onDown = (event: PointerEvent) => {
       const { open } = latest.current;
+      // Com a drawer aberta, o hook não trata nenhum toque: fechar é do sheet.
       if (event.pointerType !== "touch" || open || drag) return;
       const edge = Math.max(0, edgeOffset);
       if (event.clientX < edge || event.clientX > window.innerWidth - edge) return;
@@ -180,6 +210,7 @@ export function useDrawerSwipe(options: DrawerSwipeOptions) {
       // Sem o painel (movimento reduzido), a largura é a da sheet: 3/4 da tela.
       const width = panel?.offsetWidth || window.innerWidth * 0.75;
       const keep = event.type === "pointerup" && swipeShouldOpen(offset, width, velocity);
+      if (keep) suppressClick();
       if (reduced) {
         if (keep) setOpen(true);
       } else if (!keep) setOpen(false);
@@ -195,6 +226,7 @@ export function useDrawerSwipe(options: DrawerSwipeOptions) {
       document.removeEventListener("pointerup", onUp);
       document.removeEventListener("pointercancel", onUp);
       if (frame) cancelAnimationFrame(frame);
+      releaseClick?.();
       touched.forEach((node, index) => (node.style.touchAction = previous[index] ?? ""));
     };
   }, [enabled, location, scroller, edgeOffset]);
