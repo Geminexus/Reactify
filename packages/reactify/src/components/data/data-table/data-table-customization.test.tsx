@@ -205,4 +205,17 @@ describe("DataTable: estilo e conteúdo por coluna", () => {
     expect(hint).toHaveAttribute("aria-hidden", "true");
     expect(label).toHaveTextContent("Valor com impostos");
   });
+  it("filterOptions.slotProps chega ao cartão dos filtros", () => {
+    render(
+      <DataTable
+        items={invoices}
+        columns={columns}
+        filterFields={[{ type: "text", name: "customer", label: "Cliente" }]}
+        filterOptions={{ slotProps: { card: { className: "custom-filters-card" } } }}
+      />,
+    );
+
+    const input = screen.getByRole("textbox", { name: "Cliente" });
+    expect(input.closest(".custom-filters-card")).not.toBeNull();
+  });
 });

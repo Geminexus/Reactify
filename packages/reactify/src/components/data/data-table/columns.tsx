@@ -187,9 +187,11 @@ export function ColumnHeaderText({
   if (typeof header === "string" || typeof header === "number" || textValue === undefined) {
     return <>{header}</>;
   }
+  // A linha de base é a do texto (os elementos do nó se centram nele): no
+  // cartão, o rótulo alinha com o valor ao lado.
   return (
     <>
-      <span aria-hidden className="inline-flex items-center gap-1">
+      <span aria-hidden className="inline-flex items-baseline gap-1 *:self-center">
         {header}
       </span>
       <span className="sr-only">{textValue}</span>
