@@ -12,7 +12,7 @@ export function SongCode({ song }: { song: Song }): ReactElement {
   const code = song.codes[system.value];
   return (
     <>
-      <div className="font-display text-[length:calc(1.125rem*var(--kit-scale))] leading-tight text-(--code-accent) tabular-nums">
+      <div className="font-display text-[length:calc(1.125rem*var(--kit-scale))] leading-tight text-primary-outline tabular-nums">
         {code?.code ?? "—"}
       </div>
       <div className="text-[length:calc(0.6875rem*var(--kit-scale))] text-muted-foreground/75">

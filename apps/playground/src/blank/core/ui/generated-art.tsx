@@ -45,9 +45,7 @@ export function GeneratedArt({
       <svg
         viewBox="0 0 100 100"
         preserveAspectRatio="xMidYMid slice"
-        // A casa da capa do `ListItem` dimensiona SVG como ícone (24px): a arte
-        // ocupa a caixa inteira mesmo assim.
-        className="absolute inset-0 size-full!"
+        className="absolute inset-0 size-full"
       >
         <rect width="100" height="100" fill={back} />
         {shape === "corner" && <circle cx="92" cy="92" r="40" fill={front} />}

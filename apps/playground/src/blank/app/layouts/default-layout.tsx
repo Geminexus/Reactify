@@ -26,6 +26,8 @@ function AppHeader(): ReactElement {
       variant="plain"
       // Mais alta e com o respiro lateral da página (8), alinhada ao cabeçalho.
       className="md:min-h-21 md:px-8"
+      // Voltar e busca lado a lado; a busca, filha direta, tem a largura máxima do kit.
+      classNames={{ content: "gap-2" }}
       actions={
         <Stack direction="horizontal" gap="sm" align="center">
           <Button variant="flat" color="primary">
@@ -37,18 +39,10 @@ function AppHeader(): ReactElement {
         </Stack>
       }
     >
-      <Stack direction="horizontal" gap="sm" align="center" className="w-full">
-        <Button
-          size="icon"
-          aria-label="Voltar"
-          className="md:size-(--density-comfortable-field-height)"
-          onClick={() => void navigate(-1)}
-        >
-          <Icon name="chevronLeft" />
-        </Button>
-        {/* O kit não tem largura no campo: a busca fica mais estreita pela classe. */}
-        <SearchField placeholder="Buscar música, artista, gênero ou código" className="max-w-md" />
-      </Stack>
+      <Button size="icon" aria-label="Voltar" onClick={() => void navigate(-1)}>
+        <Icon name="chevronLeft" />
+      </Button>
+      <SearchField placeholder="Buscar música, artista, gênero ou código" />
     </AppBar>
   );
 }

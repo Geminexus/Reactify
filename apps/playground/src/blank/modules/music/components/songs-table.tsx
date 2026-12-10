@@ -110,8 +110,6 @@ export function SongsTable({
       columns={columns}
       divider="none"
       slots={{ summary: null, pageInfo: null }}
-      // Sem o resumo, a faixa de cima fica vazia mas ocupa lugar: some junto.
-      classNames={{ summary: "hidden" }}
     />
   );
 }

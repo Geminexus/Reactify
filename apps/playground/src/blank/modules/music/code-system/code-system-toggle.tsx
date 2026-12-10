@@ -20,8 +20,8 @@ export function CodeSystemToggle(): ReactElement {
         mandatory
         // Os três dividem a largura da drawer, com pouco respiro e o texto de
         // interface (o confortável usa o de título e não cabe), como o protótipo.
-        className="w-full"
-        classNames={{ track: "w-full", item: "flex-1 px-2 text-ui" }}
+        block
+        classNames={{ item: "px-2 text-ui" }}
       />
     </Stack>
   );

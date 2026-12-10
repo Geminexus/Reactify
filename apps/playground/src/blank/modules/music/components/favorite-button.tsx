@@ -21,7 +21,7 @@ export function FavoriteButton({
       aria-label={`Favoritar ${title}`}
       aria-pressed={active}
       onClick={onToggle}
-      className={active ? "text-(--code-accent)" : "text-muted-foreground"}
+      className={active ? "text-primary-outline" : "text-muted-foreground"}
     >
       <Icon name="favorites" filled={active} />
     </Button>

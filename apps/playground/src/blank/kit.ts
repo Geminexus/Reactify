@@ -6,9 +6,8 @@ const defaults: KitDefaults = {
   // Variante do app inteiro: botões, campos, chips e cartões preenchidos com a
   // superfície neutra e sem borda, como o protótipo.
   global: { variant: "solo" },
-  // O kit para o botão em 40px no desktop (o `lg`); a classe o leva aos 48px
-  // da densidade confortável do app (ver `theme.css`).
-  Button: { rounded: "full", size: "lg", className: "md:h-(--density-comfortable-field-height)" },
+  // A altura do botão segue a densidade confortável do app (ver `theme.css`).
+  Button: { rounded: "full" },
   Field: { rounded: "full", density: "comfortable" },
   // Título da janela e da folha no papel de título do app (Anton) e a
   // descrição como a do cabeçalho das páginas (leitura no desktop, interface no
@@ -38,20 +37,19 @@ const defaults: KitDefaults = {
     },
   },
   // Alternador em pílula, com o marcado preenchido na marca, como o botão
-  // Entrar. O trilho não segue o `rounded` no kit: vai pela classe.
+  // Entrar.
   ButtonToggle: {
     rounded: "full",
     classNames: {
-      track: "rounded-full",
-      item: "data-pressed:bg-primary data-pressed:text-primary-foreground data-pressed:shadow-none data-pressed:hover:bg-primary/90",
+      pressed: "bg-primary text-primary-foreground shadow-none hover:bg-primary/90",
     },
   },
-  // Menu: item em pílula e semibold, como o protótipo (o kit não tem `rounded` no
-  // item), e categoria menor, mais apagada que o texto de apoio (75% do tom),
+  // Menu: item em pílula e semibold, como o protótipo, e categoria menor, mais apagada que o texto de apoio (75% do tom),
   // com mais ar acima e menos abaixo.
   Drawer: {
+    itemRounded: "full",
     classNames: {
-      item: "rounded-full font-semibold",
+      item: "font-semibold",
       sectionLabel: "pt-2 pb-0 text-muted-foreground/75",
       // Rodapé sem o fio de cima.
       footer: "border-t-0",

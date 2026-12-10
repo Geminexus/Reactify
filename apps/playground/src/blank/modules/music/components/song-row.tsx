@@ -43,7 +43,7 @@ export function SongRow({
       // meio da linha; a capa um pouco menor, para sobrar texto.
       classNames={{
         position:
-          "row-span-full -me-1.5 w-5 self-center text-center font-display text-[length:calc(1.125rem*var(--kit-scale))] text-muted-foreground tabular-nums",
+          "-me-1.5 w-5 text-center font-display text-[length:calc(1.125rem*var(--kit-scale))] text-muted-foreground tabular-nums",
         cover: "size-[calc(var(--spacing)*12.5)]",
         actions: "row-span-full self-center",
       }}

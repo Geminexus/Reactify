@@ -74,7 +74,8 @@
 @keyframes route-push {
   from {
     transform: translateX(28px);
-    opacity: 0;
+    /* Parte já visível: a tela nova aparece no toque, sem um quadro vazio. */
+    opacity: 0.6;
   }
 }
 [data-route-transition="push"] {
@@ -88,9 +89,6 @@
   /* Texto de apoio (item inativo do menu, descrição) mais claro, como o
      `#C4C4CE` do protótipo; sai do neutro do app. */
   --muted-foreground: oklch(from var(--neutral) 0.83 c h);
-  /* O código da música: a marca clara, legível sobre o fundo escuro (o azul
-     claro do protótipo). */
-  --code-accent: oklch(from var(--brand) 0.72 0.15 h);
 
   /* Superfícies na escala do protótipo: fundo mais escuro e as camadas mais
      afastadas dele (drawer, folha, cartão e preenchido, elevado). */
