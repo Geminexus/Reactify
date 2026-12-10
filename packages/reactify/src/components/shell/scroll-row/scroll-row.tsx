@@ -1,67 +1,43 @@
 import {
-  Children,
-  isValidElement,
   useCallback,
-  useEffect,
   useId,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type ComponentProps,
   type CSSProperties,
-  type FocusEvent,
-  type MouseEvent,
   type ReactNode,
 } from "react";
 
-import { Button, type ButtonProps } from "../../actions/button/button";
+import type { ButtonProps } from "../../actions/button/button";
+import type { Responsive } from "../../../lib/breakpoints";
 import {
-  cssEntries,
-  kitBreakpoints,
-  resolveResponsive,
-  type KitBreakpoint,
-  type KitBreakpointName,
-  type Responsive,
-} from "../../../lib/breakpoints";
-import {
-  mergeSlotProps,
   resolvePartClass,
   type ClassNames,
   type SlotProps,
   type StateAttribute,
 } from "../../../lib/customization";
-import { warnOnce } from "../../../lib/dev-warning";
-import { gapStyle } from "../../../lib/flex-tables";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
-import { observeResize } from "../../../lib/resize-store";
-import { useResponsiveClasses } from "../../../lib/responsive-classes";
-import { useResponsiveScope } from "../../../lib/responsive-scope";
 import type { SpaceToken } from "../../../lib/space";
 import { useControllableState } from "../../../lib/use-controllable-state";
 import { useScrollRegion } from "../../../lib/use-scroll-region";
 import { cn } from "../../../lib/utils";
 import {
-  arrowSpaceTables,
-  arrowTables,
-  bleedTables,
-  gapTables,
-  itemClass,
-  itemSnapClass,
   listClass,
   rootClass,
-  scrollButtonClass,
-  scrollButtonSideClass,
-  swipeTables,
   viewportClass,
   viewportSnapClass,
   type ScrollRowArrows,
 } from "./scroll-row.styles";
+import { readEntries, warnUnreachable, warnUsage } from "./scroll-row-item";
+import { ScrollRowArrow, ScrollRowItemView, useScrollRowClasses } from "./scroll-row-parts";
+import { useActiveItem } from "./use-active-item";
 import { useDragScroll } from "./use-drag-scroll";
 import { useRovingItems } from "./use-roving-items";
 
 export type { ScrollRowArrows } from "./scroll-row.styles";
+export { ScrollRowItem, type ScrollRowItemProps, type ScrollRowItemState } from "./scroll-row-item";
 
 /** Quanto cada seta rola: a página visível alinhada a um item, ou um item. */
 export type ScrollRowStep = "page" | "item";
@@ -200,133 +176,6 @@ export interface ScrollRowProps
   slotProps?: SlotProps<ScrollRowSlotProps>;
 }
 
-/** O estado de um item, para o conteúdo em função (regra 6). */
-export interface ScrollRowItemState {
-  value: string | undefined;
-  selected: boolean;
-  /** O motivo (`string`) ou `true`, para o controle de dentro mostrar. */
-  disabled: boolean | string;
-  /** Marca este item (sem efeito se desabilitado ou já marcado). */
-  select: () => void;
-  /** Traz este item à vista; `"center"` o centraliza. */
-  reveal: (align?: "nearest" | "center") => void;
-}
-
-export interface ScrollRowItemProps extends Omit<ComponentProps<"li">, "children" | "value"> {
-  /** Valor do item na seleção. Único na fileira. */
-  value?: string;
-  /**
-   * Não se marca; `string` é o motivo, repassado ao conteúdo (o `Chip` ou o
-   * `Button` de dentro o mostram com `disabled={disabled}`). `true` também
-   * tira o item das setas do teclado; com motivo, ele fica.
-   */
-  disabled?: boolean | string;
-  /** O conteúdo, ou uma função do estado (`selected`, `select`, `disabled`, `reveal`). */
-  children: ReactNode | ((state: ScrollRowItemState) => ReactNode);
-}
-
-/**
- * Um item da `ScrollRow` com valor e estado. Ponha-o como **filho direto** da
- * fileira: ela o desenha como o `li` (a parte `item`), com as props nativas,
- * o `data-selected` e o estado para o conteúdo em função. Marcar é explícito,
- * pelo `select()`: o clique no item não marca sozinho, e um botão secundário
- * dentro do card não marca. O estado anunciado é do controle de dentro
- * (`selected` no `Chip`, `aria-current` no link).
- *
- * @example
- * <ScrollRowItem value="calcados">{({ selected, select }) => <Chip selected={selected} onClick={select}>Calçados</Chip>}</ScrollRowItem>
- */
-export function ScrollRowItem(props: ScrollRowItemProps) {
-  // A fileira desenha os filhos diretos; chegar aqui é uso fora dela.
-  warnOnce(
-    "ScrollRowItem fora de uma ScrollRow (ou embrulhado em outro componente): " +
-      "ponha-o como filho direto da `ScrollRow`, que o desenha com valor e estado.",
-  );
-  const { value, disabled = false, children, ...rest } = props;
-  const content =
-    typeof children === "function"
-      ? children({ value, selected: false, disabled, select: noop, reveal: noop })
-      : children;
-  return <li {...rest}>{content}</li>;
-}
-
-/** Um filho direto, já lido: as props do item e se veio de um `ScrollRowItem`. */
-interface Entry {
-  key: string;
-  props: ScrollRowItemProps;
-}
-
-// Os filhos diretos (arrays achatados; um `Fragment` conta como um item).
-function readEntries(children: ReactNode): Entry[] {
-  return Children.toArray(children).map((child, index) => {
-    const key = isValidElement(child) && child.key !== null ? child.key : String(index);
-    if (isValidElement(child) && child.type === ScrollRowItem) {
-      return { key, props: child.props as ScrollRowItemProps };
-    }
-    return { key, props: { children: child } };
-  });
-}
-
-// Os avisos de uso (regra 5), lidos só dos filhos e das props.
-function warnUsage(
-  entries: readonly Entry[],
-  given: { value: string | null | undefined; label: string | undefined },
-) {
-  const values = entries.map((entry) => entry.props.value).filter((v) => v !== undefined);
-  const seen = new Set<string>();
-  for (const value of values) {
-    if (seen.has(value)) {
-      warnOnce(`ScrollRow: \`value\` "${value}" repetido entre itens; cada item precisa do seu.`);
-    }
-    seen.add(value);
-  }
-  const { value, label } = given;
-  if (value !== undefined && value !== null) {
-    if (values.length === 0) {
-      warnOnce(
-        `ScrollRow: \`value\` "${value}" sem seleção possível: nenhum \`ScrollRowItem\` tem \`value\`. ` +
-          "Embrulhe os itens em `ScrollRowItem` com `value`.",
-      );
-    } else if (!seen.has(value)) {
-      warnOnce(
-        `ScrollRow: o valor "${value}" não está nos itens (${values.map((v) => `"${v}"`).join(", ")}).`,
-      );
-    }
-  }
-  if (values.length > 0 && !label) {
-    warnOnce(
-      "ScrollRow com seleção e sem `label`: o grupo fica sem nome no leitor de tela. " +
-        'Passe `label` ("Categorias de produto").',
-    );
-  }
-}
-
-const BREAKPOINTS: readonly KitBreakpointName[] = ["base", ...kitBreakpoints];
-
-// `arrows` em `never` e `swipe` em `false` no mesmo breakpoint: nada rola pelo
-// mouse nem pelo toque. A conta é pura, por breakpoint, sem DOM.
-function warnUnreachable(
-  arrows: Responsive<ScrollRowArrows>,
-  swipe: Responsive<boolean>,
-  mobileBreakpoint: KitBreakpoint,
-) {
-  const stuck = BREAKPOINTS.filter(
-    (name) =>
-      resolveResponsive(arrows, name, { mobileBreakpoint, fallback: "auto" }) === "never" &&
-      resolveResponsive(swipe, name, { mobileBreakpoint, fallback: true }) === false,
-  );
-  if (stuck.length === 0) return;
-  warnOnce(
-    `ScrollRow: \`arrows\` "never" e \`swipe\` false em ${stuck.map((name) => `\`${name}\``).join(", ")}: ` +
-      "o conteúdo escondido fica inalcançável no mouse e no toque. Ligue as setas ou o gesto nesse breakpoint.",
-  );
-}
-
-// O estado anunciado do item marcado mora no controle de dentro.
-const ANNOUNCED_STATE =
-  '[aria-pressed]:not([aria-pressed="false"]), [aria-selected="true"], [aria-current]:not([aria-current="false"]), [aria-checked="true"]';
-const CURRENT_LINK = '[aria-current]:not([aria-current="false"])';
-
 /**
  * Fileira que rola na horizontal: chips, avatares, cards e capas. Setas
  * sobrepostas às pontas (`arrows`, por breakpoint: só com estouro, sempre ou
@@ -395,7 +244,6 @@ export function ScrollRow(allProps: ScrollRowProps) {
   });
   const { messages, icons, display } = useKit();
   const { mobileBreakpoint } = display;
-  const scope = useResponsiveScope();
   const viewportId = useId();
 
   const entries = readEntries(children);
@@ -435,52 +283,8 @@ export function ScrollRow(allProps: ScrollRowProps) {
   const selectedIndex = entries.findIndex(
     (entry) => entry.props.value !== undefined && entry.props.value === value,
   );
-  // O item ativo: o marcado ou, sem seleção, o que tem o link da página atual.
-  // O `contentKey` refaz a busca quando os itens mudam.
-  const findActive = useCallback((): Element | undefined => {
-    if (!list) return undefined;
-    const items = Array.from(list.children);
-    if (selectable) return selectedIndex >= 0 ? items[selectedIndex] : undefined;
-    return items.find((item) => item.querySelector(CURRENT_LINK) !== null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [list, selectable, selectedIndex, contentKey]);
-
   const align = centerActive ? "center" : "nearest";
-  // O ativo entra à vista: na montagem, sem animação; a cada troca, suave.
-  const revealedOnce = useRef(false);
-  useLayoutEffect(() => {
-    if (!viewport || !list) return;
-    const active = findActive();
-    if (active) reveal(active, { align, instant: !revealedOnce.current });
-    revealedOnce.current = true;
-  }, [viewport, list, findActive, reveal, align]);
-
-  // Quando a largura da viewport muda (só a largura: a rolagem manual não é
-  // desfeita), o ativo volta à vista.
-  useEffect(() => {
-    if (!viewport) return;
-    let width: number | undefined;
-    return observeResize(viewport, (entry) => {
-      const next = entry.contentRect.width;
-      const changed = width !== undefined && width !== next;
-      width = next;
-      if (!changed) return;
-      const active = findActive();
-      if (active) reveal(active, { align, instant: true });
-    });
-  }, [viewport, findActive, reveal, align]);
-
-  // O item marcado sem estado anunciado: o leitor de tela não saberia qual é.
-  useEffect(() => {
-    if (!list || !selectable) return;
-    const active = findActive();
-    if (active && active.querySelector(ANNOUNCED_STATE) === null) {
-      warnOnce(
-        "ScrollRow: o item marcado não tem estado anunciado (aria-pressed, aria-selected, " +
-          "aria-current ou aria-checked). Passe `selected` ao `Chip` ou `aria-current` ao link.",
-      );
-    }
-  });
+  useActiveItem({ viewport, list, selectable, selectedIndex, contentKey, reveal, align });
 
   // Foco itinerante, só com seleção: a parada no marcado ou no primeiro habilitado.
   const skipKey = entries.map((entry) => (entry.props.disabled === true ? "1" : "0")).join("");
@@ -503,50 +307,22 @@ export function ScrollRow(allProps: ScrollRowProps) {
     side: undefined,
   } satisfies ScrollRowClassState;
 
-  const arrowClass = useResponsiveClasses(arrows, arrowTables, "auto", "ScrollRow.arrows");
-  const arrowSpaceClass = useResponsiveClasses(arrows, arrowSpaceTables, "auto");
-  const swipeClass = useResponsiveClasses(swipe, swipeTables, true, "ScrollRow.swipe");
-  const bleedClass = useResponsiveClasses(bleed, bleedTables, false, "ScrollRow.bleed");
-  const gapEntries = cssEntries<SpaceToken>(gap, {
-    scope,
-    mobileBreakpoint,
-    fallback: "sm",
-    label: "ScrollRow.gap",
-  });
-  const gapClasses = gapEntries.map(([name, , at]) => gapTables[at][name]);
-  const gapVars = gapStyle(gap, "srg", "sm", { mobileBreakpoint, label: "ScrollRow.gap" });
+  const { arrowClass, arrowSpaceClass, swipeClass, bleedClass, gapClasses, gapVars } =
+    useScrollRowClasses({ arrows, swipe, bleed, gap });
 
-  const renderArrow = (side: "start" | "end") => {
-    const atEdge = side === "start" ? !edges.start : !edges.end;
-    const look = mergeSlotProps<ScrollRowButtonProps>(
-      { variant: "outlined", color: "neutral", rounded: "full" },
-      slotProps?.scrollButton,
-    );
-    const { className: lookClass, ...lookRest } = look;
-    return (
-      <Button
-        {...lookRest}
-        size="icon"
-        aria-label={side === "start" ? messages.scrollRowPrevious : messages.scrollRowNext}
-        aria-controls={viewportId}
-        aria-disabled={atEdge || undefined}
-        tabIndex={-1}
-        data-side={side}
-        className={cn(
-          scrollButtonClass,
-          scrollButtonSideClass[side],
-          arrowClass,
-          lookClass,
-          resolvePartClass(classNames?.scrollButton, { ...state, side }),
-        )}
-        onClick={() => {
-          if (!atEdge) scrollStep(side === "start" ? "previous" : "next", step);
-        }}
-      >
-        {side === "start" ? icons.prev : icons.next}
-      </Button>
-    );
-  };
+  const renderArrow = (side: "start" | "end") => (
+    <ScrollRowArrow
+      side={side}
+      label={side === "start" ? messages.scrollRowPrevious : messages.scrollRowNext}
+      icon={side === "start" ? icons.prev : icons.next}
+      controls={viewportId}
+      atEdge={side === "start" ? !edges.start : !edges.end}
+      modeClass={arrowClass}
+      slotProps={slotProps?.scrollButton}
+      partClass={resolvePartClass(classNames?.scrollButton, { ...state, side })}
+      onStep={() => scrollStep(side === "start" ? "previous" : "next", step)}
+    />
+  );
 
   return (
     <div
@@ -582,60 +358,23 @@ export function ScrollRow(allProps: ScrollRowProps) {
           onKeyDown={onListKeyDown}
           onPointerDownCapture={onListPointerDown}
         >
-          {entries.map((entry, index) => {
-            const {
-              value: itemValue,
-              disabled = false,
-              children: content,
-              ...itemRest
-            } = entry.props;
-            const selected = index === selectedIndex;
-            const blocked = disabled !== false && disabled !== "";
-            const itemState: ScrollRowItemState = {
-              value: itemValue,
-              selected,
-              disabled,
-              select: () => {
-                if (itemValue !== undefined && !blocked) setValue(itemValue);
-              },
-              reveal: (to = "nearest") => {
-                const item = list?.children[index];
-                if (item) reveal(item, { align: to });
-              },
-            };
-            const onClick = (event: MouseEvent<HTMLLIElement>) => {
-              itemRest.onClick?.(event);
-              if (centerActive) reveal(event.currentTarget, { align: "center" });
-            };
-            const onFocus = (event: FocusEvent<HTMLLIElement>) => {
-              itemRest.onFocus?.(event);
-              if (!pointerFocus.current) reveal(event.currentTarget);
-            };
-            return (
-              <li
-                key={entry.key}
-                {...itemRest}
-                data-slot="scroll-row-item"
-                data-selected={selected || undefined}
-                data-disabled={blocked || undefined}
-                className={cn(
-                  itemClass,
-                  snap && itemSnapClass[snap],
-                  resolvePartClass(classNames?.item, { ...state, selected }),
-                  itemRest.className,
-                )}
-                onClick={onClick}
-                onFocus={onFocus}
-              >
-                {typeof content === "function" ? content(itemState) : content}
-              </li>
-            );
-          })}
+          {entries.map((entry, index) => (
+            <ScrollRowItemView
+              key={entry.key}
+              props={entry.props}
+              selected={index === selectedIndex}
+              snap={snap}
+              centerActive={centerActive}
+              classNames={classNames}
+              state={state}
+              reveal={reveal}
+              onSelect={setValue}
+              pointerFocus={() => pointerFocus.current}
+            />
+          ))}
         </ul>
       </div>
       {renderArrow("end")}
     </div>
   );
 }
-
-function noop() {}

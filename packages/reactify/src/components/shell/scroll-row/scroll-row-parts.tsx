@@ -1,0 +1,179 @@
+import { useRef, type FocusEvent, type MouseEvent, type ReactNode } from "react";
+
+import { Button } from "../../actions/button/button";
+import { cssEntries, type Responsive } from "../../../lib/breakpoints";
+import { mergeSlotProps, resolvePartClass, type ClassNames } from "../../../lib/customization";
+import { gapStyle } from "../../../lib/flex-tables";
+import { useKit } from "../../../lib/kit-provider";
+import { useResponsiveClasses } from "../../../lib/responsive-classes";
+import { useResponsiveScope } from "../../../lib/responsive-scope";
+import type { SpaceToken } from "../../../lib/space";
+import type { ScrollRegion } from "../../../lib/use-scroll-region";
+import { cn } from "../../../lib/utils";
+import type { ScrollRowItemProps, ScrollRowItemState } from "./scroll-row-item";
+import {
+  arrowSpaceTables,
+  arrowTables,
+  bleedTables,
+  gapTables,
+  itemClass,
+  itemSnapClass,
+  scrollButtonClass,
+  scrollButtonSideClass,
+  swipeTables,
+  type ScrollRowArrows,
+} from "./scroll-row.styles";
+import type {
+  ScrollRowButtonProps,
+  ScrollRowClassState,
+  ScrollRowPart,
+  ScrollRowSnap,
+} from "./scroll-row";
+
+/*
+ * As partes desenhadas da `ScrollRow`: a seta e o item. Moram fora do
+ * `scroll-row.tsx` só pelo tamanho.
+ */
+
+interface LayoutValues {
+  arrows: Responsive<ScrollRowArrows>;
+  swipe: Responsive<boolean>;
+  bleed: Responsive<boolean>;
+  gap: Responsive<SpaceToken>;
+}
+
+/**
+ * As classes das props por breakpoint, das tabelas estáticas no escopo em
+ * vigor (tela ou contêiner), e as variáveis do `gap`.
+ */
+export function useScrollRowClasses({ arrows, swipe, bleed, gap }: LayoutValues) {
+  const scope = useResponsiveScope();
+  const { mobileBreakpoint } = useKit().display;
+  const gapOptions = { mobileBreakpoint, label: "ScrollRow.gap" };
+  return {
+    arrowClass: useResponsiveClasses(arrows, arrowTables, "auto", "ScrollRow.arrows"),
+    arrowSpaceClass: useResponsiveClasses(arrows, arrowSpaceTables, "auto"),
+    swipeClass: useResponsiveClasses(swipe, swipeTables, true, "ScrollRow.swipe"),
+    bleedClass: useResponsiveClasses(bleed, bleedTables, false, "ScrollRow.bleed"),
+    gapClasses: cssEntries<SpaceToken>(gap, { ...gapOptions, scope, fallback: "sm" }).map(
+      ([name, , at]) => gapTables[at][name],
+    ),
+    gapVars: gapStyle(gap, "srg", "sm", gapOptions),
+  };
+}
+
+interface ArrowProps {
+  side: "start" | "end";
+  label: string;
+  icon: ReactNode;
+  /** O id da viewport (`aria-controls`). */
+  controls: string;
+  /** Na ponta: `aria-disabled`, e o clique não rola. */
+  atEdge: boolean;
+  /** As classes de visibilidade por modo (`arrows`). */
+  modeClass: string;
+  slotProps: Partial<ScrollRowButtonProps> | undefined;
+  partClass: string | undefined;
+  onStep: () => void;
+}
+
+/**
+ * A seta: `Button` de ícone sobre a ponta, fora da ordem do Tab (o teclado
+ * rola pelo foco), com o nome e o `aria-controls` da viewport.
+ */
+export function ScrollRowArrow(props: ArrowProps) {
+  const { side, label, icon, controls, atEdge, modeClass, slotProps, partClass, onStep } = props;
+  const { className, ...look } = mergeSlotProps<ScrollRowButtonProps>(
+    { variant: "outlined", color: "neutral", rounded: "full" },
+    slotProps,
+  );
+  return (
+    <Button
+      {...look}
+      size="icon"
+      aria-label={label}
+      aria-controls={controls}
+      aria-disabled={atEdge || undefined}
+      tabIndex={-1}
+      data-side={side}
+      className={cn(
+        scrollButtonClass,
+        scrollButtonSideClass[side],
+        modeClass,
+        className,
+        partClass,
+      )}
+      onClick={() => {
+        if (!atEdge) onStep();
+      }}
+    >
+      {icon}
+    </Button>
+  );
+}
+
+interface ItemViewProps {
+  props: ScrollRowItemProps;
+  selected: boolean;
+  snap: ScrollRowSnap | false;
+  centerActive: boolean;
+  classNames: ClassNames<ScrollRowPart, ScrollRowClassState> | undefined;
+  state: ScrollRowClassState;
+  reveal: ScrollRegion["reveal"];
+  /** Marca o valor (a fileira guarda o estado). */
+  onSelect: (value: string) => void;
+  /** O foco veio do mouse (já à vista): não rola. */
+  pointerFocus: () => boolean;
+}
+
+/**
+ * O item (`li`): as props nativas do `ScrollRowItem` antes do `data-slot` e
+ * dos `data-*` do kit, o estado para o conteúdo em função e a rolagem do
+ * clique (`centerActive`) e do foco pelo teclado.
+ */
+export function ScrollRowItemView(view: ItemViewProps) {
+  const { props, selected, snap, centerActive, classNames, state, reveal, onSelect } = view;
+  const { value, disabled = false, children, className, onClick, onFocus, ref, ...rest } = props;
+  const blocked = disabled !== false && disabled !== "";
+  const element = useRef<HTMLLIElement | null>(null);
+  const itemState: ScrollRowItemState = {
+    value,
+    selected,
+    disabled,
+    select: () => {
+      if (value !== undefined && !blocked) onSelect(value);
+    },
+    reveal: (align = "nearest") => {
+      if (element.current) reveal(element.current, { align });
+    },
+  };
+  return (
+    <li
+      {...rest}
+      ref={(node) => {
+        element.current = node;
+        if (typeof ref === "function") return ref(node);
+        if (ref) ref.current = node;
+      }}
+      data-slot="scroll-row-item"
+      data-selected={selected || undefined}
+      data-disabled={blocked || undefined}
+      className={cn(
+        itemClass,
+        snap && itemSnapClass[snap],
+        resolvePartClass(classNames?.item, { ...state, selected }),
+        className,
+      )}
+      onClick={(event: MouseEvent<HTMLLIElement>) => {
+        onClick?.(event);
+        if (centerActive) reveal(event.currentTarget, { align: "center" });
+      }}
+      onFocus={(event: FocusEvent<HTMLLIElement>) => {
+        onFocus?.(event);
+        if (!view.pointerFocus()) reveal(event.currentTarget);
+      }}
+    >
+      {typeof children === "function" ? children(itemState) : children}
+    </li>
+  );
+}
