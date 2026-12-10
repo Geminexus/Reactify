@@ -37,6 +37,7 @@ export {
   disabledReason,
   visibleActions,
   type ActionConfig,
+  type ActionDialog,
   type ActionItemPropsFn,
   type ActionItemState,
   type ActionOverflow,

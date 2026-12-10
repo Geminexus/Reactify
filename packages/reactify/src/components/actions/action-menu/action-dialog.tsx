@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useLayoutEffect,
+  useMemo,
   useState,
   type Dispatch,
   type ReactNode,
@@ -70,10 +71,15 @@ export function useActionDialog(
   const open = useCallback<OpenActionDialog>((action) => {
     setShown((current) => ({ action, key: (current?.key ?? 0) + 1, open: true }));
   }, []);
-  const scope: ActionDialogScope = {
-    open,
-    owns: (id) => id !== undefined && actions.some((action) => action.id === id),
-  };
+  // Estável entre renders com as mesmas `actions`: o contexto não renderiza
+  // de novo quem o lê à toa.
+  const scope = useMemo<ActionDialogScope>(
+    () => ({
+      open,
+      owns: (id) => id !== undefined && actions.some((action) => action.id === id),
+    }),
+    [open, actions],
+  );
   if (!shown) return [scope, null];
   const { id } = shown.action;
   const live = id === undefined ? undefined : actions.find((action) => action.id === id)?.dialog;
