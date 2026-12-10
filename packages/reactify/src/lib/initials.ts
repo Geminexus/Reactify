@@ -1,11 +1,17 @@
 const alphanumeric = /[\p{L}\p{N}]/u;
 
 /** Separa em grafemas (`Intl.Segmenter`); sem ele, em pontos de código. */
+let segmenter: Intl.Segmenter | null | undefined;
+
 function graphemes(text: string): string[] {
-  if (typeof Intl !== "undefined" && "Segmenter" in Intl) {
-    const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
-    return Array.from(segmenter.segment(text), (part) => part.segment);
+  // Um único segmentador, criado sob demanda.
+  if (segmenter === undefined) {
+    segmenter =
+      typeof Intl !== "undefined" && "Segmenter" in Intl
+        ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+        : null;
   }
+  if (segmenter) return Array.from(segmenter.segment(text), (part) => part.segment);
   return Array.from(text);
 }
 

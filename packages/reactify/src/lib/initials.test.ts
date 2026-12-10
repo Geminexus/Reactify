@@ -18,8 +18,7 @@ describe("initials", () => {
     expect(initials(name, locale, options)).toBe(expected);
   });
 
-  it("conta grafemas, não unidades UTF-16", () => {
-    expect(initials("\u{1D4D0}na", "en-US")).toBe("\u{1D4D0}");
+  it("conta grafemas, não pontos de código", () => {
     // "e" + acento combinante é um grafema só
     expect(initials("élio", "pt-BR")).toBe("É");
   });

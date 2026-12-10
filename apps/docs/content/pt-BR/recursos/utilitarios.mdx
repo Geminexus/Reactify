@@ -82,5 +82,5 @@ Sem `fields`, o motor lê as propriedades do item. Ele devolve a página (`items
 
 ## Nome e rede
 
-- **`initials(nome, locale, { max })`**: a primeira letra da primeira e da última palavra, em caixa alta no `locale` (`initials("Maria da Silva", "pt-BR")` dá `"MS"`; `max: 1` dá só `"M"`). Pula o que não é letra nem número e conta grafemas.
+- **`initials(nome, locale, { max })`**: o primeiro caractere (letra ou número) da primeira e da última palavra, em caixa alta no `locale` (`initials("Maria da Silva", "pt-BR")` dá `"MS"`; `max: 1` dá só `"M"`). Pula o que não é letra nem número e conta grafemas.
 - **`useOnline()`**: `true` com rede, pelo `navigator.onLine` e pelos eventos `online` e `offline`. No servidor e antes de hidratar, `true`. Não diz se o servidor responde: falha de requisição é do `QueryState`.
