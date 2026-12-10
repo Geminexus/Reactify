@@ -7,6 +7,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
+import { useRender } from "@base-ui/react/use-render";
 
 import { mergeSlotProps, type ClassNames, type SlotProps } from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
@@ -145,35 +146,53 @@ export function TruncatedText(allProps: TruncatedTextProps) {
     [ref],
   );
 
+  // As props do elemento que trunca, iguais com e sem o tooltip em volta.
+  const textProps = {
+    ...rest,
+    // Quem desenha o texto dentro de outra peça pode dar o `data-slot` dela.
+    "data-slot": (rest as { "data-slot"?: string })["data-slot"] ?? "truncated-text",
+    // Cortado, vira parada de Tab (o link já é; o `<span>` passa a ser).
+    tabIndex: clipped ? 0 : undefined,
+    style: lines > 1 ? { ...style, WebkitLineClamp: lines } : style,
+    className: cn(
+      // O recuo inicial com margem negativa deixa espaço para a cauda de
+      // "j" e afins, que passa da borda à esquerda e o `overflow` cortaria;
+      // o texto fica no mesmo lugar.
+      "-ms-[0.125em] min-w-0 rounded-sm ps-[0.125em] focus-visible:focus-outline",
+      // Em mais de uma linha, o texto quebra e o corte é na altura (o
+      // número de linhas vem no `style`).
+      lines > 1
+        ? "[display:-webkit-box] overflow-hidden break-words [-webkit-box-orient:vertical]"
+        : "block truncate",
+      className,
+    ),
+  };
+  // Inteiro, o texto sai sem o `Tooltip`, que nunca abriria: numa tabela cheia,
+  // cada célula que cabe deixa de montar a raiz do tooltip a cada render. O
+  // `render` (link) recebe as props pela mesma mescla do gatilho.
+  const plain = useRender({
+    defaultTagName: "span",
+    render,
+    ref: setRef,
+    props: { ...textProps, children: children ?? text },
+  });
+  // Deixou de cortar com a dica aberta: ela não volta aberta sozinha quando
+  // o texto cortar de novo (ajuste de estado no render).
+  if (!clipped && open) setOpen(false);
+  if (!clipped) return plain;
+
   const tooltipLayer = mergeSlotProps<TruncatedTextSlotProps["tooltip"]>(
     { className: cn("text-meta break-words", classNames?.tooltip) },
     slotProps?.tooltip,
   );
   const tooltip = (
-    <Tooltip open={open && clipped} onOpenChange={setOpen}>
+    <Tooltip open={open} onOpenChange={setOpen}>
       <TooltipTrigger
-        {...rest}
+        {...textProps}
         ref={setRef}
-        // Quem desenha o texto dentro de outra peça pode dar o `data-slot` dela.
-        data-slot={(rest as { "data-slot"?: string })["data-slot"] ?? "truncated-text"}
         render={render ?? <span />}
         // O atraso vale também dentro do grupo (um `KitDefaults` aninhado muda o do grupo).
         delay={delay}
-        // Cortado, vira parada de Tab (o link já é; o `<span>` passa a ser).
-        tabIndex={clipped ? 0 : undefined}
-        style={lines > 1 ? { ...style, WebkitLineClamp: lines } : style}
-        className={cn(
-          // O recuo inicial com margem negativa deixa espaço para a cauda de
-          // "j" e afins, que passa da borda à esquerda e o `overflow` cortaria;
-          // o texto fica no mesmo lugar.
-          "-ms-[0.125em] min-w-0 rounded-sm ps-[0.125em] focus-visible:focus-outline",
-          // Em mais de uma linha, o texto quebra e o corte é na altura (o
-          // número de linhas vem no `style`).
-          lines > 1
-            ? "[display:-webkit-box] overflow-hidden break-words [-webkit-box-orient:vertical]"
-            : "block truncate",
-          className,
-        )}
       >
         {children ?? text}
       </TooltipTrigger>
