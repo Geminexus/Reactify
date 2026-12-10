@@ -4,22 +4,24 @@ import { AnimatePresence } from "motion/react";
 import { get, useFieldArray, useFormState, useWatch, type FieldError } from "react-hook-form";
 
 import { Button } from "../actions/button/button";
-import { Card } from "../content/card/card";
+import { Card, type CardProps } from "../content/card/card";
 import { errorId, FieldErrorText } from "./fields/field-frame";
 import { newAppRepeatItem, newRepeatItem, normalizeRepeatItem } from "./empty-text";
 import { controlId, FieldCell, FormStateContext } from "./form-field-cell";
 import type { RepeatConfig } from "./form-sections";
 import { cloneValue } from "./repeat-values";
 import type { FormGridController } from "./use-form-controller";
+import { mergeSlotProps } from "../../lib/customization";
 import { cn } from "../../lib/utils";
 import { useKit } from "../../lib/kit-provider";
 
-/** As classes das partes da seção repetível (`repeatItem`, `repeatItemTitle`, `repeatAdd` e `grid` do `FormBuilder`). */
+/** As classes das partes da seção repetível (`repeatItem`, `repeatItemTitle`, `repeatAdd`, `grid` e `sectionToggle` do `FormBuilder`). */
 export interface RepeatClassNames {
   item?: string;
   title?: string;
   add?: string;
   grid?: string;
+  sectionToggle?: string;
 }
 
 /**
@@ -37,11 +39,14 @@ export function RepeatEntry({
   config,
   formId,
   classNames,
+  cardProps,
 }: {
   controller: FormGridController;
   config: RepeatConfig;
   formId: string;
   classNames?: RepeatClassNames;
+  /** O `slotProps.repeatItemCard` do formulário. */
+  cardProps?: Partial<CardProps>;
 }) {
   const { messages, icons } = useKit();
   const { disabled, readonly } = useContext(FormStateContext);
@@ -125,38 +130,21 @@ export function RepeatEntry({
             title={rendered ?? defaultTitle}
             className={classNames?.item}
             titleClassName={classNames?.title}
+            cardProps={cardProps}
             actions={
-              <>
-                {config.renderItemActions?.({
-                  index,
-                  item,
-                  duplicate: () => duplicateAt(index),
-                  move: (to) => moveItem(index, to),
-                  remove: () => removeAt(index),
-                })}
-                {config.sortable && !readonly && (
-                  <MoveButtons
-                    title={titleText}
-                    disabled={disabled}
-                    canUp={index > 0}
-                    canDown={index < items.length - 1}
-                    onMove={(to) => moveItem(index, to)}
-                    index={index}
-                  />
-                )}
-                {canRemove && (
-                  <Button
-                    variant="text"
-                    color="neutral"
-                    size="icon"
-                    disabled={disabled}
-                    aria-label={messages.removeItem(titleText)}
-                    onClick={() => removeAt(index)}
-                  >
-                    {icons.delete}
-                  </Button>
-                )}
-              </>
+              <RepeatItemActions
+                config={config}
+                index={index}
+                item={item}
+                titleText={titleText}
+                count={items.length}
+                canRemove={canRemove}
+                canMove={config.sortable === true && !readonly}
+                disabled={disabled}
+                onDuplicate={duplicateAt}
+                onMove={moveItem}
+                onRemove={removeAt}
+              />
             }
           >
             <div
@@ -213,6 +201,68 @@ function copyOfItem(controller: FormGridController, config: RepeatConfig, index:
   });
 }
 
+/** As ações do item: as do app (`renderItemActions`), subir e descer (`sortable`) e remover. */
+function RepeatItemActions({
+  config,
+  index,
+  item,
+  titleText,
+  count,
+  canRemove,
+  canMove,
+  disabled,
+  onDuplicate,
+  onMove,
+  onRemove,
+}: {
+  config: RepeatConfig;
+  index: number;
+  item: Record<string, unknown>;
+  titleText: string;
+  count: number;
+  canRemove: boolean;
+  canMove: boolean;
+  disabled: boolean;
+  onDuplicate: (index: number) => void;
+  onMove: (from: number, to: number) => void;
+  onRemove: (index: number) => void;
+}) {
+  const { messages, icons } = useKit();
+  return (
+    <>
+      {config.renderItemActions?.({
+        index,
+        item,
+        duplicate: () => onDuplicate(index),
+        move: (to) => onMove(index, to),
+        remove: () => onRemove(index),
+      })}
+      {canMove && (
+        <MoveButtons
+          title={titleText}
+          disabled={disabled}
+          canUp={index > 0}
+          canDown={index < count - 1}
+          onMove={(to) => onMove(index, to)}
+          index={index}
+        />
+      )}
+      {canRemove && (
+        <Button
+          variant="text"
+          color="neutral"
+          size="icon"
+          disabled={disabled}
+          aria-label={messages.removeItem(titleText)}
+          onClick={() => onRemove(index)}
+        >
+          {icons.delete}
+        </Button>
+      )}
+    </>
+  );
+}
+
 /** Subir e descer o item (`sortable`); o primeiro não sobe e o último não desce. */
 function MoveButtons({
   title,
@@ -267,17 +317,19 @@ function RepeatItem({
   children,
   className,
   titleClassName,
+  cardProps,
 }: {
   title: ReactNode;
   actions: ReactNode;
   children: ReactNode;
   className?: string;
   titleClassName?: string;
+  cardProps?: Partial<CardProps>;
 }) {
   const titleId = useId();
   return (
-    <div data-slot="form-builder-repeat-item" role="group" aria-labelledby={titleId}>
-      <Card density="compact" className={className}>
+    <div role="group" aria-labelledby={titleId}>
+      <Card {...mergeSlotProps<CardProps>({ density: "compact", className }, cardProps)}>
         <div className="flex min-h-11 items-center justify-between gap-3 sm:min-h-9">
           <p
             id={titleId}

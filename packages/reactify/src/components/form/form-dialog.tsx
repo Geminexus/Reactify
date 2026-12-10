@@ -18,8 +18,9 @@ import type {
   FormBuilderOwnProps,
   FormBuilderPart,
   FormBuilderSlotProps,
+  FormButtonSlotProps,
 } from "./form-builder";
-import { LoadError, LoadingFields, useDefaultsLoader } from "./form-loading";
+import { LoadError, LoadingFields, useDefaultsLoader, type LoadState } from "./form-loading";
 import { useFormController, type FormController } from "./use-form-controller";
 import { Stepper, type StepperProps } from "../navigation/stepper/stepper";
 import {
@@ -71,6 +72,8 @@ export interface FormDialogSlotProps extends FormBuilderSlotProps {
     | "className"
     | "classNames"
   >;
+  /** O botão Cancelar do rodapé: `variant`, `color` e `className`. */
+  cancelButton: FormButtonSlotProps;
   /** O `Stepper` das etapas (`steps`): `layout`, `label`, `className`, `classNames` e `slots`. */
   stepper: Pick<StepperProps, "layout" | "label" | "className" | "classNames" | "slots">;
 }
@@ -82,7 +85,8 @@ export interface FormDialogOwnProps<S extends z.ZodObject> extends Omit<
 > {
   /**
    * Props das subpeças do kit (`FormDialogSlotProps`): `dialog`, `stepper`,
-   * `card`, `saveErrorAlert` e `loadErrorAlert`. Aceita padrão pelo
+   * `cancelButton`, `submitButton` (o Próximo e o envio do rodapé), `card`,
+   * `repeatItemCard`, `saveErrorAlert` e `loadErrorAlert`. Aceita padrão pelo
    * `KitDefaults` (chave `FormDialog`).
    *
    * @example
@@ -160,11 +164,13 @@ export interface FormDialogOwnProps<S extends z.ZodObject> extends Omit<
  * As props do `FormDialog`: as próprias e as nativas da `div` do diálogo
  * (`ref`, `data-*`, `aria-*`, eventos), que chegam à caixa.
  */
-export type FormDialogProps<S extends z.ZodObject> = FormDialogOwnProps<S> &
-  Omit<
-    ComponentPropsWithRef<"div">,
-    keyof FormDialogOwnProps<S> | "children" | "role" | "defaultValue" | "onSubmit"
-  >;
+export interface FormDialogProps<S extends z.ZodObject>
+  extends
+    FormDialogOwnProps<S>,
+    Omit<
+      ComponentPropsWithRef<"div">,
+      keyof FormDialogOwnProps<z.ZodObject> | "children" | "role" | "defaultValue" | "onSubmit"
+    > {}
 
 /** Seções de cada etapa; id desconhecido falha explícito. */
 function resolveSteps<V extends z.ZodObject>(
@@ -251,7 +257,6 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
     description,
     size = "lg",
     actions,
-    formClassNames,
     submitLabel,
     loadDefaults,
     steps,
@@ -269,23 +274,11 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
     disabled = false,
     readonly = false,
     validateOn: givenValidateOn,
-    fullscreen,
-    mobile,
-    className,
-    classNames,
-    breakpointsOf,
-    slotProps,
-    ...rest
+    formClassNames,
+    ...slotSource
   } = props;
-  const {
-    validateOn,
-    classNames: formParts,
-    slotProps: formSlotProps,
-  } = useInnerFormDefaults(givenValidateOn, formClassNames, {
-    card: slotProps?.card,
-    saveErrorAlert: slotProps?.saveErrorAlert,
-    loadErrorAlert: slotProps?.loadErrorAlert,
-  });
+  const { rest, dialogProps, stepperProps, validateOn, formParts, formSlotProps, buttons } =
+    useFormDialogSlots({ ...slotSource, size, validateOn: givenValidateOn, formClassNames });
   const [open, setOpen] = useDialogOpen({
     open: givenOpen,
     defaultOpen,
@@ -361,6 +354,7 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
   const footer = (
     <FormDialogFooter
       formId={formId}
+      buttons={buttons}
       submitLabel={submitLabel}
       isLast={isLast}
       canGoBack={stepIndex > 0}
@@ -379,10 +373,7 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
       {trigger && withOpenOnClick(trigger, () => setOpen(true), open)}
       <Dialog
         {...rest}
-        {...mergeSlotProps<DialogProps>(
-          { size, fullscreen, mobile, className, classNames, breakpointsOf },
-          slotProps?.dialog,
-        )}
+        {...dialogProps}
         open={open}
         onOpenChange={setOpen}
         // Lido na hora de fechar: só pergunta com alteração pendente.
@@ -393,39 +384,139 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
         description={description}
         actions={footer}
       >
-        <div className="flex flex-col gap-6">
-          {steps && (
-            // Dentro do diálogo o espaço é curto: as etapas vão lado a lado.
-            <Stepper
-              {...mergeSlotProps<StepperProps>({ layout: "compact" }, slotProps?.stepper)}
-              steps={steps.map((step, index) => ({ id: String(index), title: step.title }))}
-              value={String(stepIndex)}
-              // As etapas avançam pela validação do diálogo: o `clickable`
-              // dos padrões não vale aqui.
-              clickable={false}
-            />
-          )}
-          {load === "loading" && <LoadingFields />}
-          {load === "error" && (
-            <LoadError onRetry={retry} alertProps={formSlotProps?.loadErrorAlert} />
-          )}
-          {load === "ready" && (
-            <FormBody
-              controller={controller}
-              sections={pages[stepIndex]}
-              id={formId}
-              onSubmit={handleFormSubmit}
-              disabled={disabled}
-              readonly={readonly}
-              headingLevel={headingLevel}
-              classNames={formParts}
-              slotProps={formSlotProps}
-            />
-          )}
-        </div>
+        <FormDialogContent
+          controller={controller}
+          steps={steps}
+          stepIndex={stepIndex}
+          stepperProps={stepperProps}
+          load={load}
+          onRetry={retry}
+          sections={pages[stepIndex] as unknown as FormSection[]}
+          formId={formId}
+          onSubmit={handleFormSubmit}
+          disabled={disabled}
+          readonly={readonly}
+          headingLevel={headingLevel}
+          classNames={formParts}
+          slotProps={formSlotProps}
+        />
       </Dialog>
     </>
   );
+}
+
+interface FormDialogContentProps {
+  controller: FormController;
+  steps?: FormDialogStep[];
+  stepIndex: number;
+  stepperProps?: Partial<StepperProps>;
+  load: LoadState;
+  onRetry: () => void;
+  sections: FormSection[];
+  formId: string;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  disabled: boolean;
+  readonly: boolean;
+  headingLevel?: 2 | 3;
+  classNames?: ClassNames<FormBuilderPart>;
+  slotProps?: SlotProps<FormBuilderSlotProps>;
+}
+
+/** O corpo do diálogo: as etapas, o esqueleto, o erro da carga ou o formulário. */
+function FormDialogContent({
+  controller,
+  steps,
+  stepIndex,
+  stepperProps,
+  load,
+  onRetry,
+  sections,
+  formId,
+  onSubmit,
+  disabled,
+  readonly,
+  headingLevel,
+  classNames,
+  slotProps,
+}: FormDialogContentProps) {
+  return (
+    <div className="flex flex-col gap-6">
+      {steps && (
+        // Dentro do diálogo o espaço é curto: as etapas vão lado a lado.
+        <Stepper
+          {...stepperProps}
+          steps={steps.map((step, index) => ({ id: String(index), title: step.title }))}
+          value={String(stepIndex)}
+          // As etapas avançam pela validação do diálogo: o `clickable`
+          // dos padrões não vale aqui.
+          clickable={false}
+        />
+      )}
+      {load === "loading" && <LoadingFields className={classNames?.loading} />}
+      {load === "error" && <LoadError onRetry={onRetry} alertProps={slotProps?.loadErrorAlert} />}
+      {load === "ready" && (
+        <FormBody
+          controller={controller}
+          sections={sections}
+          id={formId}
+          onSubmit={onSubmit}
+          disabled={disabled}
+          readonly={readonly}
+          headingLevel={headingLevel}
+          classNames={classNames}
+          slotProps={slotProps}
+        />
+      )}
+    </div>
+  );
+}
+
+type DialogLook = Pick<
+  DialogProps,
+  "fullscreen" | "mobile" | "className" | "classNames" | "breakpointsOf"
+>;
+
+/**
+ * As subpeças do `FormDialog` já mescladas: a caixa (`slotProps.dialog` sobre
+ * as props de mesmo nome), o `Stepper` (`compact` por padrão), os botões do
+ * rodapé e o que vai ao formulário de dentro (com os padrões da chave
+ * `FormBuilder`). O resto das props são as nativas, que vão à caixa.
+ */
+function useFormDialogSlots<R extends DialogLook & { slotProps?: SlotProps<FormDialogSlotProps> }>({
+  fullscreen,
+  mobile,
+  className,
+  classNames,
+  breakpointsOf,
+  slotProps,
+  size,
+  validateOn: givenValidateOn,
+  formClassNames,
+  ...rest
+}: R & {
+  size: Responsive<DialogSize>;
+  validateOn: FormDialogProps<z.ZodObject>["validateOn"];
+  formClassNames: ClassNames<FormBuilderPart> | undefined;
+}) {
+  const inner = useInnerFormDefaults(givenValidateOn, formClassNames, {
+    card: slotProps?.card,
+    repeatItemCard: slotProps?.repeatItemCard,
+    saveErrorAlert: slotProps?.saveErrorAlert,
+    loadErrorAlert: slotProps?.loadErrorAlert,
+  });
+  return {
+    rest,
+    // Lidos pelo `Dialog`: o que o `FormDialog` passa e, por cima, o `slotProps.dialog`.
+    dialogProps: mergeSlotProps<DialogProps>(
+      { size, fullscreen, mobile, className, classNames, breakpointsOf },
+      slotProps?.dialog,
+    ),
+    stepperProps: mergeSlotProps<StepperProps>({ layout: "compact" }, slotProps?.stepper),
+    validateOn: inner.validateOn,
+    formParts: inner.classNames,
+    formSlotProps: inner.slotProps,
+    buttons: { submit: slotProps?.submitButton, cancel: slotProps?.cancelButton },
+  };
 }
 
 /** `steps` cita seções por `id`: sem `sections` (só o atalho `fields`), falha explícito. */
@@ -516,6 +607,8 @@ function useInnerFormDefaults(
 
 interface FormDialogFooterProps {
   formId: string;
+  /** O `slotProps.submitButton` e `cancelButton`. */
+  buttons: { submit?: Partial<FormButtonSlotProps>; cancel?: Partial<FormButtonSlotProps> };
   submitLabel: string;
   isLast: boolean;
   canGoBack: boolean;
@@ -535,6 +628,7 @@ interface FormDialogFooterProps {
 /** Cancelar, Voltar e o principal (Próximo ou o envio, na última etapa). */
 function FormDialogFooter({
   formId,
+  buttons,
   submitLabel,
   isLast,
   canGoBack,
@@ -547,10 +641,21 @@ function FormDialogFooter({
   onBack,
 }: FormDialogFooterProps) {
   const { messages } = useKit();
+  const submitProps = mergeSlotProps<FormButtonSlotProps>(
+    { variant: "flat", color: "primary" },
+    buttons.submit,
+  );
   return (
     <>
       {typeof actions === "function" ? actions({ submitting }) : actions}
-      <Button variant="outlined" color="neutral" disabled={submitting} onClick={onCancel}>
+      <Button
+        {...mergeSlotProps<FormButtonSlotProps>(
+          { variant: "outlined", color: "neutral" },
+          buttons.cancel,
+        )}
+        disabled={submitting}
+        onClick={onCancel}
+      >
         {messages.cancel}
       </Button>
       {canGoBack && (
@@ -561,10 +666,9 @@ function FormDialogFooter({
       {isLast ? (
         !readonly && (
           <Button
+            {...submitProps}
             type="submit"
             form={formId}
-            variant="flat"
-            color="primary"
             loading={submitting}
             disabled={!ready || disabled}
           >
@@ -573,7 +677,7 @@ function FormDialogFooter({
         )
       ) : (
         // Submit também: Enter em qualquer campo da etapa avança (o form decide).
-        <Button type="submit" form={formId} variant="flat" color="primary" disabled={!ready}>
+        <Button {...submitProps} type="submit" form={formId} disabled={!ready}>
           {messages.next}
         </Button>
       )}

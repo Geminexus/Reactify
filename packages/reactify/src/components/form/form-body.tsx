@@ -84,6 +84,7 @@ export function FormBody<S extends z.ZodObject>({
     title: classNames?.repeatItemTitle,
     add: classNames?.repeatAdd,
     grid: classNames?.grid,
+    sectionToggle: classNames?.sectionToggle,
   };
 
   return (
@@ -133,6 +134,7 @@ export function FormBody<S extends z.ZodObject>({
               first={index === firstVisible}
               repeatClassNames={repeatClassNames}
               cardProps={slotProps?.card}
+              repeatCardProps={slotProps?.repeatItemCard}
             />
           ))}
           {children}

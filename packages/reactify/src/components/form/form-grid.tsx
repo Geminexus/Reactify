@@ -37,10 +37,12 @@ interface SectionViewProps {
   sectionClassName?: string;
   /** A primeira seção visível do formulário: sem o fio do topo. */
   first?: boolean;
-  /** As partes `repeatItem`, `repeatItemTitle` e `repeatAdd` do `FormBuilder`. */
+  /** As partes `grid`, `sectionToggle`, `repeatItem`, `repeatItemTitle` e `repeatAdd` do `FormBuilder`. */
   repeatClassNames?: RepeatClassNames;
   /** O `slotProps.card` do formulário: as props do `Card` de cada seção. */
   cardProps?: SlotProps<FormBuilderSlotProps>["card"];
+  /** O `slotProps.repeatItemCard` do formulário: as props do `Card` de cada item da repetível. */
+  repeatCardProps?: SlotProps<FormBuilderSlotProps>["repeatItemCard"];
 }
 
 /**
@@ -59,6 +61,7 @@ export function FormSectionView({
   first = false,
   repeatClassNames,
   cardProps,
+  repeatCardProps,
 }: SectionViewProps) {
   if (!isSectionVisible(section, values)) return null;
   const className = cn(!first && sectionRuleClass, sectionClassName, section.className);
@@ -70,6 +73,7 @@ export function FormSectionView({
         formId={formId}
         values={values}
         repeatClassNames={repeatClassNames}
+        repeatCardProps={repeatCardProps}
         className={repeatClassNames?.grid}
       />
       {section.sections?.map((child, index) => (
@@ -83,6 +87,7 @@ export function FormSectionView({
           sectionClassName={sectionClassName}
           repeatClassNames={repeatClassNames}
           cardProps={cardProps}
+          repeatCardProps={repeatCardProps}
         />
       ))}
     </>
@@ -95,6 +100,7 @@ export function FormSectionView({
         level={level}
         className={className}
         cardProps={cardProps}
+        toggleClassName={repeatClassNames?.sectionToggle}
       >
         {content}
       </CollapsibleFormSection>
@@ -137,6 +143,7 @@ function CollapsibleFormSection({
   level,
   className,
   cardProps,
+  toggleClassName,
   children,
 }: {
   controller: FormGridController;
@@ -144,6 +151,7 @@ function CollapsibleFormSection({
   level: SectionLevel;
   className?: string;
   cardProps?: SectionViewProps["cardProps"];
+  toggleClassName?: string;
   children: ReactNode;
 }) {
   const panelId = useId();
@@ -162,11 +170,15 @@ function CollapsibleFormSection({
   const toggle = (
     <button
       type="button"
+      data-slot="form-builder-section-toggle"
       aria-expanded={open}
       aria-controls={panelId}
       onClick={() => setOpen(!open)}
       // 44px de alvo no celular; a partir de `sm`, a altura do título.
-      className="-mx-1 inline-flex min-h-11 items-center gap-2 rounded-xs px-1 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:focus-outline-flush sm:min-h-0"
+      className={cn(
+        "-mx-1 inline-flex min-h-11 items-center gap-2 rounded-xs px-1 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:focus-outline-flush sm:min-h-0",
+        toggleClassName,
+      )}
     >
       {section.title}
       <KitIcon
@@ -217,6 +229,7 @@ function EntryGrid({
   formId,
   values,
   repeatClassNames,
+  repeatCardProps,
   className,
 }: {
   controller: FormGridController;
@@ -224,6 +237,7 @@ function EntryGrid({
   formId: string;
   values: FieldValues;
   repeatClassNames?: RepeatClassNames;
+  repeatCardProps?: SectionViewProps["repeatCardProps"];
   className?: string;
 }) {
   return (
@@ -248,6 +262,7 @@ function EntryGrid({
                   config={entry}
                   formId={formId}
                   classNames={repeatClassNames}
+                  cardProps={repeatCardProps}
                 />
               </div>
             );
