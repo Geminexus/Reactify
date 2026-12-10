@@ -51,6 +51,7 @@ export default defineComponentDoc({
   anatomy: {
     parts: tabsParts,
     labels: {
+      listFrame: "Moldura da lista (com os botões de rolar)",
       list: "Lista de abas",
       tab: "Aba",
       count: "Contagem",

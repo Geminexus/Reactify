@@ -617,6 +617,12 @@ describe("Tabs direção e slots", () => {
 });
 
 describe("Tabs classNames", () => {
+  it("classNames.listFrame chega na moldura que envolve a lista", () => {
+    render(<Tabs label="Seções" tabs={orderTabs} classNames={{ listFrame: "moldura-do-app" }} />);
+    const frame = screen.getByRole("tablist").closest("[data-slot='tabs-list-frame']");
+    expect(frame).toHaveClass("moldura-do-app");
+  });
+
   it("classNames.tab chega em cada aba e defaults.Tabs.classNames.panel no painel ativo", () => {
     render(
       <KitDefaults value={{ Tabs: { classNames: { panel: "custom-panel-defaults" } } }}>
