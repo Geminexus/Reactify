@@ -3,6 +3,8 @@ import { render, screen, within } from "@testing-library/react";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
 import { List, type ListProps } from "./list";
+import { ListItem } from "./list-item";
+import { ListItemTitle } from "./list-item-parts";
 
 interface Row {
   id: string;
@@ -134,5 +136,68 @@ describe("List em grade: o raio do cartão é uma variável", () => {
     expect(item.className).not.toContain("[--list-card-radius:var(--radius-xl)]");
     expect(item.className).not.toMatch(/pt-0!/);
     expect(coverPart.className).toContain("var(--list-card-radius)");
+  });
+});
+
+describe("List carregando: o esqueleto lê a densidade da lista", () => {
+  function skeleton(container: HTMLElement) {
+    return container.querySelector<HTMLElement>("[data-slot=skeleton]")!;
+  }
+
+  it("nas linhas, o contêiner do esqueleto leva a classe do ul", () => {
+    const { container } = render(<OrderList items={[]} loading density="compact" />);
+    const region = skeleton(container);
+
+    expect(region).toHaveClass(listRow.compact);
+    expect(region.querySelector(".py-\\(--density-row-padding-y\\)")).not.toBeNull();
+  });
+
+  it("nas linhas sem densidade, o esqueleto aponta para a variável da lista", () => {
+    const { container } = render(<OrderList items={[]} loading />);
+
+    expect(skeleton(container)).toHaveClass(listRow.inherit);
+  });
+
+  it("na grade, o esqueleto recebe a densidade na escala da linha", () => {
+    const { container } = render(<OrderList items={[]} loading layout="grid" density="compact" />);
+
+    expect(
+      skeleton(container).querySelector(".py-\\(--density-compact-row-padding-y\\)"),
+    ).not.toBeNull();
+  });
+});
+
+describe("ListItem com densidade própria", () => {
+  function ComposedList({ itemDensity }: { itemDensity: "comfortable" }) {
+    return (
+      <List
+        label="Pedidos"
+        items={rows}
+        density="compact"
+        getItemId={(row) => row.id}
+        renderItem={(row) => (
+          <ListItem textValue={row.name} density={itemDensity}>
+            <ListItemTitle>{row.name}</ListItemTitle>
+          </ListItem>
+        )}
+      />
+    );
+  }
+
+  it("dentro da List em linhas, vence a da List, na escala da célula", () => {
+    render(<ComposedList itemDensity="comfortable" />);
+    const item = firstItem();
+
+    expect(item).toHaveClass(listRow.comfortable, "py-(--density-row-padding-y)");
+    expect(item.className).not.toContain("--density-compact");
+    expect(item.className).not.toContain("--density-comfortable-row-padding-y");
+  });
+
+  it("solto, fora da List, segue a escala da linha", () => {
+    const { container } = render(<ListItem density="compact" title="Pedido 1042" />);
+
+    expect(container.querySelector("[data-slot=list-item]")).toHaveClass(
+      "py-(--density-compact-row-padding-y)",
+    );
   });
 });

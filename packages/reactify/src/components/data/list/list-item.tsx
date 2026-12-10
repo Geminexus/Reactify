@@ -10,11 +10,13 @@ import {
 } from "react";
 import { motion } from "motion/react";
 
-import type { KitDensity } from "../../../foundations/vocabulary";
+import type { DensityStep, KitDensity } from "../../../foundations/vocabulary";
 import type { Responsive } from "../../../lib/breakpoints";
 import { disabledReasonText } from "../../../lib/disabled-reason";
 import { warnOnce } from "../../../lib/dev-warning";
 import { textOf } from "../../../lib/item-text";
+import { listRowDensityTables } from "../../../lib/density-tables";
+import { useResponsiveClasses, type ResponsiveTables } from "../../../lib/responsive-classes";
 import { SUBTREE_DENSITY, useDensityClass } from "../../../lib/use-density-class";
 import { IconSlot } from "../../../lib/icon-slot";
 import { listItemPresence } from "../../../lib/presence";
@@ -42,6 +44,34 @@ import {
   type ListItemContextValue,
   type ListItemPartName,
 } from "./list-item-parts";
+
+// Dentro da `List` em linhas, a densidade do item fala a escala da célula,
+// como a do `ul`: a classe redefine o `--density-row-padding-y` no próprio
+// `li`, que o lê pelo `inherit`. O `inherit` do item não toca a variável
+// (fica a do `ul`). Fora da lista (ou na grade), a escala da linha.
+const itemCellDensityTables = withoutInherit(listRowDensityTables);
+
+function withoutInherit(tables: ResponsiveTables<DensityStep>): ResponsiveTables<DensityStep> {
+  const strip = (table: ResponsiveTables<DensityStep>["screen"]) =>
+    Object.fromEntries(
+      Object.entries(table).map(([breakpoint, row]) => [breakpoint, { ...row, inherit: "" }]),
+    ) as ResponsiveTables<DensityStep>["screen"];
+  return { screen: strip(tables.screen), container: strip(tables.container) };
+}
+
+function useItemDensityClass(
+  density: Responsive<KitDensity> | undefined,
+  inListRows: boolean,
+): string {
+  const rowClass = useDensityClass(inListRows ? undefined : density, "row", "ListItem.density");
+  const cellClass = useResponsiveClasses(
+    inListRows ? density : undefined,
+    itemCellDensityTables,
+    "inherit",
+    "ListItem.density",
+  );
+  return cn(rowClass, cellClass);
+}
 
 /** As props do ListItem que aceitam valor por breakpoint. */
 export const listItemResponsiveProps = ["density"] as const;
@@ -124,10 +154,13 @@ export interface ListItemProps
    */
   disabled?: boolean | string;
   /**
-   * Respiro vertical, na escala de linha. Sem a prop nem padrão (`KitDefaults`), segue o `data-density`
-   * do ancestral (`default` sem nenhum). Aceita valor por breakpoint (`{ base:
-   * "compact", md: "default" }`), resolvido por CSS; com `{ mobile: v }`,
-   * acima do celular volta ao padrão.
+   * Respiro vertical. Solto, na escala de linha (4, 8 e 12px). Dentro de uma
+   * `List` em linhas, na escala da célula (8, 12 e 16px), a mesma da
+   * `List.density`, para o item não destoar dos irmãos; sem a prop nem padrão
+   * (`KitDefaults`), herda a da lista. Fora dela, sem a prop nem padrão, segue
+   * o `data-density` do ancestral (`default` sem nenhum). Aceita valor por
+   * breakpoint (`{ base: "compact", md: "default" }`), resolvido por CSS; com
+   * `{ mobile: v }`, acima do celular volta ao padrão.
    */
   density?: Responsive<KitDensity>;
   /** Classes extras na raiz do item. */
@@ -237,7 +270,7 @@ export function ListItem(allProps: ListItemProps) {
     { ...allProps, density: allProps.density ?? row?.density },
     { density: SUBTREE_DENSITY },
   );
-  const densityClassName = useDensityClass(density, "row", "ListItem.density");
+  const densityClassName = useItemDensityClass(density, row !== null && row.layout !== "grid");
   const disabled = Boolean(disabledProp);
   const reason = disabledReasonText(disabledProp);
   const composed = title === undefined;

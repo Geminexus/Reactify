@@ -585,10 +585,15 @@ export function List<R>(allProps: ListProps<R>) {
   };
   const queryProps = mergeSlotProps<QueryStateProps<ReadonlyArray<R>>>(
     {
+      // O esqueleto imita os itens: nas linhas, lê a mesma variável do `ul`
+      // (a classe vai no contêiner, e as linhas dele herdam); na grade, a
+      // densidade simples vai à forma, na escala da linha, como os cartões.
       skeleton: {
         preset: "list",
         rows: layout === "grid" ? 6 : 4,
         avatar: layout !== "simple",
+        className: rowsDensityClass,
+        density: layout === "grid" && typeof density === "string" ? density : undefined,
       },
     },
     slotProps?.queryState as Partial<QueryStateProps<ReadonlyArray<R>>> | undefined,
@@ -646,8 +651,10 @@ export function List<R>(allProps: ListProps<R>) {
 // `{ mobile: v }` já resolvido: acima do celular, a da subárvore.
 function useListDensity(density: Responsive<KitDensity> | undefined, layout: ListLayout) {
   const { mobileBreakpoint } = useKit().display;
+  // Na grade não há classe no `ul`: calcular só nas linhas evita o aviso de
+  // dev em dobro (o cartão já normaliza a mesma prop).
   const rowsDensityClass = useResponsiveClasses(
-    density ?? "inherit",
+    layout === "grid" ? undefined : (density ?? "inherit"),
     listRowDensityTables,
     "inherit",
     "List.density",
