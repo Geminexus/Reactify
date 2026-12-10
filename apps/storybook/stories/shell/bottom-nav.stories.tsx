@@ -89,9 +89,9 @@ const fiveItems: NavConfig = [
   },
 ];
 
-/** O rótulo é o primeiro filho do `grid` do item; o segundo é a cópia em negrito, invisível. */
+/** O rótulo: o filho da caixa com `data-label` do item. */
 const labelOf = (item: HTMLElement) =>
-  item.querySelector<HTMLElement>(":scope > .grid > :first-child")!;
+  item.querySelector<HTMLElement>(":scope > [data-label] > :first-child")!;
 
 /** Os itens da barra (links e o Mais), na ordem. */
 const barItems = (canvasElement: HTMLElement) => [
@@ -105,7 +105,7 @@ export const CincoItens = meta.story({
     docs: {
       description: {
         story:
-          "Quatro links e o Mais em 390px: cada coluna parte da largura do rótulo e divide a sobra, os rótulos ficam inteiros, e nada pula quando o ativo (em negrito) muda. Toque em Entregas.",
+          "Quatro links e o Mais em 390px: as colunas têm a mesma largura, os rótulos ficam inteiros numa linha, e nada pula quando o ativo (em negrito) muda. Toque em Entregas.",
       },
     },
   },
@@ -135,9 +135,11 @@ export const CincoItens = meta.story({
     const widths = () => barItems(canvasElement).map((item) => item.getBoundingClientRect().width);
     const before = widths();
     await expect(before).toHaveLength(5);
+    // Colunas iguais, qualquer que seja o rótulo.
+    await expect(Math.max(...before) - Math.min(...before)).toBeLessThanOrEqual(1);
     // Nenhum rótulo cortado em 390px.
     for (const label of barItems(canvasElement).map(labelOf)) {
-      await expect(label.scrollHeight).toBeLessThanOrEqual(label.clientHeight);
+      await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
     }
     // Ícones e rótulos na mesma linha, o Mais também: o ícone dele tem o
     // tamanho dos ícones dos links.
@@ -157,11 +159,10 @@ export const CincoItens = meta.story({
 
 /**
  * As medidas da barra no degrau `x-large` em 390px: o rótulo não cresce com o
- * degrau (é o do padrão, 14,93px), nada passa da borda da barra, nenhuma
- * palavra quebra no meio (cada uma cabe na coluna ou sai cortada com
- * reticências, numa linha só), o rótulo tem no máximo duas linhas e os ícones
- * ficam na mesma linha. Devolve a altura de cada rótulo e as palavras cortadas,
- * para a story dizer o que quebrou e o que cortou.
+ * degrau (é o do padrão, 13,87px), nada passa da borda da barra, as colunas têm
+ * a mesma largura, cada rótulo fica numa linha só (o que não cabe sai cortado
+ * com reticências) e os ícones ficam na mesma linha. Devolve os rótulos
+ * cortados, para a story dizer o que cortou.
  */
 async function expectXLargeBarFits(canvasElement: HTMLElement) {
   await canvasElement.ownerDocument.fonts.ready;
@@ -175,65 +176,37 @@ async function expectXLargeBarFits(canvasElement: HTMLElement) {
     barItems(canvasElement).map((item) => parseFloat(getComputedStyle(labelOf(item)).fontSize));
   const xLarge = labelSizes();
   // O degrau da pessoa não cresce o rótulo: o tamanho é o do degrau padrão
-  // (14,93px no celular, o texto de 14px na escala do breakpoint).
+  // (13,87px no celular, o texto de 13px na escala do breakpoint).
   root.setAttribute("data-size", "default");
   const standard = labelSizes();
   root.setAttribute("data-size", "x-large");
   await expect(xLarge).toEqual(standard);
-  for (const size of standard) await expect(size).toBeCloseTo(14.93, 1);
+  for (const size of standard) await expect(size).toBeCloseTo(13.87, 1);
   const tops: number[] = [];
-  const heights: Record<string, number> = {};
+  const widths: number[] = [];
   const cut: string[] = [];
   for (const item of barItems(canvasElement)) {
     const itemBox = item.getBoundingClientRect();
     await expect(itemBox.left).toBeGreaterThanOrEqual(barBox.left - 1);
     await expect(itemBox.right).toBeLessThanOrEqual(barBox.right + 1);
     await expect(itemBox.bottom).toBeLessThanOrEqual(barBox.bottom + 1);
+    widths.push(itemBox.width);
     const label = labelOf(item);
-    const labelBox = label.getBoundingClientRect();
-    // Sem corte: as linhas que sobram cabem no que o rótulo mostra (até duas).
-    await expect(label.scrollHeight).toBeLessThanOrEqual(label.clientHeight + 1);
-    await expect(labelBox.height).toBeLessThanOrEqual(
-      2 * parseFloat(getComputedStyle(label).lineHeight) + 1,
+    // Uma linha só: o rótulo nunca quebra.
+    await expect(label.getBoundingClientRect().height).toBeLessThanOrEqual(
+      parseFloat(getComputedStyle(label).lineHeight) + 1,
     );
-    await expect(labelBox.right).toBeLessThanOrEqual(itemBox.right + 1);
-    // Nenhuma palavra quebra no meio: cada palavra é uma caixa de uma linha
-    // (o sufixo `sr-only` da contagem fica de fora) que cabe na coluna ou sai
-    // cortada com reticências.
-    const lineHeight = parseFloat(getComputedStyle(label).lineHeight);
-    const words = [...label.querySelectorAll<HTMLElement>(":scope > span:not(.sr-only)")];
-    for (const word of words) {
-      await expect(word.getBoundingClientRect().height).toBeLessThanOrEqual(lineHeight + 1);
-      if (word.scrollWidth > word.clientWidth + 1) {
-        await expect(getComputedStyle(word).textOverflow).toBe("ellipsis");
-        cut.push(word.textContent ?? "");
-      }
+    await expect(label.getBoundingClientRect().right).toBeLessThanOrEqual(itemBox.right + 1);
+    if (label.scrollWidth > label.clientWidth + 1) {
+      await expect(getComputedStyle(label).textOverflow).toBe("ellipsis");
+      cut.push(label.parentElement!.dataset.label ?? "");
     }
-    // Rótulo em nó (sem as caixas por palavra): a sonda confere que cada
-    // palavra, numa linha só e na fonte do item, cabe na largura do rótulo.
-    let probed = 0;
-    if (words.length === 0) {
-      const visible = label.cloneNode(true) as HTMLElement;
-      visible.querySelectorAll(".sr-only").forEach((node) => node.remove());
-      for (const text of (visible.textContent ?? "").split(/\s+/).filter(Boolean)) {
-        const probe = document.createElement("span");
-        probe.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap";
-        probe.textContent = text;
-        label.parentElement!.append(probe);
-        const width = probe.getBoundingClientRect().width;
-        probe.remove();
-        await expect(width).toBeLessThanOrEqual(label.clientWidth + 1);
-        probed += 1;
-      }
-    }
-    // O laço precisa ter medido alguma palavra: sem isso, a story não prova nada.
-    await expect(words.length + probed).toBeGreaterThan(0);
     tops.push(item.firstElementChild!.getBoundingClientRect().top);
-    heights[label.parentElement!.dataset.label ?? ""] = labelBox.height;
   }
-  // Os ícones seguem na mesma linha, quebre ou não algum rótulo.
+  await expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
+  // Os ícones seguem na mesma linha.
   await expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(1);
-  return { heights, cut };
+  return { cut };
 }
 
 export const CincoItensXLarge = meta.story({
@@ -245,7 +218,7 @@ export const CincoItensXLarge = meta.story({
     docs: {
       description: {
         story:
-          "Em 390px com o tamanho `x-large`, o rótulo mantém o tamanho padrão: os cinco cabem inteiros, sem palavra quebrada e sem corte.",
+          "Em 390px com o tamanho `x-large`, o rótulo mantém o tamanho padrão: os cinco cabem inteiros, numa linha e sem corte.",
       },
     },
   },
@@ -281,8 +254,8 @@ const withTwoWordLabel: NavConfig = [
   },
 ];
 
-export const RotuloDeDuasLinhasXLarge = meta.story({
-  name: "Rótulo de duas linhas com tamanho x-large",
+export const RotuloLongoXLarge = meta.story({
+  name: "Rótulo longo com tamanho x-large",
   globals: { viewport: { value: "celular", isRotated: false } },
   decorators: [withXLargeSize],
   args: { nav: withTwoWordLabel, activeId: "orders" },
@@ -290,17 +263,14 @@ export const RotuloDeDuasLinhasXLarge = meta.story({
     docs: {
       description: {
         story:
-          "Um rótulo de duas palavras (Notas fiscais) quebra em duas linhas, entre as palavras; a palavra única que não cabe (Movimentações) sai cortada com reticências, nunca quebrada no meio. Os ícones de todos os itens seguem na mesma linha.",
+          "O rótulo que não cabe na coluna (Movimentações) sai cortado com reticências, numa linha só; as colunas seguem iguais e os ícones de todos os itens, na mesma linha. Um `shortLabel` no item evita o corte.",
       },
     },
   },
   play: async ({ canvasElement }) => {
-    const { heights, cut } = await expectXLargeBarFits(canvasElement);
-    // As duas palavras em duas linhas: mais alto que o rótulo de uma linha.
-    await expect(heights["Notas fiscais"]).toBeGreaterThan(heights["Início"]! + 5);
-    // A palavra única que não cabe corta com reticências, numa linha só.
+    const { cut } = await expectXLargeBarFits(canvasElement);
+    // O rótulo que não cabe corta com reticências, numa linha só.
     await expect(cut).toContain("Movimentações");
-    await expect(heights["Movimentações"]).toBeCloseTo(heights["Início"]!, 0);
   },
 });
 
@@ -331,7 +301,7 @@ export const SeisItensSemMais = meta.story({
     docs: {
       description: {
         story:
-          "Seis itens `mobile` em 390px, sem rótulo curto e com `more={false}`: o rótulo quebra só entre palavras, e a palavra que não cabe corta com reticências (Movimentações), nunca no meio. Com `shortLabel` no item, o rótulo curto entra no lugar.",
+          "Seis itens `mobile` em 390px, sem rótulo curto e com `more={false}`: as seis colunas têm a mesma largura, e o rótulo que não cabe corta com reticências (Movimentações), numa linha só. Com `shortLabel` no item, o rótulo curto entra no lugar.",
       },
     },
   },
