@@ -53,7 +53,7 @@ Quebra:
 - A `CommandPalette` põe o comando destrutivo no fim do grupo e dos recentes.
 - O fechar do `Chip` com texto se chama "Remover <texto>" (antes, "Remover"); o `closeLabel` vence.
 - `confirm()` com `confirmLabel` vazio mostra o `messages.yes` em vez de um botão vazio.
-- Os `data-*` de estado do kit e o `data-slot` na raiz de `Alert`, `Toast`, `SaveBar`, `AppBar`, `AppShell`, `Page`, `NavList`, `BottomNav`, `Confirmation`, `Popover` e `Tooltip` não podem mais ser sobrescritos pelas props do app (antes, um `data-tone`, `data-variant` ou `data-slot` passado pelo app vencia o do kit).
+- Os `data-*` de estado do kit e o `data-slot` na raiz de `Alert`, `Toast`, `SaveBar`, `AppBar`, `AppShell`, `Page`, `NavList`, `BottomNav`, `Confirmation`, `Popover` e `Tooltip` não podem mais ser sobrescritos pelas props do app (antes, um `data-tone`, `data-variant` ou `data-slot` passado pelo app vencia o do kit). O `role` do `Alert` também passa a ser do kit.
 - `itemProps` segue uma base única de chaves que o app não troca em toda peça (`role`, `tabIndex`, `aria-disabled`, `aria-describedby`, `data-slot`, `data-variant`, `data-disabled`), somada ao estado de cada peça: no `Breadcrumbs`, na navegação e nas linhas da `DataTable`, essas chaves vindas do app deixam de valer.
 - O `onClick` do `itemProps` das `Tabs` roda depois da escolha da aba (o `onValueChange` já foi chamado), como nas demais peças.
 - `KitMessages` ganha duas chaves obrigatórias (`columnHint`, `chipCloseNamed`): quem tem catálogo próprio precisa traduzi-las.

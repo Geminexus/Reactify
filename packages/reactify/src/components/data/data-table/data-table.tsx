@@ -231,7 +231,9 @@ interface DataTableBaseProps<R> extends KitCommonProps {
   /**
    * Eventos e atributos de cada linha (o `<tr>` na tabela e o cartão abaixo
    * de `@2xl`): preload, `data-*`, `aria-*`. O kit vence nos atributos que
-   * põe (`aria-selected`, `tabIndex`, `data-selected`, `data-expanded`);
+   * põe (a base de `ItemDomProps`: `role`, `tabIndex`, `aria-disabled`,
+   * `aria-describedby`, `data-slot`, `data-variant`, `data-disabled`; e
+   * `aria-selected`, `data-selected`, `data-expanded`);
    * `className` e `style` somam (com o `rowClassName`); os eventos encadeiam,
    * o do kit primeiro.
    *
