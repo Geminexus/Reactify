@@ -351,7 +351,6 @@ export function CellContent<R>({
   }
 }
 
-// O link da célula: a tinta do texto, sublinhado na cor da marca (o mesmo do
-// link de texto corrido do kit).
-const linkClass =
-  "text-foreground underline decoration-brand underline-offset-2 hover:decoration-2 focus-visible:focus-outline";
+// O link da célula: o utilitário `link` do kit (cor e sublinhado pelos tokens
+// `--link` e `--link-decoration`), o mesmo do texto corrido.
+const linkClass = "link focus-visible:focus-outline";

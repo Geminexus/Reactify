@@ -288,7 +288,7 @@ export function HeaderCell<R>({
             color="neutral"
             size="sm"
             // A mesma tinta apagada dos cabeçalhos fixos; o ícone diz que ordena.
-            className="-mx-3 text-meta font-semibold tracking-wide text-muted-foreground uppercase hover:not-data-disabled:text-foreground"
+            className="-mx-3 text-label text-muted-foreground hover:not-data-disabled:text-foreground"
             onClick={onToggleSort}
           >
             {content}

@@ -295,7 +295,7 @@ export function Progress(allProps: ProgressProps) {
           {valueShown && (
             <ProgressValue
               className={cn(
-                "absolute inset-0 m-0 flex items-center justify-center text-caption tracking-normal text-foreground",
+                "absolute inset-0 m-0 flex items-center justify-center text-count text-foreground",
                 classNames?.value,
               )}
             >
