@@ -22,6 +22,7 @@ import { TooltipGroup } from "../components/overlay/tooltip/tooltip-group";
 // Sem renderer: `<a href>` comum, que recarrega a página.
 import { anchorLink } from "./anchor-link";
 import { AnnouncerHost } from "./announcer";
+import { CurrentPathContext } from "./current-path";
 import { warnOnce } from "./dev-warning";
 import { KitNonceContext } from "./csp-context";
 import type { KitDensity } from "../foundations/vocabulary";
@@ -115,12 +116,6 @@ export interface KitContextValue {
   /** Os ícones que o kit desenha por conta própria, por papel (`KitIcons`). */
   icons: KitIcons;
   /**
-   * O caminho da página aberta (`/pedidos/42`), que o app lê do router. Sem
-   * `activeId`, a navegação e as abas por `href` marcam o item cujo `href` é o
-   * maior prefixo dele. `undefined` sem provider ou sem a prop.
-   */
-  currentPath: string | undefined;
-  /**
    * A tela: o breakpoint do celular do app (`mobileBreakpoint`, padrão `md`), que
    * o Dialog (sheet), o Sidebar e o AppShell leem.
    */
@@ -133,7 +128,6 @@ const defaultKit: KitContextValue = {
   locale: "pt-BR",
   currency: "BRL",
   icons: defaultIcons,
-  currentPath: undefined,
   display: { mobileBreakpoint: "md" },
 };
 
@@ -269,7 +263,8 @@ export interface KitProviderProps {
    * `href` marcam o item ativo sozinhos, sem `activeId`: vale o `href` mais
    * longo que é o caminho ou um prefixo dele (`exact` no item exige o
    * caminho inteiro). O `activeId` escrito no uso vence. Sem ele, o do
-   * provider de fora.
+   * provider de fora. Para ler a rota numa peça, use `useCurrentPath()` (de
+   * `helpers`): ela não está no `useKit()`.
    */
   currentPath?: string;
   /**
@@ -434,20 +429,13 @@ export function KitProvider({
         (locale === undefined || locale === base.locale ? base.dateLocale : undefined),
       currency: currency ?? base.currency,
       icons: mergeDefined(base.icons, icons && withoutIconSize(icons)),
-      currentPath: currentPath ?? base.currentPath,
       display: { mobileBreakpoint: mobileBreakpoint ?? base.display.mobileBreakpoint },
     };
-  }, [
-    base,
-    messages,
-    linkRenderer,
-    locale,
-    dateLocale,
-    currency,
-    icons,
-    currentPath,
-    mobileBreakpoint,
-  ]);
+  }, [base, messages, linkRenderer, locale, dateLocale, currency, icons, mobileBreakpoint]);
+  // A rota fica num contexto próprio, fora do valor acima: trocar de página
+  // renderiza de novo só quem lê a rota (`useCurrentPath`), não toda peça do kit.
+  const parentPath = useContext(CurrentPathContext);
+  const resolvedPath = currentPath ?? parentPath;
   const mountsToaster = isRoot && toaster !== false;
   const inheritedToaster = useContext(ToasterMountedContext);
   const content = (
@@ -482,27 +470,29 @@ export function KitProvider({
   );
   return (
     <KitContext.Provider value={value}>
-      <KitConfigProvider value={configState.value}>
-        {isRoot ? (
-          <VisualConfigProvider value={visual}>
-            <AppPreferences
-              config={effective.preferences ?? noPreferences}
-              visual={visual}
-              mobileBreakpoint={mobileBreakpoint}
-              theme={theme}
-              themeStorageKey={themeStorageKey}
-            >
-              {/* Raiz: o `nonce` e os `<style>` do Base UI desligados (a regra está no theme.css). */}
-              <CSPProvider nonce={nonce} disableStyleElements>
-                <KitNonceContext.Provider value={nonce}>{content}</KitNonceContext.Provider>
-              </CSPProvider>
-            </AppPreferences>
-          </VisualConfigProvider>
-        ) : (
-          // O aninhado não monta o contexto visual: herda o da raiz.
-          content
-        )}
-      </KitConfigProvider>
+      <CurrentPathContext.Provider value={resolvedPath}>
+        <KitConfigProvider value={configState.value}>
+          {isRoot ? (
+            <VisualConfigProvider value={visual}>
+              <AppPreferences
+                config={effective.preferences ?? noPreferences}
+                visual={visual}
+                mobileBreakpoint={mobileBreakpoint}
+                theme={theme}
+                themeStorageKey={themeStorageKey}
+              >
+                {/* Raiz: o `nonce` e os `<style>` do Base UI desligados (a regra está no theme.css). */}
+                <CSPProvider nonce={nonce} disableStyleElements>
+                  <KitNonceContext.Provider value={nonce}>{content}</KitNonceContext.Provider>
+                </CSPProvider>
+              </AppPreferences>
+            </VisualConfigProvider>
+          ) : (
+            // O aninhado não monta o contexto visual: herda o da raiz.
+            content
+          )}
+        </KitConfigProvider>
+      </CurrentPathContext.Provider>
     </KitContext.Provider>
   );
 }
@@ -579,7 +569,9 @@ function copyDefined<T, K extends keyof T>(target: T, source: Partial<T>, key: K
 
 /**
  * As mensagens, o renderer de link, o locale, a moeda e os ícones em vigor
- * (os do provider ou os padrões). Para formatar, use `useFormat`.
+ * (os do provider ou os padrões). Para formatar, use `useFormat`; para a rota,
+ * `useCurrentPath` (fora daqui, para a troca de página não renderizar de novo
+ * toda peça que lê o kit).
  */
 export function useKit(): KitContextValue {
   return useContext(KitContext) ?? defaultKit;

@@ -292,7 +292,9 @@ shell, ponha o `Page` direto no corpo da rota. Props:
   `Drawer`, `BottomNav`, `NavList` e `Tabs` por `href` marcam o item ativo
   sozinhos: vale o `href` mais longo que é o caminho ou um prefixo dele
   (`exact` no item exige o caminho inteiro). O `activeId` escrito no uso
-  vence;
+  vence. Para ler a rota numa peça própria, use `useCurrentPath()` (de
+  `helpers`); o `useKit()` não a traz, para a troca de página não redesenhar
+  tudo que lê o kit;
 - `display.mobileBreakpoint`: o breakpoint do celular do app (`sm`, `md`, `lg` ou
   `xl`; padrão `md`), lido pelo `Dialog` (sheet), pelo `Sidebar` e pelo
   `AppShell`. `useDisplay()` (de `helpers`) devolve `mobile`, `name`,

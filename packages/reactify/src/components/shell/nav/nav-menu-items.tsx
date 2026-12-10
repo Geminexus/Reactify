@@ -6,6 +6,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { useMediaQuery } from "../../../hooks/use-media-query";
 import { ReasonTooltip } from "../../actions/button/button-parts";
 
 import {
@@ -138,12 +139,18 @@ export function testId(item: { "data-testid"?: string }) {
   return item["data-testid"] ? { "data-testid": item["data-testid"] } : {};
 }
 
+// Consulta de capacidade (mouse ou caneta), não de largura: decide se a dica
+// do rail tem como abrir. No servidor vale `true` (o HTML do desktop).
+const finePointerQuery = "(hover: hover) and (pointer: fine)";
+
 type ItemTipChild = { onPointerUp?: PointerEventHandler<HTMLElement> };
 
 /**
  * A dica do item. Com motivo (desabilitado), o `ReasonTooltip` do kit: abre
  * no mouse, no foco e no toque. Sem motivo, só o rail recolhido tem dica (o
  * texto do rótulo); ela fica na árvore para não recriar o elemento ao expandir.
+ * Sem ponteiro fino (toque), a dica sem motivo nunca abre: o item sai sem o
+ * `Tooltip`, que custava a cada render da lista. O motivo abre no toque e fica.
  */
 export function ItemTip({
   reason,
@@ -159,6 +166,8 @@ export function ItemTip({
   side?: "top" | "right" | "bottom";
   children: ReactElement;
 }) {
+  const finePointer = useMediaQuery(finePointerQuery, true);
+  if (reason === undefined && !finePointer) return children;
   // Um invólucro só: a dica liga e desliga sem recriar o elemento (o foco fica).
   // No rail o rótulo não aparece: a dica o traz junto do motivo.
   const text =

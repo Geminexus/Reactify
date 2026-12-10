@@ -28,6 +28,7 @@ import {
 } from "../../actions/button/button-parts";
 import { useFormat } from "../../../lib/use-format";
 import { IconSlot } from "../../../lib/icon-slot";
+import { useCurrentPath } from "../../../lib/current-path";
 import { useKit, type LinkRenderProps } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
 import {
@@ -568,7 +569,7 @@ function useActiveTab(
   defaultValue: string | undefined,
   onValueChange: ((value: string) => void) | undefined,
 ): [string | undefined, (next: string) => void] {
-  const { currentPath } = useKit();
+  const currentPath = useCurrentPath();
   const defaultIsUsable =
     defaultValue !== undefined && tabs.some((tab) => tab.value === defaultValue && !tab.disabled);
   const [stateValue, setValue] = useControllableState<string | undefined>({

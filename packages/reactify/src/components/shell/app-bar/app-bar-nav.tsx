@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 
-import { useAppShell } from "../app-shell/app-shell-context";
+import { useAppShellBase } from "../app-shell/app-shell-context";
 import { ScrollRow } from "../scroll-row/scroll-row";
 import { NavItemLabel } from "../nav/nav-badge";
 import { NavFlyout } from "../nav/nav-flyout";
@@ -77,7 +77,7 @@ export function AppBarNav({
   const { messages, display } = useKit();
   // O breakpoint de celular é o da casca (o mesmo do botão de menu e da
   // `BottomNav`); fora dela, o do provider.
-  const shell = useAppShell();
+  const shell = useAppShellBase();
   const mobileBreakpoint = shell?.mobileBreakpoint ?? display.mobileBreakpoint;
   const { hide = "mobile", className, ...rest } = navProps ?? {};
   const entry = { activeId, itemProps, itemClassName, menuClassName };

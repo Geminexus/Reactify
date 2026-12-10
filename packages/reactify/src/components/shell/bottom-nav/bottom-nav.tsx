@@ -15,7 +15,7 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "../../../primitives/dropdown-menu";
-import { useAppShell } from "../app-shell/app-shell-context";
+import { useAppShellBase, useAppShellToggles } from "../app-shell/app-shell-context";
 import {
   disabledReason,
   groupContains,
@@ -163,8 +163,8 @@ export function BottomNav(allProps: BottomNavProps) {
     activeIcon = true,
     ...rest
   } = useKitDefaults("BottomNav", allProps);
-  const { messages, icons } = useKit();
-  const shell = useAppShell();
+  const { messages } = useKit();
+  const shell = useAppShellBase();
   const { nav, activeId, itemProps } = useNavActive(ownNav, ownActiveId, {
     itemProps: ownItemProps,
   });
@@ -195,21 +195,29 @@ export function BottomNav(allProps: BottomNavProps) {
       {barItems.map((item) => (
         <Fragment key={item.id}>{renderEntry(item, entry)}</Fragment>
       ))}
-      {showMore && (
-        <button
-          type="button"
-          aria-haspopup="dialog"
-          aria-expanded={shell.open}
-          onClick={() => shell.setOpen(true)}
-          className={cn(itemClass, classNames?.more)}
-        >
-          {/* A mesma casa de ícone dos links (20px): com a casa do `KitIcon`, o
-              ícone saía no tamanho da biblioteca e o rótulo descia ~2px. */}
-          <NavIconBadge icon={icons.menu} label={messages.navMore} badge={undefined} />
-          <BottomNavLabel label={messages.navMore} text={messages.navMore} badge={undefined} />
-        </button>
-      )}
+      {showMore && <MoreButton className={cn(itemClass, classNames?.more)} />}
     </nav>
+  );
+}
+
+// O "Mais" abre a drawer `start` do shell. É uma peça própria: só ela lê o
+// estado que abre e fecha, e abrir a drawer não renderiza de novo a barra.
+function MoreButton({ className }: { className: string }) {
+  const { messages, icons } = useKit();
+  const toggles = useAppShellToggles();
+  return (
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      aria-expanded={toggles?.open ?? false}
+      onClick={() => toggles?.setOpen(true)}
+      className={className}
+    >
+      {/* A mesma casa de ícone dos links (20px): com a casa do `KitIcon`, o
+          ícone saía no tamanho da biblioteca e o rótulo descia ~2px. */}
+      <NavIconBadge icon={icons.menu} label={messages.navMore} badge={undefined} />
+      <BottomNavLabel label={messages.navMore} text={messages.navMore} badge={undefined} />
+    </button>
   );
 }
 

@@ -51,6 +51,7 @@ describe("fronteira pública de helpers", () => {
       "useContainerDisplay",
       "useControllableState",
       "useCopy",
+      "useCurrentPath",
       "useDebouncedCallback",
       "useDebouncedValue",
       "useDisplay",

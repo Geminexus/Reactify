@@ -42,7 +42,7 @@ export function normalizePath(path: string): string {
  * `/pedidos-antigos`). O `href="/"` só casa o caminho exato. Desabilitado e
  * href externo são ignorados; no empate, vale o primeiro da ordem dada.
  * Devolve o `id` ou `undefined`. É o cálculo do item ativo da navegação e das
- * abas; passe o `currentPath` do `KitProvider` (`useKit()`).
+ * abas; passe o `currentPath` do `KitProvider` (`useCurrentPath()`).
  *
  * @example
  * matchActivePath(
