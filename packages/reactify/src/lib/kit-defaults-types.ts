@@ -271,7 +271,15 @@ export interface KitComponentDefaults {
   >;
   Drawer: PickDefaults<
     DrawerProps,
-    "mode" | "expandOnHover" | "submenu" | "swipeToOpen" | "activeIcon" | "className" | "classNames"
+    | "mode"
+    | "expandOnHover"
+    | "submenu"
+    | "swipeToOpen"
+    | "activeIcon"
+    | "itemRounded"
+    | "closable"
+    | "className"
+    | "classNames"
   >;
   /**
    * O vazio do `EmptyState` e os quadros do vazio e do erro que o
@@ -346,7 +354,7 @@ export interface KitComponentDefaults {
    * A navegação por config da `Drawer`. O `submenu` e o `activeIcon` valem
    * quando a `Drawer` não recebe o dela (nem o tem na chave `Drawer`).
    */
-  NavList: PickDefaults<NavListProps, "submenu" | "activeIcon" | "classNames">;
+  NavList: PickDefaults<NavListProps, "submenu" | "activeIcon" | "itemRounded" | "classNames">;
   OtpField: { classNames?: ClassNames<OtpFieldPart> };
   Page: PickDefaults<
     PageProps,

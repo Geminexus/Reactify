@@ -146,6 +146,8 @@ const valueKeys: ValueKeys = {
     submenu: false,
     swipeToOpen: false,
     activeIcon: false,
+    itemRounded: false,
+    closable: false,
   },
   EmptyState: { frame: false, headingLevel: false },
   Field: {
@@ -165,7 +167,7 @@ const valueKeys: ValueKeys = {
   ListItem: { density: true, metaLayout: false },
   Markdown: { externalLinks: false },
   Metric: {},
-  NavList: { submenu: false, activeIcon: false },
+  NavList: { submenu: false, activeIcon: false, itemRounded: false },
   OtpField: {},
   Page: {
     headerVariant: false,

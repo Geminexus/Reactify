@@ -11,6 +11,7 @@ import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { KitIcon } from "../../../lib/kit-icon";
 import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
+import type { KitRounded } from "../../../foundations/vocabulary";
 import { NavIconBadge, NavItemLabel } from "./nav-badge";
 import { navItemName } from "./nav-count";
 import {
@@ -132,12 +133,32 @@ export interface NavListProps
    * <NavList nav={nav} activeIcon={false} />
    */
   activeIcon?: boolean;
+  /**
+   * Raio dos itens (o fundo do ativo e do hover). Sem a prop, vale o da chave
+   * `NavList` dos padrões e, depois, `sm`. O flyout em portal segue o padrão.
+   *
+   * @example
+   * <NavList nav={nav} itemRounded="full" />
+   */
+  itemRounded?: KitRounded;
 }
+
+// O raio do item sai de uma variável da raiz (texto inteiro no fonte, para o
+// Tailwind gerar): cada item lê `--nav-item-radius` e, sem ela, o raio `sm`.
+const itemRadiusVars: Record<KitRounded, string> = {
+  none: "[--nav-item-radius:0px]",
+  xs: "[--nav-item-radius:var(--radius-xs)]",
+  sm: "[--nav-item-radius:var(--radius-sm)]",
+  md: "[--nav-item-radius:var(--radius-md)]",
+  lg: "[--nav-item-radius:var(--radius-lg)]",
+  xl: "[--nav-item-radius:var(--radius-xl)]",
+  full: "[--nav-item-radius:calc(infinity*1px)]",
+};
 
 // Altura mínima, não fixa: o rótulo longo quebra em linhas (nunca corta em
 // silêncio), e a linha única segue a altura do item da densidade (44px no toque).
 const itemClass = cn(
-  "flex min-h-(--density-item-height) w-full items-center gap-3 rounded-sm px-3 py-2 text-left text-ui text-muted-foreground",
+  "flex min-h-(--density-item-height) w-full items-center gap-3 rounded-[var(--nav-item-radius,var(--radius-sm))] px-3 py-2 text-left text-ui text-muted-foreground",
   "transition-[background-color,color,padding] duration-(--duration-fast) ease-enter",
   "hover:bg-sidebar-accent hover:text-foreground focus-visible:focus-outline-inset",
 );
@@ -167,6 +188,7 @@ export function NavList(allProps: NavListProps) {
     classNames,
     itemProps,
     activeIcon = true,
+    itemRounded,
     ...rest
   } = useKitDefaults("NavList", allProps);
   const { messages } = useKit();
@@ -177,7 +199,12 @@ export function NavList(allProps: NavListProps) {
       aria-label={label ?? messages.mainNavigation}
       {...rest}
       data-slot="nav-list"
-      className={cn("flex flex-col", resolvePartClass(classNames?.nav, idle), className)}
+      className={cn(
+        "flex flex-col",
+        itemRounded && itemRadiusVars[itemRounded],
+        resolvePartClass(classNames?.nav, idle),
+        className,
+      )}
     >
       {nav.map((section) => (
         // A seção com título abre espaço antes e depois dele; a sem título não

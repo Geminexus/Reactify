@@ -28,7 +28,10 @@ export interface DrawerBodyOptions {
   activeId: string | undefined;
   submenu: DrawerProps["submenu"];
   activeIcon: DrawerProps["activeIcon"];
+  itemRounded: DrawerProps["itemRounded"];
   itemProps: NavListProps["itemProps"];
+  /** As classes que escondem o X da temporária por breakpoint (`closable`); `""` sem. */
+  closeHidden: string;
   name: string;
   children: ReactNode;
 }
@@ -50,7 +53,9 @@ export function renderDrawerBody(
     activeId,
     submenu,
     activeIcon,
+    itemRounded,
     itemProps,
+    closeHidden,
     name,
     children,
   } = options;
@@ -68,6 +73,8 @@ export function renderDrawerBody(
           className={cn(
             "flex shrink-0 items-center gap-2 py-3",
             collapsed ? "justify-center px-0" : "px-5",
+            // Sem `header`, a linha só tem o X: some junto, sem faixa vazia.
+            !hasContent(headerNode) && closeHidden,
             classNames?.header,
           )}
         >
@@ -95,6 +102,7 @@ export function renderDrawerBody(
             activeId={activeId}
             submenu={submenu}
             activeIcon={activeIcon}
+            itemRounded={itemRounded}
             itemProps={itemProps}
             collapsed={collapsed}
             label={name}
@@ -146,6 +154,7 @@ export interface TemporaryDrawerOptions {
   classNames: DrawerClassNames | undefined;
   name: string;
   closeLabel: string;
+  closeHidden: string;
   body: (collapsed: boolean, toggle?: ReactNode, close?: ReactNode) => ReactNode;
 }
 
@@ -154,6 +163,7 @@ type DrawerOwnKeys = Pick<
   DrawerProps,
   | "location"
   | "mode"
+  | "closable"
   | "expandOnHover"
   | "swipeToOpen"
   | "open"
@@ -165,6 +175,7 @@ type DrawerOwnKeys = Pick<
   | "activeId"
   | "submenu"
   | "activeIcon"
+  | "itemRounded"
   | "itemProps"
   | "label"
   | "className"
@@ -186,6 +197,7 @@ export function renderTemporaryDrawer(options: TemporaryDrawerOptions) {
     classNames,
     name,
     closeLabel,
+    closeHidden,
     body,
   } = options;
   const { onClick, ref: _ref, ...popupProps } = rest;
@@ -238,6 +250,7 @@ export function renderTemporaryDrawer(options: TemporaryDrawerOptions) {
             className={cn(
               "ms-auto -me-3 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-foreground",
               "transition-colors duration-(--duration-fast) ease-enter hover:bg-sidebar-accent focus-visible:focus-outline",
+              closeHidden,
               classNames?.close,
             )}
           >

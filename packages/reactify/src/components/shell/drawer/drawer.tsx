@@ -29,6 +29,8 @@ import { useHideFromDefaults } from "../../../lib/kit-defaults-context";
 import { useKit } from "../../../lib/kit-provider";
 import { useScopeElement } from "../../../lib/responsive-scope";
 import { cn } from "../../../lib/utils";
+import { hideClass } from "../../../lib/responsive-classes";
+import type { KitRounded } from "../../../foundations/vocabulary";
 import { renderDrawerBody, renderTemporaryDrawer } from "./drawer-body";
 import { DrawerRail } from "./drawer-rail";
 import { edgeClass, insetPanelClass, openWidthClass, panelClass } from "./drawer-styles";
@@ -82,8 +84,16 @@ export const drawerStates = [
   },
 ] as const satisfies readonly StateAttribute<DrawerPart>[];
 
+// Inverte o valor por breakpoint de `closable` no de "esconder o X".
+function invert(closable: Responsive<boolean>): Responsive<boolean> {
+  if (typeof closable === "boolean") return !closable;
+  return Object.fromEntries(
+    Object.entries(closable).map(([key, shown]) => [key, !shown]),
+  ) as Responsive<boolean>;
+}
+
 /** As props da Drawer que aceitam valor por breakpoint. */
-export const drawerResponsiveProps = ["mode"] as const;
+export const drawerResponsiveProps = ["mode", "closable"] as const;
 
 /** Lado da tela: `start` (a navegação do app) ou `end` (detalhes, filtros). */
 export type DrawerLocation = "start" | "end";
@@ -122,6 +132,14 @@ export interface DrawerProps
    * viram `temporary`.
    */
   mode?: Responsive<DrawerMode>;
+  /**
+   * Mostra o X da `temporária`. Aceita valor por breakpoint (`closable={{
+   * mobile: false }}` tira o X só no celular), resolvido por CSS: o X fica
+   * montado e some; sem `header`, a linha do topo some junto, sem faixa vazia.
+   * Esc, clique fora e gesto não mudam. Vale também pela chave `Drawer` do
+   * `KitDefaults`. Padrão: `true`.
+   */
+  closable?: Responsive<boolean>;
   /**
    * No rail, se o hover expande o painel. Padrão: `true`. Com `false`, só o
    * foco e o botão expandem (o teclado continua chegando nos itens).
@@ -201,6 +219,14 @@ export interface DrawerProps
    */
   activeIcon?: boolean;
   /**
+   * Raio dos itens da `nav` (o fundo do ativo e do hover). Sem a prop, valem o
+   * da chave `Drawer` e, depois, o da chave `NavList` dos padrões (padrão: `sm`).
+   *
+   * @example
+   * <Drawer nav={nav} itemRounded="full" />
+   */
+  itemRounded?: KitRounded;
+  /**
    * Props do elemento interativo de cada item da `nav` (o link, o botão do
    * grupo ou da ação): pré-carregar a rota no hover, marcar para teste. Vai
    * à `NavList` (ver `NavItemPropsFn`). Sem ele, vale o `navItemProps` do
@@ -271,6 +297,7 @@ export function Drawer(allProps: DrawerProps) {
   const {
     location = "start",
     mode: responsiveMode = "permanent",
+    closable = true,
     expandOnHover = true,
     swipeToOpen,
     open: ownOpen,
@@ -282,6 +309,7 @@ export function Drawer(allProps: DrawerProps) {
     activeId: ownActiveId,
     submenu,
     activeIcon,
+    itemRounded,
     itemProps: ownItemProps,
     label,
     className,
@@ -293,7 +321,12 @@ export function Drawer(allProps: DrawerProps) {
     // da temporária (o fundo e o foco preso ficariam sem ele).
   } = useKitDefaults("Drawer", { ...allProps, hide: false }, { mode: "permanent" });
   const hidden = useHideFromDefaults("Drawer", allProps.hide);
-  const { messages } = useKit();
+  const { messages, display } = useKit();
+  // O X some por CSS nos breakpoints em que `closable` é `false`.
+  const closeHidden = hideClass(invert(closable), {
+    mobileBreakpoint: display.mobileBreakpoint,
+    label: "Drawer.closable",
+  });
   const shell = useAppShell();
   // A `nav` do AppShell só serve à drawer `start` sem `children`: a `end` e a
   // de conteúdo livre não são a navegação do app.
@@ -388,7 +421,9 @@ export function Drawer(allProps: DrawerProps) {
         activeId,
         submenu,
         activeIcon,
+        itemRounded,
         itemProps,
+        closeHidden,
         name,
         children,
       },
@@ -409,6 +444,7 @@ export function Drawer(allProps: DrawerProps) {
       classNames,
       name,
       closeLabel: messages.close,
+      closeHidden,
       body,
     });
   }
