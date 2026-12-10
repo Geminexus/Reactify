@@ -399,6 +399,7 @@ export function ButtonToggle(allProps: ButtonToggleProps) {
   const {
     regionProps: { ref: setRegion, className: regionClass, ...regionData },
     edges,
+    overflows,
     reveal,
   } = useScrollRegion({ content: items, focusable: false });
   const [track, setTrackNode] = useState<HTMLDivElement | null>(null);
@@ -442,17 +443,18 @@ export function ButtonToggle(allProps: ButtonToggleProps) {
     }
   }
 
-  // O marcado entra à vista rolando só o trilho, nunca a página: na montagem
-  // de uma vez (`instant`) e, a cada troca, com a rolagem do CSS (suave, ou
-  // sem animação com movimento reduzido).
+  // O marcado entra à vista rolando só o trilho, nunca a página: na primeira
+  // vez com estouro, de uma vez (`instant`) e, a cada troca, com a rolagem do
+  // CSS (suave, ou sem animação com movimento reduzido). O trilho que só
+  // estoura depois (fonte que carrega) também revela sem animar.
   const pressedKey = selected.join("\n");
   const revealed = useRef(false);
   useLayoutEffect(() => {
     const pressed = track?.querySelector("[data-pressed]");
     if (!pressed) return;
     reveal(pressed, { instant: !revealed.current });
-    revealed.current = true;
-  }, [track, pressedKey, reveal]);
+    if (overflows) revealed.current = true;
+  }, [track, pressedKey, reveal, overflows]);
 
   return (
     <ToggleGroup
