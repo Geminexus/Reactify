@@ -63,7 +63,11 @@ describePieceContract({
         label="Clientes"
         layout="grid"
         items={customers}
-        render={(row) => ({ id: row.id, title: row.name, cover: <img alt="" src="" /> })}
+        render={(row) => ({
+          id: row.id,
+          title: row.name,
+          cover: <img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" />,
+        })}
       />
     ),
     // A área do fim da rolagem infinita: carregando mais, o erro e o fim.

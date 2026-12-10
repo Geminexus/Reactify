@@ -56,7 +56,7 @@ describePieceContract({
     () => (
       <ListItem href="/produtos/42" textValue="Cadeira de escritório">
         <ListItemCover>
-          <img alt="" src="" />
+          <img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" />
         </ListItemCover>
         <ListItemTitle>Cadeira de escritório</ListItemTitle>
       </ListItem>

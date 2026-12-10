@@ -153,7 +153,7 @@ export function ListItemPosition({
       data-slot="list-item-position"
       className={cn(
         endCell,
-        "col-start-1 row-start-1 mr-3 text-meta text-muted-foreground tabular-nums",
+        "col-start-1 row-start-1 me-3 text-meta text-muted-foreground tabular-nums",
         item.partClass("position"),
         className,
       )}
@@ -164,7 +164,7 @@ export function ListItemPosition({
 }
 
 // A casa da mídia: tamanho, moldura e a via do `accent`.
-const mediaVariants = cva("col-start-2 row-[1/-1] mr-3 overflow-hidden rounded-md", {
+const mediaVariants = cva("col-start-2 row-[1/-1] me-3 overflow-hidden rounded-md", {
   variants: {
     size: {
       sm: "size-8 [&_svg]:size-4",
@@ -229,14 +229,6 @@ export function ListItemMedia({
 const coverGridClass =
   "relative -z-1 col-[1/-1] row-[span_1/1] mx-[calc(var(--list-card-bleed)*-1)] mb-3 overflow-hidden rounded-t-[calc(var(--radius-xl)-1px)] [&>img]:block [&>img]:w-full";
 
-// Nas linhas, a miniatura na casa da mídia: o conteúdo preenche a casa.
-const coverThumbClass: Record<ListCoverSize, string> = {
-  sm: "size-8",
-  md: "size-10",
-  lg: "size-14",
-  xl: "size-18",
-};
-
 /** Tamanho da capa como miniatura nas linhas: 32, 40, 56 ou 72px. */
 export type ListCoverSize = Exclude<ListMediaSize, "auto">;
 
@@ -268,10 +260,8 @@ export function ListItemCover({
       className={cn(
         grid
           ? coverGridClass
-          : cn(
-              "col-start-2 row-[1/-1] mr-3 overflow-hidden rounded-md *:size-full [&>img]:object-cover",
-              coverThumbClass[size],
-            ),
+          : // Nas linhas, a miniatura na casa da mídia: o conteúdo a preenche.
+            cn(mediaVariants({ size, frame: "none" }), "*:size-full"),
         item.disabled && "opacity-50",
         item.partClass("cover"),
         className,

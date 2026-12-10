@@ -271,7 +271,9 @@ export interface ListBaseProps<R>
    * Classes por parte (`listParts`): `list` (o `ul`/`ol`), `item` (cada `li`,
    * a linha ou o cartão) e as partes do item (`position`, `cover`, `media`, `title`,
    * `description`, `reason`, `details`, `meta`, `status`, `actions`). A parte que não
-   * aparece não recebe classe.
+   * aparece não recebe classe. Para mudar o respiro lateral do cartão da grade,
+   * troque a variável, não o `px-*`: `classNames={{ item: "[--list-card-bleed:--spacing(6)]" }}`
+   * (a capa usa a mesma variável para encostar nas bordas).
    */
   classNames?: ClassNames<ListPart>;
   /**

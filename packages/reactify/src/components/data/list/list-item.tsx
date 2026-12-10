@@ -29,6 +29,7 @@ import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import {
   ListItemActions,
   ListItemContext,
+  ListItemCover,
   ListItemDescription,
   ListItemDetails,
   ListItemMedia,
@@ -72,6 +73,12 @@ export interface ListItemProps
    * placa nem tamanho; para controlá-los, componha com `ListItemMedia`.
    */
   media?: ReactNode;
+  /**
+   * Capa do item (`ListItemCover`): no cartão da grade da `List`, no topo, de
+   * ponta a ponta; nas linhas e fora da `List`, a miniatura de 56px na casa
+   * da mídia. Com `media`, a capa só aparece na grade.
+   */
+  cover?: ReactNode;
   /** Dado curto à direita do título (data, contagem, indicador), antes das ações; nunca desce. */
   meta?: ReactNode;
   /**
@@ -218,6 +225,7 @@ export function ListItem(allProps: ListItemProps) {
     // As partes da forma por props saem de `allProps`; aqui só as da raiz.
     icon: _icon,
     media: _media,
+    cover: _cover,
     details: _details,
     meta: _meta,
     status: _status,
@@ -389,19 +397,36 @@ function useItemWarnings(input: {
 
 // A forma por props (com `title`): cada prop vira a parte dela.
 function ListItemPropsBody(props: ListItemProps) {
-  const { icon, media, title, description, details, meta, status, actions, children, selected } =
-    props;
+  const {
+    icon,
+    media,
+    cover,
+    title,
+    description,
+    details,
+    meta,
+    status,
+    actions,
+    children,
+    selected,
+  } = props;
   const item = useContext(ListItemContext);
+  // Na grade, a capa vai ao topo junto com a mídia; nas linhas, só sem mídia.
+  const grid = item?.row?.layout === "grid";
+  const showCover = Boolean(cover) && (grid || !media);
+  // Nas linhas, a miniatura toma a casa do ícone.
+  const coverInCell = showCover && !grid;
   return (
     <>
+      {showCover ? <ListItemCover>{cover}</ListItemCover> : null}
       {media ? (
         <ListItemMedia size="auto" frame="none">
           {media}
         </ListItemMedia>
-      ) : icon ? (
+      ) : icon && !coverInCell ? (
         <IconSlot
           className={cn(
-            "col-start-2 row-[1/-1] mr-3 h-lh text-ui",
+            "col-start-2 row-[1/-1] me-3 h-lh text-ui",
             selected ? "text-foreground" : "text-muted-foreground",
             item?.disabled && "opacity-50",
             item?.partClass("media"),
