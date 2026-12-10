@@ -11,9 +11,10 @@ export default function Team() {
           <Avatar key={person.id} name={person.name} src={person.photo} />
         ))}
       </AvatarGroup>
+      {/* No `sm`, as iniciais ficam numa letra só: o vizinho cobriria a segunda. */}
       <AvatarGroup size="sm" label="Equipe da entrega">
         {people.slice(0, 4).map((person) => (
-          <Avatar key={person.id} name={person.name} src={person.photo} />
+          <Avatar key={person.id} name={person.name} />
         ))}
       </AvatarGroup>
     </div>

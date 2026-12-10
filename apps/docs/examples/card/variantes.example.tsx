@@ -1,4 +1,4 @@
-import { Card, type CardVariant } from "@geminexus/reactify";
+import { Avatar, Card, Chip, type CardVariant } from "@geminexus/reactify";
 
 const variants: { variant: CardVariant; use: string }[] = [
   { variant: "outlined", use: "Folha com fio: o padrão, sobre o fundo da página." },
@@ -13,6 +13,11 @@ export default function CardVariants() {
       {variants.map(({ variant, use }) => (
         <Card key={variant} variant={variant} title={variant} subtitle={use}>
           <p className="text-ui tabular-nums">1.248 canecas em estoque</p>
+          {/* No tonal, o chip e o avatar tonais sobem um degrau e não somem. */}
+          <div className="mt-3 flex items-center gap-2">
+            <Avatar name="Maria da Silva" size="sm" />
+            <Chip variant="tonal">Reposição</Chip>
+          </div>
         </Card>
       ))}
     </div>

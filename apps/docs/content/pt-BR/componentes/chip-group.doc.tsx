@@ -1,6 +1,7 @@
 import { ChipGroup, chipGroupParts, type ChipGroupProps } from "@geminexus/reactify";
 
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
+import amostraDeCor from "../../../examples/chip-group/amostra-de-cor.example.tsx?raw";
 import categorias from "../../../examples/chip-group/categorias.example.tsx?raw";
 import filtroDeStatus from "../../../examples/chip-group/filtro-de-status.example.tsx?raw";
 import listaFiltrada from "../../../examples/chip-group/lista-filtrada.example.tsx?raw";
@@ -92,8 +93,13 @@ export default defineComponentDoc({
       },
       {
         title: "Muitos chips",
-        text: "Os chips quebram de linha quando não cabem, em qualquer largura: nenhum fica escondido nem cortado. O `label` aceita nó (um contador ao lado do nome) com `textValue` como nome acessível; `itemProps` põe eventos e `data-*` em cada botão e `slotProps.chip` ajusta o `Chip` de dentro. O `color` do item desenha a amostra, um ponto na cor exata; `slots.chip` troca o chip inteiro (com `renderDefault`, ou com as `props` do botão espalhadas no desenho do app).",
+        text: "Os chips quebram de linha quando não cabem, em qualquer largura: nenhum fica escondido nem cortado. O `label` aceita nó (um contador ao lado do nome) com `textValue` como nome acessível; `itemProps` põe eventos e `data-*` em cada botão e `slotProps.chip` ajusta o `Chip` de dentro.",
         example: exampleRef("chip-group-categorias", { "categorias.tsx": categorias }),
+      },
+      {
+        title: "Amostra de cor",
+        text: "O `color` do item desenha um ponto na cor exata antes do rótulo: o sólido do tom ou a cor livre. `slots.chip` troca o chip inteiro: com `renderDefault`, embrulha o do kit; sem ele, o desenho do app espalha as `props` do botão e segue marcando, com as setas e o nome do chip.",
+        example: exampleRef("chip-group-amostra-de-cor", { "amostra-de-cor.tsx": amostraDeCor }),
       },
     ],
     examples: [

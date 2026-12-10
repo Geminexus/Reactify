@@ -16,6 +16,8 @@ export default function Fallbacks() {
       <Avatar alt="Cliente sem cadastro" size="lg" />
       {/* O logo de uma marca: raio em vez de círculo. */}
       <Avatar name="Mercado Central" size="lg" rounded="xl" color="success" />
+      {/* A amostra de uma cor: `flat` pinta a cor cheia. */}
+      <Avatar name="Azul oceano" size="lg" variant="flat" color="#1d4ed8" />
     </div>
   );
 }

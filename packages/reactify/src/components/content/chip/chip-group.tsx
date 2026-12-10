@@ -30,6 +30,7 @@ import type { KitColor, KitDensity } from "../../../foundations/vocabulary";
 import { SUBTREE_DENSITY } from "../../../lib/use-density-class";
 import { solidColor } from "../../../lib/solid-color";
 import { textOf } from "../../../lib/item-text";
+import { warnOnce } from "../../../lib/dev-warning";
 
 /** Um chip do `ChipGroup`: o valor, o rótulo, o ícone e o bloqueio. */
 export interface ChipGroupItem {
@@ -277,56 +278,60 @@ function ChipGroupChip({
           appProps,
           chipOwnedKeys,
         ) as ComponentProps<"button">;
-        // O fragmento: o `render` do Base UI pede um elemento; o slot devolve um nó.
-        return (
-          <>
-            {renderSlot(
-              slot,
-              {
-                item,
-                pressed: state.pressed,
-                disabled,
-                // O desenho do app pode não ter texto (a amostra redonda): o
-                // nome do chip vai no `aria-label`.
-                props: {
-                  ...buttonProps,
-                  "aria-label":
-                    buttonProps["aria-label"] ?? textOf(item.label, item.textValue, undefined),
-                },
-              },
-              () => (
-                <Chip
-                  // Tipado pelo `onClick`, que escolhe o ramo do botão.
-                  {...(buttonProps as {
-                    onClick: (event: MouseEvent<HTMLButtonElement>) => void;
-                  })}
-                  disabled={state.disabled}
-                  selected={filter && state.pressed ? true : undefined}
-                  variant={state.pressed ? "tonal" : (chipLayer.variant ?? variant)}
-                  color={state.pressed ? (chipLayer.color ?? color) : "neutral"}
-                  density={chipLayer.density}
-                  size={chipLayer.size}
-                  classNames={chipLayer.classNames}
-                  prependIcon={item.icon}
-                >
-                  {item.color === undefined ? (
-                    item.label
-                  ) : (
-                    <>
-                      <span
-                        aria-hidden
-                        data-slot="chip-group-dot"
-                        className={dotClass}
-                        style={{ "--chip-dot": solidColor(item.color) } as CSSProperties}
-                      />
-                      {item.label}
-                    </>
-                  )}
-                </Chip>
-              ),
-            )}
-          </>
+        const label = buttonProps["aria-label"] ?? textOf(item.label, item.textValue, undefined);
+        let drewDefault = false;
+        const drawDefault = () => {
+          drewDefault = true;
+          return (
+            <Chip
+              // Tipado pelo `onClick`, que escolhe o ramo do botão.
+              {...(buttonProps as {
+                onClick: (event: MouseEvent<HTMLButtonElement>) => void;
+              })}
+              disabled={state.disabled}
+              selected={filter && state.pressed ? true : undefined}
+              variant={state.pressed ? "tonal" : (chipLayer.variant ?? variant)}
+              color={state.pressed ? (chipLayer.color ?? color) : "neutral"}
+              density={chipLayer.density}
+              size={chipLayer.size}
+              classNames={chipLayer.classNames}
+              prependIcon={item.icon}
+            >
+              {item.color === undefined ? (
+                item.label
+              ) : (
+                <>
+                  <span
+                    aria-hidden
+                    data-slot="chip-group-dot"
+                    className={dotClass}
+                    style={{ "--chip-dot": solidColor(item.color) } as CSSProperties}
+                  />
+                  {item.label}
+                </>
+              )}
+            </Chip>
+          );
+        };
+        const drawn = renderSlot(
+          slot,
+          {
+            item,
+            pressed: state.pressed,
+            disabled,
+            // O desenho do app pode não ter texto (a amostra redonda): o nome
+            // do chip vai no `aria-label`.
+            props: { ...buttonProps, "aria-label": label },
+          },
+          drawDefault,
         );
+        if (slot !== undefined && !drewDefault && label === undefined) {
+          warnOnce(
+            "ChipGroup: `slots.chip` sem `renderDefault` com `label` em nó e sem `textValue`: o chip fica sem nome acessível. Passe o `textValue` no item.",
+          );
+        }
+        // O fragmento: o `render` do Base UI pede um elemento; o slot devolve um nó.
+        return <>{drawn}</>;
       }}
     />
   );
@@ -426,6 +431,6 @@ export function ChipGroup(allProps: ChipGroupProps) {
 // O ponto da amostra: na altura da letra, com um fio de estrutura para a cor
 // perto do fundo (branco no claro, quase preto no escuro) não sumir.
 const dotClass =
-  "me-1.5 inline-block size-[0.875em] shrink-0 rounded-full bg-(--chip-dot) align-[-0.0625em] ring-1 ring-border ring-inset";
+  "me-1.5 inline-block size-[0.875em] shrink-0 rounded-full bg-(--chip-dot) align-[-0.0625em] ring-1 ring-foreground/30 ring-inset";
 
 function noop() {}

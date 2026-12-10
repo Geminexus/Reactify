@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -76,5 +76,19 @@ describe("ChipGroup: slots.chip", () => {
 
     await user.keyboard(" ");
     expect(blue).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("sem o renderDefault, com rótulo em nó sem textValue, avisa em dev", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <ChipGroup
+        label="Cor da marca"
+        items={[{ value: "azul", label: <b>Azul</b> }]}
+        slots={{ chip: ({ props }) => <button {...props} type="button" /> }}
+      />,
+    );
+
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("`slots.chip` sem `renderDefault`"));
+    error.mockRestore();
   });
 });

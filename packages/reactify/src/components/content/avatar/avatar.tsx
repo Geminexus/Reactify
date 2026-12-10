@@ -113,7 +113,9 @@ export interface AvatarProps
   ring?: boolean | KitColor;
   /**
    * Tom do fundo das iniciais: um tom do kit ou uma cor livre, na superfície
-   * do `variant`.
+   * do `variant`. No `tonal` com cor livre, o texto sai na própria cor sobre
+   * ela clareada: o AA desse par fica com o app (o `flat` escolhe preto ou
+   * branco pelo contraste).
    *
    * @default "neutral"
    */
