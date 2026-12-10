@@ -295,10 +295,10 @@ describe("campo autocomplete com multiple", () => {
     setupMultiple({}, ["urgent", "wholesale"]);
     const input = screen.getByRole("combobox", { name: "Etiquetas" });
     // Parado e vazio, cabe ao lado dos chips: não quebra a linha sozinho.
-    expect(input).toHaveClass("min-w-4");
+    expect(input).toHaveClass("flex-[1_1_0px]");
 
     await userEvent.type(input, "a");
-    expect(input).toHaveClass("min-w-16");
+    expect(input).toHaveClass("flex-[1_1_4rem]");
   });
 
   it("Backspace no campo vazio tira o último chip", async () => {
