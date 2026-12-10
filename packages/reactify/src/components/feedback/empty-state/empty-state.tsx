@@ -1,20 +1,10 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
 
-import { ActionButton, type IdlessAction } from "../../actions/action-bar/action-button";
-import { useInsideCard } from "../../content/card/card-context";
-import type { ClassNames, StateAttribute } from "../../../lib/customization";
-import { headingTag } from "../../../lib/heading";
-import { IconSlot } from "../../../lib/icon-slot";
-import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
-import { cn } from "../../../lib/utils";
+import type { ActionButtonSlotProps, IdlessAction } from "../../actions/action-bar/action-button";
+import type { ClassNames, SlotProps, StateAttribute } from "../../../lib/customization";
+import type { KitCommonProps } from "../../../lib/kit-defaults";
 import type { HeadingLevel } from "../../../foundations/vocabulary";
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-} from "../../../primitives/empty";
+import { EmptyStateView } from "./empty-state-view";
 
 /** A ação do vazio é uma `ActionConfig`; o `id` não serve (só há uma ação). */
 export type EmptyAction = IdlessAction;
@@ -39,6 +29,12 @@ export const emptyStateStates = [
   },
 ] as const satisfies readonly StateAttribute<EmptyStatePart>[];
 
+/** As subpeças do kit que o EmptyState desenha, para o `slotProps`. */
+export interface EmptyStateSlotProps {
+  /** O botão da ação (e o "Tentar de novo" do erro do `QueryState`). */
+  action: ActionButtonSlotProps;
+}
+
 /**
  * As props do EmptyState. As nativas de `div` (`id`, `role`, `data-*`,
  * eventos, `ref`) vão à raiz.
@@ -47,7 +43,7 @@ export interface EmptyStateProps
   extends Omit<ComponentPropsWithRef<"div">, "title" | "children">, KitCommonProps {
   /** Ícone ou ilustração acima do título. Decorativo. */
   icon?: ReactNode;
-  /** O que falta ("Nenhum pedido hoje"). */
+  /** O que falta ("Nenhum pedido hoje"). `null` não desenha o título. */
   title: ReactNode;
   /** Por quê e o que fazer. Vai num `div`: aceita bloco (lista, link). */
   description?: ReactNode;
@@ -65,17 +61,18 @@ export interface EmptyStateProps
   headingLevel?: HeadingLevel;
   /** Classes por parte (`emptyStateParts`); `content` é a faixa da ação e do conteúdo extra. */
   classNames?: ClassNames<EmptyStatePart>;
+  /**
+   * Props das subpeças (`EmptyStateSlotProps`), somadas às do kit: o botão da
+   * ação (`action`: `variant`, `color`, `rounded`, `className`, `classNames`).
+   * Numa instância ou em todas, pela chave `EmptyState` do `KitDefaults`.
+   *
+   * @example
+   * <EmptyState title="Nenhum pedido" action={novo} slotProps={{ action: { variant: "tonal" } }} />
+   */
+  slotProps?: SlotProps<EmptyStateSlotProps>;
   /** Conteúdo extra abaixo da ação (um link de ajuda, um segundo botão). */
   children?: ReactNode;
 }
-
-// Sem fio, o vazio não precisa de recuo lateral (dentro de um `Card`, o corpo
-// já recua) e encolhe a altura; com fio, o quadro respira, menos no celular.
-const frameClass: Record<EmptyFrame, string> = {
-  none: "border-0 px-0 py-6 sm:py-8",
-  solid: "border border-solid px-6 py-10 sm:p-12",
-  dashed: "border border-dashed px-6 py-10 sm:p-12",
-};
 
 /**
  * Estado vazio fora de uma busca: o que falta, por quê e a ação que resolve.
@@ -94,68 +91,11 @@ const frameClass: Record<EmptyFrame, string> = {
  *   headingLevel={2}
  * />
  *
- * Sem papel próprio: o vazio não interrompe o leitor de tela. Quem desenha um
+ * A raiz é contêiner: o recuo segue a largura do próprio vazio (`@kit-sm`),
+ * não a da tela. Sem papel próprio: o vazio não interrompe o leitor de tela. Quem desenha um
  * erro passa `role="alert"`. A moldura em vigor sai em `data-frame`
  * (`emptyStateStates`).
  */
-export function EmptyState(allProps: EmptyStateProps) {
-  const insideCard = useInsideCard();
-  const {
-    icon,
-    title,
-    description,
-    action,
-    frame: ownFrame,
-    headingLevel,
-    className,
-    classNames,
-    children,
-    ...native
-  } = useKitDefaults("EmptyState", allProps);
-  const frame = ownFrame ?? (insideCard ? "none" : "solid");
-  const Title = headingLevel ? headingTag(headingLevel) : "div";
-  const showAction = action !== undefined && action.show !== false;
-  return (
-    <Empty
-      data-slot="empty-state"
-      data-frame={frame}
-      {...native}
-      className={cn("motion-fade-in", frameClass[frame], className)}
-    >
-      <EmptyHeader data-slot="empty-state-header">
-        {icon != null && (
-          <EmptyMedia data-slot="empty-state-icon" variant="icon" className={classNames?.icon}>
-            <IconSlot className="[&_svg:not([class*='size-'])]:size-6">{icon}</IconSlot>
-          </EmptyMedia>
-        )}
-        <Title
-          data-slot="empty-state-title"
-          className={cn("text-title text-balance text-foreground", classNames?.title)}
-        >
-          {title}
-        </Title>
-        {description != null && (
-          <EmptyDescription
-            data-slot="empty-state-description"
-            className={cn("text-meta text-pretty", classNames?.description)}
-          >
-            {description}
-          </EmptyDescription>
-        )}
-      </EmptyHeader>
-      {(showAction || children != null) && (
-        <EmptyContent data-slot="empty-state-content" className={classNames?.content}>
-          {showAction && (
-            <ActionButton
-              action={action}
-              variant="flat"
-              color={action.destructive ? "destructive" : "primary"}
-              className={classNames?.action}
-            />
-          )}
-          {children}
-        </EmptyContent>
-      )}
-    </Empty>
-  );
+export function EmptyState(props: EmptyStateProps) {
+  return <EmptyStateView {...props} rootSlot="empty-state" />;
 }

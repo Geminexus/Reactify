@@ -7,14 +7,9 @@ import {
 } from "react";
 
 import { ActionButton } from "../../actions/action-bar/action-button";
-import { Button } from "../../actions/button/button";
 import { Alert } from "../alert/alert";
-import {
-  EmptyState,
-  type EmptyAction,
-  type EmptyFrame,
-  type EmptyStateProps,
-} from "../empty-state/empty-state";
+import type { EmptyAction, EmptyFrame, EmptyStateProps } from "../empty-state/empty-state";
+import { EmptyStateView } from "../empty-state/empty-state-view";
 import { Skeleton, type SkeletonProps } from "../skeleton/skeleton";
 import { LoadingRegion } from "../skeleton/loading-region";
 import type { DataStateInput } from "../../../lib/data-state";
@@ -50,21 +45,29 @@ export type { EmptyAction, EmptyFrame } from "../empty-state/empty-state";
 export type EmptyConfig = Pick<EmptyStateProps, "icon" | "title" | "description" | "action">;
 
 /**
- * O que o erro mostra, por cima do padrão do tipo da falha (`ErrorKind`). O
- * que ficar de fora segue o padrão.
+ * O que o erro mostra, por cima do padrão do tipo da falha (`ErrorKind`). Cada
+ * campo `undefined` (ou de fora) segue o padrão; `null` tira a parte.
  */
 export interface ErrorStateConfig {
-  /** Título; padrão, o do tipo ("Sem conexão", "Não foi possível carregar"). */
+  /** Título; padrão, o do tipo ("Sem conexão", "Não foi possível carregar"). `null` tira. */
   title?: ReactNode;
-  /** Por quê e o que fazer; vence o `detail` do servidor e a dica do tipo. */
+  /** Por quê e o que fazer; vence o `detail` do servidor e a dica do tipo. `null` tira. */
   hint?: ReactNode;
-  /** Ícone; padrão, o do tipo (dos `icons` do `KitProvider`). */
+  /** Ícone; padrão, o do tipo (dos `icons` do `KitProvider`). `null` tira. */
   icon?: ReactNode;
-  /** Troca o "Tentar de novo" (uma `ActionConfig` sem `id`); `null` tira a ação. */
+  /**
+   * Troca o "Tentar de novo" (uma `ActionConfig` sem `id`); `null` tira a ação,
+   * e a de `show: false` conta como ausente (o "Tentar de novo" volta).
+   */
   action?: EmptyAction | null;
 }
 
-/** A falha já lida, para o `error` em função decidir por tipo. */
+/**
+ * A falha já lida, para o `error` em função decidir por tipo. A função devolve
+ * um `ErrorStateConfig`: `undefined` num campo fica no padrão do tipo, `null`
+ * tira a parte (`{ title: null }` some com o título, `{ action: null }` com a
+ * ação), e uma `action` de `show: false` devolve o "Tentar de novo".
+ */
 export interface ErrorInfo {
   /** O tipo da falha (`errorKind`). */
   kind: ErrorKind;
@@ -189,21 +192,27 @@ export const queryStateStates = [
     when: "Nova busca em andamento com o conteúdo em tela (`isFetching`).",
   },
   {
-    part: "state",
+    part: "root",
     attr: "data-error-kind",
     values: ["offline", "network", "server", "unauthorized", "forbidden", "notFound", "unknown"],
-    when: "O tipo da falha (`errorKind`), no erro e no sem acesso.",
+    when: "O tipo da falha (`errorKind`), na raiz do erro e do sem acesso: o quadro, o invólucro do erro com o dado antigo em tela e o do estado desenhado por slot.",
   },
   {
     part: "state",
     attr: "data-frame",
     values: ["none", "solid", "dashed"],
-    when: "A moldura em vigor do vazio e do erro (ver `EmptyState.frame`).",
+    when: "A moldura em vigor do quadro do vazio e do erro (ver `EmptyState.frame`). Não sai no erro com o dado antigo em tela (o aviso não é quadro) nem no estado desenhado por slot.",
   },
 ] as const satisfies readonly StateAttribute<QueryStatePart>[];
 
 type QueryStateStatus = (typeof queryStateStates)[0]["values"][number];
 type RootProps = Omit<ComponentPropsWithRef<"div">, "children" | "className">;
+
+// Uma ação só no erro, de quem for (o "Tentar de novo" ou a do app): contorno
+// neutro. O erro já pede atenção pelo ícone e pelo `role="alert"`; o azul
+// cheio fica para a ação que cria algo (o vazio), e o aviso com o dado em tela
+// usa o mesmo peso.
+const errorActionLook = { variant: "outlined", color: "neutral" } as const;
 
 /** O padrão de um tipo de falha: título, dica, ícone e se tentar de novo ajuda. */
 interface KindView {
@@ -304,29 +313,6 @@ function DefaultSkeleton({ className, ...props }: RootProps & { className?: stri
   );
 }
 
-function RetryButton({
-  refetch,
-  size,
-  className,
-}: {
-  refetch: () => unknown;
-  size?: "sm";
-  className?: string;
-}) {
-  const { messages } = useKit();
-  return (
-    <Button
-      variant="outlined"
-      color="neutral"
-      size={size}
-      className={className}
-      onClick={() => void refetch()}
-    >
-      {messages.retry}
-    </Button>
-  );
-}
-
 // O estado desenhado por slot fica sempre num invólucro com o `data-status`, a
 // classe do `hide` e as props nativas; `contents` não cria caixa, então o
 // layout não muda.
@@ -336,6 +322,7 @@ function withSlotRoot(
   native: RootProps,
   status: QueryStateStatus,
   node: ReactNode,
+  kind?: ErrorKind,
 ): ReactNode {
   if (slot === undefined || node == null) return node;
   return (
@@ -343,6 +330,7 @@ function withSlotRoot(
       {...native}
       data-slot="query-state"
       data-status={status}
+      data-error-kind={kind}
       className={cn("contents", hidden)}
     >
       {node}
@@ -412,8 +400,8 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
   // slot (que não recebe `className`), a um invólucro.
   const hidden = useHideFromDefaults("QueryState", allProps.hide);
   const className = cn(ownClassName, hidden) || undefined;
-  const bySlot = (slot: unknown, status: QueryStateStatus, node: ReactNode) =>
-    withSlotRoot(slot, hidden, native, status, node);
+  const bySlot = (slot: unknown, status: QueryStateStatus, node: ReactNode, kind?: ErrorKind) =>
+    withSlotRoot(slot, hidden, native, status, node, kind);
   // A raiz de cada estado: as props nativas, o `data-slot` e o estado.
   const root = (status: QueryStateStatus) =>
     ({ ...native, "data-slot": "query-state", "data-status": status }) as RootProps;
@@ -484,17 +472,27 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
     const info: ErrorInfo = { kind, error, status: errorStatus(error), detail };
     const custom = typeof errorConfig === "function" ? errorConfig(info) : errorConfig;
     const base = kindView(kind, messages, icons, errorMessage ?? messages.loadError);
-    const title = custom?.title ?? base.title;
-    const hint = custom?.hint ?? detail ?? base.hint;
-    // A ação do app vence o "Tentar de novo"; `null` tira as duas.
-    const action = custom?.action ?? undefined;
-    const retry =
-      custom?.action === undefined && base.retry && refetch !== undefined ? refetch : undefined;
+    // `undefined` fica no padrão; `null` tira a parte.
+    const title = custom?.title !== undefined ? custom.title : base.title;
+    const hint = custom?.hint !== undefined ? custom.hint : (detail ?? base.hint);
+    const icon = custom?.icon !== undefined ? custom.icon : base.icon;
+    // A ação do app à vista vence o "Tentar de novo"; `null` tira as duas, e a
+    // de `show: false` conta como ausente.
+    const appAction = custom?.action && custom.action.show !== false ? custom.action : undefined;
+    const retryAction: EmptyAction | undefined =
+      custom?.action !== null && base.retry && refetch !== undefined
+        ? { label: messages.retry, onSelect: () => void refetch() }
+        : undefined;
+    const action = appAction ?? retryAction;
     const forbidden = kind === "forbidden";
     // Refetch em segundo plano que falhou: o dado antigo continua em tela, com aviso.
     if (data !== undefined && !forbidden) {
       return (
-        <div {...root("error")} className={cn("flex flex-col gap-3", className)}>
+        <div
+          {...root("error")}
+          data-error-kind={kind}
+          className={cn("flex flex-col gap-3", className)}
+        >
           <Alert
             tone="danger"
             title={title}
@@ -504,17 +502,13 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
             {hasContent(hint) && (
               <div className={cn(inheritTextClass, classNames?.description)}>{hint}</div>
             )}
-            {action && action.show !== false && (
+            {action && (
               <ActionButton
                 action={action}
-                variant="outlined"
-                color="neutral"
+                {...errorActionLook}
                 size="sm"
                 className={cn("mt-2", classNames?.action)}
               />
-            )}
-            {retry && (
-              <RetryButton refetch={retry} size="sm" className={cn("mt-2", classNames?.action)} />
             )}
           </Alert>
           {children(data)}
@@ -523,12 +517,14 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
     }
     const statusName = forbidden ? "forbidden" : "error";
     const view = () => (
-      <EmptyState
+      <EmptyStateView
         {...root(statusName)}
         {...stateProps}
+        rootSlot="query-state"
+        actionLook={errorActionLook}
         data-error-kind={kind}
         role="alert"
-        icon={custom?.icon ?? base.icon}
+        icon={icon}
         title={title}
         description={hint}
         action={action}
@@ -541,18 +537,22 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
           description: classNames?.description,
           action: classNames?.action,
         }}
-      >
-        {retry && <RetryButton refetch={retry} className={classNames?.action} />}
-      </EmptyState>
+      />
     );
     // O 403 tem slot próprio, que vence o `error`.
     if (forbidden) {
-      return bySlot(slots?.forbidden, "forbidden", renderSlot(slots?.forbidden, { error }, view));
+      return bySlot(
+        slots?.forbidden,
+        "forbidden",
+        renderSlot(slots?.forbidden, { error }, view),
+        kind,
+      );
     }
     return bySlot(
       slots?.error,
       "error",
       renderSlot(slots?.error, { error, detail, refetch, kind }, view),
+      kind,
     );
   }
 
@@ -563,10 +563,11 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
       slots?.empty,
       "empty",
       renderSlot(slots?.empty, { config }, () => (
-        <EmptyState
+        <EmptyStateView
           {...root("empty")}
           {...stateProps}
           {...config}
+          rootSlot="query-state"
           classNames={{
             icon: classNames?.icon,
             title: classNames?.title,

@@ -639,3 +639,105 @@ describe("QueryState título e moldura", () => {
     expect(hint.className).not.toMatch(/inherit/);
   });
 });
+
+describe("QueryState fix 1", () => {
+  it("o erro com dado em tela leva o data-error-kind", () => {
+    render(
+      <QueryState
+        data-testid="raiz"
+        query={{ status: "error", error: { status: 503 }, data: ["PED-1"] }}
+      >
+        {(ids) => <p>{ids[0]}</p>}
+      </QueryState>,
+    );
+    expect(screen.getByTestId("raiz")).toHaveAttribute("data-error-kind", "server");
+  });
+
+  it("o erro e o sem acesso desenhados por slot levam o data-error-kind", () => {
+    render(
+      <>
+        <QueryState
+          data-testid="erro"
+          query={{ status: "error", error: { status: 404 } }}
+          slots={{ error: <p>Falhou</p> }}
+        >
+          {() => null}
+        </QueryState>
+        <QueryState
+          data-testid="sem-acesso"
+          query={{ status: "error", error: { status: 403 } }}
+          slots={{ forbidden: <p>Peça acesso</p> }}
+        >
+          {() => null}
+        </QueryState>
+      </>,
+    );
+    expect(screen.getByTestId("erro")).toHaveAttribute("data-error-kind", "notFound");
+    expect(screen.getByTestId("sem-acesso")).toHaveAttribute("data-error-kind", "forbidden");
+  });
+
+  it("null em title, hint e icon do error tira a parte", () => {
+    render(
+      <QueryState
+        data-testid="raiz"
+        query={{ status: "error", error: { status: 503 } }}
+        error={{ title: null, hint: null, icon: null }}
+      >
+        {() => null}
+      </QueryState>,
+    );
+    const root = screen.getByTestId("raiz");
+    expect(root.querySelector("[data-slot=empty-state-title]")).toBeNull();
+    expect(root.querySelector("[data-slot=empty-state-description]")).toBeNull();
+    expect(root.querySelector("[data-slot=empty-state-icon]")).toBeNull();
+  });
+
+  it("ação do app com show: false devolve o Tentar de novo", () => {
+    render(
+      <QueryState
+        query={{ status: "error", error: { status: 503 }, refetch: vi.fn() }}
+        error={{ action: { label: "Abrir chamado", href: "/chamados", show: false } }}
+      >
+        {() => null}
+      </QueryState>,
+    );
+    expect(screen.queryByRole("link", { name: "Abrir chamado" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Tentar de novo" })).toBeInTheDocument();
+  });
+
+  it("a chave EmptyState do KitDefaults vale no vazio e no erro do QueryState", () => {
+    render(
+      <KitDefaults value={{ EmptyState: { frame: "dashed", headingLevel: 2 } }}>
+        <QueryState data-testid="vazio" query={{ status: "success", data: [] as string[] }}>
+          {() => null}
+        </QueryState>
+        <QueryState data-testid="erro" query={{ status: "error", error: { status: 500 } }}>
+          {() => null}
+        </QueryState>
+      </KitDefaults>,
+    );
+    expect(screen.getByTestId("vazio")).toHaveAttribute("data-frame", "dashed");
+    expect(screen.getByTestId("erro")).toHaveAttribute("data-frame", "dashed");
+    expect(screen.getByRole("heading", { level: 2, name: "Nenhum item" })).toBeVisible();
+  });
+
+  it("a ação do app e o Tentar de novo têm o mesmo peso no erro", () => {
+    render(
+      <>
+        <QueryState query={{ status: "error", error: { status: 500 }, refetch: vi.fn() }}>
+          {() => null}
+        </QueryState>
+        <QueryState
+          query={{ status: "error", error: { status: 401 } }}
+          error={{ action: { label: "Entrar", onSelect: vi.fn() } }}
+        >
+          {() => null}
+        </QueryState>
+      </>,
+    );
+    const retry = screen.getByRole("button", { name: "Tentar de novo" });
+    const login = screen.getByRole("button", { name: "Entrar" });
+    expect(login.getAttribute("data-variant")).toBe(retry.getAttribute("data-variant"));
+    expect(login.getAttribute("data-color")).toBe(retry.getAttribute("data-color"));
+  });
+});

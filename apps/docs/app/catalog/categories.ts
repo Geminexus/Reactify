@@ -89,6 +89,7 @@ export const componentCategories: Readonly<Record<string, ComponentGroupId>> = {
   // Feedback.
   Alert: "feedback",
   Progress: "feedback",
+  EmptyState: "feedback",
   QueryState: "feedback",
   Skeleton: "feedback",
   Toaster: "feedback",

@@ -13,9 +13,10 @@ describePieceContract({
   subpieceSlots: ["button"],
   // O `EmptyMedia` do primitivo marca a variante do ícone, fora do nosso estado.
   internalAttrs: ["data-variant"],
-  // A coluna do primitivo em volta do ícone, do título e da descrição: sem
-  // classe própria (as partes de dentro já a cobrem).
-  internalSlots: ["empty-state-header"],
+  // O corpo (o `Empty` do primitivo, com o recuo que segue a raiz-contêiner)
+  // e a coluna em volta do ícone, do título e da descrição: sem classe
+  // própria (a raiz e as partes de dentro já os cobrem).
+  internalSlots: ["empty-state-body", "empty-state-header"],
   render: (probe) => (
     <EmptyState
       {...probe}

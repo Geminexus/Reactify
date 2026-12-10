@@ -73,3 +73,47 @@ describe("EmptyState", () => {
     expect(action.compareDocumentPosition(help) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
+
+describe("EmptyState fix 1", () => {
+  it("o data-slot e o data-frame da raiz não saem das props nativas", () => {
+    render(
+      <EmptyState
+        data-testid="raiz"
+        title="Nenhum cliente"
+        frame="dashed"
+        {...{ "data-slot": "outro", "data-frame": "solid" }}
+      />,
+    );
+    const root = screen.getByTestId("raiz");
+    expect(root).toHaveAttribute("data-slot", "empty-state");
+    expect(root).toHaveAttribute("data-frame", "dashed");
+  });
+
+  it("slotProps.action muda o botão numa instância e pelo KitDefaults", () => {
+    render(
+      <>
+        <EmptyState
+          title="Nenhum pedido"
+          action={{ label: "Novo pedido", onSelect: () => {} }}
+          slotProps={{ action: { color: "neutral", variant: "outlined" } }}
+        />
+        <KitDefaults value={{ EmptyState: { slotProps: { action: { color: "neutral" } } } }}>
+          <EmptyState title="Nenhuma entrega" action={{ label: "Agendar", onSelect: () => {} }} />
+        </KitDefaults>
+      </>,
+    );
+    expect(screen.getByRole("button", { name: "Novo pedido" })).toHaveAttribute(
+      "data-color",
+      "neutral",
+    );
+    expect(screen.getByRole("button", { name: "Agendar" })).toHaveAttribute(
+      "data-color",
+      "neutral",
+    );
+  });
+
+  it("título null não desenha o elemento do título", () => {
+    render(<EmptyState data-testid="raiz" title={null} description="Sem filtros aplicados." />);
+    expect(screen.getByTestId("raiz").querySelector("[data-slot=empty-state-title]")).toBeNull();
+  });
+});
