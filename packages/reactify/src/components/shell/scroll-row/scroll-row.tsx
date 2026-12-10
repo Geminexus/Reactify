@@ -2,7 +2,6 @@ import {
   useCallback,
   useId,
   useMemo,
-  useRef,
   useState,
   type ComponentProps,
   type CSSProperties,
@@ -15,6 +14,7 @@ import {
   resolvePartClass,
   type ClassNames,
   type SlotProps,
+  type Slots,
   type StateAttribute,
 } from "../../../lib/customization";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
@@ -31,7 +31,12 @@ import {
   type ScrollRowArrows,
 } from "./scroll-row.styles";
 import { readEntries, warnUnreachable, warnUsage } from "./scroll-row-item";
-import { ScrollRowArrow, ScrollRowItemView, useScrollRowClasses } from "./scroll-row-parts";
+import {
+  ScrollRowArrow,
+  ScrollRowItemView,
+  usePointerFocus,
+  useScrollRowClasses,
+} from "./scroll-row-parts";
 import { useActiveItem } from "./use-active-item";
 import { useDragScroll } from "./use-drag-scroll";
 import { useRovingItems } from "./use-roving-items";
@@ -174,6 +179,31 @@ export interface ScrollRowProps
    * <ScrollRow label="Capas" slotProps={{ scrollButton: { variant: "flat", color: "primary" } }}>…</ScrollRow>
    */
   slotProps?: SlotProps<ScrollRowSlotProps>;
+  /**
+   * Conteúdo trocável por parte: `scrollButton` desenha cada seta
+   * (`ScrollRowScrollButtonSlot`), com `renderDefault` para embrulhar a do
+   * kit. Aplique o `className` recebido para manter a posição e o modo
+   * (`arrows`), e chame `scroll` no clique.
+   *
+   * @example
+   * slots={{ scrollButton: ({ side, scroll, className, atEdge }) => <MinhaSeta lado={side} className={className} disabled={atEdge} onClick={scroll} /> }}
+   */
+  slots?: Slots<{ scrollButton: ScrollRowScrollButtonSlot }>;
+}
+
+/** As variáveis do slot `scrollButton` (cada seta). */
+export interface ScrollRowScrollButtonSlot {
+  side: "start" | "end";
+  /** Na ponta: nada a rolar desse lado (`aria-disabled` na seta do kit). */
+  atEdge: boolean;
+  /** O nome acessível da seta ("Itens anteriores", "Próximos itens"). */
+  label: string;
+  /** O id da viewport, para o `aria-controls`. */
+  controls: string;
+  /** Posição sobre a ponta e visibilidade por `arrows`. */
+  className: string;
+  /** Rola um passo (`step`) para este lado; sem efeito na ponta. */
+  scroll: () => void;
 }
 
 /**
@@ -236,6 +266,7 @@ export function ScrollRow(allProps: ScrollRowProps) {
     className,
     classNames,
     slotProps,
+    slots,
     ...rest
   } = useKitDefaults("ScrollRow", allProps, {
     arrows: "auto",
@@ -284,7 +315,7 @@ export function ScrollRow(allProps: ScrollRowProps) {
     (entry) => entry.props.value !== undefined && entry.props.value === value,
   );
   const align = centerActive ? "center" : "nearest";
-  useActiveItem({ viewport, list, selectable, selectedIndex, contentKey, reveal, align });
+  useActiveItem({ viewport, list, selectable, selectedIndex, reveal, align });
 
   // Foco itinerante, só com seleção: a parada no marcado ou no primeiro habilitado.
   const skipKey = entries.map((entry) => (entry.props.disabled === true ? "1" : "0")).join("");
@@ -292,12 +323,7 @@ export function ScrollRow(allProps: ScrollRowProps) {
   const stopIndex = selectedIndex >= 0 ? selectedIndex : Math.max(0, skip.indexOf(false));
   const onListKeyDown = useRovingItems(list, { enabled: selectable, stopIndex, skip });
 
-  // O foco que chega pelo teclado traz o item à vista (o do mouse já está à vista).
-  const pointerFocus = useRef(false);
-  const onListPointerDown = () => {
-    pointerFocus.current = true;
-    setTimeout(() => (pointerFocus.current = false));
-  };
+  const pointerFocus = usePointerFocus();
 
   const state = {
     overflow: overflows,
@@ -319,6 +345,7 @@ export function ScrollRow(allProps: ScrollRowProps) {
       atEdge={side === "start" ? !edges.start : !edges.end}
       modeClass={arrowClass}
       slotProps={slotProps?.scrollButton}
+      slot={slots?.scrollButton}
       partClass={resolvePartClass(classNames?.scrollButton, { ...state, side })}
       onStep={() => scrollStep(side === "start" ? "previous" : "next", step)}
     />
@@ -350,13 +377,15 @@ export function ScrollRow(allProps: ScrollRowProps) {
           resolvePartClass(classNames?.viewport, state),
         )}
       >
+        {/* `role="list"`: sem marcador (`list-style: none`), o Safari tira o papel do `ul`. */}
         <ul
           ref={setList}
+          role="list"
           aria-label={label}
           data-slot="scroll-row-list"
           className={cn(listClass, gapClasses, resolvePartClass(classNames?.list, state))}
           onKeyDown={onListKeyDown}
-          onPointerDownCapture={onListPointerDown}
+          onPointerDownCapture={pointerFocus.onPointerDown}
         >
           {entries.map((entry, index) => (
             <ScrollRowItemView
@@ -369,7 +398,7 @@ export function ScrollRow(allProps: ScrollRowProps) {
               state={state}
               reveal={reveal}
               onSelect={setValue}
-              pointerFocus={() => pointerFocus.current}
+              pointerFocus={pointerFocus.fromPointer}
             />
           ))}
         </ul>

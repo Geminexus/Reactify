@@ -133,11 +133,47 @@ describe("ScrollRow", () => {
     expect(scrollBy).toHaveBeenLastCalledWith({ left: 360 });
   });
 
+  it('step="item" traz só o próximo item cortado inteiro à vista', () => {
+    render(
+      <ScrollRow label="Categorias" step="item">
+        {chipItems()}
+      </ScrollRow>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Próximos itens" }));
+    // O item 3 (360–460) acaba 60px depois da vista (400).
+    expect(scrollBy).toHaveBeenLastCalledWith({ left: 60 });
+  });
+
   it("em RTL, Próximos itens rola no sentido da leitura (para a esquerda)", () => {
     rtl = true;
     render(<ScrollRow label="Categorias">{chipItems()}</ScrollRow>);
     fireEvent.click(screen.getByRole("button", { name: "Próximos itens" }));
     expect(scrollBy).toHaveBeenLastCalledWith({ left: -360 });
+  });
+
+  it("o slot scrollButton troca o desenho da seta e mantém o passo do kit", () => {
+    render(
+      <ScrollRow
+        label="Categorias"
+        slots={{
+          scrollButton: ({ side, label, scroll }, renderDefault) =>
+            side === "end" ? (
+              <button type="button" onClick={scroll}>
+                Ver mais
+              </button>
+            ) : (
+              <span data-testid="seta-inicio">{renderDefault()}</span>
+            ),
+        }}
+      >
+        {chipItems()}
+      </ScrollRow>,
+    );
+    expect(screen.getByTestId("seta-inicio")).toContainElement(
+      screen.getByRole("button", { name: "Itens anteriores" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Ver mais" }));
+    expect(scrollBy).toHaveBeenLastCalledWith({ left: 360 });
   });
 
   it("a seta desabilitada na ponta não rola", () => {
@@ -246,6 +282,56 @@ describe("ScrollRow", () => {
       expect(scrollBy).toHaveBeenLastCalledWith({ left: 180, behavior: "instant" });
     });
 
+    it("sem seleção, o aria-current movido num rerender traz o novo ativo à vista", () => {
+      const sections = ["Pedidos", "Clientes", "Produtos", "Faturas", "Entregas"];
+      const row = (current: string) => (
+        <ScrollRow label="Seções">
+          {sections.map((name, index) => (
+            <ScrollRowItem key={name} data-index={index}>
+              <a href={`/${name}`} aria-current={name === current ? "page" : undefined}>
+                {name}
+              </a>
+            </ScrollRowItem>
+          ))}
+        </ScrollRow>
+      );
+      const { rerender } = render(row("Pedidos"));
+      scrollBy.mockClear();
+      rerender(row("Entregas"));
+      // Entregas (480–580) entra à vista pelo fim, com a rolagem suave do CSS.
+      expect(scrollBy).toHaveBeenLastCalledWith({ left: 180 });
+    });
+
+    it("itens acrescentados não desfazem a rolagem manual (o ativo não muda)", () => {
+      const more = [
+        { id: "luvas", name: "Luvas" },
+        { id: "cintos", name: "Cintos" },
+      ];
+      const { rerender } = render(
+        <ScrollRow label="Categorias" defaultValue="meias" centerActive>
+          {chipItems()}
+        </ScrollRow>,
+      );
+      scrollBy.mockClear();
+      rerender(
+        <ScrollRow label="Categorias" defaultValue="meias" centerActive>
+          {[
+            ...chipItems(),
+            ...more.map((item) => (
+              <ScrollRowItem key={item.id} value={item.id}>
+                {({ selected, select }) => (
+                  <button type="button" aria-pressed={selected} onClick={select}>
+                    {item.name}
+                  </button>
+                )}
+              </ScrollRowItem>
+            )),
+          ]}
+        </ScrollRow>,
+      );
+      expect(scrollBy).not.toHaveBeenCalled();
+    });
+
     it("centerActive: o clique num item o centraliza", () => {
       render(
         <ScrollRow label="Categorias" centerActive>
@@ -301,6 +387,26 @@ describe("ScrollRow", () => {
       act(() => first.focus());
       fireEvent.keyDown(first, { key: "ArrowLeft" });
       expect(screen.getByRole("button", { name: "Sapatos" })).toHaveFocus();
+    });
+
+    it("ao perder a seleção, os controles voltam ao tabIndex de antes", () => {
+      const row = (withValues: boolean) => (
+        <ScrollRow label="Tamanhos">
+          {["P", "M", "G"].map((size) => (
+            <ScrollRowItem key={size} value={withValues ? size : undefined}>
+              {({ selected, select }) => (
+                <button type="button" aria-pressed={selected} onClick={select}>
+                  {size}
+                </button>
+              )}
+            </ScrollRowItem>
+          ))}
+        </ScrollRow>
+      );
+      const { rerender } = render(row(true));
+      expect(screen.getByRole("button", { name: "M" })).toHaveAttribute("tabindex", "-1");
+      rerender(row(false));
+      expect(screen.getByRole("button", { name: "M" })).not.toHaveAttribute("tabindex");
     });
 
     it("sem seleção, o Tab é o nativo (o kit não mexe no tabIndex)", () => {

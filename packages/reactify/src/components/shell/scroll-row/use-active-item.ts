@@ -12,8 +12,6 @@ export interface ActiveItemOptions {
   selectable: boolean;
   /** O índice do item marcado (-1: nenhum). */
   selectedIndex: number;
-  /** Muda quando os itens mudam: refaz a busca do ativo. */
-  contentKey: string;
   reveal: ScrollRegion["reveal"];
   /** `center` com `centerActive`; senão, `nearest`. */
   align: "nearest" | "center";
@@ -22,31 +20,38 @@ export interface ActiveItemOptions {
 /**
  * O item ativo da `ScrollRow` entra à vista: o marcado ou, sem seleção, o que
  * tem o link da página atual (`aria-current`), achado pela rota sem id do
- * app. Na montagem, sem animação; a cada troca, suave; quando a largura da
- * viewport muda (só a largura: a rolagem manual não é desfeita), sem
- * animação. Em dev, avisa o item marcado sem estado anunciado.
+ * app. Só rola quando o ativo muda (outro elemento): `instant` na primeira
+ * vez que há ativo, suave depois. Mudar os itens sem mudar o ativo (carregar
+ * mais, filtrar) não rola: a rolagem manual não é desfeita. Quando a largura
+ * da viewport muda (só a largura), o ativo volta à vista, sem animação. Em
+ * dev, avisa o item marcado sem estado anunciado.
  *
  * Interno da `ScrollRow`.
  */
 export function useActiveItem(options: ActiveItemOptions) {
-  const { viewport, list, selectable, selectedIndex, contentKey, reveal, align } = options;
+  const { viewport, list, selectable, selectedIndex, reveal, align } = options;
 
-  // O `contentKey` refaz a busca quando os itens mudam.
+  // Lê o DOM do commit: o `aria-current` muda sem mudar nenhuma prop da fileira.
   const findActive = useCallback((): Element | undefined => {
     if (!list) return undefined;
     const items = Array.from(list.children);
     if (selectable) return selectedIndex >= 0 ? items[selectedIndex] : undefined;
     return items.find((item) => item.querySelector(CURRENT_LINK) !== null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [list, selectable, selectedIndex, contentKey]);
+  }, [list, selectable, selectedIndex]);
 
-  const revealedOnce = useRef(false);
+  // A cada commit, compara o ativo com o anterior (pelo elemento): o mesmo
+  // `li` com itens novos em volta não rola.
+  const previous = useRef<Element | null>(null);
+  const hadActive = useRef(false);
   useLayoutEffect(() => {
     if (!viewport || !list) return;
-    const active = findActive();
-    if (active) reveal(active, { align, instant: !revealedOnce.current });
-    revealedOnce.current = true;
-  }, [viewport, list, findActive, reveal, align]);
+    const active = findActive() ?? null;
+    if (active === previous.current) return;
+    previous.current = active;
+    if (!active) return;
+    reveal(active, { align, instant: !hadActive.current });
+    hadActive.current = true;
+  });
 
   useEffect(() => {
     if (!viewport) return;
@@ -63,7 +68,7 @@ export function useActiveItem(options: ActiveItemOptions) {
 
   // O item marcado sem estado anunciado: o leitor de tela não saberia qual é.
   useEffect(() => {
-    if (!selectable) return;
+    if (process.env.NODE_ENV === "production" || !selectable) return;
     const active = findActive();
     if (active && active.querySelector(ANNOUNCED_STATE) === null) {
       warnOnce(
