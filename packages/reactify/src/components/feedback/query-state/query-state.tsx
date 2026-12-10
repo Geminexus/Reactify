@@ -274,6 +274,104 @@ function kindView(
   }
 }
 
+// O erro resolvido: o padrão do tipo da falha (`kindView`) com o que o app
+// pede por cima (`error`). `undefined` fica no padrão; `null` tira a parte. A
+// ação do app à vista vence o "Tentar de novo"; `null` tira as duas, e a de
+// `show: false` conta como ausente.
+function resolveErrorView(
+  error: unknown,
+  config: QueryStateProps<unknown>["error"],
+  options: {
+    messages: KitMessages;
+    icons: KitIcons;
+    genericTitle: string;
+    refetch?: () => unknown;
+  },
+) {
+  const { messages, icons, genericTitle, refetch } = options;
+  const kind = errorKind(error);
+  const detail = errorDetail(error);
+  const info: ErrorInfo = { kind, error, status: errorStatus(error), detail };
+  const custom = typeof config === "function" ? config(info) : config;
+  const base = kindView(kind, messages, icons, genericTitle);
+  const appAction = custom?.action && custom.action.show !== false ? custom.action : undefined;
+  const retryAction: EmptyAction | undefined =
+    custom?.action !== null && base.retry && refetch !== undefined
+      ? { label: messages.retry, onSelect: () => void refetch() }
+      : undefined;
+  return {
+    kind,
+    detail,
+    title: custom?.title !== undefined ? custom.title : base.title,
+    hint: custom?.hint !== undefined ? custom.hint : (detail ?? base.hint),
+    icon: custom?.icon !== undefined ? custom.icon : base.icon,
+    action: appAction ?? retryAction,
+    forbidden: kind === "forbidden",
+    // O ícone padrão de perigo sai em cor destrutiva; o do app, como veio.
+    dangerIcon: base.danger && custom?.icon === undefined,
+  };
+}
+
+// O aviso do erro com o dado antigo em tela (a nova busca falhou): o `Alert`
+// com a dica e a ação, no mesmo peso da ação do erro.
+function StaleErrorAlert({
+  title,
+  hint,
+  action,
+  classNames,
+  buttonProps,
+}: {
+  title: ReactNode;
+  hint: ReactNode;
+  action: EmptyAction | undefined;
+  classNames: ClassNames<QueryStatePart> | undefined;
+  buttonProps: NonNullable<EmptyStateProps["slotProps"]>["action"];
+}) {
+  return (
+    <Alert
+      tone="danger"
+      title={title}
+      className={classNames?.state}
+      classNames={{ icon: classNames?.icon, title: classNames?.title }}
+    >
+      {hasContent(hint) && (
+        <div className={cn(inheritTextClass, classNames?.description)}>{hint}</div>
+      )}
+      {action && (
+        <ActionButton
+          action={action}
+          variant={errorActionLook.variant}
+          color={action.destructive ? "destructive" : errorActionLook.color}
+          size="sm"
+          className={cn("mt-2", classNames?.action)}
+          buttonProps={buttonProps}
+        />
+      )}
+    </Alert>
+  );
+}
+
+// A marca "Atualizando" com o dado em tela: só visual (o anúncio sai pela
+// região viva do kit, no `useAnnounceWhenSlow`).
+function RefreshingMark({ label, className }: { label: string; className?: string }) {
+  return (
+    <p
+      aria-hidden
+      data-slot="query-state-refreshing"
+      className={cn(
+        "flex items-center gap-1.5 self-end text-meta text-muted-foreground",
+        className,
+      )}
+    >
+      <KitIcon
+        name="loading"
+        className="animate-spin motion-reduce:animate-none [&_svg]:size-3.5!"
+      />
+      {label}
+    </p>
+  );
+}
+
 // Objeto de preset x nó: um array de nós também é `object`, e um elemento
 // também; só o objeto simples com `preset` é preset.
 function isSkeletonPreset(skeleton: unknown): skeleton is SkeletonPreset {
@@ -484,24 +582,11 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
   }
 
   if (status === "error") {
-    const kind = errorKind(error);
-    const detail = errorDetail(error);
-    const info: ErrorInfo = { kind, error, status: errorStatus(error), detail };
-    const custom = typeof errorConfig === "function" ? errorConfig(info) : errorConfig;
-    const base = kindView(kind, messages, icons, errorMessage ?? messages.loadError);
-    // `undefined` fica no padrão; `null` tira a parte.
-    const title = custom?.title !== undefined ? custom.title : base.title;
-    const hint = custom?.hint !== undefined ? custom.hint : (detail ?? base.hint);
-    const icon = custom?.icon !== undefined ? custom.icon : base.icon;
-    // A ação do app à vista vence o "Tentar de novo"; `null` tira as duas, e a
-    // de `show: false` conta como ausente.
-    const appAction = custom?.action && custom.action.show !== false ? custom.action : undefined;
-    const retryAction: EmptyAction | undefined =
-      custom?.action !== null && base.retry && refetch !== undefined
-        ? { label: messages.retry, onSelect: () => void refetch() }
-        : undefined;
-    const action = appAction ?? retryAction;
-    const forbidden = kind === "forbidden";
+    const { kind, detail, title, hint, icon, action, forbidden, dangerIcon } = resolveErrorView(
+      error,
+      errorConfig,
+      { messages, icons, genericTitle: errorMessage ?? messages.loadError, refetch },
+    );
     // Refetch em segundo plano que falhou: o dado antigo continua em tela, com aviso.
     if (data !== undefined && !forbidden) {
       return (
@@ -510,26 +595,13 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
           data-error-kind={kind}
           className={cn("flex flex-col gap-3", className)}
         >
-          <Alert
-            tone="danger"
+          <StaleErrorAlert
             title={title}
-            className={classNames?.state}
-            classNames={{ icon: classNames?.icon, title: classNames?.title }}
-          >
-            {hasContent(hint) && (
-              <div className={cn(inheritTextClass, classNames?.description)}>{hint}</div>
-            )}
-            {action && (
-              <ActionButton
-                action={action}
-                variant={errorActionLook.variant}
-                color={action.destructive ? "destructive" : errorActionLook.color}
-                size="sm"
-                className={cn("mt-2", classNames?.action)}
-                buttonProps={emptyStateSlotProps?.action}
-              />
-            )}
-          </Alert>
+            hint={hint}
+            action={action}
+            classNames={classNames}
+            buttonProps={emptyStateSlotProps?.action}
+          />
           {children(data)}
         </div>
       );
@@ -549,10 +621,7 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
         description={hint}
         action={action}
         classNames={{
-          icon: cn(
-            base.danger && custom?.icon === undefined && "text-destructive",
-            classNames?.icon,
-          ),
+          icon: cn(dangerIcon && "text-destructive", classNames?.icon),
           title: classNames?.title,
           description: classNames?.description,
           action: classNames?.action,
@@ -608,20 +677,7 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
       className={cn("motion-fade-in flex flex-col gap-2", className, classNames?.content)}
     >
       {isFetching && (
-        <p
-          aria-hidden
-          data-slot="query-state-refreshing"
-          className={cn(
-            "flex items-center gap-1.5 self-end text-meta text-muted-foreground",
-            classNames?.refreshing,
-          )}
-        >
-          <KitIcon
-            name="loading"
-            className="animate-spin motion-reduce:animate-none [&_svg]:size-3.5!"
-          />
-          {messages.refreshing}
-        </p>
+        <RefreshingMark label={messages.refreshing} className={classNames?.refreshing} />
       )}
       {children(value)}
     </div>
