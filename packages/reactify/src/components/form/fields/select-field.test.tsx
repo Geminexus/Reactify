@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { z } from "zod";
 
 import { FormBuilder } from "../form-builder";
+import { KitDefaults } from "../../../lib/kit-defaults";
 import { RadioField } from "./radio-field";
 import { SelectField } from "./select-field";
 
@@ -120,6 +121,48 @@ describe("campo select", () => {
     expect(onChange).toHaveBeenLastCalledWith(["Pago", "Aberto", "Estornado"]);
     expect(screen.getByRole("combobox", { name: "Situações" })).toHaveTextContent(
       "Pago, Aberto +1",
+    );
+  });
+
+  it("maxLabels muda quantos rótulos o gatilho mostra antes do +N; o KitDefaults dá o padrão", () => {
+    const options = ["Aberto", "Pago", "Cancelado", "Estornado"];
+    render(
+      <KitDefaults value={{ SelectField: { maxLabels: 3 } }}>
+        <SelectField label="Situações" multiple options={options} defaultValue={options} />
+        <SelectField
+          label="Etapas"
+          multiple
+          maxLabels={1}
+          options={options}
+          defaultValue={options}
+        />
+      </KitDefaults>,
+    );
+
+    expect(screen.getByRole("combobox", { name: "Situações" })).toHaveTextContent(
+      "Aberto, Pago, Cancelado +1",
+    );
+    expect(screen.getByRole("combobox", { name: "Etapas" })).toHaveTextContent("Aberto +3");
+  });
+
+  it("maxLabels abaixo de 1 avisa em dev e usa o padrão", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const options = ["Aberto", "Pago", "Cancelado"];
+    render(
+      <SelectField
+        label="Situações"
+        multiple
+        maxLabels={0}
+        options={options}
+        defaultValue={options}
+      />,
+    );
+
+    expect(screen.getByRole("combobox", { name: "Situações" })).toHaveTextContent(
+      "Aberto, Pago +1",
+    );
+    expect(error).toHaveBeenCalledWith(
+      expect.stringContaining("`maxLabels` precisa ser um inteiro"),
     );
   });
 

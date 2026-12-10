@@ -21,6 +21,7 @@ import {
 import { useKit } from "../../../lib/kit-provider";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
+import { useFieldCellWidthClass } from "./field-box-density";
 
 export type OtpFieldConfig = Extract<FieldConfig, { type: "otp" }>;
 
@@ -43,8 +44,8 @@ const sanitize = (text: string, pattern: "numeric" | "alphanumeric") =>
  *
  * Partes: as da chave `Field` (`box` e `control` valem em cada casa) e a
  * própria (`otpFieldParts`, chave `OtpField`): `cell`, a moldura de cada
- * casa, só no código. A casa tem 44px de largura abaixo de 768px (`md`) e
- * 36px a partir dele: para trocar a de cima, use `md:`.
+ * casa, só no código. A casa é quadrada: a largura é a altura da moldura na
+ * densidade dela (44px abaixo de 768px e 36px a partir de `md` em `default`).
  *
  * Interno: usado pelo `FormBuilder` e pelo `TableFilters`.
  *
@@ -67,6 +68,7 @@ export function OtpFieldRenderer({
   const { messages } = useKit();
   const classNames = useFieldClassNames(config.classNames);
   const own = useKitDefaults("OtpField", { classNames: config.classNames }).classNames;
+  const cellWidth = useFieldCellWidthClass(config.density);
   const { length } = config;
   const pattern = config.pattern ?? "numeric";
   const code = typeof value === "string" ? value.slice(0, length) : "";
@@ -171,7 +173,7 @@ export function OtpFieldRenderer({
             disabled={disabled}
             loading={config.loading}
             slot="otp-field-cell"
-            className={cn("w-11 md:w-9", classNames?.box, own?.cell)}
+            className={cn(cellWidth, classNames?.box, own?.cell)}
           >
             <Input
               {...fieldControlAttrs()}

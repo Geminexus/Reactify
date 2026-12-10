@@ -141,7 +141,10 @@ export function SliderFieldRenderer({
     >
       {/* A régua e o polegar já esmaecem pelo primitivo. */}
       <div
-        className={cn("flex min-h-11 items-center md:min-h-8", disabled && "cursor-not-allowed")}
+        className={cn(
+          "flex min-h-(--density-option-height) items-center",
+          disabled && "cursor-not-allowed",
+        )}
       >
         <Slider
           disabled={disabled}

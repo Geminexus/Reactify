@@ -114,7 +114,7 @@ export function FormBody<S extends z.ZodObject>({
               {formErrors.length === 1 ? (
                 formErrors[0]
               ) : (
-                <ul className="ml-4 list-disc">
+                <ul className="ms-4 list-disc">
                   {formErrors.map((message, index) => (
                     <li key={index}>{message}</li>
                   ))}

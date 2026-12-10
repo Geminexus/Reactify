@@ -52,10 +52,11 @@ import {
   useFieldClearable,
 } from "./field-frame";
 import { cn } from "../../../lib/utils";
-import { mergeSlotProps, type ClassNames } from "../../../lib/customization";
+import type { ClassNames } from "../../../lib/customization";
 import { ListItem } from "../../data/list/list-item";
 import { useKit } from "../../../lib/kit-provider";
 import { useKitDefaults } from "../../../lib/kit-defaults";
+import { warnOnce } from "../../../lib/dev-warning";
 import { useFormat } from "../../../lib/use-format";
 import { useElementMeasure } from "../../../lib/resize-store";
 
@@ -99,8 +100,19 @@ function SelectSummary({ text, fallback }: { text: ReactNode; fallback?: string 
 
 export type SelectFieldConfig = Extract<FieldConfig, { type: "select" }>;
 
-/** Quantos rótulos o gatilho do `multiple` mostra antes do "+N". */
-const VISIBLE_LABELS = 2;
+/** Quantos rótulos o gatilho do `multiple` mostra antes do "+N", sem `maxLabels`. */
+const DEFAULT_MAX_LABELS = 2;
+
+/** O `maxLabels` em vigor: o pedido, se for inteiro de 1 para cima; senão o padrão, com aviso. */
+function visibleLabels(maxLabels: number | undefined, name: string): number {
+  if (maxLabels === undefined) return DEFAULT_MAX_LABELS;
+  if (Number.isInteger(maxLabels) && maxLabels >= 1) return maxLabels;
+  warnOnce(
+    `SelectField "${name}": \`maxLabels\` precisa ser um inteiro de 1 para cima (veio ${String(maxLabels)}); ` +
+      `usando ${DEFAULT_MAX_LABELS}.`,
+  );
+  return DEFAULT_MAX_LABELS;
+}
 
 /** Valor guardado como lista, nos dois modos; `undefined` e `null` são vazio. */
 function storedValues(value: unknown, multiple: boolean): unknown[] {
@@ -173,7 +185,7 @@ function OptionItem({
       {...optionNameProps(option, describe ? supportId : undefined)}
       data-slot="select-field-option"
       className={cn(
-        "min-h-11 md:min-h-8",
+        "min-h-(--density-option-height)",
         // O texto da opção quebra a linha (o motivo longo não estoura em 390px).
         "[&>span:first-child]:min-w-0 [&>span:first-child]:whitespace-normal",
         // O item padrão (`ListItem` com `disabled`) esmaece só o título e deixa
@@ -226,7 +238,8 @@ function SelectOptions({
   config: SelectFieldConfig;
   classNames?: ClassNames<SelectFieldPart>;
 }) {
-  const listItem = mergeSlotProps<ListItemSlot>({ density: "compact" }, config.slotProps?.listItem);
+  // A opção segue a subárvore: a lista põe o respiro da opção (`--density-option-padding-y`).
+  const listItem: Partial<ListItemSlot> = config.slotProps?.listItem ?? {};
   const renderOption = (option: FieldOption) => (
     <OptionItem
       key={optionKey(option.value)}
@@ -242,7 +255,7 @@ function SelectOptions({
     // Com `multiple`, a lista não se alinha à escolha (são várias).
     <SelectContent
       data-slot="select-field-popup"
-      className={classNames?.popup}
+      className={cn("[--density-row-padding-y:var(--density-option-padding-y)]", classNames?.popup)}
       alignItemWithTrigger={!multiple}
     >
       {sectionsOf(options).map((section) =>
@@ -269,20 +282,22 @@ function SelectOptions({
 }
 
 /**
- * O texto do gatilho: os 2 primeiros rótulos e "+N", ou o placeholder; no
- * `multiple` com mais de um, a contagem que toma o lugar quando não cabe.
+ * O texto do gatilho: os primeiros rótulos (`visible`) e "+N", ou o
+ * placeholder; no `multiple` com mais de um, a contagem que toma o lugar
+ * quando não cabe.
  */
 function useSummary(
   chosen: readonly FieldOption[],
   where: string,
   placeholder: string | undefined,
   multiple: boolean,
+  visible: number,
 ) {
   const { messages } = useKit();
   const { formatCount } = useFormat();
   const labels = chosen.map((option) => optionText(option, where));
-  const rest = labels.length - VISIBLE_LABELS;
-  const shown = labels.slice(0, VISIBLE_LABELS).join(", ");
+  const rest = labels.length - visible;
+  const shown = labels.slice(0, visible).join(", ");
   const summary: ReactNode =
     labels.length === 0
       ? (placeholder ?? messages.selectPlaceholder)
@@ -316,9 +331,12 @@ function useSummary(
  * Partes: as da chave `Field` (`control` é o gatilho dentro da moldura) e as
  * próprias (`selectFieldParts`, chave `SelectField`): `popup` (a lista
  * aberta), `option` (cada opção), `group` e `groupLabel` (o grupo e o
- * cabeçalho dele). A opção padrão é um `ListItem` compacto (ícone, rótulo e
- * a descrição ou o motivo), que o `slotProps.listItem` alcança. A opção tem 44px de altura mínima abaixo
- * de 768px (`md`) e 32px a partir dele: para trocar a de cima, use `md:`.
+ * cabeçalho dele). A opção padrão é um `ListItem` (ícone, rótulo e a
+ * descrição ou o motivo) com o respiro da opção, que o `slotProps.listItem`
+ * alcança. A altura mínima da opção vem de `--density-option-height` e segue
+ * a densidade do `<html>` (a lista abre em portal); para trocá-la, use
+ * `min-h-*` na parte `option`. Com `multiple`, o gatilho mostra `maxLabels`
+ * rótulos antes do "+N" (padrão 2, ou o da chave `SelectField`).
  *
  * Interno: usado pelo `FormBuilder` e pelo `TableFilters`.
  *
@@ -340,9 +358,14 @@ export function SelectFieldRenderer({
 }: FieldRendererProps<SelectFieldConfig>) {
   const classNames = useFieldClassNames(config.classNames);
   // As classes e o `slotProps` da chave `SelectField` dos padrões, sob os da config.
-  const { classNames: own, slotProps } = useKitDefaults("SelectField", {
+  const {
+    classNames: own,
+    slotProps,
+    maxLabels,
+  } = useKitDefaults("SelectField", {
     classNames: config.classNames,
     slotProps: config.slotProps,
+    maxLabels: config.maxLabels,
   });
   const clearable = useFieldClearable(config.clearable);
   const multiple = config.multiple ?? false;
@@ -369,7 +392,13 @@ export function SelectFieldRenderer({
     options.find((option) => optionKey(option.value) === key)?.value;
 
   const where = `SelectField "${name}"`;
-  const { summary, fallback } = useSummary(chosen, where, config.placeholder, multiple);
+  const { summary, fallback } = useSummary(
+    chosen,
+    where,
+    config.placeholder,
+    multiple,
+    visibleLabels(maxLabels, name),
+  );
 
   const keys = chosen.map((option) => optionKey(option.value));
   const selectProps = {

@@ -210,13 +210,16 @@ describe("useKitDefaults", () => {
       { global: { density: "comfortable" } },
       { global: { density: { base: "compact", md: "default" } } },
     );
-    // O campo fica no próprio padrão, sem herdar o `comfortable` de fora.
-    expect(renderHook(() => useKitDefaults("Field", {}), { wrapper }).result.current).toEqual({});
-    expect(renderHook(() => useKitDefaults("Card", {}), { wrapper }).result.current).toEqual({
+    // O esqueleto fica no próprio padrão, sem herdar o `comfortable` de fora.
+    expect(renderHook(() => useKitDefaults("Skeleton", {}), { wrapper }).result.current).toEqual(
+      {},
+    );
+    // O campo aceita a densidade por breakpoint: o objeto chega como veio.
+    expect(renderHook(() => useKitDefaults("Field", {}), { wrapper }).result.current).toEqual({
       density: { base: "compact", md: "default" },
     });
     expect(warn.mock.calls.map(([message]) => String(message))).toEqual([
-      "Field.density: o global traz valor por breakpoint, que a peça não aceita; usando o padrão da peça.",
+      "Skeleton.density: o global traz valor por breakpoint, que a peça não aceita; usando o padrão da peça.",
     ]);
     warn.mockRestore();
   });

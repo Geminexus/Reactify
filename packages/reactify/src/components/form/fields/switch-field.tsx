@@ -51,7 +51,7 @@ export function SwitchFieldRenderer({
     >
       <label
         className={cn(
-          "flex min-h-11 w-full cursor-pointer items-center justify-between gap-4 text-ui text-foreground md:min-h-8",
+          "flex min-h-(--density-option-height) w-full cursor-pointer items-center justify-between gap-4 text-ui text-foreground",
           // O interruptor já esmaece pelo primitivo; só o texto esmaece aqui.
           disabled && "cursor-not-allowed",
           classNames?.label,

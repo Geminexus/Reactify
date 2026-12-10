@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { z } from "zod";
 
@@ -152,6 +152,25 @@ describe("campo de código (OTP): letras, erro e carregando", () => {
       const box = screen.getByRole("textbox", { name: `Dígito ${position} de 4` });
       expect(box).toHaveAccessibleDescription("Enviado por SMS Código inválido");
     }
+  });
+
+  it("a casa é quadrada: a largura segue a densidade da casa, por breakpoint", () => {
+    render(
+      <>
+        <OtpField label="Código" length={2} density={{ base: "default", md: "compact" }} />
+        <OtpField label="PIN" length={2} />
+      </>,
+    );
+
+    const cell = (group: string) =>
+      within(screen.getByRole("group", { name: group }))
+        .getByLabelText("Dígito 1 de 2")
+        .closest("[data-slot=otp-field-cell]");
+    expect(cell("Código")).toHaveClass(
+      "w-(--density-default-field-height)",
+      "md:w-(--density-compact-field-height)",
+    );
+    expect(cell("PIN")).toHaveClass("w-(--density-field-height)");
   });
 
   it("masked esconde os dígitos e loading marca o grupo como ocupado", () => {

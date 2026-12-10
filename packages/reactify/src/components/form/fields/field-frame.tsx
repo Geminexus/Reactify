@@ -1,4 +1,4 @@
-import { Fragment, type MouseEvent, type ReactNode, type Ref } from "react";
+import { Fragment, useEffect, useRef, type MouseEvent, type ReactNode, type Ref } from "react";
 
 import type {
   FieldBoxStyle,
@@ -12,12 +12,7 @@ import type {
 import { optionSupport } from "../field-options";
 import { mergeSlotProps, type ClassNames, type SlotProps } from "../../../lib/customization";
 import { Button } from "../../actions/button/button";
-import {
-  densityClass,
-  roundedClass,
-  roundedTopClass,
-  type KitDensity,
-} from "../../../foundations/vocabulary";
+import { roundedClass, roundedTopClass } from "../../../foundations/vocabulary";
 import { IconSlot } from "../../../lib/icon-slot";
 import { LoadingBorder, loadingRadiusClass } from "../../../lib/loading-border";
 import { useKit } from "../../../lib/kit-provider";
@@ -27,7 +22,10 @@ import { Popover } from "../../overlay/popover/popover";
 import { cn } from "../../../lib/utils";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useAnnounce } from "../../../lib/announcer";
+import { SUBTREE_DENSITY, useDensityClass } from "../../../lib/use-density-class";
 import { fieldHintClass } from "./field-hint";
+import { usePillLoadingRadiusClass } from "./field-box-density";
 import { Field, FieldLabel, FieldTitle } from "../../../primitives/field";
 
 /**
@@ -37,9 +35,13 @@ import { Field, FieldLabel, FieldTitle } from "../../../primitives/field";
 export const choiceListClass = (inline?: boolean) =>
   cn("gap-1", inline && "md:flex md:flex-wrap md:gap-x-6");
 
-/** A linha de cada opção à vista: 44px no celular, 32px a partir de `md`. */
+/**
+ * A linha de cada opção à vista: a altura da opção na densidade da subárvore
+ * (`--density-option-height`: 44px no celular, 32px a partir de `md` em
+ * `default`).
+ */
 export const choiceRowClass =
-  "flex min-h-11 cursor-pointer items-start gap-3 py-2 text-ui text-foreground md:min-h-8 md:py-1";
+  "flex min-h-(--density-option-height) cursor-pointer items-start gap-3 py-2 text-ui text-foreground md:py-1";
 
 /**
  * O texto ao lado do controle de uma opção à vista (radio e checkbox em
@@ -203,15 +205,6 @@ const boxVariantClasses: Record<FieldVariant, string> = {
   ].join(" "),
 };
 
-// Raio do traço da borda de carregamento na pílula: metade da altura mínima
-// da densidade, pela mesma variável que `densityClass` lê (`density.css`).
-const inheritedPillLoadingRadiusClass = "[--loading-radius:calc(var(--density-field-height)/2)]";
-const pillLoadingRadiusClasses: Record<KitDensity, string> = {
-  default: "[--loading-radius:calc(var(--density-default-field-height)/2)]",
-  comfortable: "[--loading-radius:calc(var(--density-comfortable-field-height)/2)]",
-  compact: "[--loading-radius:calc(var(--density-compact-field-height)/2)]",
-};
-
 // Clique fora de um controle interativo (no ícone, na borda) leva o foco ao
 // controle marcado; o clique num botão ou campo interno segue com ele.
 function focusControl(event: MouseEvent<HTMLDivElement>) {
@@ -256,7 +249,8 @@ export function useFieldClearable(clearable: boolean | undefined): boolean {
  * `variant`, `density` e `rounded` aceitam padrão pelo `KitProvider` e pelo
  * `KitDefaults` (chave `Field`, para todos os campos com moldura; a `global`
  * alcança a densidade e o raio). A prop ou o padrão vencem o `data-density`
- * do ancestral. O campo passa a parte `box` (`useFieldClassNames`) no
+ * do ancestral; a `density` aceita valor por breakpoint, resolvido por CSS no
+ * escopo em vigor (tela ou contêiner). O campo passa a parte `box` (`useFieldClassNames`) no
  * `className`.
  */
 export function FieldBox(
@@ -294,8 +288,10 @@ export function FieldBox(
     className,
     slot = "field-box",
     children,
-  } = useKitDefaults("Field", allProps);
+  } = useKitDefaults("Field", allProps, { density: SUBTREE_DENSITY });
   const { messages, icons } = useKit();
+  const heightClass = useDensityClass(density, "field", "Field.density");
+  const pillRadiusClass = usePillLoadingRadiusClass(density);
   const underlined = variant === "underlined";
   // Avisa só do `rounded` da instância: o dos padrões (`KitDefaults`) vale para as
   // outras variantes e é ignorado aqui em silêncio.
@@ -316,7 +312,7 @@ export function FieldBox(
       className={cn(
         boxBaseClass,
         boxVariantClasses[variant],
-        densityClass(density, "field"),
+        heightClass,
         // No `filled`, o raio pedido vale só em cima: o fio de baixo segue reto;
         // no `underlined`, não vale.
         rounded &&
@@ -330,11 +326,7 @@ export function FieldBox(
             ? "motion-loading-line"
             : [
                 "motion-loading-border",
-                rounded === "full"
-                  ? density === undefined
-                    ? inheritedPillLoadingRadiusClass
-                    : pillLoadingRadiusClasses[density]
-                  : loadingRadiusClass(rounded ?? "sm"),
+                rounded === "full" ? pillRadiusClass : loadingRadiusClass(rounded ?? "sm"),
               ]),
         className,
       )}
@@ -570,7 +562,8 @@ interface FieldFrameProps {
   counter?: string;
   /**
    * O limite do contador, quando o texto passou dele (ver `counterOver`):
-   * `data-over`, a cor de erro e o aviso na região viva, que só fala ao cruzar.
+   * `data-over`, a cor de erro e o aviso pela região viva do kit
+   * (`useAnnounce`), que só fala ao cruzar.
    */
   counterOver?: number;
   /** Erros do campo, na ordem do schema (ver `FieldErrorText`). */
@@ -607,6 +600,21 @@ export function useFieldClassNames(
 }
 
 /**
+ * Anuncia o estouro do limite do contador pela região viva do kit
+ * (`useAnnounce`), só ao cruzar (ou quando o limite estourado muda): o leitor
+ * de tela não repete a cada tecla, e voltar abaixo do limite não fala.
+ */
+function useCounterOverAnnounce(over: number | undefined) {
+  const { messages } = useKit();
+  const announce = useAnnounce();
+  const previous = useRef(over);
+  useEffect(() => {
+    if (over !== undefined && over !== previous.current) announce(messages.counterOver(over));
+    previous.current = over;
+  }, [over, messages, announce]);
+}
+
+/**
  * Casca de um campo: rótulo, controle, ajuda, contador e erro (ícone +
  * texto). Nos campos de texto, o controle vai dentro de uma `FieldBox`.
  */
@@ -626,7 +634,7 @@ export function FieldFrame({
   slotProps,
   rootProps,
 }: FieldFrameProps) {
-  const { messages } = useKit();
+  useCounterOverAnnounce(over);
   const hintText = hint && (
     // A ajuda não esmaece com o campo: ela explica por que ele está
     // desabilitado e precisa seguir legível (contraste AA).
@@ -681,10 +689,6 @@ export function FieldFrame({
           >
             {counter}
           </p>
-          {/* Só o cruzamento do limite muda o texto: o leitor de tela não repete a cada tecla. */}
-          <span aria-live="polite" className="sr-only">
-            {over !== undefined ? messages.counterOver(over) : ""}
-          </span>
         </div>
       )}
       <FieldErrorText id={id} error={error} className={classNames?.error} slotProps={slotProps} />

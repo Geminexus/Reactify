@@ -126,23 +126,25 @@ describe("props comuns do campo de texto", () => {
     expect(screen.getByText("6/5")).toHaveAttribute("data-over");
   });
 
-  it("anuncia ao cruzar o limite do contador e esvazia ao voltar abaixo", async () => {
+  it("anuncia pela região do kit só ao cruzar o limite do contador", async () => {
     const user = typing();
     render(<TextField label="Título" counter={3} />);
     const input = screen.getByRole("textbox", { name: "Título" });
-    const live = () => document.querySelector("[aria-live=polite]:not([data-kit-announcer])");
+    const region = () => document.querySelector('[data-kit-announcer="polite"]');
 
+    // O campo não monta região viva própria: o anúncio sai pelo `useAnnounce`.
+    expect(document.querySelector("[aria-live]:not([data-kit-announcer])")).toBeNull();
     await user.type(input, "abc");
-    expect(live()).toHaveTextContent("");
+    const before = region()?.firstElementChild;
 
     await user.type(input, "d");
-    expect(live()).toHaveTextContent("Acima do limite de 3 caracteres");
+    const first = region()?.firstElementChild;
+    expect(first).not.toBe(before);
+    expect(first).toHaveTextContent("Acima do limite de 3 caracteres");
 
+    // Seguir digitando acima do limite não repete o anúncio.
     await user.type(input, "e");
-    expect(live()).toHaveTextContent("Acima do limite de 3 caracteres");
-
-    await user.type(input, "{Backspace}{Backspace}");
-    expect(live()).toHaveTextContent("");
+    expect(region()?.firstElementChild).toBe(first);
   });
 
   it("readonly não aceita digitação, não fica desabilitado e esconde o Limpar", async () => {
@@ -180,6 +182,52 @@ describe("props comuns do campo de texto", () => {
       .closest<HTMLElement>("[data-slot=field-box]")!;
     expect(screen.getAllByRole("button", { name: "Limpar" })).toHaveLength(1);
     expect(within(clientBox).getByRole("button", { name: "Limpar" })).toBeInTheDocument();
+  });
+});
+
+describe("densidade da moldura por breakpoint", () => {
+  const box = (name: string) =>
+    screen.getByRole("textbox", { name }).closest("[data-slot=field-box]");
+
+  it("density por breakpoint da instância e da global gera a altura de cada breakpoint, sem aviso", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <KitDefaults value={{ global: { density: { base: "compact", lg: "comfortable" } } }}>
+        <TextField label="SKU" density={{ base: "compact", md: "default" }} />
+        <TextField label="Cliente" />
+      </KitDefaults>,
+    );
+
+    expect(box("SKU")).toHaveClass(
+      "min-h-(--density-compact-field-height)",
+      "md:min-h-(--density-default-field-height)",
+    );
+    expect(box("Cliente")).toHaveClass(
+      "min-h-(--density-compact-field-height)",
+      "lg:min-h-(--density-comfortable-field-height)",
+    );
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+
+  it("na pílula carregando, o raio do traço segue a densidade de cada breakpoint", () => {
+    render(
+      <>
+        <TextField
+          label="SKU"
+          rounded="full"
+          loading
+          density={{ base: "compact", md: "comfortable" }}
+        />
+        <TextField label="Cliente" rounded="full" loading />
+      </>,
+    );
+
+    expect(box("SKU")).toHaveClass(
+      "[--loading-radius:calc(var(--density-compact-field-height)/2)]",
+      "md:[--loading-radius:calc(var(--density-comfortable-field-height)/2)]",
+    );
+    expect(box("Cliente")).toHaveClass("[--loading-radius:calc(var(--density-field-height)/2)]");
   });
 });
 

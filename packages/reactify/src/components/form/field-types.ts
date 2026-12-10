@@ -573,12 +573,15 @@ export interface FieldBoxStyle {
   variant?: FieldVariant;
   /**
    * Altura da moldura; `default` é 44px no celular e 36px a partir de `md`. Sem
-   * a prop nem padrão (`KitDefaults`, chave `Field`), segue o `data-density`
-   * do ancestral (`default` sem nenhum).
+   * a prop nem padrão (`KitDefaults`, chave `Field`), segue a densidade da
+   * subárvore (`data-density` num ancestral; `default` sem nenhum). Aceita
+   * valor por breakpoint (`{ base: "compact", md: "default" }`), resolvido por
+   * CSS no escopo em vigor (tela ou contêiner).
    *
-   * @default "default"
+   * @example
+   * <TextField name="sku" label="SKU" density={{ base: "compact", md: "default" }} />
    */
-  density?: KitDensity;
+  density?: Responsive<KitDensity>;
   /** Raio no lugar do raio do papel do campo (`sm`); no `filled`, só nos cantos de cima. */
   rounded?: KitRounded;
   /** Ícone antes do controle, dentro da moldura. Decorativo. */
@@ -600,6 +603,9 @@ export interface FieldBoxStyle {
    */
   loading?: boolean;
 }
+
+/** As props da moldura que aceitam valor por breakpoint. */
+export const fieldBoxResponsiveProps = ["density"] as const;
 
 /*
  * Props comuns dos campos de texto (os que têm moldura). `hint`, `label`,
@@ -861,10 +867,16 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
         /**
          * Várias escolhas: o valor vira a lista dos `value`, na ordem em que
          * foram escolhidos, e a lista segue aberta a cada escolha. O gatilho
-         * mostra os 2 primeiros rótulos e "+N" para o resto ("Caneca,
-         * Luminária +2"). Padrão `false` (um `value` só).
+         * mostra os primeiros rótulos (`maxLabels`) e "+N" para o resto
+         * ("Caneca, Luminária +2"). Padrão `false` (um `value` só).
          */
         multiple?: boolean;
+        /**
+         * Com `multiple`, quantos rótulos o gatilho mostra antes do "+N"
+         * (inteiro, 1 ou mais). O padrão do app vem da chave `SelectField` do
+         * `KitDefaults`. Padrão 2.
+         */
+        maxLabels?: number;
       })
   | (FieldBase<V, AutocompleteFieldPart, AutocompleteFieldSlotProps> &
       FieldBoxStyle &

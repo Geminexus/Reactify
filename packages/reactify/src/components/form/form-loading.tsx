@@ -117,7 +117,8 @@ export function LoadingFields({ className }: { className?: string }) {
       {[0, 1, 2].map((row) => (
         <div key={row} className="flex flex-col gap-2">
           <Skeleton className="h-4 w-32" />
-          <Skeleton className="h-11 w-full md:h-9" />
+          {/* O esqueleto do campo segue a altura do campo na densidade da subárvore. */}
+          <Skeleton className="h-(--density-field-height) w-full" />
         </div>
       ))}
     </div>

@@ -138,6 +138,7 @@ const configKeys: Record<ConfigKey, true> = {
   loadOption: true,
   minQueryLength: true,
   maxChips: true,
+  maxLabels: true,
   allowCreate: true,
   popupHeader: true,
   popupFooter: true,

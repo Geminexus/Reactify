@@ -113,7 +113,7 @@ function SingleCheckboxRenderer({
     >
       <label
         className={cn(
-          "flex min-h-11 w-fit cursor-pointer items-center gap-3 text-ui text-foreground md:min-h-8",
+          "flex min-h-(--density-option-height) w-fit cursor-pointer items-center gap-3 text-ui text-foreground",
           // A caixa já esmaece pelo primitivo; só o texto esmaece aqui.
           disabled && "cursor-not-allowed",
           classNames?.label,
