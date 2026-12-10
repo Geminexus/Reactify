@@ -69,7 +69,11 @@ function isOnline(online: boolean | undefined): boolean {
  * Classifica a falha por estrutura, a partir de `errorStatus` e da forma do
  * erro (o kit não conhece o tipo de erro do app).
  *
- * @param options.online Se há conexão; existe para o teste (padrão: `navigator.onLine`).
+ * @param options.online Se há conexão. Sem ele, lê o `navigator.onLine` no
+ *   navegador e conta como conectado no servidor (SSR), onde não há
+ *   `navigator`: na renderização do servidor, ou quando o app acompanha a
+ *   conexão por conta própria, passe o estado dele (`{ online }`) para o
+ *   `offline` sair certo.
  *
  * @example
  * errorKind({ status: 404 }); // "notFound"
