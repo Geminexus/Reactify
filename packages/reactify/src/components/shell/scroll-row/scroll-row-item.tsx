@@ -31,9 +31,10 @@ export interface ScrollRowItemProps extends Omit<ComponentProps<"li">, "children
   /** Valor do item na seleção. Único na fileira. */
   value?: string;
   /**
-   * Não se marca; `string` é o motivo, repassado ao conteúdo (o `Chip` ou o
-   * `Button` de dentro o mostram com `disabled={disabled}`). `true` também
-   * tira o item das setas do teclado; com motivo, ele fica.
+   * Não se marca; `string` é o motivo, repassado ao conteúdo: o `Button` de
+   * dentro o mostra com `disabled={disabled}`; o `Chip` não mostra motivo e
+   * recebe `disabled={disabled !== false}`. `true` também tira o item das
+   * setas do teclado; com motivo, ele fica.
    */
   disabled?: boolean | string;
   /** O conteúdo, ou uma função do estado (`selected`, `select`, `disabled`, `reveal`). */

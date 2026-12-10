@@ -8,7 +8,6 @@ Fileira deslizante: `ScrollRow` e o mecanismo único de rolagem lateral.
 - Novo: `useScrollRegion` em `helpers`, para toda faixa que rola: mede as pontas (`data-scroll-start`/`data-scroll-end`), esmaece, dá um passo no sentido da leitura (RTL incluso), traz um item à vista rolando só a região e vira parada de Tab quando rola sem nada focável dentro.
 - Esmaecimento único: o `scroll-fade-x`/`scroll-fade-y` com o token `--scroll-fade-size` (24px) em todo o kit. Ele abre aos poucos ao rolar e fica certo em RTL; nos primitivos `CodeBlock`, `Attachment` e `MessageScroller`, passa de até 40px para 24px.
 - `Tabs`, `ButtonToggle`, `Stepper`, a tabela do `Markdown` e o corpo do `Dialog` usam o mesmo mecanismo, sem mudar a API. As setas das `Tabs` rolam até o limite de uma aba (não mais 80% da largura), espelham em RTL e a aba ativa entra à vista já na montagem, sem rolar a página e sem animar; o marcado do `ButtonToggle` e a etapa atual do `Stepper` também entram à vista sem animar na montagem. A rolagem pelas setas é suave, exceto com movimento reduzido. Novos `data-scroll-start`/`data-scroll-end` na `list` das `Tabs` e no `track` do `ButtonToggle`, listados em `tabsStates` e `buttonToggleStates`.
-- `Page` e `Container` (com `gutters`) publicam a calha da página em `--page-gutter` (16px, 32px a partir de `md`).
 
 Quebra:
 

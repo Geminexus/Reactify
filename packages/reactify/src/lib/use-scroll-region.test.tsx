@@ -167,6 +167,15 @@ describe("useScrollRegion", () => {
       const region = screen.getByRole("region", { name: "Itens da fatura" });
       expect(region).not.toHaveAttribute("aria-label");
     });
+
+    it("labelledBy ou label vazios não deixam a região sem nome: vale o padrão", () => {
+      const { rerender } = render(<Region options={{ labelledBy: "" }} />);
+      expect(screen.getByRole("region", { name: "Área com rolagem" })).not.toHaveAttribute(
+        "aria-labelledby",
+      );
+      rerender(<Region options={{ label: "" }} />);
+      expect(screen.getByRole("region", { name: "Área com rolagem" })).toBeInTheDocument();
+    });
   });
 
   describe("scrollStep", () => {

@@ -60,7 +60,8 @@ export default function CategoriasDaLoja() {
             {({ selected, select, disabled }) => (
               <Chip
                 selected={selected}
-                disabled={disabled === true}
+                // O `Chip` não mostra o motivo: com ou sem ele, desabilita.
+                disabled={disabled !== false}
                 prependIcon={c.icone}
                 onClick={select}
               >
