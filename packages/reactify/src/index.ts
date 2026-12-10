@@ -56,6 +56,7 @@ export {
   type ListMediaFrame,
   type ListMediaSize,
 } from "./components/data/list/list-item-parts";
+export * from "./components/data/description-list/description-list";
 export * from "./components/data/metric/metric";
 
 // Retorno

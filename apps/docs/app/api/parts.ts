@@ -21,6 +21,7 @@ import {
   contextMenuParts,
   dataTableParts,
   dateFieldParts,
+  descriptionListParts,
   dialogParts,
   drawerParts,
   emptyStateParts,
@@ -136,6 +137,12 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
   Container: { where: "Container", parts: null, root: true, slots: false },
   DataTable: { where: "DataTable", parts: dataTableParts, root: true, slots: true },
   DateField: { where: "campo date", parts: dateFieldParts, root: false, slots: false },
+  DescriptionList: {
+    where: "DescriptionList",
+    parts: descriptionListParts,
+    root: true,
+    slots: true,
+  },
   Dialog: {
     where: "Dialog, FormDialog e as confirmações",
     parts: dialogParts,
@@ -163,7 +170,7 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
   List: { where: "List", parts: listParts, root: true, slots: true },
   ListItem: { where: "ListItem", parts: listItemParts, root: true, slots: false },
   Markdown: { where: "Markdown", parts: markdownParts, root: true, slots: true },
-  Metric: { where: "Metric", parts: metricParts, root: true, slots: false },
+  Metric: { where: "Metric", parts: metricParts, root: true, slots: true },
   NavList: {
     where: "a navegação da Drawer (submenu e partes)",
     parts: navListParts,

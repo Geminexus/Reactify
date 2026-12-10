@@ -75,6 +75,7 @@ export const componentCategories: Readonly<Record<string, ComponentGroupId>> = {
   DataTable: "dados",
   TableFilters: "dados",
   Metric: "dados",
+  DescriptionList: "dados",
   CodeBlock: "dados",
   Markdown: "dados",
   TruncatedText: "dados",

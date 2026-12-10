@@ -37,6 +37,7 @@ import type { TruncatedTextProps } from "../components/content/truncated-text/tr
 import type { DataTableProps } from "../components/data/data-table/data-table";
 import type { ListProps } from "../components/data/list/list";
 import type { ListItemProps } from "../components/data/list/list-item";
+import type { DescriptionListProps } from "../components/data/description-list/description-list";
 import type { MetricProps } from "../components/data/metric/metric";
 import type { TableFiltersProps } from "../components/data/table-filters";
 import type { AlertProps } from "../components/feedback/alert/alert";
@@ -255,6 +256,10 @@ export interface KitComponentDefaults {
     | "slots"
   >;
   DateField: { classNames?: ClassNames<DateFieldPart> };
+  DescriptionList: PickDefaults<
+    DescriptionListProps,
+    "layout" | "columns" | "density" | "className" | "classNames" | "slots"
+  >;
   Dialog: PickDefaults<
     DialogProps,
     "size" | "mobile" | "fullscreen" | "closable" | "className" | "classNames"
@@ -641,6 +646,7 @@ const valueKeys: ValueKeys = {
     errorMessage: false,
   },
   DateField: {},
+  DescriptionList: { layout: false, columns: false, density: true },
   Dialog: { size: false, mobile: false, fullscreen: false, closable: false },
   Drawer: { mode: false, expandOnHover: false, submenu: false },
   EmptyState: { frame: false, headingLevel: false },
