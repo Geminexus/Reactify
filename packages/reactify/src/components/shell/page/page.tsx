@@ -15,6 +15,7 @@ import { SaveBar, useSaveBarPlacement, type SaveBarProps } from "../../feedback/
 import { Tabs, type TabsProps } from "../../navigation/tabs/tabs";
 import { gutterClass } from "../../../lib/page-gutter";
 import { Container, type ContainerWidth } from "../row/row";
+import type { HeadingLevel } from "../../../foundations/vocabulary";
 import { cn } from "../../../lib/utils";
 import {
   hasContent,
@@ -194,6 +195,11 @@ export interface PageProps
   meta?: ReactNode;
   /** Uma frase sobre a página, sob o título; quebra linha, sem corte. */
   description?: ReactNode;
+  /**
+   * Nível do título (`h1`…`h6`). Sem ele, `h1`; passe outro quando a página
+   * vive dentro de um painel ou de um detalhe, abaixo de outro título.
+   */
+  headingLevel?: HeadingLevel;
   /** Ícone numa placa à esquerda do título. Decorativo. */
   icon?: ReactNode;
   /** Ações da página, na `ActionBar` do cabeçalho. */
@@ -259,6 +265,7 @@ export function Page(allProps: PageProps) {
     title,
     meta,
     description,
+    headingLevel,
     icon,
     actions,
     primaryAction,
@@ -302,6 +309,7 @@ export function Page(allProps: PageProps) {
     title,
     meta,
     description,
+    headingLevel,
     icon,
     actions,
     primaryAction,

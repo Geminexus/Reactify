@@ -9,6 +9,7 @@ import {
   surfaceProps,
   type KitColor,
   type DensityStep,
+  type HeadingLevel,
   type KitDensity,
   type KitRounded,
 } from "../../../foundations/vocabulary";
@@ -16,6 +17,7 @@ import { IconSlot } from "../../../lib/icon-slot";
 import { withoutBreakpoints, type Responsive } from "../../../lib/breakpoints";
 import { useResponsiveClasses, type ResponsiveTables } from "../../../lib/responsive-classes";
 import type { ClassNames, StateAttribute } from "../../../lib/customization";
+import { headingTag } from "../../../lib/heading";
 import { cn } from "../../../lib/utils";
 import { useKit } from "../../../lib/kit-provider";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
@@ -272,6 +274,8 @@ export interface AlertProps extends AlertNativeProps, KitCommonProps {
   icon?: ReactNode | false;
   /** Frase curta do que aconteceu, em destaque. */
   title?: ReactNode;
+  /** Nível do título (`h1`…`h6`). Sem ele, o título é um `div`. */
+  headingLevel?: HeadingLevel;
   /** Detalhe e próximo passo. */
   children?: ReactNode;
   /**
@@ -348,6 +352,7 @@ export function Alert(allProps: AlertProps) {
     variant: variantProp,
     icon,
     title,
+    headingLevel,
     children,
     actions,
     className,
@@ -402,6 +407,8 @@ export function Alert(allProps: AlertProps) {
   // Ícone padrão de cada tom (`icons` do kit): a cor nunca é a única pista do tom.
   const iconNode = icon === false ? null : (icon ?? icons[tone]);
 
+  const Title = headingLevel ? headingTag(headingLevel) : "div";
+
   if (!mounted) return null;
 
   // A cor da faixa vai inline: as classes de cor de borda da variante (`border-border`,
@@ -447,12 +454,12 @@ export function Alert(allProps: AlertProps) {
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         {title && (
-          <div
+          <Title
             data-slot="alert-title"
             className={cn("font-semibold break-words", classNames?.title)}
           >
             {title}
-          </div>
+          </Title>
         )}
         {children && (
           <div data-slot="alert-content" className={cn("break-words", classNames?.content)}>

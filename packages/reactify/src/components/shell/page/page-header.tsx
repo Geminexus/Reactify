@@ -5,6 +5,7 @@ import type { PageProps } from "./page";
 import { useHeaderStuck } from "./use-header-stuck";
 import { hasContent, renderSlot } from "../../../lib/customization";
 import { IconSlot } from "../../../lib/icon-slot";
+import { headingTag } from "../../../lib/heading";
 import { densityClass } from "../../../foundations/vocabulary";
 import { cn } from "../../../lib/utils";
 
@@ -20,6 +21,7 @@ type HeaderProps = Pick<
   | "title"
   | "meta"
   | "description"
+  | "headingLevel"
   | "icon"
   | "actions"
   | "primaryAction"
@@ -69,6 +71,7 @@ export function PageHeader({
   title,
   meta,
   description,
+  headingLevel,
   icon,
   actions,
   primaryAction,
@@ -89,6 +92,7 @@ export function PageHeader({
   const actionsNode = hasActions
     ? renderSlot(slots?.actions, { renderActions }, renderActions)
     : null;
+  const Title = headingLevel ? headingTag(headingLevel) : "h1";
   const innerBreadcrumbs = breadcrumbsPlacement === "bottom" ? breadcrumbs : undefined;
 
   const renderDefault = (): ReactNode => (
@@ -112,7 +116,7 @@ export function PageHeader({
                 de empurrar a largura. */}
             {hasContent(title) &&
               renderSlot(slots?.title, { title }, () => (
-                <h1
+                <Title
                   data-slot="page-title"
                   className={cn(
                     "text-heading text-balance [overflow-wrap:anywhere] text-foreground",
@@ -120,7 +124,7 @@ export function PageHeader({
                   )}
                 >
                   {title}
-                </h1>
+                </Title>
               ))}
             {hasContent(meta) && (
               <div
@@ -135,7 +139,7 @@ export function PageHeader({
             )}
             {hasContent(description) &&
               renderSlot(slots?.description, { description }, () => (
-                <p
+                <div
                   data-slot="page-description"
                   className={cn(
                     "max-w-[70ch] text-body text-pretty [overflow-wrap:anywhere] text-muted-foreground",
@@ -143,7 +147,7 @@ export function PageHeader({
                   )}
                 >
                   {description}
-                </p>
+                </div>
               ))}
           </div>
         </div>

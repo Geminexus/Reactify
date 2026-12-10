@@ -1,6 +1,7 @@
 import { useId, type ComponentProps, type FormEvent, type ReactNode } from "react";
 
 import { type ClassNames, type StateAttribute } from "../../../lib/customization";
+import type { HeadingLevel } from "../../../foundations/vocabulary";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import type { Responsive } from "../../../lib/breakpoints";
@@ -71,6 +72,11 @@ export interface DialogProps extends Omit<
    * Aceita nó, como o `title`.
    */
   description?: ReactNode;
+  /**
+   * Nível do título (`h1`…`h6`), para o diálogo seguir a hierarquia da página.
+   * Sem ele, o título é `h2`.
+   */
+  headingLevel?: HeadingLevel;
   /**
    * Corpo do diálogo, entre o cabeçalho e o rodapé; rola por dentro quando não
    * cabe. Em função, recebe `{ close }`.
@@ -274,6 +280,7 @@ export function Dialog(allProps: DialogProps) {
     trigger,
     title,
     description,
+    headingLevel,
     children,
     actions,
     onSubmit,
@@ -336,6 +343,7 @@ export function Dialog(allProps: DialogProps) {
     title,
     titleId,
     description,
+    headingLevel,
     closable,
     loading,
     body: typeof children === "function" ? children(controls) : children,

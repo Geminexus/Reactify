@@ -24,7 +24,9 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "../../../primitives/drawer";
+import type { HeadingLevel } from "../../../foundations/vocabulary";
 import { hasContent, type ClassNames } from "../../../lib/customization";
+import { headingRender } from "../../../lib/heading";
 import { useKit } from "../../../lib/kit-provider";
 import { useScrollRegion } from "../../../lib/use-scroll-region";
 import { cn } from "../../../lib/utils";
@@ -118,6 +120,7 @@ export interface DialogFrameProps {
   title: ReactNode;
   titleId: string;
   description: ReactNode;
+  headingLevel: HeadingLevel | undefined;
   closable: boolean;
   loading: boolean;
   body: ReactNode;
@@ -151,6 +154,7 @@ export function DialogSheet({
   title,
   titleId,
   description,
+  headingLevel,
   closable,
   loading,
   body,
@@ -204,6 +208,7 @@ export function DialogSheet({
             title={title}
             titleId={titleId}
             description={description}
+            headingLevel={headingLevel}
             closable={closable}
             loading={loading}
             classNames={classNames}
@@ -263,6 +268,7 @@ export function DialogBox({
   title,
   titleId,
   description,
+  headingLevel,
   closable,
   loading,
   body,
@@ -300,12 +306,13 @@ export function DialogBox({
           <DialogHeader className={cn(closable ? "pr-16" : "pr-6", "pl-6", classNames?.header)}>
             <DialogTitle
               id={titleId}
+              render={headingRender(headingLevel)}
               className={cn("text-title leading-snug text-balance", classNames?.title)}
             >
               {title}
             </DialogTitle>
             {hasContent(description) && (
-              <DialogDescription className={classNames?.description}>
+              <DialogDescription render={<div />} className={classNames?.description}>
                 {description}
               </DialogDescription>
             )}
@@ -381,6 +388,7 @@ interface SheetHeaderProps {
   title: ReactNode;
   titleId: string;
   description?: ReactNode;
+  headingLevel?: HeadingLevel;
   closable: boolean;
   loading: boolean;
   classNames?: ClassNames<DialogPart>;
@@ -391,6 +399,7 @@ function SheetHeader({
   title,
   titleId,
   description,
+  headingLevel,
   closable,
   loading,
   classNames,
@@ -405,12 +414,14 @@ function SheetHeader({
       <DrawerTitle
         data-slot="dialog-title"
         id={titleId}
+        render={headingRender(headingLevel)}
         className={cn("text-left text-title leading-snug text-balance", classNames?.title)}
       >
         {title}
       </DrawerTitle>
       {hasContent(description) && (
         <DrawerDescription
+          render={<div />}
           data-slot="dialog-description"
           className={cn("text-left", classNames?.description)}
         >

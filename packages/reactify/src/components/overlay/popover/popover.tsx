@@ -1,6 +1,8 @@
 import type { ComponentPropsWithRef, ReactElement, ReactNode } from "react";
 
+import type { HeadingLevel } from "../../../foundations/vocabulary";
 import { hasContent, type ClassNames } from "../../../lib/customization";
+import { headingRender } from "../../../lib/heading";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useControllableState } from "../../../lib/use-controllable-state";
@@ -33,6 +35,8 @@ export interface PopoverOwnProps {
   label?: string;
   /** Frase de apoio sob o título. */
   description?: ReactNode;
+  /** Nível do título (`h1`…`h6`), para seguir a hierarquia da página. Sem ele, `h2`. */
+  headingLevel?: HeadingLevel;
   /**
    * Conteúdo do painel, abaixo do cabeçalho. Em função, recebe `{ close }`:
    * `{({ close }) => <Button onClick={close}>Aplicar</Button>}`.
@@ -99,6 +103,7 @@ export function Popover(allProps: PopoverProps) {
     title,
     label,
     description,
+    headingLevel,
     children,
     side = "bottom",
     align = "start",
@@ -144,10 +149,18 @@ export function Popover(allProps: PopoverProps) {
         {(hasTitle || hasDescription) && (
           <PopoverHeader className={classNames?.header}>
             {hasTitle && (
-              <PopoverTitle className={cn("text-ui", classNames?.title)}>{title}</PopoverTitle>
+              <PopoverTitle
+                render={headingRender(headingLevel)}
+                className={cn("text-ui", classNames?.title)}
+              >
+                {title}
+              </PopoverTitle>
             )}
             {hasDescription && (
-              <PopoverDescription className={cn("text-meta", classNames?.description)}>
+              <PopoverDescription
+                render={<div />}
+                className={cn("text-meta", classNames?.description)}
+              >
                 {description}
               </PopoverDescription>
             )}

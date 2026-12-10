@@ -6,6 +6,8 @@ import { ActionButton, type IdlessAction } from "../../actions/action-bar/action
 import { IconSlot } from "../../../lib/icon-slot";
 import { KitIcon } from "../../../lib/kit-icon";
 import type { ClassNames, StateAttribute } from "../../../lib/customization";
+import type { HeadingLevel } from "../../../foundations/vocabulary";
+import { headingTag } from "../../../lib/heading";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKit } from "../../../lib/kit-provider";
 import { useKitDefaults } from "../../../lib/kit-defaults";
@@ -62,6 +64,11 @@ export interface ToastOptions {
    * outro de mesmo `id` não chama o `onClose` do anterior.
    */
   onClose?: (reason: ToastCloseReason) => void;
+  /**
+   * Nível do título (`h1`…`h6`). Sem ele, o título é um `div`. Vale também
+   * como padrão na chave `Toast` dos padrões.
+   */
+  headingLevel?: HeadingLevel;
   /** Classes extras no cartão do toast. Somam às dos padrões (chave `Toast`). */
   className?: string;
   /**
@@ -92,7 +99,7 @@ export const toastStates = [
  */
 export interface ToastCustomOptions extends Omit<
   ToastOptions,
-  "description" | "action" | "icon" | "classNames"
+  "description" | "action" | "icon" | "classNames" | "headingLevel"
 > {
   /**
    * Texto anunciado ao leitor de tela no lugar do conteúdo (que, sem ele, é
@@ -149,6 +156,7 @@ export interface ToastCardProps extends Omit<
   tone: ToastTone;
   title: ReactNode;
   description?: ReactNode;
+  headingLevel?: HeadingLevel;
   action?: ToastAction;
   /** Troca o ícone do tom; `false` tira o ícone. O tom neutro não tem ícone. */
   icon?: ReactNode | false;
@@ -172,6 +180,7 @@ export function ToastCard({
   tone,
   title,
   description,
+  headingLevel: headingLevelProp,
   action,
   icon,
   dismissible = true,
@@ -190,10 +199,12 @@ export function ToastCard({
     );
   const shownIcon = icon === false ? undefined : (icon ?? tonalIcon);
   // Dentro do `Toaster` o cartão lê os padrões da chave `Toast`.
-  const { className, classNames } = useKitDefaults("Toast", {
+  const { className, classNames, headingLevel } = useKitDefaults("Toast", {
+    headingLevel: headingLevelProp,
     className: classNameProp,
     classNames: classNamesProp,
   });
+  const Title = headingLevel ? headingTag(headingLevel) : "div";
   return (
     <div
       {...rest}
@@ -214,9 +225,12 @@ export function ToastCard({
         </IconSlot>
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div data-slot="toast-title" className={cn("font-semibold break-words", classNames?.title)}>
+        <Title
+          data-slot="toast-title"
+          className={cn("font-semibold break-words", classNames?.title)}
+        >
           {title}
-        </div>
+        </Title>
         {description && (
           <div
             data-slot="toast-description"
@@ -328,6 +342,7 @@ function show(tone: ToastTone, title: ReactNode, options: ToastOptions = {}): To
     onClose,
     className,
     classNames,
+    headingLevel,
   } = options;
   // Com ação, o tempo é maior; sem, `undefined` cai no padrão do `Toaster`.
   const shownFor =
@@ -342,6 +357,7 @@ function show(tone: ToastTone, title: ReactNode, options: ToastOptions = {}): To
         tone={tone}
         title={title}
         description={description}
+        headingLevel={headingLevel}
         action={action}
         icon={icon}
         dismissible={dismissible}

@@ -74,3 +74,41 @@ describe("Popover não controlado", () => {
     );
   });
 });
+
+describe("Popover: headingLevel e description", () => {
+  it("sem headingLevel o título é h2; com ele, o nível pedido e o painel segue nomeado", async () => {
+    const { unmount } = render(
+      <Popover open trigger={<button type="button">Filtrar</button>} title="Filtros">
+        <p>Conteúdo</p>
+      </Popover>,
+    );
+    expect(await screen.findByRole("heading", { level: 2, name: "Filtros" })).toBeInTheDocument();
+    unmount();
+
+    render(
+      <Popover
+        open
+        headingLevel={3}
+        trigger={<button type="button">Filtrar</button>}
+        title="Filtros"
+      >
+        <p>Conteúdo</p>
+      </Popover>,
+    );
+    expect(await screen.findByRole("heading", { level: 3, name: "Filtros" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Filtros" })).toBeInTheDocument();
+  });
+
+  it("a descrição é um div", async () => {
+    render(
+      <Popover
+        open
+        trigger={<button type="button">Filtrar</button>}
+        title="Filtros"
+        description={<span>Refine a lista.</span>}
+      />,
+    );
+    const popup = await screen.findByRole("dialog", { name: "Filtros" });
+    expect(within(popup).getByText("Refine a lista.").parentElement?.tagName).toBe("DIV");
+  });
+});

@@ -824,3 +824,32 @@ describe("Dialog não controlado (desktop)", () => {
     );
   });
 });
+
+describe.each([
+  ["caixa", DESKTOP],
+  ["sheet", PHONE],
+])("Dialog: headingLevel e description (%s)", (_mode, viewport) => {
+  it("sem headingLevel o título é h2; com ele, o nível pedido e o nome do diálogo segue", async () => {
+    setViewport(viewport);
+    const { unmount } = render(<Harness description="Dados do produto." />);
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Editar produto" }),
+    ).toBeInTheDocument();
+    unmount();
+
+    render(<Harness description="Dados do produto." headingLevel={4} />);
+    expect(
+      await screen.findByRole("heading", { level: 4, name: "Editar produto" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Editar produto" })).toBeInTheDocument();
+  });
+
+  it("a descrição é um div e segue ligada ao diálogo", async () => {
+    setViewport(viewport);
+    render(<Harness description={<span>Dados do produto.</span>} />);
+    const dialog = await screen.findByRole("dialog", { name: "Editar produto" });
+    const description = within(dialog).getByText("Dados do produto.").parentElement;
+    expect(description?.tagName).toBe("DIV");
+    expect(dialog).toHaveAccessibleDescription("Dados do produto.");
+  });
+});
