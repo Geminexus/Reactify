@@ -352,6 +352,8 @@ export function CommandPalette(allProps: CommandPaletteProps) {
                 />
               </div>
               <DialogClose
+                // A parte `close` da paleta (o primitivo marcaria `dialog-close`).
+                data-slot="command-palette-close"
                 render={
                   <Button
                     variant="text"
@@ -412,12 +414,17 @@ function CommandPaletteGroups({ recent, groups, ...shared }: GroupsProps) {
     <CommandGroup
       key={key}
       heading={
-        <span data-slot="command-palette-group-heading" className={classNames?.groupHeading}>
+        <span
+          data-slot="command-palette-group-heading"
+          className={cn("block px-2 py-1.5", classNames?.groupHeading)}
+        >
           {heading}
         </span>
       }
       data-slot="command-palette-group"
-      className={classNames?.group}
+      // O recuo do título sai do `[cmdk-group-heading]` do primitivo e vai ao
+      // `span` da parte `groupHeading`: o `classNames` dela o troca.
+      className={cn("**:[[cmdk-group-heading]]:p-0", classNames?.group)}
     >
       {items.map((item) => (
         <CommandPaletteItem key={item.id} item={item} {...shared} />
