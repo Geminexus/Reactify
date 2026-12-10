@@ -8,12 +8,19 @@ import {
 } from "react";
 
 import { cn } from "../../../lib/utils";
-import type { ClassNames } from "../../../lib/customization";
+import { mergeSlotProps, type ClassNames, type SlotProps } from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
 import { isThenable } from "../../../lib/is-thenable";
 import { useVisited } from "../../../hooks/use-visited";
 import { Button } from "../../actions/button/button";
-import type { StepConfig, StepperControls, StepperLayout, StepperPart } from "./stepper";
+import type {
+  StepConfig,
+  StepperButtonSlotProps,
+  StepperControls,
+  StepperLayout,
+  StepperPart,
+  StepperSlotProps,
+} from "./stepper";
 import { stepperRootClass } from "./stepper-parts";
 
 interface StepperWizardProps {
@@ -39,6 +46,8 @@ interface StepperWizardProps {
   header: ReactNode;
   className?: string;
   classNames?: ClassNames<StepperPart>;
+  /** Os botões do assistente: `back` e `next`. */
+  slotProps?: SlotProps<StepperSlotProps>;
   rest: ComponentProps<"div">;
 }
 
@@ -73,6 +82,7 @@ export function StepperWizard({
   header,
   className,
   classNames,
+  slotProps,
   rest,
 }: StepperWizardProps) {
   const [pending, setPending] = useState(false);
@@ -212,6 +222,7 @@ export function StepperWizard({
               pending={pending}
               labels={labels}
               className={classNames?.actions}
+              slotProps={slotProps}
             />
           )}
         </div>
@@ -226,12 +237,22 @@ function WizardActions({
   pending,
   labels,
   className,
+  slotProps,
 }: {
   controls: StepperControls;
   pending: boolean;
   labels: StepperWizardProps["labels"];
   className?: string;
+  slotProps?: StepperWizardProps["slotProps"];
 }) {
+  const back = mergeSlotProps<StepperButtonSlotProps>(
+    { variant: "outlined", className: "max-sm:flex-1" },
+    slotProps?.back,
+  );
+  const next = mergeSlotProps<StepperButtonSlotProps>(
+    { variant: "flat", color: "primary", className: "ms-auto max-sm:flex-1" },
+    slotProps?.next,
+  );
   return (
     <div
       data-slot="stepper-actions"
@@ -239,21 +260,14 @@ function WizardActions({
     >
       {/* Rótulos em texto: o Button carregando mantém o texto no nome. */}
       {!controls.isFirst && (
-        <Button
-          variant="outlined"
-          disabled={pending}
-          onClick={controls.back}
-          className="max-sm:flex-1"
-        >
+        <Button {...back} disabled={pending} onClick={controls.back}>
           {labels.back}
         </Button>
       )}
       <Button
-        variant="flat"
-        color="primary"
+        {...next}
         loading={pending}
         onClick={controls.isLast ? controls.finish : controls.next}
-        className="ms-auto max-sm:flex-1"
       >
         {controls.isLast ? labels.finish : labels.next}
       </Button>

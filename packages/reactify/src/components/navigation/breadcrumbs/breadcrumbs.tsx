@@ -100,11 +100,25 @@ export interface BreadcrumbsProps extends Omit<ComponentProps<"nav">, "children"
    */
   classNames?: ClassNames<BreadcrumbsPart>;
   /**
-   * Conteúdo do `separator` entre níveis; recebe `{ index }` (0 no primeiro
-   * separador) e o padrão, que é `icons.separator` (o mesmo ícone da seta do
-   * Stepper).
+   * Conteúdo por parte. `separator`, entre níveis: recebe `{ index }` (0 no
+   * primeiro separador) e o padrão, que é `icons.separator` (o mesmo ícone da
+   * seta do Stepper). `level`, o nível inteiro, com `renderDefault`.
    */
   slots?: Slots<{
+    /**
+     * O nível inteiro (o link, a página atual ou o texto do meio, com ícone,
+     * corte e dica); o `li` e o separador ficam com o kit. `renderDefault`
+     * devolve o nível do kit, para embrulhar ou somar um selo; sem chamá-lo,
+     * o nível some e o app desenha o dele (o `itemProps` e as classes de
+     * `link` e `current` não valem nele).
+     */
+    level: {
+      item: BreadcrumbConfig;
+      /** Posição do nível em `items` (0 na raiz). */
+      index: number;
+      /** É a página atual (o último nível). */
+      current: boolean;
+    };
     separator: {
       index: number;
       /** O nível que o separador fecha; `undefined` quando fecha o grupo do `…`. */
@@ -212,6 +226,7 @@ export function Breadcrumbs(allProps: BreadcrumbsProps) {
                     isLast={isLast}
                     classNames={classNames}
                     itemProps={itemProps}
+                    slots={slots}
                   />
                 ) : (
                   <HiddenLevels items={entry.items} classNames={classNames} itemProps={itemProps} />
@@ -248,6 +263,7 @@ interface LevelProps {
   isLast: boolean;
   classNames?: ClassNames<BreadcrumbsPart>;
   itemProps?: BreadcrumbItemPropsFn;
+  slots?: BreadcrumbsProps["slots"];
 }
 
 // O estado do nível é só do kit: o app não marca `aria-current` nem `data-current`.
@@ -292,8 +308,17 @@ function truncated(text: string | undefined, className: string, render: ReactEle
   return <TruncatedText text={text} className={className} render={render} />;
 }
 
-/** Um nível da trilha: ícone e o rótulo, como link ou como página atual. */
-function Level({ item, index, isLast, classNames, itemProps }: LevelProps) {
+/** Um nível da trilha; o `slots.level` troca o elemento, com o do kit em `renderDefault`. */
+function Level({ slots, ...props }: LevelProps) {
+  return renderSlot(
+    slots?.level,
+    { item: props.item, index: props.index, current: props.isLast },
+    () => <DefaultLevel {...props} />,
+  );
+}
+
+/** O nível do kit: ícone e o rótulo, como link ou como página atual. */
+function DefaultLevel({ item, index, isLast, classNames, itemProps }: Omit<LevelProps, "slots">) {
   const { linkRenderer: renderLink } = useKit();
   const text = textOf(item.label, item.textValue, "Breadcrumbs");
   const state = { index, current: isLast };

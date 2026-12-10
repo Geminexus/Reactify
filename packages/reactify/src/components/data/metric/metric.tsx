@@ -5,7 +5,10 @@ import { warnOnce } from "../../../lib/dev-warning";
 import { cn } from "../../../lib/utils";
 import {
   mergeSlotProps,
+  renderSlot,
   type ClassNames,
+  type Slot,
+  type Slots,
   type SlotProps,
   type StateAttribute,
 } from "../../../lib/customization";
@@ -39,6 +42,23 @@ export interface MetricDelta {
    * quando a variação usa o formato dela; com `format` próprio, as do formato.
    */
   fractionDigits?: number;
+}
+
+/** Variáveis do slot `value` da Metric. */
+export interface MetricValueSlotVars {
+  /** O valor recebido. */
+  value: number | null | undefined;
+  /** O valor formatado; `undefined` quando a métrica o mostra como "—". */
+  text: string | undefined;
+}
+
+/** Variáveis do slot `trend` da Metric. */
+export interface MetricTrendSlotVars {
+  delta: MetricDelta;
+  direction: "up" | "down" | "flat";
+  tone: "good" | "bad" | "neutral";
+  /** A diferença formatada, sem sinal (a mesma que o leitor de tela ouve). */
+  text: string;
 }
 
 export interface MetricOwnProps extends KitCommonProps {
@@ -92,6 +112,18 @@ export interface MetricOwnProps extends KitCommonProps {
    * `delta`, `trend` não aparece.
    */
   classNames?: ClassNames<MetricPart>;
+  /**
+   * Conteúdo por parte, em nó ou em função com `renderDefault`. `value`: o
+   * que vai dentro do número (soma uma unidade, troca o texto); recebe o
+   * `value` e o `text` já formatado e não roda com `loading`. `trend`: o que
+   * vai dentro do selo da variação (a seta, o texto lido e o número); recebe
+   * `delta`, `direction`, `tone` e o `text` da diferença formatada, e o selo
+   * mantém `data-direction`, `data-tone` e a cor.
+   *
+   * @example
+   * slots={{ value: (_, renderDefault) => <>{renderDefault()} <small>un.</small></> }}
+   */
+  slots?: Slots<{ value: MetricValueSlotVars; trend: MetricTrendSlotVars }>;
   /**
    * Props da subpeça: `link`, o link do `href` (`className`, `target`, `rel`,
    * `onClick`…), somadas às do kit e ao padrão do `KitDefaults`.
@@ -165,6 +197,7 @@ export function Metric(allProps: MetricProps) {
     href,
     className,
     classNames,
+    slots,
     slotProps,
     ...rest
   } = useKitDefaults("Metric", allProps);
@@ -242,10 +275,12 @@ export function Metric(allProps: MetricProps) {
               data-slot="metric-value"
               className={cn("min-w-0 text-heading tabular-nums text-foreground", classNames?.value)}
             >
-              {text !== undefined ? (
-                <ValueText text={text} />
-              ) : (
-                <span aria-label={messages.noValue}>—</span>
+              {renderSlot(slots?.value, { value, text }, () =>
+                text !== undefined ? (
+                  <ValueText text={text} />
+                ) : (
+                  <span aria-label={messages.noValue}>—</span>
+                ),
               )}
             </span>
             {delta && (
@@ -254,6 +289,7 @@ export function Metric(allProps: MetricProps) {
                 format={deltaFormat}
                 fractionDigits={deltaDigits}
                 className={classNames?.trend}
+                slot={slots?.trend}
               />
             )}
           </>
@@ -326,11 +362,13 @@ function Delta({
   format,
   fractionDigits,
   className,
+  slot,
 }: {
   delta: MetricDelta;
   format: NumberFormat;
   fractionDigits: number | undefined;
   className?: string;
+  slot?: Slot<MetricTrendSlotVars>;
 }) {
   const { messages } = useKit();
   const { formatNumber } = useFormat();
@@ -365,11 +403,24 @@ function Delta({
           className,
         )}
       >
-        <KitIcon name={trendIcon} className="[&_svg]:size-3.5!" />
-        <span className="sr-only">{spoken}</span>
-        <span aria-hidden className="tabular-nums">
-          {`${sign}${magnitude}`}
-        </span>
+        {renderSlot(
+          slot,
+          {
+            delta,
+            direction,
+            tone: good ? "good" : bad ? "bad" : "neutral",
+            text: magnitude,
+          },
+          () => (
+            <>
+              <KitIcon name={trendIcon} className="[&_svg]:size-3.5!" />
+              <span className="sr-only">{spoken}</span>
+              <span aria-hidden className="tabular-nums">
+                {`${sign}${magnitude}`}
+              </span>
+            </>
+          ),
+        )}
       </span>
       {delta.label && <span className="text-muted-foreground">{delta.label}</span>}
     </span>

@@ -11,6 +11,7 @@ import {
 
 import { cn } from "../../../lib/utils";
 import type { ClassNames, Slots, SlotProps, StateAttribute } from "../../../lib/customization";
+import type { ButtonProps } from "../../actions/button/button";
 import type { ReasonTooltipProps } from "../../actions/button/button-parts";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
@@ -100,13 +101,31 @@ export interface StepSlotVars {
   step: StepConfig;
 }
 
-/** Slots: `indicator` (o conteúdo da bolinha) e `content` (o bloco de texto inteiro da etapa). */
-export type StepperSlots = Slots<{ indicator: StepSlotVars; content: StepSlotVars }>;
+/**
+ * Slots: `indicator` (o conteúdo da bolinha), `content` (o bloco de texto
+ * inteiro da etapa) e `step` (a etapa inteira: bolinha, textos e o botão, no
+ * `li` do kit).
+ */
+export type StepperSlots = Slots<{
+  indicator: StepSlotVars;
+  content: StepSlotVars;
+  step: StepSlotVars;
+}>;
+
+/** As props do botão do assistente que a instância troca (`slotProps.back` e `next`). */
+export type StepperButtonSlotProps = Pick<
+  ButtonProps,
+  "variant" | "color" | "rounded" | "className" | "classNames"
+>;
 
 /** As subpeças do kit que o Stepper desenha, para o `slotProps`. */
 export interface StepperSlotProps {
   /** A dica do motivo da etapa `disabled` com texto: `side`, `align`, `className`, `classNames`. */
   tooltip: ReasonTooltipProps;
+  /** O botão Voltar do assistente: `variant`, `color`, `rounded`, `className`, `classNames`. */
+  back: StepperButtonSlotProps;
+  /** O botão Continuar do assistente, que na última etapa é o Concluir: as mesmas props do `back`. */
+  next: StepperButtonSlotProps;
 }
 
 export interface StepperProps
@@ -198,15 +217,18 @@ export interface StepperProps
   classNames?: ClassNames<StepperPart>;
   /**
    * Conteúdo por parte: `indicator` troca o que vai dentro da bolinha (o kit
-   * mantém a bolinha) e `content` cobre o bloco de texto inteiro (título,
+   * mantém a bolinha), `content` cobre o bloco de texto inteiro (título,
    * descrição, "Opcional" e `content`; o estado lido pelo leitor de tela fica
-   * fora dele, com o kit); em função, recebe `{ index, status, step }` e
+   * fora dele, com o kit) e `step` cobre a etapa inteira (bolinha, textos e o
+   * botão da etapa clicável); o `li`, o fio e o `aria-current` ficam com o
+   * kit, e o painel do assistente passa a ser nomeado pelo texto da etapa
+   * (o que `step` desenha). Em função, recebe `{ index, status, step }` e
    * `renderDefault`.
    */
   slots?: StepperSlots;
   /**
    * Props das subpeças do kit (`StepperSlotProps`): `tooltip`, a dica do motivo
-   * da etapa `disabled` com texto.
+   * da etapa `disabled` com texto, e `back` e `next`, os botões do assistente.
    *
    * @example
    * slotProps={{ tooltip: { side: "bottom" } }}
@@ -622,6 +644,7 @@ export function Stepper(allProps: StepperProps) {
         header={header}
         className={className}
         classNames={classNames}
+        slotProps={slotProps}
         rest={rest}
       />
     ) : (

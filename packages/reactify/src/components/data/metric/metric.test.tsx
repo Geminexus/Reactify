@@ -269,3 +269,44 @@ describe("Metric — rótulo no plural", () => {
     error.mockRestore();
   });
 });
+
+describe("Metric — slots", () => {
+  it("slots.value troca o conteúdo do número e recebe valor e texto formatado", () => {
+    const value = vi.fn(
+      (vars: { value?: number | null; text?: string }, renderDefault: () => React.ReactNode) => (
+        <>
+          {renderDefault()}
+          <small>un.</small>
+          <i data-testid="vars">{`${vars.value}|${vars.text}`}</i>
+        </>
+      ),
+    );
+    render(<Metric label="Pedidos" value={1234} slots={{ value }} />);
+
+    expect(screen.getByText("un.")).toBeInTheDocument();
+    expect(screen.getByTestId("vars")).toHaveTextContent("1234|1.234");
+    expect(document.querySelector("[data-slot=metric-value]")).toHaveTextContent("1.234");
+  });
+
+  it("slots.trend troca o selo da variação e mantém data-direction e data-tone", () => {
+    render(
+      <Metric
+        label="Receita"
+        value={10}
+        delta={{ value: -2, goodWhen: "up", label: "vs. mês anterior" }}
+        slots={{ trend: ({ direction, text }) => <b>{`${direction} ${text}`}</b> }}
+      />,
+    );
+
+    const trend = document.querySelector("[data-slot=metric-trend]");
+    expect(trend).toHaveTextContent("down 2");
+    expect(trend).toHaveAttribute("data-tone", "bad");
+    expect(screen.getByText("vs. mês anterior")).toBeInTheDocument();
+  });
+
+  it("sem valor e carregando, o slot do número não roda", () => {
+    const value = vi.fn(() => <b>x</b>);
+    render(<Metric label="Pedidos" loading slots={{ value }} />);
+    expect(value).not.toHaveBeenCalled();
+  });
+});

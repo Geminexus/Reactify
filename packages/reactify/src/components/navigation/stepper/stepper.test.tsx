@@ -811,3 +811,64 @@ describe("Stepper classNames", () => {
     expect(screen.getByRole("list").closest("[data-slot=stepper]")).toHaveClass("custom-root");
   });
 });
+
+describe("Stepper — slots.step e slotProps do assistente", () => {
+  const wizard: StepConfig[] = [
+    { id: "cart", title: "Carrinho", panel: <p>a</p> },
+    { id: "shipping", title: "Entrega", panel: <p>b</p> },
+  ];
+
+  it("slots.step troca a etapa inteira e renderDefault devolve a do kit", () => {
+    render(
+      <Stepper
+        steps={wizard}
+        defaultValue="cart"
+        onFinish={() => undefined}
+        slots={{
+          step: ({ index, status }, renderDefault) => (
+            <span data-testid={`step-${index}`} data-s={status}>
+              {renderDefault()}
+            </span>
+          ),
+        }}
+      />,
+    );
+
+    expect(screen.getByTestId("step-0")).toHaveAttribute("data-s", "current");
+    expect(screen.getByTestId("step-1")).toHaveAttribute("data-s", "upcoming");
+    expect(screen.getByText("Carrinho")).toBeInTheDocument();
+    // O painel segue nomeado pela etapa (o texto dela, com o estado).
+    expect(screen.getByRole("region", { name: /Carrinho/ })).toBeInTheDocument();
+  });
+
+  it("slots.step sem renderDefault ainda nomeia o painel e mantém o li e o aria-current", () => {
+    render(
+      <Stepper
+        steps={wizard}
+        defaultValue="cart"
+        onFinish={() => undefined}
+        slots={{ step: ({ step }) => <em>{`Etapa ${step.id}`}</em> }}
+      />,
+    );
+
+    expect(screen.getByText("Etapa cart").closest("li")).toHaveAttribute("aria-current", "step");
+    expect(screen.getByRole("region", { name: "Etapa cart" })).toBeInTheDocument();
+  });
+
+  it("slotProps.back e next chegam aos botões, inclusive o Concluir", async () => {
+    const user = userEvent.setup();
+    render(
+      <Stepper
+        steps={wizard}
+        defaultValue="shipping"
+        onFinish={() => undefined}
+        slotProps={{ back: { className: "meu-voltar" }, next: { className: "meu-seguir" } }}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Voltar" })).toHaveClass("meu-voltar");
+    expect(screen.getByRole("button", { name: "Concluir" })).toHaveClass("meu-seguir");
+    await user.click(screen.getByRole("button", { name: "Voltar" }));
+    expect(screen.getByRole("button", { name: "Continuar" })).toHaveClass("meu-seguir");
+  });
+});

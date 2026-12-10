@@ -351,3 +351,40 @@ describe("Breadcrumbs: rótulo em nó e itemProps", () => {
     expect(await screen.findByRole("menuitem", { name: "Seção de clientes" })).toBeInTheDocument();
   });
 });
+
+describe("Breadcrumbs — slots.level", () => {
+  it("recebe item, índice e se é a página atual, e renderDefault devolve o nível do kit", () => {
+    const level = vi.fn(
+      (_vars: { index: number; current: boolean }, renderDefault: () => React.ReactNode) => (
+        <span data-testid="level">{renderDefault()}</span>
+      ),
+    );
+    render(<Breadcrumbs items={items} slots={{ level }} />);
+
+    expect(screen.getAllByTestId("level")).toHaveLength(3);
+    expect(level).toHaveBeenCalledWith(
+      expect.objectContaining({ index: 2, current: true, item: items[2] }),
+      expect.any(Function),
+    );
+    // O padrão segue: o link e a página atual são os do kit.
+    expect(screen.getByRole("link", { name: "Clientes" })).toHaveAttribute("href", "/clientes");
+    expect(screen.getByText("Pedidos")).toHaveAttribute("aria-current", "page");
+  });
+
+  it("o slot que não chama renderDefault troca o nível inteiro; o separador fica", () => {
+    render(
+      <Breadcrumbs
+        items={items}
+        slots={{ level: ({ item }) => <b data-testid="custom">{String(item.label)}</b> }}
+      />,
+    );
+
+    expect(screen.getAllByTestId("custom").map((node) => node.textContent)).toEqual([
+      "Clientes",
+      "Mercado Central",
+      "Pedidos",
+    ]);
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(document.querySelectorAll("[data-slot=breadcrumbs-separator]")).toHaveLength(2);
+  });
+});

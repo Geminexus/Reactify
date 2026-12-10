@@ -192,7 +192,21 @@ interface StepHeadProps extends StepPartProps {
  * Bolinha e textos; vira `button` nativo quando a etapa é clicável (desabilitado
  * na etapa `disabled`).
  */
-export function StepHead({ onClick, className, titleId, ...part }: StepHeadProps) {
+export function StepHead({ titleId, ...props }: StepHeadProps) {
+  const { slots, index, status, step } = props;
+  if (!slots?.step) return <DefaultStepHead {...props} titleId={titleId} />;
+  // O `id` nomeia o painel do assistente: com o slot `step`, vai num envoltório
+  // sem caixa; o padrão chamado de dentro dele vem sem `id`, para não repetir.
+  return (
+    <span id={titleId} className="contents">
+      {renderSlot(slots.step, { index, status, step }, () => (
+        <DefaultStepHead {...props} />
+      ))}
+    </span>
+  );
+}
+
+function DefaultStepHead({ onClick, className, titleId, ...part }: StepHeadProps) {
   const { classNames, tooltipProps } = part;
   const { messages } = useKit();
   const reasonId = useId();
