@@ -254,7 +254,7 @@ describe("Metric — rótulo no plural", () => {
     expect(screen.getByText("Pedidos").tagName).toBe("EM");
   });
 
-  it("lista, iterável e objeto sem other seguem como rótulo", () => {
+  it("lista e iterável seguem como rótulo", () => {
     const { rerender } = render(<Metric label={["Pedidos ", "abertos"]} value={1} />);
     expect(screen.getByText("Pedidos abertos")).toBeInTheDocument();
 

@@ -131,7 +131,7 @@ describe("Image", () => {
     vi.spyOn(HTMLImageElement.prototype, "naturalWidth", "get").mockReturnValue(0);
     HTMLImageElement.prototype.decode = vi.fn(() => Promise.reject(new Error("quebrada")));
 
-    const { container } = render(<Image src={photo} alt="Caneca 350 ml" />);
+    const container = await hydrate(<Image src={photo} alt="Caneca 350 ml" />);
 
     await waitFor(() => expect(container.firstElementChild).toHaveAttribute("data-error"));
   });
@@ -151,11 +151,11 @@ describe("Image", () => {
     expect(imgOf(container)).toBeInTheDocument();
   });
 
-  it("a imagem já carregada antes da hidratação entra sem esperar o load", () => {
+  it("a imagem já carregada antes da hidratação entra sem esperar o load", async () => {
     vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockReturnValue(true);
     vi.spyOn(HTMLImageElement.prototype, "naturalWidth", "get").mockReturnValue(320);
 
-    const { container } = render(<Image src={photo} alt="Caneca 350 ml" />);
+    const container = await hydrate(<Image src={photo} alt="Caneca 350 ml" />);
 
     expect(container.firstElementChild).not.toHaveAttribute("data-loading");
     expect(imgOf(container)).toBeInTheDocument();

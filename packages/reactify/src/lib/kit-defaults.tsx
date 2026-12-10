@@ -219,8 +219,8 @@ export interface KitComponentDefaults {
     variant?: Exclude<ChipVariant, "plain">;
     color?: ChipProps["color"];
     density?: ChipProps["density"];
-    className?: string;
     size?: ChipProps["size"];
+    className?: string;
     classNames?: ChipProps["classNames"];
   };
   ChipGroup: PickDefaults<
