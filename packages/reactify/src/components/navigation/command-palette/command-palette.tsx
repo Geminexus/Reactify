@@ -360,7 +360,7 @@ export function CommandPalette(allProps: CommandPaletteProps) {
                     color="neutral"
                     size="icon"
                     aria-label={messages.close}
-                    className={cn("mt-2 mr-2 sm:size-11 md:size-9", classNames?.close)}
+                    className={cn("mt-2 me-2 sm:size-11 md:size-9", classNames?.close)}
                   />
                 }
               >
@@ -369,13 +369,23 @@ export function CommandPalette(allProps: CommandPaletteProps) {
             </div>
             {/* Carregando, a lista fica vazia e ocupada (`aria-busy`), e o
               esqueleto anuncia "Carregando" logo abaixo do campo. */}
-            {loading && <Skeleton preset="list" density="compact" rows={4} className="px-4 py-2" />}
+            {loading && (
+              <Skeleton
+                preset="list"
+                rows={4}
+                className="px-4 py-2 [--density-row-padding-y:var(--density-option-padding-y)]"
+              />
+            )}
             <CommandList
               data-slot="command-palette-list"
               label={messages.commandPaletteSuggestions}
               aria-busy={loading || undefined}
               // Vazia enquanto carrega: sem o recuo, o fundo da caixa fica no do esqueleto.
-              className={cn(loading && "p-0", classNames?.list)}
+              className={cn(
+                "[--density-row-padding-y:var(--density-option-padding-y)]",
+                loading && "p-0",
+                classNames?.list,
+              )}
             >
               {!loading && (
                 <>
@@ -605,7 +615,6 @@ function CommandPaletteItem({
   // O destrutivo leva o tom de erro no ícone e no título (o par AA do menu).
   const listItem = mergeSlotProps<ListItemProps>(
     {
-      density: "compact",
       classNames: item.destructive
         ? { media: "text-destructive", title: "text-destructive" }
         : undefined,
@@ -692,7 +701,7 @@ function CommandPaletteItem({
       // Encostado no quadro da paleta com 8px de recuo: o raio é o do quadro
       // menos o recuo (Raio Aninhado). 44px de toque no celular.
       className={cn(
-        "flex min-h-11 cursor-default items-center rounded-[calc(var(--radius-xl)---spacing(2))] px-2 outline-hidden select-none data-[disabled=true]:pointer-events-none data-[selected=true]:bg-accent md:min-h-9",
+        "flex min-h-(--density-item-height) cursor-default items-center rounded-[calc(var(--radius-xl)---spacing(2))] px-2 outline-hidden select-none data-[disabled=true]:pointer-events-none data-[selected=true]:bg-accent",
         appRest.className,
         classNames?.item,
       )}

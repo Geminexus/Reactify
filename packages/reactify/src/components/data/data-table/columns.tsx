@@ -295,6 +295,7 @@ export function CellContent<R>({
         throw new Error(`DataTable: status "${key}" fora do mapa da coluna "${column.id}".`);
       }
       const { label, color, icon, loading } = column.statuses[key];
+      // O carimbo fica `compact` de propósito: cabe na célula sem mudar a altura da linha.
       const look = mergeSlotProps<DataTableSlotProps["statusChip"]>(
         { variant: "stamp", density: "compact" },
         slotProps?.statusChip,

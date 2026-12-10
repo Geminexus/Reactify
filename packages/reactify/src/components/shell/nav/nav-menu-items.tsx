@@ -49,7 +49,7 @@ import { isNavAction } from "./nav";
 export const labelClass =
   "min-w-0 flex-1 whitespace-normal break-words group-data-[mode=rail]/drawer:truncate";
 
-export const flyoutItemClass = "min-h-11 text-ui md:min-h-9";
+export const flyoutItemClass = "min-h-(--density-item-height) text-ui";
 
 // O item ativo dentro do flyout (link ou subgrupo do caminho): peso e um
 // fundo de destaque mais leve que o do foco do menu (`bg-accent`), para o

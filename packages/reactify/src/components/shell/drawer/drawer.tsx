@@ -705,7 +705,7 @@ function DrawerRail({
         aria-controls={panelId}
         onClick={() => onPinnedChange(!pinned)}
         className={cn(
-          "flex h-11 w-full items-center gap-3 rounded-sm px-3 text-left text-ui text-muted-foreground md:h-9",
+          "flex h-(--density-item-height) w-full items-center gap-3 rounded-sm px-3 text-left text-ui text-muted-foreground",
           "hover:bg-sidebar-accent hover:text-foreground focus-visible:focus-outline-inset",
           // Fixado, o alfinete fica cheio e o texto sobe de tom: sem o fundo
           // nem o peso do link ativo, para não disputar com a rota aberta.

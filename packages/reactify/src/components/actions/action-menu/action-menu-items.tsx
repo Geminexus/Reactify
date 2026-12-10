@@ -105,7 +105,7 @@ function ActionMenuItem({
   // O motivo precisa ser legível: no lugar da opacidade do primitivo, só o
   // rótulo e o ícone ficam apagados.
   const className = cn(
-    "min-h-11 items-start py-2 text-ui data-disabled:text-muted-foreground data-disabled:opacity-100 sm:min-h-9",
+    "min-h-(--density-item-height) items-start py-2 text-ui data-disabled:text-muted-foreground data-disabled:opacity-100",
     classNames?.item,
   );
   const variant = action.destructive ? "destructive" : "default";

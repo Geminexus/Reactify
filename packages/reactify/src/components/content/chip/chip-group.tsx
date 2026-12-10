@@ -19,6 +19,7 @@ import { disabledReasonText } from "../../../lib/disabled-reason";
 import { useToggleGroupValue } from "../../../lib/use-toggle-group-value";
 import { withoutBreakpoints, type Responsive } from "../../../lib/breakpoints";
 import type { KitColor, KitDensity } from "../../../foundations/vocabulary";
+import { SUBTREE_DENSITY } from "../../../lib/use-density-class";
 
 /** Um chip do `ChipGroup`: o valor, o rótulo, o ícone e o bloqueio. */
 export interface ChipGroupItem {
@@ -297,7 +298,7 @@ export function ChipGroup(allProps: ChipGroupProps) {
     className,
     classNames,
     ...rest
-  } = useKitDefaults("ChipGroup", allProps, { density: "default", size: "md" });
+  } = useKitDefaults("ChipGroup", allProps, { density: SUBTREE_DENSITY, size: "md" });
   const accepted = chipGroupResponsiveProps;
   const variant = withoutBreakpoints(variantProp, "ChipGroup.variant", accepted) ?? "outlined";
   const color = withoutBreakpoints(colorProp, "ChipGroup.color", accepted) ?? "primary";

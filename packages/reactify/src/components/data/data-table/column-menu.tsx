@@ -74,7 +74,7 @@ export function ColumnMenu<R>({
               aria-describedby={locked ? reasonId : undefined}
               // A mesma altura de toque do menu de ações; o item travado
               // fica legível (sem a opacidade do primitivo).
-              className="min-h-11 text-ui data-disabled:text-muted-foreground data-disabled:opacity-100 sm:min-h-9"
+              className="min-h-(--density-item-height) text-ui data-disabled:text-muted-foreground data-disabled:opacity-100"
             >
               {locked ? (
                 <span className="flex flex-col py-1">

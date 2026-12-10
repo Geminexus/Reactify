@@ -26,6 +26,7 @@ import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import { withOpenOnClick, type TriggerElement } from "../../../lib/trigger";
 import { useControllableState } from "../../../lib/use-controllable-state";
+import { isThenable } from "../../../lib/is-thenable";
 // Import circular (dialog → confirmation → dialog): seguro porque `Dialog` só
 // é lido no render; nunca no topo do módulo.
 import { Dialog, type DialogProps } from "./dialog";
@@ -113,7 +114,7 @@ export interface ConfirmationSlotProps {
    */
   cancelButton: Pick<ButtonProps, "variant" | "color" | "className">;
   /**
-   * O `Alert` do erro (`error`): `variant`, `density` (padrão `"compact"`),
+   * O `Alert` do erro (`error`): `variant`, `density` (padrão: o da subárvore),
    * `className` (soma ao `classNames.error`) e `classNames`. O tom é sempre
    * o de erro.
    */
@@ -362,10 +363,7 @@ export function Confirmation(allProps: ConfirmationProps): ReactElement {
       >
         {hasError && (
           <Alert
-            {...mergeSlotProps<AlertProps>(
-              { density: "compact", className: classNames?.error },
-              slotProps?.alert,
-            )}
+            {...mergeSlotProps<AlertProps>({ className: classNames?.error }, slotProps?.alert)}
             tone="danger"
             title={messages.actionFailed}
           >
@@ -375,11 +373,6 @@ export function Confirmation(allProps: ConfirmationProps): ReactElement {
       </Dialog>
     </>
   );
-}
-
-/** `onConfirm` devolveu uma `Promise` (ou outro thenable)? */
-function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
-  return typeof (value as PromiseLike<unknown> | undefined)?.then === "function";
 }
 
 /**
@@ -441,7 +434,7 @@ function useConfirmRun(open: boolean, setOpen: (open: boolean) => void) {
       // Lançou antes de devolver a `Promise`: é uma rejeição como outra.
       return fail(reason);
     }
-    if (!isPromiseLike(result)) return requestClose();
+    if (!isThenable(result)) return requestClose();
     const current = ++round.current;
     setFailure(null);
     setRunning(true);

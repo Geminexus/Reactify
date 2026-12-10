@@ -91,7 +91,7 @@ export function TabTrigger({
       ...reasonItemProps(reason, reasonId),
       "data-slot": "tabs-tab",
       className: cn(
-        "h-11 px-3 text-ui md:h-9",
+        "h-(--density-item-height) px-3 text-ui",
         grow ? "flex-1" : "flex-none",
         reason !== undefined && reasonItemClass(active),
         className,
