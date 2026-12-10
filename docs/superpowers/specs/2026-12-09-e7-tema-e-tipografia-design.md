@@ -107,7 +107,7 @@ hoje, ou a menos de 15° de matiz em croma até 0,02, o que não se vê. O
 
 | Token                       | Claro                                                    | Escuro                                                  |
 | --------------------------- | -------------------------------------------------------- | ------------------------------------------------------- |
-| neutros (ver lista)         | `oklch(from var(--neutral) L min(calc(K * c), C) h)`     | idem, com os L e C do escuro                            |
+| neutros (ver lista)         | `oklch(from var(--neutral) L min(calc(K * c), C) calc(h + Δ))` | idem, com os L, C e Δ do escuro                   |
 | `--accent`                  | `oklch(from var(--brand) 0.925 min(calc(K * c), 0.02) h)`  | `oklch(from var(--brand) 0.3 min(calc(K * c), 0.045) h)`  |
 | `--sidebar-accent`          | `oklch(from var(--brand) 0.93 min(calc(K * c), 0.017) h)`  | `oklch(from var(--brand) 0.29 min(calc(K * c), 0.042) h)` |
 | `--brand-accent-foreground` | `oklch(from var(--brand-accent) min(l, 0.5) min(c, 0.1) h)` | `oklch(from var(--brand-accent) max(l, 0.82) min(c, 0.12) h)` |
@@ -122,6 +122,15 @@ hoje, ou a menos de 15° de matiz em croma até 0,02, o que não se vê. O
   - Cada um guarda o L de hoje e o croma de hoje como teto (`C`). O fator
     `K = C / 0,1962` dá o croma exato de hoje com o neutro padrão, e uma
     entrada menos saturada dá um neutro mais cinza (`c` 0 dá cinza puro).
+  - **Desvio de matiz `Δ`** (decidido na implementação, Task 702): o `h`
+    puro mudaria o matiz de hoje com a entrada padrão (o `--foreground`
+    claro, de croma 0,07, iria de 262 a 255,42). Cada neutro soma um desvio
+    fixo, `Δ = matiz de hoje − 255,42` (de −15,42 a +6,58), e a entrada
+    padrão resolve exatamente aos valores de hoje; outra entrada guarda a
+    mesma diferença. Os Δ grandes (−15,42) só caem em croma até 0,012, e os
+    do escuro (+2,58) até 0,045: com `--neutral: var(--brand)`, a diferença
+    não se vê. O `--accent` e o `--sidebar-accent` usam a mesma forma, a
+    partir da `--brand`.
   - O `--popover` claro segue branco puro; o `--skeleton` e os aliases
     (`--card-foreground`…) já derivam.
 - **`--accent` e `--sidebar-accent`** (hover, item atual, item ativo da nav)
@@ -209,8 +218,11 @@ Os papéis novos e os tokens por papel (os valores finais saem na maquete):
 - **Tokens.** Cada papel tem os do Tailwind (`--text-R`, `--line-height`,
   `--font-weight`, `--letter-spacing`) em `@theme static`. O kit soma, por
   papel, dois tokens que o Tailwind não lê:
-  - `--text-R--font-family`, declarado em `display` e `heading`
-    (`var(--font-display)`) e em `code` (`var(--font-mono)`);
+  - `--text-R--font-family`. A família de `display` e `heading`
+    (`--font-display`) e a de `code` (`--font-mono`) não são declaradas no
+    `@theme`: a regra as lê como fallback do `var()` no próprio elemento
+    (`var(--text-heading--font-family, var(--font-display))`), para o
+    `--font-display` trocado num contêiner chegar ao título (Task 704, fix);
   - `--text-R--text-transform`, declarado em `label` (`uppercase`).
 
   O app declara os outros quando quer: `--text-heading--text-transform:
@@ -305,7 +317,7 @@ Arquivo novo, fora do `theme.css`. O app importa depois dele:
   :where(h3) { /* papel title */ text-wrap: balance; }
   :where(p) { /* papel body (sem cor, sem margem) */ text-wrap: pretty; }
   :where(small) { /* papel meta (sem cor) */ }
-  :where(code, kbd, samp, pre) { font-family: var(--text-code--font-family); }
+  :where(code, kbd, samp, pre) { font-family: var(--text-code--font-family, var(--font-mono)); }
   :where(:not(pre) > code) { font-size: 0.875em; background-color: var(--color-muted); border-radius: var(--radius-xs); padding: 0.0625em 0.25em; }
   :where(mark) { background-color: var(--color-text-highlight); color: var(--color-text-highlight-foreground); border-radius: var(--radius-xs); padding-inline: 0.125em; box-decoration-break: clone; }
   :where(a:not([class])) { /* o mesmo do `link`, mais o `focus-outline` por @apply */ }

@@ -60,6 +60,16 @@ O `theme.css` já traz o `@source` do `dist`: não escreva caminho de
 `node_modules`. As fontes (Inter e JetBrains Mono) ficam fora do tema:
 sem os dois `@import` delas, o texto usa a fonte do sistema.
 
+- **Camada base (opcional):** `@import "@geminexus/reactify/styles/base.css";`
+  logo depois do `theme.css` (a ordem `tailwindcss`, `theme.css`, `base.css`
+  é contrato) põe `h1`–`h3`, `p`, `small`, `code`, `mark` e o `a` sem classe
+  nos papéis do tema; a classe do app e as peças do kit vencem.
+- **Papéis de texto:** `text-display`, `text-heading`, `text-title`,
+  `text-body`, `text-ui`, `text-meta`, mais `text-label` (rótulo em caixa
+  alta), `text-count` (selo de contagem, tabular) e `text-code` (mono); o
+  utilitário `link` é o link do kit. Família e caixa por papel:
+  `--text-<papel>--font-family` e `--text-<papel>--text-transform`.
+
 ### Configuração do kit (`createKit`)
 
 O caminho principal: um objeto tipado, criado uma vez e passado ao provider.
@@ -71,7 +81,7 @@ Ele junta o visual (`brand`, `brandAccent`, `radius`, `font`, `scale`,
 import { KitProvider, createKit } from "@geminexus/reactify";
 
 const kit = createKit({
-  brand: "#e11d48", // qualquer cor CSS; primária, contorno e foco derivam dela
+  brand: "#16a34a", // qualquer cor CSS; primária, contorno e foco derivam dela
   brandAccent: "#0ea5e9",
   radius: "md", // "none" | "sm" | "md" | "lg" | "full"
   font: { sans: "'Geist Variable', sans-serif" },
@@ -166,8 +176,15 @@ Chrome 119, Firefox 128 ou Safari 16.4 no mínimo.
 
 O acento teal da marca é `--brand-accent` (classe `brand-accent`), só para
 marca pequena decorativa, nunca texto, botão ou fundo; texto teal usa
-`--brand-accent-foreground` (`text-brand-accent-foreground`), que passa AA
-sobre fundo e cartão. Troca-se no `:root`, como `--brand`.
+`--brand-accent-foreground` (`text-brand-accent-foreground`), que deriva do
+acento e passa AA sobre fundo e cartão. Troca-se no `:root`, como `--brand`.
+
+Os neutros (fundo, tinta, cartão, borda, sombra) saem de `--neutral`, cujo
+padrão não segue a marca; `:root { --neutral: var(--brand) }` os tinge por
+ela (para seguir a marca de um `ThemeScope`, declare em `:root, .light,
+.dark`). Marca perto do vermelho do erro gera aviso em dev no `createKit`;
+para a marca só em CSS, `checkThemeHues` (de
+`@geminexus/reactify/foundations/theme-contrast`) confere num teste.
 
 O tema vai como classe no `<html>` (`.dark` ou `.light`; sem classe, claro).
 `useTheme()` (de `@geminexus/reactify/lib/theme`) devolve `theme`,
