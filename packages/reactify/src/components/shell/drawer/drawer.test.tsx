@@ -71,6 +71,24 @@ function shellState(overrides: Partial<AppShellState> = {}): AppShellState {
 }
 
 describe("Drawer permanente", () => {
+  it("a end lê --drawer-end-width (sem ela, a --drawer-width); a start, só a --drawer-width", () => {
+    render(
+      <>
+        <Drawer nav={nav} label="Menu da loja" />
+        <Drawer location="end" label="Detalhes do pedido">
+          Pedido 1042
+        </Drawer>
+      </>,
+    );
+
+    expect(screen.getByRole("complementary", { name: "Menu da loja" })).toHaveClass(
+      "w-(--drawer-width)",
+    );
+    expect(screen.getByRole("complementary", { name: "Detalhes do pedido" })).toHaveClass(
+      "w-[var(--drawer-end-width,var(--drawer-width))]",
+    );
+  });
+
   it("é uma região complementar com a navegação nomeada, o header e o footer", () => {
     render(
       <Drawer

@@ -7,9 +7,11 @@ import {
   useState,
   type ComponentProps,
   type FocusEvent,
+  type HTMLAttributes,
   type MouseEvent,
   type PointerEvent,
   type ReactNode,
+  type Ref,
 } from "react";
 
 import { useAppShell } from "../app-shell/app-shell-context";
@@ -103,8 +105,15 @@ export interface DrawerRenderState {
   collapsed: boolean;
 }
 
+/**
+ * As props da Drawer. As nativas e o `ref` são os de `HTMLElement`: a raiz é o
+ * `aside` na permanente e no rail e, na temporária, o painel (`div`) do sheet,
+ * que recebe as props nativas e o `ref`.
+ */
 export interface DrawerProps
-  extends Omit<ComponentProps<"aside">, "children">, KitCommonProps, ContainerScopeProps {
+  extends Omit<HTMLAttributes<HTMLElement>, "children">, KitCommonProps, ContainerScopeProps {
+  /** Ref da raiz: o `aside` (permanente e rail) ou o painel da temporária. */
+  ref?: Ref<HTMLElement>;
   /** Lado da tela. Padrão: `start`. Dentro do `AppShell`, as duas seguem o shell no celular. */
   location?: DrawerLocation;
   /**
@@ -213,6 +222,23 @@ const edgeClass = {
 
 const railPanelEdgeClass = { start: "start-0", end: "end-0" } as const;
 
+// A largura aberta por lado: a `start` lê `--drawer-width`; a `end`, o
+// `--drawer-end-width`, que sem valor cai no `--drawer-width` (o painel de
+// detalhes ganha largura própria sem alargar a navegação). Texto inteiro para o
+// Tailwind gerar: a do painel, a do rail fixado e a do rail expandido.
+const openWidthClass = {
+  start: {
+    panel: "w-(--drawer-width)",
+    pinned: "data-pinned:w-(--drawer-width)",
+    expanded: "group-data-expanded/drawer:w-(--drawer-width)",
+  },
+  end: {
+    panel: "w-[var(--drawer-end-width,var(--drawer-width))]",
+    pinned: "data-pinned:w-[var(--drawer-end-width,var(--drawer-width))]",
+    expanded: "group-data-expanded/drawer:w-[var(--drawer-end-width,var(--drawer-width))]",
+  },
+} as const;
+
 const panelClass = "flex flex-col bg-sidebar text-sidebar-foreground";
 
 // Dentro de um AppShell inset o painel vira cartão: borda e raio nos quatro
@@ -232,7 +258,10 @@ const insetPanelClass =
  * `Drawer`).
  *
  * Larguras pelos tokens `--drawer-width` (16rem) e `--drawer-rail-width`
- * (3.5rem); o rail expande por cima do conteúdo, em `--duration-base`, e
+ * (3.5rem); a `end` lê `--drawer-end-width`, que sem valor é a
+ * `--drawer-width` (no tema, `--drawer-end-width: 22rem` alarga só o painel
+ * de detalhes; numa instância, `className="w-88"`). Na temporária, vale a
+ * largura do painel por cima (três quartos da tela, até 24rem); o rail expande por cima do conteúdo, em `--duration-base`, e
  * troca direto com movimento reduzido.
  *
  * Ganchos de estilo do rail: `data-expanded` na raiz (presente enquanto o
@@ -518,7 +547,8 @@ export function Drawer(allProps: DrawerProps) {
       data-location={location}
       className={cn(
         inset ? insetPanelClass : panelClass,
-        "h-full w-(--drawer-width) shrink-0",
+        "h-full shrink-0",
+        openWidthClass[location].panel,
         !inset && edgeClass[location],
         panelContainer,
         className,
@@ -729,7 +759,7 @@ function DrawerRail({
       className={cn(
         "group/drawer relative h-full w-(--drawer-rail-width) shrink-0",
         "transition-[width] duration-(--duration-base) ease-enter",
-        "data-pinned:w-(--drawer-width)",
+        openWidthClass[location].pinned,
         className,
       )}
     >
@@ -740,7 +770,7 @@ function DrawerRail({
           inset ? insetPanelClass : panelClass,
           "absolute inset-y-0 z-30 w-full overflow-hidden whitespace-nowrap",
           "transition-[width,box-shadow] duration-(--duration-base) ease-enter",
-          "group-data-expanded/drawer:w-(--drawer-width)",
+          openWidthClass[location].expanded,
           // Por cima do conteúdo, a sombra separa o painel do que ficou embaixo.
           expanded && !pinned && "shadow-lg",
           railPanelEdgeClass[location],

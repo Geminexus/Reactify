@@ -216,7 +216,11 @@
   --duration-loop: 1600ms;
   --ease-loop: linear;
 
-  /* Larguras da Drawer: aberta e recolhida em rail (a faixa de ícones). */
+  /* Larguras da Drawer: aberta e recolhida em rail (a faixa de ícones). A
+     `end` lê `--drawer-end-width`, sem valor aqui de propósito: sem ela, vale
+     a `--drawer-width` do mesmo elemento (um valor que lesse a
+     `--drawer-width` no `:root` não seguiria quem a troca numa subárvore).
+     No tema, `--drawer-end-width: 22rem` alarga só o painel de detalhes. */
   --drawer-width: 16rem;
   --drawer-rail-width: 3.5rem;
 
