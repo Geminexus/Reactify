@@ -290,7 +290,7 @@ export interface KitComponentDefaults {
      */
     clearable?: boolean;
     /** Onde fica o rótulo de todo campo (`labelPlacement`); a config do campo vence. */
-    labelPlacement?: FieldLabelPlacement;
+    labelPlacement?: Responsive<FieldLabelPlacement>;
     classNames?: ClassNames<FieldPart>;
     /**
      * As subpeças da moldura de todo campo: o `popover` dos demais erros e o
