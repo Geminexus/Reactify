@@ -49,9 +49,11 @@ export interface NavLink extends NavItemBase {
   /** `true` põe o link na barra inferior do celular (`BottomNav`). */
   mobile?: boolean;
   /**
-   * Rótulo curto da barra do celular (`BottomNav`), no lugar do `label`, que
-   * segue na drawer e no rail: "Onde" para "Onde cantar". Na barra, é também o
-   * nome acessível do item (o nome segue o texto que se vê).
+   * Rótulo curto para os lugares estreitos: "Onde" para "Onde cantar". Na
+   * barra do celular (`BottomNav`), é o rótulo visível e também o nome
+   * acessível do item (o nome segue o texto que se vê). No rail recolhido, dá
+   * a inicial do item sem ícone; a dica e o nome seguem o `label` inteiro. A
+   * drawer aberta mostra o `label`.
    */
   shortLabel?: string;
   /** Efeito ao seguir o link (registro, fechar um painel); não cancela a navegação. */
@@ -91,7 +93,7 @@ export interface NavGroup extends NavItemBase {
   icon?: ReactNode;
   /** `true` põe o grupo na barra inferior do celular, abrindo um menu com os filhos. */
   mobile?: boolean;
-  /** Rótulo curto na `BottomNav` (ver `NavLink.shortLabel`). */
+  /** Rótulo curto na `BottomNav` e inicial no rail (ver `NavLink.shortLabel`). */
   shortLabel?: string;
   children: ReadonlyArray<NavChildItem>;
 }
@@ -106,7 +108,7 @@ export interface NavAction extends NavItemBase {
   icon?: ReactNode;
   /** `true` põe a ação na barra inferior do celular (`BottomNav`). */
   mobile?: boolean;
-  /** Rótulo curto na `BottomNav` (ver `NavLink.shortLabel`). */
+  /** Rótulo curto na `BottomNav` e inicial no rail (ver `NavLink.shortLabel`). */
   shortLabel?: string;
   /** Chamado no clique e no Enter; não roda com o item desabilitado. */
   onSelect: () => void;

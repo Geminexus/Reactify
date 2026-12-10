@@ -767,6 +767,35 @@ describe("NavList, rótulo em nó e onSelect", () => {
     expect(screen.getByRole("link", { name: "Pedidos, 2 pendentes" })).toBeInTheDocument();
   });
 
+  it("no rail, o monograma sai do shortLabel; o nome segue o rótulo inteiro", () => {
+    const config: NavConfig = [
+      {
+        id: "s",
+        items: [
+          { id: "h", label: "Página inicial", shortLabel: "Início", href: "/" },
+          {
+            type: "action",
+            id: "a",
+            label: "Novo pedido",
+            shortLabel: "Criar",
+            onSelect: () => {},
+          },
+          {
+            id: "g",
+            label: "Cadastros gerais",
+            shortLabel: "Base",
+            children: [{ id: "p", label: "Produtos", href: "/produtos" }],
+          },
+        ],
+      },
+    ];
+    render(<NavList nav={config} submenu="flyout" collapsed />, { wrapper: RouterLinks });
+
+    expect(screen.getByRole("link", { name: "Página inicial" })).toHaveTextContent("I");
+    expect(screen.getByRole("button", { name: "Novo pedido" })).toHaveTextContent("C");
+    expect(screen.getByRole("button", { name: "Cadastros gerais" })).toHaveTextContent("B");
+  });
+
   it("rótulo em nó sem textValue gera console.error", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const config: NavConfig = [

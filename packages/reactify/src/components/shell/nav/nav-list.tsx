@@ -228,6 +228,7 @@ function NavLinkEntry({
       icon={item.icon}
       label={item.label}
       text={text}
+      shortLabel={item.shortLabel}
       badge={item.badge}
       collapsed={collapsed}
     />,
@@ -310,6 +311,7 @@ function ActionEntry({
               icon={item.icon}
               label={item.label}
               text={text}
+              shortLabel={item.shortLabel}
               badge={item.badge}
               collapsed={rail}
             />
@@ -505,6 +507,7 @@ function FlyoutGroup({
             icon={group.icon}
             label={group.label}
             text={text}
+            shortLabel={group.shortLabel}
             badge={group.badge}
             collapsed={collapsed}
           />
@@ -519,17 +522,21 @@ function ItemContent({
   icon,
   label,
   text,
+  shortLabel,
   badge,
   collapsed,
 }: {
   icon: ReactNode | undefined;
   label: ReactNode;
   text: string | undefined;
+  /** O rótulo curto: no rail, dá a inicial do item sem ícone, como na `BottomNav`. */
+  shortLabel?: string;
   badge: number | undefined;
   collapsed: boolean;
 }) {
-  // Recolhido: só o ícone (ou a inicial), com o selo sobre ele (o nome vem do `aria-label`).
-  if (collapsed) return <NavIconBadge icon={icon} label={text} badge={badge} />;
+  // Recolhido: só o ícone (ou a inicial), com o selo sobre ele. O nome vem do
+  // `aria-label` e a dica traz o rótulo inteiro; só a inicial sai do curto.
+  if (collapsed) return <NavIconBadge icon={icon} label={shortLabel ?? text} badge={badge} />;
   const count = visibleCount(badge);
   return (
     <>
