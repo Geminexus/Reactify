@@ -395,6 +395,10 @@ export type KitMessagesByLocale = Readonly<Record<string, Partial<KitMessages>>>
 // As contagens das mensagens saem no idioma delas, não no `locale` do provider.
 const ptBR = (value: number) => formatCount(value, "pt-BR");
 
+// "1 pendente", "2 pendentes": o texto do contador de itens da navegação.
+const navPending = (count: number) =>
+  formatPlural(count, { 0: "# pendentes", one: "# pendente", other: "# pendentes" }, "pt-BR");
+
 /**
  * As mensagens em pt-BR, o padrão do kit. Em inglês, `enUSMessages`
  * (`lib/messages/en-US`).
@@ -566,12 +570,17 @@ export const defaultMessages: KitMessages = {
   fileTooLarge: (max) => `Maior que o limite de ${max}.`,
   fileTypeNotAccepted: (accept) => `Tipo não aceito. Use ${accept}.`,
   fileTooMany: (max) =>
-    max === 1 ? "Envie só um arquivo." : `Envie no máximo ${ptBR(max)} arquivos.`,
+    formatPlural(
+      max,
+      { one: "Envie só um arquivo.", other: "Envie no máximo # arquivos." },
+      "pt-BR",
+    ),
   fileUploading: (name) => `Enviando ${name}`,
   fileUploadFailed: "Não foi possível enviar.",
   fileUploadPending: "Espere o envio dos arquivos terminar.",
   fileUploadNotSent: "Há arquivos que não foram enviados. Tente de novo ou remova-os.",
-  moreErrors: (count) => (count === 1 ? "Mais 1 erro" : `Mais ${ptBR(count)} erros`),
+  moreErrors: (count) =>
+    formatPlural(count, { 0: "Mais # erros", one: "Mais # erro", other: "Mais # erros" }, "pt-BR"),
   moreErrorsTitle: "Outros erros",
   addItem: "Adicionar",
   removeItem: (title) => `Remover ${title}`,
@@ -584,7 +593,8 @@ export const defaultMessages: KitMessages = {
   removeFilter: (label) => `Remover filtro ${label}`,
   clearFilters: "Limpar filtros",
   search: "Buscar",
-  filtersActive: (count) => (count === 1 ? "ativo" : "ativos"),
+  filtersActive: (count) =>
+    formatPlural(count, { 0: "ativos", one: "ativo", other: "ativos" }, "pt-BR"),
   filtersClear: "Limpar",
   filtersApply: "Aplicar",
   filteredEmptyTitle: "Nada encontrado com esses filtros",
@@ -598,13 +608,19 @@ export const defaultMessages: KitMessages = {
   noSort: "Sem ordenação",
   sortAscending: (column) => `${column}, crescente`,
   sortDescending: (column) => `${column}, decrescente`,
-  selectedCount: (count) => (count === 1 ? "1 selecionada" : `${ptBR(count)} selecionadas`),
+  selectedCount: (count) =>
+    formatPlural(
+      count,
+      { 0: "# selecionadas", one: "# selecionada", other: "# selecionadas" },
+      "pt-BR",
+    ),
   pageRange: (from, to, total) => `${ptBR(from)}–${ptBR(to)} de ${ptBR(total)}`,
   rowsPerPage: "Itens por página",
   tableSummary: (total, filters) => {
-    const items = total === 1 ? "1 item" : `${ptBR(total)} itens`;
+    const items = formatPlural(total, { 0: "# itens", one: "# item", other: "# itens" }, "pt-BR");
     if (filters === 0) return items;
-    return `${items} · ${filters === 1 ? "1 filtro" : `${ptBR(filters)} filtros`}`;
+    const filterCount = formatPlural(filters, { one: "# filtro", other: "# filtros" }, "pt-BR");
+    return `${items} · ${filterCount}`;
   },
   columns: "Colunas",
   columnLockedName: "Abre o item: fica sempre à vista.",
@@ -640,7 +656,15 @@ export const defaultMessages: KitMessages = {
 
   breadcrumbs: "Trilha de navegação",
   breadcrumbsHidden: (count) =>
-    count === 1 ? "Mostrar 1 nível oculto" : `Mostrar ${count} níveis ocultos`,
+    formatPlural(
+      count,
+      {
+        0: "Mostrar # níveis ocultos",
+        one: "Mostrar # nível oculto",
+        other: "Mostrar # níveis ocultos",
+      },
+      "pt-BR",
+    ),
   pagination: "Paginação",
   previousPage: "Página anterior",
   nextPage: "Próxima página",
@@ -680,9 +704,8 @@ export const defaultMessages: KitMessages = {
   skipToContent: "Pular para o conteúdo",
   splitLayoutMain: "Conteúdo principal",
   navMore: "Mais",
-  navItemWithCount: (label, count) =>
-    count === 1 ? `${label}, 1 pendente` : `${label}, ${ptBR(count)} pendentes`,
-  navItemCount: (count) => (count === 1 ? "1 pendente" : `${ptBR(count)} pendentes`),
+  navItemWithCount: (label, count) => `${label}, ${navPending(count)}`,
+  navItemCount: navPending,
   pinNavigation: "Fixar menu",
   unpinNavigation: "Soltar menu",
 

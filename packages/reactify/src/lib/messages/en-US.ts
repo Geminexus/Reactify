@@ -166,12 +166,14 @@ export const enUSMessages: KitMessages = {
   removeFile: (name) => `Remove ${name}`,
   fileTooLarge: (max) => `Larger than the ${max} limit.`,
   fileTypeNotAccepted: (accept) => `Type not accepted. Use ${accept}.`,
-  fileTooMany: (max) => (max === 1 ? "Send only one file." : `Send at most ${enUS(max)} files.`),
+  fileTooMany: (max) =>
+    formatPlural(max, { one: "Send only one file.", other: "Send at most # files." }, "en-US"),
   fileUploading: (name) => `Uploading ${name}`,
   fileUploadFailed: "Could not upload.",
   fileUploadPending: "Wait for the files to finish uploading.",
   fileUploadNotSent: "Some files were not uploaded. Try again or remove them.",
-  moreErrors: (count) => (count === 1 ? "1 more error" : `${enUS(count)} more errors`),
+  moreErrors: (count) =>
+    formatPlural(count, { one: "# more error", other: "# more errors" }, "en-US"),
   moreErrorsTitle: "Other errors",
   addItem: "Add",
   removeItem: (title) => `Remove ${title}`,
@@ -202,9 +204,9 @@ export const enUSMessages: KitMessages = {
   pageRange: (from, to, total) => `${enUS(from)}–${enUS(to)} of ${enUS(total)}`,
   rowsPerPage: "Rows per page",
   tableSummary: (total, filters) => {
-    const items = total === 1 ? "1 item" : `${enUS(total)} items`;
+    const items = formatPlural(total, { one: "# item", other: "# items" }, "en-US");
     if (filters === 0) return items;
-    return `${items} · ${filters === 1 ? "1 filter" : `${enUS(filters)} filters`}`;
+    return `${items} · ${formatPlural(filters, { one: "# filter", other: "# filters" }, "en-US")}`;
   },
   columns: "Columns",
   columnLockedName: "Opens the item: always shown.",
@@ -236,7 +238,7 @@ export const enUSMessages: KitMessages = {
 
   breadcrumbs: "Breadcrumbs",
   breadcrumbsHidden: (count) =>
-    count === 1 ? "Show 1 hidden level" : `Show ${count} hidden levels`,
+    formatPlural(count, { one: "Show # hidden level", other: "Show # hidden levels" }, "en-US"),
   pagination: "Pagination",
   previousPage: "Previous page",
   nextPage: "Next page",

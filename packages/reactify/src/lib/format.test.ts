@@ -13,6 +13,7 @@ import {
   splitAtSpaces,
   toLocalDate,
 } from "./format";
+import { defaultMessages } from "./messages";
 
 // O `Intl` separa o símbolo da moeda e o "mil" do número com espaço rígido.
 const nbsp = "\u00a0";
@@ -219,5 +220,58 @@ describe("formatPlural", () => {
 
   it("other sozinha serve para qualquer contagem", () => {
     expect(formatPlural(1, { other: "# items" }, "en-US")).toBe("1 items");
+  });
+});
+
+describe("mensagens pt-BR com contagem", () => {
+  const m = defaultMessages;
+
+  it("fileTooMany", () => {
+    expect(m.fileTooMany(1)).toBe("Envie só um arquivo.");
+    expect(m.fileTooMany(2)).toBe("Envie no máximo 2 arquivos.");
+    expect(m.fileTooMany(1000)).toBe("Envie no máximo 1.000 arquivos.");
+  });
+
+  it("moreErrors", () => {
+    expect(m.moreErrors(0)).toBe("Mais 0 erros");
+    expect(m.moreErrors(1)).toBe("Mais 1 erro");
+    expect(m.moreErrors(2)).toBe("Mais 2 erros");
+    expect(m.moreErrors(1000)).toBe("Mais 1.000 erros");
+  });
+
+  it("filtersActive", () => {
+    expect(m.filtersActive(0)).toBe("ativos");
+    expect(m.filtersActive(1)).toBe("ativo");
+    expect(m.filtersActive(2)).toBe("ativos");
+    expect(m.filtersActive(1000)).toBe("ativos");
+  });
+
+  it("selectedCount", () => {
+    expect(m.selectedCount(0)).toBe("0 selecionadas");
+    expect(m.selectedCount(1)).toBe("1 selecionada");
+    expect(m.selectedCount(2)).toBe("2 selecionadas");
+    expect(m.selectedCount(1000)).toBe("1.000 selecionadas");
+  });
+
+  it("tableSummary", () => {
+    expect(m.tableSummary(0, 0)).toBe("0 itens");
+    expect(m.tableSummary(1, 1)).toBe("1 item · 1 filtro");
+    expect(m.tableSummary(2, 2)).toBe("2 itens · 2 filtros");
+    expect(m.tableSummary(1000, 0)).toBe("1.000 itens");
+    expect(m.tableSummary(1000, 1000)).toBe("1.000 itens · 1.000 filtros");
+  });
+
+  it("breadcrumbsHidden formata a contagem no idioma", () => {
+    expect(m.breadcrumbsHidden(0)).toBe("Mostrar 0 níveis ocultos");
+    expect(m.breadcrumbsHidden(1)).toBe("Mostrar 1 nível oculto");
+    expect(m.breadcrumbsHidden(2)).toBe("Mostrar 2 níveis ocultos");
+    expect(m.breadcrumbsHidden(1000)).toBe("Mostrar 1.000 níveis ocultos");
+  });
+
+  it("navItemWithCount", () => {
+    expect(m.navItemWithCount("Pedidos", 0)).toBe("Pedidos, 0 pendentes");
+    expect(m.navItemWithCount("Pedidos", 1)).toBe("Pedidos, 1 pendente");
+    expect(m.navItemWithCount("Pedidos", 2)).toBe("Pedidos, 2 pendentes");
+    expect(m.navItemWithCount("Pedidos", 1000)).toBe("Pedidos, 1.000 pendentes");
   });
 });

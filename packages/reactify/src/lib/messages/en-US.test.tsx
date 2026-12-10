@@ -124,3 +124,34 @@ describe("enUSMessages", () => {
     expect(defaultMessages.minItems("1", 1)).toBe("Escolha ao menos 1 opção.");
   });
 });
+
+describe("enUSMessages com contagem", () => {
+  const m = enUSMessages;
+
+  it("fileTooMany", () => {
+    expect(m.fileTooMany(1)).toBe("Send only one file.");
+    expect(m.fileTooMany(2)).toBe("Send at most 2 files.");
+    expect(m.fileTooMany(1000)).toBe("Send at most 1,000 files.");
+  });
+
+  it("moreErrors", () => {
+    expect(m.moreErrors(0)).toBe("0 more errors");
+    expect(m.moreErrors(1)).toBe("1 more error");
+    expect(m.moreErrors(2)).toBe("2 more errors");
+    expect(m.moreErrors(1000)).toBe("1,000 more errors");
+  });
+
+  it("tableSummary", () => {
+    expect(m.tableSummary(0, 0)).toBe("0 items");
+    expect(m.tableSummary(1, 1)).toBe("1 item · 1 filter");
+    expect(m.tableSummary(2, 2)).toBe("2 items · 2 filters");
+    expect(m.tableSummary(1000, 1000)).toBe("1,000 items · 1,000 filters");
+  });
+
+  it("breadcrumbsHidden formata a contagem no idioma", () => {
+    expect(m.breadcrumbsHidden(0)).toBe("Show 0 hidden levels");
+    expect(m.breadcrumbsHidden(1)).toBe("Show 1 hidden level");
+    expect(m.breadcrumbsHidden(2)).toBe("Show 2 hidden levels");
+    expect(m.breadcrumbsHidden(1000)).toBe("Show 1,000 hidden levels");
+  });
+});
