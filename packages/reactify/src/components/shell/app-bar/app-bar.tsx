@@ -15,7 +15,7 @@ import {
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { KitIcon } from "../../../lib/kit-icon";
-import { useKit, type LinkRenderProps } from "../../../lib/kit-provider";
+import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
 import { TruncatedText } from "../../content/truncated-text/truncated-text";
 
@@ -25,6 +25,7 @@ export type { AppBarNavProps } from "./app-bar-nav";
  * As partes da AppBar, para `classNames`: `menuButton` (o botão que abre a
  * drawer), `brand` (a marca; com `brandHref`, o próprio link), `nav` (o
  * `<nav>` da navegação em linha), `navItem` (cada link, ação ou grupo dela),
+ * `navMenu` (o menu que o grupo da navegação abre),
  * `title`, `content` (a área do `children`, entre o título e as ações),
  * `actions` e `endButton` (a caixa do botão que abre a drawer `end`, depois
  * das ações).
@@ -34,6 +35,7 @@ export const appBarParts = [
   "brand",
   "nav",
   "navItem",
+  "navMenu",
   "title",
   "content",
   "actions",
@@ -57,13 +59,13 @@ export const appBarStates = [
   { part: "navItem", attr: "data-disabled", when: "Item indisponível (`disabled`)." },
 ] as const satisfies readonly StateAttribute<AppBarPart>[];
 
-/** O que o slot `menuButton` recebe: o estado da drawer `start` do shell. */
 /** As subpeças da AppBar para o `slotProps`: o `<nav>` da navegação em linha. */
 export interface AppBarSlotProps {
   /** Props nativas do `<nav>` (`aria-label`, `className`) e o `hide` por breakpoint. */
   nav: AppBarNavProps;
 }
 
+/** O que o slot `menuButton` recebe: o estado da drawer `start` do shell. */
 export interface AppBarMenuButtonVars {
   open: boolean;
   setOpen: (open: boolean) => void;
@@ -165,7 +167,8 @@ export interface AppBarProps extends Omit<ComponentProps<"header">, "title">, Ki
   slotProps?: SlotProps<AppBarSlotProps>;
 }
 
-// Avisos de uso errado (`menuButton="always"`, `nav` sem config), cada um uma vez só.
+// Avisos de uso errado (`menuButton="always"`, `nav` sem itens, `brandHref`
+// sem marca), cada um uma vez só.
 const usageWarnings = {
   outside:
     'AppBar: `menuButton="always"` fora de um `AppShell` não mostra botão. Ponha a AppBar no `appBar` de um `AppShell` com uma `Drawer` em `start`.',
@@ -173,6 +176,10 @@ const usageWarnings = {
     'AppBar: `menuButton="always"` num `AppShell` sem drawer `start` não mostra botão. Passe a navegação em `start` (uma `Drawer`) ou tire o `menuButton`.',
   navWithoutConfig:
     "AppBar: `nav` em `true` sem `nav` no `AppShell`: a navegação em linha não aparece. Passe a `nav` ao `AppShell` ou uma `NavConfig` em `nav`.",
+  navEmpty:
+    "AppBar: `nav` sem itens (só seções vazias): a navegação em linha não aparece. Ponha itens nas seções ou tire a `nav`.",
+  brandHrefWithoutBrand:
+    "AppBar: `brandHref` sem `brand`: não há marca para virar link. Passe a `brand` (logo ou nome do app) ou tire o `brandHref`.",
 } as const;
 
 const brandUnnamed =
@@ -230,18 +237,26 @@ export function AppBar(allProps: AppBarProps) {
     useShellNav: nav === true,
     itemProps: navItemProps,
   });
-  const missingNav = nav === true && inline.nav === undefined;
+  const navItems = (inline.nav ?? []).reduce((total, section) => total + section.items.length, 0);
+  // O uso de `nav` e da marca que não desenha nada: um aviso por caso.
+  const misusedBar =
+    nav === true && inline.nav === undefined
+      ? "navWithoutConfig"
+      : inline.nav !== undefined && navItems === 0
+        ? "navEmpty"
+        : null;
+  const brandMissing = brandHref !== undefined && !hasContent(brand);
   useEffect(() => {
-    if (process.env.NODE_ENV !== "production" && missingNav) {
-      warnOnce(usageWarnings.navWithoutConfig);
-    }
-  }, [missingNav]);
+    if (process.env.NODE_ENV === "production") return;
+    if (misusedBar) warnOnce(usageWarnings[misusedBar]);
+    if (brandMissing) warnOnce(usageWarnings.brandHrefWithoutBrand);
+  }, [misusedBar, brandMissing]);
   const brandId = useId();
   useEffect(() => {
     if (process.env.NODE_ENV === "production" || brandHref === undefined) return;
     const link = document.getElementById(brandId);
     if (link && !hasName(link)) warnOnce(brandUnnamed);
-  });
+  }, [brandHref, brand, brandId]);
   const showMenu = shell !== null && shell.hasStart && (shell.isMobile || menuButton === "always");
   const misusedMenuButton =
     menuButton === "always"
@@ -334,14 +349,15 @@ export function AppBar(allProps: AppBarProps) {
             id: brandId,
             "data-slot": "app-bar-brand",
             className: cn(brandClass, "rounded-sm focus-visible:focus-outline"),
-          } as LinkRenderProps)
+          })
         ))}
-      {inline.nav !== undefined && inline.nav.length > 0 && (
+      {navItems > 0 && inline.nav !== undefined && (
         <AppBarNav
           nav={inline.nav}
           activeId={inline.activeId}
           itemProps={inline.itemProps}
           itemClassName={classNames?.navItem}
+          menuClassName={classNames?.navMenu}
           navClassName={classNames?.nav}
           navProps={slotProps?.nav}
         />

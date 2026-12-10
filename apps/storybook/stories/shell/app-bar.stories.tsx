@@ -321,28 +321,6 @@ const topNav: NavConfig = [
 
 const shortNav: NavConfig = [{ id: "main", items: topNav[0].items.slice(0, 3) }];
 
-// Casca `inset` na tela larga, sem drawer: só o acabamento da barra muda.
-const insetShell = {
-  isMobile: false,
-  open: false,
-  setOpen: () => {},
-  hasStart: false,
-  variant: "inset" as const,
-  railPinned: false,
-  setRailPinned: () => {},
-  startHidden: false,
-  setStartHidden: () => {},
-  startMode: null,
-  setStartMode: () => {},
-  hasEnd: false,
-  endOpen: false,
-  setEndOpen: () => {},
-  nav: undefined,
-  activeId: undefined,
-  mainRef: { current: null },
-  scroll: "main" as const,
-};
-
 const storeBrand = (
   <span className="flex items-center gap-2">
     <StoreIcon aria-hidden className="size-5 text-primary" />
@@ -372,9 +350,13 @@ export const NavegacaoEmLinha = meta.story({
           actions={<Button size="sm">Novo pedido</Button>}
         />
         {/* O acabamento `inset` vem da casca `inset` na tela larga. */}
-        <AppShellContext.Provider value={insetShell}>
-          <AppBar brand={storeBrand} brandHref="#inicio" nav={shortNav} activeId="home" />
-        </AppShellContext.Provider>
+        <AppShell
+          variant="inset"
+          className="h-48"
+          appBar={<AppBar brand={storeBrand} brandHref="#inicio" nav={shortNav} activeId="home" />}
+        >
+          <p className="p-4 text-ui text-muted-foreground">Pedidos do dia.</p>
+        </AppShell>
         {/* A fila cheia numa barra de 820px: rola com esmaecimento nas pontas. */}
         <div className="w-[820px] max-w-full">
           <AppBar

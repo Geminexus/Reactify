@@ -1,6 +1,7 @@
 import { createContext, useContext, type RefObject } from "react";
 
 import type { NavConfig, NavItemPropsFn } from "../nav/nav";
+import type { KitBreakpoint } from "../../../lib/breakpoints";
 
 /**
  * Acabamento da casca: `flat` (regiões coladas, separadas por filetes) ou
@@ -23,6 +24,12 @@ export type AppShellScroll = "main" | "document";
  */
 export interface AppShellState {
   isMobile: boolean;
+  /**
+   * O breakpoint de celular da casca (o `mobileBreakpoint` do `AppShell` ou o
+   * do `KitProvider`): o `isMobile` vale abaixo dele. As peças que escondem
+   * por CSS (a navegação em linha da `AppBar`) leem daqui.
+   */
+  mobileBreakpoint?: KitBreakpoint;
   /**
    * Se a drawer `start` temporária está aberta: no celular, onde toda `start`
    * vira temporária, e no desktop, quando o modo dela é `temporary`.

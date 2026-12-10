@@ -57,6 +57,7 @@ export default defineComponentDoc({
       brand: "Marca",
       nav: "Navegação em linha",
       navItem: "Item da navegação",
+      navMenu: "Menu do grupo",
       title: "Título",
       content: "Meio (children)",
       actions: "Ações",

@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 
+import { useAppShell } from "../app-shell/app-shell-context";
 import { ScrollRow } from "../scroll-row/scroll-row";
 import { NavItemLabel, visibleCount } from "../nav/nav-badge";
 import { NavFlyout } from "../nav/nav-flyout";
@@ -28,18 +29,18 @@ import { cn } from "../../../lib/utils";
  */
 
 /** As props do `<nav>` da fila (`slotProps.nav`), com o `hide` por breakpoint. */
-export type AppBarNavProps = Omit<ComponentProps<"nav">, "children"> & {
+export interface AppBarNavProps extends Omit<ComponentProps<"nav">, "children"> {
   /**
    * Quando a fila some, por CSS. Padrão: `"mobile"` (abaixo do breakpoint de
    * celular, onde a `BottomNav` e a drawer cuidam). Ex.: `{ base: true, lg: false }`.
    */
   hide?: HideValue;
-};
+}
 
-// Altura de 36px na barra de 56px (a fila só aparece na tela larga); o rótulo
-// não quebra: a fila rola quando não cabe.
+// Alvo de 44px no toque (a fila à vista no celular, com `hide` próprio) e 36px
+// na tela larga, na barra de 56px; o rótulo não quebra: a fila rola quando não cabe.
 const itemClass = cn(
-  "inline-flex min-h-9 items-center gap-2 rounded-md px-3 whitespace-nowrap text-ui text-muted-foreground",
+  "inline-flex min-h-11 items-center md:min-h-9 gap-2 rounded-md px-3 whitespace-nowrap text-ui text-muted-foreground",
   "transition-colors duration-(--duration-fast) ease-enter",
   "hover:bg-muted hover:text-foreground focus-visible:focus-outline-inset",
 );
@@ -52,6 +53,8 @@ interface EntryProps {
   itemProps: NavItemPropsFn | undefined;
   /** O `classNames.navItem` da barra. */
   itemClassName: string | undefined;
+  /** O `classNames.navMenu` da barra (o menu do grupo). */
+  menuClassName: string | undefined;
 }
 
 export function AppBarNav({
@@ -59,6 +62,7 @@ export function AppBarNav({
   activeId,
   itemProps,
   itemClassName,
+  menuClassName,
   navClassName,
   navProps,
 }: EntryProps & {
@@ -68,8 +72,12 @@ export function AppBarNav({
   navProps: AppBarNavProps | undefined;
 }) {
   const { messages, display } = useKit();
+  // O breakpoint de celular é o da casca (o mesmo do botão de menu e da
+  // `BottomNav`); fora dela, o do provider.
+  const shell = useAppShell();
+  const mobileBreakpoint = shell?.mobileBreakpoint ?? display.mobileBreakpoint;
   const { hide = "mobile", className, ...rest } = navProps ?? {};
-  const entry = { activeId, itemProps, itemClassName };
+  const entry = { activeId, itemProps, itemClassName, menuClassName };
   const items = nav.flatMap((section) => section.items);
   return (
     <nav
@@ -79,7 +87,7 @@ export function AppBarNav({
       className={cn(
         "min-w-0",
         hideClass(hide, {
-          mobileBreakpoint: display.mobileBreakpoint,
+          mobileBreakpoint,
           label: "AppBar.slotProps.nav.hide",
         }),
         navClassName,
@@ -107,8 +115,8 @@ function AppBarNavEntry({ item, ...entry }: EntryProps & { item: NavItem }) {
         side="bottom"
         tipSide="bottom"
         activeId={entry.activeId}
-        // O `navItem` da barra não vale para o menu.
-        classNames={undefined}
+        // O `navItem` da barra não vale para o menu; o `navMenu` vai à caixa dele.
+        classNames={{ submenu: entry.menuClassName }}
         itemProps={entry.itemProps}
         where="AppBar"
         slot="app-bar-nav-item"
