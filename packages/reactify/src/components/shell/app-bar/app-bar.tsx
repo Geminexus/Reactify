@@ -395,7 +395,13 @@ export function AppBar(allProps: AppBarProps) {
       {hasContent(children) && (
         <div
           data-slot="app-bar-content"
-          className={cn("flex min-w-0 flex-1 items-center", classNames?.content)}
+          className={cn(
+            "flex min-w-0 flex-1 items-center",
+            // Um campo (a busca) no meio não estica sem limite: 28rem, ou o que
+            // a variável `--app-bar-search-max-width` disser (no `classNames.content`).
+            "*:data-[slot=field]:max-w-[var(--app-bar-search-max-width,28rem)]",
+            classNames?.content,
+          )}
         >
           {children}
         </div>
