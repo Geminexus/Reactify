@@ -19,6 +19,13 @@
   /* A Anton só tem o peso 400: os papéis que a usam ficam nele. */
   --text-heading--font-weight: 400;
   --text-display--font-weight: 400;
+
+  /* Densidade confortável mais alta no desktop: campo e item de menu (aba,
+     nav, menu) com 48px, como o protótipo. No celular, o kit já dá 51px. */
+  @variant md {
+    --density-comfortable-field-height: calc(var(--spacing) * 11.25);
+    --density-comfortable-control-height: calc(var(--spacing) * 11.25);
+  }
 }
 
 /* Barra de rolagem fina e quase preta, sobre trilho transparente. Na camada
