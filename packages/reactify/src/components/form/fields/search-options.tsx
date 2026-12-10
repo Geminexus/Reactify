@@ -106,6 +106,8 @@ interface OptionShared {
   listItem: Partial<ListItemSlot>;
   /** A parte `option`. */
   className?: string;
+  /** A parte `media`: a casa de 32px da mídia do item padrão. */
+  mediaClassName?: string;
   onChoose: (entry: SearchEntry) => void;
   onFollowLink: () => void;
 }
@@ -118,6 +120,7 @@ function SearchOption({
   itemProps,
   listItem,
   className,
+  mediaClassName,
   onChoose,
   onFollowLink,
 }: OptionShared & { entry: SearchEntry }) {
@@ -152,7 +155,13 @@ function SearchOption({
         // A mídia numa casa de 32px: ícone, avatar e miniatura alinham o texto.
         media={
           !entry.media ? undefined : (
-            <span className="flex size-8 items-center justify-center overflow-hidden rounded-md text-muted-foreground [&_svg]:size-5 [&>img]:size-full [&>img]:object-cover">
+            <span
+              data-slot="search-field-media"
+              className={cn(
+                "flex size-8 items-center justify-center overflow-hidden rounded-md [&>img]:size-full [&>img]:object-cover [&>svg]:size-5 [&>svg]:text-muted-foreground",
+                mediaClassName,
+              )}
+            >
               {entry.media}
             </span>
           )
@@ -225,13 +234,14 @@ export function SearchOptionList({
   /** Id do rótulo do campo, que dá nome à lista; sem rótulo, `label`. */
   labelledBy?: string;
   label?: string;
-  classNames?: ClassNames<"group">;
+  classNames?: ClassNames<"group" | "media">;
 }) {
   const renderOption = (entry: SearchEntry) => (
     <SearchOption
       key={entry.id}
       entry={entry}
       listItem={mergeSlotProps<ListItemSlot>({ density: listDensity }, listItem)}
+      mediaClassName={classNames?.media}
       {...shared}
     />
   );

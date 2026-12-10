@@ -79,15 +79,15 @@ export default defineComponentDoc({
     props: [
       {
         title: "Sugestões do servidor",
-        text: "O app busca as sugestões: `onQueryChange` sai depois da pausa na digitação (`debounce`, padrão do `KitDefaults.SearchField`), `loading` liga o traço e o “Buscando…”, e `items` traz o resultado. Com `render`, o registro da API vira a sugestão (rótulo, descrição, `media`, `href` e `group`); o termo sai destacado no rótulo. Enter sem sugestão destacada chama `onSubmit` com o texto.",
+        text: "O app busca as sugestões: `onQueryChange` sai depois da pausa na digitação (`debounce`, padrão do `KitDefaults.SearchField`), `loading` liga o traço e o “Buscando…”, e `items` traz o resultado. Com `render`, o registro da API vira a sugestão (rótulo, descrição, `media`, `href` e `group`); o termo sai destacado no rótulo. Enter sem sugestão destacada chama `onSubmit` com o texto. A sugestão com `href` é o link e fecha o painel; sem `href`, vai ao `onSelect(item)`; sem `onSelect`, preenche o campo e vai ao `onSubmit`. O texto digitado nunca é reescrito ao fechar o painel.",
         example: exampleRef("search-field-sugestoes", {
           "sugestoes.tsx": sugestoes,
           "catalogo.ts": catalogo,
         }),
       },
       {
-        title: "Escolher uma sugestão",
-        text: "Com `href`, a sugestão é o link e o painel fecha. Sem `href`, vai ao `onSelect(item)`. Sem `onSelect`, o texto dela preenche o campo e vai ao `onSubmit`. O texto digitado nunca é reescrito ao fechar o painel.",
+        title: "No formulário",
+        text: 'No `FormBuilder`, `type: "search"` guarda o texto e o Enter sem sugestão destacada envia o formulário. A sugestão escolhida (texto, sem `onSelect`) preenche o campo; o envio segue com o botão ou o Enter.',
         example: exampleRef("search-field-formulario", {
           "formulario.tsx": formulario,
         }),

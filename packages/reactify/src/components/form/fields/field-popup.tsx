@@ -63,7 +63,8 @@ function hasContent(node: ReactNode): boolean {
  * painel (que está num portal, no fim do `body`) nem as guardas de foco do
  * Base UI. A busca fica no contêiner de foco do campo: o diálogo modal em
  * volta, se houver (onde o Tab dá a volta, como na trava do diálogo), senão
- * o `body`. O diálogo não modal (`aria-modal="false"` ou o `Popover` do kit)
+ * o `body`. O diálogo não modal (`aria-modal="false"` ou o `Popover` do kit,
+ * pela peça `popover` ou pelo primitivo `popover-content`)
  * não prende o foco: a busca segue pela página. O `aria-modal="true"` não
  * serve de sinal único: o `Dialog` do Base UI não o põe.
  */
@@ -72,12 +73,13 @@ function nextTabbableAfter(input: HTMLElement, popup: HTMLElement): HTMLElement 
   const dialog =
     around &&
     around.getAttribute("aria-modal") !== "false" &&
-    !around.matches('[data-slot="popover-content"]')
+    !around.matches('[data-slot="popover"], [data-slot="popover-content"]')
       ? around
       : null;
   const container = dialog ?? input.ownerDocument.body;
   // Na ordem do documento: a do `tabbable` não é garantida aqui (no jsdom, o
-  // input do combobox vinha antes dos botões que o precedem).
+  // input do combobox vinha antes dos botões que o precedem). O `tabindex`
+  // positivo (antipadrão) é ignorado de propósito: vale a ordem do documento.
   const list = (
     tabbable(container, { displayCheck: "full-native" }).filter(
       (element) => !popup.contains(element) && !element.hasAttribute("data-base-ui-focus-guard"),

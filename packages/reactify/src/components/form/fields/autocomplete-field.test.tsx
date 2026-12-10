@@ -6,6 +6,7 @@ import { z } from "zod";
 import { FormBuilder } from "../form-builder";
 import type { FieldConfig, FieldOption } from "../field-types";
 import { AutocompleteField } from "./autocomplete-field";
+import { Popover } from "../../overlay/popover/popover";
 
 const people: FieldOption[] = [
   { value: "u-01", label: "Ana Lúcia Ferreira" },
@@ -820,27 +821,29 @@ describe("campo autocomplete: cabeçalho e rodapé do painel", () => {
     expect(screen.getByText("Primeiro")).toHaveFocus();
   });
 
-  it("dentro de um Popover (diálogo não modal), Tab na última ação segue a página", async () => {
+  it("dentro do Popover do kit (não modal), Tab na última ação não dá a volta no Popover", async () => {
     const user = userEvent.setup();
     render(
       <>
-        <div role="dialog" aria-label="Filtros" data-slot="popover-content">
+        <Popover defaultOpen trigger={<button type="button">Filtros</button>} label="Filtros">
           <button type="button">Primeiro</button>
           <AutocompleteField
             label="Produto"
             options={products}
             popupFooter={<button type="button">Ver catálogo</button>}
           />
-        </div>
+        </Popover>
         <button type="button">Fora</button>
       </>,
     );
-    await user.type(screen.getByRole("combobox", { name: "Produto" }), "ca");
+    await user.type(await screen.findByRole("combobox", { name: "Produto" }), "ca");
     await screen.findByRole("listbox");
     await user.tab();
     expect(screen.getByRole("button", { name: "Ver catálogo" })).toHaveFocus();
     await user.tab();
-    expect(screen.getByText("Fora")).toHaveFocus();
+    // O foco sai do Popover (que fecha por isso), em vez de voltar ao "Primeiro".
+    expect(document.activeElement?.closest('[data-slot="popover"]')).toBeNull();
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
   });
 
   it("com o input num shadow DOM, o Tab entra no painel", async () => {
