@@ -412,8 +412,9 @@ hint?: ReactNode;
 // DataTableProps.slots (data-table.tsx)
 /**
  * Desenho de todo cabeçalho de coluna. Recebe o conteúdo padrão (`children`:
- * o `header` e a `hint`) e a coluna; o botão de ordenar e o indicador de
- * ordem seguem do kit em volta. Aceita padrão pelo `KitDefaults.DataTable`.
+ * só o `header`) e a coluna; o botão de ordenar e o indicador de ordem seguem
+ * do kit em volta. A `hint` fica do kit, ao lado do slot e fora do botão de
+ * ordenar, para não aninhar botão em botão. Aceita padrão pelo `KitDefaults.DataTable`.
  *
  * @example
  * slots={{ headerCell: ({ column, children }) => <>{icons[column.id]}{children}</> }}
