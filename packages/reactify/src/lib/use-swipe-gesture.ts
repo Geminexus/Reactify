@@ -299,7 +299,13 @@ export function useSwipeGesture(options: SwipeGestureOptions): void {
 
     const listener: HTMLElement | Document = rootElement ?? document;
     listener.addEventListener("pointerdown", onDown as EventListener, { passive: true });
+    // O navegador decide no `touchstart` se o toque pode ser cancelado: só se já
+    // houver ouvinte de `touchmove` não passivo ali. Este marca a área desde
+    // que o gesto liga; quem cancela é o ouvinte de cada gesto (`track`).
+    const holdTouch = () => {};
+    listener.addEventListener("touchmove", holdTouch, { passive: false });
     return () => {
+      listener.removeEventListener("touchmove", holdTouch);
       listener.removeEventListener("pointerdown", onDown as EventListener);
       touched.forEach((node, index) => (node.style.touchAction = previous[index] ?? ""));
     };

@@ -1,5 +1,5 @@
 import { renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { startsOnDragOwner, swipeCommits, swipeIntent, useSwipeGesture } from "./use-swipe-gesture";
 
@@ -70,5 +70,16 @@ describe("useSwipeGesture: o gesto nativo", () => {
     expect(touchMove()).toBe(true);
     pointer("pointerup", 160);
     expect(touchMove()).toBe(false);
+  });
+
+  // O navegador decide no `touchstart` se o toque pode ser cancelado: só se já
+  // houver ouvinte de `touchmove` não passivo. Criado só no `pointerdown`,
+  // ele chega tarde às vezes, e o `preventDefault` do arrasto é ignorado.
+  it("ouve o touchmove sem ser passivo desde que liga, antes de qualquer toque", () => {
+    const add = vi.spyOn(document, "addEventListener");
+    const { unmount } = renderHook(() => useSwipeGesture({ direction: "right" }));
+    expect(add).toHaveBeenCalledWith("touchmove", expect.any(Function), { passive: false });
+    unmount();
+    add.mockRestore();
   });
 });
