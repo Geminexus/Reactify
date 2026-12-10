@@ -169,7 +169,7 @@ export const clickableRowClass = "cursor-pointer focus-visible:focus-outline-ins
  * coluna estreita antes dos dados; no cartão, o pé, na largura toda.
  */
 export const expandCellClass =
-  "w-10 px-3 align-middle @max-2xl:order-last @max-2xl:col-span-2 @max-2xl:p-0";
+  "w-10 px-3 align-middle table-card:order-last table-card:col-span-2 table-card:p-0";
 
 /**
  * Célula do botão de expandir. Na tabela larga, só o chevron, antes dos dados;
@@ -203,7 +203,7 @@ export function ExpandCell({
         onClick={onToggle}
         // No cartão, o chevron alinha com o texto de cima e o fundo do hover
         // recua só metade do padding: não encosta no fio do cartão.
-        className="@min-2xl:w-8 @min-2xl:px-0 @max-2xl:-ml-1.5 @max-2xl:min-h-11 @max-2xl:px-1.5"
+        className="w-8 px-0 table-card:-ms-1.5 table-card:min-h-11 table-card:w-auto table-card:px-1.5"
       >
         <KitIcon
           name="expand"
@@ -212,10 +212,18 @@ export function ExpandCell({
             expanded && "rotate-180",
           )}
         />
-        <span className="hidden @max-2xl:inline">{messages.rowDetailsShort}</span>
+        <span className="hidden table-card:inline">{messages.rowDetailsShort}</span>
       </Button>
     </td>
   );
+}
+
+/**
+ * O fio entre as linhas na tabela larga (`divider="line"`); a última fecha sem
+ * fio. No cartão, cada um tem a própria borda (`cardRowClass`), com ou sem fio.
+ */
+export function rowDividerClass(divider: boolean): string {
+  return divider ? "border-b border-border last:border-b-0 table-card:last:border-b" : "";
 }
 
 /**
@@ -226,11 +234,14 @@ export function ExpandCell({
 export function ExpandedRow({
   panelId,
   colSpan,
+  divider,
   children,
   className,
 }: {
   panelId: string;
   colSpan: number;
+  /** O fio de baixo na tabela larga (`divider="line"` da `DataTable`). */
+  divider: boolean;
   children: ReactNode;
   /** A parte `expanded` da `DataTable`, no painel (a célula na largura da tabela). */
   className?: string;
@@ -239,12 +250,15 @@ export function ExpandedRow({
     <tr
       data-slot="data-table-expanded"
       // No cartão, a última linha também fecha com o fio de baixo (como no `RowCard`).
-      className="border-b border-border last:border-b-0 @max-2xl:last:border-b @max-2xl:-mt-2 @max-2xl:block @max-2xl:rounded-b-xl @max-2xl:border @max-2xl:border-t-0 @max-2xl:bg-card"
+      className={cn(
+        rowDividerClass(divider),
+        "table-card:-mt-2 table-card:block table-card:rounded-b-xl table-card:border table-card:border-t-0 table-card:bg-card",
+      )}
     >
       <td
         id={panelId}
         colSpan={colSpan}
-        className={cn("px-3 pt-1 pb-4 @max-2xl:block @max-2xl:pt-0", className)}
+        className={cn("px-3 pt-1 pb-4 table-card:block table-card:pt-0", className)}
       >
         {children}
       </td>

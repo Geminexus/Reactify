@@ -67,7 +67,7 @@ export default defineComponentDoc({
       },
       {
         title: "Tabela com as colunas reais",
-        text: 'Em `columns`, a descrição das colunas da tabela (cabeçalho e largura) dá ao esqueleto a forma dela; `align: "end"` encosta o traço à direita e `height` dá a altura de um controle. Abaixo de 672px de contêiner, vira cartões, como a `DataTable`.',
+        text: 'Em `columns`, a descrição das colunas da tabela (cabeçalho e largura) dá ao esqueleto a forma dela; `align: "end"` encosta o traço à direita e `height` dá a altura de um controle. Abaixo do `cardBelow` (padrão `md`, 768px de contêiner), vira cartões, como a `DataTable`; a `density` aceita valor por breakpoint.',
         example: exampleRef("skeleton-tabela", { "tabela.tsx": tabela }, "wide"),
       },
       {

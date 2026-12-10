@@ -55,7 +55,6 @@ const LENGTH = /^(\d+(?:\.\d+)?)(rem|px)$/;
 let screenScale: Scale | undefined;
 let containerScale: Scale | undefined;
 let rootFontPx: number | undefined;
-const containerLengths = new Map<string, number>();
 
 function readScale(prefix: string): Scale {
   const style = typeof document === "undefined" ? null : getComputedStyle(document.documentElement);
@@ -111,31 +110,6 @@ export function containerBreakpointPx(breakpoint: KitBreakpoint): number {
   return unit === "px" ? value : value * rootFontSize();
 }
 
-/**
- * Uma largura de contêiner do tema em px (`--container-<nome>`, como o
- * `--container-2xl` do Tailwind por trás de `@max-2xl:`), com o rem pelo
- * `font-size` do `<html>`, como no container query do CSS. Sem a variável no
- * `:root` (servidor, jsdom, tema sem ela), vale `fallbackRem`. Lida uma vez.
- *
- * @internal
- */
-export function containerLengthPx(name: string, fallbackRem: number): number {
-  const cached = containerLengths.get(name);
-  if (cached !== undefined) return cached;
-  const raw =
-    typeof document === "undefined"
-      ? ""
-      : getComputedStyle(document.documentElement).getPropertyValue(`--container-${name}`).trim();
-  const match = LENGTH.exec(raw);
-  const px = match
-    ? match[2] === "px"
-      ? Number(match[1])
-      : Number(match[1]) * rootFontSize()
-    : fallbackRem * rootFontSize();
-  if (typeof document !== "undefined") containerLengths.set(name, px);
-  return px;
-}
-
 /** O maior breakpoint de contêiner que cabe em `width` (px); `base` abaixo de `sm`. */
 export function containerBreakpointName(width: number): KitBreakpointName {
   let name: KitBreakpointName = "base";
@@ -150,7 +124,6 @@ export function resetBreakpointsForTest(): void {
   screenScale = undefined;
   containerScale = undefined;
   rootFontPx = undefined;
-  containerLengths.clear();
 }
 
 /** O breakpoint de celular quando ninguém diz outro: o padrão do `KitProvider`. */

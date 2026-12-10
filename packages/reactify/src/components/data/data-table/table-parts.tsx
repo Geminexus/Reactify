@@ -36,7 +36,7 @@ import {
  * à base da tela enquanto a tabela passa dela, 12px acima do rodapé fixo (o
  * grupo do `TableView`); no fim da tabela, volta ao fluxo, entre as linhas e
  * o rodapé. Entra sem empurrar as linhas e sem cobrir a paginação, com sombra
- * para se soltar da página. No cartão (abaixo de `@2xl`), em que o rodapé não
+ * para se soltar da página. No cartão (abaixo do `cardBelow`), em que o rodapé não
  * prende, ela mesma prende 12px acima da base (e da `mobileNav`).
  */
 export function BulkBar({
@@ -66,7 +66,7 @@ export function BulkBar({
       className={cn(
         island,
         "flex flex-wrap items-center gap-2 rounded-xl border border-border bg-background px-3 py-2 text-foreground shadow-md motion-rise-in",
-        "@max-2xl:sticky @max-2xl:bottom-[calc(var(--shell-sticky-bottom,0px)+--spacing(3))] @max-2xl:z-10",
+        "table-card:sticky table-card:bottom-[calc(var(--shell-sticky-bottom,0px)+--spacing(3))] table-card:z-10",
         className,
       )}
     >
@@ -87,7 +87,7 @@ export function BulkBar({
         variant="text"
         color="neutral"
         size="sm"
-        className="@max-2xl:min-h-11"
+        className="table-card:min-h-11"
         onClick={onClear}
       >
         {icons.clear}
@@ -106,7 +106,7 @@ export function BulkBar({
 /**
  * Rodapé fixo e faixa de lote num grupo só, preso à base da tela (acima da
  * `mobileNav`): a faixa fica 12px acima do rodapé e o vão deixa ver as
- * linhas. No cartão (abaixo de `@2xl`) o rodapé não prende (disputaria a base
+ * linhas. No cartão (abaixo do `cardBelow`) o rodapé não prende (disputaria a base
  * com a `mobileNav`): o grupo some do layout (`contents`) e só a faixa prende.
  */
 export function StickyBottom({
@@ -125,7 +125,7 @@ export function StickyBottom({
     <div
       data-slot="data-table-bottom"
       className={cn(
-        "sticky bottom-[var(--shell-sticky-bottom,0px)] z-10 flex flex-col gap-3 @max-2xl:contents",
+        "sticky bottom-[var(--shell-sticky-bottom,0px)] z-10 flex flex-col gap-3 table-card:contents",
         className,
       )}
     >
@@ -149,7 +149,7 @@ export function SelectFilteredButton({ count, select }: { count: number; select:
       variant="text"
       color="primary"
       size="sm"
-      className="px-2 tabular-nums @max-2xl:min-h-11"
+      className="px-2 tabular-nums table-card:min-h-11"
       onClick={(event) => {
         // O botão some ao marcar: o foco passa antes à contagem da faixa de lote
         // (já na tela, com a página marcada), que anuncia o novo total.
@@ -166,19 +166,24 @@ export function SelectFilteredButton({ count, select }: { count: number; select:
 }
 
 /**
- * O `<thead>` como barra do cartão: uma linha que quebra, com a caixa de
- * "marcar a página" e os botões de ordenar; a célula que não ordena some
- * (`cardHeadCellClass`). Sem nada a mostrar ali, a barra some inteira.
+ * O `<thead>` como barra do cartão: uma linha só, com a caixa de "marcar a
+ * página" e os botões de ordenar (alvo de 44px); o que não cabe rola na
+ * horizontal, com o esmaecimento na ponta escondida (o `TableHead` liga o
+ * `useScrollRegion`). A célula que não ordena some (`cardHeadCellClass`). Sem
+ * nada a mostrar ali, a barra some inteira. O respiro de 4px em volta (com a
+ * margem negativa que o devolve) deixa o anel de foco fora do corte da rolagem.
  */
 export function cardHeadClass(hasBar: boolean): string {
   return hasBar
-    ? "@max-2xl:mb-2 @max-2xl:block @max-2xl:[&>tr]:flex @max-2xl:[&>tr]:flex-wrap @max-2xl:[&>tr]:items-center @max-2xl:[&>tr]:gap-x-2 @max-2xl:[&>tr]:gap-y-1 @max-2xl:[&>tr]:border-b-0"
-    : "@max-2xl:hidden";
+    ? "table-card:-mx-1 table-card:-mt-1 table-card:mb-1 table-card:block table-card:overflow-x-auto table-card:p-1 table-card:[scrollbar-width:thin] table-card:[&>tr]:flex table-card:[&>tr]:w-max table-card:[&>tr]:items-center table-card:[&>tr]:gap-2 table-card:[&>tr]:border-b-0"
+    : "table-card:hidden";
 }
 
 /** A célula do cabeçalho na barra do cartão: só a que ordena ou marca a página aparece. */
 export function cardHeadCellClass(inBar: boolean): string {
-  return inBar ? "@max-2xl:flex @max-2xl:h-auto @max-2xl:w-auto @max-2xl:p-0" : "@max-2xl:hidden";
+  return inBar
+    ? "table-card:flex table-card:h-auto table-card:w-auto table-card:p-0"
+    : "table-card:hidden";
 }
 
 /** A coluna tem ajuda (`hint`) a mostrar. */
@@ -235,7 +240,7 @@ export function ColumnHint<R>({
 }
 
 /**
- * Uma célula do cabeçalho. No cartão (abaixo de `@2xl`), a mesma célula fica
+ * Uma célula do cabeçalho. No cartão (abaixo do `cardBelow`), a mesma célula fica
  * na barra acima da lista quando ordena (`cardHeadCellClass`), com alvo de
  * 44px; a que não ordena some. A primeira que ordena leva o "Ordenar por"
  * (`sortLabel`), por `::before`, só no cartão.
@@ -312,7 +317,7 @@ export function HeaderCell<R>({
         cardHeadCellClass(inBar),
         inBar &&
           sortLabel !== undefined &&
-          "@max-2xl:items-center @max-2xl:gap-2 @max-2xl:text-ui @max-2xl:normal-case @max-2xl:before:content-[attr(data-sort-label)]",
+          "table-card:items-center table-card:gap-2 table-card:text-ui table-card:normal-case table-card:before:content-[attr(data-sort-label)]",
         className,
         column.headerClassName,
       )}
@@ -333,8 +338,8 @@ export function HeaderCell<R>({
               // Na barra do cartão: um botão com fio (o do botão secundário), sem o
               // recuo da coluna, no papel `ui` em vez da caixa alta do cabeçalho, e
               // com alvo de 44px. A coluna ordenada fica no fundo de destaque neutro.
-              "@max-2xl:mx-0 @max-2xl:min-h-11 @max-2xl:border @max-2xl:border-input @max-2xl:px-3 @max-2xl:text-ui @max-2xl:font-medium @max-2xl:tracking-normal @max-2xl:normal-case",
-              sorted && "@max-2xl:bg-accent @max-2xl:text-foreground",
+              "table-card:mx-0 table-card:min-h-11 table-card:border table-card:border-input table-card:px-3 table-card:text-ui table-card:font-medium table-card:tracking-normal table-card:normal-case",
+              sorted && "table-card:bg-accent table-card:text-foreground",
             )}
             onClick={onToggleSort}
           >
@@ -343,7 +348,7 @@ export function HeaderCell<R>({
               // Só para o leitor de tela, no cartão (`display: none` na tabela larga). O
               // `sr-only` põe um espaço antes da vírgula no nome ("Total , crescente"),
               // mas não some do VoiceOver nem abre outro vão no flex do botão.
-              <span className="sr-only hidden @max-2xl:inline">, {sortedSuffix}</span>
+              <span className="sr-only hidden table-card:inline">, {sortedSuffix}</span>
             )}
             <KitIcon name={sortIcon} className={cn("[&_svg]:size-3.5!", !sorted && "opacity-50")} />
           </Button>,
@@ -357,11 +362,11 @@ export function HeaderCell<R>({
 
 /**
  * Rodapé fixo da tabela, numa linha: o seletor de itens por página, o
- * intervalo ("1–20 de 134") e a paginação à direita (abaixo de `@2xl` pode
+ * intervalo ("1–20 de 134") e a paginação à direita (abaixo do `cardBelow` pode
  * quebrar em duas). Fica preso à base da tela enquanto a tabela passa
  * dela (tabela longa), pelo grupo que o `TableView` monta com a faixa de
- * lote; o fundo cobre as linhas que rolam por baixo. No cartão (abaixo de
- * `@2xl`, 672px do contêiner) não fica preso: no celular ele disputaria a
+ * lote; o fundo cobre as linhas que rolam por baixo. No cartão (abaixo do
+ * `cardBelow`) não fica preso: no celular ele disputaria a
  * base da tela com a barra de navegação e cobriria os cartões.
  */
 export function PageFooter({
@@ -414,7 +419,7 @@ export function PageFooter({
                 if (typeof next === "number") onPageSizeChange(next);
               }}
             >
-              <SelectTrigger aria-labelledby={labelId} className="tabular-nums @max-2xl:min-h-11">
+              <SelectTrigger aria-labelledby={labelId} className="tabular-nums table-card:min-h-11">
                 <SelectValue />
               </SelectTrigger>
               {/* Abre alinhado à borda inicial do gatilho, que é mais estreito que a lista. */}
@@ -423,7 +428,7 @@ export function PageFooter({
                   <SelectItem
                     key={option}
                     value={option}
-                    className="tabular-nums @max-2xl:min-h-11"
+                    className="tabular-nums table-card:min-h-11"
                   >
                     {option}
                   </SelectItem>
@@ -511,12 +516,12 @@ export function SelectAllHeader({
           "inline-flex items-center align-middle",
           // Desabilitada (a primeira carga), sem o cursor de clique.
           !props.disabled && "cursor-pointer",
-          "@max-2xl:min-h-11 @max-2xl:gap-3 @max-2xl:ps-3.25 @max-2xl:pe-2 @max-2xl:text-ui @max-2xl:font-normal @max-2xl:text-foreground",
+          "table-card:min-h-11 table-card:gap-3 table-card:ps-3.25 table-card:pe-2 table-card:text-ui table-card:font-normal table-card:text-foreground",
           labelClassName,
         )}
       >
         <Checkbox {...props} />
-        <span className="sr-only @max-2xl:not-sr-only">{messages.selectAllOnPage}</span>
+        <span className="sr-only table-card:not-sr-only">{messages.selectAllOnPage}</span>
       </label>
     </th>
   );

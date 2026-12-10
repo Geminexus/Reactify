@@ -1,6 +1,9 @@
 import type { ComponentProps, ReactNode } from "react";
 
-import { densityClass, type KitDensity } from "../../../foundations/vocabulary";
+import type { KitDensity } from "../../../foundations/vocabulary";
+import type { KitBreakpoint, Responsive } from "../../../lib/breakpoints";
+import { SUBTREE_DENSITY, useDensityClass } from "../../../lib/use-density-class";
+import { cardBelowAttribute } from "../../data/data-table/card-below";
 import { hasContent, type ClassNames, type StateAttribute } from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
 import { LoadingRegion } from "./loading-region";
@@ -52,6 +55,9 @@ type PresetBase = Omit<ComponentProps<"div">, "children"> &
 export const skeletonParts = ["block"] as const;
 export type SkeletonPart = (typeof skeletonParts)[number];
 
+/** As props do Skeleton (presets `table`, `list` e `card`) que aceitam valor por breakpoint. */
+export const skeletonResponsiveProps = ["density"] as const;
+
 /** Os `data-*` de estado do Skeleton, para estilo por CSS. */
 export const skeletonStates = [
   {
@@ -59,6 +65,12 @@ export const skeletonStates = [
     attr: "data-preset",
     values: ["text", "table", "list", "card", "avatar"],
     when: "O preset em vigor (`preset`); o bloco simples não o tem.",
+  },
+  {
+    part: "root",
+    attr: "data-card-below",
+    values: ["sm", "md", "lg", "xl", "none"],
+    when: "Preset `table`: o corte do modo cartão (`cardBelow`; `none` com `false`), que a variante `table-card:` lê.",
   },
 ] as const satisfies readonly StateAttribute<SkeletonPart>[];
 
@@ -94,12 +106,17 @@ export type SkeletonProps =
   | (PresetBase & {
       /**
        * Tabela: cabeçalho e `rows` linhas. `columns` é a quantidade ou a
-       * descrição das colunas reais (cabeçalho e largura). Abaixo de `@2xl`
-       * (672px do contêiner) vira cartões, como a `DataTable`. É contêiner de
-       * consulta: a largura vem do pai (num pai que encolhe ao conteúdo, dê
-       * largura a ele).
+       * descrição das colunas reais (cabeçalho e largura). Abaixo do
+       * `cardBelow` (padrão `md`, 48rem do contêiner) vira cartões, como a
+       * `DataTable`. É contêiner de consulta: a largura vem do pai (num pai
+       * que encolhe ao conteúdo, dê largura a ele).
        */
       preset: "table";
+      /**
+       * O mesmo `cardBelow` da `DataTable` que o esqueleto imita: abaixo dessa
+       * largura do contêiner, cartões; `false`, sempre tabela. Padrão `"md"`.
+       */
+      cardBelow?: KitBreakpoint | false;
       /** Linhas abaixo do cabeçalho. Padrão: 5. */
       rows?: number;
       /**
@@ -109,9 +126,10 @@ export type SkeletonProps =
       columns?: number | readonly SkeletonColumn[];
       /**
        * Respiro das linhas, o mesmo da `DataTable`: a linha do esqueleto tem a
-       * altura da linha real. Não pesa nos cartões do contêiner estreito.
+       * altura da linha real; os cartões do contêiner estreito usam o mesmo
+       * degrau na escala de bloco. Aceita valor por breakpoint, resolvido por CSS.
        */
-      density?: KitDensity;
+      density?: Responsive<KitDensity>;
     })
   | (PresetBase & {
       /** Lista: `rows` itens de título e descrição, com ou sem avatar à esquerda. */
@@ -120,8 +138,11 @@ export type SkeletonProps =
       rows?: number;
       /** Círculo de avatar à esquerda de cada item. Padrão: `false`. */
       avatar?: boolean;
-      /** Respiro de cada item, o do `ListItem` real. Padrão: o da subárvore. */
-      density?: KitDensity;
+      /**
+       * Respiro de cada item, o do `ListItem` real. Padrão: o da subárvore.
+       * Aceita valor por breakpoint, resolvido por CSS.
+       */
+      density?: Responsive<KitDensity>;
     })
   | (PresetBase & {
       /** Cartão: título (com avatar, se pedido) e `lines` linhas de texto. */
@@ -130,8 +151,11 @@ export type SkeletonProps =
       lines?: number;
       /** Círculo de avatar ao lado do título. Padrão: `false`. */
       avatar?: boolean;
-      /** Respiro interno do cartão, o do `Card` real. Padrão: o da subárvore. */
-      density?: KitDensity;
+      /**
+       * Respiro interno do cartão, o do `Card` real. Padrão: o da subárvore.
+       * Aceita valor por breakpoint, resolvido por CSS.
+       */
+      density?: Responsive<KitDensity>;
     })
   | (PresetBase & {
       /** Avatar: o círculo de 40px. */
@@ -143,7 +167,8 @@ export type SkeletonProps =
  * decorativo; os presets são o placeholder de uma região inteira e anunciam o
  * carregamento com `messages.loading` (ou o `aria-label` recebido).
  *
- * O `density` dos presets `table`, `list` e `card` aceita padrão pelo `KitProvider` e pelo
+ * O `density` dos presets `table`, `list` e `card` aceita valor por breakpoint
+ * (`{ base: "compact", md: "default" }`) e padrão pelo `KitProvider` e pelo
  * `KitDefaults` (chave `Skeleton`, ou a `global`). Sem prop nem padrão, os presets
  * `table`, `list` e `card` seguem a densidade da subárvore (`data-density` do
  * ancestral ou o `data-kit-density` do `<html>`; `default` sem nenhuma).
@@ -164,15 +189,19 @@ export function Skeleton(allProps: SkeletonProps) {
     density,
     className: ownClassName,
     classNames,
-  } = useKitDefaults("Skeleton", {
-    density:
-      props.preset === "table" || props.preset === "list" || props.preset === "card"
-        ? props.density
-        : undefined,
-    className: props.className,
-    classNames: props.classNames,
-    hide: false,
-  });
+  } = useKitDefaults(
+    "Skeleton",
+    {
+      density:
+        props.preset === "table" || props.preset === "list" || props.preset === "card"
+          ? props.density
+          : undefined,
+      className: props.className,
+      classNames: props.classNames,
+      hide: false,
+    },
+    { density: SUBTREE_DENSITY },
+  );
   const className = cn(ownClassName, hidden) || undefined;
   const block = classNames?.block;
   if (props.preset !== undefined && props.loading === undefined && hasContent(props.children)) {
@@ -220,6 +249,7 @@ export function Skeleton(allProps: SkeletonProps) {
         preset: _preset,
         rows = 5,
         columns = 4,
+        cardBelow = "md",
         density: _density,
         classNames: _cn,
         loading: _loading,
@@ -230,6 +260,7 @@ export function Skeleton(allProps: SkeletonProps) {
         <LoadingRegion
           data-slot="skeleton"
           data-preset={props.preset}
+          data-card-below={cardBelowAttribute(cardBelow)}
           {...regionProps}
           className={className}
         >
@@ -328,16 +359,14 @@ function ListShape({
 }: {
   rows: number;
   avatar: boolean;
-  density: KitDensity | undefined;
+  density: Responsive<KitDensity> | undefined;
   block?: string;
 }) {
+  const rowClass = useDensityClass(density, "row", "Skeleton.density");
   return (
     <div className="flex flex-col gap-2">
       {Array.from({ length: rows }, (_, index) => (
-        <div
-          key={index}
-          className={cn("flex items-start gap-3 rounded-xl", densityClass(density, "row"))}
-        >
+        <div key={index} className={cn("flex items-start gap-3 rounded-xl", rowClass)}>
           {avatar && <Block className={cn("size-10 shrink-0 rounded-full", block)} />}
           {/* Cada traço fica na caixa da linha de texto do `ListItem` (título e descrição, com o vão de 2px). */}
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -368,16 +397,12 @@ function CardShape({
 }: {
   lines: number;
   avatar: boolean;
-  density: KitDensity | undefined;
+  density: Responsive<KitDensity> | undefined;
   block?: string;
 }) {
+  const blockClass = useDensityClass(density, "block", "Skeleton.density");
   return (
-    <div
-      className={cn(
-        "flex flex-col gap-3 rounded-xl border border-border bg-card",
-        densityClass(density, "block"),
-      )}
-    >
+    <div className={cn("flex flex-col gap-3 rounded-xl border border-border bg-card", blockClass)}>
       <div className="flex items-center gap-3">
         {avatar && <Block className={cn("size-10 shrink-0 rounded-full", block)} />}
         <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -398,14 +423,15 @@ function TableShape({
 }: {
   rows: number;
   columns: number | readonly SkeletonColumn[];
-  density: KitDensity | undefined;
+  density: Responsive<KitDensity> | undefined;
   block?: string;
 }) {
+  const rowClass = useDensityClass(density, "row", "Skeleton.density");
   const described: readonly SkeletonColumn[] =
     typeof columns === "number" ? Array.from({ length: columns }, () => ({})) : columns;
   return (
     <div className="@container">
-      <table className="w-full border-collapse @max-2xl:hidden">
+      <table className="w-full border-collapse table-card:hidden">
         <thead>
           <tr className="border-b border-border">
             {described.map((column, index) => (
@@ -427,10 +453,7 @@ function TableShape({
           {Array.from({ length: rows }, (_, row) => (
             <tr key={row} className="border-b border-border last:border-b-0">
               {described.map((column, index) => (
-                <td
-                  key={index}
-                  className={cn("px-3", densityClass(density, "row"), column.shrink && "w-px")}
-                >
+                <td key={index} className={cn("px-3", rowClass, column.shrink && "w-px")}>
                   <CellBar column={column} row={row} block={block} />
                 </td>
               ))}
@@ -439,7 +462,7 @@ function TableShape({
         </tbody>
       </table>
       {/* No contêiner estreito a tabela vira cartões: título e duas linhas. */}
-      <div className="hidden flex-col gap-2 @max-2xl:flex">
+      <div className="hidden flex-col gap-2 table-card:flex">
         {Array.from({ length: rows }, (_, row) => (
           <CardShape key={row} lines={2} avatar={false} density={density} block={block} />
         ))}

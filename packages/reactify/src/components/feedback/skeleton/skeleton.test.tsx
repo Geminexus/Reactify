@@ -199,3 +199,29 @@ describe("Skeleton presets list e card: densidade da subárvore", () => {
     expect(document.querySelector(".hidden > div")).toHaveClass("p-(--density-block-padding)");
   });
 });
+
+describe("Skeleton: densidade por breakpoint e cardBelow", () => {
+  it("density por breakpoint vira uma classe por breakpoint, também vinda da global", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      render(
+        <KitDefaults value={{ global: { density: { base: "compact", md: "comfortable" } } }}>
+          <Skeleton preset="table" rows={1} columns={1} />
+        </KitDefaults>,
+      );
+      const cell = document.querySelector("tbody td");
+      expect(cell).toHaveClass("py-(--density-compact-row-padding-y)");
+      expect(cell).toHaveClass("md:py-(--density-comfortable-row-padding-y)");
+      expect(error).not.toHaveBeenCalled();
+    } finally {
+      error.mockRestore();
+    }
+  });
+
+  it("cardBelow vai ao data-card-below do contêiner; false vira none", () => {
+    const { rerender } = render(<Skeleton preset="table" rows={1} columns={1} />);
+    expect(screen.getByRole("status")).toHaveAttribute("data-card-below", "md");
+    rerender(<Skeleton preset="table" rows={1} columns={1} cardBelow={false} />);
+    expect(screen.getByRole("status")).toHaveAttribute("data-card-below", "none");
+  });
+});

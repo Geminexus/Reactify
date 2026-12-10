@@ -41,14 +41,14 @@ interface ColumnBase<R> {
   /**
    * Classes do cabeçalho desta coluna (o `th`, também na barra do cartão). Soma
    * ao `classNames.headerCell`. O rótulo da coluna dentro do cartão é o
-   * `::before` da célula: estilo pelo `cellClassName` (`@max-2xl:before:`).
+   * `::before` da célula: estilo pelo `cellClassName` (`table-card:before:`).
    */
   headerClassName?: string;
   /**
    * Classes das células desta coluna. Função para variar por linha. Soma ao
    * `classNames.cell`. No cartão, o rótulo da coluna (prioridade 2) é o
    * `::before` da célula e se estiliza pela mesma variante:
-   * `@max-2xl:before:text-primary`.
+   * `table-card:before:text-primary`.
    *
    * @example
    * cellClassName: (invoice) => (invoice.overdue ? "text-destructive" : undefined)
@@ -92,7 +92,7 @@ interface ColumnBase<R> {
    * quadro se reparte entre as colunas na proporção das larguras declaradas.
    * Sem `width` em alguma coluna, o layout é automático: as colunas se ajustam
    * ao conteúdo, e a troca do esqueleto pelas linhas pode mexer nas larguras.
-   * No cartão (abaixo de `@2xl`) não pesa.
+   * No cartão (abaixo do `cardBelow`) não pesa.
    */
   width?: string;
   /**

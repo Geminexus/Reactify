@@ -53,7 +53,7 @@ export function ColumnMenu<R>({
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button variant="text" color="neutral" size="sm" className="@max-2xl:min-h-11">
+          <Button variant="text" color="neutral" size="sm" className="table-card:min-h-11">
             {icons.columns}
             {messages.columns}
           </Button>

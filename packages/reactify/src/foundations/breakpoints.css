@@ -24,3 +24,43 @@
   --container-kit-lg: 64rem;
   --container-kit-xl: 80rem;
 }
+
+/* Modo cartão da `DataTable` e do `Skeleton preset="table"` (`table-card:`):
+   vale abaixo do `--container-kit-<bp>` do `data-card-below` do ancestral
+   mais próximo (`cardBelow`; `none` nunca vira cartão). A largura vem da
+   mesma variável que o JS lê (`containerBreakpointPx`), então o app que troca
+   a escala no `@theme static` move o CSS e a semântica juntos. A tabela
+   dentro de outra (linha expandida) segue o próprio `cardBelow`: o `:not`
+   corta a herança do ancestral de valor diferente. Sai depois das variantes
+   do Tailwind no CSS: a classe de cartão vence a da tabela larga
+   (`@kit-sm:py-…`, `md:…`) sem prefixo extra. */
+@custom-variant table-card {
+  &:where([data-card-below="sm"] *):not(
+      :where([data-card-below="sm"] [data-card-below]:not([data-card-below="sm"]) *)
+    ) {
+    @container (width < --theme(--container-kit-sm)) {
+      @slot;
+    }
+  }
+  &:where([data-card-below="md"] *):not(
+      :where([data-card-below="md"] [data-card-below]:not([data-card-below="md"]) *)
+    ) {
+    @container (width < --theme(--container-kit-md)) {
+      @slot;
+    }
+  }
+  &:where([data-card-below="lg"] *):not(
+      :where([data-card-below="lg"] [data-card-below]:not([data-card-below="lg"]) *)
+    ) {
+    @container (width < --theme(--container-kit-lg)) {
+      @slot;
+    }
+  }
+  &:where([data-card-below="xl"] *):not(
+      :where([data-card-below="xl"] [data-card-below]:not([data-card-below="xl"]) *)
+    ) {
+    @container (width < --theme(--container-kit-xl)) {
+      @slot;
+    }
+  }
+}

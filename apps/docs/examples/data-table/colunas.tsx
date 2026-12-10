@@ -26,7 +26,7 @@ export const orderStatuses = {
   },
 } satisfies Record<OrderStatus, ChipAppearance>;
 
-// `priority: 1` é o título do cartão abaixo de 672px; 2 aparece com rótulo;
+// `priority: 1` é o título do cartão abaixo de 768px (o `cardBelow` padrão); 2 aparece com rótulo;
 // 3 (o padrão) só na tabela larga. A cidade não tem coluna: entra só na busca.
 export const orderColumns: ColumnConfig<Order>[] = [
   {

@@ -378,7 +378,7 @@ const orderColumnsWithDefaults: ColumnConfig<OrderRow>[] = [
 function OrderValue({ total, items }: { total: number; items: number }) {
   const { formatNumber } = useFormat();
   return (
-    <span className="inline-flex flex-col items-end leading-tight tabular-nums @max-2xl:items-start">
+    <span className="inline-flex flex-col items-end leading-tight tabular-nums table-card:items-start">
       <span className="font-medium whitespace-nowrap">{formatNumber("currency", total)}</span>
       <span className="text-meta whitespace-nowrap text-muted-foreground">
         {formatNumber("currency", total / items)} por item

@@ -22,11 +22,11 @@ export function columnAlign<R>(column: ColumnConfig<R>): "start" | "center" | "e
 }
 
 /**
- * O alinhamento na tabela larga. No cartão (abaixo de `@2xl`) tudo volta ao
+ * O alinhamento na tabela larga. No cartão (abaixo do `cardBelow`) tudo volta ao
  * início: o valor vem logo depois do rótulo.
  */
 export const alignClass = {
   start: "",
-  center: "text-center @max-2xl:text-start",
-  end: "text-end @max-2xl:text-start",
+  center: "text-center table-card:text-start",
+  end: "text-end table-card:text-start",
 } as const;

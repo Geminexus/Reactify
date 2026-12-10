@@ -195,12 +195,12 @@ export const Customizado = meta.story({
         selection={{ bulkActions: orderBulkActions }}
         // Barra de lote sem cantos, colada à tabela; linhas mais altas para toque e a
         // marcada no fundo de destaque (`accent`) no lugar da primária tingida. No
-        // cartão (abaixo de `@2xl`), a mesma troca vai com `@max-2xl:data-selected:`.
+        // cartão (abaixo do `cardBelow`), a mesma troca vai com `table-card:data-selected:`.
         classNames={{
           bulkBar: "rounded-none border-x-0",
           // O grupo preso (faixa e rodapé) com vão menor entre os dois.
           bottom: "gap-1",
-          row: "h-14 data-selected:bg-accent dark:data-selected:bg-accent @max-2xl:data-selected:bg-accent @max-2xl:dark:data-selected:bg-accent",
+          row: "h-14 data-selected:bg-accent dark:data-selected:bg-accent table-card:data-selected:bg-accent table-card:dark:data-selected:bg-accent",
         }}
       />
     </div>
@@ -215,10 +215,10 @@ export const Customizado = meta.story({
     await expect(first).toHaveClass(
       "h-14",
       "data-selected:bg-accent",
-      "@max-2xl:data-selected:bg-accent",
+      "table-card:data-selected:bg-accent",
     );
     await expect(first).not.toHaveClass("data-selected:bg-primary/10");
-    await expect(first).not.toHaveClass("@max-2xl:data-selected:bg-primary/10");
+    await expect(first).not.toHaveClass("table-card:data-selected:bg-primary/10");
   },
 });
 
@@ -433,9 +433,9 @@ export const FaixaPresaNoCelular = meta.story({
   },
 });
 
-/** Destaca a vencida na tabela e no cartão (`@max-2xl:` vence o fundo do cartão). */
+/** Destaca a vencida na tabela e no cartão (`table-card:` vence o fundo do cartão). */
 const overdueRow = (invoice: InvoiceRow) =>
-  invoice.status === "overdue" ? "bg-state-danger/50 @max-2xl:bg-state-danger/50" : undefined;
+  invoice.status === "overdue" ? "bg-state-danger/50 table-card:bg-state-danger/50" : undefined;
 
 export const FaturaVencida = meta.story({
   name: "Fatura vencida e paga travada",

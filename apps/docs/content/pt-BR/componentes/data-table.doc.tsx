@@ -17,7 +17,7 @@ import servidor from "../../../examples/data-table/servidor.ts?raw";
 import vazioEErro from "../../../examples/data-table/vazio-e-erro.example.tsx?raw";
 
 // Na miniatura, só cliente, situação e valor, na largura da tabela (a partir
-// de 672px; abaixo, cada linha vira cartão): legível no cartão do catálogo.
+// de 768px, o `cardBelow` padrão; abaixo, cada linha vira cartão): legível no cartão do catálogo.
 const thumbnailColumns = orderColumns.filter((column) =>
   ["customer", "status", "total"].includes(column.id),
 );
@@ -103,7 +103,7 @@ export default defineComponentDoc({
     props: [
       {
         title: "Colunas e cartão no celular",
-        text: "Cada coluna tem um `type` (`text`, `status`, `date`, `number`, `actions` ou `custom`), que dá o desenho e a regra de ordem e filtro. Abaixo de 672px de contêiner (`@2xl`, medido na própria tabela), cada linha vira cartão: a coluna de `priority` 1 é o título, as de 2 aparecem com rótulo e as de 3 (o padrão) somem. O `footer` da coluna vira a linha de total, e no cartão, o cartão Totais.",
+        text: "Cada coluna tem um `type` (`text`, `status`, `date`, `number`, `actions` ou `custom`), que dá o desenho e a regra de ordem e filtro. Abaixo do `cardBelow` (padrão `md`, 768px medidos na própria tabela; `false` nunca), cada linha vira cartão, e a classe só do cartão leva o prefixo `table-card:`: a coluna de `priority` 1 é o título, as de 2 aparecem com rótulo e as de 3 (o padrão) somem. O `footer` da coluna vira a linha de total, e no cartão, o cartão Totais.",
         example: exampleRef(
           "data-table-faturas-no-celular",
           { "faturas-no-celular.tsx": faturasNoCelular, "faturas.ts": faturasDados },

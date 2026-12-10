@@ -24,6 +24,7 @@ import {
   hasTotals,
   useCardLayout,
 } from "./row-card";
+import type { CardBelow } from "./card-below";
 import type { CellDensity } from "./cell-density";
 import {
   ExpandHeader,
@@ -38,6 +39,7 @@ import { LoadingRows } from "./loading-rows";
 import { Skeleton as SkeletonBlock } from "../../../primitives/skeleton";
 import { Progress } from "../../feedback/progress/progress";
 import { useAnnounceWhenSlow } from "../../../lib/announcer";
+import { useScrollRegion } from "../../../lib/use-scroll-region";
 import { useKit } from "../../../lib/kit-provider";
 import { tableHeaderBottomClass } from "../../../lib/table-header";
 import { cn } from "../../../lib/utils";
@@ -62,11 +64,11 @@ import type {
  * Barra da recarga: 4px sobre o fio de baixo do cabeçalho, centrada nele (o
  * topo vem de `tableHeaderBottomClass`, a altura do cabeçalho). Fica fora da
  * rolagem: com o cabeçalho fixo, os dois ficam parados juntos no topo da
- * área que rola. No cartão (abaixo de `@2xl`) o cabeçalho é a barra acima da
+ * área que rola. No cartão (abaixo do `cardBelow`) o cabeçalho é a barra acima da
  * lista: ela fica no vão entre o total e essa barra.
  */
 const refreshBarClass = cn(
-  "absolute inset-x-0 z-20 -translate-y-1/2 [&_[data-slot=progress-track]]:h-1 @max-2xl:-top-2 @max-2xl:translate-y-0",
+  "absolute inset-x-0 z-20 -translate-y-1/2 [&_[data-slot=progress-track]]:h-1 table-card:-top-2 table-card:translate-y-0",
   tableHeaderBottomClass,
 );
 
@@ -79,9 +81,9 @@ const refreshBarClass = cn(
  * altura máxima.
  */
 const stickyScrollClass =
-  "max-h-[var(--data-table-max-height,calc(var(--shell-main-height,100dvh)*0.7))] overflow-y-auto @max-2xl:max-h-none @max-2xl:overflow-y-visible";
+  "max-h-[var(--data-table-max-height,calc(var(--shell-main-height,100dvh)*0.7))] overflow-y-auto table-card:max-h-none table-card:overflow-y-visible";
 const stickyHeadClass =
-  "sticky top-0 z-10 bg-surface [&_th]:shadow-[inset_0_-1px_0_var(--color-border)] @max-2xl:static @max-2xl:[&_th]:shadow-none";
+  "sticky top-0 z-10 bg-surface [&_th]:shadow-[inset_0_-1px_0_var(--color-border)] table-card:static table-card:[&_th]:shadow-none";
 
 /**
  * A coluna do nome da linha: a de prioridade 1, senão a primeira de texto. Dá
@@ -206,6 +208,10 @@ export interface TableViewProps<R extends RowData> {
   headerCellSlot?: Slot<DataTableHeaderCellVars>;
   /** O `slotProps` da `DataTable` (as subpeças das células e a barra da recarga). */
   slotProps?: SlotProps<DataTableSlotProps>;
+  /** O `cardBelow` da `DataTable`: o corte do modo cartão (`false`: nunca). */
+  cardBelow: CardBelow;
+  /** O fio entre as linhas na tabela larga (`divider="line"` da `DataTable`). */
+  divider: boolean;
 }
 
 export function TableView<R extends RowData>({
@@ -233,6 +239,8 @@ export function TableView<R extends RowData>({
   rowProps,
   headerCellSlot,
   slotProps,
+  cardBelow,
+  divider,
 }: TableViewProps<R>) {
   const { messages } = useKit();
   // "Atualizando" sai pela região viva única do kit, só se a recarga passar de 400 ms.
@@ -276,9 +284,15 @@ export function TableView<R extends RowData>({
   );
   const focus = useRowFocus(focusable.map((row) => row.id));
   const pageSelection = pageSelectionOf(table, selection);
-  // O mesmo corte do `@max-2xl:`, medido na largura da tabela: a semântica do cabeçalho.
+  // O mesmo corte do `table-card:`, medido na largura da tabela: a semântica do cabeçalho.
   const [view, setView] = useState<HTMLDivElement | null>(null);
-  const card = useCardLayout(view);
+  const card = useCardLayout(view, cardBelow);
+  // A tabela larga que não cabe rola por dentro, com o esmaecimento na ponta
+  // escondida (e parada de Tab, se não há controle nas linhas); no cartão não rola.
+  const scroll = useScrollRegion({
+    content: `${rows.length}:${visibleColumns.length}:${loading}`,
+    fade: !card,
+  });
 
   const setRowExpanded = (id: string, open: boolean) =>
     setExpanded((current) => {
@@ -340,9 +354,11 @@ export function TableView<R extends RowData>({
           />
         )}
         <div
+          {...scroll.regionProps}
           aria-busy={refreshing || loading || undefined}
           className={cn(
-            "overflow-x-auto @max-2xl:overflow-visible",
+            scroll.regionProps.className,
+            "overflow-x-auto table-card:overflow-visible",
             stickyHeader && stickyScrollClass,
           )}
         >
@@ -356,7 +372,7 @@ export function TableView<R extends RowData>({
           >
             {/* As larguras declaradas valem para a tabela com dados e para a da
                 primeira carga; no cartão não há colunas. */}
-            <colgroup className="@max-2xl:hidden">
+            <colgroup className="table-card:hidden">
               {selectable && <col />}
               {renderExpanded && <col />}
               {visibleColumns.map((column) => (
@@ -386,6 +402,7 @@ export function TableView<R extends RowData>({
                   density={density}
                   selectable={selectable}
                   expandable={!!renderExpanded}
+                  divider={divider}
                 />
               </tbody>
             ) : (
@@ -420,6 +437,7 @@ export function TableView<R extends RowData>({
                       index={index}
                       rowProps={rowProps}
                       slotProps={slotProps}
+                      divider={divider}
                     />
                   );
                 })}
@@ -446,7 +464,7 @@ export function TableView<R extends RowData>({
 
 /**
  * O cabeçalho, montado uma vez só: na tabela larga, marcar a página e as
- * colunas, com a ordenação; no cartão (abaixo de `@2xl`), a barra acima da
+ * colunas, com a ordenação; no cartão (abaixo do `cardBelow`), a barra acima da
  * lista, com a caixa de "marcar a página" e os botões de ordenar (parte
  * `cardSort`, no `<thead>`).
  */
@@ -488,11 +506,22 @@ function TableHead<R extends RowData>({
   // O "Ordenar por" do cartão vai na primeira coluna que ordena.
   const firstSortable = columns.find((column) => !!tableColumnOf(column)?.getCanSort());
   const hasBar = selection.mode === "multiple" || firstSortable !== undefined;
+  // A barra do cartão rola na horizontal quando os botões não cabem numa linha.
+  const { regionProps } = useScrollRegion<HTMLTableSectionElement>({
+    content: columns.length,
+    fade: card,
+  });
   return (
     <thead
+      {...regionProps}
       data-slot="data-table-card-sort"
       role={card ? "none" : undefined}
-      className={cn(cardHeadClass(hasBar), sticky && stickyHeadClass, classNames?.cardSort)}
+      className={cn(
+        regionProps.className,
+        cardHeadClass(hasBar),
+        sticky && stickyHeadClass,
+        classNames?.cardSort,
+      )}
     >
       <tr role={card ? "group" : undefined} className="border-b border-border">
         {selection.mode === "multiple" && (

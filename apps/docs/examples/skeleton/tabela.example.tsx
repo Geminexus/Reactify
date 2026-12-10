@@ -2,7 +2,7 @@ import { Skeleton } from "@geminexus/reactify";
 
 export default function InvoiceTableSkeleton() {
   return (
-    // O preset `table` mede o contêiner: abaixo de 672px, vira cartões.
+    // O preset `table` mede o contêiner: abaixo de 768px (o `cardBelow` padrão), vira cartões.
     <div className="w-full">
       <Skeleton
         preset="table"

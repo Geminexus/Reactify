@@ -40,7 +40,7 @@ export function RowRadio({
       // Fora do Tab: pelo teclado, quem marca é a linha (Espaço).
       tabIndex={-1}
       // No cartão (celular), a área de toque chega a 44px (16 + 2 × 14).
-      className={cn(radioItemClassName, "@max-2xl:after:-inset-3.5")}
+      className={cn(radioItemClassName, "table-card:after:-inset-3.5")}
       onClick={onToggle}
     >
       {checked && (

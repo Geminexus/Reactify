@@ -637,15 +637,15 @@ describe("DataTable: seleção pela linha", () => {
     render(
       <Products
         selection={{ mode: "single" }}
-        classNames={{ row: "data-selected:outline-amber-500 @max-2xl:data-selected:shadow-none" }}
+        classNames={{ row: "data-selected:outline-amber-500 table-card:data-selected:shadow-none" }}
       />,
     );
 
     expect(bodyRow("Garrafa térmica")).toHaveClass(
       "data-selected:outline-amber-500",
-      "@max-2xl:data-selected:shadow-none",
+      "table-card:data-selected:shadow-none",
     );
-    expect(bodyRow("Garrafa térmica")).not.toHaveClass("@max-2xl:data-selected:shadow-sm");
+    expect(bodyRow("Garrafa térmica")).not.toHaveClass("table-card:data-selected:shadow-sm");
   });
 
   it("a linha com seleção diz ao leitor de tela que Espaço seleciona", () => {
@@ -880,5 +880,33 @@ describe("DataTable: busca e filtro próprio", () => {
     );
     // A página é a que o servidor mandou: a tabela não busca nela.
     expect(names()).toHaveLength(3);
+  });
+});
+
+describe("DataTable: cardBelow, skeletonRows e divider", () => {
+  it("cardBelow vai ao data-card-below da raiz (padrão md; false vira none)", () => {
+    const { container, rerender } = render(<Products />);
+    const root = container.querySelector("[data-slot=data-table]");
+    expect(root).toHaveAttribute("data-card-below", "md");
+    rerender(<Products cardBelow={false} />);
+    expect(root).toHaveAttribute("data-card-below", "none");
+  });
+
+  it("skeletonRows dá o número de linhas do esqueleto da primeira carga", () => {
+    render(
+      <Products
+        skeletonRows={3}
+        query={{ status: "pending", error: null, isFetching: true, refetch: vi.fn() }}
+      />,
+    );
+    const body = document.querySelector("tbody[aria-hidden]");
+    expect(body?.querySelectorAll("tr")).toHaveLength(3);
+  });
+
+  it('divider="none" tira o fio entre as linhas da tabela larga', () => {
+    const { rerender } = render(<Products />);
+    expect(bodyRow("Garrafa térmica")).toHaveClass("border-b");
+    rerender(<Products divider="none" />);
+    expect(bodyRow("Garrafa térmica")).not.toHaveClass("border-b");
   });
 });

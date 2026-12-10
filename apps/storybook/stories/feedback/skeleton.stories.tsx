@@ -145,7 +145,7 @@ export const Tabela = meta.story({
     docs: {
       description: {
         story:
-          "Com a descrição das colunas, o cabeçalho é o texto real e cada coluna tem a largura do seu traço; abaixo de 672px de contêiner, vira cartões.",
+          "Com a descrição das colunas, o cabeçalho é o texto real e cada coluna tem a largura do seu traço; abaixo de 768px de contêiner (o `cardBelow` padrão), vira cartões.",
       },
     },
   },
@@ -163,7 +163,8 @@ export const TabelaCelular = meta.story({
   parameters: {
     docs: {
       description: {
-        story: "No contêiner abaixo de 672px a tabela vira cartões: título e duas linhas.",
+        story:
+          "No contêiner abaixo de 768px (o `cardBelow` padrão) a tabela vira cartões: título e duas linhas.",
       },
     },
   },

@@ -6,7 +6,8 @@ import type { ColumnConfig } from "./columns";
 import { useDataTableModel } from "./use-data-table-model";
 import { useTableSource } from "./use-table-source";
 import { useCellDensity } from "./cell-density";
-import type { Responsive } from "../../../lib/breakpoints";
+import type { KitBreakpoint, Responsive } from "../../../lib/breakpoints";
+import { cardBelowAttribute } from "./card-below";
 import { TableView, nameColumnOf } from "./table-view";
 import { warnOnce } from "../../../lib/dev-warning";
 import { TableFilters, type FilterFieldConfig, type TableFiltersProps } from "../table-filters";
@@ -78,7 +79,7 @@ interface DataTableBaseProps<R> extends KitCommonProps {
   /**
    * Classe por linha, a partir do item (destacar a fatura vencida, apagar o
    * pedido cancelado). Vale no `<tr>` da tabela e no cartão, junto da parte
-   * `row`; no cartão, o fundo vai com `@max-2xl:` para vencer o do cartão.
+   * `row`; no cartão, o fundo vai com `table-card:` para vencer o do cartão.
    *
    * @example
    * rowClassName={(invoice) => (invoice.overdue ? "bg-state-danger/50" : undefined)}
@@ -131,6 +132,19 @@ interface DataTableBaseProps<R> extends KitCommonProps {
    * resolvido por CSS; com `{ mobile: v }`, acima do celular volta ao padrão.
    */
   density?: Responsive<KitDensity>;
+  /**
+   * Abaixo de qual largura da própria tabela (contêiner, `--container-kit-<bp>`)
+   * as linhas viram cartões; `false` nunca vira (a tabela larga rola na
+   * horizontal). Padrão `"md"` (48rem). Classe só do cartão: `table-card:`.
+   */
+  cardBelow?: KitBreakpoint | false;
+  /** Linhas do esqueleto da primeira carga. Padrão: o tamanho da página, até 8. */
+  skeletonRows?: number;
+  /**
+   * Fio entre as linhas na tabela larga: `"line"` (padrão) ou `"none"` (o
+   * hover marca a linha). No cartão, cada um tem a própria borda.
+   */
+  divider?: "line" | "none";
   /**
    * Opções do seletor de itens por página. O `state.pageSize` precisa ser uma
    * delas: fora da lista, a tabela lança erro (o seletor ficaria sem valor).
@@ -228,7 +242,7 @@ interface DataTableBaseProps<R> extends KitCommonProps {
   slots?: DataTableSlots;
   /**
    * Eventos e atributos de cada linha (o `<tr>` na tabela e o cartão abaixo
-   * de `@2xl`): preload, `data-*`, `aria-*`. O kit vence nos atributos que
+   * do `cardBelow`): preload, `data-*`, `aria-*`. O kit vence nos atributos que
    * põe (a base de `ItemDomProps`: `role`, `tabIndex`, `aria-disabled`,
    * `aria-describedby`, `data-slot`, `data-variant`, `data-disabled`; e
    * `aria-selected`, `data-selected`, `data-expanded`);
@@ -278,6 +292,12 @@ export type DataTablePart = (typeof dataTableParts)[number];
 
 /** Os atributos `data-*` estáveis da DataTable (`StateAttribute`), na `row`. */
 export const dataTableStates = [
+  {
+    part: "root",
+    attr: "data-card-below",
+    values: ["sm", "md", "lg", "xl", "none"],
+    when: "O corte do modo cartão (`cardBelow`; `none` com `false`), que a variante `table-card:` lê.",
+  },
   { part: "row", attr: "data-selected", when: "Linha marcada (seleção ou a linha atual)." },
   { part: "row", attr: "data-expanded", when: "Linha com o detalhe aberto (`expanded`)." },
 ] as const satisfies readonly StateAttribute<DataTablePart>[];
@@ -368,7 +388,7 @@ export type DataTableProps<R> = DataTableBaseProps<R> &
  * linhas chegam), o "atualizando" (barra sob o cabeçalho, com as linhas à
  * vista e sem pular), o vazio, o vazio por filtro, o erro e a página fora do
  * intervalo.
- * Abaixo de `@2xl` do contêiner (672px), cada linha vira cartão (ver
+ * Abaixo do `cardBelow` (largura da própria tabela; padrão `md`, 768px), cada linha vira cartão (ver
  * `row-card.tsx`), e o esqueleto também.
  *
  * `density` aceita padrão pelo `KitProvider` e pelo `KitDefaults` (chave
@@ -388,36 +408,36 @@ export type DataTableProps<R> = DataTableBaseProps<R> &
  * - `row`: cada linha de dados (o `<tr>`), na tabela e no cartão. A linha
  *   marcada se customiza com `data-selected:` (que vence a do kit na
  *   tabela larga); no cartão, o kit pinta a marcada com
- *   `@max-2xl:data-selected:`, e a instância usa a mesma variante
- *   (`data-selected:bg-accent @max-2xl:data-selected:bg-accent`);
+ *   `table-card:data-selected:`, e a instância usa a mesma variante
+ *   (`data-selected:bg-accent table-card:data-selected:bg-accent`);
  * - `cell`: cada célula das linhas de dados;
- * - `card`: o mesmo `<tr>` de `row`, no modo cartão (abaixo de `@2xl` do
- *   contêiner). As classes do kit ali têm o prefixo `@max-2xl:`; a classe
+ * - `card`: o mesmo `<tr>` de `row`, no modo cartão (abaixo do
+ *   `cardBelow`). As classes do kit ali têm o prefixo `table-card:`; a classe
  *   que deve valer só no cartão leva o mesmo prefixo, e o merge só resolve o
- *   conflito dentro da mesma variante (`@max-2xl:bg-muted` vence o
- *   `@max-2xl:bg-card` do kit; `bg-muted` sem prefixo, não). Vale também
- *   para a linha marcada: `@max-2xl:data-selected:`;
+ *   conflito dentro da mesma variante (`table-card:bg-muted` vence o
+ *   `table-card:bg-card` do kit; `bg-muted` sem prefixo, não). Vale também
+ *   para a linha marcada: `table-card:data-selected:`;
  * - `expanded`: o painel da linha expandida;
  * - `totals`: a linha de total (o `<tr>` do `<tfoot>`, com o `footer` das
- *   colunas) e, abaixo de `@2xl`, o cartão "Totais" que ela vira (as classes
- *   do kit no cartão têm o prefixo `@max-2xl:`, como em `card`);
+ *   colunas) e, abaixo do `cardBelow`, o cartão "Totais" que ela vira (as classes
+ *   do kit no cartão têm o prefixo `table-card:`, como em `card`);
  * - `bottom`: o grupo preso à base da tela com a faixa de lote e o rodapé
  *   (`sticky`, o vão de 12px entre os dois e o `z-10`). Para não prender o
- *   rodapé, `bottom: "static"`; no cartão (abaixo de `@2xl`) o grupo é
+ *   rodapé, `bottom: "static"`; no cartão (abaixo do `cardBelow`) o grupo é
  *   `contents` e quem prende é a própria faixa;
  * - `footer`: o rodapé, numa linha: itens por página, o intervalo (slot
- *   `pageInfo`) e a paginação à direita (abaixo de `@2xl` pode quebrar).
+ *   `pageInfo`) e a paginação à direita (abaixo do `cardBelow` pode quebrar).
  * - `bulkCount`: a contagem dos marcados, na faixa de lote;
  * - `hint`: o "?" da ajuda da coluna (`hint`), no cabeçalho e no cartão;
- * - `cardSort`: o `<thead>`, que no cartão (abaixo de `@2xl`) vira a barra
+ * - `cardSort`: o `<thead>`, que no cartão (abaixo do `cardBelow`) vira a barra
  *   acima da lista, com o "marcar a página" e os botões de ordenar; a classe
- *   só do cartão leva o prefixo `@max-2xl:`, como em `card`;
+ *   só do cartão leva o prefixo `table-card:`, como em `card`;
  * - `cardSelectAll`: o `<label>` do "Selecionar todas desta página" (a caixa
  *   do cabeçalho; o texto aparece só no cartão).
  *
  * O rótulo da coluna no cartão (prioridade 2) não tem nó: é o `::before` da
  * célula, com o texto do `header` (o `textValue`, em nó). Estilo dele por
- * `@max-2xl:before:` no `classNames.cell` (todas) ou no `cellClassName` da
+ * `table-card:before:` no `classNames.cell` (todas) ou no `cellClassName` da
  * coluna (uma).
  *
  * Por coluna, `headerClassName` e `cellClassName` somam a `headerCell` e
@@ -446,6 +466,9 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
     filterOptions,
     search,
     density,
+    cardBelow = "md",
+    skeletonRows,
+    divider = "line",
     pageSizeOptions = defaultPageSizeOptions,
     stickyHeader = false,
     columnVisibility = false,
@@ -609,6 +632,8 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
     rowProps,
     headerCellSlot: slots?.headerCell,
     slotProps,
+    cardBelow,
+    divider: divider === "line",
     hidden: hiddenColumns,
     onHiddenChange: setHiddenColumns,
     classNames,
@@ -633,7 +658,7 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
     <TableView
       {...viewProps}
       refreshing={false}
-      loadingRows={Math.min(state.pageSize, 8)}
+      loadingRows={skeletonRows ?? Math.min(state.pageSize, 8)}
       bulkBar={bulkBar}
     />
   );
@@ -644,6 +669,7 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
       <div
         {...rest}
         data-slot="data-table"
+        data-card-below={cardBelowAttribute(cardBelow)}
         className={cn("@container flex w-full min-w-0 flex-col gap-3", className)}
       >
         {stripFields.length > 0 && (

@@ -7,7 +7,7 @@ import { useResponsiveClasses, type ResponsiveTables } from "../../../lib/respon
  * a escala `row` do vocabulário: lá o `compact` é `py-1`, e aqui o `compact` é
  * a linha de antes da densidade existir (`py-2`). A célula de ações tem um
  * degrau a menos, porque o botão de 36px já dá altura à linha. No cartão
- * (abaixo de `@2xl`), as células zeram o recuo e a densidade não pesa. Cada
+ * (abaixo do `cardBelow`), as células zeram o recuo e a densidade não pesa. Cada
  * breakpoint repete o degrau com a variante dele (`md:`, `@kit-md:`): texto
  * inteiro no fonte, para o Tailwind gerar.
  */
@@ -51,14 +51,13 @@ const cellDensityTables: ResponsiveTables<DensityStep> = {
       default: "py-(--density-default-cell-padding-y)",
       comfortable: "py-(--density-comfortable-cell-padding-y)",
     },
-    // O `sm` do contêiner (640px) começa antes do cartão acabar (`@2xl`,
-    // 672px): sem o `@2xl:`, o recuo dele venceria o `@max-2xl:p-0` do
-    // cartão, que sai antes no CSS.
+    // O `sm` do contêiner (640px) pode valer ainda no cartão (`cardBelow`
+    // `md` ou acima): o `table-card:p-0` do cartão sai depois no CSS e vence.
     sm: {
-      inherit: "@kit-sm:@2xl:py-(--density-cell-padding-y)",
-      compact: "@kit-sm:@2xl:py-(--density-compact-cell-padding-y)",
-      default: "@kit-sm:@2xl:py-(--density-default-cell-padding-y)",
-      comfortable: "@kit-sm:@2xl:py-(--density-comfortable-cell-padding-y)",
+      inherit: "@kit-sm:py-(--density-cell-padding-y)",
+      compact: "@kit-sm:py-(--density-compact-cell-padding-y)",
+      default: "@kit-sm:py-(--density-default-cell-padding-y)",
+      comfortable: "@kit-sm:py-(--density-comfortable-cell-padding-y)",
     },
     md: {
       inherit: "@kit-md:py-(--density-cell-padding-y)",
@@ -122,10 +121,10 @@ const actionsCellDensityTables: ResponsiveTables<DensityStep> = {
       comfortable: "py-(--density-comfortable-actions-padding-y)",
     },
     sm: {
-      inherit: "@kit-sm:@2xl:py-(--density-actions-padding-y)",
-      compact: "@kit-sm:@2xl:py-(--density-compact-actions-padding-y)",
-      default: "@kit-sm:@2xl:py-(--density-default-actions-padding-y)",
-      comfortable: "@kit-sm:@2xl:py-(--density-comfortable-actions-padding-y)",
+      inherit: "@kit-sm:py-(--density-actions-padding-y)",
+      compact: "@kit-sm:py-(--density-compact-actions-padding-y)",
+      default: "@kit-sm:py-(--density-default-actions-padding-y)",
+      comfortable: "@kit-sm:py-(--density-comfortable-actions-padding-y)",
     },
     md: {
       inherit: "@kit-md:py-(--density-actions-padding-y)",

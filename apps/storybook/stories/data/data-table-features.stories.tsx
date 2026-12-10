@@ -250,7 +250,7 @@ export const Customizado = meta.story({
           headerCell: "bg-muted",
           row: "even:bg-muted/40",
           cell: "align-top",
-          card: "@max-2xl:rounded-md @max-2xl:shadow-sm",
+          card: "table-card:rounded-md table-card:shadow-sm",
           expanded: "bg-muted/40",
           footer: "border-t-2",
         }}
@@ -273,9 +273,9 @@ export const RodapeAlinhado = meta.story({
     </div>
   ),
   globals: { viewport: { value: "desktop", isRotated: false } },
-  // Desktop (acima de `@2xl`, 672px de contêiner): o rodapé cabe numa linha, com
+  // Desktop (acima do `cardBelow`, 768px de contêiner): o rodapé cabe numa linha, com
   // "Itens por página", o intervalo e a paginação (à direita) no mesmo centro vertical.
-  // Abaixo de `@2xl` ele pode quebrar em duas linhas.
+  // Abaixo do `cardBelow` ele pode quebrar em duas linhas.
   play: async ({ canvas }) => {
     const center = (element: HTMLElement) => {
       const box = element.getBoundingClientRect();
