@@ -193,6 +193,58 @@ export type SliderFieldPart = (typeof sliderFieldParts)[number];
 export const radioFieldParts = ["option", "optionLabel", "optionDescription"] as const;
 export type RadioFieldPart = (typeof radioFieldParts)[number];
 
+/** A forma das opções do `radio`: em linha (`list`) ou em cartões (`cards`). */
+export type RadioFieldLayout = "list" | "cards";
+
+/** O lado do botão no cartão do `radio`: `start` ou `end` (lógicos, seguem o RTL). */
+export type RadioIndicatorPlacement = "start" | "end";
+
+/**
+ * A forma das opções do `radio`, em união: o `indicatorPlacement` só existe
+ * com `layout: "cards"`.
+ */
+export type RadioFieldLayoutConfig =
+  | {
+      /** A linha com o botão antes do texto (padrão). */
+      layout?: "list";
+      indicatorPlacement?: never;
+    }
+  | {
+      /**
+       * Cada opção é um cartão clicável inteiro, com o rótulo como título, a
+       * `description` como linha de apoio e a borda em destaque quando
+       * marcado. Com `inline`, os cartões ficam lado a lado a partir de `md`.
+       *
+       * @example layout: "cards"
+       */
+      layout: "cards";
+      /**
+       * O lado do botão no cartão: `end` (padrão, no fim) ou `start` (no
+       * começo). Lógicos: no RTL, `end` fica à esquerda. Sai em
+       * `data-indicator-placement` na raiz.
+       *
+       * @example layout: "cards", indicatorPlacement: "start"
+       */
+      indicatorPlacement?: RadioIndicatorPlacement;
+    };
+
+/** Os atributos `data-*` estáveis do `radio`. */
+export const radioFieldStates = [
+  {
+    part: "root",
+    attr: "data-layout",
+    values: ["list", "cards"],
+    when: "A forma das opções (`layout`).",
+  },
+  {
+    part: "root",
+    attr: "data-indicator-placement",
+    values: ["start", "end"],
+    when: 'O lado do botão no cartão (`indicatorPlacement`); só com `layout="cards"`.',
+  },
+  { part: "option", attr: "data-checked", when: "A opção é a escolhida." },
+] as const satisfies readonly StateAttribute<RadioFieldPart>[];
+
 /**
  * Partes próprias do `checkbox` (chave `CheckboxField`): a caixa de marcar e,
  * no grupo (com `options`), a linha de cada opção, o rótulo dela, a linha de
@@ -1064,7 +1116,10 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
         type: "radio";
         /** As opções em linha a partir de `md`; no celular seguem em coluna. */
         inline?: boolean;
-      })
+      } &
+      // A forma (`list` ou `cards`) e, só nos cartões, o lado do botão. Sai em
+      // `data-layout` na raiz.
+      RadioFieldLayoutConfig)
   | (FieldBase<V, SliderFieldPart> &
       RangeConfig & {
         type: "slider";

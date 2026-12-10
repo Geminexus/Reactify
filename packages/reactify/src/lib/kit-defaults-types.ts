@@ -43,7 +43,9 @@ import type {
   InputSlotProps,
   FileFieldPart,
   OtpFieldPart,
+  RadioFieldLayout,
   RadioFieldPart,
+  RadioIndicatorPlacement,
   SearchFieldPart,
   SearchFieldSlotProps,
   SelectFieldPart,
@@ -382,7 +384,15 @@ export interface KitComponentDefaults {
     | "classNames"
     | "slots"
   >;
-  RadioField: { classNames?: ClassNames<RadioFieldPart> };
+  /**
+   * A forma das opções (`layout`: `list` ou `cards`), o lado do botão nos
+   * cartões (`indicatorPlacement`, sem efeito em `list`) e as partes próprias.
+   */
+  RadioField: {
+    layout?: RadioFieldLayout;
+    indicatorPlacement?: RadioIndicatorPlacement;
+    classNames?: ClassNames<RadioFieldPart>;
+  };
   Row: PickDefaults<RowProps, "gap" | "className">;
   Col: PickDefaults<ColProps, "className">;
   SaveBar: PickDefaults<SaveBarProps, "placement" | "className" | "classNames" | "slots">;

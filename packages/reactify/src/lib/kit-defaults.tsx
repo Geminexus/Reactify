@@ -185,7 +185,7 @@ const valueKeys: ValueKeys = {
     frame: false,
     headingLevel: false,
   },
-  RadioField: {},
+  RadioField: { layout: false, indicatorPlacement: false },
   Row: { gap: false },
   Col: {},
   SaveBar: { placement: false },

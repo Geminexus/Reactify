@@ -1,5 +1,5 @@
 import { describeFieldContract } from "../../../test/field-contract";
-import { radioFieldParts } from "../field-types";
+import { radioFieldParts, radioFieldStates } from "../field-types";
 import { RadioField } from "./radio-field";
 
 describeFieldContract({
@@ -8,6 +8,7 @@ describeFieldContract({
   // O botão de cada opção é o `RadioGroupItem` do primitivo.
   subpieceSlots: ["radio-group"],
   parts: radioFieldParts,
+  states: radioFieldStates,
   render: (probe) => (
     <RadioField
       {...probe}
@@ -20,5 +21,16 @@ describeFieldContract({
       ]}
     />
   ),
-  extra: [() => <RadioField label="Canal" inline disabled options={["Loja", "Balcão"]} />],
+  extra: [
+    () => <RadioField label="Canal" inline disabled options={["Loja", "Balcão"]} />,
+    () => (
+      <RadioField
+        label="Plano"
+        layout="cards"
+        indicatorPlacement="start"
+        defaultValue="a"
+        options={[{ value: "a", label: "A", description: "Mensal" }, "B"]}
+      />
+    ),
+  ],
 });
