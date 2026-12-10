@@ -10,6 +10,7 @@ import { FileTextIcon, PlusIcon } from "lucide-react";
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
 import atualizando from "../../../examples/query-state/atualizando.example.tsx?raw";
 import erro from "../../../examples/query-state/erro.example.tsx?raw";
+import erroPorTipo from "../../../examples/query-state/erro-por-tipo.example.tsx?raw";
 import erroPorSlot from "../../../examples/query-state/erro-por-slot.example.tsx?raw";
 import esqueleto from "../../../examples/query-state/esqueleto.example.tsx?raw";
 import faturas from "../../../examples/query-state/faturas.ts?raw";
@@ -17,6 +18,7 @@ import faturasDoCliente from "../../../examples/query-state/faturas-do-cliente.e
 import listaDeFaturas from "../../../examples/query-state/lista-de-faturas.tsx?raw";
 import semAcesso from "../../../examples/query-state/sem-acesso.example.tsx?raw";
 import vazio from "../../../examples/query-state/vazio.example.tsx?raw";
+import vazioSemBusca from "../../../examples/query-state/vazio-sem-busca.example.tsx?raw";
 import { invoices, type Invoice } from "../../../examples/query-state/faturas";
 import { InvoiceList } from "../../../examples/query-state/lista-de-faturas";
 
@@ -95,10 +97,12 @@ export default defineComponentDoc({
       },
     ],
   },
-  api: ["QueryState"],
+  api: ["QueryState", "EmptyState"],
   anatomy: {
     parts: queryStateParts,
     labels: {
+      state: "Quadro",
+      content: "Conteúdo",
       icon: "Ícone",
       title: "Título",
       description: "Descrição",
@@ -151,11 +155,27 @@ export default defineComponentDoc({
       },
       {
         title: "Sem acesso",
-        text: "O erro com status 403 (em `error.status` ou `error.problem.status`) vira o sem acesso, sem Tentar de novo: buscar de novo não muda a resposta.",
+        text: "O erro com status 403 (em `error.status` ou `error.problem.status`) vira o sem acesso, sem Tentar de novo: buscar de novo não muda a resposta. Dentro de um **Card**, o quadro fica sem moldura; fora, com fio (`frame`).",
         example: exampleRef("query-state-sem-acesso", {
           "sem-acesso.tsx": semAcesso,
           "faturas.ts": faturas,
           "lista-de-faturas.tsx": listaDeFaturas,
+        }),
+      },
+      {
+        title: "Erro por tipo",
+        text: "O erro é dito pelo tipo da falha (`errorKind`, de `helpers`): sem conexão, rede, servidor, sessão expirada (401), sem acesso (403), não encontrado (404) ou desconhecido, cada um com título, dica e ícone do kit. Tentar de novo só aparece onde buscar de novo pode mudar a resposta. `error` troca o padrão: em objeto, para todo erro; em função, por tipo, devolvendo `undefined` para ficar no padrão. Aqui, o 401 ganha “Entrar”.",
+        example: exampleRef("query-state-erro-por-tipo", {
+          "erro-por-tipo.tsx": erroPorTipo,
+          "faturas.ts": faturas,
+          "lista-de-faturas.tsx": listaDeFaturas,
+        }),
+      },
+      {
+        title: "Vazio sem busca",
+        text: "O quadro do vazio é o **EmptyState**, que serve também sem `query`: a página 404 do app, uma seleção vazia. `headingLevel` põe o título na navegação por títulos (`1` numa página); o mesmo vale no `QueryState`.",
+        example: exampleRef("query-state-vazio-sem-busca", {
+          "vazio-sem-busca.tsx": vazioSemBusca,
         }),
       },
       {
