@@ -12,8 +12,8 @@ function greeting(hour: number): string {
 }
 
 // Início: por enquanto só o cabeçalho; o conteúdo entra nos próximos passos.
-// No celular, "Início" vira o título e a saudação o rótulo, com o seletor do
-// sistema à direita.
+// No celular, só "Início" como título (sem a saudação, para sobrar lugar), com
+// o seletor do sistema à direita.
 export function Component(): ReactElement {
   const { system } = useCodeSystem();
   return (
@@ -22,6 +22,7 @@ export function Component(): ReactElement {
       title={greeting(new Date().getHours())}
       description={`O que vamos cantar hoje? · códigos ${system.label}`}
       swapOnMobile
+      mobileLabel={false}
       mobileAction={<CodeSystemPicker />}
     />
   );

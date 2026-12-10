@@ -10,6 +10,8 @@ export interface AppPageProps {
   description?: ReactNode;
   /** Mostra a descrição também no celular, abaixo do título. */
   mobileDescription?: boolean;
+  /** Mostra o rótulo no celular. Padrão `true`; `false` deixa só o título. */
+  mobileLabel?: boolean;
   /**
    * No celular, troca os dois: o rótulo vira o título grande e o título vira o
    * rótulo pequeno (o Início: "Início" grande e a saudação ao lado).
@@ -31,6 +33,7 @@ export function AppPage({
   title,
   description,
   mobileDescription = false,
+  mobileLabel = true,
   swapOnMobile = false,
   mobileAction,
   children,
@@ -55,7 +58,14 @@ export function AppPage({
             <div className="flex min-w-0 flex-1 flex-col gap-2 max-md:gap-1">
               {/* Desktop: rótulo acima do título; celular: na mesma linha, depois dele. */}
               <div className="flex min-w-0 flex-col gap-2 max-md:flex-row-reverse max-md:items-baseline max-md:justify-end max-md:gap-2.5">
-                <span className="shrink-0 text-label text-foreground/85">{shownLabel}</span>
+                <span
+                  className={cn(
+                    "shrink-0 text-label text-foreground/85",
+                    !mobileLabel && "max-md:hidden",
+                  )}
+                >
+                  {shownLabel}
+                </span>
                 <h1 className="min-w-0 truncate text-display">{shownTitle}</h1>
               </div>
               {description !== undefined && (
