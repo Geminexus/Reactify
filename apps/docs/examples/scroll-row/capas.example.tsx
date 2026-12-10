@@ -13,8 +13,8 @@ export default function MaisVendidos() {
         // Ao soltar o gesto, o card para alinhado ao início.
         snap="start"
         gap="md"
-        // Todos os cards da mesma largura: 160px no celular, 176px a partir de `md`.
-        itemWidth={{ base: "40", md: "44" }}
+        // Todos os cards da mesma largura: 176px no celular, 208px a partir de `md`.
+        itemWidth={{ base: "44", md: "52" }}
         bleed={{ mobile: true }}
       >
         {produtos.map((produto) => (
