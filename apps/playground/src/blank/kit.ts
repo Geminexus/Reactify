@@ -3,15 +3,23 @@ import { createKit, type KitDefaults } from "@geminexus/reactify";
 // Padrões das peças: botão e campo em pílula (o chip já sai em pílula do kit),
 // botão no maior tamanho e campo na densidade confortável.
 const defaults: KitDefaults = {
+  // Variante do app inteiro: botões, campos, chips e cartões preenchidos com a
+  // cor da superfície, como o protótipo.
+  global: { variant: "tonal" },
   // O kit para o botão em 40px no desktop (o `lg`); a classe o leva aos 48px
   // da densidade confortável do app (ver `theme.css`).
   Button: { rounded: "full", size: "lg", className: "md:h-(--density-comfortable-field-height)" },
-  Field: { rounded: "full", density: "comfortable" },
-  // Menu: item em pílula, como o protótipo (o kit não tem `rounded` no item), e
+  // A `global.variant` não alcança o campo: o tonal vai na chave dele.
+  Field: { variant: "tonal", rounded: "full", density: "comfortable" },
+  // Menu: item em pílula e semibold, como o protótipo (o kit não tem `rounded` no
+  // item), e
   // categoria menor, mais apagada que o texto de apoio (75% do tom), com mais
   // ar acima e menos abaixo.
   Drawer: {
-    classNames: { item: "rounded-full", sectionLabel: "pt-2 pb-0 text-muted-foreground/75" },
+    classNames: {
+      item: "rounded-full font-semibold",
+      sectionLabel: "pt-2 pb-0 text-muted-foreground/75",
+    },
   },
 };
 

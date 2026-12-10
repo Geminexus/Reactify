@@ -62,3 +62,9 @@
 [data-route-transition="push"] {
   animation: route-push var(--duration-slow) var(--ease-enter);
 }
+
+/* Bordas discretas no escuro (8% de branco), como o protótipo: a divisa da
+   drawer, do cartão e dos contornos. */
+.dark {
+  --border: oklch(1 0 0 / 0.08);
+}

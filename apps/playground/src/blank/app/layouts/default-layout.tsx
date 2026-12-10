@@ -25,8 +25,12 @@ function AppHeader(): ReactElement {
       variant="plain"
       actions={
         <Stack direction="horizontal" gap="sm" align="center">
-          <Button color="primary">Entrar</Button>
-          <Button>Sugerir</Button>
+          <Button variant="flat" color="primary">
+            Entrar
+          </Button>
+          <Button variant="outlined" prependIcon={<Icon name="plus" />}>
+            Sugerir
+          </Button>
         </Stack>
       }
     >
