@@ -199,7 +199,10 @@ async function expectXLargeBarFits(canvasElement: HTMLElement) {
     // cabe na largura do rótulo.
     // A sonda nasce dentro do item e herda a fonte dele, sem copiar estilo.
     const holder = label.parentElement!;
-    for (const text of (label.textContent ?? "").split(/\s+/).filter(Boolean)) {
+    // O sufixo da contagem (`sr-only`) não aparece: fica fora da medida.
+    const visible = label.cloneNode(true) as HTMLElement;
+    visible.querySelectorAll(".sr-only").forEach((node) => node.remove());
+    for (const text of (visible.textContent ?? "").split(/\s+/).filter(Boolean)) {
       const probe = document.createElement("span");
       probe.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap";
       probe.textContent = text;
@@ -270,6 +273,39 @@ export const RotuloDeDuasLinhasXLarge = meta.story({
     const heights = await expectXLargeBarFits(canvasElement);
     // O caso só vale se algum rótulo de fato quebrou.
     await expect(Math.max(...heights)).toBeGreaterThan(Math.min(...heights) + 5);
+  },
+});
+
+const sixItems: NavConfig = [
+  {
+    id: "main",
+    items: [
+      { id: "home", label: "Início", icon: <HouseIcon />, href: "#inicio", mobile: true },
+      ...nav[0]!.items.slice(0, 3),
+      { id: "invoices", label: "Faturas", icon: <FileTextIcon />, href: "#faturas", mobile: true },
+      {
+        id: "stock",
+        label: "Movimentações",
+        icon: <PackageIcon />,
+        href: "#estoque",
+        mobile: true,
+      },
+      { id: "reports", label: "Relatórios", icon: <FileTextIcon />, href: "#relatorios" },
+    ],
+  },
+];
+
+export const SeisItensSemMais = meta.story({
+  name: "Seis itens sem o Mais",
+  globals: { viewport: { value: "celular", isRotated: false } },
+  args: { nav: sixItems, activeId: "orders", more: false },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Seis itens `mobile` em 390px, sem rótulo curto e com `more={false}`: o rótulo quebra só entre palavras, e a palavra que não cabe corta com reticências (Movimentações), nunca no meio. Com `shortLabel` no item, o rótulo curto entra no lugar.",
+      },
+    },
   },
 });
 

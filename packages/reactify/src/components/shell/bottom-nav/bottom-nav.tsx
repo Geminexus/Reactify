@@ -367,7 +367,11 @@ function GroupEntry({ group, activeId, classNames, itemProps }: EntryProps & { g
  * grade, e dá a largura; o item ativo não cresce ao ganhar o negrito. O texto
  * fica uma vez só no DOM, e o conteúdo gerado oculto não entra no nome. Quebra
  * só entre palavras (`wrap-normal`); a palavra mais larga que a coluna corta
- * com reticências (`text-ellipsis` vale também dentro do `line-clamp`).
+ * com reticências. Rótulo em texto: cada palavra é um `inline-block` com
+ * `truncate`, porque o WebKit corta seco a palavra larga dentro do
+ * `line-clamp` (o `text-ellipsis` do bloco só vale no Chromium e no Firefox);
+ * os espaços entre as palavras seguem como texto, então a quebra e o nome
+ * acessível não mudam. Rótulo em nó: só o `text-ellipsis` do bloco.
  */
 function BottomNavLabel({
   label,
@@ -384,10 +388,24 @@ function BottomNavLabel({
       className="grid max-w-full min-w-0 after:invisible after:col-start-1 after:row-start-1 after:h-0 after:overflow-hidden after:font-semibold after:whitespace-nowrap after:content-[attr(data-label)]"
     >
       <NavItemLabel
-        label={label}
+        label={typeof label === "string" ? truncatedWords(label) : label}
         badge={badge}
         className="col-start-1 row-start-1 line-clamp-2 min-w-0 text-center text-ellipsis wrap-normal"
       />
     </span>
+  );
+}
+
+// As palavras do rótulo, cada uma cortada com reticências quando não cabe na
+// coluna; o espaço entre elas fica como texto (oportunidade de quebra).
+function truncatedWords(label: string): ReactNode {
+  return label.split(/(\s+)/).map((part, index) =>
+    index % 2 === 1 ? (
+      part
+    ) : (
+      <span key={index} className="inline-block max-w-full truncate align-top">
+        {part}
+      </span>
+    ),
   );
 }

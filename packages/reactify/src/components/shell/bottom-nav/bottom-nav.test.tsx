@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 import { BottomNav } from "./bottom-nav";
 import { AppShellContext, type AppShellState } from "../app-shell/app-shell-context";
 import type { NavConfig } from "../nav/nav";
+import { KitDefaults } from "../../../lib/kit-defaults";
 import { KitProvider, type LinkRenderProps } from "../../../lib/kit-provider";
 
 const nav: NavConfig = [
@@ -391,6 +392,8 @@ describe("BottomNav", () => {
     ];
     setup(<BottomNav nav={nodeLabel} />, null);
     expect(screen.getByRole("link", { name: "Pedidos, 2 pendentes" })).toBeInTheDocument();
+    // O aviso de `textValue` ausente segue: a barra precisa do texto para o `data-label`.
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("textValue"));
     error.mockRestore();
   });
 
@@ -422,12 +425,30 @@ describe("BottomNav", () => {
     expect(screen.getByRole("link", { name: "Onde" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Escanear" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Cadastros" })).toBeInTheDocument();
-    expect(screen.queryByText("Onde cantar")).not.toBeInTheDocument();
+    expect(screen.queryByText(/cantar/)).not.toBeInTheDocument();
   });
 
   it("more={false} tira o Mais mesmo com item sobrando", () => {
     setup(<BottomNav nav={nav} more={false} />, shellState());
     expect(screen.queryByRole("button", { name: "Mais" })).not.toBeInTheDocument();
     expect(screen.getAllByRole("link")).toHaveLength(2);
+  });
+
+  it("more vem do KitDefaults, e a prop da instância vence", () => {
+    const { unmount } = setup(
+      <KitDefaults value={{ BottomNav: { more: false } }}>
+        <BottomNav nav={nav} />
+      </KitDefaults>,
+      shellState(),
+    );
+    expect(screen.queryByRole("button", { name: "Mais" })).not.toBeInTheDocument();
+    unmount();
+    setup(
+      <KitDefaults value={{ BottomNav: { more: false } }}>
+        <BottomNav nav={nav} more />
+      </KitDefaults>,
+      shellState(),
+    );
+    expect(screen.getByRole("button", { name: "Mais" })).toBeInTheDocument();
   });
 });
