@@ -332,7 +332,7 @@ export interface KitComponentDefaults {
     | "classNames"
     | "slots"
   >;
-  ListItem: PickDefaults<ListItemProps, "density" | "className" | "classNames">;
+  ListItem: PickDefaults<ListItemProps, "density" | "metaLayout" | "className" | "classNames">;
   Markdown: PickDefaults<MarkdownProps, "externalLinks" | "className" | "classNames" | "slots">;
   Metric: PickDefaults<MetricProps, "className" | "classNames" | "slots">;
   /**
@@ -678,7 +678,7 @@ const valueKeys: ValueKeys = {
   Highlight: {},
   Image: { aspect: false, fit: false, rounded: false, fallback: false, fallbackColor: false },
   List: { density: true, columns: false, empty: false, mediaSize: false, mediaFrame: false },
-  ListItem: { density: true },
+  ListItem: { density: true, metaLayout: false },
   Markdown: { externalLinks: false },
   Metric: {},
   NavList: { submenu: false },
