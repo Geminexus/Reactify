@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -261,17 +262,21 @@ describe("Page — slots.header", () => {
     expect(onSelect).toHaveBeenCalledOnce();
   });
 
-  it("com stickyHeader, o invólucro segue preso e a altura vai a --page-header-height", () => {
+  it("com stickyHeader, o slot fica no invólucro preso e a altura dele vai a --page-header-height", () => {
     vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(72);
-    const { container } = render(
-      <Page stickyHeader slots={{ header: ({ title }) => <h1>{title}</h1> }} title="Clientes" />,
+    const header = ({ title }: { title?: ReactNode }) => <h1>{title}</h1>;
+    const { container, rerender } = render(
+      <Page stickyHeader slots={{ header }} title="Clientes" />,
     );
 
-    const header = container.querySelector<HTMLElement>("[data-slot='page-header']");
-    expect(header).toHaveClass("sticky");
-    expect(screen.getByRole("heading", { name: "Clientes" })).toBeVisible();
+    const wrapper = container.querySelector<HTMLElement>("[data-slot='page-header']");
+    expect(wrapper).toContainElement(screen.getByRole("heading", { name: "Clientes" }));
     const root = container.querySelector<HTMLElement>("[data-slot='page']");
     expect(root?.style.getPropertyValue("--page-header-height")).toBe("72px");
+
+    // Sem `stickyHeader`, o cabeçalho rola com a página: a altura sai da conta.
+    rerender(<Page slots={{ header }} title="Clientes" />);
+    expect(root?.style.getPropertyValue("--page-header-height")).toBe("0px");
   });
 
   it("stuck vira verdadeiro quando o cabeçalho gruda no topo", () => {

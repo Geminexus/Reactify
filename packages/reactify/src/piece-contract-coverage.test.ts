@@ -46,6 +46,8 @@ const subpiecesWithoutContract: Record<string, string> = {
   kbd: "primitivo vendorizado",
   // A caixa de seleção da linha e o seletor de linhas por página da `DataTable`
   // são os primitivos `Checkbox` e `Select`, sem peça do kit em volta.
+  // Se a peça passar a desenhar o `SelectField` ou o `CheckboxField` (peças com
+  // contrato), tire a declaração daqui: a guarda volta a conferir a subpeça.
   checkbox: "primitivo",
   select: "primitivo",
 };
