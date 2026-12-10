@@ -504,7 +504,7 @@ describe("padrões nos componentes", () => {
         <Pagination page={2} pageCount={3} onPageChange={() => {}} />
       </KitProvider>,
     );
-    expect(screen.getByRole("button", { name: "Remover" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: "Remover Status: enviado" })).toHaveAttribute(
       "data-color",
       "neutral",
     );

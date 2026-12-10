@@ -10,14 +10,24 @@ import {
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 
 import { buttonStyle } from "../button/button";
-import { ReasonItem, reasonItemClass, reasonItemProps } from "../button/button-parts";
+import {
+  ReasonItem,
+  reasonItemClass,
+  reasonItemProps,
+  type ReasonTooltipProps,
+} from "../button/button-parts";
 import { withoutBreakpoints, type Responsive } from "../../../lib/breakpoints";
 import { SUBTREE_DENSITY, useDensityClass } from "../../../lib/use-density-class";
 import { useResponsiveValue } from "../../../lib/use-container-display";
 import { ToggleGroup } from "../../../primitives/toggle-group";
 import { Tooltip } from "../../overlay/tooltip/tooltip";
 import { cn } from "../../../lib/utils";
-import type { ClassNames, ItemDomProps, StateAttribute } from "../../../lib/customization";
+import type {
+  ClassNames,
+  ItemDomProps,
+  SlotProps,
+  StateAttribute,
+} from "../../../lib/customization";
 import { mergeItemProps } from "../../../lib/item-props";
 import { textOf } from "../../../lib/item-text";
 import { actionName } from "../action-menu/action-config";
@@ -94,6 +104,12 @@ export const buttonToggleStates = [
 /** Estilo do grupo: fio em volta, fundo tonal ou só os botões. */
 export type ButtonToggleVariant = "outlined" | "tonal" | "text";
 
+/** A subpeça do kit que o grupo desenha, para o `slotProps`. */
+export interface ButtonToggleSlotProps {
+  /** A dica do item com motivo ou só ícone: `side`, `align`, `className`, `classNames`. */
+  tooltip: ReasonTooltipProps;
+}
+
 /** O estado de um item que o `itemProps` recebe. */
 export interface ButtonToggleItemState {
   /** Escolhido (marcado). */
@@ -161,6 +177,8 @@ export interface ButtonToggleProps
    * itemProps={(item) => ({ "data-testid": `periodo-${item.value}` })}
    */
   itemProps?: (item: ButtonToggleItem, state: ButtonToggleItemState) => ItemDomProps | undefined;
+  /** Props da subpeça `tooltip` (`ButtonToggleSlotProps`). */
+  slotProps?: SlotProps<ButtonToggleSlotProps>;
   /** Classes do grupo (a raiz). */
   className?: string;
   /** Classes por parte (`buttonToggleParts`): `item` (cada botão) e `icon` (a casa do ícone). */
@@ -247,6 +265,7 @@ interface ButtonToggleButtonProps {
   sizeClassName: string;
   classNames: ClassNames<ButtonTogglePart> | undefined;
   itemProps: ButtonToggleProps["itemProps"];
+  tooltipProps: Partial<ReasonTooltipProps> | undefined;
 }
 
 // Os atributos de estado do item são do kit: o `itemProps` não os troca.
@@ -278,6 +297,7 @@ function ButtonToggleButton({
   sizeClassName,
   classNames,
   itemProps,
+  tooltipProps,
 }: ButtonToggleButtonProps) {
   const reason = groupDisabled ? undefined : disabledReasonText(item.disabled);
   const reasonId = useId();
@@ -291,7 +311,12 @@ function ButtonToggleButton({
   });
   // O texto do rótulo: o nome e a dica do só ícone. Rótulo em nó sem
   // `textValue` avisa em dev e cai no `value`.
-  const text = textOf(item.label, item.textValue, `ButtonToggle (item "${item.value}")`);
+  const text = textOf(
+    item.label,
+    item.textValue,
+    // Só o só ícone depende do texto (nome e dica); o rótulo em nó se lê pelo conteúdo.
+    iconOnly ? `ButtonToggle (item "${item.value}")` : undefined,
+  );
   // Só ícone, ou rótulo em nó com `textValue`: o nome é o texto, sem o selo.
   const name = iconOnly ? (text ?? item.value) : actionName(item);
   const appProps = itemProps?.(item, {
@@ -333,12 +358,18 @@ function ButtonToggleButton({
   );
   if (reason !== undefined) {
     return (
-      <ReasonItem reason={reason} reasonId={reasonId}>
+      <ReasonItem reason={reason} reasonId={reasonId} tooltipProps={tooltipProps}>
         {toggle}
       </ReasonItem>
     );
   }
-  return iconOnly ? <Tooltip content={text ?? item.value}>{toggle}</Tooltip> : toggle;
+  return iconOnly ? (
+    <Tooltip {...tooltipProps} content={text ?? item.value}>
+      {toggle}
+    </Tooltip>
+  ) : (
+    toggle
+  );
 }
 
 /**
@@ -381,6 +412,7 @@ export function ButtonToggle(allProps: ButtonToggleProps) {
     density,
     disabled: disabledProp,
     itemProps,
+    slotProps,
     className,
     classNames,
     ref,
@@ -473,6 +505,7 @@ export function ButtonToggle(allProps: ButtonToggleProps) {
             sizeClassName={densityClassName}
             classNames={classNames}
             itemProps={itemProps}
+            tooltipProps={slotProps?.tooltip}
           />
         ))}
       </div>

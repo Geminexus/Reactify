@@ -241,6 +241,8 @@ export interface KitMessages {
 
   // Conteúdo.
   chipClose: string;
+  /** Nome do fechar quando o chip tem texto: distingue um chip do outro ("Remover Pedidos atrasados"). */
+  chipCloseNamed: (label: string) => string;
   /**
    * Descrição do item com motivo num grupo (`ButtonToggle`, `ChipGroup`): diz
    * que o item está indisponível e por quê.
@@ -572,6 +574,7 @@ export const defaultMessages: KitMessages = {
   metricLoading: (label) => `Carregando ${label}`,
 
   chipClose: "Remover",
+  chipCloseNamed: (label) => `Remover ${label}`,
   unavailableReason: (reason) => `Indisponível: ${reason}`,
   externalImage: "Imagem externa",
   copyCode: "Copiar código",

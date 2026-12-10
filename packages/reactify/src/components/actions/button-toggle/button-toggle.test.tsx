@@ -367,4 +367,25 @@ describe("ButtonToggle por breakpoint", () => {
     await user.click(item);
     expect(onClick).toHaveBeenCalledTimes(1);
   });
+
+  it("rótulo em nó sem iconOnly não avisa", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<ButtonToggle label="Exibição" items={[{ value: "lista", label: <b>Lista</b> }]} />);
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+
+  it("slotProps.tooltip chega à dica do item só ícone", async () => {
+    const user = userEvent.setup();
+    render(
+      <ButtonToggle
+        label="Exibição"
+        iconOnly
+        slotProps={{ tooltip: { className: "dica-do-app" } }}
+        items={[{ value: "lista", label: "Lista", icon: <svg /> }]}
+      />,
+    );
+    await user.hover(screen.getByRole("button", { name: "Lista" }));
+    expect(await screen.findByText("Lista", { selector: ".dica-do-app" })).toBeInTheDocument();
+  });
 });
