@@ -45,3 +45,4 @@ Quebra (antes da 1.0, entra como minor):
 - No `AutocompleteField` `multiple`, o input vazio e sem foco deixa de ocupar 64px na linha dos chips (cresce com o foco ou o texto).
 - O `ListItem` por props numa `List ordered` passa a mostrar a posição (antes, não mostrava nada).
 - No celular, com menu e sem `title`, a marca da `AppBar` aparece quando cabe; antes, saía sempre.
+- `Button`: as props do app entram antes do `data-slot` e dos `data-*` de estado do kit, que passam a vencer (dentro de uma dica, o botão segue com `data-slot="button"`); `aria-pressed` e `aria-busy` do app só perdem quando o botão alterna ou carrega.
