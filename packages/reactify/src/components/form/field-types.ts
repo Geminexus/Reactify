@@ -188,9 +188,12 @@ export type SliderFieldPart = (typeof sliderFieldParts)[number];
 
 /**
  * Partes próprias do `radio` (chave `RadioField`): a linha de cada opção, o
- * rótulo dela e a linha de apoio (a descrição ou o motivo do `disabled`).
+ * `control` (o círculo de cada opção, o `role="radio"`; marcado leva
+ * `data-checked`, e o ponto fica em `data-slot="radio-group-dot"` dentro de
+ * `radio-group-indicator`), o rótulo dela e a linha de apoio (a descrição ou
+ * o motivo do `disabled`).
  */
-export const radioFieldParts = ["option", "optionLabel", "optionDescription"] as const;
+export const radioFieldParts = ["option", "control", "optionLabel", "optionDescription"] as const;
 export type RadioFieldPart = (typeof radioFieldParts)[number];
 
 /** A forma das opções do `radio`: em linha (`list`) ou em cartões (`cards`). */

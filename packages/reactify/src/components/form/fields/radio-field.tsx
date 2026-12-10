@@ -73,7 +73,9 @@ const cardRowClass = cn(
  *
  * Partes: da chave `Field`, `label`, `hint` e `error`; própria
  * (`radioFieldParts`, chave `RadioField`), `option` (a linha de cada opção,
- * com o botão e o texto). A linha tem 44px de altura mínima abaixo de 768px
+ * com o botão e o texto) e `control` (o círculo de cada opção; para o anel
+ * com ponto: `control: "data-checked:bg-transparent data-checked:border-2
+ * [&_[data-slot=radio-group-dot]]:bg-primary"`). A linha tem 44px de altura mínima abaixo de 768px
  * (`md`) e 32px a partir dele: para trocar a de cima, use `md:`.
  *
  * Interno: usado pelo `FormBuilder` e pelo `TableFilters`.
@@ -174,7 +176,7 @@ export function RadioFieldRenderer({
                 !config.renderItem && optionSupport(option) !== undefined ? supportId : undefined,
               )}
               // Com motivo, a linha não esmaece: o botão esmaece sozinho.
-              className={cn(!cards && "mt-0.5", reasonDimClass(option, disabled))}
+              className={cn(!cards && "mt-0.5", reasonDimClass(option, disabled), own?.control)}
             />
           );
           const text = (

@@ -121,4 +121,19 @@ describe("campo radio em cartões", () => {
       screen.getByRole("radio", { name: /^Padrão/ }).closest("[data-slot=radio-field-option]"),
     ).not.toHaveAttribute("data-checked");
   });
+
+  it("leva classNames.control ao role=radio de cada opção", () => {
+    render(
+      <RadioField
+        label="Canal"
+        options={["Loja", "Balcão"]}
+        defaultValue="Loja"
+        classNames={{ control: "meu-circulo" }}
+      />,
+    );
+    const radios = screen.getAllByRole("radio");
+    expect(radios).toHaveLength(2);
+    for (const radio of radios) expect(radio).toHaveClass("meu-circulo");
+    expect(document.querySelector("[data-slot=radio-group-dot]")).not.toBeNull();
+  });
 });
