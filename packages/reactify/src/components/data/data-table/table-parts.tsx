@@ -340,11 +340,10 @@ export function HeaderCell<R>({
           >
             {content}
             {sortedSuffix && (
-              // Escondido por `font-size: 0` e em linha, não por `sr-only`: o `absolute`
-              // do `sr-only` faz o navegador pôr um espaço antes da vírgula no nome.
-              <span className="hidden @max-2xl:inline @max-2xl:text-[length:0]">
-                , {sortedSuffix}
-              </span>
+              // Só para o leitor de tela, no cartão (`display: none` na tabela larga). O
+              // `sr-only` põe um espaço antes da vírgula no nome ("Total , crescente"),
+              // mas não some do VoiceOver nem abre outro vão no flex do botão.
+              <span className="sr-only hidden @max-2xl:inline">, {sortedSuffix}</span>
             )}
             <KitIcon name={sortIcon} className={cn("[&_svg]:size-3.5!", !sorted && "opacity-50")} />
           </Button>,
