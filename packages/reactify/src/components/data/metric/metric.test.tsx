@@ -1,3 +1,4 @@
+import { createRef } from "react";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -141,5 +142,39 @@ describe("Metric classNames", () => {
     // O número mora num `TruncatedText` dentro da parte `value`.
     expect(screen.getByText("128").parentElement).toHaveClass("custom-value");
     expect(screen.getByText("Pedidos no mês")).toHaveClass("custom-label-defaults");
+  });
+});
+
+describe("Metric — label em nó e props nativas", () => {
+  it("label em nó com textValue dá o nome do link e do carregando", () => {
+    const { rerender } = render(
+      <Metric label={<em>Receita</em>} textValue="Receita no mês" value={10} href="/faturas" />,
+    );
+    expect(screen.getByRole("link", { name: "Receita no mês" })).toHaveAttribute(
+      "href",
+      "/faturas",
+    );
+
+    rerender(<Metric label={<em>Receita</em>} textValue="Receita no mês" loading />);
+    expect(screen.getByRole("status", { name: "Carregando Receita no mês" })).toBeInTheDocument();
+    expect(screen.getByText("Receita")).toBeInTheDocument();
+  });
+
+  it("props nativas e ref chegam ao dl", () => {
+    const ref = createRef<HTMLDListElement>();
+    render(
+      <Metric
+        ref={ref}
+        label="Pedidos"
+        value={3}
+        id="m1"
+        aria-describedby="x"
+        onClick={() => {}}
+        data-testid="metric"
+      />,
+    );
+    expect(screen.getByTestId("metric")).toBe(ref.current);
+    expect(ref.current).toHaveAttribute("id", "m1");
+    expect(ref.current).toHaveAttribute("aria-describedby", "x");
   });
 });
