@@ -260,4 +260,13 @@ describe("ChipGroup: size", () => {
 
     expect(screen.getByRole("button", { name: "Pago" })).toHaveClass("text-ui");
   });
+
+  it("density { mobile: compact } dá o compact na base e a subárvore acima do celular", () => {
+    render(<ChipGroup label="Status do pedido" items={statuses} density={{ mobile: "compact" }} />);
+    const chip = screen.getByRole("button", { name: "Pago" });
+
+    expect(chip).toHaveClass("gap-(--density-compact-chip-gap)");
+    expect(chip).toHaveClass("md:gap-(--density-chip-gap)");
+    expect(chip).not.toHaveClass("md:gap-(--density-default-chip-gap)");
+  });
 });

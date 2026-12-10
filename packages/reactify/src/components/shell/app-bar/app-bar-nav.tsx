@@ -37,8 +37,8 @@ export interface AppBarNavProps extends Omit<ComponentProps<"nav">, "children"> 
   hide?: HideValue;
 }
 
-// Alvo de 44px no toque (a fila à vista no celular, com `hide` próprio) e 36px
-// na tela larga, na barra de 56px; o rótulo não quebra: a fila rola quando não cabe.
+// Alvo na altura do item da densidade (44px no toque; a fila à vista no celular, com `hide` próprio);
+// o rótulo não quebra: a fila rola quando não cabe.
 const itemClass = cn(
   "inline-flex min-h-(--density-item-height) items-center gap-2 rounded-md px-3 whitespace-nowrap text-ui text-muted-foreground",
   "transition-colors duration-(--duration-fast) ease-enter",

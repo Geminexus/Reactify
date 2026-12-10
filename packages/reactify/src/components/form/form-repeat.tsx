@@ -329,7 +329,9 @@ function RepeatItem({
   const titleId = useId();
   return (
     <div role="group" aria-labelledby={titleId}>
-      {/* O `Card` fica `compact` de propósito: o item repetido é um sub-bloco do bloco do formulário, e os campos dentro dele seguem a densidade da subárvore (a do `Card` não passa para dentro). */}
+      {/* O `Card` fica `compact` de propósito: o item repetido é um sub-bloco do
+        bloco do formulário. Os campos dentro dele seguem a densidade da subárvore,
+        porque a densidade do `Card` não passa para dentro. */}
       <Card {...mergeSlotProps<CardProps>({ density: "compact", className }, cardProps)}>
         <div className="flex min-h-11 items-center justify-between gap-3 sm:min-h-9">
           <p

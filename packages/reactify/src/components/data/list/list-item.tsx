@@ -43,6 +43,7 @@ import {
   ListRowContext,
   listItemGridClass,
   type ListItemContextValue,
+  type ListItemMetaLayout,
   type ListItemPartName,
 } from "./list-item-parts";
 
@@ -73,6 +74,8 @@ function useItemDensityClass(
   );
   return cn(rowClass, cellClass);
 }
+
+export type { ListItemMetaLayout } from "./list-item-parts";
 
 /** As props do ListItem que aceitam valor por breakpoint. */
 export const listItemResponsiveProps = ["density"] as const;
@@ -111,12 +114,19 @@ export interface ListItemProps
    */
   cover?: ReactNode;
   /**
-   * Dado curto na ponta (data, contagem, indicador, código), antes das ações,
-   * numa coluna que ocupa as linhas do título e da descrição: a descrição
-   * para antes dela. Cada filho de bloco (`div`) é uma linha (o código e o
-   * pacote embaixo); nunca desce para baixo do texto.
+   * Dado curto na ponta (data, contagem, indicador), antes das ações. No
+   * padrão, na linha do título, e nunca desce; com `metaLayout="column"`, em
+   * coluna própria, ao lado do título e da descrição.
    */
   meta?: ReactNode;
+  /**
+   * Onde o `meta` fica. `inline` (o padrão): na linha do título, e a
+   * descrição usa a linha de baixo inteira. `column`: numa coluna própria que
+   * ocupa as linhas do título e da descrição; cada filho de bloco (`div`) do
+   * `meta` é uma linha (o código e o pacote embaixo), e a descrição para
+   * antes dela. Aceita padrão pelo `KitDefaults` (chave `ListItem`).
+   */
+  metaLayout?: ListItemMetaLayout;
   /**
    * Situação do registro, em geral um `Chip`. De `sm` do contêiner para cima
    * fica na ponta, na linha do título; abaixo, em linha própria sob o texto.
@@ -207,6 +217,12 @@ export type ListItemPart = (typeof listItemParts)[number];
 export const listItemStates = [
   { part: "root", attr: "data-selected", when: "Item escolhido (`selected`)." },
   { part: "root", attr: "data-disabled", when: "Item indisponível (`disabled`)." },
+  {
+    part: "root",
+    attr: "data-meta-layout",
+    values: ["inline", "column"],
+    when: "Onde o `meta` fica (`metaLayout`).",
+  },
 ] as const satisfies readonly StateAttribute<ListItemPart>[];
 
 /**
@@ -233,7 +249,8 @@ export const listItemStates = [
  * `density` aceita padrão pelo `KitProvider` e pelo `KitDefaults` (chave
  * `ListItem`, ou a `global`); a prop ou o padrão vencem o `data-density` do
  * ancestral. Na mesma chave, `className` e `classNames` somam às da
- * instância.
+ * instância. O padrão `KitDefaults.ListItem.density` chega também aos itens da
+ * paleta de comandos e das opções do `Select` e do `Autocomplete`.
  *
  * @example
  * <ListItem title="Pedido 1042" description="Entrega prevista para sexta" meta="há 2 dias" />
@@ -257,6 +274,7 @@ export function ListItem(allProps: ListItemProps) {
     href,
     onClick,
     density,
+    metaLayout = "inline",
     selected = false,
     disabled: disabledProp = false,
     className,
@@ -317,6 +335,7 @@ export function ListItem(allProps: ListItemProps) {
     onClick: disabled || href !== undefined ? undefined : onClick,
     disabled,
     seen,
+    metaLayout,
     partClass: (name: ListItemPartName) =>
       cn(
         name === "title" && selected && "font-semibold",
@@ -365,6 +384,7 @@ export function ListItem(allProps: ListItemProps) {
     "data-slot": "list-item",
     "data-selected": selected || undefined,
     "data-disabled": disabled || undefined,
+    "data-meta-layout": metaLayout,
   };
   if (row) {
     // O motion interpreta `onDrag*` e `onAnimation*` com outra assinatura que o DOM:

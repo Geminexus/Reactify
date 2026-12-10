@@ -699,7 +699,7 @@ function CommandPaletteItem({
       }}
       aria-busy={item.loading || undefined}
       // Encostado no quadro da paleta com 8px de recuo: o raio é o do quadro
-      // menos o recuo (Raio Aninhado). 44px de toque no celular.
+      // menos o recuo (Raio Aninhado). Altura do item da densidade (44px no toque).
       className={cn(
         "flex min-h-(--density-item-height) cursor-default items-center rounded-[calc(var(--radius-xl)---spacing(2))] px-2 outline-hidden select-none data-[disabled=true]:pointer-events-none data-[selected=true]:bg-accent",
         appRest.className,

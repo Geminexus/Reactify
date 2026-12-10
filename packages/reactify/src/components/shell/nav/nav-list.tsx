@@ -123,7 +123,7 @@ export interface NavListProps
 }
 
 // Altura mínima, não fixa: o rótulo longo quebra em linhas (nunca corta em
-// silêncio), e a linha única segue com 44px no celular e 36px na tela larga.
+// silêncio), e a linha única segue a altura do item da densidade (44px no toque).
 const itemClass = cn(
   "flex min-h-(--density-item-height) w-full items-center gap-3 rounded-sm px-3 py-2 text-left text-ui text-muted-foreground",
   "transition-[background-color,color,padding] duration-(--duration-fast) ease-enter",
