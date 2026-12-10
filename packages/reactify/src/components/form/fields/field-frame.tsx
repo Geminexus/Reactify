@@ -1,4 +1,4 @@
-import { Fragment, type MouseEvent, type ReactNode } from "react";
+import { Fragment, type MouseEvent, type ReactNode, type Ref } from "react";
 
 import type {
   FieldBoxStyle,
@@ -25,6 +25,7 @@ import { KitIcon } from "../../../lib/kit-icon";
 import type { KitMessages } from "../../../lib/messages";
 import { Popover } from "../../overlay/popover/popover";
 import { cn } from "../../../lib/utils";
+import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { Field, FieldDescription, FieldLabel, FieldTitle } from "../../../primitives/field";
 
@@ -181,9 +182,20 @@ const boxBaseClass =
 // `muted-foreground` (o `input` não chega a 3:1 sobre `muted`), com os cantos
 // de baixo retos para o fio não se curvar. Texto, placeholder, fio e anel de
 // foco sobre `muted` estão em `contrast.test.ts`, nos dois temas.
+// `underlined` é só o fio de baixo em `muted-foreground` (o mesmo par do
+// `filled`, 3:1 de componente sobre o fundo), sem fundo, sombra nem raio. No
+// foco o fio vira `ring` com 2px aparentes (1px de borda e 1px de sombra
+// interna, sem mudar a altura) e o halo de sempre. O texto começa no início
+// do fio: a margem esquerda do controle (e do ícone) sai.
 const boxVariantClasses: Record<FieldVariant, string> = {
   outlined: "border-input bg-transparent shadow-xs dark:bg-input/30",
   filled: "rounded-b-none border-transparent border-b-muted-foreground bg-muted",
+  underlined: [
+    "rounded-none border-transparent border-b-muted-foreground bg-transparent shadow-none",
+    "has-[[data-field-control]:focus-visible]:border-transparent has-[[data-field-control]:focus-visible]:border-b-ring has-[[data-field-control]:focus-visible]:shadow-[inset_0_-1px_0_0_var(--color-ring)]",
+    "has-aria-invalid:border-transparent has-aria-invalid:border-b-destructive dark:has-aria-invalid:border-transparent dark:has-aria-invalid:border-b-destructive/50",
+    "[&>[data-field-control]:first-child]:pl-0",
+  ].join(" "),
 };
 
 // Raio do traço da borda de carregamento na pílula: metade da altura mínima
@@ -251,6 +263,10 @@ export function FieldBox(
      */
     disabled?: boolean;
     onClear?: () => void;
+    /** O painel de sugestões do campo está aberto: vira o `data-open` da moldura. */
+    open?: boolean;
+    /** Ref da moldura (a âncora do painel de sugestões). */
+    ref?: Ref<HTMLDivElement>;
     className?: string;
     /** O `data-slot` da moldura: `field-box`, ou a parte própria do campo (`otp-field-cell`). */
     slot?: string;
@@ -268,14 +284,24 @@ export function FieldBox(
     readonly,
     disabled,
     onClear,
+    open,
+    ref,
     className,
     slot = "field-box",
     children,
   } = useKitDefaults("Field", allProps);
   const { messages, icons } = useKit();
+  const underlined = variant === "underlined";
+  if (underlined && rounded !== undefined) {
+    warnOnce(
+      'Campo: `rounded` não vale em `variant="underlined"` (o sublinhado não tem raio); a prop foi ignorada.',
+    );
+  }
   return (
     <div
+      ref={ref}
       data-slot={slot}
+      data-open={open || undefined}
       data-variant={variant}
       data-readonly={readonly || undefined}
       data-disabled={disabled || undefined}
@@ -284,13 +310,16 @@ export function FieldBox(
         boxBaseClass,
         boxVariantClasses[variant],
         densityClass(density, "field"),
-        // No `filled`, o raio pedido vale só em cima: o fio de baixo segue reto.
-        rounded && (variant === "filled" ? roundedTopClass(rounded) : roundedClass(rounded)),
+        // No `filled`, o raio pedido vale só em cima: o fio de baixo segue reto;
+        // no `underlined`, não vale.
+        rounded &&
+          !underlined &&
+          (variant === "filled" ? roundedTopClass(rounded) : roundedClass(rounded)),
         readonly && "border-dashed shadow-none",
         disabled && "cursor-not-allowed opacity-50",
-        // No `filled`, o traço anda só no fio de baixo.
+        // No `filled` e no `underlined`, o traço anda só no fio de baixo.
         loading &&
-          (variant === "filled"
+          (variant === "filled" || underlined
             ? "motion-loading-line"
             : [
                 "motion-loading-border",
@@ -303,8 +332,12 @@ export function FieldBox(
         className,
       )}
     >
-      {loading && <LoadingBorder shape={variant === "filled" ? "line" : "box"} />}
-      {prependIcon && <IconSlot className="pl-2.5 text-muted-foreground">{prependIcon}</IconSlot>}
+      {loading && <LoadingBorder shape={variant === "outlined" ? "box" : "line"} />}
+      {prependIcon && (
+        <IconSlot className={cn("text-muted-foreground", underlined ? "pr-1" : "pl-2.5")}>
+          {prependIcon}
+        </IconSlot>
+      )}
       {slots?.prependInner && (
         <div
           data-slot="field-prepend-inner"

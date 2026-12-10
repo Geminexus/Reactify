@@ -46,7 +46,7 @@ export default defineComponentDoc({
       defaultValue: "new Date(2026, 11, 15)",
     },
     controls: [
-      { prop: "variant", kind: "segment", options: ["outlined", "filled"] },
+      { prop: "variant", kind: "segment", options: ["outlined", "filled", "underlined"] },
       {
         prop: "density",
         kind: "segment",

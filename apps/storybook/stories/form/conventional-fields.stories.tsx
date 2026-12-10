@@ -31,7 +31,7 @@ const meta = preview.meta({
     },
     variant: {
       control: "inline-radio",
-      options: ["outlined", "filled"],
+      options: ["outlined", "filled", "underlined"],
       description: "Estilo da moldura.",
       table: { defaultValue: { summary: "outlined" } },
     },
