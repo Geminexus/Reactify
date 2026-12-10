@@ -1,5 +1,7 @@
 import type { DayPickerLocale } from "react-day-picker";
 
+import { toOklch } from "../foundations/contrast";
+import { checkThemeHues, kitThemeValues } from "../foundations/theme-contrast";
 import type { KitDensity } from "../foundations/vocabulary";
 import { kitBreakpoints } from "./breakpoints";
 import { warnOnce } from "./dev-warning";
@@ -157,6 +159,26 @@ function cleanResponsive<T>(
 
 const isScale = (item: unknown) => typeof item === "number" && item >= 0.5 && item <= 2;
 
+const hueTokenLabels = {
+  destructive: "do erro (tijolo)",
+  "state-progress": "do andamento",
+} as const;
+
+// Avisa em dev quando a marca fica com o matiz perto do erro ou do andamento.
+// Só confere hex, `rgb()` e `oklch()`; outra notação (nome, `var()`) passa.
+function warnBrandHue(label: string, brand: string): void {
+  if (!toOklch(brand)) return;
+  const { destructive, "state-progress": progress } = kitThemeValues.light;
+  const collisions = checkThemeHues({ brand, destructive, "state-progress": progress });
+  for (const { token, distance } of collisions) {
+    warnOnce(
+      token === "destructive"
+        ? `${label}: a marca (${brand}) tem o matiz a ${distance}° ${hueTokenLabels[token]}: o botão principal pode ler como ação destrutiva. Escolha outra marca ou redefina \`--destructive\` e \`--state-danger*\` (ver Estilos › Cor).`
+        : `${label}: a marca (${brand}) tem o matiz a ${distance}° ${hueTokenLabels[token]}: o andamento pode se confundir com a ação. Escolha outra marca ou redefina \`--state-progress*\` (ver Estilos › Cor).`,
+    );
+  }
+}
+
 /**
  * Valida a config e devolve uma cópia sem as chaves inválidas. Avisa no
  * console em dev (um aviso por problema) e nunca lança. A remoção vale
@@ -171,6 +193,7 @@ export function validateKitConfig(config: KitConfig, label: string): KitConfig {
       delete result[key];
     }
   }
+  if (typeof result.brand === "string") warnBrandHue(label, result.brand);
 
   if (result.radius !== undefined && !inList(result.radius, radiusOptions)) {
     warnOnce(
