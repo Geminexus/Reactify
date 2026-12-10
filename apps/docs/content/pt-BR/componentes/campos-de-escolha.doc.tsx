@@ -296,6 +296,11 @@ export default defineComponentDoc({
       { keys: ["Enter"], action: "Escolhe a opção em destaque e fecha a lista." },
       { keys: ["Espaço"], action: "Marca a caixa ou vira a chave." },
       { keys: ["Esc"], action: "Fecha a lista sem trocar o valor." },
+      {
+        keys: ["Tab"],
+        action:
+          "No `AutocompleteField` com `popupHeader` ou `popupFooter`, vai do campo às ações do painel aberto; Shift+Tab na primeira volta ao campo.",
+      },
       { keys: ["←", "→"], action: "Na faixa, move o polegar um passo." },
     ],
     notes: [

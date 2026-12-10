@@ -25,6 +25,12 @@ describeFieldContract({
       options={products}
       clearable
       defaultOpen
+      popupHeader="Produtos recentes"
+      popupFooter={({ close }) => (
+        <button type="button" onClick={close}>
+          Fechar
+        </button>
+      )}
     />
   ),
   extra: [() => <AutocompleteField label="Produto" defaultValue={1} options={products} loading />],

@@ -139,6 +139,8 @@ const configKeys: Record<ConfigKey, true> = {
   minQueryLength: true,
   maxChips: true,
   allowCreate: true,
+  popupHeader: true,
+  popupFooter: true,
   inline: true,
   marks: true,
   snap: true,
