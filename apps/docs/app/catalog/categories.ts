@@ -81,6 +81,7 @@ export const componentCategories: Readonly<Record<string, ComponentGroupId>> = {
   Highlight: "dados",
   Avatar: "dados",
   AvatarGroup: "dados",
+  Image: "dados",
   // Seleção.
   ButtonToggle: "selecao",
   ChipGroup: "selecao",

@@ -110,5 +110,5 @@ export default defineComponentDoc({
   },
   related: ["List", "Chip"],
   whenToUse:
-    "Use para a foto de uma pessoa ou o logo de uma marca numa lista, num cabeçalho ou num perfil, e o grupo para os responsáveis por um registro.\n\n- Para uma imagem de conteúdo (produto, capa), use uma `<img>` ou a mídia do **Card**.\n- Para um estado, use o **Chip**: a cor do avatar não diz estado.",
+    "Use para a foto de uma pessoa ou o logo de uma marca numa lista, num cabeçalho ou num perfil, e o grupo para os responsáveis por um registro.\n\n- Para uma imagem de conteúdo (produto, capa), use a **Image**.\n- Para um estado, use o **Chip**: a cor do avatar não diz estado.",
 });
