@@ -51,7 +51,7 @@ export const fieldStates = [
   {
     part: "box",
     attr: "data-variant",
-    values: fieldVariants,
+    values: ["outlined", "filled"],
     when: "O estilo da moldura em vigor (`variant`, da config ou dos padrões).",
   },
   {
@@ -119,7 +119,7 @@ export const otpFieldStates = [
   {
     part: "cell",
     attr: "data-variant",
-    values: fieldVariants,
+    values: ["outlined", "filled"],
     when: "O estilo da moldura em vigor (`variant`, da config ou dos padrões).",
   },
 ] as const satisfies readonly StateAttribute<OtpFieldPart>[];
