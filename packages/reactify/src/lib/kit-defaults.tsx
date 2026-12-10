@@ -166,11 +166,14 @@ export interface KitComponentDefaults {
     slotProps?: SlotProps<AutocompleteFieldSlotProps>;
   };
   /**
-   * O `rounded` fica fora de propósito: um raio na `global` faria todo avatar
-   * quadrado. Para outro raio em todos, `className: "rounded-md"` (o `badge`
-   * segue a prop `rounded`: com marca, passe `rounded` na instância).
+   * O `rounded` vale só aqui: o da `global` não chega ao avatar (faria todo
+   * avatar quadrado). O `badge` segue o raio resolvido. O `fallback` é o
+   * slot da reserva (com `renderDefault`).
    */
-  Avatar: PickDefaults<AvatarProps, "size" | "color" | "ring" | "className" | "classNames">;
+  Avatar: PickDefaults<
+    AvatarProps,
+    "size" | "color" | "variant" | "ring" | "rounded" | "fallback" | "className" | "classNames"
+  >;
   AvatarGroup: PickDefaults<
     AvatarGroupProps,
     "max" | "size" | "className" | "classNames" | "slots"
@@ -228,7 +231,7 @@ export interface KitComponentDefaults {
   };
   ChipGroup: PickDefaults<
     ChipGroupProps,
-    "variant" | "color" | "density" | "size" | "filter" | "className" | "classNames"
+    "variant" | "color" | "density" | "size" | "filter" | "className" | "classNames" | "slots"
   >;
   CodeBlock: PickDefaults<CodeBlockProps, "theme" | "className" | "classNames">;
   /** O `useCollection`: o tamanho de página sem `pageSize` no estado (padrão 10). */
@@ -311,10 +314,13 @@ export interface KitComponentDefaults {
   /** O `className` e o `classNames` (a parte `mark`) do `Highlight`. */
   Highlight: PickDefaults<HighlightProps, "className" | "classNames">;
   /**
-   * O `rounded` fica fora de propósito, como no `Avatar`: um raio na `global`
-   * arredondaria toda imagem. Para um raio em todas, `className: "rounded-lg"`.
+   * O `rounded` vale só aqui, como no `Avatar`: o da `global` não chega à
+   * imagem (arredondaria toda imagem).
    */
-  Image: PickDefaults<ImageProps, "aspect" | "fit" | "fallback" | "className" | "classNames">;
+  Image: PickDefaults<
+    ImageProps,
+    "aspect" | "fit" | "rounded" | "fallback" | "fallbackColor" | "className" | "classNames"
+  >;
   List: PickDefaults<
     ListProps<never>,
     | "density"
@@ -557,7 +563,8 @@ type GlobalSubset<C extends KitComponentName, K extends keyof VocabularyDefaults
 >;
 
 // A regra da `global` para uma prop de valor: `true` quando o tipo comum
-// inteiro cabe na prop (`global.variant` vale para o Button); a lista dos
+// inteiro cabe na prop (`global.variant` vale para o Button), ou `false` para
+// deixar a peça fora da global mesmo assim (o `rounded` do Avatar); a lista dos
 // valores aceitos quando só um subconjunto cabe (o Card não tem `text`, o campo
 // só tem `outlined`; `false` deixa a peça fora da global); `false` quando nenhum
 // valor comum cabe ou a prop não é do vocabulário. O tipo obriga a lista a ser
@@ -568,7 +575,7 @@ type GlobalRule<C extends KitComponentName, K> = K extends keyof VocabularyDefau
   ? VocabularyDefaults[K] extends NonNullable<
       KitComponentDefaults[C][K & keyof KitComponentDefaults[C]]
     >
-    ? true
+    ? boolean
     : [GlobalSubset<C, K>] extends [never]
       ? false
       : false | "scalar" | readonly GlobalSubset<C, K>[]
@@ -608,7 +615,14 @@ const valueKeys: ValueKeys = {
     restoreScroll: false,
   },
   AutocompleteField: {},
-  Avatar: { size: false, color: false, ring: false },
+  Avatar: {
+    size: false,
+    color: false,
+    variant: false,
+    ring: false,
+    rounded: false,
+    fallback: false,
+  },
   AvatarGroup: { max: false, size: false },
   BottomNav: { more: false },
   Breadcrumbs: { maxItems: false },
@@ -662,7 +676,7 @@ const valueKeys: ValueKeys = {
   FormBuilder: { validateOn: false },
   FormDialog: { confirmOnClose: false, size: false, validateOn: false },
   Highlight: {},
-  Image: { aspect: false, fit: false, fallback: false },
+  Image: { aspect: false, fit: false, rounded: false, fallback: false, fallbackColor: false },
   List: { density: true, columns: false, empty: false, mediaSize: false, mediaFrame: false },
   ListItem: { density: true },
   Markdown: { externalLinks: false },
