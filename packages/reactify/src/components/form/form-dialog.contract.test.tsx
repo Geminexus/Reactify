@@ -38,6 +38,9 @@ describePieceContract({
       title="Novo contato"
       description="Cadastre quem recebe os pedidos."
       submitLabel="Salvar contato"
+      // As partes do `Dialog` e do formulário de dentro chegam aos elementos (`formDialogParts`).
+      classNames={{ footer: "contract-footer" }}
+      formClassNames={{ section: "contract-section", grid: "contract-grid" }}
       schema={schema}
       sections={sections}
       steps={[
@@ -56,6 +59,7 @@ describePieceContract({
         submitLabel="Salvar contato"
         schema={schema}
         sections={sections}
+        formClassNames={{ loading: "contract-loading" }}
         loadDefaults={() => new Promise<never>(() => {})}
         onSubmit={() => {}}
       />

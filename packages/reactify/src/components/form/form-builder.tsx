@@ -12,7 +12,7 @@ import {
 import type { DefaultValues } from "react-hook-form";
 import type { z } from "zod";
 
-import { Button, SUCCESS_VISIBLE_MS } from "../actions/button/button";
+import { Button, SUCCESS_VISIBLE_MS, type ButtonProps } from "../actions/button/button";
 import type { AlertProps } from "../feedback/alert/alert";
 import type { CardProps } from "../content/card/card";
 import { SaveBar, useSaveBarPlacement, type SaveBarProps } from "../feedback/save-bar/save-bar";
@@ -21,13 +21,13 @@ import type { FormEntry, FormSection } from "./form-sections";
 import { resolveSections } from "./form-visibility";
 import { useFormController, type FormBuilderHandle, type ValidateOn } from "./use-form-controller";
 import { LoadError, LoadingFields, useDefaultsLoader } from "./form-loading";
-import type { ClassNames, SlotProps } from "../../lib/customization";
+import { mergeSlotProps, type ClassNames, type SlotProps } from "../../lib/customization";
 import { cn } from "../../lib/utils";
 import { useKitDefaults, type KitCommonProps } from "../../lib/kit-defaults";
 
 /**
  * Partes do `FormBuilder`: `section` (cada seção, inclusive as de dentro e as
- * recolhíveis), `grid` (a grade de 12 colunas dos campos, na seção e em cada
+ * recolhíveis), `sectionToggle` (o botão do título da seção recolhível), `grid` (a grade de 12 colunas dos campos, na seção e em cada
  * item da repetível), `error` (o aviso do erro geral no topo), `loading` (o
  * esqueleto enquanto o `loadDefaults` carrega), `actions` (a linha do botão
  * de enviar) e `submit` (o botão); na seção repetível, `repeatItem` (o cartão
@@ -37,6 +37,7 @@ import { useKitDefaults, type KitCommonProps } from "../../lib/kit-defaults";
  */
 export const formBuilderParts = [
   "section",
+  "sectionToggle",
   "grid",
   "error",
   "loading",
@@ -48,6 +49,9 @@ export const formBuilderParts = [
 ] as const;
 export type FormBuilderPart = (typeof formBuilderParts)[number];
 
+/** O que o `slotProps` deixa trocar num botão do formulário. */
+export type FormButtonSlotProps = Pick<ButtonProps, "variant" | "color" | "className">;
+
 /**
  * As subpeças do kit que o formulário desenha, para o `slotProps`. Somam às do
  * kit e aos padrões (chave `FormBuilder`); a instância vence.
@@ -58,6 +62,13 @@ export interface FormBuilderSlotProps {
    * `"plain"`), `density`, `className`, `classNames` e `slots`.
    */
   card: Pick<CardProps, "variant" | "density" | "className" | "classNames" | "slots">;
+  /**
+   * O `Card` de cada item da seção repetível (`repeatItem` é a classe dele):
+   * `variant`, `density`, `className`, `classNames` e `slots`.
+   */
+  repeatItemCard: Pick<CardProps, "variant" | "density" | "className" | "classNames" | "slots">;
+  /** O botão de enviar (`submitLabel`): `variant`, `color` e `className`. */
+  submitButton: FormButtonSlotProps;
   /** O `Alert` do erro geral do envio, no topo: `variant`, `density`, `className` e `classNames`. */
   saveErrorAlert: Pick<AlertProps, "variant" | "density" | "className" | "classNames">;
   /** O `Alert` da falha do `loadDefaults`, com o "Tentar de novo": as mesmas props do `saveErrorAlert`. */
@@ -192,8 +203,13 @@ export interface FormBuilderOwnProps<S extends z.ZodObject> extends KitCommonPro
  * As props do `FormBuilder`: as próprias e as nativas do `<form>` (`ref`,
  * `data-*`, `aria-*`, eventos), que chegam à raiz.
  */
-export type FormBuilderProps<S extends z.ZodObject> = FormBuilderOwnProps<S> &
-  Omit<ComponentPropsWithRef<"form">, keyof FormBuilderOwnProps<S> | "children" | "defaultValue">;
+export interface FormBuilderProps<S extends z.ZodObject>
+  extends
+    FormBuilderOwnProps<S>,
+    Omit<
+      ComponentPropsWithRef<"form">,
+      keyof FormBuilderOwnProps<z.ZodObject> | "children" | "defaultValue"
+    > {}
 
 /**
  * Formulário a partir de seções e campos tipados, validado pelo schema Zod.
@@ -353,12 +369,13 @@ export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>
           {submitLabel && !readonly && (
             <Button
               type="submit"
-              variant="flat"
-              color="primary"
+              {...mergeSlotProps<FormButtonSlotProps>(
+                { variant: "flat", color: "primary", className: classNames?.submit },
+                slotProps?.submitButton,
+              )}
               disabled={disabled}
               loading={submitting}
               success={successCount > 0}
-              className={classNames?.submit}
             >
               {submitLabel}
             </Button>

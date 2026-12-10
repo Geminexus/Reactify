@@ -35,21 +35,26 @@ export interface FormSectionsOwnProps<V extends FieldValues> extends KitCommonPr
   className?: string;
   /**
    * Classes por parte, as do `FormBuilder` (`formBuilderParts`): aqui valem
-   * `section`, `grid`, `repeatItem`, `repeatItemTitle` e `repeatAdd` (sem formulário
+   * `section`, `sectionToggle`, `grid`, `repeatItem`, `repeatItemTitle` e `repeatAdd` (sem formulário
    * nem botão, `error`, `loading`, `actions` e `submit` não aparecem). Somam aos padrões
    * da chave `FormBuilder`.
    */
   classNames?: ClassNames<FormBuilderPart>;
   /**
-   * Props das subpeças do kit: `card`, o `Card` de cada seção (como no
-   * `FormBuilder`). Somam aos padrões da chave `FormBuilder`.
+   * Props das subpeças do kit: `card` e `repeatItemCard`, os `Card` da seção e do
+   * item da repetível (como no `FormBuilder`). Somam aos padrões da chave `FormBuilder`.
    */
-  slotProps?: SlotProps<Pick<FormBuilderSlotProps, "card">>;
+  slotProps?: SlotProps<Pick<FormBuilderSlotProps, "card" | "repeatItemCard">>;
 }
 
 /** As props do `FormSections`: as próprias e as nativas da `div` raiz (`ref`, `data-*`, eventos). */
-export type FormSectionsProps<V extends FieldValues> = FormSectionsOwnProps<V> &
-  Omit<ComponentPropsWithRef<"div">, keyof FormSectionsOwnProps<V> | "children" | "defaultValue">;
+export interface FormSectionsProps<V extends FieldValues>
+  extends
+    FormSectionsOwnProps<V>,
+    Omit<
+      ComponentPropsWithRef<"div">,
+      keyof FormSectionsOwnProps<FieldValues> | "children" | "defaultValue"
+    > {}
 
 /**
  * As seções e a grade do `FormBuilder` dentro do formulário do app: o app tem
@@ -118,10 +123,10 @@ export function FormSections<V extends FieldValues>(props: FormSectionsProps<V>)
   const state = useMemo(() => ({ disabled, readonly }), [disabled, readonly]);
   const firstVisible = firstVisibleSection(sections, values);
   // Pelas strings, não pelo objeto `classNames` (que pode vir novo a cada render).
-  const { repeatItem, repeatItemTitle, repeatAdd, grid } = classNames ?? {};
+  const { repeatItem, repeatItemTitle, repeatAdd, grid, sectionToggle } = classNames ?? {};
   const repeatClassNames = useMemo(
-    () => ({ item: repeatItem, title: repeatItemTitle, add: repeatAdd, grid }),
-    [repeatItem, repeatItemTitle, repeatAdd, grid],
+    () => ({ item: repeatItem, title: repeatItemTitle, add: repeatAdd, grid, sectionToggle }),
+    [repeatItem, repeatItemTitle, repeatAdd, grid, sectionToggle],
   );
 
   return (
@@ -142,6 +147,7 @@ export function FormSections<V extends FieldValues>(props: FormSectionsProps<V>)
               first={index === firstVisible}
               repeatClassNames={repeatClassNames}
               cardProps={slotProps?.card}
+              repeatCardProps={slotProps?.repeatItemCard}
             />
           ))}
         </div>
