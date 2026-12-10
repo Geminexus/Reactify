@@ -11,6 +11,7 @@ import {
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
 import { pageTitleAsTextDefaults } from "../../../app/doc/page-title-as-text";
 import acabamento from "../../../examples/app-shell/acabamento.example.tsx?raw";
+import banner from "../../../examples/app-shell/banner.example.tsx?raw";
 import celular from "../../../examples/app-shell/celular.example.tsx?raw";
 import {
   AcoesDaBarra,
@@ -164,6 +165,11 @@ export default defineComponentDoc({
           { "acabamento.tsx": acabamento, "loja.tsx": loja },
           "app",
         ),
+      },
+      {
+        title: "Banner de aviso",
+        text: "`banner` é uma faixa sob a `AppBar`, na largura dela, presa com a barra quando o documento rola e só presente com conteúdo. Serve ao aviso global (sem conexão, manutenção): `useOnline()` decide quando mostrar. Quem anuncia é o `Alert` de dentro, a caixa não é região viva. Troque a conexão no exemplo.",
+        example: exampleRef("app-shell-banner", { "banner.tsx": banner, "loja.tsx": loja }, "app"),
       },
       {
         title: "Breakpoint do celular",

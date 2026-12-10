@@ -672,3 +672,39 @@ describe("AppShell: restoreScroll no voltar e avançar", () => {
     expect(mainScroll).toHaveBeenCalledExactlyOnceWith(TOP);
   });
 });
+
+describe("AppShell: banner", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("fica na região da barra, depois dela, e não existe sem conteúdo", () => {
+    stubMatchMedia(desktop);
+    const { container, rerender } = render(<Shell banner={<p>Você está sem conexão.</p>} />, {
+      wrapper: RouterLinks,
+    });
+    const region = container.querySelector('[data-slot="app-shell-app-bar"]')!;
+    const banner = region.querySelector('[data-slot="app-shell-banner"]')!;
+    expect(banner).toHaveTextContent("Você está sem conexão.");
+    expect(region.lastElementChild).toBe(banner);
+    expect(banner).not.toHaveAttribute("aria-live");
+
+    rerender(<Shell banner={null} />);
+    expect(container.querySelector('[data-slot="app-shell-banner"]')).toBeNull();
+  });
+
+  it("com scroll=document no celular, a região (barra e banner) fica presa", () => {
+    stubMatchMedia(phone);
+    const { container } = render(<Shell scroll="document" banner={<p>Manutenção</p>} />, {
+      wrapper: RouterLinks,
+    });
+    expect(container.querySelector('[data-slot="app-shell-app-bar"]')).toHaveClass("sticky");
+  });
+
+  it("classNames.banner chega na caixa", () => {
+    stubMatchMedia(desktop);
+    const { container } = render(
+      <Shell banner={<p>Aviso</p>} classNames={{ banner: "banner-extra" }} />,
+      { wrapper: RouterLinks },
+    );
+    expect(container.querySelector('[data-slot="app-shell-banner"]')).toHaveClass("banner-extra");
+  });
+});
