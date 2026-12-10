@@ -1058,8 +1058,8 @@ cada entrada de `fields` é um `FieldConfig`, `{ type: "repeat", name, fields }`
 ou `{ type: "content", id, render }`. Todo campo leva `type`, `name` (chave
 do schema), `label` e, se quiser, `hint`, `placeholder`, `colSpan`, `show`,
 `disabled` e `readonly`. Os `type` de campo são `text`, `textarea`,
-`number`, `currency`, `secret`, `otp`, `select`, `autocomplete`, `checkbox`,
-`switch`, `radio`, `slider`, `date` e `file`; os extras de cada um:
+`number`, `currency`, `secret`, `otp`, `select`, `autocomplete`, `search`,
+`checkbox`, `switch`, `radio`, `slider`, `date` e `file`; os extras de cada um:
 
 - `text`: `mask`, `preserveMask`, `inputType`, `prefix`/`suffix`, `counter`,
   `clearable`. `textarea`: `rows`, `maxRows`, `counter`.
@@ -1069,6 +1069,17 @@ do schema), `label` e, se quiser, `hint`, `placeholder`, `colSpan`, `show`,
   aceita `{ value, label, description?, disabled?, group? }`, textos puros ou
   objetos da API (`optionLabel` e `optionValue`); `multiple` (`select` e
   `autocomplete`), `inline` (`radio` e `checkbox`).
+- `search` (texto livre com sugestões; Enter sem sugestão destacada envia o
+  formulário): `items` (`SearchItem` ou texto, já filtrados pelo app),
+  `onQueryChange` (depois de `debounce` ms), `onSelect`, `filter` (o kit
+  filtra pelo texto), `renderItem`, `itemProps`, `popupHeader`/`popupFooter`
+  e `loading`; `clearable` vem ligado. Fora do formulário, o `SearchField`
+  soma `onSubmit`, `open`/`onOpenChange` e `openOnFocus`.
+- `autocomplete` e `search`: `popupHeader` e `popupFooter` (nó ou função de
+  `{ value, close, clear, focusInput }`) ficam fixos em volta da lista e
+  entram no Tab depois do campo.
+- `variant` de todo campo com moldura: `outlined` (padrão), `filled` ou
+  `underlined` (só o fio de baixo; sem `rounded`).
 - `date`: `min`, `max`, `range`, `valueFormat` (`"date"` ou `"iso"`);
   `file`: `accept`, `maxSize`, `maxFiles`, `multiple`, `upload`; `otp`: `length`
   (obrigatório); `slider`: `min`, `max`, `step`, `range`.
