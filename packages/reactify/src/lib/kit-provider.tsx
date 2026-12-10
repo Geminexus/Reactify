@@ -16,6 +16,8 @@ import {
 // Import circular (kit-provider → confirm-dialog → confirmation → kit-provider): seguro
 // porque `useKit` e `KitContext` só são lidos no render; nunca no topo do módulo.
 import { ConfirmHost } from "../components/feedback/confirm-dialog/confirm-dialog";
+// Mesmo ciclo (kit-provider → action-dialog → dialog → kit-provider), seguro pelo mesmo motivo.
+import { ActionDialogHost } from "../components/actions/action-menu/action-dialog";
 import { TooltipGroup } from "../components/overlay/tooltip/tooltip-group";
 // Sem renderer: `<a href>` comum, que recarrega a página.
 import { anchorLink } from "./anchor-link";
@@ -464,6 +466,8 @@ export function KitProvider({
           já registrado. Fica dentro dos padrões para os botões do confirm()
           seguirem `defaults` (ex.: `global.rounded`). */}
       {isRoot && <ConfirmHost />}
+      {/* Host do `ActionConfig.dialog`: um só, na raiz, como o do confirm(). */}
+      {isRoot && <ActionDialogHost />}
       {/* Regiões vivas do useAnnounce(): únicas, na raiz, antes dos filhos para
           existirem no primeiro anúncio. */}
       {isRoot && <AnnouncerHost />}

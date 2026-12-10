@@ -270,6 +270,42 @@ describe("ActionMenu", () => {
     error.mockRestore();
   });
 
+  it("ação com dialog abre o Dialog do kit, e o close() do conteúdo o fecha", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    render(
+      <KitProvider>
+        <ActionMenu
+          actions={[
+            {
+              id: "new",
+              label: "Nova entrega",
+              dialog: {
+                title: "Nova entrega",
+                description: "Agende a coleta do pedido.",
+                onOpenChange,
+                children: ({ close }) => (
+                  <button type="button" onClick={close}>
+                    Agendar
+                  </button>
+                ),
+              },
+            },
+          ]}
+        />
+      </KitProvider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Mais ações" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Nova entrega" }));
+    const dialog = await screen.findByRole("dialog", { name: "Nova entrega" });
+    expect(dialog).toHaveAccessibleDescription("Agende a coleta do pedido.");
+
+    await user.click(within(dialog).getByRole("button", { name: "Agendar" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
   it("trigger livre abre o menu", async () => {
     const user = userEvent.setup();
     const onCsv = vi.fn();

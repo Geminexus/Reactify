@@ -26,7 +26,7 @@ const buttonOwnedKeys = ["aria-busy", "data-color", "data-loading", "data-succes
 /**
  * Botão de uma `ActionConfig`: ícone (a destrutiva ganha o do kit), link com
  * `href`, motivo do desabilitado (o `disabled` em texto, que o `Button`
- * mostra em tooltip e na descrição acessível), carregando e confirmação
+ * mostra em tooltip e na descrição acessível), carregando, confirmação e diálogo
  * (pelo `runAction`). `buttonProps` (o `slotProps` da peça) vence o estilo
  * dado e soma as classes; `itemProps` (o do app, já avaliado) põe eventos e
  * atributos no botão, com o clique do kit antes. Interno.

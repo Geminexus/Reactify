@@ -5,6 +5,7 @@ import { disabledReasonText } from "../../../lib/disabled-reason";
 import type { KitIcons } from "../../../lib/icons";
 import { textOf } from "../../../lib/item-text";
 import type { ConfirmOptions } from "../../feedback/confirm-dialog/confirm-dialog";
+import type { DialogProps } from "../../overlay/dialog/dialog";
 
 // A forma da ação e as leituras dela, sem componente: o menu, os itens, a
 // barra e a paleta importam daqui sem ciclo. O `action-menu.tsx` reexporta os
@@ -49,7 +50,7 @@ interface ActionBase {
    * Pede confirmação antes do `onSelect` (o `confirm()` do kit): título,
    * descrição e o verbo do botão (`confirmLabel`, que sem valor é o `label`
    * da ação). O tom destrutivo vem do `destructive` da ação. Cancelar não
-   * roda nada. Só em ação sem `href`.
+   * roda nada. Só em ação sem `href` nem `dialog`.
    */
   confirm?: Omit<ConfirmOptions, "destructive" | "confirmLabel"> & { confirmLabel?: string };
   /**
@@ -76,20 +77,49 @@ export type ActionOverflow = "never" | "auto" | "always";
 export type ActionPriority = 1 | 2 | 3;
 
 /**
+ * O diálogo que a ação abre (`ActionConfig.dialog`): as props do `Dialog` do
+ * kit, sem as de abrir (`open`, `defaultOpen`, `trigger`), que são da ação.
+ */
+export type ActionDialog = Omit<DialogProps, "open" | "defaultOpen" | "trigger">;
+
+/**
  * Uma ação descrita por configuração; a mesma forma serve ao menu, à barra e à
  * paleta de comandos. Com `href`, a ação é navegação e vira um link de verdade
  * (pelo `KitProvider`): abre em nova aba, mostra o destino e o leitor de tela
- * a anuncia como link.
+ * a anuncia como link. Com `dialog`, a ação abre um `Dialog` do kit, sem
+ * estado no app.
  */
 export type ActionConfig = ActionBase &
   (
-    | { onSelect: () => void; href?: undefined }
+    | { onSelect: () => void; href?: undefined; dialog?: undefined }
     | {
         /** Destino da navegação. */
         href: string;
         /** Efeito extra ao seguir o link (registro, fechar um painel). */
         onSelect?: () => void;
         /** Link não pede confirmação: confirme no destino. */
+        confirm?: undefined;
+        /** Link não abre diálogo: o destino é outra página. */
+        dialog?: undefined;
+      }
+    | {
+        /**
+         * Abre um `Dialog` do kit com estas props (título, corpo, `actions`,
+         * `onSubmit`, `size`…), sem `open` nem `useState` no app, como o
+         * `confirm`. O corpo e as `actions` em função recebem `{ close }`. O
+         * diálogo é desenhado no `KitProvider` da raiz (fora do menu ou da
+         * paleta, que fecham): contexto do app montado entre o provider e a
+         * ação não chega ao conteúdo, e os padrões valem os desse provider.
+         * Só em ação sem `href`.
+         *
+         * @example
+         * { id: "new", label: "Novo cliente", dialog: { title: "Novo cliente", children: <ClientForm /> } }
+         */
+        dialog: ActionDialog;
+        /** Efeito extra ao abrir o diálogo (registro, pré-carga). */
+        onSelect?: () => void;
+        href?: undefined;
+        /** O diálogo já é o passo seguinte: confirme dentro dele. */
         confirm?: undefined;
       }
   );
