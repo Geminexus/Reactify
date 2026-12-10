@@ -14,6 +14,12 @@ import type { DataTablePart } from "./data-table";
 import type { DataTableSlotProps } from "./data-table-types";
 import { useKit } from "../../../lib/kit-provider";
 import { useFormat } from "../../../lib/use-format";
+import {
+  hasBox,
+  contentWidth,
+  useElementMeasure,
+  type ElementTarget,
+} from "../../../lib/resize-store";
 import { Checkbox } from "../../../primitives/checkbox";
 
 /*
@@ -28,6 +34,26 @@ import { Checkbox } from "../../../primitives/checkbox";
 
 /** A tabela inteira deixa de ser tabela visualmente abaixo de `@2xl`. */
 export const cardTableClass = "@max-2xl:block";
+
+/** O `@2xl` do Tailwind (`--container-2xl`), em rem: abaixo dele, cartão. */
+const cardBelowRem = 42;
+
+// Sem caixa (jsdom, servidor, antes de medir): `false`, a semântica da tabela larga.
+const measureCard = (element: Element, entry?: ResizeObserverEntry) => {
+  if (!hasBox(element, entry)) return false;
+  const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  return contentWidth(element, entry) < cardBelowRem * rem;
+};
+
+/**
+ * Se a tabela está no modo cartão, medido no elemento que ocupa a largura do
+ * contêiner (o mesmo corte do `@max-2xl:` do CSS). O CSS troca o desenho; isto
+ * troca só o que o CSS não alcança: a semântica do cabeçalho, que no cartão é a
+ * barra de ordem e não nomeia as células (o rótulo delas é o `::before`).
+ */
+export function useCardLayout(target: ElementTarget): boolean {
+  return useElementMeasure(target, measureCard, false);
+}
 export const cardBodyClass = "@max-2xl:flex @max-2xl:flex-col @max-2xl:gap-2";
 
 /**
@@ -245,23 +271,21 @@ export function TotalsRow<R>({
             <Cell
               key={column.id}
               scope={isTitle ? "row" : undefined}
-              // O rótulo da coluna no cartão, pelo `::before` (`cardLabelClass`).
-              data-label={footer ? columnText(column) : undefined}
               className={cn(
                 // O `<th>` do rótulo centraliza por padrão: o início vem explícito.
                 "px-3 text-start align-middle font-semibold",
                 density.cell,
                 alignClass[columnAlign(column)],
                 "@max-2xl:col-start-2 @max-2xl:flex @max-2xl:flex-wrap @max-2xl:items-baseline @max-2xl:gap-x-3 @max-2xl:p-0 @max-2xl:text-start",
-                footer ? cardLabelClass : !isTitle && "@max-2xl:hidden",
+                !footer && !isTitle && "@max-2xl:hidden",
               )}
             >
               {isTitle && (
                 // Com total na mesma coluna, o rótulo só aparece no cartão (o leitor
-                // de tela o ouve nos dois). No cartão, vem antes do rótulo da coluna.
+                // de tela o ouve nos dois).
                 <span
                   className={cn(
-                    "@max-2xl:-order-1 @max-2xl:w-full @max-2xl:text-body",
+                    "@max-2xl:w-full @max-2xl:text-body",
                     footer && "sr-only @max-2xl:not-sr-only",
                   )}
                 >
@@ -269,13 +293,20 @@ export function TotalsRow<R>({
                 </span>
               )}
               {footer && (
-                <>
+                // O rótulo da coluna (o `::before`, `cardLabelClass`) fica neste invólucro,
+                // depois do "Totais": a ordem de leitura é a da tela. O total vai à direita.
+                <span
+                  data-label={columnText(column)}
+                  className={cn(
+                    "@max-2xl:flex @max-2xl:min-w-0 @max-2xl:flex-1 @max-2xl:flex-wrap @max-2xl:items-baseline @max-2xl:gap-x-3",
+                    cardLabelClass,
+                  )}
+                >
                   <CardHint column={column} className={hintClassName} />
-                  {/* O total vai à direita do rótulo, no cartão. */}
                   <span className="@max-2xl:ms-auto">
                     <FooterValue column={column} items={items} />
                   </span>
-                </>
+                </span>
               )}
             </Cell>
           );

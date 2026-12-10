@@ -220,8 +220,9 @@ export interface KitMessages {
   selectAllFiltered: (count: string) => string;
   selectRow: (label: string) => string;
   sortBy: string;
-  sortAscending: (column: string) => string;
-  sortDescending: (column: string) => string;
+  /** A ordem atual no nome do botão de ordenar, no cartão ("Cliente, crescente"). */
+  sortedAscending: string;
+  sortedDescending: string;
   selectedCount: (count: number) => string;
   pageRange: (from: number, to: number, total: number) => string;
   rowsPerPage: string;

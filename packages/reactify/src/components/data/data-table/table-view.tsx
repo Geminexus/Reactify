@@ -16,7 +16,14 @@ import { RowClickHint, followItemLink } from "./row-expansion";
 import { useRowFocus } from "./use-row-focus";
 import type { DataTableModel, SelectFiltered } from "./use-data-table-model";
 import type { RowSelection } from "./use-row-selection";
-import { RowCard, TotalsRow, cardBodyClass, cardTableClass, hasTotals } from "./row-card";
+import {
+  RowCard,
+  TotalsRow,
+  cardBodyClass,
+  cardTableClass,
+  hasTotals,
+  useCardLayout,
+} from "./row-card";
 import type { CellDensity } from "./cell-density";
 import {
   ExpandHeader,
@@ -269,6 +276,9 @@ export function TableView<R extends RowData>({
   );
   const focus = useRowFocus(focusable.map((row) => row.id));
   const pageSelection = pageSelectionOf(table, selection);
+  // O mesmo corte do `@max-2xl:`, medido na largura da tabela: a semântica do cabeçalho.
+  const [view, setView] = useState<HTMLDivElement | null>(null);
+  const card = useCardLayout(view);
 
   const setRowExpanded = (id: string, open: boolean) =>
     setExpanded((current) => {
@@ -279,7 +289,7 @@ export function TableView<R extends RowData>({
     });
 
   return (
-    <div className="flex flex-col gap-3">
+    <div ref={setView} className="flex flex-col gap-3">
       {(opens || selectable || hasActions) &&
         // A linha que não abre (item sem destino) só marca: a pista sem o Enter.
         (opens ? [true, false] : [false]).flatMap((rowOpens) =>
@@ -363,6 +373,8 @@ export function TableView<R extends RowData>({
               pageSelection={pageSelection}
               expandable={!!renderExpanded}
               sticky={stickyHeader}
+              card={card}
+              loading={loading}
               classNames={classNames}
               slot={headerCellSlot}
             />
@@ -445,6 +457,8 @@ function TableHead<R extends RowData>({
   pageSelection,
   expandable,
   sticky,
+  card,
+  loading,
   classNames,
   slot,
 }: {
@@ -455,6 +469,14 @@ function TableHead<R extends RowData>({
   pageSelection: PageSelection;
   expandable: boolean;
   sticky: boolean;
+  /**
+   * Modo cartão (`useCardLayout`): o cabeçalho vira a barra e deixa de ser
+   * linha de cabeçalho. Sem isso, a linha parcial (só o que ordena) ficaria fora
+   * de passo com as células, e cada célula ouviria o rótulo duas vezes.
+   */
+  card: boolean;
+  /** Primeira carga: sem linhas, a caixa da página fica desabilitada. */
+  loading: boolean;
   /** As partes `headerCell` (toda célula), `hint`, `cardSort` e `cardSelectAll`. */
   classNames?: ClassNames<DataTablePart>;
   /** O slot `headerCell`. */
@@ -469,16 +491,20 @@ function TableHead<R extends RowData>({
   return (
     <thead
       data-slot="data-table-card-sort"
+      role={card ? "none" : undefined}
       className={cn(cardHeadClass(hasBar), sticky && stickyHeadClass, classNames?.cardSort)}
     >
-      <tr className="border-b border-border">
+      <tr role={card ? "group" : undefined} className="border-b border-border">
         {selection.mode === "multiple" && (
           <SelectAllHeader
             {...pageSelection}
+            disabled={loading}
+            card={card}
             className={classNames?.headerCell}
             labelClassName={classNames?.cardSelectAll}
           />
         )}
+        {/* No cartão, as duas somem (`display: none`): saem também da árvore. */}
         {selection.mode === "single" && <SelectionHeader className={classNames?.headerCell} />}
         {expandable && <ExpandHeader className={classNames?.headerCell} />}
         {columns.map((column) => {
@@ -491,6 +517,7 @@ function TableHead<R extends RowData>({
               sorted={tableColumn?.getIsSorted() ?? false}
               onToggleSort={tableColumn?.getToggleSortingHandler()}
               sortLabel={column === firstSortable ? messages.sortBy : undefined}
+              card={card}
               className={classNames?.headerCell}
               hintClassName={classNames?.hint}
               slot={slot}

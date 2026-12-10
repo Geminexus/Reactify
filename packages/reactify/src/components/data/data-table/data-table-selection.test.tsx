@@ -202,6 +202,20 @@ describe("DataTable: seleção persistente no modo cliente", () => {
     expect(archive).toHaveBeenCalledWith(["p01"]);
   });
 
+  it("na primeira carga, sem linhas, a caixa da página fica desabilitada", () => {
+    render(
+      <DataTable<OrderRow>
+        items={[]}
+        columns={baseProps().columns}
+        getItemId={(row) => row.id}
+        loading
+        selection={archiveSelection(vi.fn())}
+      />,
+    );
+
+    expect(pageBox()).toHaveAttribute("aria-disabled", "true");
+  });
+
   it("uma caixa só marca a página, na tabela e no cartão", async () => {
     const archive = vi.fn();
     render(<ClientTable selection={archiveSelection(archive)} />);
@@ -210,6 +224,8 @@ describe("DataTable: seleção persistente no modo cliente", () => {
     expect(screen.getAllByRole("checkbox", { name: "Selecionar todas desta página" })).toHaveLength(
       1,
     );
+    await check("p01");
+    expect(pageBox()).toHaveAttribute("aria-checked", "mixed");
     await user.click(pageBox());
     await archiveNow();
 

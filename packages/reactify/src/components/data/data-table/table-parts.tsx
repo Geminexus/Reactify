@@ -246,6 +246,7 @@ export function HeaderCell<R>({
   sorted,
   onToggleSort,
   sortLabel,
+  card = false,
   className,
   hintClassName,
   slot,
@@ -256,6 +257,8 @@ export function HeaderCell<R>({
   onToggleSort?: (event: unknown) => void;
   /** O "Ordenar por" do cartão, na primeira coluna que ordena. */
   sortLabel?: string;
+  /** Modo cartão: a célula é parte da barra, não cabeçalho de coluna (ver `TableHead`). */
+  card?: boolean;
   /** A parte `headerCell` da `DataTable`. */
   className?: string;
   /** A parte `hint`. */
@@ -287,18 +290,20 @@ export function HeaderCell<R>({
       node
     );
   const inBar = canSort && column.type !== "actions";
-  // Fora do layout de tabela (o cartão), o `aria-sort` do `th` não vale: a ordem
-  // atual vai no nome do botão ("Cliente, crescente").
-  const sortedName =
+  // No cartão, sem `aria-sort` (a barra não é cabeçalho de coluna), a ordem atual
+  // vai no fim do nome do botão ("Cliente, crescente"). Na tabela larga o sufixo
+  // fica fora da árvore (`display: none`): quem diz a ordem é o `aria-sort`.
+  const sortedSuffix =
     sorted === "asc"
-      ? messages.sortAscending(text)
+      ? messages.sortedAscending
       : sorted === "desc"
-        ? messages.sortDescending(text)
+        ? messages.sortedDescending
         : undefined;
   return (
     <th
-      scope="col"
-      aria-sort={ariaSort}
+      scope={card ? undefined : "col"}
+      role={card ? "none" : undefined}
+      aria-sort={card ? undefined : ariaSort}
       data-sort-label={inBar ? sortLabel : undefined}
       className={cn(
         tableHeaderCellClass,
@@ -331,10 +336,12 @@ export function HeaderCell<R>({
               "@max-2xl:mx-0 @max-2xl:min-h-11 @max-2xl:border @max-2xl:border-input @max-2xl:px-3 @max-2xl:text-ui @max-2xl:font-medium @max-2xl:tracking-normal @max-2xl:normal-case",
               sorted && "@max-2xl:bg-accent @max-2xl:text-foreground",
             )}
-            aria-label={sortedName}
             onClick={onToggleSort}
           >
             {content}
+            {sortedSuffix && (
+              <span className="sr-only hidden @max-2xl:inline">, {sortedSuffix}</span>
+            )}
             <KitIcon name={sortIcon} className={cn("[&_svg]:size-3.5!", !sorted && "opacity-50")} />
           </Button>,
         )
@@ -473,11 +480,16 @@ export function SelectionHeader({ className }: { className?: string }) {
 export function SelectAllHeader({
   className,
   labelClassName,
+  card = false,
   ...props
 }: {
   checked: boolean;
   indeterminate: boolean;
   onCheckedChange: (checked: boolean) => void;
+  /** Primeira carga, sem linhas a marcar. */
+  disabled?: boolean;
+  /** Modo cartão: a célula é parte da barra, não cabeçalho de coluna. */
+  card?: boolean;
   /** A parte `headerCell`. */
   className?: string;
   /** A parte `cardSelectAll` (o `<label>`). */
@@ -485,7 +497,11 @@ export function SelectAllHeader({
 }) {
   const { messages } = useKit();
   return (
-    <th scope="col" className={cn("w-10 px-3", cardHeadCellClass(true), className)}>
+    <th
+      scope={card ? undefined : "col"}
+      role={card ? "none" : undefined}
+      className={cn("w-10 px-3", cardHeadCellClass(true), className)}
+    >
       <label
         data-slot="data-table-card-select-all"
         className={cn(

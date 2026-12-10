@@ -342,7 +342,8 @@ describe("DataTable: colunas com padrão", () => {
     expect(onStateChange).toHaveBeenLastCalledWith(
       expect.objectContaining({ page: 1, sort: { id: "name", desc: false } }),
     );
-    expect(screen.getByRole("columnheader", { name: "Produto" })).toHaveAttribute(
+    // O sufixo ", crescente" do cartão entra no nome no jsdom (sem CSS).
+    expect(screen.getByRole("columnheader", { name: /^Produto/ })).toHaveAttribute(
       "aria-sort",
       "ascending",
     );

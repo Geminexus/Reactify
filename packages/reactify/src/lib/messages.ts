@@ -222,8 +222,8 @@ export const defaultMessages: KitMessages = {
   selectAllFiltered: (count) => `Selecionar os ${count}`,
   selectRow: (label) => `Selecionar ${label}`,
   sortBy: "Ordenar por",
-  sortAscending: (column) => `${column}, crescente`,
-  sortDescending: (column) => `${column}, decrescente`,
+  sortedAscending: "crescente",
+  sortedDescending: "decrescente",
   selectedCount: (count) =>
     formatPlural(
       count,

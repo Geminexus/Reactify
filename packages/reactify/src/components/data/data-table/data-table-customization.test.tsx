@@ -106,13 +106,18 @@ describe("DataTable: estilo e conteúdo por coluna", () => {
   });
 
   it("o ? é um gatilho próprio depois do botão de ordenar: Tab chega a ele e abre a dica", async () => {
-    render(<DataTable items={invoices} columns={columns} />);
+    render(
+      <DataTable
+        items={invoices}
+        columns={columns}
+        slots={{ headerCell: ({ children }) => <>Coluna {children}</> }}
+      />,
+    );
 
-    const sort = screen.getByRole("button", { name: "Valor" });
-    await userEvent.click(sort);
-    // O botão de ordenar segue do kit, com a ordem no nome; o ? não entra nele.
-    const sorted = screen.getByRole("button", { name: "Valor, decrescente" });
-    expect(sorted.querySelector('[data-slot="data-table-hint"]')).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Coluna Valor" }));
+    // O botão segue do kit: o conteúdo do slot e a ordem no nome (o sufixo do
+    // cartão; sem CSS no jsdom, ele aparece nas duas larguras).
+    expect(screen.getByRole("button", { name: "Coluna Valor, decrescente" })).toHaveFocus();
     await userEvent.tab();
 
     const [head] = screen.getAllByRole("rowgroup");
