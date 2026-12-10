@@ -29,6 +29,14 @@ const defaults: KitDefaults = {
       more: "text-[length:calc(0.6875rem*var(--kit-scale-app))]",
     },
   },
+  // Rádio como o protótipo: anel de 24px com borda de 2px e, marcado, a borda e
+  // o ponto de 12px na cor da marca, sem fundo.
+  RadioField: {
+    classNames: {
+      control:
+        "size-6 border-2 border-muted-foreground/60 data-checked:border-primary data-checked:bg-transparent dark:data-checked:bg-transparent [&_[data-slot=radio-group-dot]]:size-3 [&_[data-slot=radio-group-dot]]:bg-primary",
+    },
+  },
   // Alternador em pílula, com o marcado preenchido na marca, como o botão
   // Entrar. O trilho não segue o `rounded` no kit: vai pela classe.
   ButtonToggle: {
