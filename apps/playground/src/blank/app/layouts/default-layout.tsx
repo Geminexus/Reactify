@@ -1,11 +1,59 @@
 import type { ReactElement } from "react";
-import { RouteOutlet } from "../../core/routing/route-outlet";
+import { useNavigate } from "react-router";
 
-// Layout padrão do app: a casca entra aqui nos próximos passos.
-export function DefaultLayout(): ReactElement {
+import {
+  AppBar,
+  AppShell,
+  BottomNav,
+  Button,
+  Drawer,
+  SearchField,
+  Stack,
+} from "@geminexus/reactify";
+
+import { RouteOutlet } from "../../core/routing/route-outlet";
+import { Icon } from "../../core/ui/icon";
+import { useAppNav } from "../nav";
+
+// A barra do topo, só no desktop: voltar e busca à esquerda, entrar e sugerir
+// à direita.
+function AppHeader(): ReactElement {
+  const navigate = useNavigate();
   return (
-    <main>
+    <AppBar
+      hide="mobile"
+      actions={
+        <Stack direction="horizontal" gap="sm" align="center">
+          <Button color="primary">Entrar</Button>
+          <Button>Sugerir</Button>
+        </Stack>
+      }
+    >
+      <Stack direction="horizontal" gap="sm" align="center" className="w-full">
+        <Button size="icon" aria-label="Voltar" onClick={() => void navigate(-1)}>
+          <Icon name="chevronLeft" />
+        </Button>
+        {/* O kit não tem largura no campo: a busca fica mais estreita pela classe. */}
+        <SearchField placeholder="Buscar música, artista, gênero ou código" className="max-w-md" />
+      </Stack>
+    </AppBar>
+  );
+}
+
+// Layout padrão do app. Desktop: a Drawer do menu à esquerda e a barra do
+// topo. Celular: a BottomNav flutuante (os itens `mobile`) e a Drawer da
+// direita, escondida, para o que precisar dela.
+export function DefaultLayout(): ReactElement {
+  const nav = useAppNav();
+  return (
+    <AppShell
+      nav={nav}
+      appBar={<AppHeader />}
+      start={<Drawer />}
+      end={<Drawer location="end" mode="temporary" />}
+      mobileNav={<BottomNav label="Navegação principal" />}
+    >
       <RouteOutlet />
-    </main>
+    </AppShell>
   );
 }
