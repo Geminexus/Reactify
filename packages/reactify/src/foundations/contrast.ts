@@ -529,14 +529,24 @@ function linearRgbToOklch([r, g, b]: LinearRgb): OklchColor {
 const normalizeHue = (hue: number) => (hue >= 0 && hue < 360 ? hue : ((hue % 360) + 360) % 360);
 
 const NUMBER = String.raw`[+-]?(?:\d+\.?\d*|\.\d+)`;
-// Alfa opcional, ignorado: o matiz não depende dele.
-const ALPHA = String.raw`(?:\s*[/,]\s*${NUMBER}%?)?`;
-const RGB_PATTERN = new RegExp(
-  String.raw`^rgba?\(\s*(${NUMBER})(%?)\s*,?\s*(${NUMBER})(%?)\s*,?\s*(${NUMBER})(%?)${ALPHA}\s*\)$`,
-  "i",
-);
+// Alfa opcional, ignorado: o matiz não depende dele. A sintaxe moderna o
+// separa com `/`; a legada (`rgb()` com vírgulas), com vírgula.
+const SLASH_ALPHA = String.raw`(?:\s*/\s*${NUMBER}%?)?`;
+const COMMA_ALPHA = String.raw`(?:\s*,\s*${NUMBER}%?)?`;
+const RGB_CHANNEL = String.raw`(${NUMBER})(%?)`;
+// Ou os três canais com vírgula, ou os três com espaço: nunca misturados.
+const RGB_PATTERNS = [
+  new RegExp(
+    String.raw`^rgba?\(\s*${RGB_CHANNEL}\s*,\s*${RGB_CHANNEL}\s*,\s*${RGB_CHANNEL}${COMMA_ALPHA}\s*\)$`,
+    "i",
+  ),
+  new RegExp(
+    String.raw`^rgba?\(\s*${RGB_CHANNEL}\s+${RGB_CHANNEL}\s+${RGB_CHANNEL}${SLASH_ALPHA}\s*\)$`,
+    "i",
+  ),
+];
 const OKLCH_PATTERN = new RegExp(
-  String.raw`^oklch\(\s*(${NUMBER})(%?)\s+(${NUMBER})(%?)\s+(${NUMBER})(?:deg)?${ALPHA}\s*\)$`,
+  String.raw`^oklch\(\s*(${NUMBER})(%?)\s+(${NUMBER})(%?)\s+(${NUMBER})(?:deg)?${SLASH_ALPHA}\s*\)$`,
   "i",
 );
 
@@ -555,7 +565,7 @@ const OKLCH_PATTERN = new RegExp(
 export function toOklch(color: string): OklchColor | undefined {
   const value = color.trim();
   if (/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value)) return linearRgbToOklch(parseHex(value));
-  const rgb = RGB_PATTERN.exec(value);
+  const rgb = RGB_PATTERNS.map((pattern) => pattern.exec(value)).find(Boolean);
   if (rgb) {
     const channel = (number: string, percent: string) =>
       srgbToLinear(Math.min(1, Math.max(0, Number(number) / (percent ? 100 : 255))));

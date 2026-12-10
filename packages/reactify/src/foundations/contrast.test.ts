@@ -196,16 +196,15 @@ interface ThemeInputs {
   neutral?: string;
 }
 
-const INPUT_TOKENS: Record<keyof ThemeInputs, string> = {
+// O token de cada entrada, para o `resolveToken` trocar pelo valor do app.
+const TOKEN_INPUTS: Readonly<Record<string, keyof ThemeInputs>> = {
   brand: "brand",
-  brandAccent: "brand-accent",
+  "brand-accent": "brandAccent",
   neutral: "neutral",
 };
 
 function inputOverride(name: string, inputs: ThemeInputs): string | undefined {
-  const key = (Object.keys(INPUT_TOKENS) as Array<keyof ThemeInputs>).find(
-    (input) => INPUT_TOKENS[input] === name,
-  );
+  const key = Object.hasOwn(TOKEN_INPUTS, name) ? TOKEN_INPUTS[name] : undefined;
   return key ? inputs[key] : undefined;
 }
 
@@ -298,7 +297,7 @@ describe("gramática da cor relativa", () => {
     ["calc((1 - l) / 2)", 0.2],
     ["clamp(0, (0.179 - y) * 999, 1)", 0],
     ["calc(h + clamp(-1, (287.5 - h) * 999, 1) * max(30, max(287 - h, h - 287)))", 263],
-  ])("%s vale %d", (expression, expected) => {
+  ])("%s vale %s", (expression, expected) => {
     expect(evaluateChannel(expression, channels)).toBeCloseTo(expected, 6);
   });
 
@@ -359,7 +358,7 @@ describe("entradas de cor", () => {
   it.fails("`--brand`, `--brand-accent` e `--neutral` moram só no `:where(:root)`", () => {
     expect([...BRAND_BLOCK.keys()].sort()).toEqual(["brand", "brand-accent", "neutral"]);
     for (const block of [LIGHT_BLOCK, BLOCKS.dark]) {
-      for (const input of Object.values(INPUT_TOKENS)) expect(block.has(input)).toBe(false);
+      for (const input of Object.keys(TOKEN_INPUTS)) expect(block.has(input)).toBe(false);
     }
   });
 
@@ -434,6 +433,10 @@ describe("matiz do andamento e do erro", () => {
       c: 0.1962,
       h: 255.42,
     });
+    // Vírgula e espaço misturados não são `rgb()` válido.
+    expect(toOklch("rgb(8, 124 240)")).toBeUndefined();
+    expect(toOklch("rgb(8 124 240, 0.5)")).toBeUndefined();
+    expect(toOklch("rgb(8, 124, 240 / 0.5)")).toBeUndefined();
     expect(toOklch("tomato")).toBeUndefined();
     expect(toOklch("var(--brand)")).toBeUndefined();
     expect(hueDistance(350, 10)).toBe(20);
