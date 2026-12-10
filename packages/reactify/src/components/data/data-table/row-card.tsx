@@ -1,7 +1,7 @@
 import { useId, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 
 import { CellContent, columnCellClass, columnText, type ColumnConfig } from "./columns";
-import { ColumnHint, hasHint, type RenderHeader } from "./table-parts";
+import { ColumnHint, hasHint } from "./table-parts";
 import { alignClass, columnAlign } from "./column-rules";
 import { ExpandCell, ExpandedRow, clickableRowClass, rowInteractionProps } from "./row-expansion";
 import { RowRadio } from "./row-radio";
@@ -15,26 +15,31 @@ import type { DataTableSlotProps } from "./data-table-types";
 import { useKit } from "../../../lib/kit-provider";
 import { useFormat } from "../../../lib/use-format";
 import { Checkbox } from "../../../primitives/checkbox";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../../../primitives/select";
 
 /*
  * O cartão do celular é a mesma linha da tabela, rearrumada por container
  * query: abaixo de `@2xl` (672px do contêiner) o `<tr>` vira uma grade de duas
  * colunas — seleção e conteúdo — com as ações no canto. Não há segundo DOM de dados: a tabela
  * e o cartão são o mesmo `<tr>`, com as mesmas células, o mesmo foco e o mesmo
- * nome acessível. As classes ficam aqui para a regra do cartão ter um lugar só.
+ * nome acessível. O cabeçalho também é um só: no cartão, o `<thead>` vira a
+ * barra acima da lista ("marcar a página" e os botões de ordenar). As classes
+ * ficam aqui para a regra do cartão ter um lugar só.
  */
 
 /** A tabela inteira deixa de ser tabela visualmente abaixo de `@2xl`. */
 export const cardTableClass = "@max-2xl:block";
-export const cardHeadClass = "@max-2xl:hidden";
 export const cardBodyClass = "@max-2xl:flex @max-2xl:flex-col @max-2xl:gap-2";
+
+/**
+ * O rótulo da coluna no cartão, sem nó próprio: o `<td>` leva o texto do
+ * cabeçalho em `data-label`, e o pseudo-elemento `::before` o desenha só no
+ * cartão (o texto gerado entra no nome acessível, como entraria um `span`).
+ * Fixa peso e estilo próprios: a tipografia do `cellClassName`, que vale na
+ * célula inteira, não chega ao rótulo, a não ser pela mesma variante
+ * (`@max-2xl:before:text-primary`, no `cellClassName` ou no `classNames.cell`).
+ */
+export const cardLabelClass =
+  "@max-2xl:before:shrink-0 @max-2xl:before:text-meta @max-2xl:before:font-normal @max-2xl:before:text-muted-foreground @max-2xl:before:not-italic @max-2xl:before:normal-case @max-2xl:before:no-underline @max-2xl:before:content-[attr(data-label)]";
 
 /**
  * O `<tr>` como cartão: fio de 1px, raio pequeno, grade seleção | conteúdo.
@@ -87,94 +92,17 @@ export function cardMenuColumn<R>(
 }
 
 /**
- * Rótulo da coluna dentro do cartão (prioridade 2), com a ajuda (`hint`) ao
- * lado; na tabela larga, o cabeçalho cumpre o papel. Parte `cardLabel`, mais
- * o `headerClassName` da coluna. O rótulo fixa o próprio peso e estilo: a
- * tipografia do `cellClassName`, que vale na célula inteira, não o alcança.
+ * O "?" da ajuda no cartão, depois do rótulo (o `::before` da célula); some
+ * na tabela larga, onde o "?" do cabeçalho cumpre o papel. Parte `hint`.
  */
-export function CardLabel<R>({
-  column,
-  header,
-  className,
-  hintClassName,
-}: {
-  column: ColumnConfig<R>;
-  /** O cabeçalho desenhado (pelo slot `headerCell`, quando há). */
-  header: ReactNode;
-  className?: string;
-  hintClassName?: string;
-}) {
+function CardHint<R>({ column, className }: { column: ColumnConfig<R>; className?: string }) {
+  if (!hasHint(column)) return null;
   return (
-    <span
-      data-slot="data-table-card-label"
-      className={cn(
-        "hidden shrink-0 text-meta font-normal text-muted-foreground not-italic normal-case no-underline @max-2xl:inline",
-        // Linha de base do texto: o rótulo alinha com o valor ao lado (a célula é
-        // `items-baseline`); o "?" se centra no texto.
-        hasHint(column) && "@max-2xl:inline-flex @max-2xl:items-baseline @max-2xl:gap-1",
-        className,
-        column.headerClassName,
-      )}
-    >
-      {header}
-      <ColumnHint column={column} className={hintClassName} inCard />
+    // `display: none` na tabela larga: o texto em `sr-only` também sai da árvore.
+    // A margem negativa aproxima o "?" do rótulo (o vão da célula é o do valor).
+    <span className="hidden @max-2xl:-ms-1 @max-2xl:inline-flex @max-2xl:self-center">
+      <ColumnHint column={column} className={className} inCard />
     </span>
-  );
-}
-
-const noSort = "none";
-
-export interface CardSortSelectProps {
-  columns: ReadonlyArray<{ id: string; header: ReactNode; textValue?: string }>;
-  sort?: { id: string; desc: boolean };
-  onSortChange: (sort: { id: string; desc: boolean } | undefined) => void;
-  /** A parte `cardSort`. */
-  className?: string;
-}
-
-/** No cartão não há cabeçalho: a ordenação vai para um seletor acima da lista. */
-export function CardSortSelect({ columns, sort, onSortChange, className }: CardSortSelectProps) {
-  const { messages } = useKit();
-  const items = [
-    { value: noSort, label: messages.noSort },
-    ...columns.flatMap((column) => [
-      { value: `${column.id}:asc`, label: messages.sortAscending(columnText(column)) },
-      { value: `${column.id}:desc`, label: messages.sortDescending(columnText(column)) },
-    ]),
-  ];
-  const value = sort ? `${sort.id}:${sort.desc ? "desc" : "asc"}` : noSort;
-  const labelId = useId();
-
-  return (
-    <div
-      data-slot="data-table-card-sort"
-      className={cn("hidden flex-wrap items-center gap-x-2 gap-y-1 @max-2xl:flex", className)}
-    >
-      <span id={labelId} className="shrink-0 text-ui text-muted-foreground">
-        {messages.sortBy}
-      </span>
-      <Select
-        items={items}
-        value={value}
-        onValueChange={(next) => {
-          if (!next || next === noSort) return onSortChange(undefined);
-          const raw = String(next);
-          const cut = raw.lastIndexOf(":");
-          onSortChange({ id: raw.slice(0, cut), desc: raw.slice(cut + 1) === "desc" });
-        }}
-      >
-        <SelectTrigger aria-labelledby={labelId} className="h-11 min-w-0 flex-1 basis-48 text-body">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {items.map((item) => (
-            <SelectItem key={item.value} value={item.value} className="min-h-11">
-              {item.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
   );
 }
 
@@ -270,7 +198,8 @@ export function hasTotals<R>(columns: readonly ColumnConfig<R>[]): boolean {
  * cima e semibold. A primeira coluna de dados leva o rótulo "Totais" (o
  * cabeçalho da linha para o leitor de tela). Abaixo de `@2xl`, o mesmo `<tr>`
  * vira o cartão "Totais" no fim da lista: o título e, em cada linha, o
- * `header` da coluna à esquerda e o total à direita; coluna sem `footer` some.
+ * rótulo da coluna (o texto do `header`, por `::before`) à esquerda e o total
+ * à direita; coluna sem `footer` some.
  */
 export function TotalsRow<R>({
   columns,
@@ -279,8 +208,7 @@ export function TotalsRow<R>({
   selectable,
   expandable,
   className,
-  renderHeader,
-  classNames,
+  hintClassName,
 }: {
   /** As colunas à vista. */
   columns: readonly ColumnConfig<R>[];
@@ -291,10 +219,8 @@ export function TotalsRow<R>({
   expandable: boolean;
   /** A parte `totals` da `DataTable`. */
   className?: string;
-  /** O cabeçalho de cada coluna, pelo slot `headerCell`. */
-  renderHeader: RenderHeader;
-  /** As partes `cardLabel` e `hint`. */
-  classNames?: ClassNames<DataTablePart>;
+  /** A parte `hint`. */
+  hintClassName?: string;
 }) {
   const { messages } = useKit();
   const titleColumn = columns.find((column) => column.type !== "actions");
@@ -319,21 +245,23 @@ export function TotalsRow<R>({
             <Cell
               key={column.id}
               scope={isTitle ? "row" : undefined}
+              // O rótulo da coluna no cartão, pelo `::before` (`cardLabelClass`).
+              data-label={footer ? columnText(column) : undefined}
               className={cn(
                 // O `<th>` do rótulo centraliza por padrão: o início vem explícito.
                 "px-3 text-start align-middle font-semibold",
                 density.cell,
                 alignClass[columnAlign(column)],
-                "@max-2xl:col-start-2 @max-2xl:flex @max-2xl:flex-wrap @max-2xl:items-baseline @max-2xl:justify-between @max-2xl:gap-x-3 @max-2xl:p-0 @max-2xl:text-start",
-                !footer && !isTitle && "@max-2xl:hidden",
+                "@max-2xl:col-start-2 @max-2xl:flex @max-2xl:flex-wrap @max-2xl:items-baseline @max-2xl:gap-x-3 @max-2xl:p-0 @max-2xl:text-start",
+                footer ? cardLabelClass : !isTitle && "@max-2xl:hidden",
               )}
             >
               {isTitle && (
                 // Com total na mesma coluna, o rótulo só aparece no cartão (o leitor
-                // de tela o ouve nos dois).
+                // de tela o ouve nos dois). No cartão, vem antes do rótulo da coluna.
                 <span
                   className={cn(
-                    "@max-2xl:w-full @max-2xl:text-body",
+                    "@max-2xl:-order-1 @max-2xl:w-full @max-2xl:text-body",
                     footer && "sr-only @max-2xl:not-sr-only",
                   )}
                 >
@@ -342,13 +270,11 @@ export function TotalsRow<R>({
               )}
               {footer && (
                 <>
-                  <CardLabel
-                    column={column}
-                    header={renderHeader(column)}
-                    className={classNames?.cardLabel}
-                    hintClassName={classNames?.hint}
-                  />
-                  <FooterValue column={column} items={items} />
+                  <CardHint column={column} className={hintClassName} />
+                  {/* O total vai à direita do rótulo, no cartão. */}
+                  <span className="@max-2xl:ms-auto">
+                    <FooterValue column={column} items={items} />
+                  </span>
                 </>
               )}
             </Cell>
@@ -387,7 +313,6 @@ export function RowCard<R>({
   fixedLayout,
   classNames,
   index,
-  renderHeader,
   rowProps,
   slotProps,
 }: {
@@ -428,12 +353,10 @@ export function RowCard<R>({
   hasActions: boolean;
   /** Tabela em layout fixo (`width` em toda coluna de dados): o texto usa a coluna inteira. */
   fixedLayout?: boolean;
-  /** As partes `row`, `card`, `cell`, `expanded`, `cardLabel` e `hint` da `DataTable`. */
+  /** As partes `row`, `card`, `cell`, `expanded` e `hint` da `DataTable`. */
   classNames?: ClassNames<DataTablePart>;
   /** A posição da linha na página (o `index` do `rowProps`). */
   index: number;
-  /** O cabeçalho de cada coluna (o rótulo do cartão), pelo slot `headerCell`. */
-  renderHeader: RenderHeader;
   /** O `rowProps` da `DataTable`. */
   rowProps?: (
     item: R,
@@ -509,52 +432,51 @@ export function RowCard<R>({
             className={cn(density.cell, classNames?.cell)}
           />
         )}
-        {columns.map((column) => (
-          <td
-            key={column.id}
-            data-row-click={column.type === "actions" ? "ignore" : undefined}
-            // A célula do nome leva o link do item: o clique na linha e o Enter o seguem.
-            data-item-link={itemHref !== undefined && column.id === nameColumnId ? "" : undefined}
-            className={cn(
-              "px-3 align-middle",
-              alignClass[columnAlign(column)],
-              // O selo de estado não quebra na tabela larga: a coluna fica com o rótulo
-              // inteiro e a tabela rola. No cartão, sem espaço ao lado do rótulo da
-              // coluna, o selo desce para a linha de baixo e, se ainda não couber,
-              // o texto dele quebra (nunca passa da borda do cartão).
-              column.type === "status" &&
-                "whitespace-nowrap @max-2xl:flex-wrap @max-2xl:whitespace-normal",
-              // Texto para em 13rem e corta com tooltip: sem teto, a coluna cresce até o
-              // texto inteiro e empurra as outras para fora do quadro. No layout fixo a
-              // coluna já tem largura: o texto usa a coluna inteira e corta só no fim dela.
-              (column.type ?? "text") === "text" &&
-                (fixedLayout
-                  ? "[&_[data-slot=truncated-text]]:max-w-full"
-                  : "[&_[data-slot=truncated-text]]:max-w-52 @max-2xl:[&_[data-slot=truncated-text]]:max-w-none"),
-              column.type === "actions"
-                ? cn("w-12", density.actions, cardActionsCellClass)
-                : cn(density.cell, cardDataCellClass(column, column === menuColumn)),
-              classNames?.cell,
-              columnCellClass(column, row),
-            )}
-          >
-            {(column.priority ?? 3) === 2 && column.type !== "actions" && (
-              <CardLabel
+        {columns.map((column) => {
+          // Prioridade 2: o cartão mostra o rótulo da coluna antes do valor.
+          const labeled = (column.priority ?? 3) === 2 && column.type !== "actions";
+          return (
+            <td
+              key={column.id}
+              data-row-click={column.type === "actions" ? "ignore" : undefined}
+              data-label={labeled ? columnText(column) : undefined}
+              // A célula do nome leva o link do item: o clique na linha e o Enter o seguem.
+              data-item-link={itemHref !== undefined && column.id === nameColumnId ? "" : undefined}
+              className={cn(
+                "px-3 align-middle",
+                alignClass[columnAlign(column)],
+                // O selo de estado não quebra na tabela larga: a coluna fica com o rótulo
+                // inteiro e a tabela rola. No cartão, sem espaço ao lado do rótulo da
+                // coluna, o selo desce para a linha de baixo e, se ainda não couber,
+                // o texto dele quebra (nunca passa da borda do cartão).
+                column.type === "status" &&
+                  "whitespace-nowrap @max-2xl:flex-wrap @max-2xl:whitespace-normal",
+                // Texto para em 13rem e corta com tooltip: sem teto, a coluna cresce até o
+                // texto inteiro e empurra as outras para fora do quadro. No layout fixo a
+                // coluna já tem largura: o texto usa a coluna inteira e corta só no fim dela.
+                (column.type ?? "text") === "text" &&
+                  (fixedLayout
+                    ? "[&_[data-slot=truncated-text]]:max-w-full"
+                    : "[&_[data-slot=truncated-text]]:max-w-52 @max-2xl:[&_[data-slot=truncated-text]]:max-w-none"),
+                column.type === "actions"
+                  ? cn("w-12", density.actions, cardActionsCellClass)
+                  : cn(density.cell, cardDataCellClass(column, column === menuColumn)),
+                labeled && cardLabelClass,
+                classNames?.cell,
+                columnCellClass(column, row),
+              )}
+            >
+              {labeled && <CardHint column={column} className={classNames?.hint} />}
+              <CellContent
                 column={column}
-                header={renderHeader(column)}
-                className={classNames?.cardLabel}
-                hintClassName={classNames?.hint}
+                row={row}
+                rowLabel={label}
+                itemHref={column.id === nameColumnId ? itemHref : undefined}
+                slotProps={slotProps}
               />
-            )}
-            <CellContent
-              column={column}
-              row={row}
-              rowLabel={label}
-              itemHref={column.id === nameColumnId ? itemHref : undefined}
-              slotProps={slotProps}
-            />
-          </td>
-        ))}
+            </td>
+          );
+        })}
       </tr>
       {isExpanded && (
         <ExpandedRow panelId={panelId} colSpan={colSpan} className={classNames?.expanded}>

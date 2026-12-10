@@ -4,11 +4,7 @@ import { ActionBar } from "../../actions/action-bar/action-bar";
 import type { ActionConfig } from "../../actions/action-menu/action-menu";
 import { Button } from "../../actions/button/button";
 import { ColumnHeaderText, columnText, type ColumnConfig } from "./columns";
-import type {
-  DataTableHeaderCellVars,
-  DataTableHeaderColumn,
-  DataTableSlotProps,
-} from "./data-table-types";
+import type { DataTableHeaderCellVars, DataTableSlotProps } from "./data-table-types";
 import { Tooltip } from "../../overlay/tooltip/tooltip";
 import { hasContent, mergeSlotProps, renderSlot, type Slot } from "../../../lib/customization";
 import { alignClass, columnAlign } from "./column-rules";
@@ -169,6 +165,22 @@ export function SelectFilteredButton({ count, select }: { count: number; select:
   );
 }
 
+/**
+ * O `<thead>` como barra do cartão: uma linha que quebra, com a caixa de
+ * "marcar a página" e os botões de ordenar; a célula que não ordena some
+ * (`cardHeadCellClass`). Sem nada a mostrar ali, a barra some inteira.
+ */
+export function cardHeadClass(hasBar: boolean): string {
+  return hasBar
+    ? "@max-2xl:mb-2 @max-2xl:block @max-2xl:[&>tr]:flex @max-2xl:[&>tr]:flex-wrap @max-2xl:[&>tr]:items-center @max-2xl:[&>tr]:gap-x-2 @max-2xl:[&>tr]:gap-y-1 @max-2xl:[&>tr]:border-b-0"
+    : "@max-2xl:hidden";
+}
+
+/** A célula do cabeçalho na barra do cartão: só a que ordena ou marca a página aparece. */
+export function cardHeadCellClass(inBar: boolean): string {
+  return inBar ? "@max-2xl:flex @max-2xl:h-auto @max-2xl:w-auto @max-2xl:p-0" : "@max-2xl:hidden";
+}
+
 /** A coluna tem ajuda (`hint`) a mostrar. */
 export function hasHint<R>(column: ColumnConfig<R>): boolean {
   return hasContent(column.hint);
@@ -223,16 +235,17 @@ export function ColumnHint<R>({
 }
 
 /**
- * O cabeçalho de uma coluna fora do `th` (rótulo do cartão, cartão Totais):
- * o `header` pelo slot `headerCell`, com a mesma ordem atual.
+ * Uma célula do cabeçalho. No cartão (abaixo de `@2xl`), a mesma célula fica
+ * na barra acima da lista quando ordena (`cardHeadCellClass`), com alvo de
+ * 44px; a que não ordena some. A primeira que ordena leva o "Ordenar por"
+ * (`sortLabel`), por `::before`, só no cartão.
  */
-export type RenderHeader = (column: DataTableHeaderColumn) => ReactNode;
-
 export function HeaderCell<R>({
   column,
   canSort,
   sorted,
   onToggleSort,
+  sortLabel,
   className,
   hintClassName,
   slot,
@@ -241,6 +254,8 @@ export function HeaderCell<R>({
   canSort: boolean;
   sorted: false | "asc" | "desc";
   onToggleSort?: (event: unknown) => void;
+  /** O "Ordenar por" do cartão, na primeira coluna que ordena. */
+  sortLabel?: string;
   /** A parte `headerCell` da `DataTable`. */
   className?: string;
   /** A parte `hint`. */
@@ -248,6 +263,9 @@ export function HeaderCell<R>({
   /** O slot `headerCell` da `DataTable`. */
   slot?: Slot<DataTableHeaderCellVars>;
 }) {
+  const { messages } = useKit();
+  // O texto da coluna também avisa em dev quando o `header` em nó não tem `textValue`.
+  const text = columnText(column);
   const sortIcon =
     sorted === "asc" ? "sortAscending" : sorted === "desc" ? "sortDescending" : "sortable";
   const ariaSort = sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined;
@@ -268,20 +286,34 @@ export function HeaderCell<R>({
     ) : (
       node
     );
+  const inBar = canSort && column.type !== "actions";
+  // Fora do layout de tabela (o cartão), o `aria-sort` do `th` não vale: a ordem
+  // atual vai no nome do botão ("Cliente, crescente").
+  const sortedName =
+    sorted === "asc"
+      ? messages.sortAscending(text)
+      : sorted === "desc"
+        ? messages.sortDescending(text)
+        : undefined;
   return (
     <th
       scope="col"
       aria-sort={ariaSort}
+      data-sort-label={inBar ? sortLabel : undefined}
       className={cn(
         tableHeaderCellClass,
         alignClass[columnAlign(column)],
         column.type === "actions" && "w-12",
+        cardHeadCellClass(inBar),
+        inBar &&
+          sortLabel !== undefined &&
+          "@max-2xl:items-center @max-2xl:gap-2 @max-2xl:text-ui @max-2xl:normal-case @max-2xl:before:content-[attr(data-sort-label)]",
         className,
         column.headerClassName,
       )}
     >
       {column.type === "actions" ? (
-        <span className="sr-only">{columnText(column)}</span>
+        <span className="sr-only">{text}</span>
       ) : canSort ? (
         withHint(
           <Button
@@ -293,7 +325,13 @@ export function HeaderCell<R>({
               "-mx-3 text-label text-muted-foreground hover:not-data-disabled:text-foreground",
               // A família do token do `label` no lugar do `font-sans` do `Button`.
               labelFamilyClass,
+              // Na barra do cartão: um botão com fio (o do botão secundário), sem o
+              // recuo da coluna, no papel `ui` em vez da caixa alta do cabeçalho, e
+              // com alvo de 44px. A coluna ordenada fica no fundo de destaque neutro.
+              "@max-2xl:mx-0 @max-2xl:min-h-11 @max-2xl:border @max-2xl:border-input @max-2xl:px-3 @max-2xl:text-ui @max-2xl:font-medium @max-2xl:tracking-normal @max-2xl:normal-case",
+              sorted && "@max-2xl:bg-accent @max-2xl:text-foreground",
             )}
+            aria-label={sortedName}
             onClick={onToggleSort}
           >
             {content}
@@ -409,7 +447,7 @@ export function PageFooter({
 export function ExpandHeader({ className }: { className?: string }) {
   const { messages } = useKit();
   return (
-    <th scope="col" className={cn("w-10 px-3", className)}>
+    <th scope="col" className={cn("w-10 px-3", cardHeadCellClass(false), className)}>
       <span className="sr-only">{messages.rowDetailsShort}</span>
     </th>
   );
@@ -419,58 +457,46 @@ export function ExpandHeader({ className }: { className?: string }) {
 export function SelectionHeader({ className }: { className?: string }) {
   const { messages } = useKit();
   return (
-    <th scope="col" className={cn("w-10 px-3", className)}>
+    <th scope="col" className={cn("w-10 px-3", cardHeadCellClass(false), className)}>
       <span className="sr-only">{messages.selectionColumn}</span>
     </th>
   );
 }
 
 /**
- * O "marcar a página" do cartão (abaixo de `@2xl`, onde não há cabeçalho):
- * caixa com rótulo à vista no começo do resumo, alinhada às caixas dos
- * cartões (fio de 1px + recuo de 12px) e com alvo de 44px. Marcada a página,
- * o "Selecionar os N" (`strategy: "filtered"`) aparece ao lado, como na
- * tabela larga.
+ * O "marcar a página": uma caixa só, no cabeçalho. O texto do rótulo é
+ * `sr-only` na tabela e aparece no cartão, onde a célula vai à barra acima da
+ * lista, alinhada às caixas dos cartões (fio de 1px + recuo de 12px) e com
+ * alvo de 44px. Marcada a página, o "Selecionar os N" (`strategy: "filtered"`)
+ * aparece no resumo. O `labelClassName` é a parte `cardSelectAll`.
  */
-export function CardPageCheckbox({
-  className,
-  ...props
-}: {
-  checked: boolean;
-  indeterminate: boolean;
-  onCheckedChange: (checked: boolean) => void;
-  /** A parte `cardSelectAll`. */
-  className?: string;
-}) {
-  const { messages } = useKit();
-  return (
-    <label
-      data-slot="data-table-card-select-all"
-      className={cn(
-        "hidden min-h-11 cursor-pointer items-center gap-3 ps-3.25 pe-2 text-ui @max-2xl:inline-flex",
-        className,
-      )}
-    >
-      <Checkbox {...props} />
-      {messages.selectAllOnPage}
-    </label>
-  );
-}
-
-/** Marca ou desmarca as linhas da página atual. */
 export function SelectAllHeader({
   className,
+  labelClassName,
   ...props
 }: {
   checked: boolean;
   indeterminate: boolean;
   onCheckedChange: (checked: boolean) => void;
+  /** A parte `headerCell`. */
   className?: string;
+  /** A parte `cardSelectAll` (o `<label>`). */
+  labelClassName?: string;
 }) {
   const { messages } = useKit();
   return (
-    <th scope="col" className={cn("w-10 px-3", className)}>
-      <Checkbox aria-label={messages.selectAllOnPage} {...props} />
+    <th scope="col" className={cn("w-10 px-3", cardHeadCellClass(true), className)}>
+      <label
+        data-slot="data-table-card-select-all"
+        className={cn(
+          "inline-flex cursor-pointer items-center align-middle",
+          "@max-2xl:min-h-11 @max-2xl:gap-3 @max-2xl:ps-3.25 @max-2xl:pe-2 @max-2xl:text-ui @max-2xl:font-normal @max-2xl:text-foreground",
+          labelClassName,
+        )}
+      >
+        <Checkbox {...props} />
+        <span className="sr-only @max-2xl:not-sr-only">{messages.selectAllOnPage}</span>
+      </label>
     </th>
   );
 }

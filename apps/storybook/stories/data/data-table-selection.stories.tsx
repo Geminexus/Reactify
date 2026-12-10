@@ -516,8 +516,8 @@ export const SelecionarOsFiltradosCelular = meta.story({
   name: "Selecionar os filtrados no celular",
   globals: { viewport: { value: "celular", isRotated: false } },
   play: async ({ canvas, userEvent }) => {
-    // No cartão não há cabeçalho: a caixa da página fica no começo do resumo.
-    // O cabeçalho (com a caixa de mesmo nome) some: só a do resumo está na árvore.
+    // No cartão, o cabeçalho vira a barra acima da lista: a mesma caixa da página
+    // (uma só na árvore), agora com o texto à vista.
     const pageBox = canvas.getByRole("checkbox", { name: "Selecionar todas desta página" });
     const pageLabel = pageBox.closest("label");
     await expect(pageLabel?.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);

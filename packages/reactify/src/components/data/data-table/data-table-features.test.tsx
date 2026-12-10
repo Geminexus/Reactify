@@ -176,25 +176,17 @@ describe("DataTable: colunas e ordenação do cartão", () => {
     await userEvent.keyboard("{Escape}");
   }
 
-  async function sortOptions(): Promise<string[]> {
-    await userEvent.click(screen.getByRole("combobox", { name: "Ordenar por" }));
-    const options = (await screen.findAllByRole("option")).map((option) => option.textContent);
-    await userEvent.keyboard("{Escape}");
-    return options.map((text) => text ?? "");
-  }
-
-  it("coluna escondida sai do seletor de ordenação", async () => {
+  it("coluna escondida sai do cabeçalho, que é também a barra do cartão", async () => {
     render(<Products columns={sortable} columnVisibility />);
     await hideStock();
 
-    expect(await sortOptions()).toEqual([
-      "Sem ordenação",
-      "Produto, crescente",
-      "Produto, decrescente",
-    ]);
+    expect(screen.getByRole("button", { name: "Produto" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Estoque/ })).not.toBeInTheDocument();
+    // Sem o `Select` do cartão: a ordem sai só dos botões do cabeçalho.
+    expect(screen.queryByRole("combobox", { name: "Ordenar por" })).not.toBeInTheDocument();
   });
 
-  it("esconder a coluna da ordenação ativa mantém a ordem e a opção no seletor", async () => {
+  it("esconder a coluna da ordenação ativa mantém a ordem", async () => {
     render(<Products columns={sortable} columnVisibility />);
     await userEvent.click(screen.getByRole("button", { name: "Estoque" }));
     const sorted = ["Caneca de cerâmica", "Garrafa térmica", "Mochila de lona"];
@@ -207,7 +199,6 @@ describe("DataTable: colunas e ordenação do cartão", () => {
     await hideStock();
 
     expect(order()).toEqual(before);
-    expect(await sortOptions()).toContain("Estoque, decrescente");
   });
 });
 
@@ -359,7 +350,7 @@ describe("DataTable: colunas com padrão", () => {
     expect(names()).toEqual(["Mochila de lona", "Caneca de cerâmica", "Garrafa térmica"]);
   });
 
-  it("no servidor, coluna sem sortable não ordena nem aparece no seletor do cartão", async () => {
+  it("no servidor, coluna sem sortable não ordena", () => {
     render(
       <ServerProducts
         onStateChange={vi.fn()}
@@ -371,9 +362,7 @@ describe("DataTable: colunas com padrão", () => {
     );
 
     expect(screen.queryByRole("button", { name: "Estoque" })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("combobox", { name: "Ordenar por" }));
-    const options = (await screen.findAllByRole("option")).map((option) => option.textContent);
-    expect(options).toEqual(["Sem ordenação", "Produto, crescente", "Produto, decrescente"]);
+    expect(screen.getByRole("button", { name: "Produto" })).toBeInTheDocument();
   });
 
   it("cell troca o desenho e a coluna segue filtrando por trecho", () => {

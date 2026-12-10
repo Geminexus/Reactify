@@ -9,31 +9,23 @@ import {
 } from "react";
 import type { RowData } from "@tanstack/react-table";
 
-import { ColumnHeaderText, cellValue, type ColumnConfig } from "./columns";
+import { cellValue, type ColumnConfig } from "./columns";
 import { visibleActions } from "../../actions/action-menu/action-config";
 import { ColumnMenu } from "./column-menu";
 import { RowClickHint, followItemLink } from "./row-expansion";
 import { useRowFocus } from "./use-row-focus";
 import type { DataTableModel, SelectFiltered } from "./use-data-table-model";
 import type { RowSelection } from "./use-row-selection";
-import {
-  RowCard,
-  TotalsRow,
-  cardBodyClass,
-  cardHeadClass,
-  cardTableClass,
-  hasTotals,
-} from "./row-card";
+import { RowCard, TotalsRow, cardBodyClass, cardTableClass, hasTotals } from "./row-card";
 import type { CellDensity } from "./cell-density";
 import {
-  CardPageCheckbox,
   ExpandHeader,
   HeaderCell,
   SelectAllHeader,
   SelectFilteredButton,
   SelectionHeader,
   StickyBottom,
-  type RenderHeader,
+  cardHeadClass,
 } from "./table-parts";
 import { LoadingRows } from "./loading-rows";
 import { Skeleton as SkeletonBlock } from "../../../primitives/skeleton";
@@ -44,7 +36,6 @@ import { tableHeaderBottomClass } from "../../../lib/table-header";
 import { cn } from "../../../lib/utils";
 import {
   mergeSlotProps,
-  renderSlot,
   type ClassNames,
   type ItemDomProps,
   type Slot,
@@ -64,8 +55,8 @@ import type {
  * Barra da recarga: 4px sobre o fio de baixo do cabeçalho, centrada nele (o
  * topo vem de `tableHeaderBottomClass`, a altura do cabeçalho). Fica fora da
  * rolagem: com o cabeçalho fixo, os dois ficam parados juntos no topo da
- * área que rola. No cartão (abaixo de `@2xl`) não há cabeçalho: ela fica no
- * vão entre o total e o primeiro cartão.
+ * área que rola. No cartão (abaixo de `@2xl`) o cabeçalho é a barra acima da
+ * lista: ela fica no vão entre o total e essa barra.
  */
 const refreshBarClass = cn(
   "absolute inset-x-0 z-20 -translate-y-1/2 [&_[data-slot=progress-track]]:h-1 @max-2xl:-top-2 @max-2xl:translate-y-0",
@@ -83,7 +74,7 @@ const refreshBarClass = cn(
 const stickyScrollClass =
   "max-h-[var(--data-table-max-height,calc(var(--shell-main-height,100dvh)*0.7))] overflow-y-auto @max-2xl:max-h-none @max-2xl:overflow-y-visible";
 const stickyHeadClass =
-  "sticky top-0 z-10 bg-surface [&_th]:shadow-[inset_0_-1px_0_var(--color-border)]";
+  "sticky top-0 z-10 bg-surface [&_th]:shadow-[inset_0_-1px_0_var(--color-border)] @max-2xl:static @max-2xl:[&_th]:shadow-none";
 
 /**
  * A coluna do nome da linha: a de prioridade 1, senão a primeira de texto. Dá
@@ -109,7 +100,7 @@ interface PageSelection {
   onCheckedChange: (checked: boolean) => void;
 }
 
-/** O "marcar a página" do cabeçalho e do cartão, a partir da página do TanStack. */
+/** O "marcar a página" do cabeçalho, a partir da página do TanStack. */
 function pageSelectionOf<R extends RowData>(
   table: DataTableModel<R>["table"],
   selection: RowSelection,
@@ -278,14 +269,6 @@ export function TableView<R extends RowData>({
   );
   const focus = useRowFocus(focusable.map((row) => row.id));
   const pageSelection = pageSelectionOf(table, selection);
-  // O cabeçalho fora do `th` (rótulo do cartão, cartão Totais): o mesmo slot
-  // `headerCell`, com a ordem atual da coluna.
-  const renderHeader: RenderHeader = (column) => {
-    const label = <ColumnHeaderText column={column} />;
-    const sorted =
-      column.type === "actions" ? false : (table.getColumn(column.id)?.getIsSorted() ?? false);
-    return renderSlot(headerCellSlot, { column, children: label, sorted }, () => label);
-  };
 
   const setRowExpanded = (id: string, open: boolean) =>
     setExpanded((current) => {
@@ -320,9 +303,6 @@ export function TableView<R extends RowData>({
           <SkeletonBlock aria-hidden className="h-4 w-24" />
         ) : (
           <div className="flex flex-wrap items-center gap-x-1">
-            {selection.mode === "multiple" && rows.length > 0 && (
-              <CardPageCheckbox {...pageSelection} className={classNames?.cardSelectAll} />
-            )}
             <div className="text-meta text-muted-foreground tabular-nums">{summary}</div>
             {selectFiltered && <SelectFilteredButton {...selectFiltered} />}
           </div>
@@ -383,8 +363,7 @@ export function TableView<R extends RowData>({
               pageSelection={pageSelection}
               expandable={!!renderExpanded}
               sticky={stickyHeader}
-              cellClassName={classNames?.headerCell}
-              hintClassName={classNames?.hint}
+              classNames={classNames}
               slot={headerCellSlot}
             />
             {loading ? (
@@ -427,7 +406,6 @@ export function TableView<R extends RowData>({
                       fixedLayout={fixedLayout}
                       classNames={classNames}
                       index={index}
-                      renderHeader={renderHeader}
                       rowProps={rowProps}
                       slotProps={slotProps}
                     />
@@ -437,8 +415,7 @@ export function TableView<R extends RowData>({
             )}
             {!loading && totalsItems && hasTotals(visibleColumns) && (
               <TotalsRow
-                renderHeader={renderHeader}
-                classNames={classNames}
+                hintClassName={classNames?.hint}
                 columns={visibleColumns}
                 items={totalsItems}
                 density={density}
@@ -455,7 +432,12 @@ export function TableView<R extends RowData>({
   );
 }
 
-/** Cabeçalho da tabela larga: marcar a página e as colunas, com a ordenação. */
+/**
+ * O cabeçalho, montado uma vez só: na tabela larga, marcar a página e as
+ * colunas, com a ordenação; no cartão (abaixo de `@2xl`), a barra acima da
+ * lista, com a caixa de "marcar a página" e os botões de ordenar (parte
+ * `cardSort`, no `<thead>`).
+ */
 function TableHead<R extends RowData>({
   table,
   columns,
@@ -463,34 +445,44 @@ function TableHead<R extends RowData>({
   pageSelection,
   expandable,
   sticky,
-  cellClassName,
-  hintClassName,
+  classNames,
   slot,
 }: {
   table: DataTableModel<R>["table"];
   columns: readonly ColumnConfig<R>[];
   selection: RowSelection;
-  /** O "marcar a página" (o mesmo do cartão). */
+  /** O "marcar a página". */
   pageSelection: PageSelection;
   expandable: boolean;
   sticky: boolean;
-  /** A parte `headerCell`, em toda célula do cabeçalho. */
-  cellClassName?: string;
-  /** A parte `hint`. */
-  hintClassName?: string;
+  /** As partes `headerCell` (toda célula), `hint`, `cardSort` e `cardSelectAll`. */
+  classNames?: ClassNames<DataTablePart>;
   /** O slot `headerCell`. */
   slot?: Slot<DataTableHeaderCellVars>;
 }) {
+  const { messages } = useKit();
+  const tableColumnOf = (column: ColumnConfig<R>) =>
+    column.type === "actions" ? undefined : table.getColumn(column.id);
+  // O "Ordenar por" do cartão vai na primeira coluna que ordena.
+  const firstSortable = columns.find((column) => !!tableColumnOf(column)?.getCanSort());
+  const hasBar = selection.mode === "multiple" || firstSortable !== undefined;
   return (
-    <thead className={cn(cardHeadClass, sticky && stickyHeadClass)}>
+    <thead
+      data-slot="data-table-card-sort"
+      className={cn(cardHeadClass(hasBar), sticky && stickyHeadClass, classNames?.cardSort)}
+    >
       <tr className="border-b border-border">
         {selection.mode === "multiple" && (
-          <SelectAllHeader {...pageSelection} className={cellClassName} />
+          <SelectAllHeader
+            {...pageSelection}
+            className={classNames?.headerCell}
+            labelClassName={classNames?.cardSelectAll}
+          />
         )}
-        {selection.mode === "single" && <SelectionHeader className={cellClassName} />}
-        {expandable && <ExpandHeader className={cellClassName} />}
+        {selection.mode === "single" && <SelectionHeader className={classNames?.headerCell} />}
+        {expandable && <ExpandHeader className={classNames?.headerCell} />}
         {columns.map((column) => {
-          const tableColumn = column.type === "actions" ? undefined : table.getColumn(column.id);
+          const tableColumn = tableColumnOf(column);
           return (
             <HeaderCell
               key={column.id}
@@ -498,8 +490,9 @@ function TableHead<R extends RowData>({
               canSort={!!tableColumn?.getCanSort()}
               sorted={tableColumn?.getIsSorted() ?? false}
               onToggleSort={tableColumn?.getToggleSortingHandler()}
-              className={cellClassName}
-              hintClassName={hintClassName}
+              sortLabel={column === firstSortable ? messages.sortBy : undefined}
+              className={classNames?.headerCell}
+              hintClassName={classNames?.hint}
               slot={slot}
             />
           );

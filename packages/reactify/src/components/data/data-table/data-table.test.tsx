@@ -297,8 +297,10 @@ describe("DataTable no modo cliente", () => {
       "Cabide de madeira",
     ]);
 
-    await userEvent.click(screen.getByRole("button", { name: "Vendidos" }));
+    // A ordem atual vai no nome do botão: no cartão, o `aria-sort` do `th` não vale.
+    await userEvent.click(screen.getByRole("button", { name: "Vendidos, decrescente" }));
     expect(firstColumn()[0]).toBe("Cabide de madeira");
+    expect(screen.getByRole("button", { name: "Vendidos, crescente" })).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "Nome" }));
     expect(firstColumn()[0]).toBe("Abajur de mesa");
@@ -312,7 +314,7 @@ describe("DataTable no modo cliente", () => {
     );
     expect(firstColumn()[0]).toBe("Caderno pautado");
 
-    await userEvent.click(screen.getByRole("button", { name: "Nome" }));
+    await userEvent.click(screen.getByRole("button", { name: "Nome, decrescente" }));
 
     expect(onChange).toHaveBeenLastCalledWith(
       expect.objectContaining({ sort: { id: "name", desc: false } }),
@@ -438,13 +440,13 @@ describe("DataTable: estados", () => {
     expect(screen.queryByRole("button", { name: "Limpar filtros" })).not.toBeInTheDocument();
   });
 
-  it("sem itens a mostrar (vazio ou erro), o cartão não oferece ordenar", () => {
+  it("sem itens a mostrar (vazio ou erro), não há cabeçalho nem barra do cartão", () => {
     const { unmount } = render(<DataTable items={[]} columns={orderItemColumns} />);
-    expect(screen.queryByRole("combobox", { name: "Ordenar por" })).not.toBeInTheDocument();
+    expect(screen.queryAllByRole("columnheader")).toHaveLength(0);
     unmount();
 
     render(<DataTable items={[]} columns={orderItemColumns} query={{ status: "error" }} />);
-    expect(screen.queryByRole("combobox", { name: "Ordenar por" })).not.toBeInTheDocument();
+    expect(screen.queryAllByRole("columnheader")).toHaveLength(0);
   });
 
   it("vazio por filtro oferece limpar os filtros", async () => {

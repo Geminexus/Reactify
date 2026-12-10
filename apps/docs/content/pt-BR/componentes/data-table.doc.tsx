@@ -85,9 +85,8 @@ export default defineComponentDoc({
       footer: "Rodapé com a paginação",
       bulkCount: "Contagem dos marcados",
       hint: "Ajuda da coluna (?)",
-      cardLabel: "Rótulo da coluna no cartão",
-      cardSort: "Seletor de ordem do cartão",
-      cardSelectAll: "Marcar a página, no cartão",
+      cardSort: "Cabeçalho, que no cartão vira a barra de ordem",
+      cardSelectAll: "Rótulo do marcar a página",
     },
     // 52rem: a largura em que a DataTable desenha a tabela, não o cartão.
     width: 832,

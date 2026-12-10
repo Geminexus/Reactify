@@ -51,8 +51,16 @@ describePieceContract({
   slot: "data-table",
   parts: dataTableParts,
   states: dataTableStates,
-  // Chaves internas da linha: o foco itinerante e o clique (não são estado).
-  internalAttrs: ["data-row-id", "data-row-click", "data-item-link", "data-row-actions"],
+  // Chaves internas da linha: o foco itinerante e o clique (não são estado), e
+  // os textos que o cartão desenha por pseudo-elemento (rótulo e "Ordenar por").
+  internalAttrs: [
+    "data-row-id",
+    "data-row-click",
+    "data-item-link",
+    "data-row-actions",
+    "data-label",
+    "data-sort-label",
+  ],
   // As subpeças do kit dentro da tabela: a guarda delas as cobre.
   subpieceSlots: [
     "button",

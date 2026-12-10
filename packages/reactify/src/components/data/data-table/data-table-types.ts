@@ -72,8 +72,9 @@ type SelectionIds =
  * Pelo teclado, a linha focada marca ou desmarca com Espaço e abre com Enter.
  * As linhas da página são uma parada de Tab só (a última focada; as setas,
  * Home e End andam entre elas), a caixa e o radio ficam fora do Tab, e cada
- * `<tr>` tem `aria-selected`. No cartão (abaixo de `@2xl`), onde não há
- * cabeçalho, "Selecionar todas desta página" fica no começo do resumo. A linha marcada no `multiple`
+ * `<tr>` tem `aria-selected`. No cartão (abaixo de `@2xl`), o cabeçalho
+ * vira a barra acima da lista, e "Selecionar todas desta página" fica nela,
+ * antes dos botões de ordenar. A linha marcada no `multiple`
  * ganha o fundo do `tonal` da primária e um fio à esquerda
  * (`--data-table-selected-rail`, 3px); no `single`, contorno da primária e
  * elevação leve. A barra de lote é uma ilha do tema oposto, presa embaixo

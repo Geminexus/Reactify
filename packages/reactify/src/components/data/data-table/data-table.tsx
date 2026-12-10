@@ -3,10 +3,8 @@ import type { RowData } from "@tanstack/react-table";
 import type { FieldValues } from "react-hook-form";
 
 import type { ColumnConfig } from "./columns";
-import { isColumnSortable } from "./column-rules";
 import { useDataTableModel } from "./use-data-table-model";
 import { useTableSource } from "./use-table-source";
-import { CardSortSelect } from "./row-card";
 import { useCellDensity } from "./cell-density";
 import type { Responsive } from "../../../lib/breakpoints";
 import { TableView, nameColumnOf } from "./table-view";
@@ -155,9 +153,9 @@ interface DataTableBaseProps<R> extends KitCommonProps {
    * Menu "Colunas" para mostrar e esconder colunas de dados (as de ações e a
    * seleção ficam sempre). A escolha fica na tabela (`defaultHiddenColumns`
    * dá o começo) ou no app (`hiddenColumns` + `onHiddenColumnsChange`, para
-   * guardar a escolha), fora do `state` e da URL. Coluna escondida sai do seletor de ordenação do cartão, mas a ordenação
-   * ativa por ela continua valendo (e segue no seletor enquanto for a ativa):
-   * esconder uma coluna muda o que se vê, não a ordem das linhas. O filtro
+   * guardar a escolha), fora do `state` e da URL. Coluna escondida sai do
+   * cabeçalho (e da barra do cartão), mas a ordenação ativa por ela continua
+   * valendo: esconder uma coluna muda o que se vê, não a ordem das linhas. O filtro
    * por ela também continua. Com `onItemClick` ou `itemHref`, a coluna do
    * nome não se esconde: fica marcada e desabilitada, com o motivo.
    */
@@ -273,7 +271,6 @@ export const dataTableParts = [
   "footer",
   "bulkCount",
   "hint",
-  "cardLabel",
   "cardSort",
   "cardSelectAll",
 ] as const;
@@ -346,7 +343,7 @@ export type DataTableProps<R> = DataTableBaseProps<R> &
         /**
          * `server`: a página vem pronta do backend, `total` dá a quantidade
          * de páginas e só a coluna com `sortable: true` ordena pelo cabeçalho
-         * (e pelo seletor do cartão); as linhas ficam na ordem recebida.
+         * (e pela barra do cartão); as linhas ficam na ordem recebida.
          */
         mode: "server";
         /** Página, tamanho, ordenação e filtros: o que o app pede ao backend. */
@@ -412,10 +409,16 @@ export type DataTableProps<R> = DataTableBaseProps<R> &
  *   `pageInfo`) e a paginação à direita (abaixo de `@2xl` pode quebrar).
  * - `bulkCount`: a contagem dos marcados, na faixa de lote;
  * - `hint`: o "?" da ajuda da coluna (`hint`), no cabeçalho e no cartão;
- * - `cardLabel`: o rótulo da coluna no cartão (prioridade 2); soma o
- *   `headerClassName` da coluna;
- * - `cardSort`: o seletor de ordem acima dos cartões;
- * - `cardSelectAll`: o "Selecionar todas desta página" do cartão.
+ * - `cardSort`: o `<thead>`, que no cartão (abaixo de `@2xl`) vira a barra
+ *   acima da lista, com o "marcar a página" e os botões de ordenar; a classe
+ *   só do cartão leva o prefixo `@max-2xl:`, como em `card`;
+ * - `cardSelectAll`: o `<label>` do "Selecionar todas desta página" (a caixa
+ *   do cabeçalho; o texto aparece só no cartão).
+ *
+ * O rótulo da coluna no cartão (prioridade 2) não tem nó: é o `::before` da
+ * célula, com o texto do `header` (o `textValue`, em nó). Estilo dele por
+ * `@max-2xl:before:` no `classNames.cell` (todas) ou no `cellClassName` da
+ * coluna (uma).
  *
  * Por coluna, `headerClassName` e `cellClassName` somam a `headerCell` e
  * `cell`; o slot `headerCell` troca o desenho de todo cabeçalho (o botão de
@@ -572,12 +575,9 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
     ? { ...state.filters, [SEARCH_KEY]: state.search }
     : state.filters;
 
-  // Vazio, vazio por filtro ou erro sem itens: não há o que ordenar no cartão.
+  // Vazio, vazio por filtro ou erro sem itens: sem tabela na tela.
   const nothingShown =
     (loaded && filteredCount === 0) || (query.status === "error" && items.length === 0);
-  const sortableColumns = nothingShown
-    ? []
-    : sortableOf(columns, mode, hiddenColumns, state.sort?.id);
   const textVars = tableTextVars({
     // A página mostrada: além do fim, a última, até o motor corrigir o estado.
     state: { ...state, page: collection.page },
@@ -662,15 +662,6 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
           />
         )}
 
-        {sortableColumns.length > 0 && (
-          <CardSortSelect
-            columns={sortableColumns}
-            sort={state.sort}
-            onSortChange={(sort) => changeState({ ...state, page: 1, sort })}
-            className={classNames?.cardSort}
-          />
-        )}
-
         <QueryState
           {...slotProps?.queryState}
           // O "atualizando" da tabela é a barra sob o cabeçalho, sem linha extra que
@@ -715,25 +706,6 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
         )}
       </div>
     </TruncatedTextGroup>
-  );
-}
-
-/**
- * As colunas do seletor de ordenação do cartão: as mesmas que ordenam pelo
- * cabeçalho no modo (`isColumnSortable`). A coluna escondida só fica enquanto
- * é a ordenação ativa (ver `columnVisibility`).
- */
-function sortableOf<R>(
-  columns: readonly ColumnConfig<R>[],
-  mode: "client" | "server",
-  hidden: ReadonlySet<string>,
-  activeId: string | undefined,
-): ColumnConfig<R>[] {
-  return columns.filter(
-    (column) =>
-      column.type !== "actions" &&
-      isColumnSortable(column, mode) &&
-      (!hidden.has(column.id) || column.id === activeId),
   );
 }
 

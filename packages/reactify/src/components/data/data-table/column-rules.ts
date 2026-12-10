@@ -1,8 +1,8 @@
 import type { ColumnConfig } from "./columns";
 import { isFieldSortable } from "../../../lib/collection";
 
-// Regras derivadas da coluna, num lugar só para o cabeçalho, o seletor do
-// cartão, as células e o esqueleto. Uso interno da `DataTable` (fora do
+// Regras derivadas da coluna, num lugar só para o cabeçalho (também a barra
+// do cartão), as células e o esqueleto. Uso interno da `DataTable` (fora do
 // `export *` da raiz, que exporta o `columns.tsx`).
 
 /**

@@ -72,7 +72,7 @@ export const CartaoNoCelular = meta.story({
     docs: {
       description: {
         story:
-          "Em 390px com o tamanho `x-large`, o selo de situação e o seletor de ordem ficam dentro do cartão: o texto do selo quebra (sem cortar) e o seletor desce para a linha de baixo, nada passa da borda.",
+          "Em 390px com o tamanho `x-large`, o selo de situação fica dentro do cartão e a barra de ordem, acima da lista: o texto do selo quebra (sem cortar) e os botões de ordenar descem de linha, nada passa da borda.",
       },
     },
   },
@@ -92,9 +92,13 @@ export const CartaoNoCelular = meta.story({
     }
     const root = canvasElement.querySelector<HTMLElement>("[data-slot=data-table]")!;
     const rootBox = root.getBoundingClientRect();
-    const trigger = canvasElement.querySelector<HTMLElement>("[data-slot=select-trigger]")!;
-    await expect(inside(trigger.getBoundingClientRect(), rootBox)).toBe(true);
-    const value = trigger.querySelector<HTMLElement>("[data-slot=select-value]")!;
-    await expect(value.scrollWidth).toBeLessThanOrEqual(value.clientWidth);
+    // A barra do cartão (o cabeçalho): cada botão de ordenar quebra de linha
+    // dentro da tabela, com o texto inteiro.
+    const sortButtons = [...canvasElement.querySelectorAll<HTMLElement>("thead button")];
+    await expect(sortButtons.length).toBeGreaterThan(0);
+    for (const button of sortButtons) {
+      await expect(inside(button.getBoundingClientRect(), rootBox)).toBe(true);
+      await expect(button.scrollWidth).toBeLessThanOrEqual(button.clientWidth + 1);
+    }
   },
 });

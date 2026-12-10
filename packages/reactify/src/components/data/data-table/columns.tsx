@@ -24,7 +24,7 @@ interface ColumnBase<R> {
    */
   header: ReactNode;
   /**
-   * O texto do cabeçalho quando `header` é nó: o seletor de ordem do cartão, o
+   * O texto do cabeçalho quando `header` é nó: o rótulo da coluna no cartão, o
    * menu "Colunas" e o nome do botão de ordenar. Sem ele (e com `header` que
    * não é texto), avisa em dev e usa o `id`.
    */
@@ -38,11 +38,17 @@ interface ColumnBase<R> {
    * { id: "margin", header: "Margem", type: "number", hint: "Preço menos o custo, sem impostos" }
    */
   hint?: ReactNode;
-  /** Classes do cabeçalho desta coluna (o `th` e o rótulo do cartão). Soma ao `classNames.headerCell`. */
+  /**
+   * Classes do cabeçalho desta coluna (o `th`, também na barra do cartão). Soma
+   * ao `classNames.headerCell`. O rótulo da coluna dentro do cartão é o
+   * `::before` da célula: estilo pelo `cellClassName` (`@max-2xl:before:`).
+   */
   headerClassName?: string;
   /**
    * Classes das células desta coluna. Função para variar por linha. Soma ao
-   * `classNames.cell`.
+   * `classNames.cell`. No cartão, o rótulo da coluna (prioridade 2) é o
+   * `::before` da célula e se estiliza pela mesma variante:
+   * `@max-2xl:before:text-primary`.
    *
    * @example
    * cellClassName: (invoice) => (invoice.overdue ? "text-destructive" : undefined)
@@ -56,7 +62,7 @@ interface ColumnBase<R> {
    */
   priority?: 1 | 2 | 3;
   /**
-   * Ordena pelo cabeçalho (e entra no seletor de ordem do cartão). No modo
+   * Ordena pelo cabeçalho (no cartão, um botão na barra acima da lista). No modo
    * `client`, o padrão é `true` em `text`, `number`, `date` e `status`, e em
    * `custom` com `accessor` ou `sort`; `false` em `actions`. No modo `server`,
    * o padrão é `false` em toda coluna: ligue só onde o backend ordena (a troca

@@ -53,19 +53,19 @@ afterEach(() => {
 });
 
 describe("DataTable: estilo e conteúdo por coluna", () => {
-  it("headerClassName vai ao th e ao rótulo do cartão; cellClassName varia por linha", () => {
+  it("headerClassName vai ao th; o rótulo do cartão é o texto da coluna na célula", () => {
     render(<DataTable items={invoices} columns={columns} />);
 
     const [head] = screen.getAllByRole("rowgroup");
     const [customerHeader, amountHeader] = within(head).getAllByRole("columnheader");
     expect(customerHeader).toHaveClass("custom-header");
     expect(amountHeader).toHaveClass("custom-amount-header");
-    // O rótulo do cartão (prioridade 2) leva a classe da coluna.
+    // O rótulo do cartão (prioridade 2) não é nó: é o `textValue` no `data-label`
+    // da célula, desenhado pelo `::before` (estilo pelo `cellClassName`).
     const [first, second] = bodyRows();
-    const amountCell = within(first).getAllByRole("cell")[1];
-    expect(amountCell.querySelector('[data-slot="data-table-card-label"]')).toHaveClass(
-      "custom-amount-header",
-    );
+    const [customerCell, amountCell] = within(first).getAllByRole("cell");
+    expect(amountCell).toHaveAttribute("data-label", "Valor");
+    expect(customerCell).not.toHaveAttribute("data-label");
     expect(within(first).getAllByRole("cell")[0]).toHaveClass("custom-overdue");
     expect(within(second).getAllByRole("cell")[0]).not.toHaveClass("custom-overdue");
   });
@@ -123,11 +123,6 @@ describe("DataTable: estilo e conteúdo por coluna", () => {
     const head = () => screen.getAllByRole("rowgroup")[0];
     expect(within(head()).getByTestId("header-customer")).toHaveTextContent("Cliente");
     expect(within(head()).getByTestId("header-amount")).toHaveAttribute("data-sorted", "false");
-    // O rótulo do cartão (prioridade 2) passa pelo mesmo slot.
-    const [firstRow] = bodyRows();
-    expect(
-      firstRow.querySelector('[data-slot="data-table-card-label"] [data-testid="header-amount"]'),
-    ).not.toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "Cliente" }));
 
     expect(within(head()).getByTestId("header-customer")).toHaveAttribute("data-sorted", "asc");
@@ -199,11 +194,11 @@ describe("DataTable: estilo e conteúdo por coluna", () => {
   it("no cartão, o ? da hint fica fora do Tab e o texto vai com o rótulo", () => {
     render(<DataTable items={invoices} columns={columns} />);
 
-    const label = bodyRows()[0].querySelector('[data-slot="data-table-card-label"]') as Element;
-    const hint = label.querySelector('[data-slot="data-table-hint"]');
+    const cell = within(bodyRows()[0]).getAllByRole("cell")[1];
+    const hint = cell.querySelector('[data-slot="data-table-hint"]');
     expect(hint).toHaveAttribute("tabindex", "-1");
     expect(hint).toHaveAttribute("aria-hidden", "true");
-    expect(label).toHaveTextContent("Valor com impostos");
+    expect(cell).toHaveTextContent("Valor com impostos");
   });
   it("filterOptions.slotProps chega ao cartão dos filtros", () => {
     render(

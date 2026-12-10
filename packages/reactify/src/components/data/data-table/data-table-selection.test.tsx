@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 
 import { DataTable, type DataTableSelection, type TableState } from "./data-table";
@@ -123,12 +123,8 @@ const check = (id: string) =>
 /** O radio da seleção única. */
 const pick = (id: string) => user.click(screen.getByRole("radio", { name: `Selecionar ${id}` }));
 
-// O "marcar a página" do cabeçalho; o do cartão tem o mesmo nome e, sem CSS
-// no jsdom, também aparece: a busca fica no `<thead>`.
-const pageBox = () =>
-  within(screen.getAllByRole("rowgroup")[0]).getByRole("checkbox", {
-    name: "Selecionar todas desta página",
-  });
+// O "marcar a página": uma caixa só, no cabeçalho (na tabela e no cartão).
+const pageBox = () => screen.getByRole("checkbox", { name: "Selecionar todas desta página" });
 const archiveNow = () => user.click(screen.getByRole("button", { name: "Arquivar" }));
 
 describe("DataTable: seleção persistente no modo cliente", () => {
@@ -154,7 +150,7 @@ describe("DataTable: seleção persistente no modo cliente", () => {
     await check("p02");
     // Segundo clique: de Z a A, `p01` e `p02` vão para a última página.
     await user.click(screen.getByRole("button", { name: "Pedido" }));
-    await user.click(screen.getByRole("button", { name: "Pedido" }));
+    await user.click(screen.getByRole("button", { name: "Pedido, crescente" }));
     await archiveNow();
 
     expect(archive).toHaveBeenCalledWith(["p01", "p02"]);
@@ -204,6 +200,31 @@ describe("DataTable: seleção persistente no modo cliente", () => {
     await archiveNow();
 
     expect(archive).toHaveBeenCalledWith(["p01"]);
+  });
+
+  it("uma caixa só marca a página, na tabela e no cartão", async () => {
+    const archive = vi.fn();
+    render(<ClientTable selection={archiveSelection(archive)} />);
+
+    // Montagem única: a caixa do cabeçalho é a mesma da barra do cartão.
+    expect(screen.getAllByRole("checkbox", { name: "Selecionar todas desta página" })).toHaveLength(
+      1,
+    );
+    await user.click(pageBox());
+    await archiveNow();
+
+    expect(archive).toHaveBeenCalledWith([
+      "p01",
+      "p02",
+      "p03",
+      "p04",
+      "p05",
+      "p06",
+      "p07",
+      "p08",
+      "p09",
+      "p10",
+    ]);
   });
 
   it("marcar a página 2 inteira soma às marcadas e mantém a da página 1", async () => {
