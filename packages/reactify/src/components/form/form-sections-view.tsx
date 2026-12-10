@@ -1,4 +1,4 @@
-import { useId, useMemo, type ReactElement } from "react";
+import { useId, useMemo, type ComponentPropsWithRef, type ReactElement } from "react";
 import { FormProvider, useWatch, type FieldValues, type UseFormReturn } from "react-hook-form";
 
 import { FormStateContext } from "./form-field-cell";
@@ -6,12 +6,12 @@ import { FormSectionView } from "./form-grid";
 import type { FormEntry, FormSection } from "./form-sections";
 import { dependsOnValues, firstVisibleSection, resolveSections } from "./form-visibility";
 import { useExternalFormController } from "./use-form-controller";
-import type { FormBuilderPart } from "./form-builder";
-import type { ClassNames } from "../../lib/customization";
+import type { FormBuilderPart, FormBuilderSlotProps } from "./form-builder";
+import type { ClassNames, SlotProps } from "../../lib/customization";
 import { cn } from "../../lib/utils";
 import { useKitDefaults, type KitCommonProps } from "../../lib/kit-defaults";
 
-export interface FormSectionsProps<V extends FieldValues> extends KitCommonProps {
+export interface FormSectionsOwnProps<V extends FieldValues> extends KitCommonProps {
   /**
    * O formulário do app (o retorno do `useForm` dele, com o resolver dele):
    * os campos leem e escrevem nele. Precisa ser a mesma cópia do
@@ -35,12 +35,21 @@ export interface FormSectionsProps<V extends FieldValues> extends KitCommonProps
   className?: string;
   /**
    * Classes por parte, as do `FormBuilder` (`formBuilderParts`): aqui valem
-   * `section`, `repeatItem`, `repeatItemTitle` e `repeatAdd` (sem formulário
-   * nem botão, `error`, `actions` e `submit` não aparecem). Somam aos padrões
+   * `section`, `grid`, `repeatItem`, `repeatItemTitle` e `repeatAdd` (sem formulário
+   * nem botão, `error`, `loading`, `actions` e `submit` não aparecem). Somam aos padrões
    * da chave `FormBuilder`.
    */
   classNames?: ClassNames<FormBuilderPart>;
+  /**
+   * Props das subpeças do kit: `card`, o `Card` de cada seção (como no
+   * `FormBuilder`). Somam aos padrões da chave `FormBuilder`.
+   */
+  slotProps?: SlotProps<Pick<FormBuilderSlotProps, "card">>;
 }
+
+/** As props do `FormSections`: as próprias e as nativas da `div` raiz (`ref`, `data-*`, eventos). */
+export type FormSectionsProps<V extends FieldValues> = FormSectionsOwnProps<V> &
+  Omit<ComponentPropsWithRef<"div">, keyof FormSectionsOwnProps<V> | "children" | "defaultValue">;
 
 /**
  * As seções e a grade do `FormBuilder` dentro do formulário do app: o app tem
@@ -77,10 +86,24 @@ export interface FormSectionsProps<V extends FieldValues> extends KitCommonProps
  * </form>
  */
 export function FormSections<V extends FieldValues>(props: FormSectionsProps<V>): ReactElement {
-  const { form, sections: givenSections, fields, readonly = false, headingLevel = 3 } = props;
-  const { className, classNames } = useKitDefaults("FormBuilder", {
+  const {
+    form,
+    sections: givenSections,
+    fields,
+    readonly = false,
+    headingLevel = 3,
+    // Lidos abaixo, pelos padrões, ou do app (`rest`).
+    disabled: _disabled,
+    className: _className,
+    classNames: _classNames,
+    slotProps: _slotProps,
+    hide: _hide,
+    ...rest
+  } = props;
+  const { className, classNames, slotProps } = useKitDefaults("FormBuilder", {
     className: props.className,
     classNames: props.classNames,
+    slotProps: props.slotProps,
     hide: props.hide,
   });
   const appForm = form as unknown as UseFormReturn<FieldValues>;
@@ -95,10 +118,10 @@ export function FormSections<V extends FieldValues>(props: FormSectionsProps<V>)
   const state = useMemo(() => ({ disabled, readonly }), [disabled, readonly]);
   const firstVisible = firstVisibleSection(sections, values);
   // Pelas strings, não pelo objeto `classNames` (que pode vir novo a cada render).
-  const { repeatItem, repeatItemTitle, repeatAdd } = classNames ?? {};
+  const { repeatItem, repeatItemTitle, repeatAdd, grid } = classNames ?? {};
   const repeatClassNames = useMemo(
-    () => ({ item: repeatItem, title: repeatItemTitle, add: repeatAdd }),
-    [repeatItem, repeatItemTitle, repeatAdd],
+    () => ({ item: repeatItem, title: repeatItemTitle, add: repeatAdd, grid }),
+    [repeatItem, repeatItemTitle, repeatAdd, grid],
   );
 
   return (
@@ -106,7 +129,7 @@ export function FormSections<V extends FieldValues>(props: FormSectionsProps<V>)
     // vizinhos pelo `useFormContext`, como no `FormBuilder`.
     <FormProvider {...appForm}>
       <FormStateContext.Provider value={state}>
-        <div className={cn("flex flex-col gap-6", className)}>
+        <div {...rest} data-slot="form-builder" className={cn("flex flex-col gap-6", className)}>
           {sections.map((section, index) => (
             <FormSectionView
               key={section.id ?? index}
@@ -118,6 +141,7 @@ export function FormSections<V extends FieldValues>(props: FormSectionsProps<V>)
               sectionClassName={classNames?.section}
               first={index === firstVisible}
               repeatClassNames={repeatClassNames}
+              cardProps={slotProps?.card}
             />
           ))}
         </div>

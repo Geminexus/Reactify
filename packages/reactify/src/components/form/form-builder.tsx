@@ -1,8 +1,10 @@
 import {
+  useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
+  type ComponentPropsWithRef,
   type FormEvent,
   type ReactNode,
   type Ref,
@@ -11,27 +13,33 @@ import type { DefaultValues } from "react-hook-form";
 import type { z } from "zod";
 
 import { Button, SUCCESS_VISIBLE_MS } from "../actions/button/button";
+import type { AlertProps } from "../feedback/alert/alert";
+import type { CardProps } from "../content/card/card";
 import { SaveBar, useSaveBarPlacement, type SaveBarProps } from "../feedback/save-bar/save-bar";
 import { FormBody } from "./form-body";
 import type { FormEntry, FormSection } from "./form-sections";
 import { resolveSections } from "./form-visibility";
 import { useFormController, type FormBuilderHandle, type ValidateOn } from "./use-form-controller";
 import { LoadError, LoadingFields, useDefaultsLoader } from "./form-loading";
-import type { ClassNames } from "../../lib/customization";
+import type { ClassNames, SlotProps } from "../../lib/customization";
 import { cn } from "../../lib/utils";
 import { useKitDefaults, type KitCommonProps } from "../../lib/kit-defaults";
 
 /**
  * Partes do `FormBuilder`: `section` (cada seção, inclusive as de dentro e as
- * recolhíveis), `error` (o aviso do erro geral no topo), `actions` (a linha
- * do botão de enviar) e `submit` (o botão); na seção repetível, `repeatItem`
- * (o cartão de cada item), `repeatItemTitle` (o título dele) e `repeatAdd` (o
- * botão de adicionar). A raiz (o `<form>`) é o `className`; os campos se
- * customizam pela config (`className` e `classNames` de cada campo).
+ * recolhíveis), `grid` (a grade de 12 colunas dos campos, na seção e em cada
+ * item da repetível), `error` (o aviso do erro geral no topo), `loading` (o
+ * esqueleto enquanto o `loadDefaults` carrega), `actions` (a linha do botão
+ * de enviar) e `submit` (o botão); na seção repetível, `repeatItem` (o cartão
+ * de cada item), `repeatItemTitle` (o título dele) e `repeatAdd` (o botão de
+ * adicionar). A raiz (o `<form>`) é o `className`; os campos se customizam
+ * pela config (`className` e `classNames` de cada campo).
  */
 export const formBuilderParts = [
   "section",
+  "grid",
   "error",
+  "loading",
   "actions",
   "submit",
   "repeatItem",
@@ -39,6 +47,22 @@ export const formBuilderParts = [
   "repeatAdd",
 ] as const;
 export type FormBuilderPart = (typeof formBuilderParts)[number];
+
+/**
+ * As subpeças do kit que o formulário desenha, para o `slotProps`. Somam às do
+ * kit e aos padrões (chave `FormBuilder`); a instância vence.
+ */
+export interface FormBuilderSlotProps {
+  /**
+   * O `Card` de cada seção (inclusive as de dentro): `variant` (padrão
+   * `"plain"`), `density`, `className`, `classNames` e `slots`.
+   */
+  card: Pick<CardProps, "variant" | "density" | "className" | "classNames" | "slots">;
+  /** O `Alert` do erro geral do envio, no topo: `variant`, `density`, `className` e `classNames`. */
+  saveErrorAlert: Pick<AlertProps, "variant" | "density" | "className" | "classNames">;
+  /** O `Alert` da falha do `loadDefaults`, com o "Tentar de novo": as mesmas props do `saveErrorAlert`. */
+  loadErrorAlert: Pick<AlertProps, "variant" | "density" | "className" | "classNames">;
+}
 
 export type { FormBuilderHandle, ValidateOn };
 // As seções do `FormBuilder` sobre o `useForm` do app, no mesmo subcaminho.
@@ -51,7 +75,7 @@ export { FormSections, type FormSectionsProps } from "./form-sections-view";
  */
 export type FormActions = ReactNode | ((state: { submitting: boolean }) => ReactNode);
 
-export interface FormBuilderProps<S extends z.ZodObject> extends KitCommonProps {
+export interface FormBuilderOwnProps<S extends z.ZodObject> extends KitCommonProps {
   /** Validação inteira: o schema Zod do contrato (gerado a partir da API, quando existe). */
   schema: S;
   /**
@@ -141,6 +165,15 @@ export interface FormBuilderProps<S extends z.ZodObject> extends KitCommonProps 
    */
   saveBar?: boolean | Pick<SaveBarProps, "placement" | "slots" | "className" | "classNames">;
   /**
+   * Props das subpeças do kit (`FormBuilderSlotProps`): `card` (a seção),
+   * `saveErrorAlert` e `loadErrorAlert`. Aceita padrão pelo `KitDefaults`
+   * (chave `FormBuilder`).
+   *
+   * @example
+   * <FormBuilder schema={schema} fields={fields} onSubmit={save} slotProps={{ card: { variant: "outlined" } }} />
+   */
+  slotProps?: SlotProps<FormBuilderSlotProps>;
+  /**
    * Formulário todo desabilitado: os campos esmaecem e não recebem edição, o
    * botão de enviar fica desabilitado e o envio é ignorado (também o Enter).
    * Os valores seguem no formulário. Cada campo também aceita o próprio
@@ -154,6 +187,13 @@ export interface FormBuilderProps<S extends z.ZodObject> extends KitCommonProps 
    */
   readonly?: boolean;
 }
+
+/**
+ * As props do `FormBuilder`: as próprias e as nativas do `<form>` (`ref`,
+ * `data-*`, `aria-*`, eventos), que chegam à raiz.
+ */
+export type FormBuilderProps<S extends z.ZodObject> = FormBuilderOwnProps<S> &
+  Omit<ComponentPropsWithRef<"form">, keyof FormBuilderOwnProps<S> | "children" | "defaultValue">;
 
 /**
  * Formulário a partir de seções e campos tipados, validado pelo schema Zod.
@@ -198,6 +238,9 @@ export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>
     saveBar,
     disabled = false,
     readonly = false,
+    slotProps,
+    ref,
+    ...rest
   } = useKitDefaults("FormBuilder", allProps);
   // Uma lista só para tudo (controller, grade, valores iniciais): o atalho
   // `fields` vira uma seção sem título, criada uma vez.
@@ -209,6 +252,15 @@ export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>
   // novo zera a conta, e o sucesso dele reinicia o tempo.
   const [successCount, setSuccessCount] = useState(0);
   const formElementRef = useRef<HTMLFormElement>(null);
+  // O `<form>` serve ao `requestSubmit` do kit e à `ref` do app.
+  const setFormElement = useCallback(
+    (node: HTMLFormElement | null) => {
+      formElementRef.current = node;
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref],
+  );
   const controller = useFormController({
     schema,
     sections,
@@ -272,14 +324,18 @@ export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>
     return controller.submit(event);
   };
 
-  if (load.state === "loading") return <LoadingFields />;
-  if (load.state === "error") return <LoadError onRetry={load.retry} />;
+  if (load.state === "loading") return <LoadingFields className={classNames?.loading} />;
+  if (load.state === "error") {
+    return <LoadError onRetry={load.retry} alertProps={slotProps?.loadErrorAlert} />;
+  }
   return (
     <FormBody
       controller={controller}
       sections={sections}
       id={id}
-      formElementRef={formElementRef}
+      formElementRef={setFormElement}
+      formProps={rest}
+      slotProps={slotProps}
       onSubmit={(event) => void send(event)}
       className={className}
       classNames={classNames}
@@ -289,7 +345,10 @@ export function FormBuilder<S extends z.ZodObject>(allProps: FormBuilderProps<S>
       before={saveBarPlacement === "top" ? bar : null}
     >
       {((submitLabel && !readonly) || actions) && (
-        <div className={cn("flex flex-wrap justify-end gap-2", classNames?.actions)}>
+        <div
+          data-slot="form-builder-actions"
+          className={cn("flex flex-wrap justify-end gap-2", classNames?.actions)}
+        >
           {typeof actions === "function" ? actions({ submitting }) : actions}
           {submitLabel && !readonly && (
             <Button

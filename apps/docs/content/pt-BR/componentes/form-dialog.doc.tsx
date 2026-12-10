@@ -76,7 +76,7 @@ export default defineComponentDoc({
       },
       {
         title: "Valores ao abrir",
-        text: "`loadDefaults` busca os valores ao abrir, com o esqueleto enquanto carrega; a falha mostra o erro com Tentar de novo. O que chega não conta como alteração.",
+        text: "`loadDefaults` busca os valores ao abrir, com o esqueleto enquanto carrega; a falha mostra o erro com Tentar de novo. O que chega não conta como alteração. `slotProps` troca as props das subpeças: `dialog` (`size`, `closable`), `stepper` (`layout`), `card` e os avisos de erro; as props nativas (`data-*`, `ref`) chegam à caixa.",
         example: exampleRef("form-dialog-valores-ao-abrir", {
           "valores-ao-abrir.tsx": valoresAoAbrir,
         }),

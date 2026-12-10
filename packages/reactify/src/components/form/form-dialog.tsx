@@ -1,4 +1,11 @@
-import { useId, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import {
+  useId,
+  useMemo,
+  useState,
+  type ComponentPropsWithRef,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { get, type FieldValues } from "react-hook-form";
 import type { z } from "zod";
 
@@ -6,18 +13,24 @@ import { Button } from "../actions/button/button";
 import type { FormSection } from "./form-sections";
 import { hiddenPaths, isHiddenPath, resolveSections, sectionNamedEntries } from "./form-visibility";
 import { FormBody } from "./form-body";
-import type { FormActions, FormBuilderPart, FormBuilderProps } from "./form-builder";
+import type {
+  FormActions,
+  FormBuilderOwnProps,
+  FormBuilderPart,
+  FormBuilderSlotProps,
+} from "./form-builder";
 import { LoadError, LoadingFields, useDefaultsLoader } from "./form-loading";
 import { useFormController, type FormController } from "./use-form-controller";
-import { Stepper } from "../navigation/stepper/stepper";
+import { Stepper, type StepperProps } from "../navigation/stepper/stepper";
 import {
   Dialog,
+  dialogParts,
   type DialogPart,
   type DialogProps,
   type DialogSize,
 } from "../overlay/dialog/dialog";
 import type { Responsive } from "../../lib/breakpoints";
-import type { ClassNames } from "../../lib/customization";
+import { mergeSlotProps, type ClassNames, type SlotProps } from "../../lib/customization";
 import { warnOnce } from "../../lib/dev-warning";
 import { useKitDefaults } from "../../lib/kit-defaults";
 import { useKit } from "../../lib/kit-provider";
@@ -30,11 +43,53 @@ export interface FormDialogStep {
   sectionIds: string[];
 }
 
+/**
+ * Partes do `FormDialog`: as do `Dialog` (`classNames`, as `dialogParts`). As
+ * do formulário de dentro vão em `formClassNames` (`formBuilderParts`).
+ */
+export const formDialogParts = dialogParts;
+
+/**
+ * As subpeças do kit que o `FormDialog` desenha, para o `slotProps`: as do
+ * formulário de dentro (`FormBuilderSlotProps`) e as da caixa. Somam às do kit
+ * e aos padrões (chaves `FormDialog` e `FormBuilder`); a instância vence.
+ */
+export interface FormDialogSlotProps extends FormBuilderSlotProps {
+  /**
+   * O `Dialog` da caixa: `size`, `mobile`, `fullscreen`, `closable`,
+   * `persistent`, `breakpointsOf`, `className` e `classNames`. Vale por cima
+   * das props de mesmo nome do `FormDialog`.
+   */
+  dialog: Pick<
+    DialogProps,
+    | "size"
+    | "mobile"
+    | "fullscreen"
+    | "closable"
+    | "persistent"
+    | "breakpointsOf"
+    | "className"
+    | "classNames"
+  >;
+  /** O `Stepper` das etapas (`steps`): `layout`, `label`, `className`, `classNames` e `slots`. */
+  stepper: Pick<StepperProps, "layout" | "label" | "className" | "classNames" | "slots">;
+}
+
 // Sem `hide`: o FormDialog é aberto e fechado, como o `Dialog`.
-export interface FormDialogProps<S extends z.ZodObject> extends Omit<
-  FormBuilderProps<S>,
-  "submitLabel" | "className" | "classNames" | "saveBar" | "actions" | "hide"
+export interface FormDialogOwnProps<S extends z.ZodObject> extends Omit<
+  FormBuilderOwnProps<S>,
+  "submitLabel" | "className" | "classNames" | "saveBar" | "actions" | "hide" | "slotProps"
 > {
+  /**
+   * Props das subpeças do kit (`FormDialogSlotProps`): `dialog`, `stepper`,
+   * `card`, `saveErrorAlert` e `loadErrorAlert`. Aceita padrão pelo
+   * `KitDefaults` (chave `FormDialog`).
+   *
+   * @example
+   * <FormDialog title="Novo contato" submitLabel="Salvar" schema={schema} fields={fields} onSubmit={save}
+   *   slotProps={{ dialog: { size: "md" } }} />
+   */
+  slotProps?: SlotProps<FormDialogSlotProps>;
   /**
    * De onde vêm os breakpoints do formulário (o `colSpan` dos campos),
    * repassado ao `Dialog`. Sem a prop, da tela: a partir de `md` (768px de
@@ -100,6 +155,16 @@ export interface FormDialogProps<S extends z.ZodObject> extends Omit<
    */
   confirmOnClose?: boolean;
 }
+
+/**
+ * As props do `FormDialog`: as próprias e as nativas da `div` do diálogo
+ * (`ref`, `data-*`, `aria-*`, eventos), que chegam à caixa.
+ */
+export type FormDialogProps<S extends z.ZodObject> = FormDialogOwnProps<S> &
+  Omit<
+    ComponentPropsWithRef<"div">,
+    keyof FormDialogOwnProps<S> | "children" | "role" | "defaultValue" | "onSubmit"
+  >;
 
 /** Seções de cada etapa; id desconhecido falha explícito. */
 function resolveSteps<V extends z.ZodObject>(
@@ -204,11 +269,23 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
     disabled = false,
     readonly = false,
     validateOn: givenValidateOn,
+    fullscreen,
+    mobile,
+    className,
+    classNames,
+    breakpointsOf,
+    slotProps,
+    ...rest
   } = props;
-  const { validateOn, classNames: formParts } = useInnerFormDefaults(
-    givenValidateOn,
-    formClassNames,
-  );
+  const {
+    validateOn,
+    classNames: formParts,
+    slotProps: formSlotProps,
+  } = useInnerFormDefaults(givenValidateOn, formClassNames, {
+    card: slotProps?.card,
+    saveErrorAlert: slotProps?.saveErrorAlert,
+    loadErrorAlert: slotProps?.loadErrorAlert,
+  });
   const [open, setOpen] = useDialogOpen({
     open: givenOpen,
     defaultOpen,
@@ -301,6 +378,11 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
     <>
       {trigger && withOpenOnClick(trigger, () => setOpen(true), open)}
       <Dialog
+        {...rest}
+        {...mergeSlotProps<DialogProps>(
+          { size, fullscreen, mobile, className, classNames, breakpointsOf },
+          slotProps?.dialog,
+        )}
         open={open}
         onOpenChange={setOpen}
         // Lido na hora de fechar: só pergunta com alteração pendente.
@@ -309,15 +391,13 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
         loading={isSubmitting}
         title={title}
         description={description}
-        size={size}
         actions={footer}
-        {...dialogLook(props)}
       >
         <div className="flex flex-col gap-6">
           {steps && (
             // Dentro do diálogo o espaço é curto: as etapas vão lado a lado.
             <Stepper
-              layout="compact"
+              {...mergeSlotProps<StepperProps>({ layout: "compact" }, slotProps?.stepper)}
               steps={steps.map((step, index) => ({ id: String(index), title: step.title }))}
               value={String(stepIndex)}
               // As etapas avançam pela validação do diálogo: o `clickable`
@@ -326,7 +406,9 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
             />
           )}
           {load === "loading" && <LoadingFields />}
-          {load === "error" && <LoadError onRetry={retry} />}
+          {load === "error" && (
+            <LoadError onRetry={retry} alertProps={formSlotProps?.loadErrorAlert} />
+          )}
           {load === "ready" && (
             <FormBody
               controller={controller}
@@ -337,6 +419,7 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
               readonly={readonly}
               headingLevel={headingLevel}
               classNames={formParts}
+              slotProps={formSlotProps}
             />
           )}
         </div>
@@ -423,30 +506,12 @@ function useDialogOpen({
  * O formulário de dentro lê a chave `FormBuilder` como o `FormBuilder`: a
  * chave `FormDialog` vence no `validateOn`, e as classes dos dois somam.
  */
-type DialogLook = Pick<
-  DialogProps,
-  "fullscreen" | "mobile" | "className" | "classNames" | "breakpointsOf"
->;
-
-/**
- * As props de caixa que o FormDialog repassa ao `Dialog`, e só elas:
- * `className` e `classNames` já somados aos padrões.
- */
-function dialogLook({
-  fullscreen,
-  mobile,
-  className,
-  classNames,
-  breakpointsOf,
-}: DialogLook): DialogLook {
-  return { fullscreen, mobile, className, classNames, breakpointsOf };
-}
-
 function useInnerFormDefaults(
   validateOn: FormDialogProps<z.ZodObject>["validateOn"],
   formClassNames: ClassNames<FormBuilderPart> | undefined,
+  slotProps: SlotProps<FormBuilderSlotProps>,
 ) {
-  return useKitDefaults("FormBuilder", { validateOn, classNames: formClassNames });
+  return useKitDefaults("FormBuilder", { validateOn, classNames: formClassNames, slotProps });
 }
 
 interface FormDialogFooterProps {

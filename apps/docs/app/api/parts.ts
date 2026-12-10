@@ -24,6 +24,7 @@ import {
   fieldParts,
   fileFieldParts,
   formBuilderParts,
+  formDialogParts,
   listItemParts,
   listParts,
   markdownParts,
@@ -138,7 +139,7 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
   FormBuilder: { where: "FormBuilder", parts: formBuilderParts, root: true, slots: false },
   FormDialog: {
     where: "FormDialog (soma à chave Dialog)",
-    parts: dialogParts,
+    parts: formDialogParts,
     root: true,
     slots: false,
   },

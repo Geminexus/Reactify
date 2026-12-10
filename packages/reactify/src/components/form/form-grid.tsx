@@ -2,12 +2,14 @@ import { useId, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { FieldValues } from "react-hook-form";
 
-import { Card } from "../content/card/card";
+import { Card, type CardProps } from "../content/card/card";
 import { FieldCell, fieldPresence, useColSpanClass } from "./form-field-cell";
 import type { ContentEntry, FormEntry, FormSection } from "./form-sections";
 import { isEntryVisible, isSectionVisible, sectionNamedEntries } from "./form-visibility";
 import { RepeatEntry, type RepeatClassNames } from "./form-repeat";
+import type { FormBuilderSlotProps } from "./form-builder";
 import type { FormGridController } from "./use-form-controller";
+import { mergeSlotProps, type SlotProps } from "../../lib/customization";
 import { cn } from "../../lib/utils";
 import { KitIcon } from "../../lib/kit-icon";
 import { Collapsible, CollapsibleContent } from "../../primitives/collapsible";
@@ -37,6 +39,8 @@ interface SectionViewProps {
   first?: boolean;
   /** As partes `repeatItem`, `repeatItemTitle` e `repeatAdd` do `FormBuilder`. */
   repeatClassNames?: RepeatClassNames;
+  /** O `slotProps.card` do formulário: as props do `Card` de cada seção. */
+  cardProps?: SlotProps<FormBuilderSlotProps>["card"];
 }
 
 /**
@@ -54,6 +58,7 @@ export function FormSectionView({
   sectionClassName,
   first = false,
   repeatClassNames,
+  cardProps,
 }: SectionViewProps) {
   if (!isSectionVisible(section, values)) return null;
   const className = cn(!first && sectionRuleClass, sectionClassName, section.className);
@@ -65,6 +70,7 @@ export function FormSectionView({
         formId={formId}
         values={values}
         repeatClassNames={repeatClassNames}
+        className={repeatClassNames?.grid}
       />
       {section.sections?.map((child, index) => (
         <FormSectionView
@@ -76,6 +82,7 @@ export function FormSectionView({
           level={Math.min(level + 1, 4) as SectionLevel}
           sectionClassName={sectionClassName}
           repeatClassNames={repeatClassNames}
+          cardProps={cardProps}
         />
       ))}
     </>
@@ -87,6 +94,7 @@ export function FormSectionView({
         section={section}
         level={level}
         className={className}
+        cardProps={cardProps}
       >
         {content}
       </CollapsibleFormSection>
@@ -94,15 +102,19 @@ export function FormSectionView({
   }
   return (
     <Card
-      variant="plain"
+      {...sectionCardProps(cardProps, className)}
       title={section.title}
       subtitle={section.description}
       headingLevel={level}
-      className={className}
     >
       {content}
     </Card>
   );
+}
+
+/** O que o kit passa ao `Card` da seção (`plain`, a classe da parte) e o `slotProps.card` por cima. */
+function sectionCardProps(cardProps: SectionViewProps["cardProps"], className?: string) {
+  return mergeSlotProps<CardProps>({ variant: "plain", className }, cardProps);
 }
 
 /** Algum campo da seção (ou das de dentro) tem erro agora. */
@@ -124,12 +136,14 @@ function CollapsibleFormSection({
   section,
   level,
   className,
+  cardProps,
   children,
 }: {
   controller: FormGridController;
   section: FormSection;
   level: SectionLevel;
   className?: string;
+  cardProps?: SectionViewProps["cardProps"];
   children: ReactNode;
 }) {
   const panelId = useId();
@@ -166,11 +180,10 @@ function CollapsibleFormSection({
   );
   return (
     <Card
-      variant="plain"
+      {...sectionCardProps(cardProps, className)}
       title={toggle}
       subtitle={section.description}
       headingLevel={level}
-      className={className}
     >
       <Collapsible open={open} onOpenChange={setOpen}>
         <CollapsibleContent id={panelId} keepMounted>
@@ -204,18 +217,23 @@ function EntryGrid({
   formId,
   values,
   repeatClassNames,
+  className,
 }: {
   controller: FormGridController;
   entries: readonly FormEntry[];
   formId: string;
   values: FieldValues;
   repeatClassNames?: RepeatClassNames;
+  className?: string;
 }) {
   return (
     // Sem `gap-y`: o vão entre linhas é o `pb-5` de cada campo, que entra na
     // altura animada e recolhe junto quando o campo sai. A margem negativa
     // tira o vão da última linha.
-    <div className="-mb-5 grid grid-cols-12 gap-x-4 empty:mb-0">
+    <div
+      data-slot="form-builder-grid"
+      className={cn("-mb-5 grid grid-cols-12 gap-x-4 empty:mb-0", className)}
+    >
       <AnimatePresence initial={false}>
         {entries.map((entry) => {
           if (!isEntryVisible(entry, values)) return null;

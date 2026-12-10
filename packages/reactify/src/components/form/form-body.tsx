@@ -1,15 +1,22 @@
-import { useId, useMemo, type FormEvent, type ReactNode, type Ref } from "react";
+import {
+  useId,
+  useMemo,
+  type ComponentPropsWithoutRef,
+  type FormEvent,
+  type ReactNode,
+  type Ref,
+} from "react";
 import { FormProvider, useWatch } from "react-hook-form";
 import type { z } from "zod";
 
-import { Alert } from "../feedback/alert/alert";
-import type { FormBuilderPart } from "./form-builder";
+import { Alert, type AlertProps } from "../feedback/alert/alert";
+import type { FormBuilderPart, FormBuilderSlotProps } from "./form-builder";
 import { FormStateContext } from "./form-field-cell";
 import { FormSectionView } from "./form-grid";
 import type { FormSection } from "./form-sections";
 import { dependsOnValues, firstVisibleSection } from "./form-visibility";
 import type { FormController } from "./use-form-controller";
-import type { ClassNames } from "../../lib/customization";
+import { mergeSlotProps, type ClassNames, type SlotProps } from "../../lib/customization";
 import { useKit } from "../../lib/kit-provider";
 import { cn } from "../../lib/utils";
 
@@ -34,6 +41,10 @@ interface FormBodyProps<S extends z.ZodObject> {
   readonly?: boolean;
   /** Nível do título das seções (ver `FormBuilderProps.headingLevel`). */
   headingLevel?: 2 | 3;
+  /** As props nativas do `<form>` (`data-*`, `aria-*`, eventos); o que o kit põe vence. */
+  formProps?: ComponentPropsWithoutRef<"form">;
+  /** O `slotProps` do formulário (`card` e `saveErrorAlert` valem aqui). */
+  slotProps?: SlotProps<FormBuilderSlotProps>;
 }
 
 /**
@@ -55,6 +66,8 @@ export function FormBody<S extends z.ZodObject>({
   disabled = false,
   readonly = false,
   headingLevel = 3,
+  formProps,
+  slotProps,
 }: FormBodyProps<S>) {
   const generatedId = useId();
   const formId = id ?? generatedId;
@@ -70,6 +83,7 @@ export function FormBody<S extends z.ZodObject>({
     item: classNames?.repeatItem,
     title: classNames?.repeatItemTitle,
     add: classNames?.repeatAdd,
+    grid: classNames?.grid,
   };
 
   return (
@@ -78,6 +92,8 @@ export function FormBody<S extends z.ZodObject>({
     <FormProvider {...controller.form}>
       <FormStateContext.Provider value={state}>
         <form
+          {...formProps}
+          data-slot="form-builder"
           ref={formElementRef}
           id={formId}
           noValidate
@@ -86,7 +102,14 @@ export function FormBody<S extends z.ZodObject>({
         >
           {before}
           {formErrors.length > 0 && (
-            <Alert tone="danger" title={messages.formSaveErrorTitle} className={classNames?.error}>
+            <Alert
+              {...mergeSlotProps<AlertProps>(
+                { className: classNames?.error },
+                slotProps?.saveErrorAlert,
+              )}
+              tone="danger"
+              title={messages.formSaveErrorTitle}
+            >
               {formErrors.length === 1 ? (
                 formErrors[0]
               ) : (
@@ -109,6 +132,7 @@ export function FormBody<S extends z.ZodObject>({
               sectionClassName={classNames?.section}
               first={index === firstVisible}
               repeatClassNames={repeatClassNames}
+              cardProps={slotProps?.card}
             />
           ))}
           {children}
