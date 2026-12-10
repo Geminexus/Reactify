@@ -1,3 +1,4 @@
+import { renderToString } from "react-dom/server";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -45,5 +46,13 @@ describe("useOnline", () => {
     expect(events.sort()).toEqual(["offline", "online"]);
     a.unmount();
     b.unmount();
+  });
+
+  it("no servidor (SSR) vale true, mesmo sem rede no cliente", () => {
+    setOnLine(false);
+    function Probe() {
+      return <span>{String(useOnline())}</span>;
+    }
+    expect(renderToString(<Probe />)).toContain("true");
   });
 });
