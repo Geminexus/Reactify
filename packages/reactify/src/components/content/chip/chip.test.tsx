@@ -1,3 +1,4 @@
+import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -128,6 +129,63 @@ describe("Chip clicável", () => {
     await userEvent.click(screen.getByRole("button", { name: "Pedidos" }));
 
     expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("disabled com motivo: focável, sem ação e descrito pelo motivo", async () => {
+    const onClick = vi.fn();
+    render(
+      <Chip disabled="Sem estoque no depósito" onClick={onClick}>
+        Calçados
+      </Chip>,
+    );
+
+    const chip = screen.getByRole("button", { name: "Calçados" });
+    await userEvent.tab();
+    await userEvent.keyboard("{Enter}");
+    await userEvent.click(chip);
+
+    expect(chip).toHaveFocus();
+    expect(chip).toHaveAttribute("aria-disabled", "true");
+    expect(chip).toHaveAttribute("data-disabled");
+    expect(chip).toHaveAccessibleDescription("Sem estoque no depósito");
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("link com motivo: papel de link, focável, sem href e descrito pelo motivo", async () => {
+    render(
+      <Chip href="/faturas" disabled="Fechamento em andamento">
+        Faturas
+      </Chip>,
+    );
+
+    const link = screen.getByRole("link", { name: "Faturas" });
+    await userEvent.tab();
+
+    expect(link).toHaveFocus();
+    expect(link).toHaveAttribute("aria-disabled", "true");
+    expect(link).not.toHaveAttribute("href");
+    expect(link).toHaveAccessibleDescription("Fechamento em andamento");
+  });
+
+  it("o ref chega no elemento desenhado: span, button e link", () => {
+    const span = createRef<HTMLSpanElement>();
+    const button = createRef<HTMLButtonElement>();
+    const anchor = createRef<HTMLAnchorElement>();
+    render(
+      <>
+        <Chip ref={span}>Pago</Chip>
+        <Chip ref={button} onClick={() => {}}>
+          Pedidos
+        </Chip>
+        <Chip ref={anchor} href="/clientes">
+          Clientes
+        </Chip>
+      </>,
+    );
+
+    expect(span.current?.tagName).toBe("SPAN");
+    expect(button.current?.tagName).toBe("BUTTON");
+    expect(anchor.current?.tagName).toBe("A");
   });
 
   it("selected marca o botão com aria-pressed", () => {
@@ -264,6 +322,33 @@ export function chipTypeContract() {
       <KitDefaults value={{ Chip: { variant: "plain" } }}>
         <Chip>Estático</Chip>
       </KitDefaults>
+      {/* @ts-expect-error chip estático é `span`: não aceita props de botão */}
+      <Chip type="button">Estático</Chip>
+      {/* @ts-expect-error o chip clicável é sempre `type="button"` */}
+      <Chip type="submit" onClick={() => {}}>
+        Pedidos
+      </Chip>
+      {/* @ts-expect-error o link não aceita props de botão */}
+      <Chip href="/pedidos" formAction="/salvar">
+        Pedidos
+      </Chip>
+      {/* @ts-expect-error o ref do link é de `<a>`, não de `<button>` */}
+      <Chip href="/pedidos" ref={createRef<HTMLButtonElement>()}>
+        Pedidos
+      </Chip>
+      <Chip
+        href="/pedidos"
+        target="_blank"
+        rel="noopener"
+        download
+        ref={createRef<HTMLAnchorElement>()}
+      >
+        Pedidos
+      </Chip>
+      <Chip onClick={() => {}} form="filtros" ref={createRef<HTMLButtonElement>()}>
+        Pedidos
+      </Chip>
+      <Chip ref={createRef<HTMLSpanElement>()}>Estático</Chip>
     </>
   );
 }

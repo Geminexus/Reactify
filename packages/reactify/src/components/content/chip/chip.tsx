@@ -1,13 +1,14 @@
-import type { ComponentProps, MouseEvent, ReactNode, Ref } from "react";
+import { useId, type ComponentProps, type MouseEvent, type ReactNode, type Ref } from "react";
 
 import { cn } from "../../../lib/utils";
 import { resolvePartClass, type ClassNames, type StateAttribute } from "../../../lib/customization";
-import { useKit } from "../../../lib/kit-provider";
+import { useKit, type LinkRenderProps } from "../../../lib/kit-provider";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { IconSlot } from "../../../lib/icon-slot";
 import { withoutBreakpoints, type Responsive } from "../../../lib/breakpoints";
 import { useResponsiveClasses, type ResponsiveTables } from "../../../lib/responsive-classes";
 import { textOf } from "../../../lib/item-text";
+import { disabledReasonText } from "../../../lib/disabled-reason";
 import { KitIcon } from "../../../lib/kit-icon";
 import {
   surfaceProps,
@@ -17,6 +18,7 @@ import {
   type KitVariant,
 } from "../../../foundations/vocabulary";
 import { Button } from "../../actions/button/button";
+import { ButtonSiblings } from "../../actions/button/button-parts";
 import { useChipSizeClasses, type ChipSize } from "./chip-sizes";
 
 export type { ChipSize };
@@ -35,10 +37,7 @@ export interface ChipAppearance {
   loading?: boolean;
 }
 
-interface ChipBaseProps
-  extends Omit<ComponentProps<"span">, "children" | "color" | "onClick" | "ref">, KitCommonProps {
-  /** Ref da raiz (o `<span>`, o `<button>` do clicável ou o elemento do link). */
-  ref?: Ref<HTMLElement>;
+interface ChipBaseProps extends KitCommonProps {
   /** Papel: um tom do kit ou uma cor livre. Padrão: `neutral`. */
   color?: KitColor;
   /**
@@ -86,8 +85,16 @@ export interface ChipClassState {
   loading: boolean;
 }
 
+// As props nativas do elemento desenhado, sem as que o Chip define ou fixa.
+type ChipNativeProps<T extends "span" | "button" | "a"> = Omit<
+  ComponentProps<T>,
+  "children" | "color" | "onClick" | "ref" | "disabled" | "href" | "type"
+>;
+
 /** Chip estático: superfície sem ação; só o fechar é interativo. */
-type ChipStatic = {
+interface ChipStatic extends ChipNativeProps<"span"> {
+  /** Ref da raiz, o `<span>`. */
+  ref?: Ref<HTMLSpanElement>;
   /** Estilo da superfície. Padrão: `tonal`. `plain` só vale em chip clicável. */
   variant?: Exclude<ChipVariant, "plain">;
   onClick?: never;
@@ -103,44 +110,60 @@ type ChipStatic = {
   onClose?: () => void;
   /** Nome acessível do botão de fechar. Padrão: o texto do chip junto do `chipCloseNamed` das mensagens ("Remover Pedidos atrasados"); sem texto, o `chipClose` ("Remover"). */
   closeLabel?: string;
-};
+}
 
-/**
- * Chip clicável: `onClick` desenha um botão e `href`, o link do
- * `linkRenderer`. Não fecha (botão dentro de botão). No link, as props nativas
- * seguem para o `linkRenderer`, que as espalha no elemento.
- */
-type ChipClickable = {
+/** O que o chip clicável (botão ou link) tem em comum. */
+interface ChipClickableBase {
   /** Estilo da superfície. Padrão: `tonal`. */
   variant?: ChipVariant;
   closable?: never;
   onClose?: never;
   closeLabel?: never;
   /**
-   * Bloqueia o chip: o botão fica `disabled` (sem `onClick`) e o link vira um
-   * `<span aria-disabled>` sem destino.
+   * Bloqueia o chip: o botão não chama o `onClick` e o link vira um
+   * `<span role="link" aria-disabled>` sem destino. Texto não vazio é o
+   * motivo, como no `Button`: o chip segue focável, e o motivo abre num
+   * tooltip (mouse, foco e toque) e vira a descrição acessível. Com motivo, o
+   * Chip desenha um irmão `sr-only` (a descrição) ao lado da raiz.
    */
-  disabled?: boolean;
-} & (
-  | {
-      /** Chamado no clique, com o evento; desenha um botão. */
-      onClick: (event: MouseEvent<HTMLButtonElement>) => void;
-      href?: never;
-      /**
-       * Marcado (filtro ligado): `aria-pressed`, o ✓ antes do rótulo e a
-       * superfície `tonal` no `color`. `false` marca como solto (`aria-pressed="false"`).
-       */
-      selected?: boolean;
-    }
-  | {
-      /** Destino; desenha o link do `linkRenderer`. */
-      href: string;
-      onClick?: never;
-      selected?: never;
-    }
-);
+  disabled?: boolean | string;
+}
 
-export type ChipProps = ChipBaseProps & (ChipStatic | ChipClickable);
+/** Chip botão: `onClick` desenha um `<button type="button">`, com as props de `<button>`. */
+interface ChipButton extends ChipClickableBase, ChipNativeProps<"button"> {
+  /** Ref da raiz, o `<button>`. */
+  ref?: Ref<HTMLButtonElement>;
+  /** Sempre `button`: o chip não envia formulário. */
+  type?: "button";
+  /** Chamado no clique, com o evento; desenha um botão. */
+  onClick: (event: MouseEvent<HTMLButtonElement>) => void;
+  href?: never;
+  /**
+   * Marcado (filtro ligado): `aria-pressed`, o ✓ antes do rótulo e a
+   * superfície `tonal` no `color`. `false` marca como solto (`aria-pressed="false"`).
+   */
+  selected?: boolean;
+}
+
+/**
+ * Chip link: `href` desenha o link do `linkRenderer`, com as props de `<a>`
+ * (`target`, `rel`, `download`), que ele espalha no elemento.
+ */
+interface ChipLink extends ChipClickableBase, ChipNativeProps<"a"> {
+  /** Ref da raiz, o `<a>` do `linkRenderer` (o `<span>` quando desabilitado). */
+  ref?: Ref<HTMLAnchorElement>;
+  /** Destino; desenha o link do `linkRenderer`. */
+  href: string;
+  onClick?: never;
+  selected?: never;
+}
+
+/**
+ * As props do Chip, pela forma: estático (`<span>`), botão (`onClick`) ou
+ * link (`href`). Cada forma aceita as props nativas e o `ref` do elemento que
+ * desenha; uma prop de outro elemento não compila.
+ */
+export type ChipProps = ChipBaseProps & (ChipStatic | ChipButton | ChipLink);
 
 /** As partes do Chip que aceitam classe em `classNames`. */
 export const chipParts = ["prependIcon", "appendIcon", "label", "close"] as const;
@@ -398,7 +421,8 @@ export const chipResponsiveProps = ["density", "size"] as const;
  * sem fechar). `variant="stamp"` é o carimbo de estado; `loading` gira o
  * ícone. `plain` só existe no clicável, e os padrões do Chip não o aceitam.
  * O botão aceita `selected` (filtro ligado, com ✓ e `aria-pressed`); o
- * clicável aceita `disabled`. Para um grupo de filtros, use o `ChipGroup`.
+ * clicável aceita `disabled`, com o motivo em texto como no `Button`. Para um
+ * grupo de filtros, use o `ChipGroup`.
  *
  * Numa linha, é pílula. Sem espaço, o rótulo quebra e a pílula vira cantos
  * de cartão; o texto nunca é cortado. Os ícones ficam centrados na primeira
@@ -435,13 +459,17 @@ export function Chip(allProps: ChipProps) {
     onClick,
     href,
     selected,
-    disabled = false,
+    disabled: disabledValue = false,
     children,
     className,
     classNames,
     variant: _variant,
+    "aria-describedby": describedBy,
     ...rest
   } = defaults;
+  const disabled = Boolean(disabledValue);
+  const reason = disabledReasonText(disabledValue);
+  const reasonId = useId();
   const accepted = chipResponsiveProps;
   const variant: ChipVariant =
     withoutBreakpoints(allProps.variant ?? defaults.variant, "Chip.variant", accepted) ?? "tonal";
@@ -520,6 +548,10 @@ export function Chip(allProps: ChipProps) {
   );
   const common = {
     ...rest,
+    // Com motivo, a descrição do motivo soma à de quem usa.
+    "aria-describedby":
+      [describedBy, reason === undefined ? undefined : reasonId].filter(Boolean).join(" ") ||
+      undefined,
     "data-slot": "chip",
     "data-variant": variant,
     "data-color": color,
@@ -533,38 +565,60 @@ export function Chip(allProps: ChipProps) {
     "data-disabled": disabled || undefined,
     "data-loading": loading || undefined,
   };
-  if (onClick !== undefined) {
+  const root = chipRoot();
+  if (reason === undefined) return root;
+  // O motivo, como no `Button`: tooltip (mouse, foco e toque) e descrição `sr-only`.
+  return <ButtonSiblings button={root} reason={reason} reasonId={reasonId} />;
+
+  // A raiz pela forma. Cada forma recebe as props nativas do próprio elemento
+  // (o tipo `ChipProps` já as separa; aqui o `rest` é a união das três).
+  function chipRoot() {
+    if (onClick !== undefined) {
+      return (
+        // `aria-pressed` antes do `common`: dentro do `ChipGroup`, o do grupo vale.
+        <button
+          type="button"
+          aria-pressed={selected}
+          {...(common as ComponentProps<"button">)}
+          {...marks}
+          // Com motivo, segue focável (`aria-disabled`): o motivo abre no
+          // teclado, e o clique não chega ao `onClick`.
+          disabled={disabled && reason === undefined}
+          aria-disabled={reason === undefined ? undefined : true}
+          onClick={disabled ? undefined : onClick}
+        >
+          {content}
+        </button>
+      );
+    }
+    if (href !== undefined && disabled) {
+      // Link desabilitado: sem `href` (não navega), mas o papel fica (WAI-ARIA);
+      // com motivo, segue na ordem do Tab para o motivo abrir no teclado.
+      return (
+        <span
+          role="link"
+          aria-disabled="true"
+          tabIndex={reason === undefined ? undefined : 0}
+          {...(common as ComponentProps<"span">)}
+          {...marks}
+        >
+          {content}
+        </span>
+      );
+    }
+    // O link só pode estar em andamento (sem `selected`, e o desabilitado é o
+    // `span` acima); as props do `linkRenderer` levam a marca em texto.
+    if (href !== undefined) {
+      // O `ref` vai junto nas props (o tipo do `LinkRenderProps` não o lista).
+      return renderLink(href, content, {
+        ...(common as LinkRenderProps),
+        "data-loading": loading ? "" : undefined,
+      });
+    }
     return (
-      // `aria-pressed` antes do `common`: dentro do `ChipGroup`, o do grupo vale.
-      <button
-        type="button"
-        aria-pressed={selected}
-        {...common}
-        ref={common.ref as Ref<HTMLButtonElement> | undefined}
-        {...marks}
-        disabled={disabled}
-        onClick={onClick}
-      >
-        {content}
-      </button>
-    );
-  }
-  if (href !== undefined && disabled) {
-    // Link desabilitado: sem `href` (não navega), mas o papel fica (WAI-ARIA).
-    return (
-      <span role="link" aria-disabled="true" {...common} {...marks}>
+      <span {...(common as ComponentProps<"span">)} {...marks}>
         {content}
       </span>
     );
   }
-  // O link só pode estar em andamento (sem `selected`, e o desabilitado é o
-  // `span` acima); as props do `linkRenderer` levam a marca em texto.
-  if (href !== undefined) {
-    return renderLink(href, content, { ...common, "data-loading": loading ? "" : undefined });
-  }
-  return (
-    <span {...common} {...marks}>
-      {content}
-    </span>
-  );
 }

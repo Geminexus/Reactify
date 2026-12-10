@@ -29,8 +29,13 @@ const categorias = [
   { id: "acessorios", nome: "Acessórios", icone: <BackpackIcon aria-hidden /> },
   { id: "moveis", nome: "Móveis", icone: <ArmchairIcon aria-hidden /> },
   { id: "roupas", nome: "Roupa de cama e banho", icone: <ShirtIcon aria-hidden /> },
-  // Sem produto no estoque: o item não se marca e fica fora das setas do teclado.
-  { id: "brinquedos", nome: "Brinquedos", icone: <ToyBrickIcon aria-hidden />, esgotada: true },
+  // Sem produto no estoque: o item não se marca, e o chip mostra o motivo.
+  {
+    id: "brinquedos",
+    nome: "Brinquedos",
+    icone: <ToyBrickIcon aria-hidden />,
+    esgotada: "Sem estoque até a próxima entrega",
+  },
 ];
 
 export default function CategoriasDaLoja() {
@@ -60,8 +65,8 @@ export default function CategoriasDaLoja() {
             {({ selected, select, disabled }) => (
               <Chip
                 selected={selected}
-                // O `Chip` não mostra o motivo: com ou sem ele, desabilita.
-                disabled={disabled !== false}
+                // O motivo (texto) abre num tooltip; `true` só desabilita.
+                disabled={disabled}
                 prependIcon={c.icone}
                 onClick={select}
               >
