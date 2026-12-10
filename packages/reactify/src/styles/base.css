@@ -1,0 +1,84 @@
+/*
+ * Camada base opcional: os elementos HTML sem classe saem nos papéis do tema.
+ *
+ * Depois do `theme.css`, o app importa esta folha (`styles/base.css`) no CSS
+ * de entrada.
+ *
+ * - Especificidade zero (`:where`): a classe do app e o papel de uma peça do
+ *   kit vencem. As peças do kit não mudam.
+ * - Sem cor no `p` e no `small`: a tinta apagada falha AA sobre o fundo de
+ *   estado; quem quer o texto secundário põe `text-muted-foreground`.
+ * - O elemento com um papel sem peso (`h2.text-meta`) fica com o peso do
+ *   elemento.
+ * - `mark` é destaque visual: o que importa ao leitor de tela vai em palavras.
+ *   No modo de cores forçadas, o sistema troca o fundo.
+ */
+@layer base {
+  :where(h1) {
+    font-family: var(--text-display--font-family, var(--font-display));
+    font-size: var(--text-display);
+    line-height: var(--text-display--line-height);
+    font-weight: var(--text-display--font-weight);
+    letter-spacing: var(--text-display--letter-spacing);
+    text-transform: var(--text-display--text-transform);
+    text-wrap: balance;
+  }
+  :where(h2) {
+    font-family: var(--text-heading--font-family, var(--font-display));
+    font-size: var(--text-heading);
+    line-height: var(--text-heading--line-height);
+    font-weight: var(--text-heading--font-weight);
+    letter-spacing: var(--text-heading--letter-spacing);
+    text-transform: var(--text-heading--text-transform);
+    text-wrap: balance;
+  }
+  :where(h3) {
+    font-size: var(--text-title);
+    line-height: var(--text-title--line-height);
+    font-weight: var(--text-title--font-weight);
+    text-transform: var(--text-title--text-transform);
+    text-wrap: balance;
+  }
+  :where(p) {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    text-transform: var(--text-body--text-transform);
+    text-wrap: pretty;
+  }
+  :where(small) {
+    font-size: var(--text-meta);
+    line-height: var(--text-meta--line-height);
+    text-transform: var(--text-meta--text-transform);
+  }
+  :where(code, kbd, samp, pre) {
+    font-family: var(--text-code--font-family, var(--font-mono));
+  }
+  :where(:not(pre) > code) {
+    font-size: 0.875em;
+    background-color: var(--color-muted);
+    border-radius: var(--radius-xs);
+    padding: 0.0625em 0.25em;
+  }
+  :where(mark) {
+    background-color: var(--color-text-highlight);
+    color: var(--color-text-highlight-foreground);
+    border-radius: var(--radius-xs);
+    padding-inline: 0.125em;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  :where(a:not([class])) {
+    color: var(--link);
+    text-decoration-line: underline;
+    text-decoration-color: var(--link-decoration);
+    text-decoration-thickness: 1px;
+    text-underline-offset: var(--spacing);
+  }
+  :where(a:not([class])):hover {
+    text-decoration-thickness: 2px;
+  }
+  :where(a:not([class])):focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+}
