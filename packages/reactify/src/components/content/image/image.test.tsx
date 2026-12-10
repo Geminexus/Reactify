@@ -1,11 +1,31 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import type { ReactElement } from "react";
+import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
 import { Image } from "./image";
 
 const photo = "/fotos/caneca.jpg";
+
+// Desenha no servidor e hidrata no cliente; a limpeza fica no `afterEach`.
+const hydrated: Array<() => void> = [];
+async function hydrate(element: ReactElement) {
+  const container = document.createElement("div");
+  container.innerHTML = renderToString(element);
+  document.body.append(container);
+  let root: Root | undefined;
+  await act(async () => {
+    root = hydrateRoot(container, element);
+  });
+  await act(async () => {});
+  hydrated.push(() => {
+    act(() => root?.unmount());
+    container.remove();
+  });
+  return container;
+}
 
 function imgOf(container: HTMLElement) {
   return container.querySelector("img") as HTMLImageElement;
@@ -14,6 +34,7 @@ function imgOf(container: HTMLElement) {
 describe("Image", () => {
   const originalDecode = HTMLImageElement.prototype.decode;
   afterEach(() => {
+    for (const cleanup of hydrated.splice(0)) cleanup();
     vi.restoreAllMocks();
     HTMLImageElement.prototype.decode = originalDecode;
   });
@@ -69,6 +90,42 @@ describe("Image", () => {
     expect(html).toContain("<img");
   });
 
+  it("a imagem eager que ainda baixa na hidratação não some (nunca passa por data-loading)", async () => {
+    // O jsdom dispara o `load` logo depois: o histórico do estado mostra se a
+    // imagem passou por `loading` (transparente) no caminho.
+    const seen: boolean[] = [];
+    const container = await hydrate(
+      <Image
+        src={photo}
+        alt="Coleção de outono"
+        loading="eager"
+        fetchPriority="high"
+        classNames={{
+          image: ({ loading }) => {
+            seen.push(loading);
+            return undefined;
+          },
+        }}
+      />,
+    );
+
+    expect(imgOf(container)).toBeInTheDocument();
+    expect(seen).not.toContain(true);
+    expect(container.firstElementChild).not.toHaveAttribute("data-loading");
+  });
+
+  it("a imagem lazy do HTML do servidor também não some ao hidratar", async () => {
+    const container = await hydrate(<Image src={photo} alt="Caneca 350 ml" aspect="square" />);
+
+    expect(container.firstElementChild).not.toHaveAttribute("data-loading");
+  });
+
+  it("montada no cliente com eager, entra sem esperar (sem data-loading)", () => {
+    const { container } = render(<Image src={photo} alt="" loading="eager" />);
+
+    expect(container.firstElementChild).not.toHaveAttribute("data-loading");
+  });
+
   it("lê o erro que chegou antes da hidratação (complete, sem naturalWidth, decode falha)", async () => {
     vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockReturnValue(true);
     vi.spyOn(HTMLImageElement.prototype, "naturalWidth", "get").mockReturnValue(0);
@@ -88,7 +145,8 @@ describe("Image", () => {
     const { container } = render(<Image src="/logos/loja.svg" alt="Loja" />);
 
     await waitFor(() => expect(decode).toHaveBeenCalled());
-    await Promise.resolve();
+    // Deixa a promessa do `decode` assentar antes de olhar o estado.
+    await act(async () => {});
     expect(container.firstElementChild).not.toHaveAttribute("data-error");
     expect(imgOf(container)).toBeInTheDocument();
   });

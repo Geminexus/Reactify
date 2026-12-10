@@ -3,6 +3,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type ComponentProps,
   type CSSProperties,
   type ReactNode,
@@ -200,15 +201,28 @@ export function Image(allProps: ImageProps) {
   // sem esperar a hidratação.
   const status = !hasSource ? "error" : result?.key === sourceKey ? result.status : "pending";
 
-  // Antes da pintura, o efeito decide: a imagem que ainda carrega no cliente
-  // fica `loading` (e entra suave); a que já chegou (cache, HTML do servidor)
-  // fica `loaded` ou `error`. SVG só com `viewBox` tem `naturalWidth` 0 mesmo
-  // carregado: o `decode()` confirma antes de marcar erro.
+  const imageLoading = loading ?? slotProps?.image?.loading ?? "lazy";
+  // Falso na hidratação (o instantâneo do servidor) e verdadeiro na montagem
+  // no cliente. Guardado na primeira renderização: é o modo da montagem.
+  const onClient = useSyncExternalStore(subscribeNothing, isClient, isServer);
+  const mountedOnClient = useRef(onClient);
+  const firstSourceKey = useRef(sourceKey);
+  // Só entra suave a imagem que o cliente pediu (montagem depois da
+  // hidratação, ou fonte trocada) e que não é `eager`: a do HTML do servidor,
+  // que talvez já apareça em parte, e a do topo (LCP) nunca somem.
+  const fades =
+    imageLoading !== "eager" && (mountedOnClient.current || sourceKey !== firstSourceKey.current);
+
+  // Antes da pintura, o efeito decide: a imagem que ainda carrega fica
+  // `loading` (só quando `fades`; senão segue neutra até o `load`); a que já
+  // chegou (cache, HTML do servidor) fica `loaded` ou `error`. SVG só com
+  // `viewBox` tem `naturalWidth` 0 mesmo carregado: o `decode()` confirma
+  // antes de marcar erro.
   useLayoutEffect(() => {
     const node = imgRef.current;
     if (!node) return;
     if (!node.complete) {
-      setResult({ key: sourceKey, status: "loading" });
+      if (fades) setResult({ key: sourceKey, status: "loading" });
       return;
     }
     if (node.naturalWidth > 0) {
@@ -228,6 +242,8 @@ export function Image(allProps: ImageProps) {
     return () => {
       current = false;
     };
+    // `fades` só importa na montagem e na troca de fonte, que já mudam a chave.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sourceKey]);
 
   const { ref: slotRef, ...imageSlot } = slotProps?.image ?? {};
@@ -277,7 +293,7 @@ export function Image(allProps: ImageProps) {
           width={width}
           height={height}
           alt={alt}
-          loading={loading ?? imageSlot.loading ?? "lazy"}
+          loading={imageLoading}
           decoding={decoding ?? imageSlot.decoding ?? "async"}
           fetchPriority={fetchPriority ?? imageSlot.fetchPriority}
           crossOrigin={crossOrigin ?? imageSlot.crossOrigin}
@@ -304,6 +320,18 @@ export function Image(allProps: ImageProps) {
       )}
     </span>
   );
+}
+
+// O instantâneo de "estou no cliente" para o `useSyncExternalStore`: nada a
+// assinar, verdadeiro no cliente e falso no servidor e na hidratação.
+function subscribeNothing() {
+  return () => {};
+}
+function isClient() {
+  return true;
+}
+function isServer() {
+  return false;
 }
 
 // A proporção de `width` e `height` em número (os dois, maiores que zero).
