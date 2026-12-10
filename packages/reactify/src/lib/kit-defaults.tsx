@@ -275,11 +275,12 @@ export interface KitComponentDefaults {
    * para as subpeças do diálogo (`dialog`, `stepper`, os botões) e do
    * formulário de dentro, que também lê o `slotProps` da chave `FormBuilder`.
    */
-  Highlight: PickDefaults<HighlightProps, "className" | "classNames">;
   FormDialog: PickDefaults<
     FormDialogProps<z.ZodObject>,
     "confirmOnClose" | "size" | "validateOn" | "className" | "classNames"
   >;
+  /** O `className` e o `classNames` (a parte `mark`) do `Highlight`. */
+  Highlight: PickDefaults<HighlightProps, "className" | "classNames">;
   List: PickDefaults<
     ListProps<never>,
     | "density"
@@ -584,8 +585,8 @@ const valueKeys: ValueKeys = {
   },
   FileField: {},
   FormBuilder: { validateOn: false },
-  Highlight: {},
   FormDialog: { confirmOnClose: false, size: false, validateOn: false },
+  Highlight: {},
   List: { density: true, columns: false, empty: false, mediaSize: false, mediaFrame: false },
   ListItem: { density: true },
   Markdown: { externalLinks: false },
