@@ -201,7 +201,7 @@ export const queryStateStates = [
     part: "state",
     attr: "data-frame",
     values: ["none", "solid", "dashed"],
-    when: "A moldura em vigor do quadro do vazio e do erro (ver `EmptyState.frame`). Não sai no erro com o dado antigo em tela (o aviso não é quadro) nem no estado desenhado por slot.",
+    when: "A moldura em vigor do quadro do vazio e do erro (ver `EmptyState.frame`). Não sai no erro com o dado antigo em tela (o aviso não é quadro) nem no invólucro do estado desenhado por slot.",
   },
 ] as const satisfies readonly StateAttribute<QueryStatePart>[];
 
@@ -399,12 +399,21 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
   // O `hide` à parte: vai à raiz de cada estado e, no estado desenhado por
   // slot (que não recebe `className`), a um invólucro.
   const hidden = useHideFromDefaults("QueryState", allProps.hide);
+  // O `slotProps.action` da chave `EmptyState` vale também no botão do aviso
+  // com o dado em tela, que não passa pelo `EmptyState`.
+  const { slotProps: emptyStateSlotProps } = useKitDefaults(
+    "EmptyState",
+    {} as Pick<EmptyStateProps, "slotProps">,
+  );
   const className = cn(ownClassName, hidden) || undefined;
   const bySlot = (slot: unknown, status: QueryStateStatus, node: ReactNode, kind?: ErrorKind) =>
     withSlotRoot(slot, hidden, native, status, node, kind);
+  // As props nativas vão a uma raiz só: com slot, ao invólucro do slot (o
+  // `withSlotRoot`), e não ao padrão que o slot devolva pelo `renderDefault`.
+  const nativeFor = (slot: unknown): RootProps => (slot === undefined ? native : {});
   // A raiz de cada estado: as props nativas, o `data-slot` e o estado.
-  const root = (status: QueryStateStatus) =>
-    ({ ...native, "data-slot": "query-state", "data-status": status }) as RootProps;
+  const root = (status: QueryStateStatus, slot?: unknown) =>
+    ({ ...nativeFor(slot), "data-slot": "query-state", "data-status": status }) as RootProps;
   // O quadro do vazio e do erro: a moldura e o nível do título passam ao EmptyState.
   const stateProps = {
     frame,
@@ -438,13 +447,17 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
       <>
         {renderSlot(loadingSlot, {}, () => {
           if (skeleton === undefined) {
-            return <DefaultSkeleton {...root("pending")} className={className} />;
+            return <DefaultSkeleton {...root("pending", loadingSlot)} className={className} />;
           }
           // O esqueleto do kit é a raiz: fica com o `data-slot` e o `data-preset`
           // dele, sem o `data-status` (o carregando é o próprio esqueleto).
           if (isSkeletonPreset(skeleton)) {
             return (
-              <Skeleton {...skeleton} {...native} className={cn(className, skeleton.className)} />
+              <Skeleton
+                {...skeleton}
+                {...nativeFor(loadingSlot)}
+                className={cn(className, skeleton.className)}
+              />
             );
           }
           // `null` e `false` pedem sem esqueleto: nada é desenhado.
@@ -452,12 +465,16 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
           // O `<Skeleton preset>` do kit já anuncia: embrulhar daria duas regiões.
           if (isPresetElement(skeleton)) {
             return cloneElement(skeleton, {
-              ...native,
+              ...nativeFor(loadingSlot),
               className: cn(className, skeleton.props.className),
             } as Partial<SkeletonProps>);
           }
           return (
-            <LoadingRegion {...root("pending")} hideContent={false} className={className}>
+            <LoadingRegion
+              {...root("pending", loadingSlot)}
+              hideContent={false}
+              className={className}
+            >
               {skeleton}
             </LoadingRegion>
           );
@@ -505,9 +522,11 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
             {action && (
               <ActionButton
                 action={action}
-                {...errorActionLook}
+                variant={errorActionLook.variant}
+                color={action.destructive ? "destructive" : errorActionLook.color}
                 size="sm"
                 className={cn("mt-2", classNames?.action)}
+                buttonProps={emptyStateSlotProps?.action}
               />
             )}
           </Alert>
@@ -516,9 +535,10 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
       );
     }
     const statusName = forbidden ? "forbidden" : "error";
+    const stateSlot = forbidden ? slots?.forbidden : slots?.error;
     const view = () => (
       <EmptyStateView
-        {...root(statusName)}
+        {...root(statusName, stateSlot)}
         {...stateProps}
         rootSlot="query-state"
         actionLook={errorActionLook}
@@ -564,7 +584,7 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
       "empty",
       renderSlot(slots?.empty, { config }, () => (
         <EmptyStateView
-          {...root("empty")}
+          {...root("empty", slots?.empty)}
           {...stateProps}
           {...config}
           rootSlot="query-state"

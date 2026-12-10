@@ -741,3 +741,59 @@ describe("QueryState fix 1", () => {
     expect(login.getAttribute("data-color")).toBe(retry.getAttribute("data-color"));
   });
 });
+
+describe("QueryState fix 2", () => {
+  it("a ação destrutiva do app no erro fica na cor destrutiva", () => {
+    render(
+      <QueryState
+        query={{ status: "error", error: { status: 500 } }}
+        error={{ action: { label: "Descartar rascunho", destructive: true, onSelect: vi.fn() } }}
+      >
+        {() => null}
+      </QueryState>,
+    );
+    expect(screen.getByRole("button", { name: "Descartar rascunho" })).toHaveAttribute(
+      "data-color",
+      "destructive",
+    );
+  });
+
+  it("o slotProps.action do EmptyState chega ao botão do aviso com dado em tela", () => {
+    render(
+      <KitDefaults value={{ EmptyState: { slotProps: { action: { color: "primary" } } } }}>
+        <QueryState
+          query={{ status: "error", error: { status: 503 }, data: ["PED-1"], refetch: vi.fn() }}
+        >
+          {(ids) => <p>{ids[0]}</p>}
+        </QueryState>
+      </KitDefaults>,
+    );
+    expect(screen.getByRole("button", { name: "Tentar de novo" })).toHaveAttribute(
+      "data-color",
+      "primary",
+    );
+  });
+
+  it("slot que devolve o padrão não repete as props nativas", () => {
+    const { container } = render(
+      <>
+        <QueryState
+          id="erro-pedidos"
+          query={{ status: "error", error: { status: 500 } }}
+          slots={{ error: (_vars, renderDefault) => renderDefault() }}
+        >
+          {() => null}
+        </QueryState>
+        <QueryState
+          id="vazio-pedidos"
+          query={{ status: "success", data: [] as string[] }}
+          slots={{ empty: (_vars, renderDefault) => renderDefault() }}
+        >
+          {() => null}
+        </QueryState>
+      </>,
+    );
+    expect(container.querySelectorAll("#erro-pedidos")).toHaveLength(1);
+    expect(container.querySelectorAll("#vazio-pedidos")).toHaveLength(1);
+  });
+});

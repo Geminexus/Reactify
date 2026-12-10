@@ -53,17 +53,22 @@ export function EmptyStateView({ rootSlot, actionLook, ...allProps }: EmptyState
   const frame = ownFrame ?? (insideCard ? "none" : "solid");
   const Title = headingLevel ? headingTag(headingLevel) : "div";
   const showAction = action !== undefined && action.show !== false;
-  const look = actionLook ?? {
-    variant: "flat",
-    color: action?.destructive ? "destructive" : "primary",
-  };
+  // A ação destrutiva fica na cor destrutiva com qualquer estilo de base.
+  const look = {
+    variant: actionLook?.variant ?? "flat",
+    color: action?.destructive ? "destructive" : (actionLook?.color ?? "primary"),
+  } as const;
   return (
     <div
       {...native}
       data-slot={rootSlot}
       data-frame={frame}
       className={cn(
-        "@container motion-fade-in w-full min-w-0 rounded-xl",
+        // Cresce e centraliza no pai flex em coluna, como o `Empty` do
+        // primitivo. Contêiner não tem largura de conteúdo: num pai que
+        // encolhe ao conteúdo, o mínimo é 16rem (ou a largura do contêiner
+        // de fora, se menor), para o vazio não ir a largura 0.
+        "@container motion-fade-in flex w-full min-w-[min(16rem,100cqi)] flex-1 flex-col rounded-xl",
         frameClass[frame].root,
         className,
       )}

@@ -117,3 +117,12 @@ describe("EmptyState fix 1", () => {
     expect(screen.getByTestId("raiz").querySelector("[data-slot=empty-state-title]")).toBeNull();
   });
 });
+
+describe("EmptyState fix 2", () => {
+  it("a raiz cresce no pai flex em coluna e centraliza o corpo", () => {
+    render(<EmptyState data-testid="raiz" title="Nenhuma entrega" />);
+    const root = screen.getByTestId("raiz");
+    expect(root).toHaveClass("flex", "flex-1", "flex-col");
+    expect(root.querySelector("[data-slot=empty-state-body]")).toHaveClass("flex-1");
+  });
+});
