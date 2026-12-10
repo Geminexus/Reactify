@@ -10,6 +10,15 @@ const defaults: KitDefaults = {
   // da densidade confortável do app (ver `theme.css`).
   Button: { rounded: "full", size: "lg", className: "md:h-(--density-comfortable-field-height)" },
   Field: { rounded: "full", density: "comfortable" },
+  // Alternador em pílula, com o marcado preenchido na marca, como o botão
+  // Entrar. O trilho não segue o `rounded` no kit: vai pela classe.
+  ButtonToggle: {
+    rounded: "full",
+    classNames: {
+      track: "rounded-full",
+      item: "data-pressed:bg-primary data-pressed:text-primary-foreground data-pressed:shadow-none data-pressed:hover:bg-primary/90",
+    },
+  },
   // Menu: item em pílula e semibold, como o protótipo (o kit não tem `rounded` no
   // item), e categoria menor, mais apagada que o texto de apoio (75% do tom),
   // com mais ar acima e menos abaixo.
@@ -17,6 +26,8 @@ const defaults: KitDefaults = {
     classNames: {
       item: "rounded-full font-semibold",
       sectionLabel: "pt-2 pb-0 text-muted-foreground/75",
+      // Rodapé sem o fio de cima.
+      footer: "border-t-0",
     },
   },
 };

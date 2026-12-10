@@ -21,7 +21,7 @@
   --text-display--font-weight: 400;
 
   /* Drawer do menu um pouco mais larga que os 16rem do kit. */
-  --drawer-width: 17rem;
+  --drawer-width: 18rem;
 
   /* Texto de interface (menu, botão, campo) e de leitura um degrau acima do
      kit: 15 e 16px antes da escala, como o protótipo. */
