@@ -117,6 +117,9 @@ export const enUSMessages: KitMessages = {
   searchPlaceholder: "Type to search",
   searching: "Searching…",
   searchError: "Could not search. Type again to retry.",
+  searchNoSuggestions: (text) => `No suggestions. Press Enter to search for “${text}”.`,
+  suggestionCount: (count, rawCount) =>
+    formatPlural(rawCount, { one: `${count} suggestion`, other: `${count} suggestions` }, "en-US"),
   nothingFound: "Nothing found.",
   createOption: (text) => `Create “${text}”`,
   removeOption: (label) => `Remove ${label}`,

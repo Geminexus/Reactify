@@ -29,6 +29,7 @@ import type { ChipProps, ChipVariant } from "../components/content/chip/chip";
 import type { ChipGroupProps } from "../components/content/chip/chip-group";
 import type { CodeBlockProps } from "../components/content/code-block/code-block";
 import type { MarkdownProps } from "../components/content/markdown/markdown";
+import type { HighlightProps } from "../components/content/highlight/highlight";
 import type { TruncatedTextProps } from "../components/content/truncated-text/truncated-text";
 import type { DataTableProps } from "../components/data/data-table/data-table";
 import type { ListProps } from "../components/data/list/list";
@@ -274,6 +275,7 @@ export interface KitComponentDefaults {
    * para as subpeças do diálogo (`dialog`, `stepper`, os botões) e do
    * formulário de dentro, que também lê o `slotProps` da chave `FormBuilder`.
    */
+  Highlight: PickDefaults<HighlightProps, "className" | "classNames">;
   FormDialog: PickDefaults<
     FormDialogProps<z.ZodObject>,
     "confirmOnClose" | "size" | "validateOn" | "className" | "classNames"
@@ -582,6 +584,7 @@ const valueKeys: ValueKeys = {
   },
   FileField: {},
   FormBuilder: { validateOn: false },
+  Highlight: {},
   FormDialog: { confirmOnClose: false, size: false, validateOn: false },
   List: { density: true, columns: false, empty: false, mediaSize: false, mediaFrame: false },
   ListItem: { density: true },
