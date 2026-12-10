@@ -8,9 +8,10 @@
  * `--text-<papel>--text-transform`, `--text-<papel>--font-variant-numeric`) e
  * esta folha os aplica, na camada base, a quem tem a classe do papel
  * (`--text-heading--font-variant-numeric: tabular-nums` dá o código de cartaz
- * com algarismos de mesma largura). O `count` já vem com `tabular-nums`. A família padrão de `display`, `heading` e `code`
- * é o fallback do `var()` (`var(--font-display)`, `var(--font-mono)`), lido no
- * próprio elemento: o `--font-display` trocado num contêiner chega ao título.
+ * com algarismos de mesma largura). O `count` já vem com `tabular-nums`. A
+ * família padrão de `display`, `heading` e `code` é o fallback do `var()`
+ * (`var(--font-display)`, `var(--font-mono)`), lido no próprio elemento: o
+ * `--font-display` trocado num contêiner chega ao título.
  *
  * - Token não declarado é inofensivo: o `var()` vazio torna a declaração
  *   inválida no valor computado, que vira `unset` e, nessas propriedades,

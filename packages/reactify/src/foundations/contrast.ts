@@ -10,6 +10,7 @@
 
 import {
   mutedBadgePairs,
+  raisedSurfacePairs,
   progressPairs,
   selectedRowPairs,
   toastIconPairs,
@@ -40,10 +41,12 @@ export const kitThemeTokens = [
   "primary-foreground",
   "secondary",
   "secondary-foreground",
+  "secondary-raised",
   "muted",
   "muted-foreground",
   "accent",
   "accent-foreground",
+  "accent-raised",
   "destructive",
   "destructive-foreground",
   "brand",
@@ -395,6 +398,7 @@ export const CONTRAST_PAIRS: ReadonlyArray<ContrastPair> = [
     bgTint: { light: 0.15, dark: 0.25 },
   },
   ...mutedBadgePairs,
+  ...raisedSurfacePairs,
   ...toastIconPairs,
   ...progressPairs,
   ...selectedRowPairs,

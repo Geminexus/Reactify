@@ -39,6 +39,7 @@
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary-raised: var(--secondary-raised);
+  --color-accent-raised: var(--accent-raised);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-skeleton: var(--skeleton);
@@ -285,7 +286,8 @@
   --secondary-foreground: var(--foreground);
   /* O tonal neutro um degrau acima, para o que fica sobre uma superfície
      tonal: dentro do `Card` tonal, o `--secondary` dos filhos vira este, e o
-     chip e o avatar tonais não somem no fundo do cartão. */
+     chip e o avatar tonais não somem no fundo do cartão. O `--accent-raised`
+     é o hover deles lá dentro, um degrau além. */
   --secondary-raised: oklch(
     from var(--neutral) 0.9 min(calc(c / 0.1962 * 0.018), 0.018) calc(h - 10.42)
   );
@@ -300,6 +302,9 @@
      neutro), no mesmo esquema de croma e matiz dos neutros. */
   --accent: oklch(from var(--brand) 0.925 min(calc(c / 0.1962 * 0.02), 0.02) calc(h - 10.42));
   --accent-foreground: var(--foreground);
+  --accent-raised: oklch(
+    from var(--brand) 0.87 min(calc(c / 0.1962 * 0.024), 0.024) calc(h - 10.42)
+  );
   /* Erro e ação destrutiva: tijolo, outro tom que não o da primária; sempre
      com ícone e texto. */
   --destructive: oklch(0.5 0.17 40);
@@ -427,6 +432,7 @@
   --skeleton: color-mix(in oklch, var(--foreground) 12%, transparent);
   --accent: oklch(from var(--brand) 0.3 min(calc(c / 0.1962 * 0.045), 0.045) calc(h + 2.58));
   --accent-foreground: var(--foreground);
+  --accent-raised: oklch(from var(--brand) 0.39 min(calc(c / 0.1962 * 0.05), 0.05) calc(h + 2.58));
   --destructive: oklch(0.72 0.15 40);
   --destructive-foreground: oklch(0.165 0.004 60);
   --border: oklch(from var(--neutral) 0.33 min(calc(c / 0.1962 * 0.04), 0.04) calc(h + 2.58));
