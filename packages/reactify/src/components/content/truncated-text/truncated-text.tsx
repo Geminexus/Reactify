@@ -9,19 +9,17 @@ import {
 } from "react";
 
 import { cn } from "../../../lib/utils";
+import { TooltipGroupContext, useTooltipDelay } from "../../overlay/tooltip/tooltip-group";
+import { useIsClipped } from "./use-is-clipped";
 import { mergeSlotProps, type ClassNames, type SlotProps } from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
-import { useElementMeasure } from "../../../lib/resize-store";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "../../../primitives/tooltip";
-
-/** Atraso dos tooltips de texto cortado, igual ao do `Tooltip` do kit. */
-const DELAY_MS = 300;
 
 const GroupContext = createContext(false);
 
@@ -31,25 +29,13 @@ const GroupContext = createContext(false);
  * cada `TruncatedText` traz o próprio provider.
  */
 export function TruncatedTextGroup({ children }: { children: ReactNode }) {
+  const delay = useTooltipDelay();
   return (
-    <TooltipProvider delay={DELAY_MS}>
+    <TooltipProvider delay={delay}>
       <GroupContext.Provider value>{children}</GroupContext.Provider>
     </TooltipProvider>
   );
 }
-
-/**
- * O elemento está cortado (o texto não cabe)? A medida acompanha a largura,
- * para a troca de layout (tabela ↔ cartão, girar o celular) mudar o corte.
- */
-export function useIsClipped(element: HTMLElement | null, content: unknown): boolean {
-  // Pelo observer compartilhado do kit: uma tabela cheia de células cortadas
-  // não cria um observer por célula.
-  return useElementMeasure(element, measureClipped, false, [content]);
-}
-
-const measureClipped = (element: Element) =>
-  element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight;
 
 /**
  * A subpeça do kit que o texto desenha, para o `slotProps`. Soma às props do
@@ -133,7 +119,12 @@ export function TruncatedText(allProps: TruncatedTextProps) {
     style,
     ...rest
   } = useKitDefaults("TruncatedText", allProps);
-  const grouped = useContext(GroupContext);
+  // Dentro do grupo de dicas do kit (ou de um `TruncatedTextGroup`) não monta
+  // provider próprio; fora, o atraso é o do `Tooltip.delay`.
+  const inTruncatedGroup = useContext(GroupContext);
+  const inTooltipGroup = useContext(TooltipGroupContext) !== null;
+  const grouped = inTruncatedGroup || inTooltipGroup;
+  const delay = useTooltipDelay();
   const [element, setElement] = useState<HTMLElement | null>(null);
   const lines = Number.isInteger(linesProp) && linesProp >= 1 ? linesProp : 1;
   // Mudar o texto ou o número de linhas muda o corte: os dois entram na medida.
@@ -190,5 +181,5 @@ export function TruncatedText(allProps: TruncatedTextProps) {
     </Tooltip>
   );
 
-  return grouped ? tooltip : <TooltipProvider delay={DELAY_MS}>{tooltip}</TooltipProvider>;
+  return grouped ? tooltip : <TooltipProvider delay={delay}>{tooltip}</TooltipProvider>;
 }

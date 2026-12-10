@@ -29,6 +29,13 @@ export interface ToasterProps extends Omit<SonnerToasterProps, "position"> {
   offset?: SonnerToasterProps["offset"];
   /** Como `offset`, para telas abaixo de 600px. Padrão: 16px. */
   mobileOffset?: SonnerToasterProps["mobileOffset"];
+  /**
+   * Tempo na tela do toast com `action`, em ms: o maior entre este e o
+   * `duration`. Padrão 8000. O `duration` da chamada sempre vence.
+   *
+   * @example <KitProvider toaster={{ actionDuration: 10000 }}>
+   */
+  actionDuration?: number;
 }
 
 // O que cobre cada borda quando não há casca publicando as variáveis.

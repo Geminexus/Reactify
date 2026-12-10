@@ -303,6 +303,42 @@ describe("Toast: tom neutro, tempo e onClose", () => {
     expect(onShortClose).toHaveBeenCalledWith("timeout");
   });
 
+  it("actionDuration do Toaster vira o tempo do toast com ação, e o da chamada vence", () => {
+    render(<Toaster actionDuration={10_000} />);
+    const onClose = vi.fn();
+    const onShortClose = vi.fn();
+    const action = { label: "Desfazer", onSelect: () => {} };
+
+    act(() => {
+      toast("Pedido arquivado", { action, onClose });
+      toast("Fatura emitida", { action, duration: 2000, onClose: onShortClose });
+    });
+    act(() => {
+      vi.advanceTimersByTime(9000);
+    });
+    expect(onClose).not.toHaveBeenCalled();
+    expect(onShortClose).toHaveBeenCalledWith("timeout");
+
+    act(() => {
+      vi.advanceTimersByTime(1200);
+    });
+    expect(onClose).toHaveBeenCalledWith("timeout");
+  });
+
+  it("actionDuration menor que o duration do Toaster perde para o duration", () => {
+    render(<Toaster duration={12_000} actionDuration={3000} />);
+    const onClose = vi.fn();
+
+    act(() => {
+      toast("Pedido arquivado", { action: { label: "Desfazer", onSelect: () => {} }, onClose });
+    });
+    act(() => {
+      vi.advanceTimersByTime(9000);
+    });
+
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it("ação com show false não é desenhada", () => {
     render(<Toaster />);
 

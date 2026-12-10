@@ -96,6 +96,24 @@ describe("TruncatedText", () => {
     expect(tooltip).toHaveClass("custom-tip", "slot-tip");
   });
 
+  it("o atraso do tooltip segue o Tooltip.delay dos padrões", async () => {
+    stubWidths(400, 120);
+    render(
+      <KitDefaults value={{ Tooltip: { delay: 900 } }}>
+        <TruncatedText text="Caneca esmaltada" />
+      </KitDefaults>,
+    );
+
+    await userEvent.hover(screen.getByText("Caneca esmaltada"));
+    await act(() => new Promise((resolve) => setTimeout(resolve, 500)));
+    // Antes do atraso o balão (o único `div`) ainda não abriu.
+    expect(screen.queryByText("Caneca esmaltada", { selector: "div" })).not.toBeInTheDocument();
+
+    expect(
+      await screen.findByText("Caneca esmaltada", { selector: "div" }, { timeout: 2000 }),
+    ).toBeInTheDocument();
+  });
+
   it("honra o data-slot de quem usa a peça e mantém o padrão sem ele", () => {
     const { rerender } = render(<TruncatedText text="Mercado Central" />);
     expect(screen.getByText("Mercado Central")).toHaveAttribute("data-slot", "truncated-text");

@@ -17,15 +17,21 @@ import { registerToasterHost, ToasterMountedContext } from "../lib/toaster-mount
  * desenha nada e avisa no console. Conta os hosts montados: sem nenhum, o
  * `toast` avisa que não há onde aparecer.
  */
-const Toaster = ({ ...props }: ToasterProps) => {
+const Toaster = ({
+  actionDuration,
+  ...props
+}: ToasterProps & {
+  /** Tempo do toast com ação, em ms; só o registro do host lê (o sonner não conhece). */
+  actionDuration?: number;
+}) => {
   const { messages } = useKit();
   const mountedByProvider = useContext(ToasterMountedContext);
   // No efeito de layout: roda antes de qualquer efeito comum, então um
   // `toast()` disparado na montagem de um filho já encontra o host.
   useLayoutEffect(() => {
     if (mountedByProvider) return;
-    return registerToasterHost(props.duration);
-  }, [mountedByProvider, props.duration]);
+    return registerToasterHost(props.duration, actionDuration);
+  }, [mountedByProvider, props.duration, actionDuration]);
   if (mountedByProvider) {
     warnOnce(
       "Toaster: o KitProvider já monta o Toaster; tire o seu ou passe `toaster={false}` ao KitProvider.",

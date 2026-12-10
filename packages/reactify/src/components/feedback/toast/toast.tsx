@@ -10,7 +10,11 @@ import { warnOnce } from "../../../lib/dev-warning";
 import { useKit } from "../../../lib/kit-provider";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { ToasterHost, type ToasterProps } from "../../../lib/toaster-host";
-import { hasToasterHost, toasterHostDuration } from "../../../lib/toaster-mounted";
+import {
+  hasToasterHost,
+  toasterHostActionDuration,
+  toasterHostDuration,
+} from "../../../lib/toaster-mounted";
 import { cn } from "../../../lib/utils";
 
 /**
@@ -33,7 +37,7 @@ export type ToastAction = IdlessAction;
 export type ToastCloseReason = "action" | "dismiss" | "timeout";
 
 // Tempo na tela: o do `Toaster` (4 s) e, com ação, mais longo, para dar tempo
-// de ler e clicar. Regra interna, sem prop.
+// de ler e clicar. É o padrão do `Toaster.actionDuration`.
 const ACTION_DURATION = 8000;
 
 export interface ToastOptions {
@@ -45,8 +49,8 @@ export interface ToastOptions {
   action?: ToastAction;
   /**
    * Tempo na tela em ms; o da chamada sempre vence. Padrão: o `duration` do
-   * `Toaster` (4000). Com `action`, o maior entre ele e 8000, para dar tempo
-   * de ler e clicar. `Infinity` fica até dispensar.
+   * `Toaster` (4000). Com `action`, o maior entre ele e o `actionDuration` do
+   * `Toaster` (8000), para dar tempo de ler e clicar. `Infinity` fica até dispensar.
    */
   duration?: number;
   /** Troca o ícone do tom; `false` tira o ícone. */
@@ -329,7 +333,7 @@ function show(tone: ToastTone, title: ReactNode, options: ToastOptions = {}): To
   const shownFor =
     duration ??
     (action && action.show !== false
-      ? Math.max(toasterHostDuration() ?? 0, ACTION_DURATION)
+      ? Math.max(toasterHostDuration() ?? 0, toasterHostActionDuration() ?? ACTION_DURATION)
       : undefined);
   return mount(
     (_toastId, close) => (
