@@ -56,6 +56,24 @@ describe("ButtonToggle", () => {
     expect(screen.getByRole("button", { name: "Exportar" })).toHaveFocus();
   });
 
+  it("block divide a largura por igual e prop do Button não vai ao DOM", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    onTestFinished(() => error.mockRestore());
+    const items = [
+      { value: "a", label: "Dia" },
+      { value: "b", label: "Semana" },
+    ];
+    const { rerender } = render(<ButtonToggle label="Período" items={items} block />);
+    expect(screen.getByRole("group")).toHaveClass("w-full");
+    expect(screen.getByRole("button", { name: "Dia" })).toHaveClass("flex-1");
+
+    // `fullWidth` não existe no grupo: avisa e não chega ao DOM.
+    const loose = { fullWidth: true } as unknown as Partial<ButtonToggleProps>;
+    rerender(<ButtonToggle label="Período" items={items} {...loose} />);
+    expect(screen.getByRole("group")).not.toHaveAttribute("fullwidth");
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("`fullWidth`"));
+  });
+
   it("mandatory sem valor inicial avisa em dev", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     render(
@@ -342,9 +360,12 @@ describe("ButtonToggle por breakpoint", () => {
     for (const scope of ["screen", "container"] as const) {
       for (const [breakpoint, row] of Object.entries(buttonSizeTables[scope])) {
         const control = densityTables.control[scope][breakpoint as KitBreakpointName];
-        for (const density of ["compact", "default", "comfortable"] as const) {
+        // O `md` do Button segue a densidade da subárvore (a variável), então só
+        // o `compact` e o `comfortable` repetem a tabela fixa do Button.
+        for (const density of ["compact", "comfortable"] as const) {
           expect(control[density]).toBe(row[sizeOf[density]]);
         }
+        expect(row.md).toContain("h-(--density-control-height)");
       }
     }
   });
