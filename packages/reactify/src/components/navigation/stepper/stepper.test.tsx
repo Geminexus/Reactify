@@ -941,4 +941,50 @@ describe("Stepper — slots.step e slotProps do assistente", () => {
 
     expect(scrollBy).toHaveBeenCalledWith(expect.objectContaining({ behavior: "instant" }));
   });
+
+  it("slots.step que chama o renderDefault duas vezes põe o id do título só na primeira", () => {
+    render(
+      <Stepper
+        steps={wizard}
+        defaultValue="cart"
+        onFinish={() => undefined}
+        slots={{
+          step: ({ index }, renderDefault) =>
+            index === 0 ? (
+              <>
+                {renderDefault()}
+                {renderDefault()}
+              </>
+            ) : (
+              renderDefault()
+            ),
+        }}
+      />,
+    );
+
+    const region = screen.getByRole("region", { name: "Carrinho" });
+    const id = region.getAttribute("aria-labelledby")!;
+    expect(document.querySelectorAll(`[id="${id}"]`)).toHaveLength(1);
+  });
+
+  it("slots.step condicional: o id fica no título se chamou o padrão e no envoltório se não", () => {
+    render(
+      <Stepper
+        steps={wizard}
+        defaultValue="cart"
+        onFinish={() => undefined}
+        keepMounted
+        slots={{
+          step: ({ index, step }, renderDefault) =>
+            index === 0 ? renderDefault() : <em>{`Outra ${step.id}`}</em>,
+        }}
+      />,
+    );
+
+    const panels = document.querySelectorAll("[data-slot=stepper-panel]");
+    const target = (index: number) =>
+      document.getElementById(panels[index].getAttribute("aria-labelledby")!);
+    expect(target(0)).toHaveTextContent(/^Carrinho$/);
+    expect(target(1)).toHaveClass("contents");
+  });
 });

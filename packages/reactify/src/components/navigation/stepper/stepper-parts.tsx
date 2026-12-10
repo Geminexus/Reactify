@@ -198,10 +198,12 @@ export function StepHead({ titleId, ...props }: StepHeadProps) {
   // O `id` nomeia o painel do assistente. Com `renderDefault`, o padrão leva o
   // `id` no título, e o nome do painel segue o título; sem ele, o `id` vai num
   // envoltório sem caixa, que dá o nome do que o app desenhou.
+  // Só a primeira chamada leva o `id`: chamado de novo, o padrão não o repete.
   let usedDefault = false;
   const node = renderSlot(slots.step, { index, status, step, onSelect: props.onClick }, () => {
+    const first = !usedDefault;
     usedDefault = true;
-    return <DefaultStepHead {...props} titleId={titleId} />;
+    return <DefaultStepHead {...props} titleId={first ? titleId : undefined} />;
   });
   return usedDefault ? (
     node
