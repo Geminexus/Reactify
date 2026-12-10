@@ -120,6 +120,9 @@ export function NumberFieldRenderer({
               className={cn(
                 "flex min-w-0 flex-1 items-stretch",
                 !hidden && "border-x border-input",
+                // Sem os passos, o prefixo ou o número é o primeiro: no
+                // `underlined`, começa no início do fio.
+                hidden && "group-data-[variant=underlined]/field-box:[&>:first-child]:pl-0",
               )}
             >
               {config.prefix && (

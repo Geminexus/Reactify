@@ -31,6 +31,11 @@ export interface FieldPopupProps {
    * sai da última ação.
    */
   controls: FieldPopupControls;
+  /**
+   * Chamado quando o painel, ao fechar com o foco nele, devolve o foco ao
+   * input: logo antes do foco, que chega na mesma volta de microtarefas.
+   */
+  onReturnFocus?: () => void;
   /** O texto do painel sem itens (o `ComboboxEmpty`). */
   empty?: ReactNode;
   classNames?: ClassNames<FieldPopupPart>;
@@ -56,16 +61,28 @@ function hasContent(node: ReactNode): boolean {
 /**
  * O próximo elemento que recebe foco com Tab depois do `input`, sem contar o
  * painel (que está num portal, no fim do `body`) nem as guardas de foco do
- * Base UI. A busca fica no contêiner de foco do campo: o diálogo em volta,
- * se houver (onde o Tab dá a volta, como na trava do diálogo), senão o
- * `body`.
+ * Base UI. A busca fica no contêiner de foco do campo: o diálogo modal em
+ * volta, se houver (onde o Tab dá a volta, como na trava do diálogo), senão
+ * o `body`. O diálogo não modal (`aria-modal="false"` ou o `Popover` do kit)
+ * não prende o foco: a busca segue pela página. O `aria-modal="true"` não
+ * serve de sinal único: o `Dialog` do Base UI não o põe.
  */
 function nextTabbableAfter(input: HTMLElement, popup: HTMLElement): HTMLElement | undefined {
-  const dialog = input.closest<HTMLElement>('[role="dialog"], [role="alertdialog"]');
+  const around = input.closest<HTMLElement>('[role="dialog"], [role="alertdialog"]');
+  const dialog =
+    around &&
+    around.getAttribute("aria-modal") !== "false" &&
+    !around.matches('[data-slot="popover-content"]')
+      ? around
+      : null;
   const container = dialog ?? input.ownerDocument.body;
-  const list = tabbable(container, { displayCheck: "full-native" }).filter(
-    (element) => !popup.contains(element) && !element.hasAttribute("data-base-ui-focus-guard"),
-  ) as HTMLElement[];
+  // Na ordem do documento: a do `tabbable` não é garantida aqui (no jsdom, o
+  // input do combobox vinha antes dos botões que o precedem).
+  const list = (
+    tabbable(container, { displayCheck: "full-native" }).filter(
+      (element) => !popup.contains(element) && !element.hasAttribute("data-base-ui-focus-guard"),
+    ) as HTMLElement[]
+  ).sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
   const index = list.indexOf(input);
   if (index === -1) return undefined;
   return list[index + 1] ?? (dialog ? list[0] : undefined);
@@ -92,7 +109,10 @@ function useTabIntoPopup(
     const input = inputRef.current;
     if (!input) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.target !== input || event.defaultPrevented || event.isComposing) return;
+      // `composedPath()[0]`: o alvo real, mesmo com o input num shadow DOM
+      // (no documento, o `target` chega trocado pelo host).
+      const target = event.composedPath()[0] ?? event.target;
+      if (target !== input || event.defaultPrevented || event.isComposing) return;
       if (event.key !== "Tab" || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) {
         return;
       }
@@ -153,6 +173,7 @@ export function FieldPopup({
   header,
   footer,
   controls,
+  onReturnFocus,
   empty,
   classNames,
   children,
@@ -177,7 +198,11 @@ export function FieldPopup({
       ref={popupRef}
       anchor={anchor}
       data-slot={`${slot}-popup`}
-      finalFocus={() => (focusInside.current ? inputRef.current : false)}
+      finalFocus={() => {
+        if (!focusInside.current) return false;
+        onReturnFocus?.();
+        return inputRef.current;
+      }}
       onFocus={() => {
         focusInside.current = true;
       }}

@@ -264,6 +264,7 @@ export function SearchPopup({
   anchor,
   inputRef,
   controls,
+  onReturnFocus,
   empty,
   classNames,
   ...list
@@ -275,6 +276,8 @@ export function SearchPopup({
   anchor: RefObject<HTMLElement | null>;
   inputRef: RefObject<HTMLInputElement | null>;
   controls: FieldPopupControls;
+  /** O painel devolve o foco ao input (o `FieldPopup` chama logo antes do foco). */
+  onReturnFocus?: () => void;
   empty?: ReactNode;
   classNames?: ClassNames<SearchFieldPart>;
 }) {
@@ -286,6 +289,7 @@ export function SearchPopup({
       header={header}
       footer={footer}
       controls={controls}
+      onReturnFocus={onReturnFocus}
       empty={empty}
       classNames={classNames}
     >

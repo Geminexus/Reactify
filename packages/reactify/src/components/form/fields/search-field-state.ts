@@ -31,9 +31,6 @@ import type { KitDensity } from "../../../foundations/vocabulary";
 
 type SearchFieldConfig = Extract<FieldConfig, { type: "search" }>;
 
-/** O `data-slot` do painel (o do `FieldPopup`, com o prefixo do campo). */
-const POPUP_SLOT = "search-field-popup";
-
 /** Pausa padrão do `onQueryChange`, sem a chave `SearchField.debounce`. */
 const DEFAULT_SEARCH_DEBOUNCE_MS = 250;
 
@@ -161,7 +158,7 @@ export function useSearchQuery(
  * campo o junta ao "algo a mostrar" para o aberto de fato. O clique no Limpar
  * (ou noutro ponto da moldura) não fecha; a saída do foco (Tab) fecha sempre.
  * O foco que volta ao input vindo do painel (Esc no cabeçalho) não reabre pelo
- * `openOnFocus`.
+ * `openOnFocus`: o painel chama `markReturn` ao devolvê-lo.
  */
 export function useSearchOpen({
   open: openProp,
@@ -170,7 +167,6 @@ export function useSearchOpen({
   openOnFocus,
   blocked,
   box,
-  input,
 }: {
   open?: boolean;
   defaultOpen: boolean;
@@ -178,7 +174,6 @@ export function useSearchOpen({
   openOnFocus: boolean;
   blocked: boolean;
   box: RefObject<HTMLDivElement | null>;
-  input: RefObject<HTMLInputElement | null>;
 }) {
   const [requested, request] = useControllableState<boolean>({
     value: openProp,
@@ -186,20 +181,18 @@ export function useSearchOpen({
     onChange: onOpenChange,
     name: "SearchField.open",
   });
-  // O painel fechou com o foco nele: o próximo foco, se for o input (a volta
-  // do Esc ou do `close`), não reabre; se for outro elemento, a marca cai.
+  // O painel devolve o foco ao input (Esc ou `close` com o foco nele): esse
+  // foco não reabre pelo `openOnFocus`. O `FieldPopup` avisa logo antes do
+  // foco, que chega numa microtarefa já na fila; a marca cai duas microtarefas
+  // depois, então nunca sobra para um foco posterior (o foco perdido para o
+  // `body`, por exemplo).
   const returning = useRef(false);
   const markReturn = () => {
-    const doc = input.current?.ownerDocument;
-    const focused = doc?.activeElement;
-    if (!doc || !focused?.closest(`[data-slot="${POPUP_SLOT}"]`)) return;
     returning.current = true;
-    doc.addEventListener(
-      "focusin",
-      (event) => {
-        if (event.target !== input.current) returning.current = false;
-      },
-      { once: true },
+    queueMicrotask(() =>
+      queueMicrotask(() => {
+        returning.current = false;
+      }),
     );
   };
 
@@ -222,7 +215,6 @@ export function useSearchOpen({
       details.cancel();
       return;
     }
-    if (!next) markReturn();
     request(next);
   };
   const onFocus = () => {
@@ -235,7 +227,7 @@ export function useSearchOpen({
   const onBlur = (open: boolean) => {
     if (!open) request(false);
   };
-  return { requested, request, handleOpenChange, onFocus, onBlur };
+  return { requested, request, handleOpenChange, onFocus, onBlur, markReturn };
 }
 
 /**
