@@ -21,6 +21,7 @@ import {
   type ActionItemPropsFn,
 } from "./action-config";
 import { runAction } from "./run-action";
+import { useActionDialogOpener } from "./action-dialog";
 
 /** As partes dos itens que os dois menus (`ActionMenu`, `ContextMenu`) repassam. */
 export type ActionMenuItemsPart = "item" | "icon" | "reason" | "separator";
@@ -77,6 +78,8 @@ function ActionMenuItem({
   const labelId = useId();
   const reasonId = useId();
   const { linkRenderer: renderLink, icons } = useKit();
+  // O host do diálogo do menu (fica montado quando o menu fecha); sem ele, o da raiz.
+  const openDialog = useActionDialogOpener();
   // Em andamento, o indicador do kit (girando; parado com movimento reduzido)
   // ocupa a casa do ícone.
   const icon = action.loading ? (
@@ -152,8 +155,8 @@ function ActionMenuItem({
       disabled={actionItemState(action).disabled}
       {...withItemProps({
         "data-slot": `${slot}-item`,
-        // O menu fecha no clique; a confirmação, se houver, abre em seguida.
-        onClick: () => void runAction(action),
+        // O menu fecha no clique; a confirmação ou o diálogo, se houver, abrem em seguida.
+        onClick: () => void runAction(action, openDialog),
         "aria-busy": action.loading || undefined,
         ...naming,
         "aria-describedby": reason ? reasonId : undefined,

@@ -32,7 +32,8 @@ export interface PopoverHeaderSlot {
   description: ReactNode;
   /**
    * O título do kit (o elemento do `headingLevel`, que dá nome ao painel);
-   * nada sem `title`. Slot que não o desenha passa o nome pelo `label`.
+   * nada sem `title`. Slot que não o desenha passa o nome pelo `label` (sem
+   * ele, avisa em dev).
    */
   renderTitle: () => ReactNode;
   /** A descrição do kit, ligada como descrição acessível; nada sem `description`. */
@@ -154,26 +155,27 @@ export function Popover(allProps: PopoverProps) {
     name: "Popover.open",
   });
   const hasTitle = hasContent(title);
-  if (!hasTitle && !label) {
-    warnOnce(
-      "Popover: sem `title` nem `label`, o painel fica sem nome acessível. Passe `label` (o nome lido pelo leitor de tela) quando não houver título.",
-    );
-  }
   const controls: PopoverControls = { close: () => setOpen(false) };
   const body = typeof children === "function" ? children(controls) : children;
   const hasDescription = hasContent(description);
+  // Se o título do kit foi desenhado (pelo padrão ou pelo `renderTitle` do
+  // slot): é ele que dá o nome ao painel; sem ele, o nome vem do `label`.
+  let titleDrawn = false;
   const headerVars: PopoverHeaderSlot = {
     title,
     description,
-    renderTitle: () =>
-      hasTitle && (
+    renderTitle: () => {
+      if (!hasTitle) return null;
+      titleDrawn = true;
+      return (
         <PopoverTitle
           render={headingRender(headingLevel)}
           className={cn("text-ui", classNames?.title)}
         >
           {title}
         </PopoverTitle>
-      ),
+      );
+    },
     renderDescription: () =>
       hasDescription && (
         <PopoverDescription render={<div />} className={cn("text-meta", classNames?.description)}>
@@ -185,13 +187,22 @@ export function Popover(allProps: PopoverProps) {
   const headerSlot = slots?.header;
   const header =
     headerSlot !== undefined || hasTitle || hasDescription
-      ? renderSlot(headerSlot, headerVars, () => (
-          <>
-            {headerVars.renderTitle()}
-            {headerVars.renderDescription()}
-          </>
-        ))
+      ? renderSlot(headerSlot, headerVars, () =>
+          hasTitle || hasDescription ? (
+            <>
+              {headerVars.renderTitle()}
+              {headerVars.renderDescription()}
+            </>
+          ) : null,
+        )
       : null;
+  if (!titleDrawn && !label) {
+    warnOnce(
+      hasTitle
+        ? "Popover: o `slots.header` não desenhou o título do kit, e o painel ficou sem nome acessível. Chame `renderTitle()` (ou `renderDefault()`) no slot, ou passe `label`."
+        : "Popover: sem `title` nem `label`, o painel fica sem nome acessível. Passe `label` (o nome lido pelo leitor de tela) quando não houver título.",
+    );
+  }
   return (
     <PopoverRoot open={open} onOpenChange={(next) => setOpen(next)}>
       <PopoverTrigger render={trigger} openOnHover={openOnHover} delay={delay} />
@@ -202,13 +213,9 @@ export function Popover(allProps: PopoverProps) {
         side={side}
         align={align}
         sideOffset={offset}
-        // Sem título (ou com o cabeçalho num slot, que pode não desenhá-lo), o
-        // nome vem do `label`; o `aria-label` do app vale nos dois casos.
-        aria-label={
-          hasTitle && headerSlot === undefined
-            ? rootProps["aria-label"]
-            : (label ?? rootProps["aria-label"])
-        }
+        // Sem o título do kit desenhado, o nome vem do `label`; o
+        // `aria-label` do app vale nos dois casos.
+        aria-label={titleDrawn ? rootProps["aria-label"] : (label ?? rootProps["aria-label"])}
         className={cn("max-w-[calc(100vw-2rem)]", className)}
       >
         {hasContent(header) && (

@@ -42,6 +42,7 @@ export {
   type ActionOverflow,
   type ActionPriority,
 } from "./action-config";
+import { ActionDialogContext, useActionDialog, useActionDialogOpener } from "./action-dialog";
 
 /**
  * As partes internas do menu, para `classNames`: `popup` (a caixa do menu
@@ -193,6 +194,10 @@ export function ActionMenu(allProps: ActionMenuProps) {
     ...nativeProps
   } = useKitDefaults("ActionMenu", allProps);
   const { messages, icons } = useKit();
+  // O diálogo de uma ação (`dialog`) fica aqui, ao lado do ativador, que segue
+  // montado quando o menu fecha. Dentro de uma barra, vale o host dela.
+  const outerDialog = useActionDialogOpener();
+  const [ownDialog, dialogElement] = useActionDialog(actions);
   // O nome que o app dá ao ativador: o `label` vence o `aria-label`, nos dois
   // ramos.
   const appName = label ?? ariaLabel;
@@ -283,21 +288,27 @@ export function ActionMenu(allProps: ActionMenuProps) {
     );
   }
 
+  // O diálogo fica fora do provider: um menu dentro do conteúdo dele usa o próprio host.
   return (
-    <DropdownMenu open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
-      <DropdownMenuTrigger render={activator} />
-      <DropdownMenuContent
-        {...mergeSlotProps<ActionMenuSlotProps["popup"]>({ align: "end" }, slotProps?.popup)}
-        data-slot="action-menu-popup"
-        className={cn("w-auto max-w-80 min-w-52", classNames?.popup)}
-      >
-        <ActionMenuItems
-          slot="action-menu"
-          actions={actions}
-          classNames={classNames}
-          itemProps={itemProps}
-        />
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <>
+      <ActionDialogContext.Provider value={outerDialog ?? ownDialog}>
+        <DropdownMenu open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
+          <DropdownMenuTrigger render={activator} />
+          <DropdownMenuContent
+            {...mergeSlotProps<ActionMenuSlotProps["popup"]>({ align: "end" }, slotProps?.popup)}
+            data-slot="action-menu-popup"
+            className={cn("w-auto max-w-80 min-w-52", classNames?.popup)}
+          >
+            <ActionMenuItems
+              slot="action-menu"
+              actions={actions}
+              classNames={classNames}
+              itemProps={itemProps}
+            />
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </ActionDialogContext.Provider>
+      {dialogElement}
+    </>
   );
 }

@@ -357,6 +357,9 @@ export interface AlertProps extends AlertNativeProps, KitCommonProps {
    * `close` do kit). O slot desenha a parte mesmo sem a prop (`icon` com
    * `false`, sem `title`); `null` a tira. Aceita padrão pelo `KitDefaults`
    * (chave `Alert`): um ícone próprio por tom em todo o app, por exemplo.
+   * Atenção ao `title` no padrão: ele roda em todo aviso da subárvore, também
+   * nos sem `title`; devolva `renderDefault()` (vazio sem título) quando não
+   * houver o que acrescentar.
    *
    * @example
    * slots={{ icon: ({ tone }, renderDefault) => (tone === "danger" ? <ShieldAlertIcon /> : renderDefault()) }}

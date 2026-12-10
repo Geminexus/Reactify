@@ -28,6 +28,11 @@ import {
   CommandList,
 } from "../../../primitives/command";
 import { opensDialog, runAction } from "../../actions/action-menu/run-action";
+import {
+  ActionDialogContext,
+  useActionDialog,
+  useActionDialogOpener,
+} from "../../actions/action-menu/action-dialog";
 import { KitIcon } from "../../../lib/kit-icon";
 import {
   Dialog,
@@ -322,10 +327,14 @@ export function CommandPalette(allProps: CommandPaletteProps) {
     filterCommands(items, filter, search, locale);
   const { shownRecent, shownGroups } = arrangeCommands(groups, recent, select);
   const done = () => closeOnSelect && setOpen(false);
+  // O diálogo de um comando (`dialog`) fica aqui, fora da caixa da paleta (que
+  // fecha antes): lê as props atuais do comando, na árvore do app.
+  const [openDialog, dialogElement] = useActionDialog(groups.flatMap((group) => group.items));
 
   return (
     <>
       {trigger && withOpenOnClick(trigger, () => setOpen(true), open)}
+      {dialogElement}
       <Dialog
         open={open}
         onOpenChange={setOpen}
@@ -408,15 +417,17 @@ export function CommandPalette(allProps: CommandPaletteProps) {
                   <CommandEmpty data-slot="command-palette-empty" className={classNames?.empty}>
                     {renderSlot(slots?.empty, undefined, () => messages.commandPaletteEmpty)}
                   </CommandEmpty>
-                  <CommandPaletteGroups
-                    recent={shownRecent}
-                    groups={shownGroups}
-                    onDone={done}
-                    classNames={classNames}
-                    itemProps={itemProps}
-                    listItemProps={slotProps?.listItem}
-                    itemSlot={slots?.item}
-                  />
+                  <ActionDialogContext.Provider value={openDialog}>
+                    <CommandPaletteGroups
+                      recent={shownRecent}
+                      groups={shownGroups}
+                      onDone={done}
+                      classNames={classNames}
+                      itemProps={itemProps}
+                      listItemProps={slotProps?.listItem}
+                      itemSlot={slots?.item}
+                    />
+                  </ActionDialogContext.Provider>
                 </>
               )}
             </CommandList>
@@ -623,6 +634,7 @@ function CommandPaletteItem({
   itemSlot,
 }: ItemShared & { item: CommandItemConfig }) {
   const { linkRenderer: renderLink, icons } = useKit();
+  const openDialog = useActionDialogOpener();
   const linkHost = useRef<HTMLSpanElement>(null);
   const keys = item.shortcut ?? [];
   // Em andamento (`loading`), o comando fica desabilitado como na barra e no menu.
@@ -704,13 +716,16 @@ function CommandPaletteItem({
         // ainda está montado) e fecha depois.
         const opens = opensDialog(item);
         if (opens) onDone();
-        void runAction({
-          ...item,
-          onSelect: () => {
-            if (href !== undefined) linkHost.current?.querySelector("a")?.click();
-            item.onSelect?.();
+        void runAction(
+          {
+            ...item,
+            onSelect: () => {
+              if (href !== undefined) linkHost.current?.querySelector("a")?.click();
+              item.onSelect?.();
+            },
           },
-        });
+          openDialog,
+        );
         if (!opens) onDone();
         const event = clickEvent.current;
         clickEvent.current = null;

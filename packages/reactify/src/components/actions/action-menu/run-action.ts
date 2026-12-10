@@ -1,12 +1,12 @@
 import { confirm } from "../../feedback/confirm-dialog/confirm-dialog";
 import { warnOnce } from "../../../lib/dev-warning";
 import { actionText, type ActionConfig } from "./action-config";
-import { openActionDialog } from "./action-dialog";
+import { openActionDialog, type OpenActionDialog } from "./action-dialog";
 
 type RunnableAction = Pick<
   ActionConfig,
   "label" | "textValue" | "onSelect" | "confirm" | "destructive" | "href" | "dialog"
->;
+> & { id?: string };
 
 /**
  * Se a ação pergunta antes de rodar. Link não pergunta: o tipo já barra
@@ -57,15 +57,22 @@ function opensActionDialog(action: RunnableAction): boolean {
  * `confirmLabel`, se chama como a ação: o texto do `label` ou o `textValue`;
  * sem os dois, avisa em dev e vale o `yes` das mensagens) e só chama o `onSelect` se a
  * pessoa confirmar. Com `dialog`, chama o `onSelect` e abre o `Dialog` do kit
- * no host do `KitProvider`. Sem os dois (ou com `href`), chama o `onSelect` na hora,
+ * no host dado (`openDialog`, o da barra, do menu ou da paleta, que lê as
+ * props atuais da ação) ou, sem ele, no do `KitProvider` da raiz. Sem os
+ * dois (ou com `href`), chama o `onSelect` na hora,
  * ainda dentro do gesto (o clique sintético de um link continua valendo).
  * Devolve se rodou. Interno: a barra, o menu e a paleta passam por aqui.
  */
-export function runAction(action: RunnableAction): Promise<boolean> {
+export function runAction(
+  action: RunnableAction,
+  openDialog: OpenActionDialog = openActionDialog,
+): Promise<boolean> {
   const options = action.confirm;
   if (!options || !asksConfirm(action)) {
     action.onSelect?.();
-    if (action.dialog && opensActionDialog(action)) openActionDialog(action.dialog);
+    if (action.dialog && opensActionDialog(action)) {
+      openDialog({ id: action.id, dialog: action.dialog });
+    }
     return Promise.resolve(true);
   }
   return confirm({

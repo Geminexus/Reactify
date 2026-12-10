@@ -3,6 +3,7 @@ import { FilterIcon } from "lucide-react";
 
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
 import contatoNoHover from "../../../examples/popover/contato-no-hover.example.tsx?raw";
+import cabecalhoProprio from "../../../examples/popover/cabecalho-proprio.example.tsx?raw";
 import corDaEtiqueta from "../../../examples/popover/cor-da-etiqueta.example.tsx?raw";
 import entregasDoPedido from "../../../examples/popover/entregas-do-pedido.example.tsx?raw";
 import filtroDePedidos from "../../../examples/popover/filtro-de-pedidos.example.tsx?raw";
@@ -103,8 +104,15 @@ export default defineComponentDoc({
       },
       {
         title: "Sem título",
-        text: "Quando o conteúdo se explica (uma paleta de cores), o painel fica sem cabeçalho, e o `label` dá o nome lido pelo leitor de tela. Sem `title` nem `label`, o kit avisa em desenvolvimento. `slots.header` troca o conteúdo do cabeçalho (com `renderTitle`, `renderDescription` e `renderDefault`), mesmo sem `title`.",
+        text: "Quando o conteúdo se explica (uma paleta de cores), o painel fica sem cabeçalho, e o `label` dá o nome lido pelo leitor de tela. Sem `title` nem `label`, o kit avisa em desenvolvimento.",
         example: exampleRef("popover-cor-da-etiqueta", { "cor-da-etiqueta.tsx": corDaEtiqueta }),
+      },
+      {
+        title: "Cabeçalho próprio",
+        text: "`slots.header` troca o conteúdo do cabeçalho e recebe `renderTitle`, `renderDescription` e `renderDefault`, para reaproveitar as peças do kit. O slot desenha o cabeçalho mesmo sem `title`; aí o nome vem do `label` (sem os dois, o kit avisa em desenvolvimento).",
+        example: exampleRef("popover-cabecalho-proprio", {
+          "cabecalho-proprio.tsx": cabecalhoProprio,
+        }),
       },
       {
         title: "Abrir no hover",

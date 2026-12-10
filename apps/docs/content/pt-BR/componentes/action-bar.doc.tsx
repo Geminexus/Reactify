@@ -5,6 +5,7 @@ import { acoesDaFatura, enviarFatura } from "../../../examples/action-bar/acoes"
 import acoes from "../../../examples/action-bar/acoes.tsx?raw";
 import faturas from "../../../examples/action-bar/faturas.ts?raw";
 import pedido from "../../../examples/action-bar/pedido.tsx?raw";
+import novoClienteNoDialogo from "../../../examples/action-bar/novo-cliente-no-dialogo.example.tsx?raw";
 import primariaComEstado from "../../../examples/action-bar/primaria-com-estado.example.tsx?raw";
 import prioridade from "../../../examples/action-bar/prioridade.example.tsx?raw";
 import recolher from "../../../examples/action-bar/recolher.example.tsx?raw";
@@ -101,12 +102,19 @@ export default defineComponentDoc({
       },
       {
         title: "Motivo e carregando",
-        text: "Toda ação é uma `ActionConfig`: com texto em `disabled`, a primária diz por que está bloqueada; com `loading`, fica desabilitada com o indicador; com `dialog` (as props do `Dialog`), abre o diálogo do kit sem estado no app. Num contêiner do tamanho do conteúdo, `overflowBelow={false}` desliga o recolher. `slotProps` troca o estilo dos botões (`primaryButton`, `button`) e do “Mais ações” (`overflowMenu`); `itemProps` põe eventos e `data-*` no elemento de cada ação.",
+        text: "Toda ação é uma `ActionConfig`: com texto em `disabled`, a primária diz por que está bloqueada; com `loading`, fica desabilitada com o indicador. Num contêiner do tamanho do conteúdo, `overflowBelow={false}` desliga o recolher. `slotProps` troca o estilo dos botões (`primaryButton`, `button`) e do “Mais ações” (`overflowMenu`); `itemProps` põe eventos e `data-*` no elemento de cada ação.",
         example: exampleRef(
           "action-bar-primaria-com-estado",
           { "primaria-com-estado.tsx": primariaComEstado },
           "wide",
         ),
+      },
+      {
+        title: "Abrir um diálogo",
+        text: "Com `dialog` (as props do `Dialog`), a ação abre o diálogo do kit, sem `open` nem `useState` de aberto no app. O diálogo fica na barra: lê as props atuais da ação (o `loading` do envio) e o contexto do app. O corpo e as `actions` em função recebem `{ close }`. Crie um cliente.",
+        example: exampleRef("action-bar-novo-cliente-no-dialogo", {
+          "novo-cliente-no-dialogo.tsx": novoClienteNoDialogo,
+        }),
       },
     ],
     examples: [

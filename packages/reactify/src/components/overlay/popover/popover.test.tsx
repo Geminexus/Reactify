@@ -135,4 +135,32 @@ describe("Popover: headingLevel e description", () => {
     expect(within(popup).getByText("Filtros ativos: 2").parentElement).toHaveClass("custom-header");
     expect(popup).toHaveAccessibleDescription("Refine a lista.");
   });
+
+  it("slots.header que não desenha o título avisa em dev, e o slot vazio não deixa cabeçalho", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <Popover
+        open
+        trigger={<button type="button">Filtrar</button>}
+        title="Filtros"
+        slots={{ header: <span>Filtros ativos</span> }}
+      />,
+    );
+    expect(error).toHaveBeenCalledWith(
+      expect.stringContaining("o `slots.header` não desenhou o título do kit"),
+    );
+    error.mockRestore();
+
+    render(
+      <Popover
+        open
+        trigger={<button type="button">Cor</button>}
+        label="Cor da etiqueta"
+        classNames={{ header: "cabecalho-vazio" }}
+        slots={{ header: (_, renderDefault) => renderDefault() }}
+      />,
+    );
+    await screen.findByRole("dialog", { name: "Cor da etiqueta" });
+    expect(document.querySelector(".cabecalho-vazio")).toBeNull();
+  });
 });

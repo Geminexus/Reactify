@@ -14,6 +14,7 @@ import {
   type ActionItemPropsFn,
 } from "../action-menu/action-config";
 import { ActionMenuItems } from "../action-menu/action-menu-items";
+import { ActionDialogContext, useActionDialog } from "../action-menu/action-dialog";
 
 /**
  * As partes internas do menu de contexto, para `classNames`, as mesmas do
@@ -118,31 +119,38 @@ export function ContextMenu(allProps: ContextMenuProps) {
     ...nativeProps
   } = useKitDefaults("ContextMenu", allProps);
   const empty = visibleActions(actions).length === 0;
+  // O diálogo de uma ação (`dialog`) fica ao lado do alvo, que segue montado.
+  const [openDialog, dialogElement] = useActionDialog(actions);
 
   return (
-    <ContextMenuRoot
-      disabled={disabled || empty}
-      open={open}
-      defaultOpen={defaultOpen}
-      onOpenChange={onOpenChange}
-    >
-      <ContextMenuTrigger
-        {...nativeProps}
-        data-slot="context-menu"
-        render={children}
-        className={className}
-      />
-      <ContextMenuContent
-        data-slot="context-menu-popup"
-        className={cn("w-auto max-w-80 min-w-52", classNames?.popup)}
+    <>
+      <ContextMenuRoot
+        disabled={disabled || empty}
+        open={open}
+        defaultOpen={defaultOpen}
+        onOpenChange={onOpenChange}
       >
-        <ActionMenuItems
-          slot="context-menu"
-          actions={actions}
-          classNames={classNames}
-          itemProps={itemProps}
+        <ContextMenuTrigger
+          {...nativeProps}
+          data-slot="context-menu"
+          render={children}
+          className={className}
         />
-      </ContextMenuContent>
-    </ContextMenuRoot>
+        <ContextMenuContent
+          data-slot="context-menu-popup"
+          className={cn("w-auto max-w-80 min-w-52", classNames?.popup)}
+        >
+          <ActionDialogContext.Provider value={openDialog}>
+            <ActionMenuItems
+              slot="context-menu"
+              actions={actions}
+              classNames={classNames}
+              itemProps={itemProps}
+            />
+          </ActionDialogContext.Provider>
+        </ContextMenuContent>
+      </ContextMenuRoot>
+      {dialogElement}
+    </>
   );
 }

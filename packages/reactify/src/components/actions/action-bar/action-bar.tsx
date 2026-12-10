@@ -43,6 +43,7 @@ import { contentWidth, hasBox, useElementMeasure } from "../../../lib/resize-sto
 import { cn } from "../../../lib/utils";
 import { textOf } from "../../../lib/item-text";
 import type { KitRounded } from "../../../foundations/vocabulary";
+import { ActionDialogContext, useActionDialog } from "../action-menu/action-dialog";
 
 // As props do botão de cada ação (`slotProps.button`); sai pela peça pública.
 export type { ActionButtonSlotProps };
@@ -273,6 +274,11 @@ export function ActionBar(allProps: ActionBarProps) {
   const wrap = onlyPrimary ? "flex-nowrap" : "flex-wrap";
 
   useBarWarnings(resolved, primaryAction);
+  // O diálogo de uma ação (`dialog`) fica na barra, que segue montada: lê as
+  // props atuais da ação e fica na árvore do app (contexto, `KitDefaults`).
+  const [openDialog, dialogElement] = useActionDialog(
+    primaryAction ? [primaryAction, ...actions] : actions,
+  );
 
   if (!hasActions && !hasStart) return null;
 
@@ -317,19 +323,22 @@ export function ActionBar(allProps: ActionBarProps) {
         </ActionBarStart>
       )}
       {hasActions && (
-        <ActionBarActions
-          hasStart={hasStart}
-          collapsed={collapsed}
-          onlyPrimary={onlyPrimary}
-          wrap={wrap}
-          inline={inline}
-          overflow={overflow}
-          primaryAction={showPrimary ? primaryAction : undefined}
-          looks={looks}
-          menuProps={menuProps}
-          domOf={domOf}
-        />
+        <ActionDialogContext.Provider value={openDialog}>
+          <ActionBarActions
+            hasStart={hasStart}
+            collapsed={collapsed}
+            onlyPrimary={onlyPrimary}
+            wrap={wrap}
+            inline={inline}
+            overflow={overflow}
+            primaryAction={showPrimary ? primaryAction : undefined}
+            looks={looks}
+            menuProps={menuProps}
+            domOf={domOf}
+          />
+        </ActionDialogContext.Provider>
       )}
+      {dialogElement}
       {showGhost && (
         <ActionBarGhost
           setGhost={setGhost}

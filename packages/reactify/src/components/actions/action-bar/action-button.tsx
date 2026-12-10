@@ -2,6 +2,7 @@ import { Button, type ButtonLinkProps, type ButtonProps } from "../button/button
 import { actionIcon, type ActionConfig } from "../action-menu/action-menu";
 import { actionName } from "../action-menu/action-config";
 import { runAction } from "../action-menu/run-action";
+import { useActionDialogOpener } from "../action-menu/action-dialog";
 import { useKit } from "../../../lib/kit-provider";
 import { mergeSlotProps, type ItemDomProps } from "../../../lib/customization";
 import { mergeItemProps } from "../../../lib/item-props";
@@ -51,6 +52,8 @@ export function ActionButton({
   itemProps?: ItemDomProps;
 }) {
   const { icons } = useKit();
+  // O host do diálogo da peça em volta (a barra); fora dela, o da raiz.
+  const openDialog = useActionDialogOpener();
   const look = mergeSlotProps<ActionButtonSlotProps>(
     { variant, color, rounded, className },
     buttonProps,
@@ -58,7 +61,7 @@ export function ActionButton({
   // Com `confirm`, pergunta antes; sem ele, roda na hora.
   const dom = mergeItemProps(
     {
-      onClick: () => void runAction(action),
+      onClick: () => void runAction(action, openDialog),
       className: look.className,
       // Rótulo em nó com `textValue`: o nome é o texto, sem o selo ao lado.
       "aria-label": actionName(action),

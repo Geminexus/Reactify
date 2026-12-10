@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { createContext, useContext, useState } from "react";
 import { renderToString } from "react-dom/server";
 
 import { ActionBar } from "./action-bar";
@@ -215,6 +216,52 @@ describe("ActionBar", () => {
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     expect(error).toHaveBeenCalledWith(expect.stringContaining("ação com href não aceita confirm"));
     error.mockRestore();
+  });
+
+  it("o dialog da ação segue o estado do app depois de aberto e lê o contexto do app", async () => {
+    stubBarWidth(1280);
+    const user = userEvent.setup();
+    const Store = createContext("");
+    function StoreName() {
+      return <p>Loja: {useContext(Store)}</p>;
+    }
+    function Screen() {
+      const [saving, setSaving] = useState(false);
+      return (
+        <Store.Provider value="Centro">
+          <ActionBar
+            primaryAction={{
+              id: "new",
+              label: "Novo cliente",
+              dialog: {
+                title: "Novo cliente",
+                loading: saving,
+                children: (
+                  <>
+                    <StoreName />
+                    <button type="button" onClick={() => setSaving(true)}>
+                      Salvar
+                    </button>
+                  </>
+                ),
+              },
+            }}
+          />
+        </Store.Provider>
+      );
+    }
+    render(
+      <KitProvider>
+        <Screen />
+      </KitProvider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Novo cliente" }));
+    const dialog = await screen.findByRole("dialog", { name: "Novo cliente" });
+    expect(within(dialog).getByText("Loja: Centro")).toBeInTheDocument();
+    expect(dialog).not.toHaveAttribute("aria-busy");
+    await user.click(within(dialog).getByRole("button", { name: "Salvar" }));
+    expect(dialog).toHaveAttribute("aria-busy", "true");
   });
 
   it("como barra, repassa as props nativas e recolhe pela própria largura", async () => {
