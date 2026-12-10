@@ -1,4 +1,5 @@
 import {
+  useMemo,
   useRef,
   type ComponentProps,
   type ComponentPropsWithRef,
@@ -329,7 +330,10 @@ export function CommandPalette(allProps: CommandPaletteProps) {
   const done = () => closeOnSelect && setOpen(false);
   // O diálogo de um comando (`dialog`) fica aqui, fora da caixa da paleta (que
   // fecha antes): lê as props atuais do comando, na árvore do app.
-  const [openDialog, dialogElement] = useActionDialog(groups.flatMap((group) => group.items));
+  // A lista estável deixa o host do diálogo estável: digitar na busca não
+  // troca o contexto que cada comando lê.
+  const commands = useMemo(() => groups.flatMap((group) => group.items), [groups]);
+  const [openDialog, dialogElement] = useActionDialog(commands);
 
   return (
     <>

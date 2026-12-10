@@ -153,10 +153,12 @@ export function DrawerRail({
       data-pinned={pinned || undefined}
       onPointerEnter={(event: PointerEvent<HTMLElement>) => {
         onPointerEnter?.(event);
-        setHovered(true);
+        // Sem `expandOnHover`, o hover não muda nada: não renderiza de novo.
+        if (expandOnHover) setHovered(true);
       }}
       onPointerLeave={(event: PointerEvent<HTMLElement>) => {
         onPointerLeave?.(event);
+        // Sempre: o `false` repetido não renderiza, e o hover não fica preso.
         setHovered(false);
       }}
       onFocus={(event: FocusEvent<HTMLElement>) => {
