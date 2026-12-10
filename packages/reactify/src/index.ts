@@ -184,6 +184,7 @@ export * from "./components/shell/nav/nav-badge";
 export * from "./components/shell/page/page";
 export * from "./components/shell/page/page-header";
 export * from "./components/shell/row/row";
+export * from "./components/shell/scroll-row/scroll-row";
 export * from "./components/shell/split-layout/split-layout";
 export * from "./components/shell/stack/stack";
 

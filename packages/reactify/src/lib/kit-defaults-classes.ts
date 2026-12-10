@@ -23,6 +23,7 @@ export const classStateComponents = new Set<KitComponentName>([
   "Drawer",
   "ListItem",
   "NavList",
+  "ScrollRow",
   "Tabs",
 ]);
 
