@@ -44,6 +44,13 @@ describe("vocabulário comum de props", () => {
     expect(surfaceProps("tonal", "#3366ff").style).toEqual({ "--kit-color": "#3366ff" });
   });
 
+  it("solo é o fundo neutro sem borda, com o tom só no texto", () => {
+    const classes = surfaceProps("solo", "success").className.split(" ");
+    expect(classes).toContain("bg-muted");
+    expect(classes).toContain("text-state-success-foreground");
+    expect(classes.some((name) => name.startsWith("border-"))).toBe(false);
+  });
+
   it("tom do kit não precisa de variável", () => {
     expect(surfaceProps("flat", "success").style).toBeUndefined();
   });

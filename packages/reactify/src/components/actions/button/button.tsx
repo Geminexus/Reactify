@@ -135,7 +135,7 @@ export const buttonStates = [
   {
     part: "root",
     attr: "data-variant",
-    values: ["flat", "tonal", "outlined", "text", "plain"],
+    values: ["flat", "tonal", "outlined", "text", "plain", "solo"],
     when: "O estilo da superfície em vigor (`variant`).",
   },
   {
@@ -211,7 +211,8 @@ interface ButtonOwnProps extends KitCommonProps {
    * Estilo da superfície (vocabulário do kit). `outlined`: as ações
    * comuns. `flat`: a ação principal da área, uma por vez. `text`: ação
    * discreta em barra ou linha. `tonal`: destaque suave. `plain`: navegação
-   * dentro do texto, com o sublinhado da marca. Padrão: `outlined`.
+   * dentro do texto, com o sublinhado da marca. `solo`: fundo neutro sem
+   * borda, com o `color` só no texto e no ícone. Padrão: `outlined`.
    */
   variant?: KitVariant;
   /**

@@ -72,7 +72,7 @@ const valueKeys: ValueKeys = {
   ActionBar: { variant: false, overflowBelow: false },
   ActionMenu: { rounded: true },
   Alert: {
-    variant: ["tonal", "outlined", "flat"],
+    variant: ["tonal", "outlined", "flat", "solo"],
     color: false,
     density: true,
     rounded: true,
@@ -101,13 +101,13 @@ const valueKeys: ValueKeys = {
   Breadcrumbs: { maxItems: false },
   Button: { variant: true, color: false, rounded: true, size: false, block: false },
   ButtonToggle: {
-    variant: ["outlined", "tonal", "text"],
+    variant: ["outlined", "tonal", "solo", "text"],
     color: false,
     rounded: true,
     density: true,
   },
   Card: {
-    variant: ["outlined", "flat", "tonal", "plain"],
+    variant: ["outlined", "flat", "tonal", "solo", "plain"],
     align: false,
     density: true,
     layout: false,
@@ -143,7 +143,7 @@ const valueKeys: ValueKeys = {
   Drawer: { mode: false, expandOnHover: false, submenu: false },
   EmptyState: { frame: false, headingLevel: false },
   Field: {
-    variant: ["outlined"],
+    variant: ["outlined", "solo"],
     density: true,
     rounded: true,
     requiredMark: false,

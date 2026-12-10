@@ -81,7 +81,7 @@ export const buttonToggleStates = [
   {
     part: "root",
     attr: "data-variant",
-    values: ["outlined", "tonal", "text"],
+    values: ["outlined", "tonal", "solo", "text"],
     when: "O estilo do grupo em vigor (`variant`).",
   },
   {
@@ -103,8 +103,8 @@ export const buttonToggleStates = [
   },
 ] as const satisfies readonly StateAttribute<ButtonTogglePart>[];
 
-/** Estilo do grupo: fio em volta, fundo tonal ou só os botões. */
-export type ButtonToggleVariant = "outlined" | "tonal" | "text";
+/** Estilo do grupo: fio em volta, trilho tonal, trilho neutro sem fio (`solo`, no `muted`) ou só os botões. */
+export type ButtonToggleVariant = "outlined" | "tonal" | "solo" | "text";
 
 /** A subpeça do kit que o grupo desenha, para o `slotProps`. */
 export interface ButtonToggleSlotProps {
@@ -197,17 +197,20 @@ export const buttonToggleResponsiveProps = ["density", "iconOnly"] as const;
 const sizeByDensity = { compact: "sm", default: "md", comfortable: "lg" } as const;
 
 // O grupo: o fio em volta (os itens dividem o fio entre si), o trilho tonal
+// (ou o neutro sem fio, no `solo`)
 // com o marcado em relevo, ou só os botões lado a lado.
 // A moldura leva a borda, o fundo e o raio; o trilho de dentro leva o espaço
 // entre os itens, a rolagem e a máscara: a máscara nunca apaga a borda.
 const frameClasses: Record<ButtonToggleVariant, string> = {
   outlined: "overflow-hidden rounded-md border border-input",
   tonal: "overflow-hidden rounded-md bg-secondary p-0.5",
+  solo: "overflow-hidden rounded-md bg-muted p-0.5",
   text: "",
 };
 const trackGapClasses: Record<ButtonToggleVariant, string> = {
   outlined: "gap-0",
   tonal: "gap-0.5",
+  solo: "gap-0.5",
   text: "gap-1",
 };
 
@@ -223,10 +226,11 @@ const scrollClass = "no-scrollbar flex min-w-0 items-center overflow-x-auto over
 const itemClasses: Record<ButtonToggleVariant, string> = {
   outlined: "rounded-none not-first:border-s-input",
   tonal: "",
+  solo: "",
   text: "",
 };
 
-// No trilho `tonal`, o item fica 2px para dentro (o `p-0.5`): o raio dele é o
+// No trilho (`tonal` e `solo`), o item fica 2px para dentro (o `p-0.5`): o raio dele é o
 // do grupo menos 2px, para os cantos ficarem paralelos.
 const tonalItemRadius: Record<KitRounded, string> = {
   none: "rounded-none",
@@ -276,8 +280,10 @@ function ButtonToggleButton({
   const reason = groupDisabled ? undefined : disabledReasonText(item.disabled);
   const reasonId = useId();
   const reasonProps = reasonItemProps(reason, reasonId);
+  // No trilho (`tonal` e `solo`), o marcado sobe em relevo sobre o fundo.
+  const railed = variant === "tonal" || variant === "solo";
   const look = buttonStyle({
-    variant: pressed && variant !== "tonal" ? "tonal" : "text",
+    variant: pressed && !railed ? "tonal" : "text",
     color: pressed ? color : "neutral",
     size,
     sizeClassName,
@@ -306,12 +312,12 @@ function ButtonToggleButton({
       look.className,
       "focus-visible:focus-outline-inset",
       itemClasses[variant],
-      variant === "tonal" && tonalItemRadius[rounded ?? "md"],
+      railed && tonalItemRadius[rounded ?? "md"],
       // Com a densidade por breakpoint, o respiro e a proporção de cada
       // breakpoint viriam depois: o quadrado do só-ícone precisa vencê-los.
       iconOnly && (sizeClassName ? "aspect-square! px-0!" : "aspect-square px-0"),
       reason !== undefined && reasonItemClass(pressed),
-      pressed && variant === "tonal" && "bg-card shadow-xs hover:not-data-disabled:bg-card",
+      pressed && railed && "bg-card shadow-xs hover:not-data-disabled:bg-card",
       classNames?.item,
     ),
   };

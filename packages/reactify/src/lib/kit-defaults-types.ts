@@ -195,7 +195,7 @@ export interface KitComponentDefaults {
   > & {
     size?: Responsive<"sm" | "md" | "lg">;
   };
-  /** A `global.variant` alcança o ButtonToggle só com `outlined`, `tonal` e `text`. */
+  /** A `global.variant` alcança o ButtonToggle só com `outlined`, `tonal`, `solo` e `text`. */
   ButtonToggle: PickDefaults<
     ButtonToggleProps,
     "variant" | "color" | "rounded" | "density" | "className" | "classNames"
@@ -276,6 +276,7 @@ export interface KitComponentDefaults {
    * `QueryState`, a `List` e a `DataTable` desenham com ele.
    */
   EmptyState: PickDefaults<EmptyStateProps, "frame" | "headingLevel" | "className" | "classNames">;
+  /** A `global.variant` alcança o Field só com `outlined` e `solo`. */
   Field: PickDefaults<FieldBoxStyle, "variant" | "density" | "rounded"> & {
     /**
      * Marca no rótulo: `"required"` põe ` *` (decorativo, `aria-hidden`) nos

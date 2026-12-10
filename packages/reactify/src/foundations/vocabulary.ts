@@ -22,8 +22,10 @@ import type { ResponsiveScope } from "../lib/responsive-scope";
  * - `outlined`: sem fundo; contorno e texto no tom.
  * - `text`: sem fundo nem contorno; texto no tom e tinta suave no hover.
  * - `plain`: só o texto no tom, sem tinta no hover (mínimo, como um link).
+ * - `solo`: fundo da superfície neutra (`muted`), sem borda; o tom tinge só
+ *   o texto e o ícone (o fundo tingido é o `tonal`).
  */
-export type KitVariant = "flat" | "tonal" | "outlined" | "text" | "plain";
+export type KitVariant = "flat" | "tonal" | "outlined" | "text" | "plain" | "solo";
 
 /**
  * Tons do kit. `progress` é índigo (andamento) e `info` é rosa; `danger` é o
@@ -126,6 +128,11 @@ interface SurfaceClasses {
 // `contrast.test.ts`, assim como o hover do `tonal` da primária e do
 // destrutivo; o hover do `tonal` dos estados e o do `flat` são misturas em
 // `color-mix`, fora dessa verificação.
+// O `solo` é a superfície neutra (`muted`) sem borda em todo tom: o `color`
+// tinge só o texto. O hover sobe um degrau, para a `secondary`; o texto de
+// cada tom sobre as duas está em `contrast.test.ts` (`soloPairs`).
+const SOLO_HOVER = "hover:not-data-disabled:bg-secondary";
+
 const toneClasses: Record<KitTone, Record<KitVariant, SurfaceClasses>> = {
   primary: {
     flat: {
@@ -145,6 +152,7 @@ const toneClasses: Record<KitTone, Record<KitVariant, SurfaceClasses>> = {
       hover: "hover:not-data-disabled:bg-primary/10 dark:hover:not-data-disabled:bg-primary/20",
     },
     plain: { base: "text-primary-outline", hover: "" },
+    solo: { base: "bg-muted text-primary-outline", hover: SOLO_HOVER },
   },
   neutral: {
     flat: {
@@ -161,6 +169,7 @@ const toneClasses: Record<KitTone, Record<KitVariant, SurfaceClasses>> = {
     outlined: { base: "border-input text-foreground", hover: "hover:not-data-disabled:bg-accent" },
     text: { base: "text-foreground", hover: "hover:not-data-disabled:bg-accent" },
     plain: { base: "text-foreground", hover: "" },
+    solo: { base: "bg-muted text-foreground", hover: SOLO_HOVER },
   },
   info: {
     flat: {
@@ -178,6 +187,7 @@ const toneClasses: Record<KitTone, Record<KitVariant, SurfaceClasses>> = {
     },
     text: { base: "text-state-info-foreground", hover: "hover:not-data-disabled:bg-state-info" },
     plain: { base: "text-state-info-foreground", hover: "" },
+    solo: { base: "bg-muted text-state-info-foreground", hover: SOLO_HOVER },
   },
   progress: {
     flat: {
@@ -199,6 +209,7 @@ const toneClasses: Record<KitTone, Record<KitVariant, SurfaceClasses>> = {
       hover: "hover:not-data-disabled:bg-state-progress",
     },
     plain: { base: "text-state-progress-foreground", hover: "" },
+    solo: { base: "bg-muted text-state-progress-foreground", hover: SOLO_HOVER },
   },
   success: {
     flat: {
@@ -220,6 +231,7 @@ const toneClasses: Record<KitTone, Record<KitVariant, SurfaceClasses>> = {
       hover: "hover:not-data-disabled:bg-state-success",
     },
     plain: { base: "text-state-success-foreground", hover: "" },
+    solo: { base: "bg-muted text-state-success-foreground", hover: SOLO_HOVER },
   },
   warning: {
     flat: {
@@ -241,6 +253,7 @@ const toneClasses: Record<KitTone, Record<KitVariant, SurfaceClasses>> = {
       hover: "hover:not-data-disabled:bg-state-warning",
     },
     plain: { base: "text-state-warning-foreground", hover: "" },
+    solo: { base: "bg-muted text-state-warning-foreground", hover: SOLO_HOVER },
   },
   danger: {
     flat: {
@@ -261,6 +274,7 @@ const toneClasses: Record<KitTone, Record<KitVariant, SurfaceClasses>> = {
       hover: "hover:not-data-disabled:bg-state-danger",
     },
     plain: { base: "text-state-danger-foreground", hover: "" },
+    solo: { base: "bg-muted text-state-danger-foreground", hover: SOLO_HOVER },
   },
   destructive: {
     flat: {
@@ -283,6 +297,7 @@ const toneClasses: Record<KitTone, Record<KitVariant, SurfaceClasses>> = {
         "hover:not-data-disabled:bg-destructive/10 dark:hover:not-data-disabled:bg-destructive/20",
     },
     plain: { base: "text-destructive", hover: "" },
+    solo: { base: "bg-muted text-destructive", hover: SOLO_HOVER },
   },
 };
 
@@ -309,6 +324,7 @@ const freeColorClasses: Record<KitVariant, SurfaceClasses> = {
     hover: "hover:not-data-disabled:bg-[color-mix(in_oklch,var(--kit-color)_12%,transparent)]",
   },
   plain: { base: "text-(--kit-color)", hover: "" },
+  solo: { base: "bg-muted text-(--kit-color)", hover: SOLO_HOVER },
 };
 
 /**

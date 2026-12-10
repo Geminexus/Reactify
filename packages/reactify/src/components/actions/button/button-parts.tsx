@@ -452,7 +452,7 @@ export function LoadingContent({
 }
 
 // A superfície do botão de alternância marcado: um degrau acima do estilo
-// dado (`outlined` e `text` ganham o fundo `tonal`; o `tonal`, o `flat`). O
+// dado (`outlined`, `text` e `solo` ganham o fundo `tonal`; o `tonal`, o `flat`). O
 // `flat` já é o topo e o `plain` é texto: ficam, e o `pressedIcon` marca.
 const pressedVariant: Record<KitVariant, KitVariant> = {
   outlined: "tonal",
@@ -460,6 +460,7 @@ const pressedVariant: Record<KitVariant, KitVariant> = {
   tonal: "flat",
   flat: "flat",
   plain: "plain",
+  solo: "tonal",
 };
 
 /** O que o `usePressedLook` recebe: as props da alternância e do visual. */

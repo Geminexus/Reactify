@@ -264,6 +264,13 @@ export function cardSurface(variant: CardVariant, interactive: boolean): string 
       // menu) fica o do tema, com os pares de contraste dele.
       "[--surface:var(--secondary)] *:[--secondary:var(--secondary-raised)] *:[--tonal-hover:var(--accent-raised)]",
     );
+  // O `solo` é a superfície neutra do vocabulário (`muted`, sem fio), com o
+  // `--surface` igual para as peças fixas de dentro.
+  if (variant === "solo")
+    return cn(
+      surfaceProps("solo", "neutral", { interactive }).className,
+      "[--surface:var(--muted)]",
+    );
   if (variant === "plain") return "";
   const hover = interactive ? surfaceProps("text", "neutral").className : "";
   if (variant === "outlined")
@@ -277,7 +284,8 @@ export function cardSurface(variant: CardVariant, interactive: boolean): string 
 
 // O cartão com `color`: a superfície do vocabulário na cor, como no `Chip` e
 // no `Avatar` (`flat` sólido com o texto de contraste, `tonal` tingido,
-// `outlined` com o fio e o texto na cor, sobre a folha; `plain` só o texto).
+// `outlined` com o fio e o texto na cor, sobre a folha; `solo` o fundo neutro
+// com o texto na cor; `plain` só o texto).
 // No `flat` e no `tonal`, o texto de apoio (`text-muted-foreground`) segue o
 // texto do cartão: o cinza do tema não tem par AA garantido sobre a cor. Com
 // cor livre, o `tonal` e o `outlined` não pintam o texto (a cor livre não tem
@@ -299,6 +307,7 @@ export function cardColorSurface(
     className: cn(
       surface.className,
       variant === "outlined" && "bg-card [--surface:var(--card)]",
+      variant === "solo" && "[--surface:var(--muted)]",
       (variant === "flat" || variant === "tonal") && "[--muted-foreground:currentColor]",
     ),
     style: surface.style,

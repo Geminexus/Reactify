@@ -42,10 +42,11 @@ export type FieldPart = (typeof fieldParts)[number];
  * Estilo da moldura: `outlined` (padrão) tem o fio de campo em volta;
  * `filled` tem fundo tingido e o fio só embaixo; `tonal` tem fundo tingido,
  * fio apagado em volta e o raio inteiro (com `rounded: "full"`, a pílula
- * preenchida); `underlined` tem só o fio de baixo, sem fundo, sombra nem raio
+ * preenchida); `solo` tem o fundo tingido sem fio (a borda só no foco e no
+ * erro); `underlined` tem só o fio de baixo, sem fundo, sombra nem raio
  * (`rounded` não vale nele).
  */
-export const fieldVariants = ["outlined", "filled", "tonal", "underlined"] as const;
+export const fieldVariants = ["outlined", "filled", "tonal", "solo", "underlined"] as const;
 
 export type FieldVariant = (typeof fieldVariants)[number];
 
@@ -61,7 +62,7 @@ export const fieldStates = [
   {
     part: "box",
     attr: "data-variant",
-    values: ["outlined", "filled", "tonal", "underlined"],
+    values: ["outlined", "filled", "tonal", "solo", "underlined"],
     when: "O estilo da moldura em vigor (`variant`, da config ou dos padrões).",
   },
   {
@@ -176,7 +177,7 @@ export const otpFieldStates = [
   {
     part: "cell",
     attr: "data-variant",
-    values: ["outlined", "filled", "tonal", "underlined"],
+    values: ["outlined", "filled", "tonal", "solo", "underlined"],
     when: "O estilo da moldura em vigor (`variant`, da config ou dos padrões).",
   },
 ] as const satisfies readonly StateAttribute<OtpFieldPart>[];
@@ -641,7 +642,8 @@ export interface FieldBoxStyle {
   /**
    * Estilo da moldura: `outlined` tem o fio em volta; `filled`, fundo tingido
    * e o fio só embaixo; `tonal`, fundo tingido, fio apagado em volta e o raio
-   * inteiro (`rounded: "full"` dá a pílula preenchida); `underlined`, só o
+   * inteiro (`rounded: "full"` dá a pílula preenchida); `solo`, fundo tingido
+   * sem fio (a borda só no foco e no erro); `underlined`, só o
    * fio de baixo (sem fundo, sombra nem raio: o `rounded` é ignorado, com
    * aviso em dev).
    *

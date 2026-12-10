@@ -73,7 +73,7 @@ export interface AvatarSlotProps {
  * A superfície da reserva: `tonal`, o par apagado do tom; `flat`, a cor
  * cheia, com o texto preto ou branco pelo contraste (a amostra de uma cor).
  */
-export type AvatarVariant = "tonal" | "flat";
+export type AvatarVariant = "tonal" | "flat" | "solo";
 
 /** As variáveis do `fallback` em forma de função. */
 export interface AvatarFallbackVars {
@@ -121,8 +121,9 @@ export interface AvatarProps
    */
   color?: KitColor;
   /**
-   * Superfície da reserva: `tonal` (o par apagado do `color`) ou `flat` (a
-   * cor cheia, para a amostra de uma cor da marca).
+   * Superfície da reserva: `tonal` (o par apagado do `color`), `flat` (a
+   * cor cheia, para a amostra de uma cor da marca) ou `solo` (o fundo neutro
+   * `muted`, com o `color` só nas iniciais).
    *
    * @default "tonal"
    */

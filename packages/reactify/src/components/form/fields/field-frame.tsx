@@ -200,6 +200,9 @@ const boxBaseClass =
 // o fio em volta em `muted-foreground` (os 3:1 de componente sobre o fundo e
 // sobre a página, em `contrast.ts`), sem sombra: com `rounded: "full"`, a
 // pílula preenchida (a busca).
+// `solo` tem o fundo `muted` sem fio nem sombra: a borda e o anel só
+// aparecem no foco e no erro (as classes de `boxBaseClass`, que vencem o
+// `border-transparent` pela variante `has-`).
 // `underlined` é só o fio de baixo em `muted-foreground` (o mesmo par do
 // `filled`, 3:1 de componente sobre o fundo), sem fundo, sombra nem raio. No
 // foco o fio vira `ring` com 2px aparentes (1px de borda e 1px de sombra
@@ -209,6 +212,7 @@ const boxVariantClasses: Record<FieldVariant, string> = {
   outlined: "border-input bg-transparent shadow-xs dark:bg-input/30",
   filled: "rounded-b-none border-transparent border-b-muted-foreground bg-muted",
   tonal: "border-muted-foreground bg-muted",
+  solo: "border-transparent bg-muted",
   underlined: [
     "rounded-none border-transparent border-b-muted-foreground bg-transparent",
     "has-[[data-field-control]:focus-visible]:border-transparent has-[[data-field-control]:focus-visible]:border-b-ring has-[[data-field-control]:focus-visible]:shadow-[inset_0_-1px_0_0_var(--color-ring)]",

@@ -76,7 +76,7 @@ export const chipGroupStates = [
   {
     part: "chip",
     attr: "data-variant",
-    values: ["flat", "tonal", "outlined", "text", "plain", "stamp"],
+    values: ["flat", "tonal", "outlined", "text", "plain", "solo", "stamp"],
     when: "O estilo do chip em vigor: o do grupo, ou `tonal` quando escolhido.",
   },
   {

@@ -143,8 +143,14 @@ describe("useKitDefaults", () => {
     expect(resolve("Card")).toEqual({ variant: "tonal" });
     expect(resolve("Alert")).toEqual({ variant: "tonal" });
     expect(resolve("Chip")).toEqual({ variant: "tonal" });
-    // O campo só aceita `outlined` da global: `tonal` o deixa no próprio padrão.
+    // O campo só aceita `outlined` e `solo` da global: `tonal` o deixa no próprio padrão.
     expect(resolve("Field")).toEqual({});
+  });
+
+  it("global.variant solo alcança o Field", () => {
+    const wrapper = tree({ global: { variant: "solo" } });
+    const field = renderHook(() => useKitDefaults("Field", {}), { wrapper });
+    expect(field.result.current).toEqual({ variant: "solo" });
   });
 
   it("global.variant fora do subconjunto da peça deixa a peça no próprio padrão", () => {
