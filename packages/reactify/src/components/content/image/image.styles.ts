@@ -97,11 +97,12 @@ export const imageRootClass = "group/image relative block overflow-hidden bg-mut
 /**
  * A imagem: preenche a caixa, transparente enquanto a raiz tem `data-loading`,
  * e entra por opacidade na duração base, com a
- * curva de entrada (os tokens zeram a duração com movimento reduzido). Sem
- * JavaScript, ela aparece direto: a entrada depende da hidratação.
+ * curva de entrada (os tokens zeram a duração com movimento reduzido). Só a
+ * imagem que ainda carrega no cliente ganha `data-loading`: a do HTML do
+ * servidor aparece sem esperar a hidratação.
  */
 export const imageImageClass =
-  "block size-full transition-opacity duration-(--duration-base) ease-enter group-data-loading/image:opacity-0 [@media(scripting:none)]:opacity-100!";
+  "block size-full transition-opacity duration-(--duration-base) ease-enter group-data-loading/image:opacity-0";
 
 export const imageFitClass = {
   cover: "object-cover",

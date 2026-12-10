@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
 import { Image } from "./image";
@@ -11,8 +12,10 @@ function imgOf(container: HTMLElement) {
 }
 
 describe("Image", () => {
+  const originalDecode = HTMLImageElement.prototype.decode;
   afterEach(() => {
     vi.restoreAllMocks();
+    HTMLImageElement.prototype.decode = originalDecode;
   });
 
   it("o evento error mostra a reserva com o alt e marca data-error", () => {
@@ -58,13 +61,36 @@ describe("Image", () => {
     );
   });
 
-  it("lê o erro que chegou antes da hidratação (complete sem naturalWidth)", () => {
+  it("o HTML do servidor não esconde a imagem (sem data-loading)", () => {
+    const html = renderToString(<Image src={photo} alt="Caneca 350 ml" aspect="square" />);
+
+    // O atributo (a classe `group-data-loading/image:` também cita o nome).
+    expect(html).not.toMatch(/\sdata-loading[=\s>]/);
+    expect(html).toContain("<img");
+  });
+
+  it("lê o erro que chegou antes da hidratação (complete, sem naturalWidth, decode falha)", async () => {
     vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockReturnValue(true);
     vi.spyOn(HTMLImageElement.prototype, "naturalWidth", "get").mockReturnValue(0);
+    HTMLImageElement.prototype.decode = vi.fn(() => Promise.reject(new Error("quebrada")));
 
     const { container } = render(<Image src={photo} alt="Caneca 350 ml" />);
 
-    expect(container.firstElementChild).toHaveAttribute("data-error");
+    await waitFor(() => expect(container.firstElementChild).toHaveAttribute("data-error"));
+  });
+
+  it("SVG só com viewBox (naturalWidth 0) que decodifica não vira erro", async () => {
+    vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockReturnValue(true);
+    vi.spyOn(HTMLImageElement.prototype, "naturalWidth", "get").mockReturnValue(0);
+    const decode = vi.fn(() => Promise.resolve());
+    HTMLImageElement.prototype.decode = decode;
+
+    const { container } = render(<Image src="/logos/loja.svg" alt="Loja" />);
+
+    await waitFor(() => expect(decode).toHaveBeenCalled());
+    await Promise.resolve();
+    expect(container.firstElementChild).not.toHaveAttribute("data-error");
+    expect(imgOf(container)).toBeInTheDocument();
   });
 
   it("a imagem já carregada antes da hidratação entra sem esperar o load", () => {

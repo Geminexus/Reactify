@@ -50,7 +50,7 @@ export default defineComponentDoc({
     props: [
       {
         title: "Proporção",
-        text: 'O padrão é <ApiDefault of="Image.aspect" />: a caixa segue a imagem, ou a proporção de `width` e `height` quando os dois vêm. `square`, `photo` (4:3), `portrait` (3:4) e `video` (16:9) reservam a caixa antes da imagem chegar, sobre o fundo neutro. Aceita valor por breakpoint.',
+        text: 'O padrão é <ApiDefault of="Image.aspect" />: a caixa segue a imagem, ou a proporção de `width` e `height` quando os dois vêm. `square`, `photo` (4:3), `portrait` (3:4) e `video` (16:9) reservam a caixa antes da imagem chegar, sobre o fundo neutro. Sem `aspect` nem `width` e `height`, não há o que reservar: a caixa só aparece com a imagem. `width` e `height` dão só a proporção; a largura vem do `className` ou do pai. Aceita valor por breakpoint.',
         example: exampleRef("image-proporcoes", {
           "proporcoes.tsx": proporcoes,
           "products.ts": productsSource,
