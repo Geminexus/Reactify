@@ -10,6 +10,12 @@ import type { KitBreakpoint } from "../../../lib/breakpoints";
 export type AppShellVariant = "flat" | "inset";
 
 /**
+ * A variante resolvida da `AppBar` dentro da casca (a `AppBarVariant` ou o
+ * `inset` que ela herda do `AppShell`), exposta em `data-app-bar-variant`.
+ */
+export type AppShellBarVariant = "docked" | "floating" | "inset";
+
+/**
  * Quem rola no celular: `main` (só o conteúdo; a raiz fica na altura da tela)
  * ou `document` (a página inteira, para a barra de endereço do navegador
  * recolher). No desktop só o `main` rola nos dois.
@@ -57,6 +63,13 @@ export interface AppShellState {
    */
   startMode: "permanent" | "rail" | "temporary" | null;
   setStartMode: (mode: "permanent" | "rail" | "temporary" | null) => void;
+  /**
+   * A variante resolvida da `AppBar` na região da barra, que ela mesma
+   * registra (`null` sem `AppBar` do kit): o `banner` acompanha a pílula da
+   * `floating`. Opcional, para o estado montado à mão (mock, teste).
+   */
+  appBarVariant?: AppShellBarVariant | null;
+  setAppBarVariant?: (variant: AppShellBarVariant | null) => void;
   /** Se o shell tem drawer `end` (a região `end` com conteúdo). */
   hasEnd: boolean;
   /**
