@@ -1,8 +1,17 @@
 import type { ReactElement } from "react";
+import { useLoaderData } from "react-router";
+
+import { List } from "@geminexus/reactify";
 
 import { AppPage } from "../../../core/ui/app-page";
 import { useCodeSystem } from "../code-system/code-system";
 import { CodeSystemPicker } from "../code-system/code-system-picker";
+import { SongRow } from "../components/song-row";
+import { songRepository } from "../repositories/song-repository";
+
+export function loader() {
+  return songRepository.top();
+}
 
 // A saudação pela hora do dia.
 function greeting(hour: number): string {
@@ -11,11 +20,11 @@ function greeting(hour: number): string {
   return "Boa noite";
 }
 
-// Início: por enquanto só o cabeçalho; o conteúdo entra nos próximos passos.
-// No celular, só "Início" como título (sem a saudação, para sobrar lugar), com
-// o seletor do sistema à direita.
+// Início. No celular, só "Início" como título (sem a saudação, para sobrar
+// lugar), com o seletor do sistema à direita.
 export function Component(): ReactElement {
   const { system } = useCodeSystem();
+  const songs = useLoaderData<typeof loader>();
   return (
     <AppPage
       label="Início"
@@ -24,6 +33,14 @@ export function Component(): ReactElement {
       swapOnMobile
       mobileLabel={false}
       mobileAction={<CodeSystemPicker />}
-    />
+    >
+      <List
+        label="Mais cantadas"
+        items={songs}
+        getItemId={(song) => song.id}
+        ordered
+        renderItem={(song) => <SongRow song={song} />}
+      />
+    </AppPage>
   );
 }
