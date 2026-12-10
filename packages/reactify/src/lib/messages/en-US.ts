@@ -216,6 +216,8 @@ export const enUSMessages: KitMessages = {
 
   chipClose: "Remove",
   chipCloseNamed: (label) => `Remove ${label}`,
+  avatarMore: (count, rawCount) =>
+    formatPlural(rawCount, { one: `${count} more person`, other: `${count} more people` }, "en-US"),
   unavailableReason: (reason) => `Unavailable: ${reason}`,
   externalImage: "External image",
   copyCode: "Copy code",
