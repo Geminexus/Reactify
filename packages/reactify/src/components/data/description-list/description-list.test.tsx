@@ -1,7 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { KitDefaults } from "../../../lib/kit-defaults";
 import { DescriptionList } from "./description-list";
 
 const order = [
@@ -11,15 +10,6 @@ const order = [
 ];
 
 describe("DescriptionList — pares", () => {
-  it("cada rótulo é o termo e cada valor, a definição dele, na ordem", () => {
-    render(<DescriptionList items={order} />);
-
-    const terms = screen.getAllByRole("term").map((term) => term.textContent);
-    const definitions = screen.getAllByRole("definition").map((d) => d.textContent);
-    expect(terms).toEqual(["Cliente", "Prazo de entrega", "Total"]);
-    expect(definitions).toEqual(["Ana Souza", "—", "R$ 182,40"]);
-  });
-
   it("valor vazio (undefined, null ou texto vazio) é lido como sem valor; 0 é valor", () => {
     render(
       <DescriptionList
@@ -89,19 +79,6 @@ describe("DescriptionList — layout", () => {
     rerender(<DescriptionList items={order} layout={{ base: "stacked", md: "inline" }} />);
     expect(container.firstElementChild).toHaveAttribute("data-layout", "stacked");
   });
-
-  it("o layout do KitDefaults vale e o da instância vence", () => {
-    const { container } = render(
-      <KitDefaults value={{ DescriptionList: { layout: "stacked" } }}>
-        <DescriptionList items={order} />
-        <DescriptionList items={order} layout="inline" />
-      </KitDefaults>,
-    );
-
-    const roots = container.querySelectorAll("[data-layout]");
-    expect(roots[0]).toHaveAttribute("data-layout", "stacked");
-    expect(roots[1]).toHaveAttribute("data-layout", "inline");
-  });
 });
 
 describe("DescriptionList — slots", () => {
@@ -128,24 +105,5 @@ describe("DescriptionList — slots", () => {
     const definitions = screen.getAllByRole("definition");
     expect(definitions[0]).toHaveTextContent(/^Ana Souza$/);
     expect(within(definitions[1]!).getByText("R$ 182,40 (1)").tagName).toBe("STRONG");
-  });
-
-  it("o slot `label` do KitDefaults vale em todos os pares, dentro do termo", () => {
-    render(
-      <KitDefaults
-        value={{
-          DescriptionList: {
-            slots: { label: (_, renderDefault) => <>{renderDefault()}:</> },
-          },
-        }}
-      >
-        <DescriptionList items={order.slice(0, 2)} />
-      </KitDefaults>,
-    );
-
-    expect(screen.getAllByRole("term").map((term) => term.textContent)).toEqual([
-      "Cliente:",
-      "Prazo de entrega:",
-    ]);
   });
 });

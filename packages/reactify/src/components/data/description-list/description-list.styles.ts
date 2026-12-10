@@ -35,40 +35,40 @@ export const labelClass =
 /** O ícone antes do rótulo: na altura da linha do texto, dimensionado pelo CSS. */
 export const iconClass = "flex h-lh shrink-0 items-center [&_svg]:size-4";
 
-/** O valor (`dd`): texto do corpo, com algarismos tabulares; longo, quebra linha. */
-export const valueClass = "min-w-0 break-words text-body tabular-nums text-foreground";
+/** O valor (`dd`): texto do corpo; longo, quebra linha. Texto livre, sem algarismos tabulares (um número em coluna os recebe pela parte `value`). */
+export const valueClass = "min-w-0 break-words text-body text-foreground";
 
 /**
  * As colunas do par por layout, da tela e do contêiner. Na linha, o rótulo
- * fica com um terço da largura e o valor com o resto, iguais em todos os pares
+ * fica com dois quintos da largura e o valor com o resto, iguais em todos os pares
  * (os valores se alinham); empilhado, uma coluna só. As duas tabelas são de
  * contêiner, porque a raiz mede a si mesma; a da tela só serve ao `mobile`,
  * que é o aparelho.
  */
 export const layoutTables: ResponsiveTables<DescriptionListLayout> = {
   screen: {
-    base: { inline: "grid-cols-[minmax(0,1fr)_minmax(0,2fr)]", stacked: "grid-cols-1" },
-    sm: { inline: "sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]", stacked: "sm:grid-cols-1" },
-    md: { inline: "md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]", stacked: "md:grid-cols-1" },
-    lg: { inline: "lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]", stacked: "lg:grid-cols-1" },
-    xl: { inline: "xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]", stacked: "xl:grid-cols-1" },
+    base: { inline: "grid-cols-[minmax(0,2fr)_minmax(0,3fr)]", stacked: "grid-cols-1" },
+    sm: { inline: "sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]", stacked: "sm:grid-cols-1" },
+    md: { inline: "md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]", stacked: "md:grid-cols-1" },
+    lg: { inline: "lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]", stacked: "lg:grid-cols-1" },
+    xl: { inline: "xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]", stacked: "xl:grid-cols-1" },
   },
   container: {
-    base: { inline: "grid-cols-[minmax(0,1fr)_minmax(0,2fr)]", stacked: "grid-cols-1" },
+    base: { inline: "grid-cols-[minmax(0,2fr)_minmax(0,3fr)]", stacked: "grid-cols-1" },
     sm: {
-      inline: "@kit-sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]",
+      inline: "@kit-sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]",
       stacked: "@kit-sm:grid-cols-1",
     },
     md: {
-      inline: "@kit-md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]",
+      inline: "@kit-md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]",
       stacked: "@kit-md:grid-cols-1",
     },
     lg: {
-      inline: "@kit-lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]",
+      inline: "@kit-lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]",
       stacked: "@kit-lg:grid-cols-1",
     },
     xl: {
-      inline: "@kit-xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]",
+      inline: "@kit-xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]",
       stacked: "@kit-xl:grid-cols-1",
     },
   },
