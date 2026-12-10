@@ -4,7 +4,8 @@ import { periodos } from "./periodos";
 
 export default function Variantes() {
   return (
-    <div className="flex flex-col items-start gap-4">
+    // `min-w-0 max-w-full`: a coluna não cresce além do quadro, e o trilho rola no celular.
+    <div className="flex min-w-0 max-w-full flex-col items-start gap-4">
       <ButtonToggle label="Período (outlined)" items={periodos} defaultValue={["30"]} mandatory />
       <ButtonToggle
         label="Período (tonal)"

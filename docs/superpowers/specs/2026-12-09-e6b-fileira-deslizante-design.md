@@ -194,8 +194,13 @@ Se não der, ele exporta o tipo das props comuns do `Button`, sem mudar a API.
   `centerActive`, `gap`, `className` e `classNames`. O padrão por breakpoint
   vai no `pieceDefaults` do `useKitDefaults`. A chave entra em
   `classStateComponents`.
-- O `data-slot` interno marca `scroll-row`, `-viewport`, `-list`, `-item` e
-  `-button`. Ele não é API: o ajuste é por `classNames`.
+- O `data-slot` interno marca `scroll-row`, `-viewport`, `-list` e `-item`.
+  Ele não é API: o ajuste é por `classNames`.
+  - Desvio registrado na T5: a seta é o `Button` do kit e mantém o
+    `data-slot="button"` dele (como as setas das `Tabs`), não
+    `scroll-row-button`. A parte `scrollButton` segue alcançável por
+    `classNames.scrollButton`, `slotProps.scrollButton` e `slots.scrollButton`
+    (este com `renderDefault`, acrescentado na revisão da T2).
 
 Uso mínimo (o `@example` do TSDoc):
 
