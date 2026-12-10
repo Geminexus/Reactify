@@ -149,10 +149,7 @@ function CodeFallback({
       role="group"
       aria-label={messages.codeBlock(language)}
       tabIndex={0}
-      className={cn(
-        "overflow-auto rounded-xl border border-input p-4 font-mono text-meta leading-relaxed",
-        className,
-      )}
+      className={cn("overflow-auto rounded-xl border border-input p-4 text-code", className)}
     >
       <code>{code}</code>
     </pre>
@@ -196,8 +193,8 @@ function TaskCheckbox({
   );
 }
 
-const linkClass =
-  "rounded-sm text-foreground underline decoration-brand underline-offset-4 hover:decoration-2 focus-visible:focus-outline";
+// O link do texto: o utilitário `link` do kit (cor e sublinhado pelos tokens).
+const linkClass = "rounded-sm link focus-visible:focus-outline";
 
 // Partes desenhadas pela própria tag, só com o conteúdo como variável.
 type PlainPart =
@@ -231,7 +228,7 @@ const plainClasses: Record<PlainPart, string> = {
   del: "text-muted-foreground line-through",
   blockquote: "flex flex-col gap-2 border-l-2 border-border pl-4 text-muted-foreground",
   // Só o código inline chega aqui: o de bloco é desenhado pelo `pre`.
-  code: "rounded-xs bg-muted px-1 py-px font-mono text-[0.875em]",
+  code: "rounded-xs bg-muted px-1 py-px text-code [font-size:0.875em]",
   thead: "bg-muted",
   tr: "",
 };

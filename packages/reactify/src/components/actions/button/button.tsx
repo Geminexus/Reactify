@@ -75,11 +75,14 @@ type ButtonSize = ButtonSizeName;
 // tabela por breakpoint (metade da altura, a do celular e a de mesa).
 const pillLoadingRadiusClasses = buttonPillRadiusTables.screen.base;
 
-// `plain` é o texto solto, com a cara de link: sublinhado da marca, sem caixa.
-// No celular, o `after` estende a área de toque a 44px sem mudar a altura do
-// texto; a partir de `sm:` volta ao tamanho do rótulo.
+// `plain` é o texto solto, com a cara de link: o utilitário `link` do kit (o
+// sublinhado pelo token `--link-decoration`), sem caixa. A cor segue o tom do
+// `color`: o utilitário de cor, de uma propriedade só, vence a do `link`. O
+// desabilitado não engrossa o traço no hover. No celular, o `after` estende a
+// área de toque a 44px sem mudar a altura do texto; a partir de `sm:` volta ao
+// tamanho do rótulo.
 const plainClass =
-  "h-auto! px-0! underline decoration-brand decoration-1 underline-offset-4 hover:not-data-disabled:decoration-2 after:absolute after:inset-x-0 after:-inset-y-3 sm:after:hidden";
+  "h-auto! px-0! link data-disabled:decoration-1 after:absolute after:inset-x-0 after:-inset-y-3 sm:after:hidden";
 
 /**
  * Classes e `style` (a variável `--kit-color` da cor livre) do visual do
