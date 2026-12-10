@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { createKit, type KitConfig } from "./kit-config";
+import { createKit, validateKitConfig, type KitConfig } from "./kit-config";
 
 function spyError() {
   return vi.spyOn(console, "error").mockImplementation(() => {});
@@ -161,11 +161,17 @@ describe("guarda de matiz da marca", () => {
     expect(hue[0]?.[0]).toMatch(/--destructive/);
   });
 
-  it("marca perto do andamento avisa citando o andamento", () => {
+  it("marca perto do andamento não avisa (o CSS o afasta sozinho)", () => {
     const spy = spyError();
-    createKit({ brand: "oklch(0.55 0.2 290)" });
+    createKit({ brand: "#2563eb" });
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it("avisa uma vez por marca, mesmo vindo de rótulos diferentes", () => {
+    const spy = spyError();
+    createKit({ brand: "rgb(225, 29, 72)" });
+    validateKitConfig({ brand: "rgb(225, 29, 72)" }, "KitProvider");
     expect(spy).toHaveBeenCalledTimes(1);
-    expect(spy.mock.calls[0]?.[0]).toMatch(/do andamento/);
   });
 
   it("marca longe dos dois, cinza ou em notação não lida não avisa nem lança", () => {

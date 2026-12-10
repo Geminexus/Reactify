@@ -159,24 +159,23 @@ function cleanResponsive<T>(
 
 const isScale = (item: unknown) => typeof item === "number" && item >= 0.5 && item <= 2;
 
-const hueTokenLabels = {
-  destructive: "do erro (tijolo)",
-  "state-progress": "do andamento",
-} as const;
+// Marcas já avisadas: um aviso por marca, mesmo vindo de `createKit` e do `KitProvider`.
+const warnedBrands = new Set<string>();
 
-// Avisa em dev quando a marca fica com o matiz perto do erro ou do andamento.
+// Avisa em dev quando a marca fica com o matiz perto do erro (o vermelho é a convenção e não
+// tem para onde ir). O andamento não entra: o CSS o afasta da marca sozinho.
 // Só confere hex, `rgb()` e `oklch()`; outra notação (nome, `var()`) passa.
 function warnBrandHue(label: string, brand: string): void {
-  if (!toOklch(brand)) return;
+  if (warnedBrands.has(brand) || !toOklch(brand)) return;
   const { destructive, "state-progress": progress } = kitThemeValues.light;
-  const collisions = checkThemeHues({ brand, destructive, "state-progress": progress });
-  for (const { token, distance } of collisions) {
-    warnOnce(
-      token === "destructive"
-        ? `${label}: a marca (${brand}) tem o matiz a ${distance}° ${hueTokenLabels[token]}: o botão principal pode ler como ação destrutiva. Escolha outra marca ou redefina \`--destructive\` e \`--state-danger*\` (ver Estilos › Cor).`
-        : `${label}: a marca (${brand}) tem o matiz a ${distance}° ${hueTokenLabels[token]}: o andamento pode se confundir com a ação. Escolha outra marca ou redefina \`--state-progress*\` (ver Estilos › Cor).`,
-    );
-  }
+  const collision = checkThemeHues({ brand, destructive, "state-progress": progress }).find(
+    ({ token }) => token === "destructive",
+  );
+  if (!collision) return;
+  warnedBrands.add(brand);
+  warnOnce(
+    `${label}: a marca (${brand}) tem o matiz a ${collision.distance}° do erro (tijolo): o botão principal pode ler como ação destrutiva. Escolha outra marca ou redefina \`--destructive\` e \`--state-danger*\` (ver Estilos › Cor).`,
+  );
 }
 
 /**
@@ -193,7 +192,10 @@ export function validateKitConfig(config: KitConfig, label: string): KitConfig {
       delete result[key];
     }
   }
-  if (typeof result.brand === "string") warnBrandHue(label, result.brand);
+  // Só em dev: o minificador elimina o ramo (e o import) em produção.
+  if (process.env.NODE_ENV !== "production" && typeof result.brand === "string") {
+    warnBrandHue(label, result.brand);
+  }
 
   if (result.radius !== undefined && !inList(result.radius, radiusOptions)) {
     warnOnce(
@@ -309,7 +311,7 @@ export function validateKitConfig(config: KitConfig, label: string): KitConfig {
  * `display`, `toaster` e `preferences`.
  *
  * @example
- * export const kit = createKit({ brand: "#e11d48" });
+ * export const kit = createKit({ brand: "#16a34a" });
  */
 export function createKit(config: KitConfig): KitConfig {
   return validateKitConfig(config, "createKit");
