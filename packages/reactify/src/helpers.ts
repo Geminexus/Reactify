@@ -96,8 +96,8 @@ export type {
 export { useCollection } from "./lib/use-collection";
 export type { UseCollectionOptions, CollectionResult } from "./lib/use-collection";
 export { useDebouncedValue, useDebouncedCallback } from "./lib/use-debounced";
+export type { DebouncedFunction } from "./lib/use-debounced";
 export { highlightMatch } from "./lib/highlight-match";
 export type { HighlightSegment } from "./lib/highlight-match";
-export type { DebouncedFunction } from "./lib/use-debounced";
 export { useAnnounce } from "./lib/announcer";
 export type { Announce, AnnouncePoliteness } from "./lib/announcer";
