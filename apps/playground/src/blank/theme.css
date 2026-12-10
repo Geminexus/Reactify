@@ -27,7 +27,8 @@
 }
 
 /* Transição de rota (`transition: "push"`, ver `RouteOutlet`): a tela entra
-   deslizando da direita, só no celular. Duração e curva do kit, que zeram com
+   deslizando da direita. Só no celular: quem decide é o `RouteOutlet`, pelo
+   breakpoint do kit. Duração e curva do kit, que zeram com
    movimento reduzido. */
 @keyframes route-push {
   from {
@@ -36,7 +37,5 @@
   }
 }
 [data-route-transition="push"] {
-  @variant max-md {
-    animation: route-push var(--duration-slow) var(--ease-enter);
-  }
+  animation: route-push var(--duration-slow) var(--ease-enter);
 }
