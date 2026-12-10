@@ -28,8 +28,11 @@ import {
   type Slots,
   type StateAttribute,
 } from "../../../lib/customization";
+import { listRowDensityTables } from "../../../lib/density-tables";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
+import { useResponsiveClasses } from "../../../lib/responsive-classes";
 import { useResponsiveValue } from "../../../lib/use-container-display";
+import { SUBTREE_DENSITY } from "../../../lib/use-density-class";
 import { ListEnd, useListEnd } from "./list-end";
 import { ListItem, listItemParts } from "./list-item";
 import {
@@ -223,11 +226,18 @@ export interface ListBaseProps<R>
    */
   onItemClick?: (item: R) => void;
   /**
-   * Respiro vertical dos itens. Sem a prop nem padrão (`KitDefaults`), segue a
-   * densidade da subárvore (`data-density` num ancestral, `data-kit-density` do
-   * `<html>`); sem nenhuma, `comfortable` nas linhas e `default` na grade.
-   * Aceita valor por breakpoint (`{ base: "compact", md: "default" }`),
-   * resolvido por CSS; com `{ mobile: v }`, acima do celular volta ao padrão.
+   * Respiro vertical dos itens. Nas linhas, a escala da célula da `DataTable`
+   * (8, 12 e 16px em `compact`, `default` e `comfortable`), posta no `ul`: a
+   * linha da lista se alinha à da tabela. Na grade, cada cartão usa a escala
+   * da linha. Sem a prop nem padrão (`KitDefaults`), segue a densidade da
+   * subárvore (`data-density` num ancestral, `data-kit-density` do `<html>`);
+   * sem nenhuma, vale a `default`, igual a escolher "Padrão". Aceita valor
+   * por breakpoint (`{ base: "compact", md: "default" }`), resolvido por CSS;
+   * com `{ mobile: v }`, acima do celular volta ao padrão do `KitDefaults` ou,
+   * sem ele, à densidade da subárvore.
+   *
+   * @example
+   * <List label="Pedidos" items={orders} render={toItem} density={{ mobile: "compact" }} />
    */
   density?: Responsive<KitDensity>;
   /**
@@ -273,7 +283,9 @@ export interface ListBaseProps<R>
    * `description`, `reason`, `details`, `meta`, `status`, `actions`). A parte que não
    * aparece não recebe classe. Para mudar o respiro lateral do cartão da grade,
    * troque a variável, não o `px-*`: `classNames={{ item: "[--list-card-bleed:--spacing(6)]" }}`
-   * (a capa usa a mesma variável para encostar nas bordas).
+   * (a capa usa a mesma variável para encostar nas bordas). O raio do cartão é
+   * a `--list-card-radius` (padrão `--radius-xl`), que a capa também segue:
+   * `classNames={{ item: "[--list-card-radius:var(--radius-2xl)]" }}`.
    */
   classNames?: ClassNames<ListPart>;
   /**
@@ -366,16 +378,6 @@ const defaultColumns: Responsive<ListColumns> = { base: 1, sm: 2, md: 3 };
 /** As props da List que aceitam valor por breakpoint. */
 export const listResponsiveProps = ["density", "columns", "layout"] as const;
 
-// A densidade padrão dos itens: mais respiro nas linhas que na grade.
-function layoutDensity(layout: ListLayout | undefined): KitDensity {
-  return layout === "grid" ? "default" : "comfortable";
-}
-
-// Nas linhas sem densidade, o item lê `--density-row-padding-y` da subárvore:
-// a lista a aponta para a dela, que segue o `data-density` do ancestral e o
-// `data-kit-density` do `<html>` e, sem nenhum, vale a `comfortable`.
-const listRowDensityClass = "[--density-row-padding-y:var(--density-list-row-padding-y)]";
-
 // A grade separa por cartão; as linhas, pelo `divider`.
 const gridClass = "grid w-full min-w-0 gap-3";
 const rowsClass: Record<ListDivider, string> = {
@@ -397,9 +399,11 @@ const itemVariants = cva("min-w-0", {
       media: "px-3",
       // `isolate`: a capa (`-z-1`) pinta acima do fundo do cartão e abaixo do
       // contorno de foco. O cartão com capa zera o respiro de cima (a capa
-      // encosta no fio em qualquer densidade); `--list-card-bleed` é o
-      // respiro lateral, que a capa desfaz.
-      grid: "isolate rounded-xl border border-border px-(--list-card-bleed) py-2 shadow-xs [--list-card-bleed:--spacing(4)] has-[>[data-slot=list-item-cover]]:pt-0!",
+      // encosta no fio em qualquer densidade), por especificidade (o `:has`
+      // vence o `py-*`), sem `!important`: o `classNames.item` ainda o troca
+      // com a mesma variante. `--list-card-bleed` é o respiro lateral, que a
+      // capa desfaz; `--list-card-radius` é o raio do cartão, que a capa segue.
+      grid: "isolate rounded-(--list-card-radius) border border-border px-(--list-card-bleed) py-2 shadow-xs [--list-card-bleed:--spacing(4)] [--list-card-radius:var(--radius-xl)] has-[>[data-slot=list-item-cover]]:pt-0",
     },
     divider: { none: "", line: "", inset: "" },
     interactive: {
@@ -485,7 +489,7 @@ const itemVariants = cva("min-w-0", {
  * />
  */
 export function List<R>(allProps: ListProps<R>) {
-  // A forma vem antes dos padrões: a densidade padrão depende dela.
+  // A forma vem antes dos padrões: a densidade vai ao `ul` ou ao cartão.
   const layout =
     useResponsiveValue<ListLayout>(allProps.layout ?? "simple", {
       fallback: "simple",
@@ -523,30 +527,37 @@ export function List<R>(allProps: ListProps<R>) {
     slots,
     ...rest
   } = useKitDefaults("List", allProps, {
-    density: layoutDensity(layout),
+    density: SUBTREE_DENSITY,
     columns: defaultColumns,
   });
-  // O `{ mobile: v }` sai daqui já resolvido com o padrão da forma: o item
-  // sozinho voltaria, acima do celular, à densidade da subárvore. Sem
-  // densidade (nem prop nem `KitDefaults`), o item segue a da subárvore:
-  // nas linhas, pela variável da `List` (`comfortable` sem densidade no
-  // `<html>` nem num ancestral); na grade, pela linha comum (`default`).
+  // Nas linhas, a densidade sai do `ul` (`listRowDensityTables`), na escala
+  // da célula da `DataTable` (8, 12 e 16px): a classe define o
+  // `--density-row-padding-y` que os itens herdam. Sem densidade (`inherit`),
+  // aponta para a variável da lista, que segue o `data-density` do ancestral
+  // e o `data-kit-density` do `<html>` e, sem nenhum, vale a célula `default`
+  // (12px): "Padrão" é igual a não escolher. Com densidade na `List`, o item
+  // recebe `inherit` (lê a variável do `ul`), e o `KitDefaults.ListItem` não
+  // a desfaz. Na grade, cada cartão recebe a densidade na escala da linha,
+  // com o `{ mobile: v }` já resolvido: acima do celular, a da subárvore.
+  const rowsDensityClass = useResponsiveClasses(
+    density ?? "inherit",
+    listRowDensityTables,
+    "inherit",
+    "List.density",
+  );
   const itemDensity =
     density === undefined
       ? undefined
-      : normalizeResponsive(
-          density,
-          display.mobileBreakpoint,
-          layoutDensity(layout),
-          "List.density",
-        );
+      : layout === "grid"
+        ? normalizeResponsive(density, display.mobileBreakpoint, SUBTREE_DENSITY, "List.density")
+        : SUBTREE_DENSITY;
   warnListMisuse(allProps, layout, ordered);
   // As props da rolagem infinita saem do `rest` acima e são lidas daqui.
   const end = useListEnd(allProps, items.length);
   const listClass =
     layout === "grid"
       ? gridListClass(columns, display.mobileBreakpoint)
-      : cn(rowsClass[divider], density === undefined && listRowDensityClass);
+      : cn(rowsClass[divider], rowsDensityClass);
   const rowClassName: ListRowContextValue["rowClassName"] = ({ selected, interactive }) =>
     itemVariants({ layout, divider, interactive, selected });
   const buildRows = () =>

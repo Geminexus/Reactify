@@ -185,8 +185,9 @@ const meta = preview.meta({
     density: {
       control: "inline-radio",
       options: ["compact", "default", "comfortable"],
-      description: "Respiro vertical dos itens.",
-      table: { defaultValue: { summary: "comfortable nas linhas, default na grade" } },
+      description:
+        "Respiro vertical dos itens: nas linhas, a escala da célula da tabela (8, 12 e 16px); na grade, a da linha.",
+      table: { defaultValue: { summary: "a da subárvore (default sem nenhuma)" } },
     },
     columns: {
       control: "object",

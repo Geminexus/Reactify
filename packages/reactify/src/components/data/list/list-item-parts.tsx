@@ -223,11 +223,12 @@ export function ListItemMedia({
 
 // A capa no cartão da grade: no topo, numa linha implícita antes da primeira
 // (`span 1 / 1`), de ponta a ponta pela `--list-card-bleed` (o respiro lateral
-// do cartão), com o raio do cartão menos o fio (Raio Aninhado). O cartão com
-// capa zera o respiro de cima. O `-z-1`, dentro do cartão isolado, a pinta
-// abaixo do contorno de foco do item e do link esticado do título, que a cobre.
+// do cartão), com o raio do cartão (`--list-card-radius`) menos o fio (Raio
+// Aninhado). O cartão com capa zera o respiro de cima. O `-z-1`, dentro do
+// cartão isolado, a pinta abaixo do contorno de foco do item e do link
+// esticado do título, que a cobre.
 const coverGridClass =
-  "relative -z-1 col-[1/-1] row-[span_1/1] mx-[calc(var(--list-card-bleed)*-1)] mb-3 overflow-hidden rounded-t-[calc(var(--radius-xl)-1px)] [&>img]:block [&>img]:w-full";
+  "relative -z-1 col-[1/-1] row-[span_1/1] mx-[calc(var(--list-card-bleed)*-1)] mb-3 overflow-hidden rounded-t-[calc(var(--list-card-radius)-1px)] [&>img]:block [&>img]:w-full";
 
 /** Tamanho da capa como miniatura nas linhas: 32, 40, 56 ou 72px. */
 export type ListCoverSize = Exclude<ListMediaSize, "auto">;
