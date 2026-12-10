@@ -304,7 +304,7 @@ export function Markdown(props: MarkdownProps) {
     [
       classNames,
       slots,
-      slotProps?.codeBlock,
+      codeBlockProps,
       allowedKey,
       externalLabel,
       externalLinks,
