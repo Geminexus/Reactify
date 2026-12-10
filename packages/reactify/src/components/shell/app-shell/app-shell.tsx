@@ -378,6 +378,7 @@ export function AppShell(allProps: AppShellProps) {
   const shell = useMemo<AppShellState>(
     () => ({
       isMobile,
+      mobileBreakpoint,
       open,
       setOpen,
       hasStart,
@@ -401,6 +402,7 @@ export function AppShell(allProps: AppShellProps) {
       scrollMode,
       mainRef,
       isMobile,
+      mobileBreakpoint,
       open,
       hasStart,
       variant,

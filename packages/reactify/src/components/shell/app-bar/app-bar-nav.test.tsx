@@ -5,9 +5,11 @@ import { PackageIcon, ShoppingCartIcon } from "lucide-react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AppBar } from "./app-bar";
+import { AppShell } from "../app-shell/app-shell";
 import { AppShellContext, type AppShellState } from "../app-shell/app-shell-context";
 import type { NavConfig } from "../nav/nav";
 import { KitProvider, type LinkRenderProps } from "../../../lib/kit-provider";
+import { stubMatchMedia } from "../../../test/match-media";
 
 const nav: NavConfig = [
   {
@@ -76,7 +78,10 @@ function shellState(overrides: Partial<AppShellState> = {}): AppShellState {
   };
 }
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
 describe("AppBar: nav", () => {
   it("com currentPath, o link da rota tem aria-current e data-active", () => {
@@ -124,6 +129,58 @@ describe("AppBar: nav", () => {
     );
     expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
     expect(error).toHaveBeenCalledWith(expect.stringContaining("AppBar: `nav`"));
+  });
+
+  it("nav própria vence a do AppShell; o ativo sai da rota, não do shell", () => {
+    const own: NavConfig = [
+      { id: "o", items: [{ id: "tasks", label: "Tarefas", href: "/tarefas" }] },
+    ];
+    render(
+      <At path="/tarefas">
+        <AppShellContext.Provider value={shellState({ nav, activeId: "orders" })}>
+          <AppBar nav={own} />
+        </AppShellContext.Provider>
+      </At>,
+    );
+    expect(screen.queryByRole("link", { name: /Pedidos/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Tarefas" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("activeId próprio vence o do AppShell com nav=true", () => {
+    render(
+      <At>
+        <AppShellContext.Provider value={shellState({ nav, activeId: "orders" })}>
+          <AppBar nav activeId="products" />
+        </AppShellContext.Provider>
+      </At>,
+    );
+    expect(screen.getByRole("link", { name: /Pedidos/ })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("button", { name: "Catálogo" })).toHaveAttribute("data-active");
+  });
+
+  it("nav só com seções vazias avisa e não desenha um nav vazio", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <At>
+        <AppBar nav={[{ id: "vazia", items: [] }]} />
+      </At>,
+    );
+    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("AppBar: `nav` sem itens"));
+  });
+
+  it("segue o mobileBreakpoint do AppShell, não só o do provider", () => {
+    stubMatchMedia(true);
+    render(
+      <At>
+        <AppShell mobileBreakpoint="lg" appBar={<AppBar nav={nav} />}>
+          <p>Conteúdo</p>
+        </AppShell>
+      </At>,
+    );
+    const bar = screen.getByRole("navigation", { name: "Navegação principal" });
+    expect(bar).toHaveClass("max-lg:hidden");
+    expect(bar).not.toHaveClass("max-md:hidden");
   });
 
   it("some no celular por CSS; slotProps.nav.hide troca a faixa", () => {
@@ -191,6 +248,17 @@ describe("AppBar: nav", () => {
 });
 
 describe("AppBar: brandHref", () => {
+  it("brandHref sem brand avisa como corrigir", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <At>
+        <AppBar brandHref="/" title="Pedidos" />
+      </At>,
+    );
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("AppBar: `brandHref` sem `brand`"));
+  });
+
   it("a marca vira link pelo linkRenderer, com o nome da marca", () => {
     render(
       <At>
