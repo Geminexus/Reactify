@@ -1785,14 +1785,15 @@ página de API marca "aceita breakpoint". Hoje (lista gerada da API pelo
 - `bleed`: ScrollRow
 - `block`: Button
 - `cols`: Col
-- `columns`: List
-- `density`: Alert, ButtonToggle, Card, Chip, ChipGroup, DataTable, List, ListItem, Pagination, TableFilters
+- `columns`: DescriptionList, List
+- `density`: Alert, ButtonToggle, Card, Chip, ChipGroup, DataTable, DescriptionList, List, ListItem, Pagination, TableFilters
 - `direction`: Stack, Tabs
 - `fieldColumns`: TableFilters
 - `gap`: Row, ScrollRow, Stack
 - `iconOnly`: ButtonToggle
+- `itemWidth`: ScrollRow
 - `justify`: Row, Stack
-- `layout`: Card, List, Pagination, Stepper
+- `layout`: Card, DescriptionList, List, Pagination, Stepper
 - `mode`: Drawer
 - `offset`: Col
 - `order`: Col
