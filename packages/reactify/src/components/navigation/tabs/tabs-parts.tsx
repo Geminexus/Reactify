@@ -181,7 +181,7 @@ function TabLabel({
       {count !== undefined && (
         <span
           data-slot="tabs-count"
-          className={cn("text-meta tabular-nums text-muted-foreground", countClassName)}
+          className={cn("text-count text-muted-foreground", countClassName)}
         >
           {count}
         </span>

@@ -87,7 +87,7 @@ function StepIndicator({ step, status, index, slots, classNames }: StepPartProps
     <span
       aria-hidden
       className={cn(
-        "flex size-7 shrink-0 items-center justify-center rounded-full border text-meta font-medium tabular-nums transition-colors duration-(--duration-base) ease-enter",
+        "flex size-7 shrink-0 items-center justify-center rounded-full border text-count transition-colors duration-(--duration-base) ease-enter",
         status === "done" && "border-foreground bg-foreground text-background",
         status === "current" && "border-primary-outline text-primary-outline",
         status === "error" && "border-destructive text-destructive",

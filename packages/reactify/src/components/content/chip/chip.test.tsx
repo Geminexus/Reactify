@@ -425,7 +425,7 @@ describe("Chip: size", () => {
     );
 
     const chip = screen.getByText("AO VIVO").parentElement;
-    expect(chip).toHaveClass("text-caption", "uppercase", "rounded-[calc(var(--chip-h)/2)]");
+    expect(chip).toHaveClass("text-label", "rounded-[calc(var(--chip-h)/2)]");
     expect(chip).not.toHaveClass("text-title");
   });
 

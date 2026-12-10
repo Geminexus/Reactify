@@ -456,11 +456,11 @@ export function Chip(allProps: ChipProps) {
   const rootClass = cn(
     "inline-flex max-w-full items-start border border-transparent",
     classes.box,
-    stamp ? "text-caption" : classes.text,
+    stamp ? "text-label" : classes.text,
     classes.density,
     classes.closable,
     surface.className,
-    stamp && "border-current/60 uppercase",
+    stamp && "border-current/60",
     clickable && ["cursor-pointer focus-visible:focus-outline", touchTargetClass],
     disabled && "cursor-not-allowed opacity-55",
     className,
