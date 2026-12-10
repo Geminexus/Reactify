@@ -2,7 +2,12 @@ import type { CSSProperties } from "react";
 
 import { cn } from "../../../lib/utils";
 import type { ResponsiveTables } from "../../../lib/responsive-classes";
-import { surfaceProps, type DensityStep, type KitColor } from "../../../foundations/vocabulary";
+import {
+  isKitTone,
+  surfaceProps,
+  type DensityStep,
+  type KitColor,
+} from "../../../foundations/vocabulary";
 import type { CardLayout, CardVariant } from "./card";
 
 /*
@@ -274,13 +279,22 @@ export function cardSurface(variant: CardVariant, interactive: boolean): string 
 // no `Avatar` (`flat` sólido com o texto de contraste, `tonal` tingido,
 // `outlined` com o fio e o texto na cor, sobre a folha; `plain` só o texto).
 // No `flat` e no `tonal`, o texto de apoio (`text-muted-foreground`) segue o
-// texto do cartão: o cinza do tema não tem par AA garantido sobre a cor.
+// texto do cartão: o cinza do tema não tem par AA garantido sobre a cor. Com
+// cor livre, o `tonal` e o `outlined` não pintam o texto (a cor livre não tem
+// par nos dois temas: uma cor escura some no tema escuro): o `tonal` tinge a
+// folha e o `outlined` pinta só o fio, e o texto fica o do cartão.
 export function cardColorSurface(
   variant: CardVariant,
   color: KitColor,
   interactive: boolean,
 ): { className: string; style?: CSSProperties } {
-  const surface = surfaceProps(variant, color, { interactive });
+  const surface =
+    !isKitTone(color) && (variant === "tonal" || variant === "outlined")
+      ? {
+          className: freeCardSurface[variant][interactive ? 1 : 0],
+          style: { "--kit-color": color } as CSSProperties,
+        }
+      : surfaceProps(variant, color, { interactive });
   return {
     className: cn(
       surface.className,
@@ -290,6 +304,18 @@ export function cardColorSurface(
     style: surface.style,
   };
 }
+
+// A cor livre no `tonal` e no `outlined` do cartão: [estático, clicável].
+const freeCardSurface = {
+  tonal: [
+    "bg-[color-mix(in_oklch,var(--kit-color)_18%,var(--card))] text-card-foreground",
+    "bg-[color-mix(in_oklch,var(--kit-color)_18%,var(--card))] text-card-foreground hover:bg-[color-mix(in_oklch,var(--kit-color)_26%,var(--card))]",
+  ],
+  outlined: [
+    "border-(--kit-color) text-card-foreground",
+    "border-(--kit-color) text-card-foreground hover:bg-[color-mix(in_oklch,var(--kit-color)_8%,var(--card))]",
+  ],
+} as const;
 
 // O raio do quadro menos o fio de 1px: a mídia e a camada da barra encostam na
 // borda de dentro, e o raio aninhado acompanha a curva do quadro.

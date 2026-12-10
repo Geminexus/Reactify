@@ -119,6 +119,17 @@ describe("Card como seção", () => {
     expect(root.style.getPropertyValue("--kit-color")).toBe("hsl(250 38% 24%)");
   });
 
+  it("cor livre no tonal tinge a folha e deixa o texto o do cartão", () => {
+    render(
+      <Card variant="tonal" color="hsl(250 38% 24%)" title="Nº 1" data-testid="raiz">
+        destaque
+      </Card>,
+    );
+    const root = screen.getByTestId("raiz");
+    expect(root).toHaveClass("text-card-foreground");
+    expect(root).not.toHaveClass("text-(--kit-color)");
+  });
+
   it("align center centra o conteúdo e põe o cabeçalho em coluna", () => {
     render(
       <Card

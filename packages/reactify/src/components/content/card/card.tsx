@@ -164,9 +164,11 @@ export interface CardProps
    * Cor da superfície: um tom do kit ou uma cor CSS livre, como no `Chip` e
    * no `Avatar`. No `flat`, o fundo sólido na cor com o texto de contraste
    * (preto ou branco); no `tonal`, o fundo tingido; no `outlined`, o fio e o
-   * texto na cor; no `plain`, só o texto. No `flat` e no `tonal`, o texto de
-   * apoio segue o do cartão. Sem ela, as superfícies neutras do tema. O AA
-   * da cor livre fica com quem a passa.
+   * texto na cor; no `plain`, só o texto. Com cor livre, o `tonal` e o
+   * `outlined` não pintam o texto (fica o do cartão, legível nos dois
+   * temas). No `flat` e no `tonal`, o texto de apoio segue o do cartão. Sem
+   * ela, as superfícies neutras do tema. O AA do `flat` e do `plain` com
+   * cor livre fica com quem a passa.
    *
    * @example
    * <Card variant="flat" color="hsl(250 38% 24%)" title="Nº 1 da semana" />
