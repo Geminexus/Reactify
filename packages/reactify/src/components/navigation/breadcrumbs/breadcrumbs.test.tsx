@@ -172,7 +172,8 @@ describe("Breadcrumbs ícone, slot e props nativas", () => {
 
     expect(screen.getByText("/0")).toBeInTheDocument();
     expect(screen.getByText("/1")).toBeInTheDocument();
-    expect(separator.mock.calls[0][0]).toEqual({ index: 0 });
+    expect(separator.mock.calls[0][0]).toMatchObject({ index: 0, current: false });
+    expect(separator.mock.calls[0][0].item).toMatchObject({ label: "Clientes" });
   });
 
   it("repassa data-testid ao nav", () => {
