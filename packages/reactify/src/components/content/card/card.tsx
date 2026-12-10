@@ -10,9 +10,7 @@ import {
   type Slots,
   type StateAttribute,
 } from "../../../lib/customization";
-import { warnOnce } from "../../../lib/dev-warning";
 import { KitDefaults, useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
-import { useKit } from "../../../lib/kit-provider";
 import {
   ResponsiveScopeProvider,
   useResponsiveScope,
@@ -21,6 +19,7 @@ import {
 } from "../../../lib/responsive-scope";
 import { Progress, type ProgressPart, type ProgressSize } from "../../feedback/progress/progress";
 import { InsideCardContext } from "./card-context";
+import { CardTitleAction, warnCardMisuse } from "./card-title-action";
 import { withoutBreakpoints, type Responsive } from "../../../lib/breakpoints";
 import { useResponsiveClasses } from "../../../lib/responsive-classes";
 import { useResponsiveValue } from "../../../lib/use-container-display";
@@ -319,16 +318,6 @@ export interface CardProps
  */
 export const cardResponsiveProps = ["density", "layout"] as const;
 
-// Uso que não desenha o que a prop pede.
-const cardWarnings = {
-  hrefWithoutTitle:
-    "Card: `href` sem `title` não desenha o link (ele fica no título e é nomeado por ele). Passe o `title`.",
-  clickWithoutTitle:
-    "Card: `onClick` sem `title` não desenha o botão do cartão (ele fica no título e é nomeado por ele). Passe o `title`.",
-  hrefAndClick:
-    "Card: `href` e `onClick` juntos; vale o `href` e o `onClick` é ignorado. Escolha um dos dois.",
-} as const;
-
 // O padding da densidade e a variável que a mídia lê, por breakpoint.
 function useCardDensity(density: Responsive<KitDensity> | undefined): string {
   const padding = useDensityClass(density, "block", "Card.density");
@@ -339,53 +328,6 @@ function useCardDensity(density: Responsive<KitDensity> | undefined): string {
     "Card.density",
   );
   return cn(padding, blockVar);
-}
-
-// O uso que não desenha o que a prop pede avisa, um aviso por caso.
-function warnCardMisuse(href: string | undefined, onClick: unknown, hasTitle: boolean) {
-  const misuse =
-    href !== undefined && !hasTitle
-      ? "hrefWithoutTitle"
-      : onClick !== undefined && !hasTitle
-        ? "clickWithoutTitle"
-        : href !== undefined && onClick !== undefined
-          ? "hrefAndClick"
-          : null;
-  if (misuse) warnOnce(cardWarnings[misuse]);
-}
-
-// O link (`href`, que vence) ou o botão (`onClick`) do título. O `after` o
-// estica sobre o cartão; o foco desenha o anel na raiz. Sem superfície
-// (`plain`), o hover sublinha o título.
-function CardTitleAction({
-  href,
-  onClick,
-  framed,
-  children,
-}: {
-  href: string | undefined;
-  onClick: (() => void) | undefined;
-  framed: boolean;
-  children: ReactNode;
-}) {
-  const { linkRenderer: renderLink } = useKit();
-  const stretched = cn(
-    "outline-none after:absolute after:inset-0",
-    !framed && "underline-offset-4 hover:underline",
-  );
-  if (href !== undefined) {
-    return renderLink(href, children, { "data-slot": "card-link", className: stretched });
-  }
-  return (
-    <button
-      type="button"
-      data-slot="card-button"
-      onClick={onClick}
-      className={cn(stretched, "cursor-pointer [text-align:inherit]")}
-    >
-      {children}
-    </button>
-  );
 }
 
 // Se a parte tem o que desenhar: a lista (`children` com vários filhos) conta

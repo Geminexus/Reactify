@@ -435,15 +435,16 @@ function FiltersFrame({
   className,
   cardProps,
   children,
+  onClick,
   ...rest
-}: Omit<ComponentProps<"div">, "className"> &
+}: Omit<ComponentProps<"div">, "className" | "color"> &
   Pick<CardProps, "variant" | "density" | "className"> & {
     insideCard: boolean;
     cardProps?: TableFiltersSlotProps["card"];
   }) {
   if (insideCard) {
     return (
-      <div {...rest} className={cn("border-b border-border pb-4", className)}>
+      <div {...rest} onClick={onClick} className={cn("border-b border-border pb-4", className)}>
         {children}
       </div>
     );
@@ -452,7 +453,9 @@ function FiltersFrame({
   // entre as da instância.
   const card = mergeSlotProps<CardFrameProps>({ variant, density, className }, cardProps);
   return (
-    <Card {...rest} {...card}>
+    // O `onClick` do `Card` é o botão esticado do título: o da raiz dos
+    // filtros entra na captura, que dispara para os mesmos cliques.
+    <Card {...rest} onClickCapture={onClick} {...card}>
       {children}
     </Card>
   );
