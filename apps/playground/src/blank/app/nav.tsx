@@ -10,7 +10,7 @@ import { route } from "./navigation";
 // O menu do app: a Drawer (desktop) e a BottomNav (celular) leem esta config.
 // `mobile: true` põe o item na barra do celular, com o `shortLabel` quando o
 // texto lá é outro; o resto fica no "Mais". `when` mostra o item só quando a
-// condição vale. `badge` é o número ao lado do item (por enquanto fixo; depois
+// condição vale. `count` é o total ao lado do item (por enquanto fixo; depois
 // vem do backend).
 const sections: ReadonlyArray<ConditionalNavSection<Session>> = [
   {
@@ -30,7 +30,7 @@ const sections: ReadonlyArray<ConditionalNavSection<Session>> = [
         label: "Artistas",
         shortLabel: "Explorar",
         href: route("artist.list"),
-        badge: 12,
+        count: 12,
         icon: <Icon name="artists" />,
         mobile: true,
       },
@@ -39,13 +39,13 @@ const sections: ReadonlyArray<ConditionalNavSection<Session>> = [
         label: "Gêneros",
         href: route("genre.list"),
         icon: <Icon name="genres" />,
-        badge: 5,
+        count: 5,
       },
       {
         id: "venues",
         label: "Onde cantar",
         href: route("music.venues"),
-        badge: 6,
+        count: 6,
         icon: <Icon name="venues" />,
         mobile: true,
       },
@@ -65,7 +65,7 @@ const sections: ReadonlyArray<ConditionalNavSection<Session>> = [
         id: "favorites",
         label: "Favoritos",
         href: route("user.favorites"),
-        badge: 3,
+        count: 3,
         icon: <Icon name="favorites" />,
         mobile: true,
       },
