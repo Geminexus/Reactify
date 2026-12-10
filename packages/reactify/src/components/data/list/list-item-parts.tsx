@@ -177,7 +177,7 @@ export function ListItemPosition({
       data-slot="list-item-position"
       className={cn(
         endCell,
-        "col-start-1 row-start-1 me-3 text-meta text-muted-foreground tabular-nums",
+        "col-start-1 row-[1/-1] me-3 self-center text-meta text-muted-foreground tabular-nums",
         item.partClass("position"),
         className,
       )}
@@ -191,10 +191,10 @@ export function ListItemPosition({
 const mediaVariants = cva("col-start-2 row-[1/-1] me-3 overflow-hidden rounded-md", {
   variants: {
     size: {
-      sm: "size-8 [&_svg]:size-4",
-      md: "size-10 [&_svg]:size-5",
-      lg: "size-14 [&_svg]:size-6",
-      xl: "size-18 [&_svg]:size-8",
+      sm: "size-8",
+      md: "size-10",
+      lg: "size-14",
+      xl: "size-18",
       auto: "min-w-0",
     },
     frame: {
@@ -203,6 +203,11 @@ const mediaVariants = cva("col-start-2 row-[1/-1] me-3 overflow-hidden rounded-m
     },
   },
   compoundVariants: [
+    // O ícone da placa é dimensionado; a arte da capa e da mídia sem placa não.
+    { frame: "plate", size: "sm", className: "[&_svg]:size-4" },
+    { frame: "plate", size: "md", className: "[&_svg]:size-5" },
+    { frame: "plate", size: "lg", className: "[&_svg]:size-6" },
+    { frame: "plate", size: "xl", className: "[&_svg]:size-8" },
     // Sem placa, a imagem direta preenche a casa.
     {
       frame: "none",
