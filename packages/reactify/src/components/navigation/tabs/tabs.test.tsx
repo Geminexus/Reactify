@@ -224,7 +224,7 @@ describe("Tabs", () => {
 
     render(<Tabs label="Seções do pedido" tabs={orderTabs} />);
 
-    expect(scrollBy).toHaveBeenCalledWith({ left: 234 });
+    expect(scrollBy).toHaveBeenCalledWith({ left: 234, behavior: "instant" });
   });
 
   it("revela a aba ativa na montagem, sem scrollIntoView", () => {
@@ -255,7 +255,8 @@ describe("Tabs", () => {
     render(<Tabs label="Seções do pedido" tabs={orderTabs} />);
 
     expect(scrollIntoView).not.toHaveBeenCalled();
-    expect(scrollBy).toHaveBeenCalledWith({ left: 210 });
+    // Na montagem, sem animar: a página não abre com a lista deslizando.
+    expect(scrollBy).toHaveBeenCalledWith({ left: 210, behavior: "instant" });
   });
 });
 

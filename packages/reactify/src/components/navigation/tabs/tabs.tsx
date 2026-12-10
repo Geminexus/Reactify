@@ -3,6 +3,7 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useRef,
   useState,
   type ComponentPropsWithRef,
   type ReactElement,
@@ -445,9 +446,11 @@ function useTabsScroll(tabs: ReadonlyArray<TabConfig>, activeValue: string | und
   const {
     regionProps: { ref: setList, className: regionClass, ...regionData },
     edges,
+    overflows,
     scrollStep,
     reveal,
   } = useScrollRegion({ content: tabs, itemSelector: '[role="tab"]', focusable: false });
+  const revealed = useRef(false);
   const [list, setListNode] = useState<HTMLDivElement | null>(null);
   const listRef = useCallback(
     (node: HTMLDivElement | null) => {
@@ -459,12 +462,15 @@ function useTabsScroll(tabs: ReadonlyArray<TabConfig>, activeValue: string | und
 
   // Na montagem e a cada troca (clique, teclado ou `value` de fora), a aba
   // ativa entra na vista rolando só a lista: o `scrollIntoView` rolaria a
-  // página e deixaria a aba sob a `AppBar`.
+  // página e deixaria a aba sob a `AppBar`. A primeira vez com estouro vai de
+  // uma vez (`instant`), sem a lista deslizar na carga; as trocas seguem a
+  // rolagem do CSS (suave, ou sem animação com movimento reduzido).
   useLayoutEffect(() => {
-    if (!list) return;
-    const active = list.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
-    if (active) reveal(active);
-  }, [activeValue, list, reveal]);
+    const active = list?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+    if (!active) return;
+    reveal(active, { instant: !revealed.current });
+    if (overflows) revealed.current = true;
+  }, [activeValue, list, reveal, overflows]);
 
   return { listRef, regionClass, regionData, edges, scrollStep };
 }
