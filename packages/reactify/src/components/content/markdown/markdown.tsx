@@ -5,6 +5,7 @@ import {
   useEffect,
   useMemo,
   useState,
+  type ComponentPropsWithRef,
   type CSSProperties,
   type ReactNode,
 } from "react";
@@ -12,7 +13,9 @@ import {
 import { closePartialMarkdown } from "./close-partial-markdown";
 import { warnOnce } from "../../../lib/dev-warning";
 import type { MarkdownCustomization } from "./markdown-elements";
-import type { ClassNames, Slots, StateAttribute } from "../../../lib/customization";
+import type { CodeBlockPart } from "../code-block/code-block";
+import type { ClassNames, SlotProps, Slots, StateAttribute } from "../../../lib/customization";
+import type { CodeTheme } from "../../../lib/highlighter";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
@@ -118,7 +121,24 @@ export interface MarkdownSlotVars {
   taskCheckbox: { checked: boolean };
 }
 
-export interface MarkdownProps extends KitCommonProps {
+/**
+ * A subpeça do kit que o `Markdown` desenha, para o `slotProps`. Soma às
+ * `classNames` e aos padrões do `CodeBlock` (`KitDefaults`).
+ */
+export interface MarkdownSlotProps {
+  /**
+   * O `CodeBlock` do bloco cercado: `theme`, `className` e `classNames` (as
+   * partes do `CodeBlock`). O `className` soma ao de `classNames.codeBlock`.
+   */
+  codeBlock: {
+    theme?: CodeTheme;
+    className?: string;
+    classNames?: ClassNames<CodeBlockPart>;
+  };
+}
+
+export interface MarkdownProps
+  extends Omit<ComponentPropsWithRef<"div">, "children">, KitCommonProps {
   /** O texto em Markdown (com GFM: tabelas, listas de tarefas, riscado). */
   children: string;
   /**
@@ -148,6 +168,13 @@ export interface MarkdownProps extends KitCommonProps {
    * a decisão; um slot que desenha a própria `<img>` assume esse risco.
    */
   slots?: Slots<MarkdownSlotVars>;
+  /**
+   * Props da subpeça `codeBlock` (`MarkdownSlotProps`), somadas às do kit.
+   *
+   * @example
+   * <Markdown slotProps={{ codeBlock: { classNames: { header: "bg-muted" } } }}>{texto}</Markdown>
+   */
+  slotProps?: SlotProps<MarkdownSlotProps>;
   /**
    * Origens (`https://arquivos.exemplo.com`) de onde imagens podem carregar,
    * além da própria origem da tela. Imagem de outra origem vira link.
@@ -254,8 +281,10 @@ export function Markdown(props: MarkdownProps) {
     className,
     classNames,
     slots,
+    slotProps,
     allowedImageOrigins = noOrigins,
     externalLinks = "new-tab",
+    ...rest
   } = useKitDefaults("Markdown", props);
   const allowedKey = allowedImageOrigins.join(" ");
   const { messages, linkRenderer } = useKit();
@@ -271,7 +300,16 @@ export function Markdown(props: MarkdownProps) {
       linkRenderer,
       pageOrigin,
     }),
-    [classNames, slots, allowedKey, externalLabel, externalLinks, linkRenderer, pageOrigin],
+    [
+      classNames,
+      slots,
+      slotProps?.codeBlock,
+      allowedKey,
+      externalLabel,
+      externalLinks,
+      linkRenderer,
+      pageOrigin,
+    ],
   );
   const source = useMemo(
     () => (streaming ? closePartialMarkdown(children) : children),
@@ -284,6 +322,7 @@ export function Markdown(props: MarkdownProps) {
 
   return (
     <div
+      {...rest}
       data-slot="markdown"
       aria-busy={streaming || undefined}
       className={cn(

@@ -50,7 +50,7 @@ export default defineComponentDoc({
       },
       {
         title: "Slots e classes por elemento",
-        text: "`slots` troca o elemento inteiro, e `renderDefault()` desenha o padrão para embrulhá-lo sem perder a rolagem da tabela, o `rel` do link nem o nome da caixa de tarefa. `classNames` soma classes por elemento, como na citação.",
+        text: "`slots` troca o elemento inteiro, e `renderDefault()` desenha o padrão para embrulhá-lo sem perder a rolagem da tabela, o `rel` do link nem o nome da caixa de tarefa. `classNames` soma classes por elemento, como na citação, e `slotProps.codeBlock` ajusta o `CodeBlock` dos blocos cercados (`theme`, classes).",
         example: exampleRef("markdown-slots", { "slots.tsx": slots }, "wide"),
       },
     ],
