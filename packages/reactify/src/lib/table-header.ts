@@ -4,9 +4,9 @@
  * o esqueleto não depende da tabela para isso.
  */
 
-/** Célula do cabeçalho: 40px de altura (`h-10`), rótulo meta em caixa alta. */
+/** Célula do cabeçalho: 40px de altura (`h-10`), rótulo no papel `label` (caixa alta). */
 export const tableHeaderCellClass =
-  "h-10 px-3 text-left text-meta font-semibold tracking-wide whitespace-nowrap text-muted-foreground uppercase";
+  "h-10 px-3 text-left text-label whitespace-nowrap text-muted-foreground";
 
 /**
  * Topo da linha logo abaixo do cabeçalho: os mesmos 40px do `h-10` acima. É

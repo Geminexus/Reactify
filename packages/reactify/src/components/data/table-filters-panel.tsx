@@ -110,7 +110,7 @@ export function TableFiltersPanel<F extends { name: string }>({
                 <span
                   data-slot="table-filters-counter"
                   className={cn(
-                    "inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-caption text-primary-foreground tabular-nums",
+                    "inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-count text-primary-foreground",
                     classNames?.counter,
                   )}
                 >
