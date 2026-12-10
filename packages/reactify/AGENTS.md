@@ -913,7 +913,7 @@ import { SaveBar } from "@geminexus/reactify";
 ```tsx
 import { Chip, ScrollRow, ScrollRowItem } from "@geminexus/reactify";
 
-<ScrollRow label="Categorias" defaultValue="Todas">
+<ScrollRow label="Categorias" defaultValue="Todas" arrows="auto">
   {categorias.map((nome) => (
     <ScrollRowItem key={nome} value={nome}>
       {({ selected, select }) => (
