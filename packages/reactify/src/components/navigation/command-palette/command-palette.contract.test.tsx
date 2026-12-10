@@ -40,8 +40,12 @@ describePieceContract({
   slot: "command-palette",
   parts: commandPaletteParts,
   states: commandPaletteStates,
-  // O valor que o cmdk marca em cada opção.
-  internalAttrs: ["data-value"],
+  internalAttrs: [
+    // O valor que o cmdk marca em cada opção.
+    "data-value",
+    // O Fechar (a parte `close`) é um `Button`: o tom é estado dele, na guarda dele.
+    "data-color",
+  ],
   // A moldura do cmdk entre o quadro e as partes (a raiz da busca e da lista).
   internalSlots: ["command-palette-frame"],
   // O conteúdo do comando e o resto são de subpeças do kit, com a guarda delas.
