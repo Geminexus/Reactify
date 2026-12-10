@@ -15,6 +15,7 @@ import {
 import type { NavConfig, NavItemPropsFn } from "../nav/nav";
 import { useNavActive } from "../nav/use-nav-active";
 import { AppBarNav, type AppBarNavProps } from "./app-bar-nav";
+import { useBrandFits } from "./app-bar-brand-fit";
 import {
   hasContent,
   renderSlot,
@@ -27,6 +28,7 @@ import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { KitIcon } from "../../../lib/kit-icon";
 import { useKit } from "../../../lib/kit-provider";
+import { useScopeElement } from "../../../lib/responsive-scope";
 import { ShellRegionContext } from "../../../lib/shell-geometry";
 import { cn } from "../../../lib/utils";
 import { TruncatedText } from "../../content/truncated-text/truncated-text";
@@ -236,8 +238,8 @@ const variantClass = {
  * `<header>` (região `banner` quando é filha direta do `body`). Com o botão
  * de menu à vista e um `title` (ou `children`), abaixo de `sm` (640px) a
  * marca sai e o título fica com o espaço; sem eles, a marca fica entre o
- * menu e as ações. Um `classNames.brand` que mude a exibição usa o mesmo
- * prefixo (`sm:`).
+ * menu e as ações quando cabe na largura (medida) e sai quando não cabe. Um
+ * `classNames.brand` que mude a exibição usa o mesmo prefixo (`sm:`).
  *
  * O `variant` vem da instância, do `KitDefaults` ou da casca: dentro de um
  * `AppShell` `inset` a barra é `inset` (painel), senão `docked`; `floating`
@@ -335,18 +337,22 @@ export function AppBar(allProps: AppBarProps) {
   };
   const resolved = variant ?? (shell?.variant === "inset" ? "inset" : "docked");
   useRegisterBarVariant(shell, resolved);
+  // Com o botão de menu, abaixo de `sm` a marca sai quando um título (ou o
+  // meio) disputa a linha ou quando não cabe entre o menu e as ações (a marca
+  // segue na drawer); cabendo, fica.
+  const [header, setHeader] = useScopeElement(rest.ref);
+  const contested = hasContent(title) || hasContent(children);
+  const brandFits = useBrandFits(header, showMenu && !contested && hasContent(brand));
   const brandClass = cn(
     "shrink-0 items-center gap-2 text-ui font-semibold",
-    // Com o botão de menu e um título (ou o meio) disputando a linha, abaixo
-    // de `sm` a marca sai e o título fica com o espaço (a marca segue na
-    // drawer). Sem eles, a marca cabe entre o menu e as ações e fica.
-    showMenu && (hasContent(title) || hasContent(children)) ? "hidden sm:flex" : "flex",
+    showMenu && (contested || !brandFits) ? "hidden sm:flex" : "flex",
     classNames?.brand,
   );
 
   return (
     <header
       {...rest}
+      ref={setHeader}
       data-slot="app-bar"
       data-variant={resolved}
       className={cn(

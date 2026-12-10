@@ -119,6 +119,24 @@ describe("AppBar", () => {
     expect(brand()).toHaveClass("hidden", "sm:flex");
   });
 
+  it("no celular com o menu, a marca que não cabe ao lado das ações sai", () => {
+    // A barra tem 200px úteis; o menu, a marca e as ações medem 100px cada.
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this.dataset.slot === "app-bar" ? 200 : 0;
+    });
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(100);
+    render(
+      inShell(
+        shellState(),
+        <AppBar brand="Loja Centro" actions={<button type="button">Conta</button>} />,
+      ),
+    );
+    expect(screen.getByText("Loja Centro")).toHaveClass("hidden", "sm:flex");
+    vi.restoreAllMocks();
+  });
+
   it("fora do shell não tem botão de menu", () => {
     render(<AppBar title="Pedidos" />);
     expect(screen.queryByRole("button", { name: "Abrir menu" })).not.toBeInTheDocument();
