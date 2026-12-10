@@ -15,7 +15,7 @@ import {
 import type { NavConfig, NavItemPropsFn } from "../nav/nav";
 import { useNavActive } from "../nav/use-nav-active";
 import { AppBarNav, type AppBarNavProps } from "./app-bar-nav";
-import { useBrandFits } from "./app-bar-brand-fit";
+import { useBrandClass } from "./app-bar-brand-fit";
 import {
   hasContent,
   renderSlot,
@@ -309,43 +309,13 @@ export function AppBar(allProps: AppBarProps) {
       warnOnce(usageWarnings[misusedMenuButton]);
     }
   }, [misusedMenuButton]);
-  // O botão alterna o estado da drawer `start` que vale agora, um por modo:
-  // a temporária (no celular, ou de `mode="temporary"` no desktop) abre por
-  // `open`; o rail fica fixo expandido por `railPinned`; a permanente some
-  // por `startHidden` (à vista é o "aberto").
-  const target =
-    shell === null
-      ? null
-      : shell.isMobile || shell.startMode === "temporary"
-        ? "temporary"
-        : shell.startMode === "rail"
-          ? "rail"
-          : "permanent";
-  const menuOpen =
-    shell === null
-      ? false
-      : target === "temporary"
-        ? shell.open
-        : target === "rail"
-          ? shell.railPinned
-          : !shell.startHidden;
-  const setMenuOpen = (next: boolean) => {
-    if (shell === null) return;
-    if (target === "temporary") shell.setOpen(next);
-    else if (target === "rail") shell.setRailPinned(next);
-    else shell.setStartHidden(!next);
-  };
+  const { target, menuOpen, setMenuOpen } = startMenu(shell);
   const resolved = variant ?? (shell?.variant === "inset" ? "inset" : "docked");
   useRegisterBarVariant(shell, resolved);
-  // Com o botão de menu, abaixo de `sm` a marca sai quando um título (ou o
-  // meio) disputa a linha ou quando não cabe entre o menu e as ações (a marca
-  // segue na drawer); cabendo, fica.
   const [header, setHeader] = useScopeElement(rest.ref);
-  const contested = hasContent(title) || hasContent(children);
-  const brandFits = useBrandFits(header, showMenu && !contested && hasContent(brand));
-  const brandClass = cn(
-    "shrink-0 items-center gap-2 text-ui font-semibold",
-    showMenu && (contested || !brandFits) ? "hidden sm:flex" : "flex",
+  const brandClass = useBrandClass(
+    header,
+    { showMenu, brand, title, content: children },
     classNames?.brand,
   );
 
@@ -456,6 +426,36 @@ export function AppBar(allProps: AppBarProps) {
       )}
     </header>
   );
+}
+
+// O botão alterna o estado da drawer `start` que vale agora, um por modo:
+// a temporária (no celular, ou de `mode="temporary"` no desktop) abre por
+// `open`; o rail fica fixo expandido por `railPinned`; a permanente some
+// por `startHidden` (à vista é o "aberto").
+function startMenu(shell: AppShellState | null) {
+  const target =
+    shell === null
+      ? null
+      : shell.isMobile || shell.startMode === "temporary"
+        ? "temporary"
+        : shell.startMode === "rail"
+          ? "rail"
+          : "permanent";
+  const menuOpen =
+    shell === null
+      ? false
+      : target === "temporary"
+        ? shell.open
+        : target === "rail"
+          ? shell.railPinned
+          : !shell.startHidden;
+  const setMenuOpen = (next: boolean) => {
+    if (shell === null) return;
+    if (target === "temporary") shell.setOpen(next);
+    else if (target === "rail") shell.setRailPinned(next);
+    else shell.setStartHidden(!next);
+  };
+  return { target, menuOpen, setMenuOpen };
 }
 
 // O link da marca tem nome: texto fora do `aria-hidden`, `alt` de imagem ou

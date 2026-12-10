@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -134,6 +134,28 @@ describe("AppBar", () => {
       ),
     );
     expect(screen.getByText("Loja Centro")).toHaveClass("hidden", "sm:flex");
+    vi.restoreAllMocks();
+  });
+
+  it("ações que chegam depois refazem a medida da marca", async () => {
+    // A barra tem 200px úteis; cada caixa mede 100px: menu e marca cabem, as
+    // ações a mais não.
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this.dataset.slot === "app-bar" ? 200 : 0;
+    });
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(100);
+    const { rerender } = render(inShell(shellState(), <AppBar brand="Loja Centro" />));
+    expect(screen.getByText("Loja Centro")).not.toHaveClass("hidden");
+
+    rerender(
+      inShell(
+        shellState(),
+        <AppBar brand="Loja Centro" actions={<button type="button">Conta</button>} />,
+      ),
+    );
+    await waitFor(() => expect(screen.getByText("Loja Centro")).toHaveClass("hidden"));
     vi.restoreAllMocks();
   });
 
