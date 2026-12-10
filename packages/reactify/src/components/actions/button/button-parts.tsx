@@ -124,7 +124,7 @@ export const buttonBlockTables: ResponsiveTables<boolean> = {
 
 /**
  * O sucesso à vista: aparece quando `success` está em `true` e não há
- * `loading`, e some sozinho `Timing.success` (2000 ms) depois de aparecer, chamando
+ * `loading`, e some sozinho `Timing.success` (padrão 2000 ms) depois de aparecer, chamando
  * o `onEnd`. Só a subida do próprio `success` (de `false` para `true`) rearma:
  * um novo ciclo de `loading` com `success` parado em `true` não o mostra de
  * novo (o segundo envio pode ter falhado). O sucesso que chega durante o

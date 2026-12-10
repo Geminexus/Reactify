@@ -252,7 +252,7 @@ interface ButtonOwnProps extends KitCommonProps {
    * A ação terminou bem: o conteúdo dá lugar ao ✓ e ao `successLabel` (no
    * `size="icon"`, só o ✓; o `aria-label` continua sendo o nome), e o rótulo é
    * anunciado ao leitor de tela. O sucesso volta sozinho ao normal depois de
-   * `Timing.success` (2000 ms) e chama o `onSuccessEnd`. Para um novo sucesso, o app
+   * `Timing.success` (padrão 2000 ms) e chama o `onSuccessEnd`. Para um novo sucesso, o app
    * passa `success` a `false` e depois a `true`: um novo ciclo de `loading`
    * com `success` parado em `true` não o mostra de novo. Montar já com `true`
    * mostra o sucesso, mas não anuncia (o sucesso veio antes do botão existir).
@@ -269,7 +269,7 @@ interface ButtonOwnProps extends KitCommonProps {
    */
   success?: boolean;
   /**
-   * Chamado quando o sucesso some, `Timing.success` (2000 ms) depois de o sucesso
+   * Chamado quando o sucesso some, `Timing.success` (padrão 2000 ms) depois de o sucesso
    * aparecer (`success` em `true` e sem `loading`).
    */
   onSuccessEnd?: () => void;

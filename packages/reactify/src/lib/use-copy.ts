@@ -36,17 +36,19 @@ export function useCopy(options: CopyOptions = {}): CopyState {
   const { messages } = useKit();
   const speak = useAnnounce();
   const wait = useKitDefaults("Timing", { success: timeout }).success ?? DEFAULT_SUCCESS_MS;
-  const [copied, setCopied] = useState(false);
+  // Contador: uma nova cópia com `copied` já `true` reinicia o prazo.
+  const [copyCount, setCopyCount] = useState(0);
+  const copied = copyCount > 0;
   const onErrorRef = useRef(onError);
   useEffect(() => {
     onErrorRef.current = onError;
   });
 
   useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), wait);
+    if (copyCount === 0) return;
+    const timer = setTimeout(() => setCopyCount(0), wait);
     return () => clearTimeout(timer);
-  }, [copied, wait]);
+  }, [copyCount, wait]);
 
   const copy = useCallback(
     async (text: string) => {
@@ -55,16 +57,16 @@ export function useCopy(options: CopyOptions = {}): CopyState {
           warnOnce(
             "useCopy: `navigator.clipboard` só existe em contexto seguro (HTTPS ou localhost).",
           );
-          throw new Error("clipboard indisponível");
+          throw new Error("clipboard unavailable");
         }
         await navigator.clipboard.writeText(text);
       } catch (error) {
-        setCopied(false);
+        setCopyCount(0);
         onErrorRef.current?.(error);
         speak(messages.copyFailed);
         return false;
       }
-      setCopied(true);
+      setCopyCount((count) => count + 1);
       if (announce !== false) speak(announce ?? messages.copied);
       return true;
     },

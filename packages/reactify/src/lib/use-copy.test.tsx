@@ -57,4 +57,21 @@ describe("useCopy", () => {
     });
     expect(region()).toBe("Rastreio copiado");
   });
+
+  it("segunda cópia com copied já true reinicia o prazo", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("navigator", { clipboard: { writeText: () => Promise.resolve() } });
+    const { result } = renderHook(() => useCopy({ timeout: 1000 }));
+    await act(async () => {
+      await result.current.copy("a");
+    });
+    act(() => vi.advanceTimersByTime(600));
+    await act(async () => {
+      await result.current.copy("a");
+    });
+    act(() => vi.advanceTimersByTime(600));
+    expect(result.current.copied).toBe(true);
+    act(() => vi.advanceTimersByTime(400));
+    expect(result.current.copied).toBe(false);
+  });
 });

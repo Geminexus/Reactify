@@ -130,10 +130,10 @@ export function CodeBlock(props: CodeBlockProps) {
     <CodeBlockActions className={classNames?.actions}>
       {extraActions}
       <Button
-        variant="ghost"
         size="icon-xs"
         aria-label={copied ? messages.codeCopied : messages.copyCode}
         {...mergeSlotProps<CodeBlockSlotProps["copy"]>(undefined, slotProps?.copy)}
+        variant={slotProps?.copy?.variant ?? "ghost"}
         // O nome da parte `copy`, no prefixo da raiz.
         data-slot="code-block-copy"
         data-copied={copied || undefined}
