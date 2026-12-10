@@ -15,19 +15,21 @@ import produtos from "../../../examples/utilitarios/produtos.ts?raw";
 
 O que o kit usa por dentro e serve ao app sai de um lugar só: `@geminexus/reactify/helpers` (e a raiz do pacote). O que não está lá é interno e pode mudar sem aviso.
 
-| Área                                                  | O que tem                                                                                                           |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Máscaras                                              | `applyMask`, `unmask`, `maskPresets`                                                                                |
-| [Validação](/recursos/validacao)                      | `rules`, `createKitErrorMap`                                                                                        |
-| [Formatação](/recursos/idioma-e-formatacao)           | `useFormat`, `formatNumber`, `formatDate`, `formatCount`, `formatBytes`, `formatMoney`, `parseMoney`, `compareText` |
-| Datas digitadas                                       | `dateInputFormat`, `formatDateInput`, `parseDateInput`, `toLocalDate`                                               |
-| [Breakpoints](/recursos/breakpoints-e-responsividade) | `useDisplay`, `useBreakpoint`, `useContainerDisplay`, `useResponsiveValue`, `useResponsiveClasses`, `hideClass`…    |
-| Motor de dados                                        | `useCollection` e as funções puras (`queryItems`, `sortItems`…)                                                     |
-| Estado e edição                                       | `useControllableState`, `useDraft`                                                                                  |
-| Erro e navegação                                      | `errorStatus`, `errorDetail`, `findActiveNavId`                                                                     |
-| Classes e movimento                                   | `cn`, `listItemPresence`                                                                                            |
-| Rolagem e casca                                       | `useInView`, `useShellGeometry`                                                                                     |
-| Nome e rede                                           | `initials`, `useOnline`                                                                                             |
+| Área                                                  | O que tem                                                                                                                           |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Máscaras                                              | `applyMask`, `unmask`, `maskPresets`                                                                                                |
+| [Validação](/recursos/validacao)                      | `rules`, `createKitErrorMap`                                                                                                        |
+| [Formatação](/recursos/idioma-e-formatacao)           | `useFormat`, `formatNumber`, `formatDate`, `formatCount`, `formatBytes`, `formatPlural`, `formatMoney`, `parseMoney`, `compareText` |
+| Datas digitadas                                       | `dateInputFormat`, `formatDateInput`, `parseDateInput`, `toLocalDate`                                                               |
+| [Breakpoints](/recursos/breakpoints-e-responsividade) | `useDisplay`, `useBreakpoint`, `useContainerDisplay`, `useResponsiveValue`, `useResponsiveClasses`, `hideClass`…                    |
+| Motor de dados                                        | `useCollection` e as funções puras (`queryItems`, `sortItems`…)                                                                     |
+| Estado e edição                                       | `useControllableState`, `useDraft`                                                                                                  |
+| Interação                                             | `useCopy`, `useAnnounce`, `useDebouncedValue`, `useDebouncedCallback`                                                               |
+| Medida e rota                                         | `useElementMeasure`, `useHideClass`, `matchActivePath`, `isExternalHref`                                                            |
+| Erro e navegação                                      | `errorStatus`, `errorDetail`, `findActiveNavId`                                                                                     |
+| Classes e movimento                                   | `cn`, `listItemPresence`                                                                                                            |
+| Rolagem e casca                                       | `useInView`, `useShellGeometry`                                                                                                     |
+| Nome e rede                                           | `initials`, `useOnline`                                                                                                             |
 
 ## Máscaras
 
@@ -67,6 +69,19 @@ Sem `fields`, o motor lê as propriedades do item. Ele devolve a página (`items
 
 - **`useControllableState({ value, defaultValue, onChange, name })`**: o estado que aceita os dois modos, controlado por `value` ou não controlado por `defaultValue`. É o contrato de toda peça do kit; use na peça própria.
 - **`useDraft(valorSalvo)`**: o rascunho de um valor salvo para editar fora do `FormBuilder`, com a `SaveBar`. Devolve `draft`, `setDraft`, `dirty`, `reset()` e `commit(enviado)`; o valor salvo novo vira a base, e o rascunho o segue só sem alteração pendente.
+
+## Interação
+
+- **`useCopy({ timeout, announce, onError })`**: copia pela área de transferência e devolve `copy(texto)` (resolve `true` ou `false`) e `copied`, que fica `true` pelo `Timing.success` (2000 ms). Anuncia `messages.copied` ao leitor de tela; com `Button success={copied}`, o botão já anuncia: passe `announce: false`. Na recusa (sem permissão, contexto inseguro), `copied` fica `false`, `onError` recebe o erro e o anúncio é `messages.copyFailed`. É o mesmo do botão de copiar do `CodeBlock`.
+- **`useAnnounce()`**: devolve `announce(texto, { politeness })`, que fala pela região viva única do kit, montada pelo `KitProvider`. `assertive` interrompe a leitura: só para erro que pede ação. Use este em vez de montar um `aria-live` junto com o texto.
+- **`useDebouncedValue(valor, delay)`** e **`useDebouncedCallback(fn, delay)`**: a espera da digitação. O valor só muda, e a função só roda, depois da pausa; cada chamada reinicia a espera. A função tem identidade estável, `cancel()` e `flush()`, e a espera cai ao desmontar. Sem `delay`, vale o `Timing.debounce` (300 ms), o mesmo da busca do `SearchField`, do `Autocomplete` e do filtro de texto da `DataTable`.
+
+## Medida e rota
+
+- **`useElementMeasure(alvo, medir, inicial, deps)`**: uma medida do elemento, refeita a cada mudança de tamanho dele, com um observer dividido entre todos os usos. O estado só muda quando o valor muda: uma medida que devolve um nome ou um booleano não renderiza a cada pixel. É a base do `useElementSize` e do `useContainerDisplay`.
+- **`useHideClass(hide, rótulo)`**: a classe do `hide` (`true` ou `{ base, sm, md, lg, xl, mobile }`) no escopo de breakpoint em vigor (tela ou contêiner) e com o breakpoint de celular do provider. É o que a prop `hide` das peças usa; para a função pura, sem React, há `hideClass`.
+- **`matchActivePath(candidatos, caminho)`**: o `id` do destino da página aberta entre `{ id, href, exact, disabled }` (`PathCandidate`): o `href` mais longo igual ao caminho ou prefixo dele por segmento inteiro (`/pedidos` casa `/pedidos/42`, não `/pedidos-antigos`). Desabilitado e link externo ficam de fora. É o cálculo do item ativo da navegação e das abas.
+- **`isExternalHref(href)`**: o destino sai do app (`https:`, `mailto:`, `//host`)? Decide pela forma do texto, igual no servidor e no cliente. Use este em vez de outra regex.
 
 ## Erro, navegação, classes
 

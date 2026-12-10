@@ -44,6 +44,14 @@ As funções puras de `helpers` (`formatNumber`, `formatDate`, `formatCount`, `f
 
 </Details>
 
+## Plural
+
+Texto com contagem escolhe a forma pela regra do idioma, nunca por `=== 1`: `formatPlural(contagem, formas)` do `useFormat()` (ou `formatPlural(contagem, formas, locale)` de `helpers`, fora de um componente). As formas são as categorias do `Intl.PluralRules` (`one`, `few`, `many`, `other`…), e `#` vira a contagem formatada no locale: `formatPlural(1200, { one: "# pedido", other: "# pedidos" })` dá "1.200 pedidos" em pt-BR. Uma chave numérica (`0`, `1`) casa a contagem exata e vence a categoria.
+
+**Atenção ao zero em português:** o `Intl` põe o 0 na forma `one`, e a contagem zero sai "0 pedido". Quando a contagem pode ser zero, passe a chave `0`: `{ 0: "Nenhum pedido", one: "# pedido", other: "# pedidos" }`.
+
+As mensagens do kit com contagem (seleção, resumo da tabela, arquivos, níveis ocultos, pendências da navegação) usam o mesmo caminho, então mudam junto com o `locale`.
+
 ## Textos do kit
 
 Sem `messages`, o `locale` escolhe o catálogo que o kit traz: pt-BR ou en-US (`enUSMessages`). `messages` aceita duas formas:

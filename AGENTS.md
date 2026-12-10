@@ -184,8 +184,9 @@ porta é erro: não mude uma em um arquivo só.
     dela; sem moeda, lança erro), `duration` (milissegundos) e `compact`
     (contagem exata abaixo de 10 mil e compacta acima, como "48,2 mil").
 - **Mecanismos únicos.** Anúncio ao leitor de tela por `useAnnounce` (nunca
-  `aria-live` próprio montado junto com o texto), espera da digitação por
-  `useDebouncedValue`/`useDebouncedCallback`, tempos que a pessoa percebe em
+  `aria-live` próprio montado junto com o texto), cópia por `useCopy`,
+  espera da digitação por `useDebouncedValue`/`useDebouncedCallback`, plural
+  por `formatPlural`, tempos que a pessoa percebe em
   `KitDefaults.Timing` e props de subpeça por `slotProps` (`SlotProps`,
   `mergeSlotProps`, de `lib/customization`). Visibilidade na tela por `useInView` (`observeIntersection` interno), nunca `IntersectionObserver` próprio; rolador e rolar ao topo por `useShellGeometry`.
 - **Família de dados.** As peças de dados usam os mesmos nomes: `items`,
@@ -195,8 +196,8 @@ porta é erro: não mude uma em um arquivo só.
   nunca um filtro ou paginação na mão.
 - **Breakpoints.** Medida de largura de tela ou de tamanho de elemento usa a
   engine de breakpoints (`useDisplay`, `useBreakpoint`, `useContainerDisplay`,
-  `useElementSize`, `useResponsiveValue`; internos: `observeResize` e
-  `useElementMeasure`), sem `matchMedia` de `min-width` nem `ResizeObserver`
+  `useElementSize`, `useResponsiveValue`, `useElementMeasure`; interno:
+  `observeResize`), sem `matchMedia` de `min-width` nem `ResizeObserver`
   próprios. No CSS, `md:` para a tela e `@kit-md:` para o contêiner.
   - Prop por breakpoint resolve por CSS, com tabelas estáticas de tela e de
     contêiner (`useResponsiveClasses`, `responsiveClasses`; `hideClass` para
@@ -225,7 +226,8 @@ porta é erro: não mude uma em um arquivo só.
   `onSelect` quando há `confirm`. O erro mostrado ao usuário sai do
   `errorDetail` (`lib/error-detail.ts`), nunca da `message` crua.
 - **Link externo.** Saber se um `href` sai do app é o `isExternalHref`
-  (`lib/active-path.ts`); não escreva outra regex.
+  (`lib/active-path.ts`, público em `helpers`, com o `matchActivePath`); não
+  escreva outra regex.
 - **Qual Button e qual `cn`.** Código novo usa o Button de `components/actions`;
   `primitives/button` é o primitivo. `cn` vem de `lib/utils` (e de `helpers`
   para o consumidor), nunca do pacote `cn` direto (o lint barra). Primitivo

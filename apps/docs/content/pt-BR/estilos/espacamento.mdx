@@ -1,6 +1,6 @@
 ---
 title: Espaçamento
-description: A escala de espaço do kit, os raios por papel e a sombra curta que só o que flutua usa.
+description: A escala de espaço do kit, os raios por papel, a sombra curta que só o que flutua usa e as alturas e respiros da densidade.
 section: estilos
 order: 3
 ---
@@ -24,6 +24,23 @@ Um raio por papel: `xs` no detalhe (checkbox, tecla), `sm` no campo e no item de
 Curta, com desfoque macio, na cor da tinta do tema. Prefira borda: a sombra fica para o que flutua sobre a tela (menu, diálogo, toast).
 
 <ShadowScale />
+
+## Densidade
+
+A densidade (`compact`, `default`, `comfortable`) troca alturas e respiros por variáveis CSS, sem React: um `data-density` num ancestral muda a subárvore inteira, e a prop `density` muda uma peça. Quatro papéis de altura, cada um com a sua variável:
+
+| Variável                   | Papel                                                                  |
+| -------------------------- | ---------------------------------------------------------------------- |
+| `--density-field-height`   | a moldura dos campos                                                   |
+| `--density-control-height` | o botão e o alternar (`ButtonToggle`)                                  |
+| `--density-item-height`    | aba, item de navegação, de menu e da paleta, com a altura do campo     |
+| `--density-option-height`  | a opção do `SelectField` e do `AutocompleteField` e a linha de escolha |
+
+Campo, item e opção têm pelo menos 44px de toque no celular e altura de mesa a partir de `md`, onde a opção fica mais baixa que o campo (28, 32 e 36px).
+
+O `ListItem` dentro das opções e da paleta respira um degrau abaixo da linha (`--density-option-padding-y`). Um componente do app que precisa da mesma altura lê a variável: `min-h-(--density-item-height)` acompanha a densidade e o toque no celular.
+
+A `List` em linhas segue a escala da célula da `DataTable`: 8, 12 e 16px de respiro em `compact`, `default` e `comfortable` (`--density-list-row-padding-y`). Sem densidade nenhuma, fica no `default`, igual a escolher "Padrão"; com `density={{ mobile: "compact" }}`, o celular fica compacto e, acima dele, a lista volta à densidade da subárvore. Na grade, o cartão mantém o respiro da linha. Quem vence entre prop, padrões e preferência está em [Configuração](/recursos/configuracao).
 
 ## Toque
 
