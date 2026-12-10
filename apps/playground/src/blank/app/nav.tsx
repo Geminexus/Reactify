@@ -73,6 +73,6 @@ const sections: ReadonlyArray<ConditionalNavSection<Session>> = [
 
 /** O menu com só os itens que valem para a sessão atual. */
 export function useAppNav(): NavSection[] {
-  const session = useSession();
-  return useMemo(() => resolveNav(sections, session), [session.authenticated]);
+  const { authenticated } = useSession();
+  return useMemo(() => resolveNav(sections, { authenticated }), [authenticated]);
 }
