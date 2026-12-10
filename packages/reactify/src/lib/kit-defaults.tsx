@@ -96,8 +96,7 @@ import type { StackProps } from "../components/shell/stack/stack";
  *
  * `density` aceita valor por breakpoint (`{ base: "compact", md: "default" }`):
  * vale nas peças cuja `density` aceita breakpoint, inclusive os campos de
- * formulário (chave `Field`). O `Skeleton` só recebe o valor simples; o
- * objeto avisa em dev e o deixa no próprio padrão.
+ * formulário (chave `Field`) e os presets do `Skeleton`.
  */
 export interface VocabularyDefaults {
   variant: KitVariant;
@@ -259,6 +258,9 @@ export interface KitComponentDefaults {
   DataTable: PickDefaults<
     DataTableProps<never>,
     | "density"
+    | "cardBelow"
+    | "skeletonRows"
+    | "divider"
     | "pageSizeOptions"
     | "stickyHeader"
     | "empty"
@@ -581,9 +583,7 @@ type GlobalSubset<C extends KitComponentName, K extends keyof VocabularyDefaults
 // valores aceitos quando só um subconjunto cabe (o Card não tem `text`, o campo
 // só tem `outlined`; `false` deixa a peça fora da global); `false` quando nenhum
 // valor comum cabe ou a prop não é do vocabulário. O tipo obriga a lista a ser
-// subconjunto do vocabulário comum e do tipo da prop. `"scalar"` é para a prop
-// que aceita todo valor simples comum, mas não o objeto por breakpoint (a
-// `density` do `Skeleton`): o objeto da global avisa e deixa a peça no padrão.
+// subconjunto do vocabulário comum e do tipo da prop.
 type GlobalRule<C extends KitComponentName, K> = K extends keyof VocabularyDefaults
   ? VocabularyDefaults[K] extends NonNullable<
       KitComponentDefaults[C][K & keyof KitComponentDefaults[C]]
@@ -591,7 +591,7 @@ type GlobalRule<C extends KitComponentName, K> = K extends keyof VocabularyDefau
     ? boolean
     : [GlobalSubset<C, K>] extends [never]
       ? false
-      : false | "scalar" | readonly GlobalSubset<C, K>[]
+      : false | readonly GlobalSubset<C, K>[]
   : false;
 
 // O contrato em tempo de execução: cada prop de valor (vocabulário e
@@ -606,7 +606,7 @@ type ValueKeys = {
 };
 
 // A regra da `global` para uma prop, como o laço a lê.
-type GlobalAccess = boolean | "scalar" | readonly unknown[];
+type GlobalAccess = boolean | readonly unknown[];
 
 const valueKeys: ValueKeys = {
   ActionBar: { variant: false, overflowBelow: false },
@@ -668,6 +668,9 @@ const valueKeys: ValueKeys = {
   Container: { width: false, gutters: false },
   DataTable: {
     density: true,
+    cardBelow: false,
+    skeletonRows: false,
+    divider: false,
     pageSizeOptions: false,
     stickyHeader: false,
     empty: false,
@@ -734,7 +737,7 @@ const valueKeys: ValueKeys = {
   },
   SearchField: { debounce: false },
   SelectField: { maxLabels: false },
-  Skeleton: { density: "scalar" },
+  Skeleton: { density: true },
   SliderField: {},
   SplitLayout: { asideWidth: false, asideSide: false, stackBelow: false, stickyOffset: false },
   Stack: { gap: false },
@@ -927,14 +930,6 @@ function defaultFor(
     if (access === true) return shared;
     // O primeiro nível que traz a global decide: fora do subconjunto da peça,
     // ela fica no próprio padrão, sem herdar de um nível de fora.
-    if (access === "scalar") {
-      if (!isByBreakpoint(shared)) return shared;
-      warnOnce(
-        `${component}.${key}: o global traz valor por breakpoint, que a peça não aceita; ` +
-          "usando o padrão da peça.",
-      );
-      return undefined;
-    }
     if (isByBreakpoint(shared)) {
       // Objeto por breakpoint: vale inteiro, como veio, quando todo valor dele
       // (inclusive o do `mobile`) está no subconjunto; quem resolve o

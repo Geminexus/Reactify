@@ -203,27 +203,6 @@ describe("useKitDefaults", () => {
     warn.mockRestore();
   });
 
-  it("a densidade por breakpoint da global não chega à peça que só aceita valor simples", () => {
-    const warn = vi.spyOn(console, "error").mockImplementation(() => {});
-    const wrapper = tree(
-      undefined,
-      { global: { density: "comfortable" } },
-      { global: { density: { base: "compact", md: "default" } } },
-    );
-    // O esqueleto fica no próprio padrão, sem herdar o `comfortable` de fora.
-    expect(renderHook(() => useKitDefaults("Skeleton", {}), { wrapper }).result.current).toEqual(
-      {},
-    );
-    // O campo aceita a densidade por breakpoint: o objeto chega como veio.
-    expect(renderHook(() => useKitDefaults("Field", {}), { wrapper }).result.current).toEqual({
-      density: { base: "compact", md: "default" },
-    });
-    expect(warn.mock.calls.map(([message]) => String(message))).toEqual([
-      "Skeleton.density: o global traz valor por breakpoint, que a peça não aceita; usando o padrão da peça.",
-    ]);
-    warn.mockRestore();
-  });
-
   it("objeto na global com chave desconhecida aparece no aviso como JSON", () => {
     const warn = vi.spyOn(console, "error").mockImplementation(() => {});
     const wrapper = tree(responsiveGlobal({ variant: { tablet: "tonal" } }));
