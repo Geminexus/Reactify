@@ -237,6 +237,12 @@ function useElementHeight(element: HTMLElement | null, enabled: boolean): number
   return enabled && element ? height : 0;
 }
 
+// Logo abaixo de uma `AppBar` `floating` (fora do `inset`), o banner acompanha
+// a pílula: as mesmas margens laterais (com a área segura), um respiro de 8px
+// e borda com raio, em vez de uma faixa de ponta a ponta sob a barra solta.
+const floatingBannerClass =
+  "[[data-slot=app-bar][data-variant=floating]+&]:mt-2 [[data-slot=app-bar][data-variant=floating]+&]:ml-[calc(--spacing(2)+env(safe-area-inset-left,0px))] [[data-slot=app-bar][data-variant=floating]+&]:mr-[calc(--spacing(2)+env(safe-area-inset-right,0px))] [[data-slot=app-bar][data-variant=floating]+&]:overflow-hidden [[data-slot=app-bar][data-variant=floating]+&]:rounded-xl [[data-slot=app-bar][data-variant=floating]+&]:border [[data-slot=app-bar][data-variant=floating]+&]:border-border";
+
 // As áreas do grid por ordem das regiões: colunas início, meio e fim; linhas
 // topo, conteúdo e rodapé. Região sem conteúdo deixa a faixa com largura ou
 // altura zero.
@@ -497,6 +503,7 @@ export function AppShell(allProps: AppShellProps) {
                     // Sem barra, o `p-1` da região já faz o respiro.
                     inset && "overflow-hidden rounded-xl border border-border",
                     inset && hasBar && "mt-1",
+                    !inset && floatingBannerClass,
                     classNames?.banner,
                   )}
                 >
