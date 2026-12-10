@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ComponentProps } from "react";
 import type { FieldValues } from "react-hook-form";
 import { AnimatePresence, motion } from "motion/react";
 
@@ -18,12 +18,21 @@ import type { KitMessages } from "../../lib/messages";
 import { cn } from "../../lib/utils";
 import { useKitDefaults, type KitCommonProps } from "../../lib/kit-defaults";
 import { SUBTREE_DENSITY } from "../../lib/use-density-class";
-import type { ClassNames } from "../../lib/customization";
+import {
+  mergeSlotProps,
+  type ClassNames,
+  type SlotProps,
+  type StateAttribute,
+} from "../../lib/customization";
 import { containerBreakpointPx, type KitBreakpoint, type Responsive } from "../../lib/breakpoints";
 import { gridColumnsClass } from "../../lib/grid-columns";
 import { contentWidth, hasBox, useElementMeasure } from "../../lib/resize-store";
 import { useControllableState } from "../../lib/use-controllable-state";
-import { TableFiltersPanel, type TableFiltersPanelSlots } from "./table-filters-panel";
+import {
+  TableFiltersPanel,
+  type TableFiltersDialogProps,
+  type TableFiltersPanelSlots,
+} from "./table-filters-panel";
 
 /**
  * Campo de filtro: o mesmo `FieldConfig` do formulário, com rótulo em texto.
@@ -43,7 +52,32 @@ export type FilterFieldConfig<V extends FieldValues = FieldValues> = FieldConfig
   inline?: boolean;
 };
 
-export interface TableFiltersProps<V extends FieldValues> extends KitCommonProps {
+/**
+ * As subpeças do kit que os filtros desenham, para o `slotProps`. Somam ao que
+ * a peça passa por dentro e vencem os padrões da chave da subpeça.
+ *
+ * @example
+ * slotProps={{ dialog: { size: "md" }, card: { className: "shadow-sm" } }}
+ */
+export interface TableFiltersSlotProps {
+  /**
+   * O cartão próprio dos filtros: `variant`, `density`, `className` e
+   * `classNames` (as partes do `Card`). Vence o `variant` e o `density` da
+   * peça. Dentro de um `Card` não há cartão próprio: ignorado.
+   */
+  card: Pick<CardProps, "variant" | "density" | "className" | "classNames">;
+  /**
+   * O painel do modo `collapse` (o `Dialog` aberto pelo botão "Filtros"):
+   * `size`, `mobile`, `fullscreen`, `className` e `classNames` (as partes do
+   * `Dialog`). O título, o corpo e as ações seguem do kit.
+   */
+  dialog: TableFiltersDialogProps;
+}
+
+export interface TableFiltersProps<V extends FieldValues>
+  extends
+    Omit<ComponentProps<"div">, "className" | "children" | "onChange" | "defaultValue">,
+    KitCommonProps {
   /** Os mesmos campos do `FormBuilder`; o `name` é a chave do filtro. */
   fields: readonly FilterFieldConfig<V>[];
   /**
@@ -102,7 +136,16 @@ export interface TableFiltersProps<V extends FieldValues> extends KitCommonProps
    * painel aplicados.
    */
   slots?: TableFiltersPanelSlots;
-  /** Classes da raiz: o cartão, ou a faixa dentro de um `Card` (margem, largura). */
+  /**
+   * Props das subpeças do kit (`TableFiltersSlotProps`): `card` (o cartão
+   * próprio) e `dialog` (o painel). Somam às da peça e vencem os padrões.
+   */
+  slotProps?: SlotProps<TableFiltersSlotProps>;
+  /**
+   * Classes da raiz: o cartão, ou a faixa dentro de um `Card` (margem,
+   * largura). As props nativas (`ref`, `id`, `data-*`, eventos) também vão
+   * para ela.
+   */
   className?: string;
   /**
    * Classes por parte (`tableFiltersParts`): `field` (a casa de cada campo
@@ -127,6 +170,18 @@ export const tableFiltersParts = [
   "panel",
 ] as const;
 export type TableFiltersPart = (typeof tableFiltersParts)[number];
+
+/**
+ * Os atributos `data-*` estáveis do TableFilters (`StateAttribute`), na área
+ * de dentro do cartão (`role="search"`, o `data-slot="table-filters"`).
+ */
+export const tableFiltersStates = [
+  {
+    part: "root",
+    attr: "data-collapsed",
+    when: "Os campos estão no painel (`collapse` em vigor): a barra mostra só os campos `inline` e o botão Filtros. Antes da medida e no servidor, vale a grade.",
+  },
+] as const satisfies readonly StateAttribute<"root" | TableFiltersPart>[];
 
 // Filtro sem valor: some da lista de aplicados e da URL. A regra é a do motor
 // de dados, que também o ignora ao filtrar.
@@ -313,8 +368,10 @@ function useCollapsed(
  * só alcança a densidade).
  *
  * Partes (`tableFiltersParts`): `field`, `chips`, `chip`, `clear`, `toolbar`,
- * `button`, `counter` e `panel`; a raiz segue no `className`. `collapse`,
- * `fieldColumns`, `slots`, `className` e `classNames` aceitam padrão pelo
+ * `button`, `counter` e `panel`; a raiz segue no `className`, e as props
+ * nativas vão para ela. As subpeças (`card`, `dialog`) se ajustam por
+ * `slotProps` (`TableFiltersSlotProps`). `collapse`,
+ * `fieldColumns`, `slots`, `slotProps`, `className` e `classNames` aceitam padrão pelo
  * `KitProvider` e pelo `KitDefaults` (chave `TableFilters`, que também vale
  * para os filtros dentro da `DataTable`); as classes somam às da instância.
  * `classNames.chip` vence o `className` dos padrões do `Chip`.
@@ -335,8 +392,10 @@ export function TableFilters<V extends FieldValues>(allProps: TableFiltersProps<
     collapse = DEFAULT_COLLAPSE_PX,
     fieldColumns = defaultFieldColumns,
     slots,
+    slotProps,
     className,
     classNames,
+    ...rest
   } = useKitDefaults("TableFilters", allProps, {
     fieldColumns: defaultFieldColumns,
   });
@@ -344,7 +403,10 @@ export function TableFilters<V extends FieldValues>(allProps: TableFiltersProps<
   // não só no `Card`, para a pílula saber quando o quadro é tonal.
   const { variant, density } = useKitDefaults(
     "Card",
-    { variant: ownVariant, density: ownDensity },
+    {
+      variant: slotProps?.card?.variant ?? ownVariant,
+      density: slotProps?.card?.density ?? ownDensity,
+    },
     { density: SUBTREE_DENSITY },
   );
   const baseId = useId();
@@ -374,7 +436,11 @@ export function TableFilters<V extends FieldValues>(allProps: TableFiltersProps<
   const setValue = (name: string, value: unknown) => apply({ ...latest.current, [name]: value });
   const idOf = (field: FilterFieldConfig) => `${baseId}-${field.name.replaceAll(".", "-")}`;
   const liveField = (field: FilterFieldConfig, wrapperClassName: string) => (
-    <div key={field.name} className={cn("min-w-0", wrapperClassName, classNames?.field)}>
+    <div
+      key={field.name}
+      data-slot="table-filters-field"
+      className={cn("min-w-0", wrapperClassName, classNames?.field)}
+    >
       <LiveFilter
         field={field}
         id={idOf(field)}
@@ -386,17 +452,29 @@ export function TableFilters<V extends FieldValues>(allProps: TableFiltersProps<
   const panelFields = all.filter((field) => !field.inline);
 
   return (
-    <FiltersFrame insideCard={insideCard} variant={variant} density={density} className={className}>
+    <FiltersFrame
+      {...rest}
+      insideCard={insideCard}
+      variant={variant}
+      density={density}
+      className={className}
+      cardProps={slotProps?.card}
+    >
       {/* O contêiner é o miolo do cartão: a grade mede a largura que tem de
           fato, dentro ou fora da tabela. */}
       <div
         ref={setRoot}
+        data-slot="table-filters"
+        data-collapsed={collapsed || undefined}
         className="@container flex flex-col gap-3"
         role="search"
         aria-label={messages.filters}
       >
         {collapsed ? (
-          <div className={cn("flex flex-wrap items-end gap-3", classNames?.toolbar)}>
+          <div
+            data-slot="table-filters-toolbar"
+            className={cn("flex flex-wrap items-end gap-3", classNames?.toolbar)}
+          >
             {all
               .filter((field) => field.inline)
               // Base de 10rem: num contêiner de ~300px (coluna estreita, 390 de
@@ -413,6 +491,7 @@ export function TableFilters<V extends FieldValues>(allProps: TableFiltersProps<
                 )}
                 slots={slots}
                 classNames={classNames}
+                dialogProps={slotProps?.dialog}
               />
             )}
           </div>
@@ -476,6 +555,7 @@ function AppliedFilters({
           key="applied"
           {...listItemPresence({ layout: false })}
           aria-label={messages.appliedFilters}
+          data-slot="table-filters-chips"
           className={cn("flex flex-wrap items-center gap-2", classNames?.chips)}
         >
           <AnimatePresence initial={false}>
@@ -586,17 +666,32 @@ function FiltersFrame({
   variant,
   density,
   className,
+  cardProps,
   children,
-}: Pick<CardProps, "variant" | "density" | "className" | "children"> & { insideCard: boolean }) {
+  ...rest
+}: Omit<ComponentProps<"div">, "className"> &
+  Pick<CardProps, "variant" | "density" | "className"> & {
+    insideCard: boolean;
+    cardProps?: TableFiltersSlotProps["card"];
+  }) {
   if (insideCard) {
-    return <div className={cn("border-b border-border pb-4", className)}>{children}</div>;
+    return (
+      <div {...rest} className={cn("border-b border-border pb-4", className)}>
+        {children}
+      </div>
+    );
   }
+  // O que o `slotProps.card` define vence; a classe da raiz soma por último
+  // entre as da instância.
+  const card = mergeSlotProps<CardFrameProps>({ variant, density, className }, cardProps);
   return (
-    <Card variant={variant} density={density} className={className}>
+    <Card {...rest} {...card}>
       {children}
     </Card>
   );
 }
+
+type CardFrameProps = Pick<CardProps, "variant" | "density" | "className" | "classNames">;
 
 function FilterField({
   field,

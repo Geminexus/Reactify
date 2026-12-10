@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from "react";
 
 import { Button } from "../actions/button/button";
-import { Dialog } from "../overlay/dialog/dialog";
-import { renderSlot, type ClassNames, type Slots } from "../../lib/customization";
+import { Dialog, type DialogProps } from "../overlay/dialog/dialog";
+import { mergeSlotProps, renderSlot, type ClassNames, type Slots } from "../../lib/customization";
 import { useKit } from "../../lib/kit-provider";
 import { cn } from "../../lib/utils";
 
@@ -17,6 +17,12 @@ export type TableFiltersPanelSlots = Slots<{
   panel: TableFiltersPanelVars;
 }>;
 
+/** As props do `Dialog` do painel que o `slotProps.dialog` troca. */
+export type TableFiltersDialogProps = Pick<
+  DialogProps,
+  "size" | "mobile" | "fullscreen" | "className" | "classNames"
+>;
+
 interface TableFiltersPanelProps<F extends { name: string }> {
   /** Os campos do painel: Limpar e Aplicar só mexem neles. */
   fields: readonly F[];
@@ -29,6 +35,8 @@ interface TableFiltersPanelProps<F extends { name: string }> {
   /** Desenha um campo do painel editando o rascunho. */
   renderField: (field: F, value: unknown, onChange: (value: unknown) => void) => ReactNode;
   slots?: TableFiltersPanelSlots;
+  /** Props do `Dialog` (`slotProps.dialog`); vencem o que o painel passa. */
+  dialogProps?: TableFiltersDialogProps;
   classNames?: ClassNames<"button" | "counter" | "panel">;
 }
 
@@ -55,6 +63,7 @@ export function TableFiltersPanel<F extends { name: string }>({
   onApply,
   renderField,
   slots,
+  dialogProps,
   classNames,
 }: TableFiltersPanelProps<F>) {
   const { messages, icons } = useKit();
@@ -67,7 +76,10 @@ export function TableFiltersPanel<F extends { name: string }>({
   };
 
   const renderFields = () => (
-    <div className={cn("flex flex-col gap-4 py-2", classNames?.panel)}>
+    <div
+      data-slot="table-filters-panel"
+      className={cn("flex flex-col gap-4 py-2", classNames?.panel)}
+    >
       {fields.map((field) => (
         <div key={field.name} className="min-w-0">
           {renderField(field, draft[field.name], (value) =>
@@ -111,10 +123,10 @@ export function TableFiltersPanel<F extends { name: string }>({
         ))}
       </Button>
       <Dialog
+        {...mergeSlotProps<TableFiltersDialogProps>({ mobile: "sheet" }, dialogProps)}
         open={open}
         onOpenChange={setOpen}
         title={messages.filters}
-        mobile="sheet"
         actions={
           <>
             <Button variant="text" color="neutral" onClick={() => setDraft(pick({}, fields))}>

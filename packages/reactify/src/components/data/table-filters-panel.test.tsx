@@ -226,3 +226,34 @@ describe("TableFilters: collapse por breakpoint do contêiner", () => {
     expect(screen.queryByRole("button", { name: /^Filtros/ })).not.toBeInTheDocument();
   });
 });
+
+describe("TableFilters: slotProps", () => {
+  it("slotProps.dialog chega ao Dialog do painel", async () => {
+    render(
+      <TableFilters
+        fields={fields}
+        collapse="always"
+        slotProps={{ dialog: { mobile: "dialog", className: "custom-dialog" } }}
+      />,
+    );
+    await userEvent.click(filtersButton());
+    const dialog = await screen.findByRole("dialog", { name: "Filtros" });
+    expect(dialog).toHaveClass("custom-dialog");
+    expect(within(dialog).getByRole("textbox", { name: "Cliente" })).toBeInTheDocument();
+  });
+
+  it("slotProps.card vence o variant da peça e marca o modo painel no data-collapsed", () => {
+    render(
+      <TableFilters
+        fields={fields}
+        collapse="always"
+        variant="outlined"
+        slotProps={{ card: { variant: "tonal", className: "custom-card" } }}
+      />,
+    );
+    const root = screen.getByRole("search");
+    expect(root).toHaveAttribute("data-collapsed", "true");
+    expect(root.closest("[data-slot=card]")).toHaveAttribute("data-variant", "tonal");
+    expect(root.closest("[data-slot=card]")).toHaveClass("custom-card");
+  });
+});
