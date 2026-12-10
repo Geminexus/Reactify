@@ -1,13 +1,15 @@
 import type { ReactElement, ReactNode } from "react";
 
-import { Page } from "@geminexus/reactify";
+import { cn, Page } from "@geminexus/reactify";
 
 export interface AppPageProps {
   /** Rótulo em caixa alta: acima do título no desktop, ao lado dele no celular. */
   label: string;
   title: string;
-  /** Uma frase sobre a página; só no desktop. */
+  /** Uma frase sobre a página. No celular, só com `mobileDescription`. */
   description?: ReactNode;
+  /** Mostra a descrição também no celular, abaixo do título. */
+  mobileDescription?: boolean;
   /** Ação à direita do título, só no celular (o seletor do sistema, por exemplo). */
   mobileAction?: ReactNode;
   children?: ReactNode;
@@ -16,13 +18,14 @@ export interface AppPageProps {
 /**
  * A página padrão do app, sobre o `Page` do kit. Desktop: rótulo, título em
  * cartaz e descrição sobre o degradê da marca, que esfuma de cima para baixo.
- * Celular: sem fundo, título menor com o rótulo ao lado, sem descrição e com a
- * ação opcional à direita.
+ * Celular: sem fundo, título menor com o rótulo ao lado, a descrição só quando
+ * pedida e a ação opcional à direita.
  */
 export function AppPage({
   label,
   title,
   description,
+  mobileDescription = false,
   mobileAction,
   children,
 }: AppPageProps): ReactElement {
@@ -40,12 +43,21 @@ export function AppPage({
       slots={{
         header: (
           <div className="flex items-center gap-3">
-            {/* Desktop: rótulo acima do título; celular: na mesma linha, depois dele. */}
-            <div className="flex min-w-0 flex-1 flex-col gap-2 max-md:flex-row-reverse max-md:items-baseline max-md:justify-end max-md:gap-2.5">
-              <span className="shrink-0 text-label text-foreground/85">{label}</span>
-              <h1 className="min-w-0 truncate text-display">{title}</h1>
+            <div className="flex min-w-0 flex-1 flex-col gap-2 max-md:gap-1">
+              {/* Desktop: rótulo acima do título; celular: na mesma linha, depois dele. */}
+              <div className="flex min-w-0 flex-col gap-2 max-md:flex-row-reverse max-md:items-baseline max-md:justify-end max-md:gap-2.5">
+                <span className="shrink-0 text-label text-foreground/85">{label}</span>
+                <h1 className="min-w-0 truncate text-display">{title}</h1>
+              </div>
               {description !== undefined && (
-                <p className="text-body text-foreground/85 max-md:hidden">{description}</p>
+                <p
+                  className={cn(
+                    "text-body text-foreground/85 max-md:text-ui max-md:text-muted-foreground",
+                    !mobileDescription && "max-md:hidden",
+                  )}
+                >
+                  {description}
+                </p>
               )}
             </div>
             {mobileAction !== undefined && <div className="shrink-0 md:hidden">{mobileAction}</div>}

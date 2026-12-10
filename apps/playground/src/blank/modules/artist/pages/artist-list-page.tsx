@@ -9,6 +9,7 @@ export function Component(): ReactElement {
       label="Catálogo"
       title="Artistas"
       description="12 artistas · ordenados por músicas mais cantadas"
+      mobileDescription
     />
   );
 }
