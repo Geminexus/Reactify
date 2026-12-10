@@ -133,3 +133,23 @@ export const raisedSurfacePairs: ReadonlyArray<ContrastPair> = [
     min: 4.5,
   },
 ];
+
+// Campo `tonal`: o mesmo fundo `muted` do `filled`, com o fio em volta em
+// `muted-foreground`, que passa os 3:1 de componente sobre o próprio fundo e
+// sobre o fundo da página (o `border` não chega lá).
+export const tonalFieldPairs: ReadonlyArray<ContrastPair> = [
+  {
+    area: "surfaces",
+    name: "fio do campo tonal sobre muted",
+    fg: "muted-foreground",
+    bg: "muted",
+    min: 3,
+  },
+  {
+    area: "surfaces",
+    name: "fio do campo tonal sobre o fundo",
+    fg: "muted-foreground",
+    bg: "background",
+    min: 3,
+  },
+];
