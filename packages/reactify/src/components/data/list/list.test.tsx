@@ -411,6 +411,20 @@ describe("List composta e config", () => {
     expect(screen.getByText("Carregando clientes…")).toBeInTheDocument();
   });
 
+  it("slotProps.queryState.error troca o título do erro", () => {
+    render(
+      <List
+        label="Clientes"
+        items={[]}
+        query={{ status: "error", error: new Error("x") }}
+        render={(row: Row) => ({ id: row.id, title: row.name })}
+        slotProps={{ queryState: { error: { title: "Clientes indisponíveis" } } }}
+      />,
+    );
+
+    expect(screen.getByText("Clientes indisponíveis")).toBeInTheDocument();
+  });
+
   it("slotProps.actionMenu chega ao botão do menu de ações", () => {
     render(
       <List

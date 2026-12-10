@@ -215,6 +215,19 @@ describe("DataTable: estilo e conteúdo por coluna", () => {
     expect(screen.getByRole("textbox", { name: "Cliente" })).toBeInTheDocument();
   });
 
+  it("slotProps.queryState.error troca o título do erro", () => {
+    render(
+      <DataTable
+        items={invoices}
+        columns={columns}
+        query={{ status: "error", error: new Error("x") }}
+        slotProps={{ queryState: { error: { title: "Faturas indisponíveis" } } }}
+      />,
+    );
+
+    expect(screen.getByText("Faturas indisponíveis")).toBeInTheDocument();
+  });
+
   it("no cartão, o ? da hint fica fora do Tab e o texto vai com o rótulo", () => {
     render(<DataTable items={invoices} columns={columns} />);
 

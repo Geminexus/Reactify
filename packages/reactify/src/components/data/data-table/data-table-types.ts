@@ -244,9 +244,9 @@ export interface DataTableSlotProps {
   >;
   /** A barra de "atualizando" sob o cabeçalho (`Progress`): `color`, `className`, `classNames`. */
   progress: Pick<ProgressProps, "color" | "className" | "classNames">;
-  /** O carregando, vazio e erro (`QueryState`): `skeleton`, `slots`, `errorMessage` e classes. */
+  /** O carregando, vazio e erro (`QueryState`): `skeleton`, `slots`, `error`, `errorMessage` e classes. */
   queryState: Pick<
     QueryStateProps<unknown>,
-    "skeleton" | "slots" | "errorMessage" | "className" | "classNames"
+    "skeleton" | "slots" | "error" | "errorMessage" | "className" | "classNames"
   >;
 }

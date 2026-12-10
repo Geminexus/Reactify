@@ -149,7 +149,7 @@ export interface ListSlotProps {
   /** O estado de carregando, vazio e erro: esqueleto próprio e conteúdo de cada estado. */
   queryState: Pick<
     QueryStateProps<unknown>,
-    "skeleton" | "slots" | "errorMessage" | "className" | "classNames"
+    "skeleton" | "slots" | "error" | "errorMessage" | "className" | "classNames"
   >;
   /** O menu de ações de cada item (a config `actions`). */
   actionMenu: ListItemActionMenuProps;
