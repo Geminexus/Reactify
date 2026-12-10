@@ -5,8 +5,9 @@ import { Avatar as ShadcnAvatar } from "../vendor/shadcn/avatar";
 /**
  * Primitivo: foto redonda de pessoa ou marca, com `AvatarImage` e o
  * `AvatarFallback` (iniciais) enquanto a imagem não carrega, mais
- * `AvatarBadge` e `AvatarGroup`. O kit não tem componente de avatar: use o
- * primitivo direto, ou passe-o como `icon` de um `ListItem`.
+ * `AvatarBadge` e `AvatarGroup`. Para o app, use o componente `Avatar` (e o
+ * `AvatarGroup`) de `components/content/avatar`, com iniciais, anel, tamanhos
+ * e o nome acessível; o primitivo fica para montar uma peça nova.
  */
 export const Avatar = ShadcnAvatar;
 
