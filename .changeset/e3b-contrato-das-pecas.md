@@ -22,12 +22,15 @@ Contrato de peça em todas as peças.
 - `Page`: `slots.header` troca o cabeçalho inteiro (`renderDefault`, `renderActions`, `stuck`), mantendo o preso no topo, a medida e a `saveBar`.
 - Props nativas e `ref` na raiz de `DataTable`, `Tabs`, `Metric` (no `dl`), `CommandPalette`, `ContextMenu`, `ActionBar`, `Chip`, `Markdown`, `CodeBlock`, `Alert`, `Progress`, `QueryState`, `Confirmation`, `Popover`, `Tooltip`, `FormBuilder`, `FormSections`, `FormDialog` (na caixa) e `TableFilters`. `ActionMenu` e `ContextMenu` ganham `open`, `defaultOpen` e `onOpenChange`.
 - `Parts` e `States` completos em todas as peças, com partes novas (o indicador das `Tabs`, o ícone da `Metric`, o fechar da `Drawer`, as do `Stepper`, do `FormBuilder`, dos campos, da `DataTable` e do `Markdown`) e os `data-*` de estado que as peças já emitiam (`data-variant` e `data-color` em `Button`, `Chip`, `ButtonToggle`, `ActionBar` e `Card`; `data-location` e `data-mode` da `Drawer`; `data-stuck` da `Page`; entre outros). `formDialogParts` é novo.
+- Partes novas: `listFrame` nas `Tabs` (a moldura da lista com os botões de rolar); `close` da `CommandPalette` com `data-slot` próprio; o ícone do `Alert` e do `Toast` com o `data-slot` da parte `icon`. O `classNames.groupHeading` da `CommandPalette` recebe o recuo do título (o visual padrão não muda).
+- `Progress`: `label` em `ReactNode` com `textValue` (o nome acessível da barra).
+- `ListItemActionMenuProps`, `ActionButtonSlotProps` e `ReasonTooltipProps` saem pela raiz (os tipos públicos que os citam passam a ser nomeáveis).
 - Ícone de papel novo `hint` (a ajuda da coluna).
 - O primitivo `primitives/tabs` passa a ser do kit (não segue mais a cópia do shadcn) e o `TabsList` ganha `indicatorClassName`.
 
 Tipos alargados (quem só escreve não muda; quem lê o campo precisa ajustar):
 
-- `label` de `ActionConfig`, `TabConfig`, `BreadcrumbConfig`, `ButtonToggleItem`, `ChipGroupItem`, `FieldOption`, `CommandGroupConfig` e `Metric`, `Column.header` e `FieldOption.description` passam de `string` a `ReactNode`. Para ler o texto: `textValue ?? (typeof label === "string" ? label : "")`.
+- `label` de `ActionConfig`, `TabConfig`, `BreadcrumbConfig`, `ButtonToggleItem`, `ChipGroupItem`, `FieldOption`, `CommandGroupConfig` e `Metric` e `Progress`, `Column.header` e `FieldOption.description` passam de `string` a `ReactNode`. Para ler o texto: `textValue ?? (typeof label === "string" ? label : "")`.
 - `disabled` de `TabConfig`, `StepConfig` e `FieldOption` passa de `boolean` a `boolean | string`: para um atributo booleano, `Boolean(x.disabled)`.
 - `AutocompleteItemState` vira alias de `FieldOptionState` (ganha `disabled`).
 - As props nativas na raiz entram por `Omit` das chaves próprias. Quem estende essas interfaces com uma prop de mesmo nome de um atributo nativo pode colidir.
@@ -50,4 +53,7 @@ Quebra:
 - A `CommandPalette` põe o comando destrutivo no fim do grupo e dos recentes.
 - O fechar do `Chip` com texto se chama "Remover <texto>" (antes, "Remover"); o `closeLabel` vence.
 - `confirm()` com `confirmLabel` vazio mostra o `messages.yes` em vez de um botão vazio.
+- Os `data-*` de estado do kit e o `data-slot` na raiz de `Alert`, `Toast`, `SaveBar`, `AppBar`, `AppShell`, `Page`, `NavList`, `BottomNav`, `Confirmation`, `Popover` e `Tooltip` não podem mais ser sobrescritos pelas props do app (antes, um `data-tone`, `data-variant` ou `data-slot` passado pelo app vencia o do kit).
+- `itemProps` segue uma base única de chaves que o app não troca em toda peça (`role`, `tabIndex`, `aria-disabled`, `aria-describedby`, `data-slot`, `data-variant`, `data-disabled`), somada ao estado de cada peça: no `Breadcrumbs`, na navegação e nas linhas da `DataTable`, essas chaves vindas do app deixam de valer.
+- O `onClick` do `itemProps` das `Tabs` roda depois da escolha da aba (o `onValueChange` já foi chamado), como nas demais peças.
 - `KitMessages` ganha duas chaves obrigatórias (`columnHint`, `chipCloseNamed`): quem tem catálogo próprio precisa traduzi-las.
