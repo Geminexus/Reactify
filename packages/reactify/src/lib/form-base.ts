@@ -5,13 +5,7 @@ import {
   withRepeatDefaults,
   type FormSection,
 } from "../components/form/form-sections";
-
-/** Objeto literal (não `Date`, `File`, array): `setValues` desce nele campo a campo. */
-export function isPlainObject(value: unknown): value is Record<string, unknown> {
-  if (value === null || typeof value !== "object") return false;
-  const proto: unknown = Object.getPrototypeOf(value);
-  return proto === Object.prototype || proto === null;
-}
+import { isPlainObject } from "./is-plain-object";
 
 /** Os caminhos folha de um valor parcial (`{ a: { b: 1 } }` dá `a.b`). */
 export function leafEntries(values: Record<string, unknown>, prefix = ""): [string, unknown][] {

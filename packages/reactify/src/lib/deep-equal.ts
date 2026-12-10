@@ -1,6 +1,6 @@
 import { isValidElement } from "react";
 
-import { isPlainObject } from "./form-base";
+import { isPlainObject } from "./is-plain-object";
 
 /**
  * Igualdade profunda de dados: objeto literal e array chave a chave, `Date`

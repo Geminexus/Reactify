@@ -29,9 +29,12 @@ describe("deepEqual", () => {
     expect(
       deepEqual(createElement("svg", { className: "a" }), createElement("svg", { className: "b" })),
     ).toBe(false);
-    expect(deepEqual(createElement("svg", { key: "x" }), createElement("svg", { key: "y" }))).toBe(
-      false,
-    );
+    expect(
+      deepEqual(
+        createElement("svg", { key: "x", className: "a" }),
+        createElement("svg", { key: "y", className: "a" }),
+      ),
+    ).toBe(false);
     expect(deepEqual({ onClick: () => {} }, { onClick: () => {} })).toBe(false);
   });
 
