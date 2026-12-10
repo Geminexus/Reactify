@@ -1,4 +1,10 @@
-import { useId, type ReactElement, type ReactNode } from "react";
+import {
+  useId,
+  type ButtonHTMLAttributes,
+  type MouseEvent,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 
 import { disabledReasonText } from "../../../lib/disabled-reason";
 import { IconSlot } from "../../../lib/icon-slot";
@@ -39,15 +45,10 @@ export function tabName(
 
 // Os atributos do estado da aba, que o `itemProps` do app não sobrescreve.
 const OWNED_TAB_ATTRS = [
-  "role",
   "aria-selected",
   "aria-controls",
-  "aria-describedby",
-  "tabIndex",
   "data-active",
-  "data-disabled",
   "data-orientation",
-  "data-slot",
 ] as const;
 
 interface TabTriggerProps {
@@ -82,7 +83,7 @@ export function TabTrigger({
   const count = tab.count === undefined ? undefined : formatCount(tab.count);
   // Aba desabilitada com `href` volta ao botão: não navega.
   const link = tab.disabled ? undefined : tab.href;
-  const own = mergeItemProps(
+  const { onClick: appClick, ...own } = mergeItemProps(
     {
       // Com contagem, o nome diz os dois com pausa ("Itens, 12"): o texto
       // colado do rótulo e do número sairia "Itens12".
@@ -110,13 +111,31 @@ export function TabTrigger({
       // Base UI cuida do Espaço e não acusa erro.
       nativeButton={!link}
       render={
-        link
-          ? (triggerProps) =>
+        link || appClick
+          ? (baseProps) => {
+              // O `onClick` do app roda depois do do Base UI (a escolha da aba):
+              // passado ao gatilho, ele rodaria antes e veria o valor antigo.
+              const triggerProps = appClick
+                ? {
+                    ...baseProps,
+                    onClick: (event: MouseEvent<HTMLElement>) => {
+                      (baseProps.onClick as ((e: MouseEvent<HTMLElement>) => void) | undefined)?.(
+                        event,
+                      );
+                      appClick(event);
+                    },
+                  }
+                : baseProps;
               // As props do Base UI (ref, role, ouvintes, `aria-*`) são as de
               // um elemento HTML; o cast duplo só ajusta o tipo, que o Base UI
               // declara como `HTMLProps` genérico, ao `LinkRenderProps` (sem
               // `ref`).
-              renderLink(link, triggerProps.children, triggerProps as unknown as LinkRenderProps)
+              return link ? (
+                renderLink(link, triggerProps.children, triggerProps as unknown as LinkRenderProps)
+              ) : (
+                <button {...(triggerProps as ButtonHTMLAttributes<HTMLButtonElement>)} />
+              );
+            }
           : undefined
       }
       {...own}

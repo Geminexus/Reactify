@@ -802,6 +802,21 @@ describe("Tabs com motivo, nó e props nativas", () => {
     expect(onValueChange).toHaveBeenCalledWith("items");
   });
 
+  it("o onClick do itemProps roda depois da seleção (onValueChange já chamado)", async () => {
+    const user = userEvent.setup();
+    const order: string[] = [];
+    render(
+      <Tabs
+        label="Seções"
+        tabs={orderTabs}
+        onValueChange={(value) => order.push(`value:${value}`)}
+        itemProps={(tab) => ({ onClick: () => order.push(`click:${tab.value}`) })}
+      />,
+    );
+    await user.click(screen.getByRole("tab", { name: /Itens/ }));
+    expect(order).toEqual(["value:items", "click:items"]);
+  });
+
   it("props nativas e ref chegam à raiz", () => {
     const ref = createRef<HTMLDivElement>();
     render(<Tabs label="Seções" tabs={orderTabs} id="abas" data-testid="raiz" ref={ref} />);
