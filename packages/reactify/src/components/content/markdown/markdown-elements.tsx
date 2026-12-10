@@ -5,7 +5,6 @@ import {
   lazy,
   Suspense,
   useContext,
-  useState,
   type ComponentProps,
   type CSSProperties,
   type ReactNode,
@@ -18,7 +17,7 @@ import type {
   MarkdownSlotProps,
   MarkdownSlotVars,
 } from "./markdown";
-import { useOverflowEdges } from "../../../hooks/use-overflow-edges";
+import { useScrollRegion } from "../../../lib/use-scroll-region";
 import { isExternalHref } from "../../../lib/active-path";
 import { anchorLink } from "../../../lib/anchor-link";
 import {
@@ -404,10 +403,11 @@ function MarkdownTable({ children }: ElementProps) {
   ));
 }
 
-// A moldura da tabela. Larga demais, ela rola e vira uma parada de Tab (as
+// A moldura da tabela, a região que rola do mecanismo único
+// (`useScrollRegion`). Larga demais, ela rola e vira uma parada de Tab (as
 // setas rolam), uma região com nome, para o teclado alcançar o que não cabe.
-// A ponta que esconde coluna esmaece (a máscara do ButtonToggle) e se marca em
-// `data-scroll-start` e `data-scroll-end`.
+// A ponta que esconde coluna esmaece e se marca em `data-scroll-start` e
+// `data-scroll-end`.
 function ScrollFrame({
   children,
   className,
@@ -418,26 +418,23 @@ function ScrollFrame({
   borderClassName?: string;
 }) {
   const { messages } = useKit();
-  const [frame, setFrame] = useState<HTMLDivElement | null>(null);
-  const { edges, measure } = useOverflowEdges(frame, children);
-  const scrolls = edges.start || edges.end;
+  const { regionProps } = useScrollRegion({
+    content: children,
+    focusable: true,
+    label: messages.scrollableTable,
+  });
   return (
-    // O fio fica numa caixa de fora: a máscara esmaece só o que rola, não a borda.
+    // O fio fica numa caixa de fora: o esmaecimento apaga só o que rola, não a borda.
     <div
       data-slot="markdown-table-border"
       className={cn("max-w-full rounded-xl border border-border", borderClassName)}
     >
       <div
-        ref={setFrame}
+        {...regionProps}
         data-slot="markdown-table-frame"
-        onScroll={measure}
-        tabIndex={scrolls ? 0 : undefined}
-        role={scrolls ? "region" : undefined}
-        aria-label={scrolls ? messages.scrollableTable : undefined}
-        data-scroll-start={edges.start || undefined}
-        data-scroll-end={edges.end || undefined}
         className={cn(
-          "max-w-full overflow-x-auto rounded-xl [--fade-end:0px] [--fade-start:0px] [mask-image:linear-gradient(to_right,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)] focus-visible:focus-outline-inset data-scroll-end:[--fade-end:--spacing(6)] data-scroll-start:[--fade-start:--spacing(6)]",
+          regionProps.className,
+          "max-w-full overflow-x-auto rounded-xl focus-visible:focus-outline-inset",
           className,
         )}
       >
