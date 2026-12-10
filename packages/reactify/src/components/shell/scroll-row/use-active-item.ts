@@ -15,6 +15,8 @@ export interface ActiveItemOptions {
   reveal: ScrollRegion["reveal"];
   /** `center` com `centerActive`; senão, `nearest`. */
   align: "nearest" | "center";
+  /** A fileira estoura (tem o que rolar): sem estouro, não há o que revelar. */
+  overflows: boolean;
 }
 
 /**
@@ -23,13 +25,15 @@ export interface ActiveItemOptions {
  * app. Só rola quando o ativo muda (outro elemento): `instant` na primeira
  * vez que há ativo, suave depois. Mudar os itens sem mudar o ativo (carregar
  * mais, filtrar) não rola: a rolagem manual não é desfeita. Quando a largura
- * da viewport muda (só a largura), o ativo volta à vista, sem animação. Em
- * dev, avisa o item marcado sem estado anunciado.
+ * da viewport muda (só a largura), o ativo volta à vista, sem animação. O
+ * estouro que chega depois (a fonte ou a imagem que alargam os itens) conta
+ * como a primeira vez: o ativo entra à vista sem animação. Em dev, avisa o
+ * item marcado sem estado anunciado.
  *
  * Interno da `ScrollRow`.
  */
 export function useActiveItem(options: ActiveItemOptions) {
-  const { viewport, list, selectable, selectedIndex, reveal, align } = options;
+  const { viewport, list, selectable, selectedIndex, reveal, align, overflows } = options;
 
   // Lê o DOM do commit: o `aria-current` muda sem mudar nenhuma prop da fileira.
   const findActive = useCallback((): Element | undefined => {
@@ -40,11 +44,12 @@ export function useActiveItem(options: ActiveItemOptions) {
   }, [list, selectable, selectedIndex]);
 
   // A cada commit, compara o ativo com o anterior (pelo elemento): o mesmo
-  // `li` com itens novos em volta não rola.
+  // `li` com itens novos em volta não rola. Sem estouro, nada é gravado: o
+  // ativo ainda não revelado entra à vista quando o estouro chegar.
   const previous = useRef<Element | null>(null);
   const hadActive = useRef(false);
   useLayoutEffect(() => {
-    if (!viewport || !list) return;
+    if (!viewport || !list || !overflows) return;
     const active = findActive() ?? null;
     if (active === previous.current) return;
     previous.current = active;

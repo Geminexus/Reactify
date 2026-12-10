@@ -225,7 +225,7 @@ export function useScrollRegion<E extends HTMLElement = HTMLDivElement>(
   );
 
   useEffect(() => {
-    if (label !== undefined && labelledBy !== undefined) {
+    if (label && labelledBy) {
       warnOnce(
         "useScrollRegion: passe `label` ou `labelledBy`, não os dois. O nome da região fica com o `labelledBy`.",
       );
@@ -244,8 +244,9 @@ export function useScrollRegion<E extends HTMLElement = HTMLDivElement>(
     if (stop) {
       props.tabIndex = 0;
       props.role = "region";
-      if (labelledBy !== undefined) props["aria-labelledby"] = labelledBy;
-      else props["aria-label"] = label ?? messages.scrollableRegion;
+      // O nome vazio (`""`) conta como ausente: a região nunca fica sem nome.
+      if (labelledBy) props["aria-labelledby"] = labelledBy;
+      else props["aria-label"] = label || messages.scrollableRegion;
     }
     return props;
   }, [fade, axis, edges.start, edges.end, stop, label, labelledBy, messages.scrollableRegion]);

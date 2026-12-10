@@ -158,7 +158,8 @@ export interface ScrollRowProps
   /**
    * A fileira vaza até a borda da página (`--page-gutter` da `Page` e do
    * `Container`); o primeiro item segue alinhado ao conteúdo (com `arrows`
-   * em `always`, recuado da largura da seta). Fora deles não faz nada. Por breakpoint (`{ mobile: true }`). Padrão: `false`.
+   * em `always`, recuado da largura da seta). Fora deles não faz nada. Por
+   * breakpoint (`{ mobile: true }`). Padrão: `false`.
    */
   bleed?: Responsive<boolean>;
   /** Espaço entre os itens, da escala. Por breakpoint. Padrão: `"sm"`. */
@@ -324,7 +325,7 @@ export function ScrollRow(allProps: ScrollRowProps) {
     (entry) => entry.props.value !== undefined && entry.props.value === value,
   );
   const align = centerActive ? "center" : "nearest";
-  useActiveItem({ viewport, list, selectable, selectedIndex, reveal, align });
+  useActiveItem({ viewport, list, selectable, selectedIndex, reveal, align, overflows });
 
   // Foco itinerante, só com seleção: a parada no marcado ou no primeiro habilitado.
   const skipKey = entries.map((entry) => (entry.props.disabled === true ? "1" : "0")).join("");

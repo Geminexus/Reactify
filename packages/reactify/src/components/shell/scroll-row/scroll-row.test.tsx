@@ -269,6 +269,24 @@ describe("ScrollRow", () => {
       expect(scrollBy).toHaveBeenLastCalledWith({ left: 180, behavior: "instant" });
     });
 
+    it("o estouro que chega depois da montagem (fonte, imagem) traz o ativo à vista", () => {
+      scrollWidth = VIEW;
+      const { container } = render(
+        <ScrollRow label="Categorias" defaultValue="meias">
+          {chipItems()}
+        </ScrollRow>,
+      );
+      expect(scrollBy).not.toHaveBeenCalled();
+
+      // Os itens alargam sem a viewport mudar; a medida nova sai na rolagem.
+      scrollWidth = 1000;
+      const viewport = container.querySelector('[data-slot="scroll-row-viewport"]')!;
+      act(() => {
+        fireEvent.scroll(viewport);
+      });
+      expect(scrollBy).toHaveBeenLastCalledWith({ left: 180, behavior: "instant" });
+    });
+
     it("sem seleção, o ativo é o link da página atual (aria-current)", () => {
       render(
         <ScrollRow label="Seções">
