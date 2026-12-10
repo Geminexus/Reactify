@@ -181,7 +181,8 @@ export interface DialogProps extends Omit<
   /**
    * Classes por parte (`dialogParts`): `backdrop`, `header`, `title`,
    * `description`, `body`, `footer`, `close` e `handle` (só no sheet). A
-   * parte que não aparece não recebe classe.
+   * parte que não aparece não recebe classe. Os `data-*` de estado estão em
+   * `dialogStates` (`data-fullscreen`, `data-maximized`, `data-refused`…).
    */
   classNames?: ClassNames<DialogPart>;
 }
@@ -201,6 +202,26 @@ export type DialogPart = (typeof dialogParts)[number];
 
 /** Os atributos `data-*` estáveis do Dialog (`StateAttribute`). */
 export const dialogStates = [
+  {
+    part: "root",
+    attr: "data-fullscreen",
+    when: 'A caixa ocupa a tela inteira (`fullscreen`, ou `"mobile"` no celular).',
+  },
+  {
+    part: "root",
+    attr: "data-maximized",
+    when: "O sheet do celular está maximizado (pela alça).",
+  },
+  {
+    part: "root",
+    attr: "data-sheet-dragging",
+    when: "A alça do sheet está sendo arrastada (a altura segue o ponteiro).",
+  },
+  {
+    part: "root",
+    attr: "data-refused",
+    when: "Uma tentativa de fechar foi recusada (`persistent`, `loading`) e há movimento reduzido no lugar do pulso; sai na próxima entrada de ponteiro ou tecla.",
+  },
   {
     part: "body",
     attr: "data-scroll-start",

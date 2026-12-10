@@ -134,7 +134,7 @@ export function SheetHandle({
   return (
     <button
       type="button"
-      data-slot="dialog-sheet-handle"
+      data-slot="dialog-handle"
       aria-label={messages.dialogFullscreen}
       aria-expanded={maximized}
       onPointerDown={handlePointerDown}

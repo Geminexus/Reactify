@@ -7,6 +7,7 @@ import caixaComoConteiner from "../../../examples/dialog/caixa-como-conteiner.ex
 import celular from "../../../examples/dialog/celular.example.tsx?raw";
 import confirmarAoFechar from "../../../examples/dialog/confirmar-ao-fechar.example.tsx?raw";
 import confirmation from "../../../examples/dialog/confirmation.example.tsx?raw";
+import confirmationSubpecas from "../../../examples/dialog/confirmation-subpecas.example.tsx?raw";
 import excluirCliente from "../../../examples/dialog/excluir-cliente.example.tsx?raw";
 import novaTarefa from "../../../examples/dialog/nova-tarefa.example.tsx?raw";
 import pedidoControlado from "../../../examples/dialog/pedido-controlado.example.tsx?raw";
@@ -168,6 +169,13 @@ export default defineComponentDoc({
         text: 'A caixa abre num portal, fora de qualquer painel. Com `breakpointsOf="container"`, os valores por breakpoint do conteúdo seguem a largura dela: no `size="lg"` (672px), preço e estoque ficam lado a lado a partir de 640px de caixa (`sm`); no sheet do celular, um embaixo do outro.',
         example: exampleRef("dialog-caixa-como-conteiner", {
           "caixa-como-conteiner.tsx": caixaComoConteiner,
+        }),
+      },
+      {
+        title: "Subpeças da confirmação",
+        text: "`slotProps` troca as props das subpeças da `Confirmation` sem mudar o comportamento: `dialog` (`size`, `mobile`, `className`, `classNames`), `confirmButton` e `cancelButton` (`variant`, `color`, `className`) e `alert` (o erro). O `classNames.confirm` e o `cancel` continuam e somam. As props nativas (`data-*`, `ref`) chegam à caixa, no `Dialog` e na `Confirmation`; os estados (`data-fullscreen`, `data-maximized`, `data-refused`) estão em `dialogStates`.",
+        example: exampleRef("dialog-confirmation-subpecas", {
+          "confirmation-subpecas.tsx": confirmationSubpecas,
         }),
       },
       {
