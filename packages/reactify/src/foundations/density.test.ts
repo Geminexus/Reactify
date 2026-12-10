@@ -66,31 +66,27 @@ describe("density.css", () => {
     );
   });
 
-  it.each([
-    ["default", "default-field-height", "default-option-height", "compact-row-padding-y"],
-    [
-      "comfortable",
-      "comfortable-field-height",
-      "comfortable-option-height",
-      "default-row-padding-y",
-    ],
-    ["compact", "compact-field-height", "compact-option-height", "compact-row-padding-y"],
-  ])(
-    "o bloco %s aponta item, opção, respiro e linha da lista para a própria densidade",
-    (density, item, option, padding) => {
-      const block = blocks.find(
-        (candidate) => candidate.selector === `[data-density="${density}"]`,
-      )!;
-      expect(block.declarations.get("--density-item-height")).toBe(`var(--density-${item})`);
-      expect(block.declarations.get("--density-option-height")).toBe(`var(--density-${option})`);
-      expect(block.declarations.get("--density-option-padding-y")).toBe(
-        `var(--density-${padding})`,
-      );
-      expect(block.declarations.get("--density-list-row-padding-y")).toBe(
-        `var(--density-${density}-cell-padding-y)`,
-      );
-    },
-  );
+  it("em todos os 19 blocos, item, opção, respiro e linha da lista apontam para a própria densidade", () => {
+    const below = { compact: "compact", default: "compact", comfortable: "default" };
+    for (const block of blocks) {
+      const density = block.selector === ":root" ? "default" : /="(\w+)"/.exec(block.selector)?.[1];
+      expect(density, block.selector).toBeDefined();
+      const d = density as keyof typeof below;
+      const expected = {
+        "--density-item-height": `var(--density-${d}-field-height)`,
+        "--density-option-height": `var(--density-${d}-option-height)`,
+        "--density-option-padding-y": `var(--density-${below[d]}-row-padding-y)`,
+        "--density-list-row-padding-y": `var(--density-${d}-cell-padding-y)`,
+      };
+      for (const [name, value] of Object.entries(expected)) {
+        expect([block.selector, name, block.declarations.get(name)]).toEqual([
+          block.selector,
+          name,
+          value,
+        ]);
+      }
+    }
+  });
 
   it("o `:root` padrão mapeia a linha da lista para a célula `default`", () => {
     const root = blocks.find((block) => block.selector === ":root")!;
