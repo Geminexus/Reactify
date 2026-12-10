@@ -5,6 +5,8 @@ import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
 import entregasDoDia from "../../../examples/list/entregas-do-dia.example.tsx?raw";
 import estados from "../../../examples/list/estados.example.tsx?raw";
 import listItem from "../../../examples/list/list-item.example.tsx?raw";
+import produtosComCapa from "../../../examples/list/produtos-com-capa.example.tsx?raw";
+import produtosComFoto from "../../../examples/list/produtos-com-foto.ts?raw";
 import produtosEmGrade from "../../../examples/list/produtos-em-grade.example.tsx?raw";
 import produtosPorCodigo from "../../../examples/list/produtos-por-codigo.example.tsx?raw";
 import rolagemInfinita from "../../../examples/list/rolagem-infinita.example.tsx?raw";
@@ -71,6 +73,7 @@ export default defineComponentDoc({
     "List",
     "ListItem",
     "ListItemPosition",
+    "ListItemCover",
     "ListItemMedia",
     "ListItemTitle",
     "ListItemDescription",
@@ -146,6 +149,15 @@ export default defineComponentDoc({
         example: exampleRef(
           "list-produtos-em-grade",
           { "produtos-em-grade.tsx": produtosEmGrade },
+          "wide",
+        ),
+      },
+      {
+        title: "Capa na grade",
+        text: '`cover` põe a capa no topo do cartão da grade, de ponta a ponta, em qualquer densidade; o clique nela abre o item. Nas linhas, sem `media`, a mesma capa vira a miniatura (`mediaSize`, padrão `lg`, 56px). Com `layout={{ base: "media", md: "grid" }}`, o celular mostra as linhas com miniatura e a tela a partir de 768px (`md`), os cartões com capa. Use uma `Image` com `aspect` e `alt=""`: o título já nomeia o item. Na composição, a parte é o `ListItemCover`.',
+        example: exampleRef(
+          "list-produtos-com-capa",
+          { "produtos-com-capa.tsx": produtosComCapa, "produtos-com-foto.ts": produtosComFoto },
           "wide",
         ),
       },

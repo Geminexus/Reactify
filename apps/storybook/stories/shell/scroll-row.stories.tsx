@@ -24,7 +24,8 @@ const categorias = [
   { value: "cama-e-banho", label: "Roupa de cama e banho" },
   { value: "jardim", label: "Jardim" },
   { value: "papelaria", label: "Papelaria" },
-  { value: "brinquedos", label: "Brinquedos", disabled: "Sem produtos no estoque" },
+  // O `Chip` não mostra motivo: o item só fica desabilitado (fora das setas do teclado).
+  { value: "brinquedos", label: "Brinquedos", disabled: true },
 ];
 
 /** Os chips de categoria, cada um num `ScrollRowItem` com valor. */
@@ -32,7 +33,7 @@ function chipsDeCategoria() {
   return categorias.map((categoria) => (
     <ScrollRowItem key={categoria.value} value={categoria.value} disabled={categoria.disabled}>
       {({ selected, select, disabled }) => (
-        <Chip selected={selected} disabled={disabled !== false} onClick={select}>
+        <Chip selected={selected} disabled={disabled === true} onClick={select}>
           {categoria.label}
         </Chip>
       )}

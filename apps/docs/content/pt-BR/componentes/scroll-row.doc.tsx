@@ -76,13 +76,7 @@ export default defineComponentDoc({
     children:
       "{categorias.map((nome) => (\n    <ScrollRowItem key={nome} value={nome}>\n      {({ selected, select }) => (\n        <Chip selected={selected} onClick={select}>{nome}</Chip>\n      )}\n    </ScrollRowItem>\n  ))}",
     controls: [
-      {
-        prop: "arrows",
-        kind: "segment",
-        options: ["auto", "always", "never"],
-        initial: "auto",
-        initialIsDefault: true,
-      },
+      { prop: "arrows", kind: "segment", options: ["auto", "always", "never"] },
       { prop: "swipe", kind: "switch", initial: true },
       { prop: "step", kind: "segment", options: ["page", "item"] },
       { prop: "snap", kind: "switch", label: "snap", on: { value: "center" } },

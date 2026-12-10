@@ -2,6 +2,7 @@ import { describePieceContract } from "../../../test/piece-contract";
 import { ListItem, listItemParts, listItemStates } from "./list-item";
 import {
   ListItemActions,
+  ListItemCover,
   ListItemDescription,
   ListItemDetails,
   ListItemMedia,
@@ -49,6 +50,15 @@ describePieceContract({
         actions={<span />}
       >
         extra
+      </ListItem>
+    ),
+    // A capa fora da grade: a miniatura na casa da mídia.
+    () => (
+      <ListItem href="/produtos/42" textValue="Cadeira de escritório">
+        <ListItemCover>
+          <img alt="" src="" />
+        </ListItemCover>
+        <ListItemTitle>Cadeira de escritório</ListItemTitle>
       </ListItem>
     ),
     () => (

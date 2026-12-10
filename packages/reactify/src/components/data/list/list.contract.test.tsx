@@ -57,6 +57,15 @@ describePieceContract({
         )}
       />
     ),
+    // A capa no cartão da grade.
+    () => (
+      <List
+        label="Clientes"
+        layout="grid"
+        items={customers}
+        render={(row) => ({ id: row.id, title: row.name, cover: <img alt="" src="" /> })}
+      />
+    ),
     // A área do fim da rolagem infinita: carregando mais, o erro e o fim.
     () => (
       <List

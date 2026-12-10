@@ -717,3 +717,39 @@ describe("List com rolagem infinita", () => {
     error.mockRestore();
   });
 });
+
+describe("List com capa", () => {
+  const cover = <img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" />;
+  const media = <span>CN</span>;
+  function slotsOf(layout: ListProps<Row>["layout"], withMedia: boolean) {
+    const { container, unmount } = render(
+      <List
+        label="Clientes"
+        layout={layout}
+        items={[padaria]}
+        render={(row) => ({
+          id: row.id,
+          title: row.name,
+          cover,
+          media: withMedia ? media : undefined,
+        })}
+      />,
+    );
+    const found = {
+      cover: container.querySelector("[data-slot=list-item-cover]") !== null,
+      media: container.querySelector("[data-slot=list-item-media]") !== null,
+    };
+    unmount();
+    return found;
+  }
+
+  it("na grade, a capa aparece junto com a mídia", () => {
+    expect(slotsOf("grid", true)).toEqual({ cover: true, media: true });
+  });
+
+  it("nas linhas, a capa vira a miniatura só sem mídia", () => {
+    expect(slotsOf("media", true)).toEqual({ cover: false, media: true });
+    expect(slotsOf("media", false)).toEqual({ cover: true, media: false });
+    expect(slotsOf("simple", false)).toEqual({ cover: true, media: false });
+  });
+});

@@ -444,6 +444,40 @@ describe("ScrollRow", () => {
       expect(screen.getByRole("button", { name: "Pedido 1" })).toHaveAttribute("tabindex", "0");
     });
 
+    it("o observer reaplica só com elemento novo, não com texto", async () => {
+      render(
+        <ScrollRow label="Tamanhos" defaultValue="p">
+          <ScrollRowItem value="p">
+            {({ selected }) => (
+              <button type="button" aria-pressed={selected}>
+                P
+              </button>
+            )}
+          </ScrollRowItem>
+          <ScrollRowItem value="m">
+            {({ selected }) => (
+              <button type="button" aria-pressed={selected}>
+                M
+              </button>
+            )}
+          </ScrollRowItem>
+        </ScrollRow>,
+      );
+      const m = screen.getByRole("button", { name: "M" });
+      // Um valor que só uma nova passada do kit trocaria de volta para -1.
+      m.setAttribute("tabindex", "5");
+      await act(async () => {
+        m.parentElement?.appendChild(document.createTextNode(" "));
+        await Promise.resolve();
+      });
+      expect(m).toHaveAttribute("tabindex", "5");
+      await act(async () => {
+        m.parentElement?.appendChild(document.createElement("span"));
+        await Promise.resolve();
+      });
+      expect(m).toHaveAttribute("tabindex", "-1");
+    });
+
     it("sem seleção, o Tab é o nativo (o kit não mexe no tabIndex)", () => {
       render(
         <ScrollRow label="Produtos">

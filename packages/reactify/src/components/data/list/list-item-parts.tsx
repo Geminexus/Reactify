@@ -96,6 +96,7 @@ export interface ListItemContextValue {
 
 export type ListItemPartName =
   | "position"
+  | "cover"
   | "media"
   | "title"
   | "description"
@@ -214,6 +215,65 @@ export function ListItemMedia({
         frame === "plate" && accentClass[accent ?? "none"],
         faded,
         item.partClass("media"),
+        className,
+      )}
+    />
+  );
+}
+
+// A capa no cartão da grade: no topo, numa linha implícita antes da primeira
+// (`span 1 / 1`), de ponta a ponta pela `--list-card-bleed` (o respiro lateral
+// do cartão), com o raio do cartão menos o fio (Raio Aninhado). O cartão com
+// capa zera o respiro de cima. O `-z-1`, dentro do cartão isolado, a pinta
+// abaixo do contorno de foco do item e do link esticado do título, que a cobre.
+const coverGridClass =
+  "relative -z-1 col-[1/-1] row-[span_1/1] mx-[calc(var(--list-card-bleed)*-1)] mb-3 overflow-hidden rounded-t-[calc(var(--radius-xl)-1px)] [&>img]:block [&>img]:w-full";
+
+// Nas linhas, a miniatura na casa da mídia: o conteúdo preenche a casa.
+const coverThumbClass: Record<ListCoverSize, string> = {
+  sm: "size-8",
+  md: "size-10",
+  lg: "size-14",
+  xl: "size-18",
+};
+
+/** Tamanho da capa como miniatura nas linhas: 32, 40, 56 ou 72px. */
+export type ListCoverSize = Exclude<ListMediaSize, "auto">;
+
+/**
+ * Capa do item. No cartão da grade (`layout="grid"`), fica no topo, de ponta
+ * a ponta, com o raio do cartão; nas linhas (e fora da `List`), vira a
+ * miniatura na casa da mídia, no tamanho de `size` (padrão `lg`, 56px). Em
+ * geral uma `Image` com `aspect` e `alt=""` (o título já nomeia o item). O
+ * link esticado do título a cobre: o clique nela abre o item. Desabilitado, a
+ * capa esmaece como a mídia.
+ *
+ * @example
+ * <ListItemCover><Image src={product.photo} alt="" aspect="square" /></ListItemCover>
+ */
+export function ListItemCover({
+  size = "lg",
+  className,
+  ref,
+  ...rest
+}: ListItemPartProps & { size?: ListCoverSize }): ReactElement | null {
+  const item = useItem("ListItemCover");
+  if (!item) return null;
+  const grid = item.row?.layout === "grid";
+  return (
+    <div
+      {...rest}
+      ref={ref as Ref<HTMLDivElement>}
+      data-slot="list-item-cover"
+      className={cn(
+        grid
+          ? coverGridClass
+          : cn(
+              "col-start-2 row-[1/-1] mr-3 overflow-hidden rounded-md *:size-full [&>img]:object-cover",
+              coverThumbClass[size],
+            ),
+        item.disabled && "opacity-50",
+        item.partClass("cover"),
         className,
       )}
     />

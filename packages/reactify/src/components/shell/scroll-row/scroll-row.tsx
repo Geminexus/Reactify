@@ -128,7 +128,10 @@ export interface ScrollRowProps
    * Setas: `auto` só com estouro (a da ponta some), `always` sempre (a da
    * ponta fica desabilitada), `never` nunca. Por breakpoint, resolvido por
    * CSS. Padrão: `{ mobile: "never" }` sobre `auto` (no celular, o gesto e o
-   * esmaecimento bastam).
+   * esmaecimento bastam). No `auto`, as setas ficam por cima das pontas
+   * esmaecidas e não ocupam espaço; no `always`, a lista recua a largura da
+   * seta nas duas pontas, para a seta fixa não cobrir o primeiro e o último
+   * item.
    */
   arrows?: Responsive<ScrollRowArrows>;
   /**
@@ -154,8 +157,8 @@ export interface ScrollRowProps
   centerActive?: boolean;
   /**
    * A fileira vaza até a borda da página (`--page-gutter` da `Page` e do
-   * `Container`); o primeiro item segue alinhado ao conteúdo. Fora deles não
-   * faz nada. Por breakpoint (`{ mobile: true }`). Padrão: `false`.
+   * `Container`); o primeiro item segue alinhado ao conteúdo (com `arrows`
+   * em `always`, recuado da largura da seta). Fora deles não faz nada. Por breakpoint (`{ mobile: true }`). Padrão: `false`.
    */
   bleed?: Responsive<boolean>;
   /** Espaço entre os itens, da escala. Por breakpoint. Padrão: `"sm"`. */
@@ -246,9 +249,10 @@ export interface ScrollRowScrollButtonSlot {
  *   {categorias.map((c) => (
  *     <ScrollRowItem key={c.id} value={c.id} disabled={c.esgotada && "Sem estoque"}>
  *       {({ selected, select, disabled }) => (
- *         <Chip selected={selected} disabled={disabled !== false} onClick={select}>
+ *         // O `Button` do kit mostra o motivo do `disabled` no foco e no toque.
+ *         <Button variant={selected ? "tonal" : "outlined"} aria-pressed={selected} disabled={disabled} onClick={select}>
  *           {c.nome}
- *         </Chip>
+ *         </Button>
  *       )}
  *     </ScrollRowItem>
  *   ))}

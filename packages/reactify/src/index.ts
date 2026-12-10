@@ -42,6 +42,7 @@ export * from "./components/data/list/list";
 export * from "./components/data/list/list-item";
 export {
   ListItemActions,
+  ListItemCover,
   ListItemDescription,
   ListItemDetails,
   ListItemMedia,
@@ -51,6 +52,7 @@ export {
   ListItemTitle,
   type ListItemActionMenuProps,
   type ListItemDomProps,
+  type ListCoverSize,
   type ListMediaFrame,
   type ListMediaSize,
 } from "./components/data/list/list-item-parts";
