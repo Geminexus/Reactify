@@ -18,7 +18,7 @@ Lacunas das telas de prova: portas genéricas para o que o app montava à mão (
 - `Card`: `align` (`"start" | "center"`), `color` (tom do kit ou cor CSS, pelo vocabulário; com cor livre, o `tonal` tinge a folha e o `outlined` pinta só o fio, e o texto fica o do cartão) e `onClick`, que vira um botão esticado no título, como no `ListItem` (pede `title`; com `href`, vale o `href` e avisa em dev). `data-align` e `data-color` nos estados.
 - `Button`: alternância com `pressed`, `defaultPressed`, `onPressedChange` e `pressedIcon`; `aria-pressed` e `data-pressed` (em `buttonStates`); marcado, o `outlined` e o `text` viram `tonal`, e o `tonal` vira `flat`.
 - `AppBar`: `variant="plain"` (sem fundo nem fio); no celular com menu e sem `title`, a marca fica entre o menu e as ações quando cabe; cada barra registra a variante no shell pelo próprio id.
-- Campos: `labelPlacement` (`"top" | "hidden" | "inline"`, também em `KitDefaults.Field`; `data-label-placement`), `width` no campo convencional (`"full"`, `"auto"`, token de espaço ou valor CSS, por breakpoint), `slotProps.input` para os atributos nativos do input (`maxLength`, `autoComplete`, `enterKeyHint`, `inputMode`…) e a variante `tonal` (fundo, fio em volta e raio inteiro; com `rounded="full"`, a pílula preenchida).
+- Campos: `labelPlacement` (`"top" | "hidden" | "inline"`, por breakpoint, também em `KitDefaults.Field`; `data-label-placement`), `width` no campo convencional (`"full"`, `"auto"`, token de espaço ou valor CSS, por breakpoint), `slotProps.input` para os atributos nativos do input (`maxLength`, `autoComplete`, `enterKeyHint`, `inputMode`…) e a variante `tonal` (fundo, fio em volta e raio inteiro; com `rounded="full"`, a pílula preenchida).
 - `CheckboxField` em grupo: `selectAll` (caixa mestre com estado misto e a contagem "3/5", parte `selectAll`) e `onChange` com o tipo do valor inferido de `options`. `FieldOption.group` aceita nó (`{ label, textValue }`). A caixa de marcar tem o raio com teto: não vira círculo com o fator de raio alto.
 
 Quebra (antes da 1.0, entra como minor):
@@ -33,5 +33,5 @@ Quebra (antes da 1.0, entra como minor):
 - O título `h1` da `Page` passa de `text-heading` a `text-display`: muda o visual de toda página sem `headingLevel`.
 - Na `Page`, a partir de `sm`, com `actionsPlacement="title"` (o padrão), as ações quebram linha em vez de recolher em "Mais ações"; para o antigo, `slotProps.actionBar.overflowBelow: 360`.
 - `AppShellState.setAppBarVariant` passa a `(id, variant | null) => void`: só quebra quem monta o estado do shell à mão.
-- `KitMessages` ganha `selectAllOptions` e `optionsChecked`: só quebra quem tipa um catálogo completo; o `messages` é parcial; num idioma sem catálogo, os textos novos saem em pt-BR até traduzir.
+- `KitMessages` ganha `selectAllOptions` e `optionsChecked(checked, total, count)`: só quebra quem tipa um catálogo completo; o `messages` é parcial; num idioma sem catálogo, os textos novos saem em pt-BR até traduzir.
 - `Card` com cor livre no `tonal` e no `outlined`: o texto fica o do cartão, não a cor (com cor escura no tema escuro, o texto sumia). Os tons do kit não mudam.
