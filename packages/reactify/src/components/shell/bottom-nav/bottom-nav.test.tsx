@@ -428,6 +428,17 @@ describe("BottomNav", () => {
     expect(screen.queryByText(/cantar/)).not.toBeInTheDocument();
   });
 
+  it("rótulo de várias palavras mantém o nome inteiro, com o espaço entre elas", () => {
+    const twoWords: NavConfig = [
+      {
+        id: "main",
+        items: [{ id: "tax", label: "Notas fiscais", href: "/notas", mobile: true, badge: 2 }],
+      },
+    ];
+    setup(<BottomNav nav={twoWords} />, null);
+    expect(screen.getByRole("link", { name: "Notas fiscais, 2 pendentes" })).toBeInTheDocument();
+  });
+
   it("more={false} tira o Mais mesmo com item sobrando", () => {
     setup(<BottomNav nav={nav} more={false} />, shellState());
     expect(screen.queryByRole("button", { name: "Mais" })).not.toBeInTheDocument();

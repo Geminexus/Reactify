@@ -201,13 +201,33 @@ async function expectXLargeBarFits(canvasElement: HTMLElement) {
     // (o sufixo `sr-only` da contagem fica de fora) que cabe na coluna ou sai
     // cortada com reticências.
     const lineHeight = parseFloat(getComputedStyle(label).lineHeight);
-    for (const word of label.querySelectorAll<HTMLElement>(":scope > span:not(.sr-only)")) {
+    const words = [...label.querySelectorAll<HTMLElement>(":scope > span:not(.sr-only)")];
+    for (const word of words) {
       await expect(word.getBoundingClientRect().height).toBeLessThanOrEqual(lineHeight + 1);
       if (word.scrollWidth > word.clientWidth + 1) {
         await expect(getComputedStyle(word).textOverflow).toBe("ellipsis");
         cut.push(word.textContent ?? "");
       }
     }
+    // Rótulo em nó (sem as caixas por palavra): a sonda confere que cada
+    // palavra, numa linha só e na fonte do item, cabe na largura do rótulo.
+    let probed = 0;
+    if (words.length === 0) {
+      const visible = label.cloneNode(true) as HTMLElement;
+      visible.querySelectorAll(".sr-only").forEach((node) => node.remove());
+      for (const text of (visible.textContent ?? "").split(/\s+/).filter(Boolean)) {
+        const probe = document.createElement("span");
+        probe.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap";
+        probe.textContent = text;
+        label.parentElement!.append(probe);
+        const width = probe.getBoundingClientRect().width;
+        probe.remove();
+        await expect(width).toBeLessThanOrEqual(label.clientWidth + 1);
+        probed += 1;
+      }
+    }
+    // O laço precisa ter medido alguma palavra: sem isso, a story não prova nada.
+    await expect(words.length + probed).toBeGreaterThan(0);
     tops.push(item.firstElementChild!.getBoundingClientRect().top);
     heights[label.parentElement!.dataset.label ?? ""] = labelBox.height;
   }

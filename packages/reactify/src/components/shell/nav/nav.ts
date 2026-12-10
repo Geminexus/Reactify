@@ -12,7 +12,8 @@ interface NavItemBase {
   id: string;
   /**
    * Rótulo do item: texto ou nó (`<>Pedidos <Tag /></>`). Quando não é texto,
-   * passe também o `textValue`.
+   * passe também o `textValue`. Na `BottomNav`, a palavra que não cabe corta
+   * com reticências só no rótulo em texto; em nó, o WebKit corta seco, sem "…".
    */
   label: ReactNode;
   /**
@@ -53,7 +54,8 @@ export interface NavLink extends NavItemBase {
    * barra do celular (`BottomNav`), é o rótulo visível e também o nome
    * acessível do item (o nome segue o texto que se vê). No rail recolhido, dá
    * a inicial do item sem ícone; a dica e o nome seguem o `label` inteiro. A
-   * drawer aberta mostra o `label`.
+   * drawer aberta mostra o `label`. Por ser texto, a palavra que não cabe na
+   * barra corta com reticências em todo navegador.
    */
   shortLabel?: string;
   /** Efeito ao seguir o link (registro, fechar um painel); não cancela a navegação. */
