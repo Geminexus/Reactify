@@ -28,6 +28,14 @@ export const enUSMessages: KitMessages = {
   noAccessTitle: "No access",
   noAccessDescription:
     "You don't have permission to see this. Ask whoever manages this space for access.",
+  offlineTitle: "No connection",
+  offlineHint: "Check your internet and try again.",
+  networkErrorHint: "Check your connection and try again.",
+  serverErrorHint: "Try again in a moment.",
+  sessionExpiredTitle: "Session expired",
+  sessionExpiredHint: "Sign in again to continue.",
+  notFoundTitle: "Not found",
+  notFoundHint: "The item may have been removed, or the address changed.",
 
   cancel: "Cancel",
   close: "Close",
@@ -269,6 +277,7 @@ export const enUSMessages: KitMessages = {
   splitLayoutMain: "Main content",
   navMore: "More",
   navItemWithCount: (label, count) => `${label}, ${enUS(count)} pending`,
+  navItemCount: (count) => `${enUS(count)} pending`,
   pinNavigation: "Pin menu",
   unpinNavigation: "Unpin menu",
 

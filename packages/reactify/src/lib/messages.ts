@@ -19,6 +19,22 @@ export interface KitMessages {
   actionFailed: string;
   noAccessTitle: string;
   noAccessDescription: string;
+  /** Título do erro sem conexão (`QueryState`, `errorKind` `offline`). */
+  offlineTitle: string;
+  /** Dica do erro sem conexão. */
+  offlineHint: string;
+  /** Dica do erro de rede com conexão (`errorKind` `network`). */
+  networkErrorHint: string;
+  /** Dica do erro do servidor (`errorKind` `server`). */
+  serverErrorHint: string;
+  /** Título do erro de sessão expirada (`errorKind` `unauthorized`). */
+  sessionExpiredTitle: string;
+  /** Dica do erro de sessão expirada. */
+  sessionExpiredHint: string;
+  /** Título do erro de item não encontrado (`errorKind` `notFound`). */
+  notFoundTitle: string;
+  /** Dica do erro de item não encontrado. */
+  notFoundHint: string;
   /** Título do vazio quando o `QueryState` não recebe `empty`. */
   emptyTitle: string;
   /** Rolagem infinita da `List`: o anúncio e o esqueleto enquanto carrega a próxima parte. */
@@ -328,6 +344,11 @@ export interface KitMessages {
    * pendências; recebe o rótulo e a contagem (maior que zero).
    */
   navItemWithCount: (label: string, count: number) => string;
+  /**
+   * Sufixo acessível da contagem de pendências, lido depois do rótulo visível
+   * do item (`NavItemLabel`); recebe a contagem (maior que zero).
+   */
+  navItemCount: (count: number) => string;
   /** Nome do botão do rail que fixa o menu aberto, enquanto o menu está solto. */
   pinNavigation: string;
   /** Nome do botão do rail que solta o menu, enquanto ele está fixado aberto. */
@@ -392,6 +413,14 @@ export const defaultMessages: KitMessages = {
   noAccessTitle: "Sem acesso",
   noAccessDescription:
     "Você não tem permissão para ver isto. Peça acesso a quem administra o espaço.",
+  offlineTitle: "Sem conexão",
+  offlineHint: "Confira a internet e tente de novo.",
+  networkErrorHint: "Verifique sua conexão e tente de novo.",
+  serverErrorHint: "Tente de novo em instantes.",
+  sessionExpiredTitle: "Sessão expirada",
+  sessionExpiredHint: "Entre de novo para continuar.",
+  notFoundTitle: "Não encontrado",
+  notFoundHint: "O item pode ter sido removido ou o endereço mudou.",
 
   cancel: "Cancelar",
   close: "Fechar",
@@ -653,6 +682,7 @@ export const defaultMessages: KitMessages = {
   navMore: "Mais",
   navItemWithCount: (label, count) =>
     count === 1 ? `${label}, 1 pendente` : `${label}, ${ptBR(count)} pendentes`,
+  navItemCount: (count) => (count === 1 ? "1 pendente" : `${ptBR(count)} pendentes`),
   pinNavigation: "Fixar menu",
   unpinNavigation: "Soltar menu",
 
