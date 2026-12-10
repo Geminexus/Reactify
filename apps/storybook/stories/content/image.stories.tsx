@@ -1,7 +1,8 @@
 import { Image } from "@geminexus/reactify/components/content/image/image";
 import { Card } from "@geminexus/reactify/components/content/card/card";
 import preview from "../../.storybook/preview";
-import { banner, brokenPhoto, products } from "./image.fixtures";
+// A mesma fonte dos exemplos do site (uma só, sem cópia).
+import { banner, brokenPhoto, products } from "../../../docs/examples/image/products";
 
 const aspects = ["square", "photo", "portrait", "video"] as const;
 const [caneca, mochila, luminaria] = products;
@@ -115,7 +116,7 @@ export const Variantes = meta.story({
           <Image src={brokenPhoto} alt={caneca.name} aspect="square" rounded="lg" />
           <span className="text-meta text-muted-foreground">com erro</span>
         </div>
-        <div className="flex w-16 flex-col gap-2">
+        <div className="flex w-10 flex-col gap-2">
           <Image alt="" aspect="square" rounded="md" />
           <span className="text-meta text-muted-foreground">40px</span>
         </div>

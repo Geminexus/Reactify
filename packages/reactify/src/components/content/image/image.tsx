@@ -97,6 +97,16 @@ export interface ImageProps
   /** Obrigatório. `""` quando a imagem é decorativa (o texto ao lado já diz). */
   alt: string;
   /**
+   * Largura da imagem, como no `<img>`. Com `height`, dá só a proporção da
+   * caixa no `aspect="auto"`: a largura vem do `className` ou do pai.
+   */
+  width?: ComponentProps<"img">["width"];
+  /**
+   * Altura da imagem, como no `<img>`. Com `width`, dá só a proporção da
+   * caixa no `aspect="auto"`: a altura sai da largura e da proporção.
+   */
+  height?: ComponentProps<"img">["height"];
+  /**
    * Proporção da caixa, reservada antes de carregar: `square` 1:1, `video`
    * 16:9, `photo` 4:3, `portrait` 3:4. Com `auto`, a caixa segue a imagem,
    * ou a proporção de `width` e `height` quando os dois vêm. Aceita valor por
@@ -135,7 +145,7 @@ export interface ImageProps
   slotProps?: SlotProps<ImageSlotProps>;
 }
 
-type LoadResult = { key: string; status: "loaded" | "error" };
+type LoadResult = { key: string; status: "loading" | "loaded" | "error" };
 
 /**
  * Imagem com a caixa reservada antes de carregar (`aspect`), entrada por
@@ -180,16 +190,40 @@ export function Image(allProps: ImageProps) {
   const hasSource = Boolean(src || srcSet);
   const sourceKey = hasSource ? `${src ?? ""}\n${srcSet ?? ""}` : "";
   const [result, setResult] = useState<LoadResult | null>(null);
-  // O resultado vale só para a fonte em que foi lido: trocar o `src` volta a
-  // carregar sem efeito de limpeza.
-  const status = !hasSource ? "error" : result?.key === sourceKey ? result.status : "loading";
+  // O resultado vale só para a fonte em que foi lido: trocar o `src` volta ao
+  // estado neutro sem efeito de limpeza. O neutro (`pending`) não esconde a
+  // imagem: no HTML do servidor ela aparece assim que o navegador a tiver,
+  // sem esperar a hidratação.
+  const status = !hasSource ? "error" : result?.key === sourceKey ? result.status : "pending";
 
-  // O `load` ou o `error` podem chegar antes da hidratação (o HTML do
-  // servidor) ou do cache: lidos aqui, antes da pintura.
+  // Antes da pintura, o efeito decide: a imagem que ainda carrega no cliente
+  // fica `loading` (e entra suave); a que já chegou (cache, HTML do servidor)
+  // fica `loaded` ou `error`. SVG só com `viewBox` tem `naturalWidth` 0 mesmo
+  // carregado: o `decode()` confirma antes de marcar erro.
   useLayoutEffect(() => {
     const node = imgRef.current;
-    if (!node || !node.complete) return;
-    setResult({ key: sourceKey, status: node.naturalWidth === 0 ? "error" : "loaded" });
+    if (!node) return;
+    if (!node.complete) {
+      setResult({ key: sourceKey, status: "loading" });
+      return;
+    }
+    if (node.naturalWidth > 0) {
+      setResult({ key: sourceKey, status: "loaded" });
+      return;
+    }
+    let current = true;
+    const settle = (status: LoadResult["status"]) => {
+      if (current) setResult({ key: sourceKey, status });
+    };
+    if (typeof node.decode === "function") {
+      node.decode().then(
+        () => settle("loaded"),
+        () => settle("error"),
+      );
+    } else settle("error");
+    return () => {
+      current = false;
+    };
   }, [sourceKey]);
 
   const { ref: slotRef, ...imageSlot } = slotProps?.image ?? {};
