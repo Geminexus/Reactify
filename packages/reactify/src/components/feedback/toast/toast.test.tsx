@@ -573,6 +573,20 @@ describe("ToastCard", () => {
 
     expect(onDismiss).toHaveBeenCalledTimes(1);
   });
+
+  it("headingLevel da prop vence o da chave Toast; sem prop vale o da chave", () => {
+    render(
+      <KitProvider>
+        <KitDefaults value={{ Toast: { headingLevel: 3 } }}>
+          <ToastCard tone="info" title="Do padrão" onDismiss={() => {}} />
+          <ToastCard tone="info" title="Da prop" headingLevel={5} onDismiss={() => {}} />
+        </KitDefaults>
+      </KitProvider>,
+    );
+
+    expect(screen.getByRole("heading", { level: 3, name: "Do padrão" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 5, name: "Da prop" })).toBeInTheDocument();
+  });
 });
 
 describe("toast.custom", () => {

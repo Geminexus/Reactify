@@ -110,5 +110,6 @@ describe("Popover: headingLevel e description", () => {
     );
     const popup = await screen.findByRole("dialog", { name: "Filtros" });
     expect(within(popup).getByText("Refine a lista.").parentElement?.tagName).toBe("DIV");
+    expect(popup).toHaveAccessibleDescription("Refine a lista.");
   });
 });

@@ -28,7 +28,7 @@ function Harness({ onOpenChange, ...props }: HarnessProps) {
           setOpen(next);
         }}
         title="Editar produto"
-        description="Alterações ainda não salvas."
+        description={props.description ?? "Alterações ainda não salvas."}
       >
         <input aria-label="Nome" />
       </Dialog>
