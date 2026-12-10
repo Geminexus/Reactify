@@ -26,8 +26,15 @@ import {
 } from "../../../primitives/drawer";
 import type { HeadingLevel } from "../../../foundations/vocabulary";
 import { hasContent, renderSlot, type ClassNames } from "../../../lib/customization";
+import type { KitBreakpoint, Responsive } from "../../../lib/breakpoints";
 import { headingRender } from "../../../lib/heading";
 import { useKit } from "../../../lib/kit-provider";
+import {
+  hideClass,
+  responsiveClasses,
+  type ResponsiveTable,
+} from "../../../lib/responsive-classes";
+import type { ResponsiveScope } from "../../../lib/responsive-scope";
 import { useScrollRegion } from "../../../lib/use-scroll-region";
 import { cn } from "../../../lib/utils";
 import type { DialogHeaderSlot, DialogPart, DialogProps } from "./dialog";
@@ -38,6 +45,78 @@ import { SheetHandle } from "./sheet-handle";
 // dentro (cabeçalho e rodapé da DataTable, via `bg-surface`) cobrirem o que
 // rola sem destoar, como no `Card`.
 const surfaceClass = "[--surface:var(--popover)]";
+
+// O X por breakpoint: a classe que o esconde (o `hideClass` do valor invertido)
+// e o respiro do cabeçalho, que segue o mesmo breakpoint. Texto inteiro no
+// fonte, para o Tailwind gerar.
+const boxHeaderPad: ResponsiveTable<boolean> = {
+  base: { true: "pr-16", false: "pr-6" },
+  sm: { true: "sm:pr-16", false: "sm:pr-6" },
+  md: { true: "md:pr-16", false: "md:pr-6" },
+  lg: { true: "lg:pr-16", false: "lg:pr-6" },
+  xl: { true: "xl:pr-16", false: "xl:pr-6" },
+};
+const boxHeaderPadContainer: ResponsiveTable<boolean> = {
+  base: { true: "pr-16", false: "pr-6" },
+  sm: { true: "@kit-sm:pr-16", false: "@kit-sm:pr-6" },
+  md: { true: "@kit-md:pr-16", false: "@kit-md:pr-6" },
+  lg: { true: "@kit-lg:pr-16", false: "@kit-lg:pr-6" },
+  xl: { true: "@kit-xl:pr-16", false: "@kit-xl:pr-6" },
+};
+// Sem o X, o sheet volta ao `p-4` do primitivo.
+const sheetHeaderPad: ResponsiveTable<boolean> = {
+  base: { true: "pr-14", false: "" },
+  sm: { true: "sm:pr-14", false: "sm:pr-4" },
+  md: { true: "md:pr-14", false: "md:pr-4" },
+  lg: { true: "lg:pr-14", false: "lg:pr-4" },
+  xl: { true: "xl:pr-14", false: "xl:pr-4" },
+};
+const sheetHeaderPadContainer: ResponsiveTable<boolean> = {
+  base: { true: "pr-14", false: "" },
+  sm: { true: "@kit-sm:pr-14", false: "@kit-sm:pr-4" },
+  md: { true: "@kit-md:pr-14", false: "@kit-md:pr-4" },
+  lg: { true: "@kit-lg:pr-14", false: "@kit-lg:pr-4" },
+  xl: { true: "@kit-xl:pr-14", false: "@kit-xl:pr-4" },
+};
+
+/** As classes do `closable` já resolvidas: o X e o respiro de cada cabeçalho. */
+export interface ClosableClasses {
+  close: string;
+  boxHeader: string;
+  sheetHeader: string;
+}
+
+/**
+ * As classes do `closable` por breakpoint, pelo escopo do diálogo (a tela ou,
+ * com `breakpointsOf="container"`, a caixa). O X fica montado e some por CSS;
+ * o respiro do cabeçalho some onde ele some.
+ */
+export function closableClasses(
+  closable: Responsive<boolean>,
+  scope: ResponsiveScope,
+  mobileBreakpoint: KitBreakpoint,
+): ClosableClasses {
+  const options = { scope, mobileBreakpoint, fallback: true, label: "Dialog.closable" };
+  const hidden: Responsive<boolean> =
+    typeof closable === "boolean"
+      ? !closable
+      : (Object.fromEntries(
+          Object.entries(closable).map(([key, shown]) => [key, !shown]),
+        ) as Responsive<boolean>);
+  return {
+    close: hideClass(hidden, { scope, mobileBreakpoint, label: "Dialog.closable" }),
+    boxHeader: responsiveClasses(
+      closable,
+      { screen: boxHeaderPad, container: boxHeaderPadContainer },
+      options,
+    ),
+    sheetHeader: responsiveClasses(
+      closable,
+      { screen: sheetHeaderPad, container: sheetHeaderPadContainer },
+      options,
+    ),
+  };
+}
 
 /**
  * A caixa ocupa a viewport inteira, sem raio nem moldura. O topo e o fundo
@@ -123,7 +202,10 @@ export interface DialogFrameProps {
   headingLevel: HeadingLevel | undefined;
   /** O `slots.header` do Dialog (o conteúdo do cabeçalho). */
   headerSlot: NonNullable<DialogProps["slots"]>["header"];
+  /** Se o X é montado (`false` simples tira; por breakpoint, fica e some por CSS). */
   closable: boolean;
+  /** As classes do X e do respiro do cabeçalho por breakpoint. */
+  closeClasses: ClosableClasses;
   loading: boolean;
   body: ReactNode;
   footer: ReactNode;
@@ -159,6 +241,7 @@ export function DialogSheet({
   headingLevel,
   headerSlot,
   closable,
+  closeClasses,
   loading,
   body,
   footer,
@@ -214,6 +297,7 @@ export function DialogSheet({
             headingLevel={headingLevel}
             headerSlot={headerSlot}
             closable={closable}
+            closeClasses={closeClasses}
             loading={loading}
             classNames={classNames}
           />
@@ -275,6 +359,7 @@ export function DialogBox({
   headingLevel,
   headerSlot,
   closable,
+  closeClasses,
   loading,
   body,
   footer,
@@ -308,7 +393,9 @@ export function DialogBox({
           classNames={{ backdrop: classNames?.backdrop }}
         >
           {/* Sem o X, o título usa a largura que ele reservava. */}
-          <DialogHeader className={cn(closable ? "pr-16" : "pr-6", "pl-6", classNames?.header)}>
+          <DialogHeader
+            className={cn(closable ? closeClasses.boxHeader : "pr-6", "pl-6", classNames?.header)}
+          >
             {headerContent(headerSlot, {
               title,
               description,
@@ -347,7 +434,9 @@ export function DialogBox({
             </>,
           )}
           {/* O X é daqui (não o do primitivo): o `loading` o desabilita. */}
-          {closable && <CloseButton disabled={loading} className={classNames?.close} />}
+          {closable && (
+            <CloseButton disabled={loading} className={cn(closeClasses.close, classNames?.close)} />
+          )}
           {discardConfirmation}
         </DialogPopup>
       </DialogRoot>
@@ -417,6 +506,7 @@ interface SheetHeaderProps {
   headingLevel?: HeadingLevel;
   headerSlot: DialogFrameProps["headerSlot"];
   closable: boolean;
+  closeClasses: ClosableClasses;
   loading: boolean;
   classNames?: ClassNames<DialogPart>;
 }
@@ -429,13 +519,18 @@ function SheetHeader({
   headingLevel,
   headerSlot,
   closable,
+  closeClasses,
   loading,
   classNames,
 }: SheetHeaderProps) {
   return (
     <DrawerHeader
       data-slot="dialog-header"
-      className={cn("relative pb-2 text-left", closable && "pr-14", classNames?.header)}
+      className={cn(
+        "relative pb-2 text-left",
+        closable && closeClasses.sheetHeader,
+        classNames?.header,
+      )}
     >
       {/* O cabeçalho do primitivo centraliza no eixo vertical; o título fica
           à esquerda, como a descrição. */}
@@ -463,7 +558,13 @@ function SheetHeader({
             </DrawerDescription>
           ),
       })}
-      {closable && <CloseButton sheet disabled={loading} className={classNames?.close} />}
+      {closable && (
+        <CloseButton
+          sheet
+          disabled={loading}
+          className={cn(closeClasses.close, classNames?.close)}
+        />
+      )}
     </DrawerHeader>
   );
 }

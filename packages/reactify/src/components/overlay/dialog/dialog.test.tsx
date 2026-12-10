@@ -788,6 +788,16 @@ describe("Dialog não controlado (desktop)", () => {
     expect(screen.queryByRole("button", { name: "Fechar" })).toBeNull();
   });
 
+  it("closable { mobile: false } esconde o X e o respiro do cabeçalho só no celular", async () => {
+    render(<Dialog defaultOpen closable={{ mobile: false }} title="Termos de uso" />);
+    const dialog = await screen.findByRole("dialog", { name: "Termos de uso" });
+
+    expect(screen.getByRole("button", { name: "Fechar" })).toHaveClass("max-md:hidden");
+    const header = dialog.querySelector('[data-slot="dialog-header"]');
+    expect(header).toHaveClass("pr-6", "md:pr-16");
+    expect(header).not.toHaveClass("pr-16");
+  });
+
   it("onOpenChangeComplete chama depois da saída", async () => {
     const calls: string[] = [];
     render(

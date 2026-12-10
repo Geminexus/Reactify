@@ -19,7 +19,7 @@ import { cn } from "../../../lib/utils";
 // `Confirmation` só é lida no render; nunca no topo do módulo.
 import { Confirmation } from "./confirmation";
 import { DialogForm, useDialogOpen, warnInvalidUse, withRefusalProps } from "./dialog-internals";
-import { DialogBox, DialogSheet, type DialogFrameProps } from "./dialog-layout";
+import { closableClasses, DialogBox, DialogSheet, type DialogFrameProps } from "./dialog-layout";
 
 export type DialogSize = "sm" | "md" | "lg";
 
@@ -116,9 +116,16 @@ export interface DialogProps extends Omit<
   onSubmit?: (event: FormEvent<HTMLFormElement>, controls: DialogControls) => void;
   /**
    * Mostra o X (Fechar) no canto. Padrão `true`. Com `false`, o diálogo fecha
-   * pelas `actions`, Esc, clique fora e o gesto (esses, só sem `persistent`).
+   * pelas `actions`, Esc, clique fora e o gesto (esses, só sem `persistent`):
+   * o `closable` só controla o X. Aceita valor por breakpoint, resolvido por
+   * CSS (o X fica montado e some, e o respiro do cabeçalho some junto), pela
+   * tela ou, com `breakpointsOf="container"`, pela caixa; o `mobile` segue a
+   * tela.
+   *
+   * @example
+   * <Dialog closable={{ mobile: false }} title="Renomear projeto">…</Dialog> // sem o X no celular
    */
-  closable?: boolean;
+  closable?: Responsive<boolean>;
   /**
    * Pergunta "Descartar alterações?" antes de fechar por Esc, clique fora, o
    * gesto "voltar" do sistema (`close-watcher`), arrastar o sheet ou a alça
@@ -255,7 +262,7 @@ const sizeTable: ResponsiveTable<DialogSize> = {
 const sizeTables: ResponsiveTables<DialogSize> = { screen: sizeTable, container: sizeTable };
 
 /** As props do Dialog que aceitam valor por breakpoint. */
-export const dialogResponsiveProps = ["size"] as const;
+export const dialogResponsiveProps = ["size", "closable"] as const;
 
 /**
  * Diálogo modal com título, descrição, corpo que rola e rodapé de ações.
@@ -277,7 +284,8 @@ export const dialogResponsiveProps = ["size"] as const;
  * `Card`. A caixa abre em portal: não herda o contêiner do painel de onde foi
  * aberta. O Dialog não tem `hide`: ele é
  * aberto e fechado, não escondido. O `size` aceita valor por breakpoint
- * (`dialogResponsiveProps`), sempre pela tela.
+ * (`dialogResponsiveProps`), sempre pela tela; o `closable`, pela tela ou, com
+ * `breakpointsOf="container"`, pela caixa.
  *
  * O modo é decidido uma vez, ao abrir (lido do store de breakpoints da tela na
  * hora, sem quadro extra), e fica até a próxima abertura: girar a tela ou redimensionar
@@ -333,7 +341,7 @@ export function Dialog(allProps: DialogProps) {
     breakpointsOf,
     ref,
     ...popupRest
-  } = useKitDefaults("Dialog", allProps, { size: "md" });
+  } = useKitDefaults("Dialog", allProps, { size: "md", closable: true });
   const [popup, setPopup] = useScopeElement(ref);
   const asContainer = breakpointsOf === "container";
   warnInvalidUse({ open: givenOpen, defaultOpen, trigger, closable, persistent, actions });
@@ -382,7 +390,8 @@ export function Dialog(allProps: DialogProps) {
     description,
     headingLevel,
     headerSlot: slots?.header,
-    closable,
+    closable: closable !== false,
+    closeClasses: closableClasses(closable, asContainer ? "container" : "screen", mobileBreakpoint),
     loading,
     body: typeof children === "function" ? children(controls) : children,
     footer: typeof actions === "function" ? actions(controls) : actions,
