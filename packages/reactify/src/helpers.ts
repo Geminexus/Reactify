@@ -5,7 +5,8 @@
  * máscaras, regras de validação, mapa de erros do Zod, formatação, breakpoints de
  * tela e de contêiner, animação de lista e o motor de dados (filtro, busca,
  * ordem e página), anúncio ao leitor de tela, cópia, espera da digitação,
- * plural, medida de elemento, rota ativa e link externo e a geometria da casca.
+ * plural, medida de elemento, rota ativa e link externo, a geometria da casca e o
+ * motor de arrasto.
  * Todo o resto de `lib/` e `hooks/` é interno ao kit e pode mudar sem aviso,
  * exceto os `lib/…` de setup. Exceção deste ponto único: as funções do
  * formato de customização (`renderSlot`, `resolvePartClass`,
@@ -122,3 +123,12 @@ export { useAnnounce } from "./lib/announcer";
 export type { Announce, AnnouncePoliteness } from "./lib/announcer";
 export { initials } from "./lib/initials";
 export { useOnline } from "./lib/use-online";
+export { useSwipeGesture } from "./lib/use-swipe-gesture";
+export type {
+  SwipeDirection,
+  SwipeTarget,
+  SwipeProgress,
+  SwipeEnd,
+  SwipeStart,
+  SwipeGestureOptions,
+} from "./lib/use-swipe-gesture";

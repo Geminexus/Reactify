@@ -67,6 +67,7 @@ describe("fronteira pública de helpers", () => {
       "useResponsiveValue",
       "useScrollRegion",
       "useShellGeometry",
+      "useSwipeGesture",
     ]);
   });
 });
