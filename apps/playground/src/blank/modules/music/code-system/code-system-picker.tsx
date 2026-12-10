@@ -30,6 +30,7 @@ export function CodeSystemPicker(): ReactElement {
         <RadioField
           label="Sistema de código"
           labelPlacement="hidden"
+          layout="cards"
           options={codeSystems.map(({ value, label, songCount }) => ({
             value,
             label,

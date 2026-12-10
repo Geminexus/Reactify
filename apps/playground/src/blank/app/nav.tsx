@@ -23,6 +23,7 @@ const sections: ReadonlyArray<ConditionalNavSection<Session>> = [
         href: route("music.home"),
         exact: true,
         icon: <Icon name="home" />,
+        activeIcon: <Icon name="home" filled />,
         mobile: true,
       },
       {
@@ -32,6 +33,9 @@ const sections: ReadonlyArray<ConditionalNavSection<Session>> = [
         href: route("artist.list"),
         count: 12,
         icon: <Icon name="artists" />,
+        activeIcon: <Icon name="artists" filled />,
+        mobileIcon: <Icon name="explore" />,
+        mobileActiveIcon: <Icon name="explore" filled />,
         mobile: true,
       },
       {
@@ -39,6 +43,7 @@ const sections: ReadonlyArray<ConditionalNavSection<Session>> = [
         label: "Gêneros",
         href: route("genre.list"),
         icon: <Icon name="genres" />,
+        activeIcon: <Icon name="genres" filled />,
         count: 5,
       },
       {
@@ -48,6 +53,7 @@ const sections: ReadonlyArray<ConditionalNavSection<Session>> = [
         href: route("music.venues"),
         count: 6,
         icon: <Icon name="venues" />,
+        activeIcon: <Icon name="venues" filled />,
         mobile: true,
       },
       {
@@ -55,6 +61,7 @@ const sections: ReadonlyArray<ConditionalNavSection<Session>> = [
         label: "Sala de festa",
         href: route("music.partyRoom"),
         icon: <Icon name="partyRoom" />,
+        activeIcon: <Icon name="partyRoom" filled />,
       },
     ],
   },
@@ -68,6 +75,7 @@ const sections: ReadonlyArray<ConditionalNavSection<Session>> = [
         href: route("user.favorites"),
         count: 3,
         icon: <Icon name="favorites" />,
+        activeIcon: <Icon name="favorites" filled />,
         mobile: true,
       },
       {
@@ -75,6 +83,7 @@ const sections: ReadonlyArray<ConditionalNavSection<Session>> = [
         label: "Perfil",
         href: route("user.profile"),
         icon: <Icon name="profile" />,
+        activeIcon: <Icon name="profile" filled />,
         mobile: true,
         when: (session) => session.authenticated,
       },

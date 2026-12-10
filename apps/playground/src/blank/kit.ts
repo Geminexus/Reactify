@@ -13,14 +13,12 @@ const defaults: KitDefaults = {
   // Título da janela e da folha no papel de título do app (Anton) e a
   // descrição como a do cabeçalho das páginas (leitura no desktop, interface no
   // celular).
+  // No celular, sem o X: fecha tocando fora, arrastando ou pelo "voltar".
   Dialog: {
+    closable: { mobile: false },
     classNames: {
       title: "text-heading",
       description: "text-body text-muted-foreground max-md:text-ui",
-      // No celular, sem o X: fecha tocando fora, arrastando ou pelo "voltar".
-      close: "max-md:hidden",
-      // Sem o X, o cabeçalho não reserva o lugar dele.
-      header: "max-md:pr-4",
     },
   },
   // Barra do celular: rótulo com 11px antes da escala, como o protótipo, para
