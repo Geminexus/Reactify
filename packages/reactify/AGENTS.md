@@ -1829,7 +1829,7 @@ página de API marca "aceita breakpoint". Hoje (lista gerada da API pelo
 - `block`: Button
 - `cols`: Col
 - `columns`: DescriptionList, List
-- `density`: Alert, ButtonToggle, Card, Chip, ChipGroup, DataTable, DescriptionList, List, ListItem, Pagination, TableFilters
+- `density`: Alert, ButtonToggle, Card, Chip, ChipGroup, DataTable, DescriptionList, List, ListItem, Pagination, Skeleton, TableFilters
 - `direction`: Stack, Tabs
 - `fieldColumns`: TableFilters
 - `gap`: Row, ScrollRow, Stack
