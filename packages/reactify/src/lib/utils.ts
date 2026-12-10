@@ -1,9 +1,10 @@
 import { createCn } from "cn/config";
 
 /**
- * `cn` do kit. A escala tipográfica por papel (`text-caption`, `text-ui`, `text-label`…) vem
- * de tokens próprios em `foundations/tokens.css`; sem esta extensão o `cn`
- * padrão lê esses nomes como cor e descarta `text-foreground` e afins no merge.
+ * `cn` do kit. A escala tipográfica por papel (`text-caption`, `text-ui`,
+ * `text-label`…) vem de tokens próprios em `foundations/tokens.css`; sem esta
+ * extensão o `cn` padrão lê esses nomes como cor e descarta `text-foreground` e
+ * afins no merge.
  * O contorno de foco do kit (`focus-outline`, `-inset`, `-flush`, em
  * `foundations/focus.css`) disputa com o estilo do contorno: na mesma
  * variante, `outline-none` depois dele o apaga (o controle dentro de uma
