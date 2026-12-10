@@ -525,15 +525,11 @@ function filterCommands(
 
 // O estado do comando é do kit: o `itemProps` não o troca.
 const commandOwnedKeys = [
-  "role",
   "id",
   "aria-selected",
-  "aria-disabled",
   "aria-busy",
   "aria-keyshortcuts",
-  "data-variant",
   "data-selected",
-  "data-disabled",
   "data-value",
 ] as const;
 

@@ -21,17 +21,7 @@ export type ActionButtonSlotProps = Pick<
 >;
 
 // O estado do botão é do kit: o `itemProps` não o troca.
-const buttonOwnedKeys = [
-  "role",
-  "tabIndex",
-  "aria-disabled",
-  "aria-busy",
-  "data-variant",
-  "data-color",
-  "data-loading",
-  "data-success",
-  "data-disabled",
-] as const;
+const buttonOwnedKeys = ["aria-busy", "data-color", "data-loading", "data-success"] as const;
 
 /**
  * Botão de uma `ActionConfig`: ícone (a destrutiva ganha o do kit), link com

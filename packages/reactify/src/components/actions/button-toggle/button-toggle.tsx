@@ -269,19 +269,7 @@ interface ButtonToggleButtonProps {
 }
 
 // Os atributos de estado do item são do kit: o `itemProps` não os troca.
-const itemOwnedKeys = [
-  "role",
-  "type",
-  "tabIndex",
-  "aria-pressed",
-  "aria-disabled",
-  "aria-describedby",
-  "data-variant",
-  "data-color",
-  "data-pressed",
-  "data-disabled",
-  "data-slot",
-] as const;
+const itemOwnedKeys = ["type", "aria-pressed", "data-color", "data-pressed"] as const;
 
 // Um item: o botão desenhado pelo `buttonStyle`, com o motivo (tooltip e
 // descrição, pelas peças do `Button`) ou, só ícone, a dica com o rótulo.

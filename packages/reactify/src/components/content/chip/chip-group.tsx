@@ -159,17 +159,11 @@ interface ChipGroupChipProps {
 
 // Os atributos de estado do chip são do kit: o `itemProps` não os troca.
 const chipOwnedKeys = [
-  "role",
   "type",
-  "tabIndex",
   "aria-pressed",
-  "aria-disabled",
-  "aria-describedby",
-  "data-variant",
   "data-color",
   "data-pressed",
   "data-selected",
-  "data-disabled",
   "data-loading",
 ] as const;
 
