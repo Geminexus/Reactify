@@ -8,7 +8,7 @@ order: 2
 import { FontFamilies, TypeScale } from "../../../app/foundations/type-blocks";
 
 export const roles = [
-  { role: "display", sample: "Display: reservado, sem uso nas peças" },
+  { role: "display", sample: "Display: o maior título, o h1 da camada base" },
   { role: "heading", sample: "Heading: o título da página" },
   { role: "title", sample: "Title: o título de uma seção ou de um cartão" },
   {
@@ -18,7 +18,10 @@ export const roles = [
   },
   { role: "meta", sample: "Meta: dado secundário, como atualizado há 3 minutos" },
   { role: "ui", sample: "UI: rótulo de botão, de campo e de item de menu" },
-  { role: "caption", sample: "Caption: carimbo" },
+  { role: "label", sample: "Label: rótulo de seção, carimbo, cabeçalho de coluna" },
+  { role: "count", sample: "Count: 12 pedidos · 1.284 itens" },
+  { role: "code", sample: "Code: ped_8f3a21 · CAF-1KG" },
+  { role: "caption", sample: "Caption: mantido para o app; prefira label" },
 ];
 
 Duas famílias: a Inter para tudo e a JetBrains Mono só para código e identificadores (o número de um pedido, uma chave, um SKU).
@@ -32,8 +35,49 @@ Escolha pelo que o texto é, não pelo tamanho: `text-title` é o título de uma
 <TypeScale roles={roles} />
 
 - Texto corrido tem 14px no mínimo (`text-meta` ou `text-body`).
-- `text-caption` é só para carimbo de estado e cabeçalho de coluna.
+- `text-label` é o rótulo curto em caixa alta: rótulo de seção e de grupo, eyebrow, carimbo e cabeçalho de coluna. A caixa alta vem do papel, sem `uppercase` na peça.
+- `text-count` é o selo de contagem, em todo lugar, já com `tabular-nums`.
+- `text-code` é o bloco de código e o identificador, na mono. No código em linha, some `[font-size:0.875em]` para acompanhar o texto em volta.
+- `text-caption` fica para os apps que já o usam; o kit não usa mais. Prefira `text-label`.
 - A escala não remapeia `text-xs` nem `text-sm` do Tailwind: use os papéis.
+
+## Família e caixa por papel
+
+O Tailwind dá a cada papel o tamanho, a linha, o peso e o tracking. A família e a caixa são tokens por papel, que o kit aplica a quem tem a classe: `--text-<papel>--font-family` e `--text-<papel>--text-transform`. O kit declara a caixa alta do `label`; o `display` e o `heading` usam o `--font-display`, e o `code`, o `--font-mono`. O app declara os outros quando quer, como o título em cartaz ou o eyebrow em mono:
+
+```css file=examples/tipografia/papeis.css#tokens
+
+```
+
+A família de `display`, `heading` e `code` não é um token com valor no `:root`: é o padrão lido no próprio elemento. Assim, o `--font-display` trocado num trecho chega aos títulos de dentro:
+
+```css file=examples/tipografia/papeis.css#display
+
+```
+
+Para trocar só um papel, num trecho ou no app inteiro, declare o token dele (`--text-heading--font-family`). Ler `var(--text-heading--font-family)` no CSS do app dá vazio enquanto ninguém o declara.
+
+- **Utilitário vence.** `uppercase`, `normal-case`, `font-mono` e `font-display` na mesma peça vencem o token.
+- **Por breakpoint, em toda largura.** Com `md:text-heading`, a família e a caixa do papel valem também abaixo do `md`, sobre o papel de base.
+- **Variantes que ficam de fora.** O papel posto num descendente (`[&_code]:text-code`, `*:text-label`) não leva a família nem a caixa, para não descerem à peça inteira. A mesma regra deixa de fora as variantes com colchete que agem no próprio elemento (`data-[state=open]:text-label`, `aria-[current=page]:text-heading`, `max-[600px]:text-heading`, `@[30rem]:text-display`): nelas, some o utilitário (`uppercase`, `font-display`).
+- **Pseudo-elemento.** Com `placeholder:text-label` (e `before:`, `after:`, `file:`, `marker:`), a caixa e a família vão também para o próprio elemento: o valor do campo sai em caixa alta. Some `normal-case` no elemento e `placeholder:uppercase` na variante.
+
+## Link
+
+O utilitário `link` é o link do kit: a cor da tinta (`--link`), o sublinhado de 1px no `--link-decoration`, afastado 4px do texto, e 2px no hover. Funciona com variantes (`hover:link`, `md:link`). A cor e o sublinhado estão em [Cor](/estilos/cor#link-e-destaque).
+
+## Camada base opcional
+
+Sem classe, os elementos HTML do app ficam com o estilo do navegador e do Tailwind. A camada base opcional, `styles/base.css`, põe os papéis do tema neles: `h1` em `display`, `h2` em `heading`, `h3` em `title`, `p` em `body`, `small` em `meta`, `code`, `kbd`, `samp` e `pre` na mono, o código em linha num fundo `muted`, o `mark` no destaque de texto e o `a` sem classe no estilo do `link`, com o foco do kit. Importe depois do `theme.css`; a ordem importa, porque a camada desempata com o Tailwind pela ordem do CSS:
+
+```css file=examples/tipografia/entrada.css#imports
+
+```
+
+- A classe do app e o papel de uma peça do kit vencem o elemento: as peças do kit não mudam.
+- O `p` e o `small` ficam sem cor. A tinta apagada falha AA sobre o fundo de estado; para o texto secundário, ponha `text-muted-foreground`.
+- O elemento com um papel sem peso (`<h2 className="text-meta">`) fica com o peso do elemento. Ponha o peso junto (`font-normal`).
+- O `mark` é só visual: o leitor de tela não o anuncia. Diga em palavras o que importa.
 
 ## Escala da UI
 
@@ -41,4 +85,4 @@ Os papéis seguem o tamanho da UI: abaixo do breakpoint do celular o texto cresc
 
 ## Números
 
-Valor, contagem, preço e duração usam `tabular-nums`: os dígitos têm a mesma largura, e uma coluna de valores alinha sem pular quando o número muda. As peças do kit já aplicam nos valores que mostram; no texto do app, ponha a classe onde há número que muda ou que se compara.
+Valor, contagem, preço e duração usam `tabular-nums`: os dígitos têm a mesma largura, e uma coluna de valores alinha sem pular quando o número muda. As peças do kit já aplicam nos valores que mostram (o `text-count` o traz); no texto do app, ponha a classe onde há número que muda ou que se compara.

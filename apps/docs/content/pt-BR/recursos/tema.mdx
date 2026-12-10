@@ -70,6 +70,8 @@ O `KitScript` aplica também o tamanho e a densidade da pessoa e a marca do app 
 
 ```
 
+Uma `--brand` no próprio `ThemeScope` (por `style`) muda a ação, o foco, a seleção e o destaque de texto só naquele trecho: os tokens derivam no bloco do tema, dentro do escopo. Os neutros seguem a marca do escopo só se o app declarar `--neutral` também nos blocos de tema (veja [Cor](/estilos/cor#neutros)).
+
 Os escopos aninham. Os tokens seguem o escopo mais interno em qualquer profundidade; as classes `dark:` do kit acompanham até três níveis (escuro, claro, escuro). O que abre por portal (menu, diálogo, popover, toast) vai para o `<body>` e segue o tema do app, não o do escopo.
 
 ## Tema próprio
@@ -106,3 +108,7 @@ Num app com tema próprio, todo `ThemeScope` repete o atributo (`<ThemeScope the
 ```
 
 Ponha a conferência num teste do app (`expect(failures).toEqual([])`): o tema que reprova não chega à tela.
+
+O tema próprio escrito do zero, sem partir de `kitThemeValues`, precisa trazer todos os tokens de `kitThemeTokens`, entre eles `link`, `text-highlight`, `text-highlight-foreground` e `brand-accent-foreground`. Os pares de contraste conferem também o link sobre o fundo e o cartão, o texto sobre o destaque de texto e o texto teal sobre o fundo e o cartão.
+
+Para a marca do tema, `checkThemeHues` (o mesmo subcaminho) confere a distância de matiz até o erro e o andamento (veja [Cor](/estilos/cor#marca-perto-do-erro)).

@@ -8,7 +8,17 @@ import { useThemeTokens } from "./use-theme-tokens";
 
 /** Um papel da escala: o nome do token e a frase escrita nele. */
 export interface TypeRole {
-  role: "display" | "heading" | "title" | "body" | "meta" | "ui" | "caption";
+  role:
+    | "display"
+    | "heading"
+    | "title"
+    | "body"
+    | "meta"
+    | "ui"
+    | "label"
+    | "count"
+    | "code"
+    | "caption";
   sample: string;
 }
 
@@ -20,6 +30,9 @@ const roleClass: Record<TypeRole["role"], string> = {
   body: "text-body",
   meta: "text-meta",
   ui: "text-ui",
+  label: "text-label",
+  count: "text-count",
+  code: "text-code",
   caption: "text-caption uppercase",
 };
 

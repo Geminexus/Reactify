@@ -1,0 +1,28 @@
+/* As entradas de cor do app, no CSS de entrada, depois do `theme.css` do kit.
+   O `:root` do app vence o `:where(:root)` do kit em qualquer ordem. */
+/* #region neutral */
+:root {
+  --brand: #0f766e;
+  /* Os neutros (fundo, tinta, cartão, borda, sombra) tingidos pela marca. */
+  --neutral: var(--brand);
+}
+/* #endregion */
+
+/* Com `ThemeScope` de outra marca, declare a entrada também nos blocos de
+   tema: o `var(--brand)` resolve no elemento que declara o `--neutral`. */
+/* #region scope */
+:root,
+.light,
+.dark {
+  --neutral: var(--brand);
+}
+/* #endregion */
+
+/* O link na cor da marca, em vez da tinta (passa AA sobre fundo e cartão). */
+/* #region link */
+:root,
+.light,
+.dark {
+  --link: var(--primary-outline);
+}
+/* #endregion */

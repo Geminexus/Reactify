@@ -1,0 +1,7 @@
+/* O CSS de entrada do app, nesta ordem: o Tailwind, o tema do kit e, se o app
+   quer os elementos HTML sem classe nos papéis do tema, a camada base. */
+/* #region imports */
+@import "tailwindcss";
+@import "@geminexus/reactify/styles/theme.css";
+@import "@geminexus/reactify/styles/base.css"; /* opcional */
+/* #endregion */
