@@ -41,7 +41,7 @@ import {
   ListItemStatus,
   ListItemTitle,
   ListRowContext,
-  type ActionMenuSlotProps,
+  type ListItemActionMenuProps,
   type ListItemDomProps,
   type ListMediaFrame,
   type ListMediaSize,
@@ -136,7 +136,7 @@ export interface ListSlotProps {
     "skeleton" | "slots" | "errorMessage" | "className" | "classNames"
   >;
   /** O menu de ações de cada item (a config `actions`). */
-  actionMenu: ActionMenuSlotProps;
+  actionMenu: ListItemActionMenuProps;
   /**
    * A área do fim da rolagem infinita (a parte `end`): atributos, eventos,
    * `className` e `style`. O kit vence no `data-slot` e nos `data-*` de estado.

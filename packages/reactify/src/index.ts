@@ -45,6 +45,7 @@ export {
   ListItemPosition,
   ListItemStatus,
   ListItemTitle,
+  type ListItemActionMenuProps,
   type ListItemDomProps,
   type ListMediaFrame,
   type ListMediaSize,

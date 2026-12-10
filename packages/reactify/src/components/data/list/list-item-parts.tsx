@@ -60,7 +60,7 @@ export interface ListRowContextValue {
   /** Abre o item que não tem `href` nem `onClick` próprios (o `onItemClick`). */
   onOpen?: () => void;
   /** Props do `ActionMenu` dos itens (`slotProps.actionMenu` da List); somam com as do `ListItemActions`. */
-  actionMenu?: ActionMenuSlotProps;
+  actionMenu?: ListItemActionMenuProps;
   /** Marca que um `ListItem` consumiu a linha (a List confere, em dev, o `renderItem`). */
   claimed?: { current: boolean };
   /** Classes da linha ou do cartão (o `li`), pelo estado do item. */
@@ -68,7 +68,7 @@ export interface ListRowContextValue {
 }
 
 /** As props do `ActionMenu` do item que a List deixa trocar (`slotProps.actionMenu`). */
-export type ActionMenuSlotProps = Pick<ActionMenuProps, "rounded" | "className" | "classNames">;
+export type ListItemActionMenuProps = Pick<ActionMenuProps, "rounded" | "className" | "classNames">;
 
 /** O contexto da linha: a `List` o provê em volta do `ListItem` de cada item. */
 export const ListRowContext = createContext<ListRowContextValue | null>(null);
@@ -402,7 +402,7 @@ export function ListItemActions({
 }: ListItemPartProps & {
   actions?: ReadonlyArray<ActionConfig>;
   /** Props do `ActionMenu` das `actions` (raio, classes); vem do `slotProps.actionMenu` da List. */
-  menuProps?: ActionMenuSlotProps;
+  menuProps?: ListItemActionMenuProps;
 }): ReactElement | null {
   const item = useItem("ListItemActions");
   const { messages, icons } = useKit();
@@ -424,7 +424,7 @@ export function ListItemActions({
       </Button>
     ) : (
       <ActionMenu
-        {...mergeSlotProps<ActionMenuSlotProps>(item.row?.actionMenu, menuProps)}
+        {...mergeSlotProps<ListItemActionMenuProps>(item.row?.actionMenu, menuProps)}
         actions={actions}
         label={label}
       />

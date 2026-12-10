@@ -44,6 +44,9 @@ import { cn } from "../../../lib/utils";
 import { textOf } from "../../../lib/item-text";
 import type { KitRounded } from "../../../foundations/vocabulary";
 
+// As props do botão de cada ação (`slotProps.button`); sai pela peça pública.
+export type { ActionButtonSlotProps };
+
 /**
  * Superfície da barra. `plain`: solta, sem fundo, para o cabeçalho de uma
  * página ou o rodapé de um painel. `bar`: barra de ferramentas com fundo de

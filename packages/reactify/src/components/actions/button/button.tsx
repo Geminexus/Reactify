@@ -323,6 +323,10 @@ export type ButtonProps = TextButtonProps | IconButtonProps;
 // Quanto tempo o sucesso fica à vista; mora com o hook do sucesso.
 export { SUCCESS_VISIBLE_MS };
 
+// As props da dica do motivo que as peças deixam trocar (`slotProps.tooltip`);
+// mora com as peças internas do botão e sai pela peça pública.
+export type { ReasonTooltipProps };
+
 /**
  * Botão do kit, sobre o `Button` do Base UI. Para navegar, use `href`: o botão
  * vira o link do app (`linkRenderer`) e volta a `<button>` quando desabilitado
