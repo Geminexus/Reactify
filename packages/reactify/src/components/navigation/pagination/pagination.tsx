@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
 
 import { Button } from "../../actions/button/button";
 import type { DensityStep, KitDensity, KitRounded } from "../../../foundations/vocabulary";
@@ -16,7 +16,8 @@ import { warnOnce } from "../../../lib/dev-warning";
 import { withoutBreakpoints, type Responsive } from "../../../lib/breakpoints";
 import { useResponsiveClasses, type ResponsiveTables } from "../../../lib/responsive-classes";
 import { SUBTREE_DENSITY } from "../../../lib/use-density-class";
-import { useElementSize, useResponsiveValue } from "../../../lib/use-container-display";
+import { useResponsiveValue } from "../../../lib/use-container-display";
+import { contentWidth, hasBox, useElementMeasure } from "../../../lib/resize-store";
 import {
   Pagination as PaginationRoot,
   PaginationContent,
@@ -279,14 +280,24 @@ function StepButton({ label, icon, disabled, rounded, className, onClick }: Step
  * sempre cabe. Antes da medida (e no servidor), cabe.
  */
 function useWindowFits(nav: HTMLElement | null, item: HTMLElement | null, slots: number) {
-  const navSize = useElementSize(nav);
-  const itemSize = useElementSize(item);
-  return useMemo(() => {
-    if (!navSize || !itemSize || !item?.parentElement) return true;
-    const gap = parseFloat(getComputedStyle(item.parentElement).columnGap) || 0;
-    return slots * itemSize.width + (slots - 1) * gap <= navSize.width + 0.5;
-  }, [navSize, itemSize, item, slots]);
+  // A largura da seta muda pouco (densidade, fonte): guardada em número.
+  const itemWidth = useElementMeasure<number | undefined>(item, measureWidth, undefined);
+  // A da `nav` muda a cada pixel ao redimensionar: guarda só se a janela cabe,
+  // e a peça renderiza de novo só quando a resposta vira.
+  return useElementMeasure<boolean>(
+    nav,
+    (element, entry) => {
+      if (itemWidth === undefined || !item?.parentElement || !hasBox(element, entry)) return true;
+      const gap = parseFloat(getComputedStyle(item.parentElement).columnGap) || 0;
+      return slots * itemWidth + (slots - 1) * gap <= contentWidth(element, entry) + 0.5;
+    },
+    true,
+    [itemWidth, item, slots],
+  );
 }
+
+const measureWidth = (element: Element, entry?: ResizeObserverEntry) =>
+  hasBox(element, entry) ? contentWidth(element, entry) : undefined;
 
 /**
  * Paginação por botões, em quatro desenhos (`layout`): `numbers` (janela de
