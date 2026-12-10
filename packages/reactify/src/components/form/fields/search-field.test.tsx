@@ -343,6 +343,72 @@ describe("SearchField: painel", () => {
     expect(await screen.findByRole("listbox")).toBeInTheDocument();
   });
 
+  it("close do popupFooter, num clique que não foca o botão, fecha e devolve o foco ao input sem reabrir", async () => {
+    const user = userEvent.setup();
+    render(
+      <SearchField
+        label="Buscar"
+        items={["caneca", "prato"]}
+        openOnFocus
+        popupFooter={({ close }) => (
+          <button type="button" onClick={close}>
+            Fechar
+          </button>
+        )}
+      />,
+    );
+    const input = screen.getByRole("combobox", { name: "Buscar" });
+    await user.click(input);
+    await screen.findByRole("listbox");
+
+    // O clique do Safari: tira o foco do input e não o põe no botão.
+    act(() => input.blur());
+    fireEvent.click(screen.getByRole("button", { name: "Fechar" }));
+    await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
+    expect(input).toHaveFocus();
+  });
+
+  it("popupHeader vazio ('') não conta como conteúdo: o painel não abre", async () => {
+    const user = userEvent.setup();
+    render(<SearchField label="Buscar" popupHeader="" openOnFocus />);
+    await user.click(screen.getByRole("combobox", { name: "Buscar" }));
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Buscar" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+  });
+
+  it("open controlado sem nada a mostrar fica fechado; com sugestões, abre", () => {
+    const { rerender } = render(<SearchField label="Buscar" open />);
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    rerender(<SearchField label="Buscar" open items={["caneca"]} />);
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+  });
+
+  it("anuncia a contagem uma vez por busca e não anuncia zero sugestões", async () => {
+    const user = userEvent.setup();
+    const region = () => document.querySelector('[data-kit-announcer="polite"]');
+    const { rerender } = render(
+      <SearchField label="Buscar" debounce={0} items={["caneca", "cálice"]} />,
+    );
+    const input = screen.getByRole("combobox", { name: "Buscar" });
+    await user.type(input, "ca");
+    await waitFor(() => expect(region()).toHaveTextContent("2 sugestões"));
+
+    // Mesma busca, contagem nova (o app trouxe mais): não lê de novo.
+    region()?.replaceChildren();
+    rerender(<SearchField label="Buscar" debounce={0} items={["caneca", "cálice", "cama"]} />);
+    expect(screen.getAllByRole("option")).toHaveLength(3);
+    expect(region()).toHaveTextContent("");
+
+    // Busca nova sem sugestões: nada a ler.
+    rerender(<SearchField label="Buscar" debounce={0} items={[]} onSubmit={() => {}} />);
+    await user.type(input, "x");
+    await screen.findByText(/Nenhuma sugestão/);
+    expect(region()).toHaveTextContent("");
+  });
+
   it("sem rótulo, o nome do campo é o de messages.search", () => {
     render(<SearchField onSubmit={() => {}} />);
     expect(screen.getByRole("combobox", { name: "Buscar" })).toHaveAttribute("type", "search");

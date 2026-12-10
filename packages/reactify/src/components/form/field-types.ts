@@ -97,11 +97,15 @@ export const autocompleteFieldParts = [
 ] as const;
 export type AutocompleteFieldPart = (typeof autocompleteFieldParts)[number];
 
-/** Os atributos `data-*` estáveis do `autocomplete`, em cada opção (os do Base UI). */
+/**
+ * Os atributos `data-*` estáveis do `autocomplete`: o painel aberto, na
+ * moldura, e os de cada opção (os do Base UI).
+ */
 export const autocompleteFieldStates = [
+  { part: "box", attr: "data-open", when: "O painel de sugestões está aberto." },
   { part: "option", attr: "data-selected", when: "A opção está no valor do campo." },
   { part: "option", attr: "data-disabled", when: "A opção não se escolhe (`disabled`)." },
-] as const satisfies readonly StateAttribute<AutocompleteFieldPart>[];
+] as const satisfies readonly StateAttribute<FieldPart | AutocompleteFieldPart>[];
 
 /**
  * Partes próprias do `search` (chave `SearchField`): o painel de sugestões

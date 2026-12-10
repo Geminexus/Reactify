@@ -44,8 +44,31 @@ export interface FieldPopupProps {
 }
 
 /** Conteúdo em nó ou em função, resolvido com os controles do campo. */
-function resolveContent(content: FieldPopupContent, controls: FieldPopupControls): ReactNode {
+export function resolveContent(
+  content: FieldPopupContent | undefined,
+  controls: FieldPopupControls,
+): ReactNode {
   return typeof content === "function" ? content(controls) : content;
+}
+
+/**
+ * Os controles que o conteúdo em função recebe: o `close` do campo só fecha;
+ * aqui ele também devolve o foco ao input, mesmo quando o clique não focou o
+ * botão (Safari), sem depender do `finalFocus`. `onReturnFocus` marca a volta
+ * antes do foco, para o `openOnFocus` não reabrir o painel.
+ */
+export function contentControlsOf(
+  controls: FieldPopupControls,
+  onReturnFocus?: () => void,
+): FieldPopupControls {
+  return {
+    ...controls,
+    close: () => {
+      controls.close();
+      onReturnFocus?.();
+      controls.focusInput();
+    },
+  };
 }
 
 /** Os elementos do painel que recebem foco com Tab, na ordem da página. */
@@ -54,7 +77,7 @@ function popupTabbables(popup: HTMLElement): HTMLElement[] {
 }
 
 /** Conteúdo que desenha algo: `null`, `undefined`, booleano e `""` não abrem a faixa. */
-function hasContent(node: ReactNode): boolean {
+export function hasContent(node: ReactNode): boolean {
   return node != null && typeof node !== "boolean" && node !== "";
 }
 
@@ -184,15 +207,7 @@ export function FieldPopup({
   // O foco está no painel (cabeçalho ou rodapé): ao fechar, ele volta ao input.
   const focusInside = useRef(false);
   const onPopupKeyDown = useTabIntoPopup(inputRef, popupRef, controls.close);
-  // O `close` do conteúdo devolve o foco ao input mesmo quando o clique não
-  // focou o botão (Safari), sem depender do `finalFocus`.
-  const contentControls: FieldPopupControls = {
-    ...controls,
-    close: () => {
-      controls.close();
-      controls.focusInput();
-    },
-  };
+  const contentControls = contentControlsOf(controls, onReturnFocus);
   const top = header === undefined ? undefined : resolveContent(header, contentControls);
   const bottom = footer === undefined ? undefined : resolveContent(footer, contentControls);
   return (

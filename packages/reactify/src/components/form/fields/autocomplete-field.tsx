@@ -681,6 +681,8 @@ export function AutocompleteFieldRenderer({
   // `defaultOpen`: a lista nasce aberta (nunca com `readonly` nem `disabled`).
   const startOpen = !!config.defaultOpen && !readonly && !disabled;
   const isOpen = useRef(startOpen);
+  // O aberto de fato, para o `data-open` da moldura (como no `SearchField`).
+  const [popupOpen, setPopupOpen] = useState(startOpen);
   // Aberta ao montar, a busca do servidor roda como numa abertura.
   const searchAtStart = useRef(startOpen ? () => remote.search("") : undefined);
   useEffect(() => {
@@ -804,6 +806,7 @@ export function AutocompleteFieldRenderer({
         loading={busy}
         readonly={readonly}
         disabled={disabled}
+        open={popupOpen}
         className={classNames?.box}
       >
         <Combobox<FieldOption, boolean>
@@ -870,6 +873,7 @@ export function AutocompleteFieldRenderer({
               return;
             }
             isOpen.current = open;
+            setPopupOpen(open);
             // Abrir busca o texto digitado até ali; fechar descarta a busca
             // pendente e tira o carregando.
             if (open) remote.search(query.current);
