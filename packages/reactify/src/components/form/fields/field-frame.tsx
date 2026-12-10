@@ -191,10 +191,14 @@ const boxVariantClasses: Record<FieldVariant, string> = {
   outlined: "border-input bg-transparent shadow-xs dark:bg-input/30",
   filled: "rounded-b-none border-transparent border-b-muted-foreground bg-muted",
   underlined: [
-    "rounded-none border-transparent border-b-muted-foreground bg-transparent shadow-none",
+    "rounded-none border-transparent border-b-muted-foreground bg-transparent",
     "has-[[data-field-control]:focus-visible]:border-transparent has-[[data-field-control]:focus-visible]:border-b-ring has-[[data-field-control]:focus-visible]:shadow-[inset_0_-1px_0_0_var(--color-ring)]",
     "has-aria-invalid:border-transparent has-aria-invalid:border-b-destructive dark:has-aria-invalid:border-transparent dark:has-aria-invalid:border-b-destructive/50",
-    "[&>[data-field-control]:first-child]:pl-0",
+    // Foco e erro juntos: o erro vence, o fio fica de um tom só.
+    "has-aria-invalid:has-[[data-field-control]:focus-visible]:border-b-destructive has-aria-invalid:has-[[data-field-control]:focus-visible]:shadow-[inset_0_-1px_0_0_var(--color-destructive)] dark:has-aria-invalid:has-[[data-field-control]:focus-visible]:border-b-destructive/50 dark:has-aria-invalid:has-[[data-field-control]:focus-visible]:shadow-[inset_0_-1px_0_0_color-mix(in_oklab,var(--color-destructive)_50%,transparent)]",
+    // O primeiro item visível da moldura (controle, prefixo, ícone, `prependInner`
+    // ou botão) começa no início do fio: sem a margem esquerda própria.
+    "[&>:first-child]:ml-0 [&>:first-child]:pl-0",
   ].join(" "),
 };
 
@@ -292,7 +296,9 @@ export function FieldBox(
   } = useKitDefaults("Field", allProps);
   const { messages, icons } = useKit();
   const underlined = variant === "underlined";
-  if (underlined && rounded !== undefined) {
+  // Avisa só do `rounded` da instância: o dos padrões (`KitDefaults`) vale para as
+  // outras variantes e é ignorado aqui em silêncio.
+  if (underlined && allProps.rounded !== undefined) {
     warnOnce(
       'Campo: `rounded` não vale em `variant="underlined"` (o sublinhado não tem raio); a prop foi ignorada.',
     );
@@ -332,7 +338,6 @@ export function FieldBox(
         className,
       )}
     >
-      {loading && <LoadingBorder shape={variant === "outlined" ? "box" : "line"} />}
       {prependIcon && (
         <IconSlot className={cn("text-muted-foreground", underlined ? "pr-1" : "pl-2.5")}>
           {prependIcon}
@@ -370,6 +375,8 @@ export function FieldBox(
         </div>
       )}
       {appendIcon && <IconSlot className="pr-2.5 text-muted-foreground">{appendIcon}</IconSlot>}
+      {/* Depois dos filhos: é `absolute`, e assim não é o primeiro filho (o alinhamento do `underlined`). */}
+      {loading && <LoadingBorder shape={variant === "outlined" ? "box" : "line"} />}
     </div>
   );
 }
