@@ -100,9 +100,15 @@ export const SelecaoMultipla = meta.story({
 
     // A barra é do tema oposto: luminosidade do fundo longe da do fundo da página.
     const bar = canvas.getByRole("region", { name: "Ações em lote" });
-    const page = getComputedStyle(document.documentElement).getPropertyValue("--background");
+    // O token é uma cor relativa (`oklch(from var(--neutral) …)`): lê a cor
+    // calculada de um elemento com o fundo da página, não a propriedade crua.
+    const probe = document.createElement("div");
+    probe.style.backgroundColor = "var(--background)";
+    canvasElement.append(probe);
+    const page = getComputedStyle(probe).backgroundColor;
+    probe.remove();
     await expect(
-      Math.abs(lightness(getComputedStyle(bar).backgroundColor) - lightness(page.trim())),
+      Math.abs(lightness(getComputedStyle(bar).backgroundColor) - lightness(page)),
     ).toBeGreaterThan(0.5);
   },
 });
