@@ -245,8 +245,8 @@ function overflowingThumbnails() {
 
 // Área que rola na horizontal com conteúdo escondido e nenhum sinal de que há
 // mais: sem barra de rolagem (`scrollbar-width: none`), sem esmaecimento
-// (`mask-image` nela ou num ancestral próximo, com `--fade-start` ou
-// `--fade-end` maior que 0) e sem marca de ponta (`data-scroll-start`/`-end`
+// (`mask-image` nela ou num ancestral próximo, com um dos `--scroll-fade-s`,
+// `-e`, `-t` ou `-b` maior que 0) e sem marca de ponta (`data-scroll-start`/`-end`
 // numa cadeia sem máscara, o que liga os botões). A máscara com os dois
 // esmaecimentos em 0px não sinaliza nada, mesmo com o atributo na raiz.
 // Quem sinaliza (Tabs, ButtonToggle, Stepper compact, a tabela com barra)
@@ -260,21 +260,14 @@ export function hiddenScrolls() {
       const style = globalThis.getComputedStyle(node);
       const mask = style.maskImage || style.webkitMaskImage || "none";
       if (mask !== "none") {
-        // Propriedade customizada não registrada volta sem resolver
-        // (`calc(var(--spacing) * 6)`): o comprimento sai de uma sonda
-        // dentro do próprio elemento, com `width: var(--fade-*)`.
-        const names = ["--fade-start", "--fade-end"];
-        // Máscara sem as variáveis do kit: não dá para medir, vale como sinal.
-        if (names.every((name) => style.getPropertyValue(name).trim() === "")) return true;
-        const widths = names.map((name) => {
-          const probe = globalThis.document.createElement("div");
-          probe.style.cssText = `position:absolute;visibility:hidden;width:var(${name})`;
-          node.appendChild(probe);
-          const width = probe.getBoundingClientRect().width;
-          probe.remove();
-          return width;
-        });
-        if (widths.some((width) => width > 0)) return true;
+        // O esmaecimento das pontas (`scroll-fade-x`/`-y` do shadcn): as
+        // variáveis são registradas (`@property`), então o valor computado já
+        // vem em px, com a animação ligada à rolagem aplicada.
+        const names = ["--scroll-fade-s", "--scroll-fade-e", "--scroll-fade-t", "--scroll-fade-b"];
+        const values = names.map((name) => style.getPropertyValue(name).trim());
+        // Máscara sem as variáveis: não dá para medir, vale como sinal.
+        if (values.every((value) => value === "")) return true;
+        if (values.some((value) => (Number.parseFloat(value) || 0) > 0)) return true;
         sawMask = true;
         continue;
       }
