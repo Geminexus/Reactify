@@ -8,6 +8,10 @@
  * (kit.ts); aqui ficam os tokens que a config não cobre.
  */
 :root {
+  /* Neutro quase cinza (croma baixo, matiz frio de 285), como os fundos do
+     protótipo: fundo, cartão, borda e texto de apoio saem dele. */
+  --neutral: oklch(0.6 0.02 285);
+
   /* A Inter carrega só 400, 500 e 600: o negrito do kit cai no 600, sem peso
      sintético. */
   --font-weight-bold: 600;

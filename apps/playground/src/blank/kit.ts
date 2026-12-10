@@ -10,13 +10,19 @@ const defaults: KitDefaults = {
 // de cartaz, números e códigos (papéis de display); Inter no resto. Sem a
 // fonte carregada, entram Impact e a fonte do sistema. O raio `lg` multiplica
 // a escala do kit por 1,5: cartão, diálogo e gaveta com 24px, menu com 21px e
-// imagem pequena com 15px.
+// imagem pequena com 15px. A escala 1,0667 deixa o texto um degrau acima do
+// padrão também no desktop (corpo de 15 para 16px); no celular já era essa.
+// O tema abre escuro, como o protótipo; a escolha da pessoa fica salva.
 export const blankKit = createKit({
   brand: "#0147cd",
   radius: "lg",
+  scale: 1.0667,
   font: {
     sans: "'Inter', system-ui, sans-serif",
     display: "'Anton', Impact, sans-serif",
   },
+  preferences: { storageKey: "playground", defaults: { theme: "dark" } },
+  locale: "pt-BR",
+  currency: "BRL",
   defaults,
 });
