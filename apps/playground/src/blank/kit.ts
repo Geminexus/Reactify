@@ -23,6 +23,14 @@ const defaults: KitDefaults = {
       header: "max-md:pr-4",
     },
   },
+  // Barra do celular: rótulo com 11px antes da escala, como o protótipo, para
+  // caber em telas estreitas.
+  BottomNav: {
+    classNames: {
+      item: "text-[length:calc(0.6875rem*var(--kit-scale-app))]",
+      more: "text-[length:calc(0.6875rem*var(--kit-scale-app))]",
+    },
+  },
   // Alternador em pílula, com o marcado preenchido na marca, como o botão
   // Entrar. O trilho não segue o `rounded` no kit: vai pela classe.
   ButtonToggle: {
