@@ -26,6 +26,9 @@
 @import "../foundations/shell.css";
 /* Foco visível do kit (`focus-outline`, `-inset`, `-flush`). */
 @import "../foundations/focus.css";
+/* Esmaecimento da área que rola: a correção do kit sobre o `scroll-fade-*` do
+   shadcn (`scroll-fade-edges`). */
+@import "../foundations/scroll.css";
 /* Onde o Tailwind do app procura as classes do kit: a pasta acima de `styles`,
    o `dist` inteiro (o caminho é relativo a este arquivo). */
 @source "../";

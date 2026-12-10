@@ -24,8 +24,12 @@ export function overflowsInline(element: HTMLElement): boolean {
  * Acompanha se uma faixa que rola tem conteúdo cortado em cada ponta, na
  * horizontal (`inline`, o padrão) ou na vertical (`block`): mede ao montar, ao
  * mudar o tamanho da faixa ou de um filho direto, a cada troca de `content` e a
- * cada rolagem (o `measure` devolvido vai no `onScroll` da faixa). No eixo
- * `block`, `start` é o topo e `end` é o fim de baixo.
+ * cada rolagem (por um ouvinte passivo próprio; o `measure` devolvido serve a
+ * quem precisa medir fora desses momentos). No eixo `block`, `start` é o topo
+ * e `end` é o fim de baixo. Em RTL, `start` é a ponta direita: o `scrollLeft`
+ * negativo conta pelo valor absoluto.
+ *
+ * Interno: a ferramenta pública é o `useScrollRegion`, que o usa por dentro.
  */
 export function useOverflowEdges(
   element: HTMLElement | null,
@@ -38,7 +42,9 @@ export function useOverflowEdges(
     const [offset, view, total] =
       axis === "block"
         ? [element.scrollTop, element.clientHeight, element.scrollHeight]
-        : [element.scrollLeft, element.clientWidth, element.scrollWidth];
+        : // Em RTL o `scrollLeft` vale 0 no início e fica negativo ao rolar:
+          // a distância do início é o valor absoluto.
+          [Math.abs(element.scrollLeft), element.clientWidth, element.scrollWidth];
     const start = offset > EDGE_TOLERANCE_PX;
     const end = offset + view < total - EDGE_TOLERANCE_PX;
     setEdges((current) =>
@@ -55,7 +61,13 @@ export function useOverflowEdges(
     const unsubscribe = [element, ...element.children].map((target) =>
       observeResize(target, measure),
     );
-    return () => unsubscribe.forEach((undo) => undo());
+    // Ouvinte de rolagem próprio e passivo: quem usa não precisa ligar o
+    // `onScroll` da faixa.
+    element.addEventListener("scroll", measure, { passive: true });
+    return () => {
+      unsubscribe.forEach((undo) => undo());
+      element.removeEventListener("scroll", measure);
+    };
   }, [element, measure, content]);
   return { edges, measure };
 }

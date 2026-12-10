@@ -79,6 +79,14 @@ export { useShellGeometry } from "./lib/shell-geometry";
 export type { ShellGeometry, ShellInsets, ShellScrollMode } from "./lib/shell-geometry";
 export { useInView } from "./lib/use-in-view";
 export type { InViewOptions } from "./lib/use-in-view";
+export { useScrollRegion } from "./lib/use-scroll-region";
+export type {
+  ScrollRegion,
+  ScrollRegionOptions,
+  ScrollRegionProps,
+  OverflowAxis,
+  OverflowEdges,
+} from "./lib/use-scroll-region";
 export { findActiveNavId } from "./components/shell/nav/nav";
 export { errorStatus, errorDetail } from "./lib/error-detail";
 export { useControllableState } from "./lib/use-controllable-state";

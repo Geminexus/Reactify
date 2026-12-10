@@ -57,6 +57,7 @@ describe("fronteira pública de helpers", () => {
       "useResponsiveClasses",
       "useResponsiveScope",
       "useResponsiveValue",
+      "useScrollRegion",
       "useShellGeometry",
     ]);
   });
