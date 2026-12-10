@@ -248,6 +248,11 @@ export interface KitMessages {
   /** Nome do fechar quando o chip tem texto: distingue um chip do outro ("Remover Pedidos atrasados"). */
   chipCloseNamed: (label: string) => string;
   /**
+   * Nome do "+N" do `AvatarGroup`: quantas pessoas não aparecem. `count` é o
+   * número formatado; `rawCount`, a contagem crua (para o `formatPlural`).
+   */
+  avatarMore: (count: string, rawCount: number) => string;
+  /**
    * Descrição do item com motivo num grupo (`ButtonToggle`, `ChipGroup`): diz
    * que o item está indisponível e por quê.
    */
@@ -590,6 +595,12 @@ export const defaultMessages: KitMessages = {
 
   chipClose: "Remover",
   chipCloseNamed: (label) => `Remover ${label}`,
+  avatarMore: (count, rawCount) =>
+    formatPlural(
+      rawCount,
+      { one: `Mais ${count} pessoa`, other: `Mais ${count} pessoas` },
+      "pt-BR",
+    ),
   unavailableReason: (reason) => `Indisponível: ${reason}`,
   externalImage: "Imagem externa",
   copyCode: "Copiar código",
