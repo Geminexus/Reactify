@@ -36,15 +36,16 @@ export function SongRow({
       description={
         <TruncatedText text={`${song.artist} · ${formatNumber("compact", song.plays)} cantadas`} />
       }
-      cover={<SongCover hue={song.hue} src={song.coverUrl} />}
+      cover={<SongCover id={song.id} hue={song.hue} src={song.coverUrl} />}
       metaLayout="column"
       meta={showCode ? <SongCode song={song} /> : undefined}
       // O número da posição (na List com `ordered`) em cartaz, estreito e no
       // meio da linha; a capa um pouco menor, para sobrar texto.
       classNames={{
         position:
-          "row-span-full w-5 self-center text-center font-display text-[length:calc(1.125rem*var(--kit-scale))] text-muted-foreground tabular-nums",
+          "row-span-full -me-1.5 w-5 self-center text-center font-display text-[length:calc(1.125rem*var(--kit-scale))] text-muted-foreground tabular-nums",
         cover: "size-[calc(var(--spacing)*12.5)]",
+        actions: "row-span-full self-center",
       }}
       actions={actions}
       onClick={onClick}

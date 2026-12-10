@@ -32,7 +32,7 @@ export function SongsTable({
       id: "position",
       header: "#",
       type: "custom",
-      width: "3rem",
+      width: "3.5rem",
       cell: (song) => (
         <span className="font-display text-title text-muted-foreground tabular-nums">
           {songs.indexOf(song) + 1}
@@ -43,10 +43,11 @@ export function SongsTable({
       id: "title",
       header: "Título",
       type: "custom",
+      width: "auto",
       cell: (song) => (
         <span className="flex min-w-0 items-center gap-3.5">
           <span className="size-12 shrink-0 overflow-hidden rounded-sm">
-            <SongCover hue={song.hue} src={song.coverUrl} />
+            <SongCover id={song.id} hue={song.hue} src={song.coverUrl} />
           </span>
           <span className="flex min-w-0 flex-col gap-0.5">
             <TruncatedText text={song.title} className="font-semibold" />
@@ -58,7 +59,7 @@ export function SongsTable({
     {
       id: "album",
       header: "Álbum",
-      width: "12.5rem",
+      width: "14rem",
       type: "custom",
       cell: (song) => <TruncatedText text={song.album} className="text-muted-foreground" />,
     },
@@ -67,7 +68,7 @@ export function SongsTable({
       header: "Cantadas",
       type: "custom",
       align: "end",
-      width: "7.5rem",
+      width: "7rem",
       cell: (song) => (
         <span className="text-muted-foreground tabular-nums">
           {formatNumber("compact", song.plays)}
@@ -79,7 +80,7 @@ export function SongsTable({
       header: "Tempo",
       type: "custom",
       align: "end",
-      width: "4rem",
+      width: "5rem",
       cell: (song) => (
         <span className="text-muted-foreground tabular-nums">{durationText(song.duration)}</span>
       ),
@@ -89,7 +90,7 @@ export function SongsTable({
       header: "Código",
       type: "custom",
       align: "end",
-      width: "7.75rem",
+      width: "7.5rem",
       cell: (song) => (
         <span className="flex flex-col items-end">
           <SongCode song={song} />
@@ -100,5 +101,15 @@ export function SongsTable({
   if (actions) {
     columns.push({ id: "actions", header: "", type: "custom", width: "3.25rem", cell: actions });
   }
-  return <DataTable label={label} items={songs} columns={columns} divider="none" />;
+  // Sem os textos de cima e do rodapé: o título e o total ficam no cabeçalho
+  // da lista (`SongList`).
+  return (
+    <DataTable
+      label={label}
+      items={songs}
+      columns={columns}
+      divider="none"
+      slots={{ summary: null, pageInfo: null }}
+    />
+  );
 }
