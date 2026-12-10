@@ -7,8 +7,9 @@ const defaults: KitDefaults = {
   // da densidade confortável do app (ver `theme.css`).
   Button: { rounded: "full", size: "lg", className: "md:h-(--density-comfortable-field-height)" },
   Field: { rounded: "full", density: "comfortable" },
-  // Categoria do menu mais apagada que o texto de apoio: 75% do tom.
-  Drawer: { classNames: { sectionLabel: "text-muted-foreground/75" } },
+  // Menu: item em pílula, como o protótipo (o kit não tem `rounded` no item), e
+  // categoria mais apagada que o texto de apoio, com 75% do tom.
+  Drawer: { classNames: { item: "rounded-full", sectionLabel: "text-muted-foreground/75" } },
 };
 
 // Bases do playground: a marca, as duas famílias e o raio. Anton nos títulos
