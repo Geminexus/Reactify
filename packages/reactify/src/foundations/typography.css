@@ -1,0 +1,106 @@
+/*
+ * Papéis tipográficos: o que a escala do Tailwind não leva.
+ *
+ * O `text-<papel>` do Tailwind dá tamanho, entrelinha, peso e tracking pelos
+ * tokens de `tokens.css` (`--text-label`, `--text-label--font-weight`…), por
+ * breakpoint inclusive. Família e caixa não entram por ali: o kit as declara
+ * como tokens por papel (`--text-<papel>--font-family`,
+ * `--text-<papel>--text-transform`) e esta folha as aplica, na camada base, a
+ * quem tem a classe do papel.
+ *
+ * - Token não declarado é inofensivo: o `var()` vazio torna a declaração
+ *   inválida no valor computado, que vira `unset` e, nessas propriedades,
+ *   herda. Nada muda.
+ * - Utilitário vence: `uppercase`, `normal-case`, `font-mono` e afins estão na
+ *   camada `utilities`.
+ * - O papel vence o elemento: o seletor de atributo (0,1,0) ganha das regras
+ *   `:where(h2)` da camada base opcional (`styles/base.css`).
+ * - Responsivo, com um limite: `[class*=":text-heading"]` pega o papel por
+ *   breakpoint (`md:text-heading`), e a família e a caixa valem então em toda
+ *   largura. O papel posto num descendente (`[&_code]:text-code`,
+ *   `**:[[cmdk-group-heading]]:text-label`, `*:text-label`) fica de fora: a
+ *   caixa e a família não descem para a peça inteira.
+ * - Fora da regra: `font-weight` (o navegador dá negrito a `strong`, `b` e
+ *   `th`, e o papel sem peso não pode apagar isso), `letter-spacing` (o
+ *   utilitário já o dá, por breakpoint) e a família dos papéis sem família
+ *   própria (o `code` e o `kbd` do navegador seguem mono).
+ */
+@layer base {
+  :is([class~="text-caption"], [class*=":text-caption"]):not(
+    :where([class*="]:text-caption"], [class*="*:text-caption"])
+  ) {
+    text-transform: var(--text-caption--text-transform);
+  }
+  :is([class~="text-meta"], [class*=":text-meta"]):not(
+    :where([class*="]:text-meta"], [class*="*:text-meta"])
+  ) {
+    text-transform: var(--text-meta--text-transform);
+  }
+  :is([class~="text-body"], [class*=":text-body"]):not(
+    :where([class*="]:text-body"], [class*="*:text-body"])
+  ) {
+    text-transform: var(--text-body--text-transform);
+  }
+  :is([class~="text-ui"], [class*=":text-ui"]):not(
+    :where([class*="]:text-ui"], [class*="*:text-ui"])
+  ) {
+    text-transform: var(--text-ui--text-transform);
+  }
+  :is([class~="text-title"], [class*=":text-title"]):not(
+    :where([class*="]:text-title"], [class*="*:text-title"])
+  ) {
+    text-transform: var(--text-title--text-transform);
+  }
+  :is([class~="text-heading"], [class*=":text-heading"]):not(
+    :where([class*="]:text-heading"], [class*="*:text-heading"])
+  ) {
+    font-family: var(--text-heading--font-family);
+    text-transform: var(--text-heading--text-transform);
+  }
+  :is([class~="text-display"], [class*=":text-display"]):not(
+    :where([class*="]:text-display"], [class*="*:text-display"])
+  ) {
+    font-family: var(--text-display--font-family);
+    text-transform: var(--text-display--text-transform);
+  }
+  :is([class~="text-label"], [class*=":text-label"]):not(
+    :where([class*="]:text-label"], [class*="*:text-label"])
+  ) {
+    font-family: var(--text-label--font-family);
+    text-transform: var(--text-label--text-transform);
+  }
+  :is([class~="text-count"], [class*=":text-count"]):not(
+    :where([class*="]:text-count"], [class*="*:text-count"])
+  ) {
+    font-variant-numeric: tabular-nums;
+    text-transform: var(--text-count--text-transform);
+  }
+  :is([class~="text-code"], [class*=":text-code"]):not(
+    :where([class*="]:text-code"], [class*="*:text-code"])
+  ) {
+    font-family: var(--text-code--font-family);
+    text-transform: var(--text-code--text-transform);
+  }
+}
+
+/*
+ * Link do kit: a cor do texto é a tinta (`--link`) e o sublinhado é o
+ * `--link-decoration` (o `--ring`, a marca ajustada a 3:1 sobre fundo, cartão
+ * e `muted`). Um afastamento só, o do texto corrido. Funciona com variantes
+ * (`hover:link`, `md:link`) e não disputa com utilitário do Tailwind.
+ *
+ *   <a className="link" href="/pedidos/42">Pedido 42</a>
+ *
+ * Quem quer o link na cor da marca põe `--link: var(--primary-outline)`, que
+ * passa AA sobre fundo e cartão.
+ */
+@utility link {
+  color: var(--link);
+  text-decoration-line: underline;
+  text-decoration-color: var(--link-decoration);
+  text-decoration-thickness: 1px;
+  text-underline-offset: var(--spacing);
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+}

@@ -12,6 +12,17 @@ describe("cn do kit", () => {
     expect(cn("text-ui", "text-title")).toBe("text-title");
     expect(cn("text-sm", "text-caption")).toBe("text-caption");
   });
+
+  it("os papéis `label`, `count` e `code` entram no grupo do tamanho", () => {
+    expect(cn("text-label", "text-ui")).toBe("text-ui");
+    expect(cn("text-meta", "text-count")).toBe("text-count");
+    expect(cn("text-count text-muted-foreground")).toBe("text-count text-muted-foreground");
+    expect(cn("text-code", "text-primary")).toBe("text-code text-primary");
+  });
+
+  it("o tamanho arbitrário depois do papel `code` convive com ele (código em linha)", () => {
+    expect(cn("text-code [font-size:0.875em]")).toBe("text-code [font-size:0.875em]");
+  });
 });
 
 describe("cn do kit — contorno de foco", () => {

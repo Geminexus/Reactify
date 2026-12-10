@@ -13,6 +13,9 @@
 @import "sonner/dist/styles.css";
 /* Cor, tipografia, raio, sombra e movimento. */
 @import "../foundations/tokens.css";
+/* Papéis tipográficos: família e caixa por papel (`text-label`, `text-code`…)
+   e o utilitário `link`. */
+@import "../foundations/typography.css";
 /* Escala da UI (`--kit-scale`) por breakpoint, maior no celular. */
 @import "../foundations/scale.css";
 /* Breakpoints da tela e do contêiner (`md:`, `@kit-md:`), lidos também pelo JS. */
