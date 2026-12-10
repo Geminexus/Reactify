@@ -69,10 +69,12 @@ export interface EmptyStateProps
   children?: ReactNode;
 }
 
+// Sem fio, o vazio não precisa de recuo lateral (dentro de um `Card`, o corpo
+// já recua) e encolhe a altura; com fio, o quadro respira, menos no celular.
 const frameClass: Record<EmptyFrame, string> = {
-  none: "border-0",
-  solid: "border border-solid",
-  dashed: "border border-dashed",
+  none: "border-0 px-0 py-6 sm:py-8",
+  solid: "border border-solid px-6 py-10 sm:p-12",
+  dashed: "border border-dashed px-6 py-10 sm:p-12",
 };
 
 /**
@@ -118,7 +120,7 @@ export function EmptyState(allProps: EmptyStateProps) {
       data-slot="empty-state"
       data-frame={frame}
       {...native}
-      className={cn("motion-fade-in px-6 py-10 sm:p-12", frameClass[frame], className)}
+      className={cn("motion-fade-in", frameClass[frame], className)}
     >
       <EmptyHeader data-slot="empty-state-header">
         {icon != null && (
