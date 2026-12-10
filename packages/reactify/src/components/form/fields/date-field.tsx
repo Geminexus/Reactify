@@ -445,7 +445,7 @@ export function DateFieldRenderer({
                     size="icon"
                     aria-label={messages.openCalendar}
                     // Cabe na moldura compacta (32px) a partir de `md`; 44px no celular.
-                    className="mx-0.5 self-center md:size-8"
+                    className="mx-0.5 self-center group-data-[variant=underlined]/field-box:justify-start md:size-8"
                   />
                 }
               >

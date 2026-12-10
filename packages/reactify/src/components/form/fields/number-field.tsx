@@ -105,7 +105,11 @@ export function NumberFieldRenderer({
         >
           {/* `min-w-0`: item flex com `min-width: auto` não encolhe abaixo do
               `<input size=20>`, e numa coluna estreita o "+" sai da moldura. */}
-          <NumberFieldPrimitive.Group className="flex min-w-0 flex-1 items-stretch">
+          <NumberFieldPrimitive.Group
+            // No `underlined`, o primeiro item do grupo (o passo de baixo ou o controle)
+            // começa no início do fio, como o primeiro filho da moldura.
+            className="flex min-w-0 flex-1 items-stretch group-data-[variant=underlined]/field-box:[&>:first-child]:justify-start group-data-[variant=underlined]/field-box:[&>:first-child]:pl-0"
+          >
             {!hidden && (
               <NumberFieldPrimitive.Decrement aria-label={messages.decrease} className={stepButton}>
                 <KitIcon name="decrement" className="[&_svg]:size-4!" />
