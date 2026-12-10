@@ -87,7 +87,7 @@ export default defineComponentDoc({
       hint: `"${hint}"`,
     },
     controls: [
-      { prop: "variant", kind: "segment", options: ["outlined", "filled"] },
+      { prop: "variant", kind: "segment", options: ["outlined", "filled", "underlined"] },
       {
         prop: "density",
         kind: "segment",

@@ -65,7 +65,7 @@ export default defineComponentDoc({
       defaultValue: `"${companyName}"`,
     },
     controls: [
-      { prop: "variant", kind: "segment", options: ["outlined", "filled"] },
+      { prop: "variant", kind: "segment", options: ["outlined", "filled", "underlined"] },
       {
         prop: "density",
         kind: "segment",
