@@ -46,6 +46,7 @@ interface ChipBaseProps
    * "default" }`), resolvido por CSS; com `{ mobile: v }`, acima do celular
    * volta ao padrão.
    */
+  density?: Responsive<KitDensity>;
   /**
    * Alvo e escala do chip. `md`: o de hoje (a altura sai da densidade). `lg`:
    * a altura do `Button` `lg` (48px no celular, 40px de `sm:` em diante), com o
@@ -53,7 +54,6 @@ interface ChipBaseProps
    * breakpoint (`{ base: "lg", md: "md" }`). Padrão: `md`.
    */
   size?: Responsive<ChipSize>;
-  density?: Responsive<KitDensity>;
   /** Ícone antes do rótulo. Decorativo: fica fora do nome acessível. */
   prependIcon?: ReactNode;
   /** Ícone depois do rótulo. Decorativo: fica fora do nome acessível. */
@@ -360,6 +360,31 @@ const chipClosableTables: ResponsiveTables<DensityStep> = {
 const touchTargetClass =
   "relative after:absolute after:inset-x-[min(0px,calc((100%_-_44px)/2_-_0.5px))] after:inset-y-[min(0px,calc((100%_-_44px)/2_-_0.5px))] sm:after:hidden";
 
+// As classes de densidade, fechar e tamanho da raiz, lidas das tabelas da peça.
+function useChipClasses(
+  density: Responsive<KitDensity> | undefined,
+  size: Responsive<ChipSize> | undefined,
+  closable: boolean,
+) {
+  const sizeClasses = useChipSizeClasses(size);
+  return {
+    density: useResponsiveClasses(
+      density ?? "inherit",
+      chipDensityTables,
+      "inherit",
+      "Chip.density",
+    ),
+    closable: useResponsiveClasses(
+      closable ? (density ?? "inherit") : undefined,
+      chipClosableTables,
+      "inherit",
+      "Chip.density",
+    ),
+    box: sizeClasses.box,
+    text: sizeClasses.text,
+  };
+}
+
 /**
  * As props do Chip que aceitam valor por breakpoint. `variant` e `color`
  * recebendo objeto geram `console.error` em dev e ficam no padrão.
@@ -392,10 +417,11 @@ export const chipResponsiveProps = ["density", "size"] as const;
 export function Chip(allProps: ChipProps) {
   // Os padrões nunca trazem `plain` (o tipo da chave `Chip` o exclui): só a
   // instância clicável o usa, então ele passa por fora de `useKitDefaults`.
-  const defaults = useKitDefaults("Chip", {
-    ...allProps,
-    variant: allProps.variant === "plain" ? undefined : allProps.variant,
-  });
+  const defaults = useKitDefaults(
+    "Chip",
+    { ...allProps, variant: allProps.variant === "plain" ? undefined : allProps.variant },
+    { size: "md" },
+  );
   const {
     color: colorProp,
     density,
@@ -420,19 +446,7 @@ export function Chip(allProps: ChipProps) {
   const variant: ChipVariant =
     withoutBreakpoints(allProps.variant ?? defaults.variant, "Chip.variant", accepted) ?? "tonal";
   const color = withoutBreakpoints(colorProp, "Chip.color", accepted) ?? "neutral";
-  const densityClassName = useResponsiveClasses(
-    density ?? "inherit",
-    chipDensityTables,
-    "inherit",
-    "Chip.density",
-  );
-  const sizeClasses = useChipSizeClasses(size);
-  const closableClassName = useResponsiveClasses(
-    closable ? (density ?? "inherit") : undefined,
-    chipClosableTables,
-    "inherit",
-    "Chip.density",
-  );
+  const classes = useChipClasses(density, size, closable);
   const { messages, linkRenderer: renderLink } = useKit();
   const clickable = onClick !== undefined || href !== undefined;
   const stamp = variant === "stamp";
@@ -441,10 +455,10 @@ export function Chip(allProps: ChipProps) {
   });
   const rootClass = cn(
     "inline-flex max-w-full items-start border border-transparent",
-    sizeClasses.box,
-    stamp ? "text-caption" : sizeClasses.text,
-    densityClassName,
-    closableClassName,
+    classes.box,
+    stamp ? "text-caption" : classes.text,
+    classes.density,
+    classes.closable,
     surface.className,
     stamp && "border-current/60 uppercase",
     clickable && ["cursor-pointer focus-visible:focus-outline", touchTargetClass],

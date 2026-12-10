@@ -297,7 +297,7 @@ export function ChipGroup(allProps: ChipGroupProps) {
     className,
     classNames,
     ...rest
-  } = useKitDefaults("ChipGroup", allProps, { density: "default" });
+  } = useKitDefaults("ChipGroup", allProps, { density: "default", size: "md" });
   const accepted = chipGroupResponsiveProps;
   const variant = withoutBreakpoints(variantProp, "ChipGroup.variant", accepted) ?? "outlined";
   const color = withoutBreakpoints(colorProp, "ChipGroup.color", accepted) ?? "primary";

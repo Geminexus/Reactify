@@ -110,6 +110,19 @@ export const Variantes = meta.story({
           ))}
         </div>
       ))}
+      {/* `size="lg"`: a altura do Button `lg`, com o texto no meio. */}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="w-20 text-meta text-muted-foreground">size lg</span>
+        <Chip {...args} size="lg" prependIcon={<TagIcon />}>
+          Grande
+        </Chip>
+        <Chip {...args} size="lg" closable>
+          Com fechar
+        </Chip>
+        <Chip {...args} variant="stamp" color="success" size="lg">
+          Pago
+        </Chip>
+      </div>
     </div>
   ),
 });
@@ -122,40 +135,6 @@ export const Densidades = meta.story({
           {density}
         </Chip>
       ))}
-    </div>
-  ),
-});
-
-export const Tamanhos = meta.story({
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "O `lg` tem a altura do Button `lg` (51 px no celular, 40 px de `sm:` em diante) e o texto no meio, também no carimbo e com o fechar.",
-      },
-    },
-  },
-  render: (args) => (
-    <div className="flex flex-col items-start gap-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <Chip {...args} size="md" prependIcon={<TagIcon />}>
-          Médio
-        </Chip>
-        <Chip {...args} size="lg" prependIcon={<TagIcon />}>
-          Grande
-        </Chip>
-        <Chip {...args} size="lg" closable>
-          Grande com fechar
-        </Chip>
-        <Chip {...args} variant="stamp" color="success" size="lg">
-          Pago
-        </Chip>
-      </div>
-      <div className="w-56 border border-dashed border-border p-2">
-        <Chip {...args} size="lg" prependIcon={<TagIcon />}>
-          Conciliação dos contratos de manutenção predial de março
-        </Chip>
-      </div>
     </div>
   ),
 });

@@ -156,8 +156,8 @@ test("o chip sem density segue o data-density do ancestral; com density, a pedid
   const pad = await paddingTops(
     page,
     "[data-slot=chip]",
-    "py-(--density-chip-padding-y)",
-    "py-(--density-{d}-chip-padding-y)",
+    "[--chip-py:var(--density-chip-padding-y)]",
+    "[--chip-py:var(--density-{d}-chip-padding-y)]",
     "--density-{d}-chip-padding-y",
   );
   expect(pad.none).toBe(pad.default);

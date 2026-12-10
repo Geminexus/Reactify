@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
 import { KitProvider } from "../../../lib/kit-provider";
+import { buttonHeights } from "../../actions/button/button-sizes";
 import { Chip, type ChipProps } from "./chip";
 
 describe("Chip com fechar", () => {
@@ -438,5 +439,19 @@ describe("Chip: size", () => {
 
     expect(screen.getByText("Padrão").parentElement).toHaveClass("text-title");
     expect(screen.getByText("Instância").parentElement).toHaveClass("text-ui");
+  });
+});
+
+describe("Chip: size lg e o Button lg", () => {
+  it("a altura do lg é a do buttonHeights.lg (mesma tabela de números)", () => {
+    const [mobile, desktop] = [/(?:^|\s)h-(\d+)/, /sm:h-(\d+)/].map(
+      (re) => re.exec(buttonHeights.lg.height)?.[1],
+    );
+    render(<Chip size="lg">Pago</Chip>);
+
+    expect(screen.getByText("Pago").parentElement).toHaveClass(
+      `[--chip-h:calc(var(--spacing)*${mobile})]`,
+      `sm:[--chip-h:calc(var(--spacing)*${desktop})]`,
+    );
   });
 });

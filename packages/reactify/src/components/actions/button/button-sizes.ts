@@ -10,6 +10,8 @@ import type { ResponsiveTables } from "../../../lib/responsive-classes";
  * Altura de cada tamanho de botão com texto (a do celular e a de mesa): a
  * `height` vai no `Button`, a `minHeight` em quem se alinha a ele (o início
  * da `ActionBar`). Uma tabela só: mudar a altura de um tamanho muda os dois.
+ * O `lg` também é lido pelo `Chip` `size="lg"` (`chip-sizes.ts`), que repete os
+ * números em `--chip-h`; o teste do Chip reprova se os dois se afastarem.
  */
 export const buttonHeights = {
   sm: { height: "h-8", minHeight: "min-h-8" },

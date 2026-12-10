@@ -242,7 +242,13 @@ describe("ChipGroup", () => {
 });
 
 describe("ChipGroup: size", () => {
-  it("repassa o size a cada chip, e slotProps.chip vence", () => {
+  it("repassa o size a cada chip", () => {
+    render(<ChipGroup label="Status do pedido" items={statuses} size="lg" />);
+
+    expect(screen.getByRole("button", { name: "Pago" })).toHaveClass("text-title");
+  });
+
+  it("slotProps.chip.size vence o do grupo", () => {
     render(
       <ChipGroup
         label="Status do pedido"
@@ -251,9 +257,7 @@ describe("ChipGroup: size", () => {
         slotProps={{ chip: { size: "md" } }}
       />,
     );
-    expect(screen.getByRole("button", { name: "Pago" })).toHaveClass("text-ui");
 
-    render(<ChipGroup label="Outro" items={statuses.slice(0, 1)} size="lg" />);
-    expect(screen.getAllByRole("button", { name: "Pago" })[1]).toHaveClass("text-title");
+    expect(screen.getByRole("button", { name: "Pago" })).toHaveClass("text-ui");
   });
 });
