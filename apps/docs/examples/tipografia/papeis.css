@@ -1,0 +1,17 @@
+/* Família e caixa por papel, no CSS de entrada do app, depois do `theme.css`. */
+/* #region tokens */
+:root {
+  /* Título em cartaz: o `heading` em caixa alta. */
+  --text-heading--text-transform: uppercase;
+  /* O eyebrow (`text-label`) em mono. */
+  --text-label--font-family: var(--font-mono);
+}
+/* #endregion */
+
+/* A fonte de título só num trecho (uma seção de marketing): o `--font-display`
+   trocado no contêiner chega ao `text-heading` e ao `text-display` dentro. */
+/* #region display */
+.campanha {
+  --font-display: Georgia, serif;
+}
+/* #endregion */
