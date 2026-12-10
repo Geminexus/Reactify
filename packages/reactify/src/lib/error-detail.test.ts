@@ -15,7 +15,6 @@ describe("errorKind", () => {
     [{ status: 0 }, "network"],
     [{ code: "ERR_NETWORK" }, "network"],
     [new TypeError("Failed to fetch"), "network"],
-    [new TypeError("Failed to fetch"), "network"],
     [new TypeError("NetworkError when attempting to fetch resource."), "network"],
     [new TypeError("Load failed"), "network"],
     [new TypeError("x is undefined"), "unknown"],
