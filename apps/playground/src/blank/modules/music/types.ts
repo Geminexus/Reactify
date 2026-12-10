@@ -11,6 +11,8 @@ export interface Song {
   album: string;
   /** Quantas vezes foi cantada. */
   plays: number;
+  /** Duração, em segundos. */
+  duration: number;
   /** Matiz da capa gerada enquanto não há imagem. */
   hue: number;
   coverUrl?: string;

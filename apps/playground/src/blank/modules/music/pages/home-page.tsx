@@ -1,12 +1,10 @@
 import type { ReactElement } from "react";
 import { useLoaderData } from "react-router";
 
-import { List } from "@geminexus/reactify";
-
 import { AppPage } from "../../../core/ui/app-page";
 import { useCodeSystem } from "../code-system/code-system";
 import { CodeSystemPicker } from "../code-system/code-system-picker";
-import { SongRow } from "../components/song-row";
+import { SongList } from "../components/song-list";
 import { songRepository } from "../repositories/song-repository";
 
 export function loader() {
@@ -34,13 +32,7 @@ export function Component(): ReactElement {
       mobileLabel={false}
       mobileAction={<CodeSystemPicker />}
     >
-      <List
-        label="Mais cantadas"
-        items={songs}
-        getItemId={(song) => song.id}
-        ordered
-        renderItem={(song) => <SongRow song={song} />}
-      />
+      <SongList label="Mais cantadas" songs={songs} />
     </AppPage>
   );
 }

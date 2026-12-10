@@ -9,6 +9,7 @@ const songs: Song[] = [
     artist: "Linkin Park",
     album: "Hybrid Theory",
     plays: 18420,
+    duration: 216,
     hue: 215,
     codes: {
       raf: { code: "1010", pack: "15B" },
@@ -22,6 +23,7 @@ const songs: Song[] = [
     artist: "Queen",
     album: "A Night at the Opera",
     plays: 17210,
+    duration: 355,
     hue: 8,
     codes: {
       raf: { code: "1002", pack: "01A" },
@@ -35,6 +37,7 @@ const songs: Song[] = [
     artist: "Legião Urbana",
     album: "As Quatro Estações",
     plays: 15980,
+    duration: 306,
     hue: 20,
     codes: {
       raf: { code: "1548", pack: "12C" },
@@ -48,6 +51,7 @@ const songs: Song[] = [
     artist: "Legião Urbana",
     album: "Que País É Este",
     plays: 13400,
+    duration: 549,
     hue: 350,
     codes: { raf: { code: "1544", pack: "12C" }, sustenido: { code: "3302" } },
   },
@@ -57,6 +61,7 @@ const songs: Song[] = [
     artist: "Michael Jackson",
     album: "Thriller",
     plays: 11960,
+    duration: 294,
     hue: 300,
     codes: { raf: { code: "3380", pack: "21A" }, karaoke: { code: "100415", pack: "PO-01C" } },
   },
@@ -66,6 +71,7 @@ const songs: Song[] = [
     artist: "Linkin Park",
     album: "Meteora",
     plays: 10830,
+    duration: 187,
     hue: 235,
     codes: {
       raf: { code: "1220", pack: "16A" },

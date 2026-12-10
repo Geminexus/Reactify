@@ -2,15 +2,15 @@ import type { ReactElement, ReactNode } from "react";
 
 import { ListItem, TruncatedText, useFormat } from "@geminexus/reactify";
 
-import { useCodeSystem } from "../code-system/code-system";
 import type { Song } from "../types";
+import { SongCode } from "./song-code";
 import { SongCover } from "./song-cover";
 
 export interface SongRowProps {
   song: Song;
   /** Mostra o código do sistema escolhido na direita. Padrão `true`. */
   showCode?: boolean;
-  /** Botões na ponta (favoritar, tirar da fila). */
+  /** Ação na ponta direita (o favorito, tirar da fila). */
   actions?: ReactNode;
   onClick?: () => void;
   href?: string;
@@ -29,8 +29,6 @@ export function SongRow({
   href,
 }: SongRowProps): ReactElement {
   const { formatNumber } = useFormat();
-  const { system } = useCodeSystem();
-  const code = song.codes[system.value];
   return (
     <ListItem
       title={<TruncatedText text={song.title} />}
@@ -40,20 +38,13 @@ export function SongRow({
       }
       cover={<SongCover hue={song.hue} src={song.coverUrl} />}
       metaLayout="column"
-      meta={
-        showCode ? (
-          <>
-            <div className="font-display text-title text-(--code-accent) tabular-nums">
-              {code?.code ?? "—"}
-            </div>
-            <div className="text-meta text-muted-foreground">{code?.pack ?? ""}</div>
-          </>
-        ) : undefined
-      }
-      // O número da posição (na List com `ordered`) em cartaz, no meio da linha.
+      meta={showCode ? <SongCode song={song} /> : undefined}
+      // O número da posição (na List com `ordered`) em cartaz, estreito e no
+      // meio da linha; a capa um pouco menor, para sobrar texto.
       classNames={{
         position:
-          "w-6 self-center text-center font-display text-title text-muted-foreground tabular-nums",
+          "row-span-full w-5 self-center text-center font-display text-[length:calc(1.125rem*var(--kit-scale))] text-muted-foreground tabular-nums",
+        cover: "size-[calc(var(--spacing)*12.5)]",
       }}
       actions={actions}
       onClick={onClick}
