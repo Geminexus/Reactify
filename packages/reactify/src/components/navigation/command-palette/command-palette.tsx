@@ -395,10 +395,11 @@ export function CommandPalette(allProps: CommandPaletteProps) {
             {/* Carregando, a lista fica vazia e ocupada (`aria-busy`), e o
               esqueleto anuncia "Carregando" logo abaixo do campo. */}
             {loading && (
+              // A forma `list` lê a variável da lista: aqui, o respiro da opção.
               <Skeleton
                 preset="list"
                 rows={4}
-                className="px-4 py-2 [--density-row-padding-y:var(--density-option-padding-y)]"
+                className="px-4 py-2 [--density-list-row-padding-y:var(--density-option-padding-y)]"
               />
             )}
             <CommandList

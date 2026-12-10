@@ -503,6 +503,18 @@ describe("CommandPalette estado e busca", () => {
     expect(screen.queryByText("Nenhuma ação encontrada.")).not.toBeInTheDocument();
   });
 
+  it("carregando, o esqueleto lê o respiro da opção", () => {
+    render(<CommandPalette defaultOpen loading groups={orderGroups()} />);
+    const skeleton = screen.getByRole("status", { name: "Carregando" });
+
+    // A forma `list` aponta a linha para a variável da lista; a paleta a troca
+    // pelo respiro da opção na raiz do esqueleto.
+    expect(skeleton).toHaveClass("[--density-list-row-padding-y:var(--density-option-padding-y)]");
+    expect(skeleton.querySelector("[aria-hidden] > div")).toHaveClass(
+      "[--density-row-padding-y:var(--density-list-row-padding-y)]",
+    );
+  });
+
   it("busca no servidor: filter false com loading anuncia carregando e repassa o texto", async () => {
     const onSearchChange = vi.fn();
     render(
