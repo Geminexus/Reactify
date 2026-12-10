@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { IconSlot } from "../../../lib/icon-slot";
+import { initials } from "../../../lib/initials";
 import { useKit } from "../../../lib/kit-provider";
 import type { KitMessages } from "../../../lib/messages";
 import { useFormat } from "../../../lib/use-format";
@@ -68,11 +69,15 @@ export function NavIconBadge({
   badge: number | undefined;
 }) {
   const { formatCount } = useFormat();
+  const { locale } = useKit();
   const count = visibleCount(badge);
   return (
     <span className="relative inline-flex">
       <IconSlot className="[&_svg:not([class*='size-'])]:size-5">
-        {icon ?? <span className="text-ui font-semibold uppercase">{label?.charAt(0)}</span>}
+        {/* O monograma: o primeiro grafema de letra, em caixa alta no locale. */}
+        {icon ?? (
+          <span className="text-ui font-semibold">{initials(label ?? "", locale, { max: 1 })}</span>
+        )}
       </IconSlot>
       {count !== undefined && (
         <span

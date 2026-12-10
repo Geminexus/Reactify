@@ -27,6 +27,7 @@ import { useKit } from "../../../lib/kit-provider";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useHideFromDefaults } from "../../../lib/kit-defaults-context";
 import { cn } from "../../../lib/utils";
+import { inheritTextClass } from "../../../lib/role-family";
 import { IconSlot } from "../../../lib/icon-slot";
 import { KitIcon } from "../../../lib/kit-icon";
 import {
@@ -381,7 +382,7 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
             title={errorTitle}
             classNames={{ icon: classNames?.icon, title: classNames?.title }}
           >
-            {detail && <p className={classNames?.description}>{detail}</p>}
+            {detail && <p className={cn(inheritTextClass, classNames?.description)}>{detail}</p>}
             {refetch && (
               <RetryButton refetch={refetch} size="sm" className={cn("mt-2", classNames?.action)} />
             )}
