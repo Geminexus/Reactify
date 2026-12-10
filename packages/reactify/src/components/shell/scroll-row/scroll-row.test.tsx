@@ -411,6 +411,39 @@ describe("ScrollRow", () => {
       expect(screen.getByRole("button", { name: "M" })).not.toHaveAttribute("tabindex");
     });
 
+    it("o focável montado depois pelo estado do item também sai do Tab", async () => {
+      // O botão "Detalhes" aparece pelo estado do próprio item, sem render da fileira.
+      function Expansivel() {
+        const [open, setOpen] = useState(false);
+        return open ? (
+          <button type="button">Detalhes</button>
+        ) : (
+          <button type="button" aria-pressed={false} onClick={() => setOpen(true)}>
+            Abrir
+          </button>
+        );
+      }
+      render(
+        <ScrollRow label="Pedidos" defaultValue="a">
+          <ScrollRowItem value="a">
+            {({ selected }) => (
+              <button type="button" aria-pressed={selected}>
+                Pedido 1
+              </button>
+            )}
+          </ScrollRowItem>
+          <ScrollRowItem value="b">{() => <Expansivel />}</ScrollRowItem>
+        </ScrollRow>,
+      );
+      expect(screen.getByRole("button", { name: "Abrir" })).toHaveAttribute("tabindex", "-1");
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: "Abrir" }));
+        await Promise.resolve();
+      });
+      expect(screen.getByRole("button", { name: "Detalhes" })).toHaveAttribute("tabindex", "-1");
+      expect(screen.getByRole("button", { name: "Pedido 1" })).toHaveAttribute("tabindex", "0");
+    });
+
     it("sem seleção, o Tab é o nativo (o kit não mexe no tabIndex)", () => {
       render(
         <ScrollRow label="Produtos">
@@ -540,10 +573,32 @@ describe("ScrollRow bleed dentro das calhas", () => {
       container.querySelector('[data-slot="container"]'),
     ];
     for (const host of hosts) {
+      expect(host).not.toBeNull();
       expect(host?.className).toContain("[--page-gutter:");
       const viewport = host?.querySelector('[data-slot="scroll-row-viewport"]');
       expect(viewport?.className).toContain("-mx-[var(--page-gutter,0px)]");
       expect(viewport?.className).toContain("px-[var(--page-gutter,0px)]");
+    }
+  });
+
+  it("sem calhas (gutters=false ou fora da Page) a variável não é definida", () => {
+    const { container } = render(
+      <>
+        <Container gutters={false}>
+          <ScrollRow label="A" bleed>
+            <span>1</span>
+          </ScrollRow>
+        </Container>
+        <ScrollRow label="B" bleed>
+          <span>2</span>
+        </ScrollRow>
+      </>,
+    );
+    const host = container.querySelector('[data-slot="container"]');
+    expect(host).not.toBeNull();
+    expect(host?.className).not.toContain("--page-gutter");
+    for (const el of container.querySelectorAll('[data-slot="scroll-row"]')) {
+      expect(el.closest('[class*="[--page-gutter:"]')).toBeNull();
     }
   });
 });
