@@ -13,14 +13,10 @@ describePieceContract({
   slot: "query-state",
   parts: queryStateParts,
   states: queryStateStates,
-  // `alert` é o aviso do erro com dado em tela, `skeleton` o esqueleto e
+  // `alert` é o aviso do erro com dado em tela, `skeleton` o esqueleto,
+  // `empty-state` as partes do vazio e do erro (a raiz do quadro é a nossa) e
   // `button` a ação do vazio e o "Tentar de novo" (as guardas deles os cobrem).
-  subpieceSlots: ["alert", "skeleton", "button"],
-  // O `EmptyMedia` do primitivo marca a variante do ícone, fora do nosso estado.
-  internalAttrs: ["data-variant"],
-  // As molduras do `Empty` do primitivo em volta do ícone e do título e em
-  // volta das ações: sem classe própria até o vazio ganhar o desenho dele.
-  internalSlots: ["query-state-header", "query-state-content"],
+  subpieceSlots: ["alert", "skeleton", "empty-state", "button"],
   render: (probe) => (
     <QueryState
       {...probe}
@@ -60,6 +56,11 @@ describePieceContract({
       </QueryState>
     ),
     () => <QueryState query={{ status: "error", error: forbidden }}>{() => null}</QueryState>,
+    () => (
+      <QueryState query={{ status: "error", error: { status: 404 } }} headingLevel={2} frame="none">
+        {() => null}
+      </QueryState>
+    ),
     () => (
       <QueryState
         query={{ status: "success", data: [] }}

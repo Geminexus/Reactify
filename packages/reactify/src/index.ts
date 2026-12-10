@@ -60,6 +60,7 @@ export * from "./components/data/metric/metric";
 
 // Retorno
 export * from "./components/feedback/alert/alert";
+export * from "./components/feedback/empty-state/empty-state";
 // `ConfirmHost` é interno (o `KitProvider` o monta): fica nos subcaminhos.
 export { confirm, type ConfirmOptions } from "./components/feedback/confirm-dialog/confirm-dialog";
 export * from "./components/feedback/progress/progress";

@@ -17,6 +17,9 @@ export const labelFamilyClass =
 /**
  * O parágrafo de dentro de uma peça, sem papel próprio, no tamanho e na
  * entrelinha da peça. A camada base opcional (`styles/base.css`) põe o `p` sem
- * papel no `body`; esta classe o devolve à herança.
+ * papel no `body`; esta classe o devolve à herança. Vai antes das classes do
+ * app no `cn`: escrita como utilitário de tamanho e de entrelinha (não como
+ * propriedade arbitrária), o `cn` a troca pelo tamanho que o app passar
+ * (`text-lg`, `text-meta`), em vez de deixar a ordem do CSS decidir.
  */
-export const inheritTextClass = "[font-size:inherit] [line-height:inherit]";
+export const inheritTextClass = "text-[length:inherit] leading-[inherit]";

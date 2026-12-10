@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
 import { KitProvider } from "../../../lib/kit-provider";
+import { Card } from "../../content/card/card";
 import { QueryState } from "./query-state";
 import { Skeleton } from "../skeleton/skeleton";
 import type { DataState } from "../../../lib/data-state";
@@ -450,5 +451,191 @@ describe("QueryState contrato da query", () => {
       </QueryState>,
     );
     expect(screen.getByRole("status")).toHaveClass("da-lista", "do-preset");
+  });
+});
+
+describe("QueryState erro por tipo", () => {
+  function renderError(
+    error: unknown,
+    props: Partial<Parameters<typeof QueryState<string[]>>[0]> = {},
+  ) {
+    const refetch = vi.fn();
+    render(
+      <QueryState {...props} query={{ status: "error", error, refetch }}>
+        {() => null}
+      </QueryState>,
+    );
+    return refetch;
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("5xx mostra a dica de servidor e Tentar de novo", () => {
+    renderError({ status: 503 });
+    expect(screen.getByText("Não foi possível carregar")).toBeInTheDocument();
+    expect(screen.getByText("Tente de novo em instantes.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Tentar de novo" })).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveAttribute("data-error-kind", "server");
+  });
+
+  it("falha do fetch sem conexão mostra Sem conexão", () => {
+    vi.spyOn(window.navigator, "onLine", "get").mockReturnValue(false);
+    renderError(new TypeError("Failed to fetch"));
+    expect(screen.getByText("Sem conexão")).toBeInTheDocument();
+    expect(screen.getByText("Confira a internet e tente de novo.")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveAttribute("data-error-kind", "offline");
+  });
+
+  it("404 e 401 não oferecem Tentar de novo", () => {
+    renderError({ status: 404 });
+    expect(screen.getByText("Não encontrado")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Tentar de novo" })).not.toBeInTheDocument();
+    cleanup();
+    renderError({ problem: { status: 401 } });
+    expect(screen.getByText("Sessão expirada")).toBeInTheDocument();
+    expect(screen.getByText("Entre de novo para continuar.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Tentar de novo" })).not.toBeInTheDocument();
+  });
+
+  it("403 segue sem acesso, com data-status forbidden e o tipo", () => {
+    renderError({ status: 403 });
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveAttribute("data-status", "forbidden");
+    expect(alert).toHaveAttribute("data-error-kind", "forbidden");
+    expect(screen.getByText("Sem acesso")).toBeInTheDocument();
+  });
+
+  it("error em função troca a ação de um tipo e deixa os outros no padrão", () => {
+    const error = ({ kind }: { kind: string }) =>
+      kind === "unauthorized" ? { action: { label: "Entrar", href: "/entrar" } } : undefined;
+    renderError({ status: 401 }, { error });
+    expect(screen.getByRole("link", { name: "Entrar" })).toHaveAttribute("href", "/entrar");
+    cleanup();
+    renderError({ status: 500 }, { error });
+    expect(screen.getByRole("button", { name: "Tentar de novo" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Entrar" })).not.toBeInTheDocument();
+  });
+
+  it("error em objeto troca título, dica e tira a ação com null", () => {
+    renderError(
+      { status: 500 },
+      { error: { title: "Pedidos fora do ar", hint: "Já avisamos o time.", action: null } },
+    );
+    expect(screen.getByText("Pedidos fora do ar")).toBeInTheDocument();
+    expect(screen.getByText("Já avisamos o time.")).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("a descrição prefere a dica do app, depois o detalhe do servidor, depois a do tipo", () => {
+    renderError({ status: 502, detail: "O serviço de frete não respondeu." });
+    expect(screen.getByText("O serviço de frete não respondeu.")).toBeInTheDocument();
+    expect(screen.queryByText("Tente de novo em instantes.")).not.toBeInTheDocument();
+    cleanup();
+    renderError(
+      { status: 502, detail: "O serviço de frete não respondeu." },
+      { error: { hint: "Os fretes voltam em minutos." } },
+    );
+    expect(screen.getByText("Os fretes voltam em minutos.")).toBeInTheDocument();
+    expect(screen.queryByText("O serviço de frete não respondeu.")).not.toBeInTheDocument();
+  });
+
+  it("slots.error recebe o tipo da falha", () => {
+    render(
+      <QueryState
+        query={{ status: "error", error: { status: 404 } }}
+        slots={{ error: ({ kind }) => <p>{`Tipo: ${kind}`}</p> }}
+      >
+        {() => null}
+      </QueryState>,
+    );
+    expect(screen.getByText("Tipo: notFound")).toBeInTheDocument();
+  });
+
+  it("erro com dado em tela usa o título e a dica do tipo", () => {
+    render(
+      <QueryState query={{ status: "error", error: { status: 503 }, data: ["PED-1"] }}>
+        {(ids) => <p>{ids[0]}</p>}
+      </QueryState>,
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent("Não foi possível carregar");
+    expect(screen.getByRole("alert")).toHaveTextContent("Tente de novo em instantes.");
+    expect(screen.getByText("PED-1")).toBeInTheDocument();
+  });
+});
+
+describe("QueryState título e moldura", () => {
+  it("headingLevel dá ao título do vazio e do erro o nível pedido", () => {
+    render(
+      <>
+        <QueryState query={{ status: "success", data: [] as string[] }} headingLevel={2}>
+          {() => null}
+        </QueryState>
+        <QueryState query={{ status: "error", error: { status: 500 } }} headingLevel={3}>
+          {() => null}
+        </QueryState>
+      </>,
+    );
+    expect(screen.getByRole("heading", { level: 2, name: "Nenhum item" })).toBeVisible();
+    expect(
+      screen.getByRole("heading", { level: 3, name: "Não foi possível carregar" }),
+    ).toBeVisible();
+  });
+
+  it("dentro de um Card o vazio fica sem moldura; a prop frame vence", () => {
+    render(
+      <Card title="Pedidos">
+        <QueryState data-testid="contexto" query={{ status: "success", data: [] as string[] }}>
+          {() => null}
+        </QueryState>
+        <QueryState
+          data-testid="prop"
+          frame="dashed"
+          query={{ status: "success", data: [] as string[] }}
+        >
+          {() => null}
+        </QueryState>
+      </Card>,
+    );
+    expect(screen.getByTestId("contexto")).toHaveAttribute("data-frame", "none");
+    expect(screen.getByTestId("prop")).toHaveAttribute("data-frame", "dashed");
+  });
+
+  it("classNames.state vai ao quadro e classNames.content ao conteúdo", () => {
+    const query = { status: "success", data: [] as string[] } as const;
+    render(
+      <>
+        <QueryState query={query} classNames={{ state: "quadro", content: "conteudo" }}>
+          {() => null}
+        </QueryState>
+        <QueryState
+          query={{ status: "success", data: ["PED-1"] }}
+          classNames={{ state: "quadro", content: "conteudo" }}
+        >
+          {(ids) => <p>{ids[0]}</p>}
+        </QueryState>
+      </>,
+    );
+    const frame = screen.getByText("Nenhum item").closest("[data-slot=query-state]");
+    expect(frame).toHaveClass("quadro");
+    expect(frame).not.toHaveClass("conteudo");
+    const content = screen.getByText("PED-1").parentElement;
+    expect(content).toHaveClass("conteudo");
+    expect(content).not.toHaveClass("quadro");
+  });
+
+  it("o tamanho em classNames.description vence o herdado no erro com dado", () => {
+    render(
+      <QueryState
+        query={{ status: "error", error: { status: 503 }, data: ["PED-1"] }}
+        classNames={{ description: "text-meta" }}
+      >
+        {(ids) => <p>{ids[0]}</p>}
+      </QueryState>,
+    );
+    const hint = screen.getByText("Tente de novo em instantes.");
+    expect(hint).toHaveClass("text-meta");
+    expect(hint.className).not.toMatch(/inherit/);
   });
 });
