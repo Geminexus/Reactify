@@ -17,6 +17,7 @@ const paths = {
   profile: "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8",
   chevronLeft: "m15 18-6-6 6-6",
   plus: "M12 5v14M5 12h14",
+  chevronDown: "m6 9 6 6 6-6",
 } as const;
 
 export type IconName = keyof typeof paths;

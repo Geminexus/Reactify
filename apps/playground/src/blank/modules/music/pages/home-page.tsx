@@ -1,6 +1,8 @@
 import type { ReactElement } from "react";
 
 import { AppPage } from "../../../core/ui/app-page";
+import { useCodeSystem } from "../code-system/code-system";
+import { CodeSystemPicker } from "../code-system/code-system-picker";
 
 // A saudação pela hora do dia.
 function greeting(hour: number): string {
@@ -10,12 +12,15 @@ function greeting(hour: number): string {
 }
 
 // Início: por enquanto só o cabeçalho; o conteúdo entra nos próximos passos.
+// No celular, o seletor do sistema fica à direita do título.
 export function Component(): ReactElement {
+  const { system } = useCodeSystem();
   return (
     <AppPage
       label="Início"
       title={greeting(new Date().getHours())}
-      description="O que vamos cantar hoje? · códigos RAF"
+      description={`O que vamos cantar hoje? · códigos ${system.label}`}
+      mobileAction={<CodeSystemPicker />}
     />
   );
 }

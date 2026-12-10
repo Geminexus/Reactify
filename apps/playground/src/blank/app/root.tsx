@@ -4,6 +4,7 @@ import { Link, Outlet, useLocation } from "react-router";
 import { isExternalHref, KitProvider, type LinkRenderProps } from "@geminexus/reactify";
 
 import { blankKit } from "../kit";
+import { CodeSystemProvider } from "../modules/music";
 
 // O link das peças do kit: endereço interno vai pelo `Link` do React Router,
 // externo fica no `<a>`. Função estável, fora do componente.
@@ -27,7 +28,9 @@ export function Root(): ReactElement {
   const { pathname } = useLocation();
   return (
     <KitProvider kit={blankKit} linkRenderer={linkRenderer} currentPath={pathname}>
-      <Outlet />
+      <CodeSystemProvider>
+        <Outlet />
+      </CodeSystemProvider>
     </KitProvider>
   );
 }

@@ -13,6 +13,7 @@ import {
 
 import { RouteOutlet } from "../../core/routing/route-outlet";
 import { Icon } from "../../core/ui/icon";
+import { CodeSystemToggle } from "../../modules/music";
 import { useAppNav } from "../nav";
 
 // A barra do topo, só no desktop: voltar e busca à esquerda, entrar e sugerir
@@ -23,6 +24,8 @@ function AppHeader(): ReactElement {
     <AppBar
       hide="mobile"
       variant="plain"
+      // Mais alta e com o respiro lateral da página (8), alinhada ao cabeçalho.
+      className="md:min-h-21 md:px-8"
       actions={
         <Stack direction="horizontal" gap="sm" align="center">
           <Button variant="flat" color="primary">
@@ -60,8 +63,14 @@ export function DefaultLayout(): ReactElement {
       nav={nav}
       layout="drawerFirst"
       appBar={<AppHeader />}
-      start={<Drawer header={<span className="text-heading">Lista de músicas</span>} />}
-      end={<Drawer location="end" mode="temporary" />}
+      start={
+        <Drawer
+          header={<span className="text-heading">Lista de músicas</span>}
+          footer={<CodeSystemToggle />}
+        />
+      }
+      // A da direita abre pelo app (a música escolhida), nunca arrastando.
+      end={<Drawer location="end" mode="temporary" swipeToOpen={false} />}
       mobileNav={<BottomNav label="Navegação principal" />}
     >
       <RouteOutlet />
