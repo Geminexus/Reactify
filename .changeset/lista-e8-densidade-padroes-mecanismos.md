@@ -41,6 +41,7 @@ Quebra (antes da 1.0, entra como minor):
 - A `List` em linhas com densidade (a prop, o `KitDefaults.List`, um `data-density` de ancestral ou a `global`) passa da escala 4/8/12px à da célula, 8/12/16px; sem densidade nenhuma, segue em 12px. Dentro de uma `List` em linhas, a `density` própria do `ListItem` também passa à escala da célula (8/12/16px); o `ListItem` solto segue em 4/8/12px.
 - `KitDefaults.ListItem.density` passa a alcançar as opções do `SelectField` e os itens da paleta (antes, `compact` fixo); `KitDefaults.Skeleton.density` chega ao esqueleto da paleta.
 - `SearchField` com `Field.density` `comfortable` não troca mais o item da lista por `default`: o item segue o token de opção da subárvore. Sai a prop interna `listDensity` das opções de busca.
+- O `Skeleton preset="list"` solto, sem densidade, passa de 8px para 12px por linha (a escala da célula, igual à `List`).
 - Um objeto por breakpoint em `KitDefaults.global.density` agora chega aos campos e ao `Skeleton` (antes avisava e ficava no padrão).
 - A `DataTable` vira cartão abaixo de 48rem de contêiner (`cardBelow="md"`), não mais de 42rem (672px, o `@2xl` do Tailwind): a tabela de 672 a 767px passa a cartão. A classe só do cartão troca o prefixo `@max-2xl:` pela variante `table-card:` (no `cellClassName`, no `rowClassName` e em `classNames.card`, `row`, `cell`, `totals` e `cardSort`).
 - A barra de ordem do cartão não quebra mais em linhas: rola na horizontal.
