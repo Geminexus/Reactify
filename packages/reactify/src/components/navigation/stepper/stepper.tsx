@@ -338,6 +338,33 @@ function useRevealCurrentStep(
 }
 
 /**
+ * A faixa é a região que rola do mecanismo único (`useScrollRegion`): mede as
+ * pontas, esmaece e traz a etapa atual à vista (`useRevealCurrentStep`).
+ * Estourando sem etapa clicável (nada focável dentro), vira parada de Tab com
+ * o nome da lista, para rolar pelo teclado.
+ */
+function useStepperScroll(
+  steps: ReadonlyArray<StepConfig>,
+  current: string | undefined,
+  label: string,
+) {
+  const {
+    regionProps: { ref: setRegion, ...regionProps },
+    reveal,
+  } = useScrollRegion({ content: steps, focusable: "auto", label });
+  const [scroller, setScrollerNode] = useState<HTMLDivElement | null>(null);
+  const setScroller = useCallback(
+    (node: HTMLDivElement | null) => {
+      setScrollerNode(node);
+      setRegion(node);
+    },
+    [setRegion],
+  );
+  useRevealCurrentStep(scroller, current, reveal);
+  return { scroller, setScroller, regionProps };
+}
+
+/**
  * O `horizontal` cabe na largura da peça (não na da tela: o Stepper vive em
  * diálogos, cartões e colunas)? Mede pela faixa: em linha, se ela estoura,
  * guarda a largura que faltou e responde `false` (a peça vira `compact`); no
@@ -508,25 +535,7 @@ export function Stepper(allProps: StepperProps) {
   );
   warnInvalidUse(allProps, wizard, clickables.includes(true));
   const listLabel = label ?? messages.steps;
-  // A faixa é a região que rola do mecanismo único: mede as pontas, esmaece e
-  // traz a etapa atual à vista. Estourando sem etapa clicável (nada focável
-  // dentro), vira parada de Tab com o nome da lista, para rolar pelo teclado.
-  const {
-    regionProps: { ref: setRegion, ...regionProps },
-    reveal,
-  } = useScrollRegion({
-    content: steps,
-    focusable: "auto",
-    label: listLabel,
-  });
-  const [scroller, setScrollerNode] = useState<HTMLDivElement | null>(null);
-  const setScroller = useCallback(
-    (node: HTMLDivElement | null) => {
-      setScrollerNode(node);
-      setRegion(node);
-    },
-    [setRegion],
-  );
+  const { scroller, setScroller, regionProps } = useStepperScroll(steps, current, listLabel);
   const horizontalFits = useHorizontalFits(
     scroller,
     steps.map((step) => step.id).join("|"),
@@ -534,7 +543,6 @@ export function Stepper(allProps: StepperProps) {
   );
   // O `horizontal` sem espaço desenha o `compact`: só o `vertical` empilha.
   const drawn: StepperLayout = layout === "horizontal" && !horizontalFits ? "compact" : layout;
-  useRevealCurrentStep(scroller, current, reveal);
   const focusTarget = useRef<string | null>(null);
   // Sem etapa habilitada, já avisado: nada a desenhar (depois dos hooks).
   if (current === undefined) return null;
