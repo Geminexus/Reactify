@@ -11,8 +11,9 @@ import { badgeText } from "./nav-count";
 /*
  * Selo de contagem e nome acessível dos itens de navegação, iguais nos três
  * modos (Drawer aberta, rail recolhido e BottomNav): a contagem positiva vai
- * no nome (`navItemWithCount`, "Pedidos, 3 pendentes"); o número visível é só
- * visual.
+ * no nome ("Pedidos, 3 pendentes"), pelo `aria-label` no rail
+ * (`navItemWithCount`) e pelo sufixo oculto do rótulo nos demais
+ * (`navItemCount`); o número visível é só visual.
  */
 
 /** A contagem que aparece: só a positiva. */
@@ -27,33 +28,28 @@ export function navItemName(label: string, badge: number | undefined, messages: 
 }
 
 /**
- * O rótulo visível do item. Com contagem, ele sai da árvore acessível e o
- * nome completo vai em `sr-only` (sem `aria-label`, que não pode divergir do
- * texto visível).
+ * O rótulo visível do item, num nó só: o texto fica na árvore acessível e só a
+ * contagem positiva vai em `sr-only`, como sufixo (`messages.navItemCount`):
+ * o nome sai "Pedidos, 3 pendentes" sem repetir o rótulo no DOM. Vale também
+ * para o rótulo em nó, que dá o nome pelo próprio conteúdo.
  */
 export function NavItemLabel({
   label,
-  text = typeof label === "string" ? label : undefined,
   badge,
   className,
 }: {
   label: ReactNode;
-  /** O texto do rótulo (`textValue`): entra no nome com a contagem. Padrão: o próprio rótulo, se é texto. */
-  text?: string;
   badge: number | undefined;
   className?: string;
 }) {
   const { messages } = useKit();
   const count = visibleCount(badge);
-  // Rótulo em nó sem `textValue`: não há texto para o nome com a contagem.
-  if (count === undefined || text === undefined) return <span className={className}>{label}</span>;
   return (
-    <>
-      <span aria-hidden className={className}>
-        {label}
-      </span>
-      <span className="sr-only">{messages.navItemWithCount(text, count)}</span>
-    </>
+    <span className={className}>
+      {label}
+      {/* A vírgula separa o sufixo do rótulo na leitura, como no `navItemWithCount`. */}
+      {count !== undefined && <span className="sr-only">, {messages.navItemCount(count)}</span>}
+    </span>
   );
 }
 

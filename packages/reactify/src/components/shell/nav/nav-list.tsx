@@ -534,7 +534,7 @@ function ItemContent({
   return (
     <>
       {icon != null && <IconSlot>{icon}</IconSlot>}
-      <NavItemLabel label={label} text={text} badge={badge} className={labelClass} />
+      <NavItemLabel label={label} badge={badge} className={labelClass} />
       {count !== undefined && <Count value={count} hidden />}
     </>
   );

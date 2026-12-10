@@ -4,7 +4,7 @@ import { useAppShell } from "../app-shell/app-shell-context";
 import { ScrollRow } from "../scroll-row/scroll-row";
 import { NavItemLabel, visibleCount } from "../nav/nav-badge";
 import { NavFlyout } from "../nav/nav-flyout";
-import { ActionButton, Count, ItemTip, itemText, stateMarks, testId } from "../nav/nav-menu-items";
+import { ActionButton, Count, ItemTip, stateMarks, testId } from "../nav/nav-menu-items";
 import { renderNavLink, withItemProps } from "../nav/render-nav-link";
 import {
   disabledReason,
@@ -108,7 +108,6 @@ export function AppBarNav({
 function AppBarNavEntry({ item, ...entry }: EntryProps & { item: NavItem }) {
   if (isNavAction(item)) return <ActionEntry action={item} {...entry} />;
   if (isNavGroup(item)) {
-    const text = itemText(item, "AppBar");
     return (
       <NavFlyout
         group={item}
@@ -132,7 +131,7 @@ function AppBarNavEntry({ item, ...entry }: EntryProps & { item: NavItem }) {
         }
         body={
           <>
-            <ItemBody item={item} text={text} />
+            <ItemBody item={item} />
             <KitIcon
               name="expand"
               className="transition-transform duration-(--duration-fast) group-data-popup-open/app-bar-item:rotate-180 motion-reduce:transition-none"
@@ -146,18 +145,12 @@ function AppBarNavEntry({ item, ...entry }: EntryProps & { item: NavItem }) {
 }
 
 // Ícone opcional, rótulo (com a contagem no nome acessível) e a contagem visível.
-function ItemBody({
-  item,
-  text,
-}: {
-  item: { label: ReactNode; icon?: ReactNode; badge?: number };
-  text: string | undefined;
-}) {
+function ItemBody({ item }: { item: { label: ReactNode; icon?: ReactNode; badge?: number } }) {
   const count = visibleCount(item.badge);
   return (
     <>
       {item.icon != null && <IconSlot>{item.icon}</IconSlot>}
-      <NavItemLabel label={item.label} text={text} badge={item.badge} />
+      <NavItemLabel label={item.label} badge={item.badge} />
       {count !== undefined && <Count value={count} hidden />}
     </>
   );
@@ -172,7 +165,7 @@ function LinkEntry({ link, activeId, itemProps, itemClassName }: EntryProps & { 
   const element = renderNavLink(
     renderLink,
     link,
-    <ItemBody item={link} text={itemText(link, "AppBar")} />,
+    <ItemBody item={link} />,
     withItemProps(
       {
         "data-slot": "app-bar-nav-item",
@@ -199,7 +192,6 @@ function ActionEntry({ action, itemProps, itemClassName }: EntryProps & { action
   const disabled = Boolean(action.disabled);
   const reason = disabledReason(action.disabled);
   const state = { active: false, disabled };
-  const text = itemText(action, "AppBar");
   const props = withItemProps(
     {
       "data-slot": "app-bar-nav-item",
@@ -213,12 +205,7 @@ function ActionEntry({ action, itemProps, itemClassName }: EntryProps & { action
   );
   return (
     <ItemTip reason={reason} side="bottom">
-      <ActionButton
-        {...props}
-        action={action}
-        reason={reason}
-        body={<ItemBody item={action} text={text} />}
-      />
+      <ActionButton {...props} action={action} reason={reason} body={<ItemBody item={action} />} />
     </ItemTip>
   );
 }

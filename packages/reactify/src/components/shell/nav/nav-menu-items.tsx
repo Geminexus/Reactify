@@ -184,21 +184,10 @@ export interface MenuItemProps {
   where?: NavWhere;
 }
 
-export function ChildContent({
-  child,
-  where = "NavList",
-}: {
-  child: NavChildLink | NavAction | NavChildGroup;
-  where?: NavWhere;
-}) {
+export function ChildContent({ child }: { child: NavChildLink | NavAction | NavChildGroup }) {
   return (
     <>
-      <NavItemLabel
-        label={child.label}
-        text={itemText(child, where)}
-        badge={child.badge}
-        className={labelClass}
-      />
+      <NavItemLabel label={child.label} badge={child.badge} className={labelClass} />
       {visibleCount(child.badge) !== undefined && <Count value={child.badge ?? 0} hidden />}
     </>
   );
@@ -227,7 +216,7 @@ export function FlyoutLink({
   where = "NavList",
 }: MenuItemProps & { child: NavChildLink; level: 2 | 3 }) {
   const { linkRenderer: renderLink } = useKit();
-  const content = <ChildContent child={child} where={where} />;
+  const content = <ChildContent child={child} />;
   if (child.disabled) {
     return (
       <DisabledFlyoutItem
@@ -280,7 +269,7 @@ export function FlyoutAction({
   itemProps,
   where = "NavList",
 }: Omit<MenuItemProps, "activeId"> & { action: NavAction; level: 2 | 3 }) {
-  const content = <ChildContent child={action} where={where} />;
+  const content = <ChildContent child={action} />;
   if (action.disabled) {
     return (
       <DisabledFlyoutItem
@@ -345,7 +334,7 @@ export function FlyoutSubgroup({
   const active = groupContains(group, activeId);
   const disabled = Boolean(group.disabled);
   const state = { active, disabled };
-  const content = <ChildContent child={group} where={where} />;
+  const content = <ChildContent child={group} />;
   if (disabled) {
     return (
       <DisabledFlyoutItem

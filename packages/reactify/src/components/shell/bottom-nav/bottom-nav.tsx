@@ -87,14 +87,22 @@ export interface BottomNavProps extends Omit<ComponentProps<"nav">, "children">,
   label?: string;
   /** Classes por parte (`bottomNavParts`); somam às do kit. */
   classNames?: ClassNames<BottomNavPart>;
+  /**
+   * O botão "Mais", que abre a drawer `start` quando sobra item sem `mobile`.
+   * Padrão: `true`. Com `false`, a barra mostra só os itens `mobile`, para o
+   * app que dá outro caminho aos que sobram (um botão flutuante, uma tela).
+   */
+  more?: boolean;
 }
 
 // A coluna parte da largura do rótulo (`flex-auto`) e divide a sobra: o
 // rótulo longo (Entregas) leva mais que o curto (Mais), e cinco itens cabem
 // inteiros mesmo na tela de 360px. A largura do rótulo já reserva o negrito
 // (`BottomNavLabel`), então nada pula ao navegar. Só sem espaço nem para os
-// rótulos o texto quebra em até duas linhas (e só então corta com reticências);
-// o nome acessível segue inteiro. O rótulo segue a escala do breakpoint, mas
+// rótulos o texto quebra, entre palavras, em até duas linhas; a palavra que não
+// cabe na coluna corta com reticências, nunca no meio ("Favo…", não
+// "Favori/tos"). O rótulo curto (`shortLabel`) evita o corte; o nome acessível
+// segue o texto inteiro do rótulo. O rótulo segue a escala do breakpoint, mas
 // não cresce com o degrau de tamanho da pessoa (o teto é `--kit-scale-app`, sem
 // `--kit-size`: `large` e `x-large` não o aumentam, `small` ainda o reduz).
 // Medido em 390px com cinco rótulos: sem o teto, ou com um teto de 1,125 do
@@ -122,9 +130,11 @@ const disabledClass =
  * e sobrando item sem `mobile` (de qualquer tipo), o último botão "Mais" abre
  * a drawer. Item desabilitado fica focável, com o motivo na dica e na
  * descrição acessível. Fixa no fim da tela, respeitando a área segura. O
- * rótulo segue a escala do breakpoint, mas não cresce com o degrau de tamanho
- * da pessoa (`large` e `x-large` não o aumentam; `small` ainda o reduz), e
- * quebra em até duas linhas. O espaçamento da barra (margem, respiro lateral,
+ * rótulo (o `shortLabel` do item, quando há) segue a escala do breakpoint, mas
+ * não cresce com o degrau de tamanho da pessoa (`large` e `x-large` não o
+ * aumentam; `small` ainda o reduz), e quebra entre palavras em até duas
+ * linhas; a palavra que não cabe corta com reticências. Com `more={false}`, não
+ * há o "Mais". O espaçamento da barra (margem, respiro lateral,
  * vão e distância do fim da tela) segue a mesma regra.
  * `className` e `classNames` aceitam padrão pelo `KitDefaults`
  * (chave `BottomNav`).
@@ -140,6 +150,7 @@ export function BottomNav(allProps: BottomNavProps) {
     label,
     className,
     classNames,
+    more = true,
     ...rest
   } = useKitDefaults("BottomNav", allProps);
   const { messages, icons } = useKit();
@@ -157,7 +168,7 @@ export function BottomNav(allProps: BottomNavProps) {
   // Entra na barra todo item `mobile` (link, ação e grupo); o resto fica na drawer (o "Mais").
   const barItems = items.filter((item) => item.mobile === true);
   const hasLeftover = items.some((item) => item.mobile !== true);
-  const showMore = shell !== null && shell.hasStart && hasLeftover;
+  const showMore = more && shell !== null && shell.hasStart && hasLeftover;
   const entry = { activeId, classNames, itemProps };
 
   return (
@@ -204,17 +215,25 @@ function renderEntry(item: NavItem, entry: EntryProps): ReactElement {
   return <LinkEntry link={item} {...entry} />;
 }
 
-// O texto do rótulo (`textValue` quando o rótulo é um nó) e o ícone com o selo.
+// O ícone com o selo e o rótulo: o `shortLabel`, quando há; senão, o `label`
+// (com o `textValue` como texto, quando o rótulo é um nó).
 function ItemBody({
   item,
 }: {
-  item: { label: ReactNode; textValue?: string; icon?: ReactNode; badge?: number };
+  item: {
+    label: ReactNode;
+    textValue?: string;
+    shortLabel?: string;
+    icon?: ReactNode;
+    badge?: number;
+  };
 }) {
-  const text = textOf(item.label, item.textValue, "BottomNav");
+  const label = item.shortLabel ?? item.label;
+  const text = item.shortLabel ?? textOf(item.label, item.textValue, "BottomNav");
   return (
     <>
       <NavIconBadge icon={item.icon} label={text} badge={item.badge} />
-      <BottomNavLabel label={item.label} text={text} badge={item.badge} />
+      <BottomNavLabel label={label} text={text} badge={item.badge} />
     </>
   );
 }
@@ -346,7 +365,9 @@ function GroupEntry({ group, activeId, classNames, itemProps }: EntryProps & { g
  * O rótulo do item com a largura do negrito reservada: o `::after` repete o
  * texto (`data-label`) em negrito, invisível e empilhado na mesma célula da
  * grade, e dá a largura; o item ativo não cresce ao ganhar o negrito. O texto
- * fica uma vez só no DOM, e o conteúdo gerado oculto não entra no nome.
+ * fica uma vez só no DOM, e o conteúdo gerado oculto não entra no nome. Quebra
+ * só entre palavras (`wrap-normal`); a palavra mais larga que a coluna corta
+ * com reticências (`text-ellipsis` vale também dentro do `line-clamp`).
  */
 function BottomNavLabel({
   label,
@@ -364,9 +385,8 @@ function BottomNavLabel({
     >
       <NavItemLabel
         label={label}
-        text={text}
         badge={badge}
-        className="col-start-1 row-start-1 line-clamp-2 min-w-0 text-center wrap-anywhere"
+        className="col-start-1 row-start-1 line-clamp-2 min-w-0 text-center text-ellipsis wrap-normal"
       />
     </span>
   );

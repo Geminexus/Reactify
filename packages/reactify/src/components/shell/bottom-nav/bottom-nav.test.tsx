@@ -359,4 +359,75 @@ describe("BottomNav", () => {
     setup(<BottomNav itemProps={own} />, state);
     expect(screen.getAllByTestId("da-peca")).toHaveLength(2);
   });
+
+  it("com contagem, o texto do rótulo fica uma vez só no DOM e a contagem é sufixo", () => {
+    const withBadge: NavConfig = [
+      {
+        id: "main",
+        items: [{ id: "orders", label: "Pedidos", href: "/pedidos", mobile: true, badge: 3 }],
+      },
+    ];
+    setup(<BottomNav nav={withBadge} />, null);
+    const link = screen.getByRole("link", { name: "Pedidos, 3 pendentes" });
+    expect(link.textContent?.match(/Pedidos/g)).toHaveLength(1);
+  });
+
+  it("rótulo em nó com contagem leva a contagem ao nome mesmo sem textValue", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const nodeLabel: NavConfig = [
+      {
+        id: "main",
+        items: [
+          {
+            id: "orders",
+            label: <strong>Pedidos</strong>,
+            icon: <ShoppingCartIcon />,
+            href: "/pedidos",
+            mobile: true,
+            badge: 2,
+          },
+        ],
+      },
+    ];
+    setup(<BottomNav nav={nodeLabel} />, null);
+    expect(screen.getByRole("link", { name: "Pedidos, 2 pendentes" })).toBeInTheDocument();
+    error.mockRestore();
+  });
+
+  it("shortLabel troca o rótulo na barra, que também é o nome do item", () => {
+    const short: NavConfig = [
+      {
+        id: "main",
+        items: [
+          { id: "venues", label: "Onde cantar", shortLabel: "Onde", href: "/onde", mobile: true },
+          {
+            type: "action",
+            id: "scan",
+            label: "Escanear código",
+            shortLabel: "Escanear",
+            onSelect: () => {},
+            mobile: true,
+          },
+          {
+            id: "catalog",
+            label: "Cadastros gerais",
+            shortLabel: "Cadastros",
+            mobile: true,
+            children: [{ id: "products", label: "Produtos", href: "/produtos" }],
+          },
+        ],
+      },
+    ];
+    setup(<BottomNav nav={short} />, null);
+    expect(screen.getByRole("link", { name: "Onde" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Escanear" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Cadastros" })).toBeInTheDocument();
+    expect(screen.queryByText("Onde cantar")).not.toBeInTheDocument();
+  });
+
+  it("more={false} tira o Mais mesmo com item sobrando", () => {
+    setup(<BottomNav nav={nav} more={false} />, shellState());
+    expect(screen.queryByRole("button", { name: "Mais" })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("link")).toHaveLength(2);
+  });
 });

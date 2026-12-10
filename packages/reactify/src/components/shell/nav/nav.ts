@@ -17,8 +17,8 @@ interface NavItemBase {
   label: ReactNode;
   /**
    * O texto do rótulo quando ele é um nó: nome acessível no rail, dica,
-   * inicial (item sem ícone) e nome com contagem. Sem ele, um rótulo em nó
-   * gera `console.error` em dev.
+   * inicial (item sem ícone) e a largura do rótulo na `BottomNav`. Sem ele,
+   * um rótulo em nó gera `console.error` em dev, na peça que precisa do texto.
    */
   textValue?: string;
   /** Contagem de pendências (aprovações, falhas novas); `0` não aparece. */
@@ -48,6 +48,12 @@ export interface NavLink extends NavItemBase {
   target?: string;
   /** `true` põe o link na barra inferior do celular (`BottomNav`). */
   mobile?: boolean;
+  /**
+   * Rótulo curto da barra do celular (`BottomNav`), no lugar do `label`, que
+   * segue na drawer e no rail: "Onde" para "Onde cantar". Na barra, é também o
+   * nome acessível do item (o nome segue o texto que se vê).
+   */
+  shortLabel?: string;
   /** Efeito ao seguir o link (registro, fechar um painel); não cancela a navegação. */
   onSelect?: () => void;
 }
@@ -85,6 +91,8 @@ export interface NavGroup extends NavItemBase {
   icon?: ReactNode;
   /** `true` põe o grupo na barra inferior do celular, abrindo um menu com os filhos. */
   mobile?: boolean;
+  /** Rótulo curto na `BottomNav` (ver `NavLink.shortLabel`). */
+  shortLabel?: string;
   children: ReadonlyArray<NavChildItem>;
 }
 
@@ -98,6 +106,8 @@ export interface NavAction extends NavItemBase {
   icon?: ReactNode;
   /** `true` põe a ação na barra inferior do celular (`BottomNav`). */
   mobile?: boolean;
+  /** Rótulo curto na `BottomNav` (ver `NavLink.shortLabel`). */
+  shortLabel?: string;
   /** Chamado no clique e no Enter; não roda com o item desabilitado. */
   onSelect: () => void;
 }
