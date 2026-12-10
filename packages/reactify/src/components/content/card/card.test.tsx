@@ -147,6 +147,25 @@ describe("Card clicável e carregando", () => {
     expect(link).not.toContainElement(screen.getByRole("button", { name: "Favoritar" }));
   });
 
+  it("slotProps.progress chega à barra do loading, com o padrão do kit por baixo", () => {
+    render(
+      <Card
+        title="Entregas de hoje"
+        loading
+        slotProps={{ progress: { className: "slot-bar", classNames: { track: "slot-track" } } }}
+      >
+        42
+      </Card>,
+    );
+
+    const bar = screen.getByRole("progressbar", { name: "Carregando" });
+    expect(bar).toHaveClass("slot-bar", "gap-0");
+    expect(bar.querySelector("[data-slot=progress-track]")).toHaveClass(
+      "slot-track",
+      "rounded-none",
+    );
+  });
+
   it("loading marca aria-busy e expõe a barra nomeada", () => {
     const { rerender } = render(
       <Card title="Entregas de hoje" data-testid="raiz" loading>

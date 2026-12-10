@@ -23,8 +23,9 @@ import { cn } from "../../../lib/utils";
 /**
  * As partes do Markdown, uma por elemento desenhado. `codeBlock` é o bloco
  * cercado (o `CodeBlock` do kit); `code` é só o código em linha;
- * `taskCheckbox` é a caixa da lista de tarefas; `tableFrame` é a moldura que
- * rola em volta da tabela (sem slot: o slot `table` a embrulha).
+ * `taskCheckbox` é a caixa da lista de tarefas; `tableBorder` é o fio de
+ * fora da tabela e `tableFrame`, a moldura que rola dentro dele (sem slot: o
+ * slot `table` embrulha os dois).
  */
 export const markdownParts = [
   "h1",
@@ -46,6 +47,7 @@ export const markdownParts = [
   "code",
   "codeBlock",
   "table",
+  "tableBorder",
   "tableFrame",
   "thead",
   "tr",
@@ -152,7 +154,8 @@ export interface MarkdownProps
   /**
    * Classes por elemento (`MarkdownPart`), somadas às do padrão. Em
    * `codeBlock`, viram o `className` do `CodeBlock`; em `table`, vão na
-   * `<table>`, e em `tableFrame`, na moldura com rolagem que a envolve; a
+   * `<table>`, em `tableFrame`, na moldura com rolagem que a envolve e em
+   * `tableBorder`, no fio de fora; a
    * imagem de fora, que vira link, recebe as de `a`.
    */
   classNames?: ClassNames<MarkdownPart>;
