@@ -2,6 +2,8 @@ import {
   CONTRAST_PAIRS,
   compositeOver,
   contrastRatio,
+  hueDistance,
+  toOklch,
   type ContrastPair,
   type KitThemeToken,
 } from "./contrast";
@@ -70,6 +72,10 @@ export const kitThemeValues: { light: KitThemeValues; dark: KitThemeValues } = {
     "state-success-solid-foreground": "oklch(1 0 0)",
     "state-danger-solid": "oklch(0.52 0.18 32)",
     "state-danger-solid-foreground": "oklch(1 0 0)",
+    link: "oklch(0.25 0.07 262)",
+    "text-highlight": "oklch(0.92 0.06 255.42)",
+    "text-highlight-foreground": "oklch(0.25 0.07 262)",
+    "brand-accent-foreground": "oklch(0.5 0.1 184)",
   },
   dark: {
     background: "oklch(0.19 0.035 258)",
@@ -119,6 +125,10 @@ export const kitThemeValues: { light: KitThemeValues; dark: KitThemeValues } = {
     "state-success-solid-foreground": "oklch(0.165 0.004 60)",
     "state-danger-solid": "oklch(0.74 0.14 38)",
     "state-danger-solid-foreground": "oklch(0.165 0.004 60)",
+    link: "oklch(0.96 0.012 240)",
+    "text-highlight": "oklch(0.36 0.08 255.42)",
+    "text-highlight-foreground": "oklch(0.96 0.012 240)",
+    "brand-accent-foreground": "oklch(0.82 0.12 184)",
   },
 };
 
@@ -162,5 +172,57 @@ export function checkThemeContrast(
       : solidBg;
     const ratio = contrastRatio(read(pair.fg), bg);
     return ratio < pair.min ? [{ pair, ratio }] : [];
+  });
+}
+
+/** Matiz da marca perto de um token que não pode lembrar ação. */
+export interface ThemeHueCollision {
+  token: "destructive" | "state-progress";
+  brandHue: number;
+  tokenHue: number;
+  /** Distância no círculo de matiz, em graus, com uma casa decimal. */
+  distance: number;
+}
+
+// Distância mínima de cada token à marca. O erro (tijolo) tem 25°; o
+// andamento, 30°, a mesma folga que o `tokens.css` garante ao derivá-lo.
+const HUE_GUARDS = [
+  { token: "destructive", min: 25 },
+  { token: "state-progress", min: 30 },
+] as const;
+
+// Abaixo deste croma a marca é quase cinza: não tem matiz que se confunda.
+const SATURATED_BRAND_CHROMA = 0.08;
+
+const oneDecimal = (value: number) => Math.round(value * 10) / 10;
+
+/**
+ * Confere a distância de matiz entre a marca e o erro (`destructive`, mínimo
+ * de 25°) e o andamento (`state-progress`, mínimo de 30°), com a marca
+ * saturada (croma ≥ 0,08; marca quase cinza não colide). Lista vazia é tema
+ * sem colisão. A distância sai com uma casa decimal, e é ela que se compara.
+ *
+ * Os valores aceitam hex, `rgb()` e `oklch()`; outra notação falha explícito
+ * com o nome do token.
+ *
+ * @example
+ * checkThemeHues({ ...kitThemeValues.light, brand: "#e11d48" }); // [{ token: "destructive", … }]
+ */
+export function checkThemeHues(
+  values: Pick<KitThemeValues, "brand" | "destructive" | "state-progress">,
+): ThemeHueCollision[] {
+  const read = (token: "brand" | (typeof HUE_GUARDS)[number]["token"]) => {
+    const color = toOklch(values[token]);
+    if (!color) throw new Error(`Matiz de --${token} ilegível: ${values[token]}`);
+    return color;
+  };
+  const brand = read("brand");
+  if (brand.c < SATURATED_BRAND_CHROMA) return [];
+  return HUE_GUARDS.flatMap(({ token, min }) => {
+    const tokenHue = read(token).h;
+    const distance = oneDecimal(hueDistance(brand.h, tokenHue));
+    return distance < min
+      ? [{ token, brandHue: oneDecimal(brand.h), tokenHue: oneDecimal(tokenHue), distance }]
+      : [];
   });
 }
