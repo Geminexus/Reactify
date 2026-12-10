@@ -295,10 +295,7 @@ export function SearchFieldRenderer({
             })}
             onKeyDown={onKeyDown}
             onFocus={panel.onFocus}
-            onBlur={() => {
-              panel.onBlur(open);
-              onBlur();
-            }}
+            onBlur={() => (panel.onBlur(open), onBlur())}
           />
           <SearchPopup
             config={config}
