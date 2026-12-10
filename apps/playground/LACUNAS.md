@@ -124,12 +124,16 @@ genérica proposta. A ordem segue o impacto nas 19 pranchas.
      `useControllableState`), com `data-pressed` em `buttonStates` e
      `pressedIcon`.
 
-10. **`global.rounded: "full"` arredonda a caixa do checkbox.**
+10. **A escala do raio deixa a caixa do checkbox redonda.**
     - Tela: Administração (permissões de Papéis e Concessões).
-    - Kit: o padrão do app para pílulas vira círculo na caixa de marcar, e o
-      checkbox fica igual a um rádio.
-    - Porta: a caixa do checkbox limita o raio (no máximo `md`) ou ignora o
-      `rounded` global; o raio próprio fica em `KitDefaults.CheckboxField`.
+    - Causa: o checkbox usa `rounded-xs` fixo e não lê o `rounded` global.
+      Mas o `--radius-xs` cresce com `--kit-radius-factor`: com `radius: "lg"`
+      no `createKit` (fator 1,5), o raio dá 9 px (cerca de 9,6 px no celular,
+      com a escala). Numa caixa de 16 px, isso passa da metade do lado, e a
+      caixa vira um círculo, igual a um rádio.
+    - Porta: o raio da caixa de marcar não segue o fator do raio, ou tem um
+      teto proporcional ao lado (`min(var(--radius-xs), 25%)`), para a forma
+      do controle não mudar de sentido com o tema.
 
 11. **Falta "marcar todas" no grupo de checkbox.**
     - Tela: Administração (cada grupo de permissões).
@@ -139,15 +143,7 @@ genérica proposta. A ordem segue o impacto nas 19 pranchas.
     - Porta: `selectAll` (rótulo) no `CheckboxField` em grupo, com o estado
       misto (`aria-checked="mixed"`).
 
-12. **Largura da `Drawer` `end`.**
-    - Tela: Lista (detalhe da música no desktop).
-    - Canvas: painel de cerca de 360 px.
-    - Kit: a `Drawer` `end` usa a largura da navegação, e o cabeçalho do
-      cartão do código quebra ("Código · RAF" em duas linhas).
-    - Porta: `width` na `Drawer` (token ou valor CSS), com padrão por
-      `KitDefaults.Drawer`.
-
-13. **Par rótulo/valor em texto.**
+12. **Par rótulo/valor em texto.**
     - Telas: Sala (Máquina, Na sala agora) e Administração (Situação, Último
       acesso).
     - Canvas: lista de pares chave/valor.
@@ -156,7 +152,7 @@ genérica proposta. A ordem segue o impacto nas 19 pranchas.
     - Porta: peça `DescriptionList` (`items: { label, value }[]`, em linha ou
       em coluna por breakpoint).
 
-14. **Amostra de cor pura.**
+13. **Amostra de cor pura.**
     - Tela: Administração, Aparência (cor da marca).
     - Canvas: botões redondos na cor exata.
     - Kit: o `Avatar` com `color` usa a superfície `tonal` (cor apagada sobre
@@ -165,7 +161,7 @@ genérica proposta. A ordem segue o impacto nas 19 pranchas.
     - Porta: `color` por item no `ChipGroup` (o ponto na cor exata), ou
       `variant="flat"` no `Avatar`.
 
-15. **A primária da `Page` não abre um `Dialog`.**
+14. **A primária da `Page` não abre um `Dialog`.**
     - Tela: Administração, Clientes ("Nova casa").
     - Kit: `primaryAction` é `ActionConfig` (`onSelect` ou `href`). O
       diálogo fica controlado no app (`open` e `onOpenChange`), sem o
@@ -174,6 +170,13 @@ genérica proposta. A ordem segue o impacto nas 19 pranchas.
       própria ação, como o `confirm`.
 
 ## Baixo impacto
+
+15. **A `Drawer` `end` não tem largura própria.** Tela: Lista (detalhe da
+    música no desktop, painel de cerca de 360 px no canvas). O token
+    `--drawer-width` (16rem) já existe, mas vale para as duas drawers: no tema,
+    ele alarga também a navegação. A prova ficou nos 16rem (o cabeçalho do
+    cartão do código quebra em duas linhas). Porta: `--drawer-end-width`, ou
+    `width` na `Drawer`.
 
 16. **A `AppBar` do celular esconde a marca com o botão de menu.**
     Tela: Administração. Em 390 aparecem só o menu e o "Voltar ao app"; o
