@@ -942,3 +942,53 @@ describe("Button com estado nas classes e nos data-*", () => {
     expect(button).toHaveAttribute("data-success");
   });
 });
+
+describe("Button de alternância", () => {
+  it("defaultPressed alterna no clique: aria-pressed, data-pressed e onPressedChange", async () => {
+    const onPressedChange = vi.fn();
+    render(
+      <Button defaultPressed={false} onPressedChange={onPressedChange}>
+        Seguir pedido
+      </Button>,
+    );
+    const button = screen.getByRole("button", { name: "Seguir pedido" });
+    expect(button).toHaveAttribute("aria-pressed", "false");
+    expect(button).not.toHaveAttribute("data-pressed");
+
+    await userEvent.click(button);
+    expect(button).toHaveAttribute("aria-pressed", "true");
+    expect(button).toHaveAttribute("data-pressed");
+    expect(onPressedChange).toHaveBeenLastCalledWith(true);
+  });
+
+  it("controlado, o clique só pede a troca: o estado segue o pressed", async () => {
+    const onPressedChange = vi.fn();
+    render(
+      <Button pressed={false} onPressedChange={onPressedChange}>
+        Seguir pedido
+      </Button>,
+    );
+    const button = screen.getByRole("button", { name: "Seguir pedido" });
+    await userEvent.click(button);
+    expect(onPressedChange).toHaveBeenCalledWith(true);
+    expect(button).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("pressedIcon toma o lugar do ícone no botão só de ícone marcado", async () => {
+    render(
+      <Button
+        size="icon"
+        variant="text"
+        aria-label="Favoritar produto"
+        defaultPressed={false}
+        pressedIcon={<CheckIcon data-testid="marcado" aria-hidden />}
+      >
+        <SaveIcon data-testid="desmarcado" aria-hidden />
+      </Button>,
+    );
+    expect(screen.getByTestId("desmarcado")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Favoritar produto" }));
+    expect(screen.getByTestId("marcado")).toBeInTheDocument();
+    expect(screen.queryByTestId("desmarcado")).not.toBeInTheDocument();
+  });
+});

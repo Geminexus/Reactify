@@ -17,6 +17,8 @@ import { mergeSlotProps } from "../../../lib/customization";
 import { cn } from "../../../lib/utils";
 import { useKit } from "../../../lib/kit-provider";
 import { useKitDefaults } from "../../../lib/kit-defaults";
+import { useControllableState } from "../../../lib/use-controllable-state";
+import type { KitVariant } from "../../../foundations/vocabulary";
 import { DEFAULT_SUCCESS_MS } from "../../../lib/timing-defaults";
 import { KitIcon } from "../../../lib/kit-icon";
 import type { ResponsiveTables } from "../../../lib/responsive-classes";
@@ -445,4 +447,58 @@ export function LoadingContent({
       />
     </>
   );
+}
+
+/**
+ * A alternância do `Button` (`pressed`, `defaultPressed`, `onPressedChange`),
+ * pelo `useControllableState`. `toggle` diz se o botão alterna (alguma das
+ * três veio); `pressed` é o estado em vigor (`false` fora da alternância) e
+ * `flip` pede a troca.
+ */
+export function usePressed(
+  value: boolean | undefined,
+  defaultValue: boolean | undefined,
+  onChange: ((pressed: boolean) => void) | undefined,
+): { toggle: boolean; pressed: boolean; flip: () => void } {
+  const toggle = value !== undefined || defaultValue !== undefined || onChange !== undefined;
+  const [pressed, setPressed] = useControllableState({
+    value,
+    defaultValue: defaultValue ?? false,
+    onChange,
+    name: "Button.pressed",
+  });
+  return {
+    toggle,
+    pressed: toggle && pressed,
+    flip: () => {
+      if (toggle) setPressed(!pressed);
+    },
+  };
+}
+
+// A superfície do botão de alternância marcado: um degrau acima do estilo
+// dado (`outlined` e `text` ganham o fundo `tonal`; o `tonal`, o `flat`). O
+// `flat` já é o topo e o `plain` é texto: ficam, e o `pressedIcon` marca.
+export const pressedVariant: Record<KitVariant, KitVariant> = {
+  outlined: "tonal",
+  text: "tonal",
+  tonal: "flat",
+  flat: "flat",
+  plain: "plain",
+};
+
+// Os ícones e o conteúdo com o `pressedIcon` no lugar (marcado): o do início,
+// ou o do fim sem ele; no `icon` sem os dois, o conteúdo; sem ícone, entra
+// antes do rótulo.
+export function pressedIcons(
+  pressedIcon: ReactNode,
+  size: ButtonSizeName,
+  base: { prependIcon: ReactNode; appendIcon: ReactNode; children: ReactNode },
+): { prependIcon: ReactNode; appendIcon: ReactNode; children: ReactNode } {
+  if (pressedIcon == null) return base;
+  if (base.prependIcon == null && base.appendIcon != null) {
+    return { ...base, appendIcon: pressedIcon };
+  }
+  if (base.prependIcon == null && size === "icon") return { ...base, children: pressedIcon };
+  return { ...base, prependIcon: pressedIcon };
 }

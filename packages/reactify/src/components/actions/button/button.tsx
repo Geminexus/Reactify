@@ -14,7 +14,10 @@ import {
   ButtonSiblings,
   buttonSizeTables,
   LoadingContent,
+  pressedIcons,
+  pressedVariant,
   SuccessLayers,
+  usePressed,
   useSuccessVisible,
   type ReasonTooltipProps,
 } from "./button-parts";
@@ -154,6 +157,11 @@ export const buttonStates = [
   { part: "root", attr: "data-success", when: "O sucesso à vista (`success`)." },
   {
     part: "root",
+    attr: "data-pressed",
+    when: "Botão de alternância marcado (`pressed` ou `defaultPressed`); o `aria-pressed` diz o mesmo.",
+  },
+  {
+    part: "root",
     attr: "data-disabled",
     when: "Bloqueado: `disabled` (com ou sem motivo) ou carregando.",
   },
@@ -177,6 +185,8 @@ export interface ButtonClassState {
   loading: boolean;
   success: boolean;
   disabled: boolean;
+  /** Botão de alternância marcado (`data-pressed`); `false` fora da alternância. */
+  pressed: boolean;
 }
 
 /** As subpeças do kit que o Button desenha, para o `slotProps`. */
@@ -329,6 +339,29 @@ interface ButtonElementProps
   /** Conteúdo do botão: o rótulo. */
   children?: ReactNode;
   href?: undefined;
+  /**
+   * Botão de alternância (favoritar, seguir, silenciar), controlado: marcado
+   * ou não. Com `pressed`, `defaultPressed` ou `onPressedChange`, o botão ganha
+   * `aria-pressed` e `data-pressed` e o clique alterna o estado (o `onClick`
+   * roda antes; `event.preventDefault()` nele não alterna). Marcado, o
+   * `outlined` e o `text` ganham o fundo `tonal` da cor, e o `tonal`, o
+   * `flat`; o `flat` e o `plain` ficam como estão (use o `pressedIcon`). O
+   * rótulo não muda: o estado sai do `aria-pressed`.
+   *
+   * @example
+   * <Button size="icon" variant="text" aria-label="Favoritar" defaultPressed={false} pressedIcon={<HeartIcon fill="currentColor" aria-hidden />}><HeartIcon aria-hidden /></Button>
+   */
+  pressed?: boolean;
+  /** Estado inicial da alternância, sem controlar. Ver `pressed`. */
+  defaultPressed?: boolean;
+  /** Chamado a cada alternância pedida, com o estado novo. */
+  onPressedChange?: (pressed: boolean) => void;
+  /**
+   * O ícone do estado marcado (o coração cheio): toma o lugar do
+   * `prependIcon` (ou, sem ele, do `appendIcon`; no `size="icon"` sem os
+   * dois, do conteúdo). Sem ícone nenhum, entra antes do rótulo.
+   */
+  pressedIcon?: ReactNode;
 }
 
 /**
@@ -361,6 +394,11 @@ interface ButtonAnchorProps
   rel?: string;
   /** Ref do `<a>` (do `<button>` desabilitado, quando volta a ser botão). */
   ref?: Ref<HTMLAnchorElement>;
+  /** Link não alterna: a alternância (`pressed`) é só do `<button>`. */
+  pressed?: never;
+  defaultPressed?: never;
+  onPressedChange?: never;
+  pressedIcon?: never;
 }
 
 /**
@@ -381,7 +419,8 @@ type ButtonAnyProps = ButtonOwnProps &
   Omit<ButtonPrimitive.Props, "className" | "color" | "disabled"> & {
     size?: Responsive<ButtonSizeName>;
     href?: string;
-  } & Pick<ComponentProps<"a">, AnchorOnlyProp>;
+  } & Pick<ComponentProps<"a">, AnchorOnlyProp> &
+  Pick<ButtonElementProps, "pressed" | "defaultPressed" | "onPressedChange" | "pressedIcon">;
 
 // As props só de `<a>`: vão ao `linkRenderer` e nunca ao `<button>` (o link
 // desabilitado ou carregando volta a ser botão).
@@ -446,6 +485,11 @@ export function Button(publicProps: ButtonProps | ButtonLinkProps) {
     render,
     nativeButton,
     onKeyUp,
+    onClick,
+    pressed: pressedProp,
+    defaultPressed,
+    onPressedChange,
+    pressedIcon,
     "aria-describedby": describedBy,
     ...props
   } = defaults;
@@ -466,7 +510,13 @@ export function Button(publicProps: ButtonProps | ButtonLinkProps) {
   }
   const disabled = Boolean(disabledValue);
   const reason = disabledReasonText(disabledValue);
-  const state: ButtonClassState = { loading, success: showSuccess, disabled };
+  const { toggle, pressed, flip } = usePressed(pressedProp, defaultPressed, onPressedChange);
+  const icons = pressedIcons(pressed ? pressedIcon : undefined, size.fixed, {
+    prependIcon,
+    appendIcon,
+    children,
+  });
+  const state: ButtonClassState = { loading, success: showSuccess, disabled, pressed };
   // Link só habilitado e parado: desabilitado ou carregando, o botão não navega.
   const asLink = href !== undefined && render === undefined && !disabled && !loading;
   const savedLabel = successLabel ?? messages.saved;
@@ -482,18 +532,18 @@ export function Button(publicProps: ButtonProps | ButtonLinkProps) {
   const content = (
     <ButtonContent
       collapsed={size.collapsed}
-      prependIcon={prependIcon}
-      appendIcon={appendIcon}
+      prependIcon={icons.prependIcon}
+      appendIcon={icons.appendIcon}
       classNames={classNames}
       state={state}
       spinner={loading && !borderLoading}
       inline={variant === "text" || variant === "plain"}
     >
-      {children}
+      {icons.children}
     </ButtonContent>
   );
   const look = buttonStyle({
-    variant,
+    variant: pressed ? pressedVariant[variant] : variant,
     color,
     size: size.fixed,
     sizeClassName: size.className,
@@ -506,6 +556,8 @@ export function Button(publicProps: ButtonProps | ButtonLinkProps) {
       data-color={color}
       data-loading={loading || undefined}
       data-success={showSuccess || undefined}
+      data-pressed={pressed || undefined}
+      aria-pressed={toggle ? pressed : undefined}
       aria-busy={loading || undefined}
       aria-describedby={
         [describedBy, reason === undefined ? undefined : reasonId].filter(Boolean).join(" ") ||
@@ -516,6 +568,10 @@ export function Button(publicProps: ButtonProps | ButtonLinkProps) {
       // Com motivo, também: o tooltip abre no teclado e no mouse.
       focusableWhenDisabled={loading || reason !== undefined || focusableWhenDisabled}
       nativeButton={asLink ? false : nativeButton}
+      onClick={(event) => {
+        onClick?.(event);
+        if (!event.defaultPrevented) flip();
+      }}
       onKeyUp={(event) => {
         onKeyUp?.(event);
         // Com `nativeButton={false}` o Base UI clica no Space; link nativo só

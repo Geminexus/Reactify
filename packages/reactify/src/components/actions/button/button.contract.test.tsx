@@ -28,6 +28,7 @@ describePieceContract({
     () => <Button success>Salvar</Button>,
     () => <Button disabled="Sem estoque">Vender</Button>,
     () => <Button href="/pedidos">Pedidos</Button>,
+    () => <Button defaultPressed>Seguir pedido</Button>,
     () => (
       <Button loading loadingVariant="border" rounded="full">
         Enviar
