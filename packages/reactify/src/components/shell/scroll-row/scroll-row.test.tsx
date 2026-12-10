@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 
 import { ScrollRow, ScrollRowItem, type ScrollRowItemProps } from "./scroll-row";
+import { Container } from "../row/row";
+import { Page } from "../page/page";
 
 /** Largura visível da viewport; o conteúdo tem 1000px. */
 const VIEW = 400;
@@ -514,5 +516,34 @@ describe("ScrollRow", () => {
       );
       expect(spy).toHaveBeenCalledWith(expect.stringContaining("`lg`"));
     });
+  });
+});
+
+describe("ScrollRow bleed dentro das calhas", () => {
+  it("a Page e o Container definem --page-gutter e a viewport com bleed o lê", () => {
+    const { container } = render(
+      <>
+        <Page>
+          <ScrollRow label="A" bleed>
+            <span>1</span>
+          </ScrollRow>
+        </Page>
+        <Container>
+          <ScrollRow label="B" bleed>
+            <span>2</span>
+          </ScrollRow>
+        </Container>
+      </>,
+    );
+    const hosts = [
+      container.querySelector('[data-slot="page"]'),
+      container.querySelector('[data-slot="container"]'),
+    ];
+    for (const host of hosts) {
+      expect(host?.className).toContain("[--page-gutter:");
+      const viewport = host?.querySelector('[data-slot="scroll-row-viewport"]');
+      expect(viewport?.className).toContain("-mx-[var(--page-gutter,0px)]");
+      expect(viewport?.className).toContain("px-[var(--page-gutter,0px)]");
+    }
   });
 });
