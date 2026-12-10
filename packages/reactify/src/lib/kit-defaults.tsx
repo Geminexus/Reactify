@@ -215,7 +215,7 @@ const valueKeys: ValueKeys = {
   TableFilters: { collapse: false, fieldColumns: false },
   Tabs: { variant: false, keepMounted: false, direction: false, align: false },
   Timing: { debounce: false, success: false },
-  Toast: { headingLevel: false },
+  Toast: { headingLevel: false, actionPlacement: false },
   Tooltip: { delay: false, align: false },
   TruncatedText: {},
 };
