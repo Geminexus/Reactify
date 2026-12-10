@@ -5,6 +5,7 @@ import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
 import formatos from "../../../examples/metric/formatos.example.tsx?raw";
 import linkECarregando from "../../../examples/metric/link-e-carregando.example.tsx?raw";
 import painelDeVendas from "../../../examples/metric/painel-de-vendas.example.tsx?raw";
+import rotuloPlural from "../../../examples/metric/rotulo-plural.example.tsx?raw";
 import variacao from "../../../examples/metric/variacao.example.tsx?raw";
 
 const revenueDelta = {
@@ -103,6 +104,11 @@ export default defineComponentDoc({
         title: "Variação",
         text: "`delta` compara com o período anterior. `goodWhen` diz qual direção é boa: pedidos melhoram para cima e tempo de atendimento, para baixo; sem ele, o selo fica neutro. A seta e o sinal acompanham a cor, e o leitor de tela ouve aumento ou queda.",
         example: exampleRef("metric-variacao", { "variacao.tsx": variacao }, "wide"),
+      },
+      {
+        title: "Rótulo no plural",
+        text: "O `label` aceita as formas do plural, escolhidas pelo `value`: `one` para 1 e `other` para o resto. Em pt-BR o 0 cai em `one`; passe a chave `0` quando o zero pode aparecer. Sem valor ou carregando, vale `other`. Sem `#`: o número já aparece como valor.",
+        example: exampleRef("metric-rotulo-plural", { "rotulo-plural.tsx": rotuloPlural }, "wide"),
       },
       {
         title: "Link e carregando",

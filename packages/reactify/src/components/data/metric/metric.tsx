@@ -1,6 +1,7 @@
-import { Fragment, type ComponentPropsWithRef, type ReactNode } from "react";
+import { Fragment, isValidElement, type ComponentPropsWithRef, type ReactNode } from "react";
 
-import { splitAtSpaces, type NumberFormat } from "../../../lib/format";
+import { splitAtSpaces, type NumberFormat, type PluralForms } from "../../../lib/format";
+import { warnOnce } from "../../../lib/dev-warning";
 import { cn } from "../../../lib/utils";
 import {
   mergeSlotProps,
@@ -44,9 +45,12 @@ export interface MetricOwnProps extends KitCommonProps {
   /**
    * O que o número mede ("Receita no mês", "Pedidos em aberto"). Aceita um nó
    * (com selo, ênfase); então passe `textValue`, que dá o nome do link e do
-   * carregando.
+   * carregando. Aceita também as formas do plural (`PluralForms`), escolhidas
+   * pelo `value`: `{ one: "pedido em aberto", other: "pedidos em aberto" }`.
+   * Nas formas, sem `#` (o número já é o valor); sem valor ou carregando,
+   * vale `other`. Em pt-BR, passe a chave `0` se o zero pode aparecer.
    */
-  label: ReactNode;
+  label: ReactNode | PluralForms;
   /** O texto do `label` quando ele não é texto; o nome acessível do link e do carregando. */
   textValue?: string;
   /**
@@ -150,7 +154,7 @@ const stretchedLink =
  */
 export function Metric(allProps: MetricProps) {
   const {
-    label,
+    label: labelProp,
     textValue,
     value,
     format = "integer",
@@ -164,8 +168,12 @@ export function Metric(allProps: MetricProps) {
     slotProps,
     ...rest
   } = useKitDefaults("Metric", allProps);
-  const { formatNumber } = useFormat();
+  const { formatNumber, formatPlural } = useFormat();
   const { messages, linkRenderer: renderLink } = useKit();
+  // Com as formas do plural, o rótulo é o texto da forma escolhida pelo valor.
+  const label: ReactNode = isPluralForms(labelProp)
+    ? pluralLabel(labelProp, loading ? undefined : value, formatPlural)
+    : labelProp;
   const name = textOf(label, textValue, "Metric");
   const text = formatNumber(format, value, { fractionDigits });
   const deltaFormat = delta?.format ?? format;
@@ -253,6 +261,33 @@ export function Metric(allProps: MetricProps) {
       </dd>
     </dl>
   );
+}
+
+// Objeto simples com `other`: nem elemento, nem lista, nem iterável.
+function isPluralForms(label: unknown): label is PluralForms {
+  return (
+    typeof label === "object" &&
+    label !== null &&
+    !Array.isArray(label) &&
+    !isValidElement(label) &&
+    !(Symbol.iterator in label) &&
+    typeof (label as { other?: unknown }).other === "string"
+  );
+}
+
+function pluralLabel(
+  forms: PluralForms,
+  value: number | null | undefined,
+  formatPlural: (count: number, forms: PluralForms) => string,
+): string {
+  if (Object.values(forms).some((form) => typeof form === "string" && form.includes("#"))) {
+    warnOnce(
+      "Metric: forma do plural com `#` repete o número, que já aparece como valor; tire o `#`.",
+    );
+  }
+  return typeof value === "number" && Number.isFinite(value)
+    ? formatPlural(value, forms)
+    : forms.other;
 }
 
 /**
