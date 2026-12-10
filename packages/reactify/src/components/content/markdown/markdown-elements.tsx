@@ -28,6 +28,7 @@ import {
 } from "../../../lib/customization";
 import { useKit, type LinkRenderer } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
+import { inheritTextClass } from "../../../lib/role-family";
 
 // O shiki só carrega quando aparece o primeiro bloco de código: a maioria das
 // respostas não tem código, e o motor de destaque não entra no pacote da tela.
@@ -255,7 +256,7 @@ function MarkdownParagraph({ children, node }: ElementProps) {
     task ? (
       <label className={cn("flex items-start gap-2 text-pretty", classNames?.p)}>{children}</label>
     ) : (
-      <p className={cn("text-pretty", classNames?.p)}>{children}</p>
+      <p className={cn("text-pretty", inheritTextClass, classNames?.p)}>{children}</p>
     ),
   );
 }

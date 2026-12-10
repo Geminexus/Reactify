@@ -15,8 +15,8 @@
  *   herda. Nada muda.
  * - Utilitário vence: `uppercase`, `normal-case`, `font-mono` e afins estão na
  *   camada `utilities`.
- * - O papel vence o elemento: o seletor de atributo (0,1,0) ganha das regras
- *   `:where(h2)` da camada base opcional (`styles/base.css`).
+ * - O papel vence o elemento: a camada base opcional (`styles/base.css`)
+ *   pula o `h1`–`h3`, o `p` e o `small` que têm um papel na classe.
  * - Responsivo, com um limite: `[class*=":text-heading"]` pega o papel por
  *   breakpoint (`md:text-heading`), e a família e a caixa valem então em toda
  *   largura. O papel posto num descendente (`[&_code]:text-code`,

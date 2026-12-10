@@ -13,3 +13,10 @@ export const codeFamilyClass = "font-[family-name:var(--text-code--font-family,v
 /** Família do papel `label`: `--text-label--font-family`, senão a sans. */
 export const labelFamilyClass =
   "font-[family-name:var(--text-label--font-family,var(--font-sans))]";
+
+/**
+ * O parágrafo de dentro de uma peça, sem papel próprio, no tamanho e na
+ * entrelinha da peça. A camada base opcional (`styles/base.css`) põe o `p` sem
+ * papel no `body`; esta classe o devolve à herança.
+ */
+export const inheritTextClass = "[font-size:inherit] [line-height:inherit]";

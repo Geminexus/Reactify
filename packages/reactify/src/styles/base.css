@@ -7,17 +7,30 @@
  * seletores têm a mesma especificidade ou mais, e a ordem de fonte desempata a
  * favor do `base.css`, importado depois.
  *
- * - Especificidade baixa, na camada `base`: a classe do app e o papel de uma
- *   peça do kit vencem. As peças do kit não mudam.
+ * - Camada `base`: a classe do app (camada `utilities`) vence.
+ * - `h1`–`h3`, `p` e `small` com um papel tipográfico na classe
+ *   (`text-title`, `md:text-heading`…) ficam de fora: o papel é o estilo
+ *   todo, e o título de uma peça do kit (o `h2` do `Dialog`, do `Card`) não
+ *   herda a família nem o tracking do elemento. As peças do kit não mudam;
+ *   o texto de dentro de uma peça sem papel segue o tamanho dela.
  * - Sem cor no `p` e no `small`: a tinta apagada falha AA sobre o fundo de
  *   estado; quem quer o texto secundário põe `text-muted-foreground`.
- * - O elemento com um papel sem peso (`h2.text-meta`) fica com o peso do
- *   elemento.
  * - `mark` é destaque visual: o que importa ao leitor de tela vai em palavras.
  *   No modo de cores forçadas, o sistema troca o fundo.
  */
 @layer base {
-  h1 {
+  h1:not(
+    [class*="text-display"],
+    [class*="text-heading"],
+    [class*="text-title"],
+    [class*="text-body"],
+    [class*="text-ui"],
+    [class*="text-meta"],
+    [class*="text-caption"],
+    [class*="text-label"],
+    [class*="text-count"],
+    [class*="text-code"]
+  ) {
     font-family: var(--text-display--font-family, var(--font-display));
     font-size: var(--text-display);
     line-height: var(--text-display--line-height);
@@ -26,7 +39,18 @@
     text-transform: var(--text-display--text-transform);
     text-wrap: balance;
   }
-  h2 {
+  h2:not(
+    [class*="text-display"],
+    [class*="text-heading"],
+    [class*="text-title"],
+    [class*="text-body"],
+    [class*="text-ui"],
+    [class*="text-meta"],
+    [class*="text-caption"],
+    [class*="text-label"],
+    [class*="text-count"],
+    [class*="text-code"]
+  ) {
     font-family: var(--text-heading--font-family, var(--font-display));
     font-size: var(--text-heading);
     line-height: var(--text-heading--line-height);
@@ -35,20 +59,53 @@
     text-transform: var(--text-heading--text-transform);
     text-wrap: balance;
   }
-  h3 {
+  h3:not(
+    [class*="text-display"],
+    [class*="text-heading"],
+    [class*="text-title"],
+    [class*="text-body"],
+    [class*="text-ui"],
+    [class*="text-meta"],
+    [class*="text-caption"],
+    [class*="text-label"],
+    [class*="text-count"],
+    [class*="text-code"]
+  ) {
     font-size: var(--text-title);
     line-height: var(--text-title--line-height);
     font-weight: var(--text-title--font-weight);
     text-transform: var(--text-title--text-transform);
     text-wrap: balance;
   }
-  p {
+  p:not(
+    [class*="text-display"],
+    [class*="text-heading"],
+    [class*="text-title"],
+    [class*="text-body"],
+    [class*="text-ui"],
+    [class*="text-meta"],
+    [class*="text-caption"],
+    [class*="text-label"],
+    [class*="text-count"],
+    [class*="text-code"]
+  ) {
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
     text-transform: var(--text-body--text-transform);
     text-wrap: pretty;
   }
-  small {
+  small:not(
+    [class*="text-display"],
+    [class*="text-heading"],
+    [class*="text-title"],
+    [class*="text-body"],
+    [class*="text-ui"],
+    [class*="text-meta"],
+    [class*="text-caption"],
+    [class*="text-label"],
+    [class*="text-count"],
+    [class*="text-code"]
+  ) {
     font-size: var(--text-meta);
     line-height: var(--text-meta--line-height);
     text-transform: var(--text-meta--text-transform);

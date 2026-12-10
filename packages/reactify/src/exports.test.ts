@@ -443,13 +443,16 @@ describe("fronteira do pacote (dist)", () => {
     const typography = readFileSync(path.join(distDir, "foundations/typography.css"), "utf8");
     expect(typography).toContain("var(--text-display--font-family, var(--font-display))");
     expect(typography).toContain("var(--text-heading--font-family, var(--font-display))");
-    // A camada base é opcional: o `theme.css` não a importa; vai em `@layer base`, sem especificidade.
+    // A camada base é opcional: o `theme.css` não a importa. Vai em `@layer base`,
+    // com especificidade de elemento ou mais (desempata com o preflight pela
+    // ordem); o elemento com papel na classe (o título de uma peça) fica de fora.
     expect(theme).not.toContain("base.css");
     const base = readFileSync(path.join(distDir, "styles/base.css"), "utf8");
     expect(base).toContain("@layer base");
-    expect(base).toContain(":where(h1)");
+    expect(base).toMatch(/\bh1:not\([^{]*\[class\*="text-display"\]/);
+    expect(base).toMatch(/\bh2:not\([^{]*\[class\*="text-title"\]/);
     expect(base).toContain("var(--text-heading--font-family, var(--font-display))");
-    expect(base).toContain(":where(a:not([class]))");
+    expect(base).toContain("a:not([class]) {");
     expect(base).toContain("var(--color-text-highlight)");
     const tokens = readFileSync(path.join(distDir, "foundations/tokens.css"), "utf8");
     expect(tokens).not.toMatch(/--text-(display|heading|code)--font-family:/);

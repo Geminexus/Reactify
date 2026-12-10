@@ -94,6 +94,24 @@ describe("BottomNav", () => {
     expect(screen.queryByRole("link", { name: "Faturas" })).not.toBeInTheDocument();
   });
 
+  it("sem ícone, a inicial é o primeiro grafema de letra, em caixa alta no locale", () => {
+    const noIcon: NavConfig = [
+      {
+        id: "main",
+        items: [
+          { id: "promos", label: "🎉 ofertas", href: "/ofertas", mobile: true },
+          { id: "stock", label: "écran", href: "/estoque", mobile: true },
+        ],
+      },
+    ];
+    const { container } = setup(<BottomNav nav={noIcon} />, shellState());
+    // A casa do ícone: o primeiro `span` dentro do selo (`relative`).
+    const initial = (href: string) =>
+      container.querySelector(`a[href="${href}"] .relative > span`)?.textContent;
+    expect(initial("/ofertas")).toBe("O");
+    expect(initial("/estoque")).toBe("É");
+  });
+
   it("aceita rótulo próprio", () => {
     setup(<BottomNav nav={nav} label="Atalhos" />, shellState());
     expect(screen.getByRole("navigation", { name: "Atalhos" })).toBeInTheDocument();
