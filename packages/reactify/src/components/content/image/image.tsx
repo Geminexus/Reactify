@@ -50,7 +50,11 @@ export interface ImageClassState {
 
 /** Os atributos `data-*` estáveis da Image (`StateAttribute`). */
 export const imageStates = [
-  { part: "root", attr: "data-loading", when: "A imagem ainda não carregou." },
+  {
+    part: "root",
+    attr: "data-loading",
+    when: "A imagem ainda carrega no cliente (o HTML do servidor não leva o atributo).",
+  },
   {
     part: "root",
     attr: "data-error",

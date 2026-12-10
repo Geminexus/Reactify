@@ -1,4 +1,4 @@
-import { Image } from "@geminexus/reactify";
+import { Image, type ImageProps } from "@geminexus/reactify";
 
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
 import { banner, products } from "../../../examples/image/products";
@@ -8,6 +8,12 @@ import reserva from "../../../examples/image/reserva.example.tsx?raw";
 import vitrine from "../../../examples/image/vitrine.example.tsx?raw";
 
 const [caneca, mochila] = products;
+
+// O preview com o `alt` e a largura do código (`className="w-48"`): sem ela,
+// a caixa toma a coluna inteira.
+function ImagemDoUso(props: ImageProps) {
+  return <Image {...props} alt="Caneca de cerâmica 350 ml" className="w-48" />;
+}
 
 export default defineComponentDoc({
   name: "Image",
@@ -25,7 +31,7 @@ export default defineComponentDoc({
   ),
   thumbnailScale: 0.8,
   usage: {
-    component: Image,
+    component: ImagemDoUso,
     codeProps: { src: "produto.foto", alt: '"Caneca de cerâmica 350 ml"', className: '"w-48"' },
     controls: [
       {
@@ -81,7 +87,7 @@ export default defineComponentDoc({
       '`alt` é obrigatório: o texto da imagem, ou `""` quando o texto ao lado já diz.',
       "Com erro ou sem `src`, a reserva é uma imagem com o nome do `alt`; o conteúdo dela fica fora da leitura.",
       "A entrada por opacidade some com o movimento reduzido.",
-      "A raiz leva `ref` e as props nativas, e expõe `data-loading` enquanto carrega e `data-error` com a reserva à vista.",
+      "A raiz leva `ref` e as props nativas, e expõe `data-loading` enquanto a imagem carrega no cliente (o HTML do servidor não esconde a imagem) e `data-error` com a reserva à vista.",
     ],
   },
   related: ["Card", "Avatar"],
