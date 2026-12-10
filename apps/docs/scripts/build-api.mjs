@@ -902,11 +902,15 @@ export function extractApi({ files, entries }) {
     // Prop sem declaração vem de um tipo mapeado sobre um literal do kit (as
     // chaves do `VariantProps` do `cva`): é do pacote. As do DOM, do React e
     // do Base UI sempre têm declaração, no `node_modules`.
+    // As chaves `never` do `element-exclusive-props` (a prop de `<a>` fechada
+    // na forma botão, a de formulário na forma link) não contam como do kit:
+    // a prop segue sendo a nativa, fora da tabela como as outras do DOM.
     propFilter: (prop) => {
-      const declarations = prop.declarations ?? [];
-      return (
-        declarations.length === 0 || declarations.some((item) => isOwnDeclaration(item.fileName))
+      const declarations = (prop.declarations ?? []).filter(
+        (item) => !item.fileName.endsWith("lib/element-exclusive-props.ts"),
       );
+      if (declarations.length === 0) return (prop.declarations ?? []).length === 0;
+      return declarations.some((item) => isOwnDeclaration(item.fileName));
     },
   });
   const components = parser.parseWithProgramProvider(files, () => program);
