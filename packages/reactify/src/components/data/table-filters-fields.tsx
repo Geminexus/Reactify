@@ -1,11 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
 import type { FieldConfig } from "../form/field-types";
 import { rendererFor } from "../form/field-registry";
 import { noUploads } from "../form/fields/conventional";
-
-/** Pausa na digitação antes de um filtro de texto valer (cada valor vira URL e query). */
-export const TEXT_FILTER_DELAY_MS = 300;
+import { useDebouncedCallback } from "../../lib/use-debounced";
 
 /** Data em digitação chega como `Date` inválido; não vale como filtro. */
 function isInvalidDate(value: unknown): boolean {
@@ -118,21 +116,18 @@ function DraftTextFilter({
   const external = typeof value === "string" ? value : "";
   const [draft, setDraft] = useState(external);
   const [synced, setSynced] = useState(external);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const commit = useRef(onCommit);
-  commit.current = onCommit;
+  // A pausa na digitação antes de o filtro valer (cada valor vira URL e query).
+  const commitSoon = useDebouncedCallback(onCommit);
 
   // Ajuste durante a renderização (sem efeito): o valor de fora mudou e não
   // foi este campo que o aplicou.
   if (external !== synced) {
     setSynced(external);
     if (external !== draft) {
-      clearTimeout(timer.current);
+      commitSoon.cancel();
       setDraft(external);
     }
   }
-
-  useEffect(() => () => clearTimeout(timer.current), []);
 
   return (
     <FilterField
@@ -142,8 +137,7 @@ function DraftTextFilter({
       onChange={(next) => {
         const text = typeof next === "string" ? next : "";
         setDraft(text);
-        clearTimeout(timer.current);
-        timer.current = setTimeout(() => commit.current(text), TEXT_FILTER_DELAY_MS);
+        commitSoon(text);
       }}
     />
   );

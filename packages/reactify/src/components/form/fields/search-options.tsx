@@ -19,7 +19,6 @@ import { textOf } from "../../../lib/item-text";
 import { mergeItemProps } from "../../../lib/item-props";
 import { useKit, type LinkRenderProps } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
-import type { KitDensity } from "../../../foundations/vocabulary";
 
 type SearchFieldConfig = Extract<FieldConfig, { type: "search" }>;
 
@@ -186,7 +185,7 @@ function SearchOption({
       {...own}
       data-slot="search-field-option"
       className={cn(
-        "flex min-h-11 w-full cursor-default items-center rounded-sm px-2 text-inherit no-underline outline-hidden select-none data-disabled:pointer-events-none data-highlighted:bg-accent data-highlighted:text-accent-foreground md:min-h-8",
+        "flex min-h-(--density-option-height) w-full cursor-default items-center rounded-sm px-2 text-inherit no-underline outline-hidden select-none data-disabled:pointer-events-none data-highlighted:bg-accent data-highlighted:text-accent-foreground ",
         renderItem && "data-disabled:opacity-50",
         own.className,
         className,
@@ -224,13 +223,10 @@ export function SearchOptionList({
   label,
   classNames,
   listItem,
-  listDensity,
   ...shared
 }: Omit<OptionShared, "listItem"> & {
   /** O `slotProps.listItem` do campo, somado à densidade do kit. */
   listItem?: Partial<ListItemSlot>;
-  /** A densidade do item, pela do campo (`useListDensity`). */
-  listDensity: KitDensity;
   /** Id do rótulo do campo, que dá nome à lista; sem rótulo, `label`. */
   labelledBy?: string;
   label?: string;
@@ -240,7 +236,7 @@ export function SearchOptionList({
     <SearchOption
       key={entry.id}
       entry={entry}
-      listItem={mergeSlotProps<ListItemSlot>({ density: listDensity }, listItem)}
+      listItem={mergeSlotProps<ListItemSlot>({}, listItem)}
       mediaClassName={classNames?.media}
       {...shared}
     />
@@ -252,7 +248,7 @@ export function SearchOptionList({
       // No celular, a lista vai até a altura disponível; a partir de `md`, até
       // 24rem (o padrão do primitivo, 18rem menos o campo, cortava a 3ª sugestão
       // com mídia).
-      className="max-h-[calc(var(--available-height)---spacing(2))] md:max-h-[min(--spacing(96),calc(var(--available-height)---spacing(2)))]"
+      className="[--density-row-padding-y:var(--density-option-padding-y)] max-h-[calc(var(--available-height)---spacing(2))] md:max-h-[min(--spacing(96),calc(var(--available-height)---spacing(2)))]"
     >
       {(node: SearchEntry | SearchEntryGroup) =>
         isGroup(node) ? (

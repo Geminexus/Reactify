@@ -30,7 +30,6 @@ import { AppliedFilters } from "./table-filters-applied";
 import { DraftField, LiveFilter } from "./table-filters-fields";
 
 export type { TableFiltersDialogProps };
-export { TEXT_FILTER_DELAY_MS } from "./table-filters-fields";
 
 /**
  * Campo de filtro: o mesmo `FieldConfig` do formulário, com rótulo em texto.

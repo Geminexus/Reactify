@@ -5,12 +5,7 @@ import userEvent from "@testing-library/user-event";
 
 import { Card } from "../content/card/card";
 import { KitDefaults } from "../../lib/kit-defaults";
-import {
-  TEXT_FILTER_DELAY_MS,
-  TableFilters,
-  type FilterFieldConfig,
-  type TableFiltersProps,
-} from "./table-filters";
+import { TableFilters, type FilterFieldConfig, type TableFiltersProps } from "./table-filters";
 
 interface OrderFilters {
   q?: string;
@@ -93,7 +88,7 @@ describe("TableFilters em painel", () => {
 
     await choose("Situação", "Pendente");
     await userEvent.type(screen.getByRole("textbox", { name: "Cliente" }), "Ana");
-    await new Promise((resolve) => setTimeout(resolve, TEXT_FILTER_DELAY_MS + 50));
+    await new Promise((resolve) => setTimeout(resolve, 350));
     expect(onChange).not.toHaveBeenCalled();
 
     await userEvent.click(screen.getByRole("button", { name: "Aplicar" }));

@@ -55,6 +55,7 @@ import { warnOnce } from "../../../lib/dev-warning";
 import { Button } from "../../actions/button/button";
 import { Chip } from "../../content/chip/chip";
 import { ListItem } from "../../data/list/list-item";
+import { useDebouncedCallback } from "../../../lib/use-debounced";
 import { cn } from "../../../lib/utils";
 import { useKit } from "../../../lib/kit-provider";
 import { useFormat } from "../../../lib/use-format";
@@ -75,7 +76,7 @@ const boxButtonClass = "mx-0.5 shrink-0 self-center md:size-8";
 
 type ListItemSlot = AutocompleteFieldSlotProps["listItem"];
 
-/** A opção padrão: o `ListItem` compacto, somado ao `slotProps.listItem`. */
+/** A opção padrão: o `ListItem` (densidade da lista), somado ao `slotProps.listItem`. */
 function defaultRenderItem(
   option: FieldOption,
   { selected }: FieldOptionState,
@@ -97,16 +98,9 @@ function defaultRenderItem(
 }
 
 /**
- * Espera entre a última tecla e a busca no servidor: poupa uma busca por
- * tecla sem que cada consumidor precise de debounce próprio. A busca ao abrir
- * a lista não espera.
- */
-const TYPING_SEARCH_DELAY_MS = 250;
-
-/**
  * Busca no servidor com a resposta mais recente valendo: cada busca ganha um
  * número, e a resposta de número antigo é descartada. `searchSoon` (digitação)
- * espera `TYPING_SEARCH_DELAY_MS` e já marca `loading`, descartando a busca
+ * espera o `Timing.debounce` (`useDebouncedCallback`) e já marca `loading`, descartando a busca
  * em andamento; `cancel` (lista fechada) desarma a espera, descarta a
  * pendente e tira o `loading`.
  */
@@ -123,8 +117,6 @@ function useRemoteSearch(
   const [found, setFound] = useState<readonly FieldOption[]>([]);
   const [status, setStatus] = useState<SearchStatus>("idle");
   const latest = useRef(0);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
 
   const run = (query: string, ticket: number) => {
     const loader = load.current;
@@ -145,13 +137,16 @@ function useRemoteSearch(
     );
   };
 
+  // A pausa da digitação é o `Timing.debounce`; a última chamada vale.
+  const runSoon = useDebouncedCallback(run);
+
   /**
    * Texto curto demais para buscar: descarta a busca pendente e deixa a
    * lista no estado vazio. Devolve `true` quando não deve buscar.
    */
   const tooShort = (query: string) => {
     if (query.trim().length >= minQueryLength) return false;
-    clearTimeout(timer.current);
+    runSoon.cancel();
     latest.current += 1;
     setFound([]);
     setStatus("short");
@@ -161,7 +156,7 @@ function useRemoteSearch(
   /** Busca já (ao abrir a lista). */
   const search = (query: string) => {
     if (!load.current || tooShort(query)) return;
-    clearTimeout(timer.current);
+    runSoon.cancel();
     setStatus("loading");
     run(query, ++latest.current);
   };
@@ -169,14 +164,12 @@ function useRemoteSearch(
   /** Busca depois da pausa na digitação. */
   const searchSoon = (query: string) => {
     if (!load.current || tooShort(query)) return;
-    clearTimeout(timer.current);
     setStatus("loading");
-    const ticket = ++latest.current;
-    timer.current = setTimeout(() => run(query, ticket), TYPING_SEARCH_DELAY_MS);
+    runSoon(query, ++latest.current);
   };
 
   const cancel = () => {
-    clearTimeout(timer.current);
+    runSoon.cancel();
     latest.current += 1;
     setStatus("idle");
   };
@@ -431,7 +424,7 @@ function OptionItem({
       {...optionNameProps(option, describe ? supportId : undefined)}
       data-slot="autocomplete-field-option"
       className={cn(
-        "flex min-h-11 w-full cursor-default items-center rounded-sm px-2 outline-hidden select-none data-disabled:pointer-events-none data-highlighted:bg-accent data-highlighted:text-accent-foreground md:min-h-8",
+        "flex min-h-(--density-option-height) w-full cursor-default items-center rounded-sm px-2 outline-hidden select-none data-disabled:pointer-events-none data-highlighted:bg-accent data-highlighted:text-accent-foreground",
         // O item padrão (`ListItem` com `disabled`) esmaece só o título e
         // deixa o motivo legível; um `renderItem` próprio esmaece inteiro.
         renderItem && "data-disabled:opacity-50",
@@ -535,7 +528,10 @@ function OptionsList({
     // Nome próprio, do rótulo do campo: o `aria-controls` do input só isenta
     // a lista de nome enquanto ela está aberta, e no fechamento animado ela
     // segue montada sem ele.
-    <ComboboxList aria-labelledby={labelledBy}>
+    <ComboboxList
+      aria-labelledby={labelledBy}
+      className="[--density-row-padding-y:var(--density-option-padding-y)]"
+    >
       {(option: ListOption) =>
         option.creating ? (
           <OptionItem
@@ -761,7 +757,10 @@ export function AutocompleteFieldRenderer({
     }
   }, [askedMaxChips, multiple, fieldName]);
   const renderItem = config.renderItem;
-  const listItem = mergeSlotProps<ListItemSlot>({ density: "compact" }, slotProps?.listItem);
+  // A opção segue a subárvore: a lista põe o respiro da opção (`--density-option-padding-y`).
+  const listItem = mergeSlotProps<ListItemSlot>({}, slotProps?.listItem);
+  // O chip fica `compact`: vive dentro da moldura do campo, que tem 32px em
+  // `compact` na tela larga, e o chip `default` estouraria a moldura.
   const chip = mergeSlotProps<AutocompleteFieldSlotProps["chip"]>(
     { density: "compact", className: own?.chip },
     slotProps?.chip,

@@ -16,14 +16,12 @@ import { contentControlsOf, hasContent, resolveContent } from "./field-popup";
 import { toSearchEntry, visibleEntries, type SearchEntry } from "./search-options";
 import { useAnnounce } from "../../../lib/announcer";
 import { warnOnce } from "../../../lib/dev-warning";
-import { useKitDefaults } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import type { KitMessages } from "../../../lib/messages";
 import { useControllableState } from "../../../lib/use-controllable-state";
 import { useDebouncedCallback } from "../../../lib/use-debounced";
 import { useFormat } from "../../../lib/use-format";
 import { cn } from "../../../lib/utils";
-import type { KitDensity } from "../../../foundations/vocabulary";
 
 /*
  * O estado e os comportamentos do `SearchField` (o texto e a busca, o painel,
@@ -31,9 +29,6 @@ import type { KitDensity } from "../../../foundations/vocabulary";
  */
 
 type SearchFieldConfig = Extract<FieldConfig, { type: "search" }>;
-
-/** Pausa padrão do `onQueryChange`, sem a chave `SearchField.debounce`. */
-const DEFAULT_SEARCH_DEBOUNCE_MS = 250;
 
 /** Os controles do conteúdo em função do painel: o texto, fechar, apagar e focar o input. */
 export function popupControlsOf(
@@ -114,7 +109,7 @@ export function searchInputProps({
 export function useSearchQuery(
   config: SearchFieldConfig,
   onChange: (value: unknown) => void,
-  debounce = DEFAULT_SEARCH_DEBOUNCE_MS,
+  debounce?: number,
 ) {
   const [query, setQuery] = useState("");
   const emitQuery = (next: string) => {
@@ -322,16 +317,6 @@ export function emptyMessage(
 /** O rótulo é visível (não vazio). */
 export function hasLabel(label: ReactNode): boolean {
   return label !== undefined && label !== null && label !== false && label !== "";
-}
-
-/**
- * A densidade do `ListItem` das sugestões, pela do campo (a prop ou o padrão
- * da chave `Field`): `comfortable` dá o item `default`; o resto, `compact`
- * (o visual padrão). O `slotProps.listItem.density` vence.
- */
-export function useListDensity(config: SearchFieldConfig): KitDensity {
-  const { density } = useKitDefaults("Field", { density: config.density });
-  return density === "comfortable" ? "default" : "compact";
 }
 
 /**

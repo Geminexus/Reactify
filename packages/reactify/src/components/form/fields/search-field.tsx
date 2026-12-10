@@ -25,7 +25,6 @@ import {
   searchCommit,
   searchInputProps,
   useAnnounceCount,
-  useListDensity,
   useSearchOpen,
   useSearchQuery,
   useVisibleEntries,
@@ -106,7 +105,6 @@ function useSearchModel({
   });
   // O pedido de abrir vale só com algo a mostrar.
   const open = panel.requested && hasContent && !blocked;
-  const listDensity = useListDensity(config);
   useAnnounceCount(open && !loading && query !== "", visible.length, query);
 
   const { choose, onKeyDown } = searchCommit({
@@ -139,7 +137,6 @@ function useSearchModel({
     footer,
     emptyText,
     open,
-    listDensity,
     choose,
     onKeyDown,
   };
@@ -156,7 +153,7 @@ function useSearchModel({
  * O painel abre só com algo a mostrar (sugestões, cabeçalho ou rodapé,
  * "Buscando…" com `loading`, ou o vazio padrão com texto e `onSubmit`) e se
  * ancora na moldura inteira. `onQueryChange` sai depois da pausa na digitação
- * (`debounce`, ou `KitDefaults.SearchField.debounce`, 250 ms); o texto vazio e
+ * (`debounce`, ou `KitDefaults.SearchField.debounce`; sem eles, o `Timing.debounce`, 300 ms); o texto vazio e
  * o Limpar saem na hora, e o Enter cancela o pendente.
  *
  * Partes: as da chave `Field` e as próprias (`searchFieldParts`, chave
@@ -215,7 +212,6 @@ export function SearchFieldRenderer({
     footer,
     emptyText,
     open,
-    listDensity,
     choose,
     onKeyDown,
   } = useSearchModel({
@@ -302,7 +298,6 @@ export function SearchFieldRenderer({
             config={config}
             header={header}
             footer={footer}
-            listDensity={listDensity}
             onReturnFocus={panel.markReturn}
             anchor={box}
             inputRef={localInput}

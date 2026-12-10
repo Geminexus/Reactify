@@ -431,3 +431,17 @@ describe("SearchField no FormBuilder", () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ q: "caneca" }));
   });
 });
+
+describe("SearchField: espera padrão", () => {
+  it("sem debounce, o onQueryChange espera o Timing.debounce (300 ms)", async () => {
+    let sentAt = 0;
+    const onQueryChange = vi.fn(() => {
+      sentAt = performance.now();
+    });
+    render(<SearchField label="Buscar" onQueryChange={onQueryChange} />);
+    await userEvent.type(screen.getByRole("combobox", { name: "Buscar" }), "pão");
+    const typedAt = performance.now();
+    await waitFor(() => expect(onQueryChange).toHaveBeenCalledWith("pão"));
+    expect(sentAt - typedAt).toBeGreaterThanOrEqual(280);
+  });
+});
