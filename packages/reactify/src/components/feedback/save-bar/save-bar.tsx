@@ -222,7 +222,3 @@ export function SaveBar(allProps: SaveBarProps) {
     </div>
   );
 }
-
-// Provisório: a `Page` ainda importa daqui; sai quando ela passar a importar de
-// `save-bar-placement` (a guarda do `exports.test.ts` cobra).
-export { useSaveBarPlacement } from "./save-bar-placement";
