@@ -296,7 +296,7 @@ describe("gramática da cor relativa", () => {
     ["min(calc(0.35 * c), 0.07)", 0.07],
     ["calc((1 - l) / 2)", 0.2],
     ["clamp(0, (0.179 - y) * 999, 1)", 0],
-    ["calc(h + clamp(-1, (287.5 - h) * 999, 1) * max(30, max(287 - h, h - 287)))", 263],
+    ["calc(h + clamp(-1, (287.5 - h) * 1000000, 1) * max(30, max(287 - h, h - 287)))", 263],
   ])("%s vale %s", (expression, expected) => {
     expect(evaluateChannel(expression, channels)).toBeCloseTo(expected, 6);
   });
@@ -304,7 +304,7 @@ describe("gramática da cor relativa", () => {
   it("o matiz do andamento fica em 287 longe da marca e a 30° dela por perto", () => {
     const progressHue = (h: number) =>
       evaluateChannel(
-        "calc(h + clamp(-1, (287.5 - h) * 999, 1) * max(30, max(287 - h, h - 287)))",
+        "calc(h + clamp(-1, (287.5 - h) * 1000000, 1) * max(30, max(287 - h, h - 287)))",
         { l: 0.5, c: 0.1, h, y: 0 },
       );
     expect(progressHue(255.42)).toBeCloseTo(287, 6);
