@@ -720,4 +720,64 @@ describe("AppShell: banner", () => {
     rerender(<Shell variant="inset" appBar={null} banner={<p>Aviso</p>} />);
     expect(banner()).not.toHaveClass("mt-1");
   });
+
+  it("sob a AppBar floating, mesmo embrulhada pelo app, o banner acompanha a pílula", () => {
+    stubMatchMedia(desktop);
+    const { container } = render(
+      <Shell
+        appBar={
+          <div>
+            <AppBar variant="floating" brand="Acme" />
+          </div>
+        }
+        banner={<p>Aviso</p>}
+      />,
+      { wrapper: RouterLinks },
+    );
+    const region = container.querySelector('[data-slot="app-shell-app-bar"]');
+    expect(region).toHaveAttribute("data-app-bar-variant", "floating");
+    expect(container.querySelector('[data-slot="app-shell-banner"]')).toHaveClass(
+      "mt-2",
+      "rounded-xl",
+      "border",
+    );
+  });
+
+  it("classNames.banner anula o respiro da floating; a docked não o recebe", () => {
+    stubMatchMedia(desktop);
+    const { container, rerender } = render(
+      <Shell
+        appBar={<AppBar variant="floating" brand="Acme" />}
+        banner={<p>Aviso</p>}
+        classNames={{ banner: "mt-0" }}
+      />,
+      { wrapper: RouterLinks },
+    );
+    const banner = () => container.querySelector('[data-slot="app-shell-banner"]');
+    expect(banner()).toHaveClass("mt-0", "rounded-xl");
+    expect(banner()).not.toHaveClass("mt-2");
+
+    rerender(<Shell banner={<p>Aviso</p>} />);
+    expect(container.querySelector('[data-slot="app-shell-app-bar"]')).toHaveAttribute(
+      "data-app-bar-variant",
+      "docked",
+    );
+    expect(banner()).not.toHaveClass("rounded-xl");
+  });
+
+  it("sem banner a barra registrada não muda nada; ao sair, o registro some", () => {
+    stubMatchMedia(desktop);
+    const { container, rerender } = render(
+      <Shell appBar={<AppBar variant="floating" brand="Acme" />} />,
+      { wrapper: RouterLinks },
+    );
+    expect(container.querySelector('[data-slot="app-shell-app-bar"]')).toHaveAttribute(
+      "data-app-bar-variant",
+      "floating",
+    );
+    rerender(<Shell appBar={null} banner={<p>Aviso</p>} />);
+    expect(container.querySelector('[data-slot="app-shell-app-bar"]')).not.toHaveAttribute(
+      "data-app-bar-variant",
+    );
+  });
 });

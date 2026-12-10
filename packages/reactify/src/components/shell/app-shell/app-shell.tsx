@@ -70,6 +70,12 @@ export const appShellStates = [
     values: ["flat", "inset"],
     when: "O acabamento em vigor: `inset` só no desktop; abaixo do `mobileBreakpoint`, sempre `flat`.",
   },
+  {
+    part: "appBar",
+    attr: "data-app-bar-variant",
+    values: ["docked", "floating", "inset"],
+    when: "A variante resolvida da `AppBar` do kit na região (registrada por ela, depois de hidratar); sem `AppBar` do kit, ausente.",
+  },
 ] as const satisfies readonly StateAttribute<AppShellPart>[];
 
 export type { AppShellScroll };
@@ -89,6 +95,13 @@ export interface AppShellProps extends Omit<ComponentProps<"div">, "children">, 
    * manutenção). Fica na região da barra, presa com ela quando o documento
    * rola, e só existe com conteúdo. Quem anuncia é o conteúdo (o `Alert`
    * `warning` já é `role="alert"`); a caixa não é região viva.
+   *
+   * No `inset`, o banner é um painel com borda e raio, com o mesmo respiro da
+   * barra (4px abaixo dela). Sob uma `AppBar` `floating`, acompanha a pílula
+   * (margens laterais, 8px abaixo dela, borda e raio); a variante vem do
+   * registro da própria `AppBar`, então no HTML do servidor o ajuste entra só
+   * ao hidratar. Cada classe cede ao `classNames.banner` (`"mt-0"` tira o
+   * respiro).
    *
    * @example
    * <AppShell banner={online ? null : <Alert tone="warning" density="compact" rounded="none" title="Você está sem conexão." />} />
@@ -237,11 +250,12 @@ function useElementHeight(element: HTMLElement | null, enabled: boolean): number
   return enabled && element ? height : 0;
 }
 
-// Logo abaixo de uma `AppBar` `floating` (fora do `inset`), o banner acompanha
-// a pílula: as mesmas margens laterais (com a área segura), um respiro de 8px
-// e borda com raio, em vez de uma faixa de ponta a ponta sob a barra solta.
+// Abaixo de uma `AppBar` `floating` (fora do `inset`), o banner acompanha a
+// pílula: as mesmas margens laterais (com a área segura), um respiro de 8px e
+// borda com raio, em vez de uma faixa de ponta a ponta sob a barra solta. Pelo
+// `cn`, cada classe cede ao `classNames.banner`.
 const floatingBannerClass =
-  "[[data-slot=app-bar][data-variant=floating]+&]:mt-2 [[data-slot=app-bar][data-variant=floating]+&]:ml-[calc(--spacing(2)+env(safe-area-inset-left,0px))] [[data-slot=app-bar][data-variant=floating]+&]:mr-[calc(--spacing(2)+env(safe-area-inset-right,0px))] [[data-slot=app-bar][data-variant=floating]+&]:overflow-hidden [[data-slot=app-bar][data-variant=floating]+&]:rounded-xl [[data-slot=app-bar][data-variant=floating]+&]:border [[data-slot=app-bar][data-variant=floating]+&]:border-border";
+  "mt-2 ml-[calc(--spacing(2)+env(safe-area-inset-left,0px))] mr-[calc(--spacing(2)+env(safe-area-inset-right,0px))] overflow-hidden rounded-xl border border-border";
 
 // As áreas do grid por ordem das regiões: colunas início, meio e fim; linhas
 // topo, conteúdo e rodapé. Região sem conteúdo deixa a faixa com largura ou
@@ -365,6 +379,7 @@ export function AppShell(allProps: AppShellProps) {
   const [railPinned, setRailPinned] = useState(false);
   const [startHidden, setStartHidden] = useState(false);
   const [startMode, setStartMode] = useState<AppShellState["startMode"]>(null);
+  const [appBarVariant, setAppBarVariant] = useState<AppShellState["appBarVariant"]>(null);
   const [wasMobile, setWasMobile] = useState(isMobile);
   // Trocou de lado do breakpoint (ajuste de estado no render). Saindo do celular,
   // as temporárias fecham. Nas duas direções a `end` fecha: um `endButton`
@@ -395,6 +410,8 @@ export function AppShell(allProps: AppShellProps) {
       setStartHidden,
       startMode,
       setStartMode,
+      appBarVariant,
+      setAppBarVariant,
       hasEnd,
       endOpen,
       setEndOpen,
@@ -415,6 +432,7 @@ export function AppShell(allProps: AppShellProps) {
       railPinned,
       startHidden,
       startMode,
+      appBarVariant,
       hasEnd,
       endOpen,
       nav,
@@ -479,6 +497,7 @@ export function AppShell(allProps: AppShellProps) {
           {(hasBar || hasBanner) && (
             <div
               data-slot="app-shell-app-bar"
+              data-app-bar-variant={(hasBar && appBarVariant) || undefined}
               ref={setAppBarElement}
               className={cn(
                 "min-w-0 [grid-area:bar]",
@@ -503,7 +522,7 @@ export function AppShell(allProps: AppShellProps) {
                     // Sem barra, o `p-1` da região já faz o respiro.
                     inset && "overflow-hidden rounded-xl border border-border",
                     inset && hasBar && "mt-1",
-                    !inset && floatingBannerClass,
+                    !inset && hasBar && appBarVariant === "floating" && floatingBannerClass,
                     classNames?.banner,
                   )}
                 >

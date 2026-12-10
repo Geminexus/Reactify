@@ -1,6 +1,17 @@
-import { useEffect, useId, type ComponentProps, type ReactNode } from "react";
+import {
+  useContext,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 
-import { useAppShell } from "../app-shell/app-shell-context";
+import {
+  useAppShell,
+  type AppShellBarVariant,
+  type AppShellState,
+} from "../app-shell/app-shell-context";
 import type { NavConfig, NavItemPropsFn } from "../nav/nav";
 import { useNavActive } from "../nav/use-nav-active";
 import { AppBarNav, type AppBarNavProps } from "./app-bar-nav";
@@ -16,6 +27,7 @@ import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { KitIcon } from "../../../lib/kit-icon";
 import { useKit } from "../../../lib/kit-provider";
+import { ShellRegionContext } from "../../../lib/shell-geometry";
 import { cn } from "../../../lib/utils";
 import { TruncatedText } from "../../content/truncated-text/truncated-text";
 
@@ -185,6 +197,23 @@ const usageWarnings = {
 const brandUnnamed =
   "AppBar: a marca com `brandHref` virou um link sem nome. Ponha texto na marca, `alt` no logo ou `aria-label` no ícone.";
 
+/**
+ * Registra no shell a variante resolvida da barra que está na região da barra
+ * (embrulhada ou não pelo app): o `banner` acompanha a pílula da `floating`.
+ * Uma `AppBar` em outra região (num cartão do conteúdo) não registra. O
+ * `useLayoutEffect` aplica antes da pintura; no HTML do servidor o banner sai
+ * sem o ajuste até hidratar.
+ */
+function useRegisterBarVariant(shell: AppShellState | null, resolved: AppShellBarVariant) {
+  const inBarRegion = useContext(ShellRegionContext) === "appBar";
+  const register = inBarRegion ? shell?.setAppBarVariant : undefined;
+  useLayoutEffect(() => {
+    if (!register) return;
+    register(resolved);
+    return () => register(null);
+  }, [register, resolved]);
+}
+
 const variantClass = {
   // Com `viewport-fit=cover` o fundo desce sob o entalhe e o conteúdo fica nos 56px de baixo.
   docked:
@@ -298,6 +327,7 @@ export function AppBar(allProps: AppBarProps) {
     else shell.setStartHidden(!next);
   };
   const resolved = variant ?? (shell?.variant === "inset" ? "inset" : "docked");
+  useRegisterBarVariant(shell, resolved);
   const brandClass = cn(
     "shrink-0 items-center gap-2 text-ui font-semibold",
     // Com o botão de menu, abaixo de `sm` a marca sai e o título fica com o

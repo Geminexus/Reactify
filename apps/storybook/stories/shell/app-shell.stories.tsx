@@ -16,7 +16,7 @@ import {
   AppShell,
   type AppShellProps,
 } from "@geminexus/reactify/components/shell/app-shell/app-shell";
-import { AppBar } from "@geminexus/reactify/components/shell/app-bar/app-bar";
+import { AppBar, type AppBarVariant } from "@geminexus/reactify/components/shell/app-bar/app-bar";
 import { BottomNav } from "@geminexus/reactify/components/shell/bottom-nav/bottom-nav";
 import { Drawer } from "@geminexus/reactify/components/shell/drawer/drawer";
 import {
@@ -163,10 +163,12 @@ type DemoProps = Pick<
 > & {
   /** Props extras da `Page` de exemplo (cabeçalho preso, `saveBar`). */
   page?: Partial<PageProps>;
+  /** A variante da `AppBar` de exemplo (sem ela, a que a casca resolve). */
+  appBarVariant?: AppBarVariant;
 };
 
 /** Na vitrine, o link troca o caminho aberto em vez de navegar (sem router). */
-function ShellDemo({ page, ...props }: DemoProps) {
+function ShellDemo({ page, appBarVariant, ...props }: DemoProps) {
   const [path, setPath] = useState("/pedidos");
   const active = links.find((item) => item.id === findActiveNavId(nav, path));
   const renderLink = (href: string, children: ReactNode, linkProps: LinkRenderProps) => (
@@ -191,6 +193,7 @@ function ShellDemo({ page, ...props }: DemoProps) {
         data-testid="casca"
         appBar={
           <AppBar
+            variant={appBarVariant}
             brand={<Brand />}
             actions={
               <>
@@ -450,6 +453,28 @@ export const BannerInset = meta.story({
   name: "Banner no inset",
   globals: desktop,
   args: { variant: "inset", banner: offlineBanner },
+});
+
+export const BannerFloating = meta.story({
+  name: "Banner sob a barra floating",
+  globals: desktop,
+  args: { banner: offlineBanner },
+  render: (args) => <ShellDemo {...args} appBarVariant="floating" />,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Sob uma `AppBar` `floating`, o banner acompanha a pílula: as margens laterais dela, 8px abaixo, borda e raio. A casca lê a variante que a barra registra (`data-app-bar-variant` na região).",
+      },
+    },
+  },
+});
+
+export const BannerFloatingNoCelular = meta.story({
+  name: "Banner sob a barra floating no celular",
+  globals: phone,
+  args: { scroll: "document", banner: offlineBanner },
+  render: (args) => <ShellDemo {...args} appBarVariant="floating" />,
 });
 
 export const BannerNoCelular = meta.story({
