@@ -4,6 +4,18 @@ import type { NonIndexRouteObject } from "react-router";
 export type LayoutName = "default" | "blank";
 
 /**
+ * Como a tela entra ao navegar para ela (só no celular; no desktop, nunca):
+ * `push` desliza da direita, como uma tela empilhada. Voltar não anima.
+ */
+export type RouteTransition = "push";
+
+/** O `handle` que as rotas do app levam ao React Router. */
+export interface AppRouteHandle {
+  name: string;
+  transition?: RouteTransition;
+}
+
+/**
  * Uma rota do app: o `name` é como o resto do app se refere a ela; o `path`
  * só aparece aqui. A tela entra por `lazy` (componente, `loader` e afins do
  * React Router), carregada quando a rota abre.
@@ -12,6 +24,7 @@ export interface AppRoute<Name extends string = string, Path extends string = st
   name: Name;
   path: Path;
   layout?: LayoutName;
+  transition?: RouteTransition;
   lazy: NonIndexRouteObject["lazy"];
 }
 

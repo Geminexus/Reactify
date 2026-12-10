@@ -1,7 +1,7 @@
 import type { ComponentType } from "react";
 import { createHashRouter, type RouteObject } from "react-router";
 
-import type { AppRoute, LayoutName } from "../core/routing/define-routes";
+import type { AppRoute, AppRouteHandle, LayoutName } from "../core/routing/define-routes";
 import { BlankLayout } from "./layouts/blank-layout";
 import { DefaultLayout } from "./layouts/default-layout";
 import { Root } from "./root";
@@ -20,7 +20,10 @@ const layoutRoutes: RouteObject[] = (Object.keys(layouts) as LayoutName[]).map((
   Component: layouts[layout],
   children: routes
     .filter((item) => (item.layout ?? "default") === layout)
-    .map(({ name, path, lazy }) => ({ id: name, path, lazy })),
+    .map(({ name, path, lazy, transition }) => {
+      const handle: AppRouteHandle = { name, transition };
+      return { id: name, path, lazy, handle };
+    }),
 }));
 
 // Por hash: a página é servida como arquivo (`blank.html`), sem fallback do
