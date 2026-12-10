@@ -77,9 +77,18 @@ export const selectFieldStates = [
 
 /**
  * Partes próprias do `autocomplete` (chave `AutocompleteField`): a lista
- * aberta, cada opção, cada Chip do `multiple` e o texto da lista vazia.
+ * aberta (`popup`), o cabeçalho e o rodapé dela (`popupHeader`,
+ * `popupFooter`), cada opção, cada Chip do `multiple` e o texto da lista
+ * vazia.
  */
-export const autocompleteFieldParts = ["popup", "option", "chip", "empty"] as const;
+export const autocompleteFieldParts = [
+  "popup",
+  "popupHeader",
+  "popupFooter",
+  "option",
+  "chip",
+  "empty",
+] as const;
 export type AutocompleteFieldPart = (typeof autocompleteFieldParts)[number];
 
 /** Os atributos `data-*` estáveis do `autocomplete`, em cada opção (os do Base UI). */
@@ -284,6 +293,43 @@ interface DefaultOpenConfig {
    * fecha como sempre. Não abre com `readonly` nem `disabled`. Padrão `false`.
    */
   defaultOpen?: boolean;
+}
+
+/**
+ * O que o conteúdo em função do painel de sugestões (`popupHeader`,
+ * `popupFooter`) recebe para agir no campo, sem estado no app.
+ */
+export interface FieldPopupControls {
+  /** O texto no campo. */
+  value: string;
+  /** Fecha o painel; o foco volta ao campo. */
+  close: () => void;
+  /**
+   * Apaga o texto digitado; o foco volta ao campo. No `autocomplete`, a
+   * escolha feita (o valor) fica.
+   */
+  clear: () => void;
+  /** Põe o foco no campo. */
+  focusInput: () => void;
+}
+
+/**
+ * Conteúdo do cabeçalho ou do rodapé do painel de sugestões: um nó ou uma
+ * função que recebe os `FieldPopupControls`. Fica fora da lista (não é lido
+ * ao andar pelas setas) e é alcançável pelo Tab a partir do campo.
+ */
+export type FieldPopupContent = ReactNode | ((controls: FieldPopupControls) => ReactNode);
+
+/** Cabeçalho e rodapé do painel de sugestões (`autocomplete`, `search`). */
+interface PopupContentConfig {
+  /**
+   * Fixo no topo do painel, acima da lista (que rola): um título, uma ação
+   * ("Limpar recentes"). Com Tab, o foco vai do campo às ações dele; Esc ou
+   * Shift+Tab voltam ao campo.
+   */
+  popupHeader?: FieldPopupContent;
+  /** Fixo no pé do painel, abaixo da lista. Mesmo teclado do `popupHeader`. */
+  popupFooter?: FieldPopupContent;
 }
 
 interface RenderItemConfig {
@@ -736,6 +782,7 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
       FieldBoxStyle &
       ClearableConfig &
       DefaultOpenConfig &
+      PopupContentConfig &
       AutocompleteSource & {
         type: "autocomplete";
         /**

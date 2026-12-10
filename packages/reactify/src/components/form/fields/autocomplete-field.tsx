@@ -36,13 +36,7 @@ import {
 } from "../field-options";
 import { useConventionalField, type ConventionalProps } from "./conventional";
 import { mergeSlotProps, type ClassNames } from "../../../lib/customization";
-import {
-  Combobox,
-  ComboboxContent,
-  ComboboxEmpty,
-  ComboboxList,
-  useComboboxAnchor,
-} from "../../../primitives/combobox";
+import { Combobox, ComboboxList } from "../../../primitives/combobox";
 import { Input } from "../../../primitives/input";
 import {
   describedBy,
@@ -55,6 +49,7 @@ import {
   useFieldClassNames,
   useFieldClearable,
 } from "./field-frame";
+import { FieldPopup } from "./field-popup";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { warnOnce } from "../../../lib/dev-warning";
 import { Button } from "../../actions/button/button";
@@ -259,6 +254,15 @@ function useWarnUnknownValues(
       warnUnknownValue("AutocompleteField", name, item);
     }
   }, [unknownKey, name]);
+}
+
+/**
+ * Troca o texto do input como a digitação: o `setter` nativo (o React guarda
+ * o valor anterior) e o evento `input`, que chega ao `onChange` do Base UI.
+ */
+function setNativeValue(input: HTMLInputElement, text: string) {
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, text);
+  input.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
 /** Valor do formulário como lista de `value`, nos dois modos. */
@@ -512,60 +516,48 @@ function ChosenChips({
   );
 }
 
-/** A lista aberta: o texto da lista vazia e as opções. */
-function OptionsPopup({
-  anchor,
+/** As opções da lista aberta (o painel em volta é o `FieldPopup`). */
+function OptionsList({
   labelledBy,
-  emptyText,
   renderItem,
   listItem,
-  classNames,
+  className,
 }: {
-  anchor: ReturnType<typeof useComboboxAnchor>;
   /** Id do rótulo do campo, que dá nome à lista. */
   labelledBy: string;
-  emptyText: string;
   renderItem?: FieldOptionRender;
   listItem: Partial<ListItemSlot>;
-  classNames?: ClassNames<AutocompleteFieldPart>;
+  /** A parte `option`. */
+  className?: string;
 }) {
   const { messages } = useKit();
   return (
-    <ComboboxContent
-      anchor={anchor}
-      data-slot="autocomplete-field-popup"
-      className={classNames?.popup}
-    >
-      <ComboboxEmpty data-slot="autocomplete-field-empty" className={classNames?.empty}>
-        {emptyText}
-      </ComboboxEmpty>
-      {/* Nome próprio, do rótulo do campo: o `aria-controls` do input só isenta
-          a lista de nome enquanto ela está aberta, e no fechamento animado ela
-          segue montada sem ele. */}
-      <ComboboxList aria-labelledby={labelledBy}>
-        {(option: ListOption) =>
-          option.creating ? (
-            <OptionItem
-              key={`create:${option.value}`}
-              option={option}
-              renderItem={() => (
-                <ListItem {...listItem} title={messages.createOption(String(option.label))} />
-              )}
-              listItem={listItem}
-              className={classNames?.option}
-            />
-          ) : (
-            <OptionItem
-              key={optionKey(option.value)}
-              option={option}
-              renderItem={renderItem}
-              listItem={listItem}
-              className={classNames?.option}
-            />
-          )
-        }
-      </ComboboxList>
-    </ComboboxContent>
+    // Nome próprio, do rótulo do campo: o `aria-controls` do input só isenta
+    // a lista de nome enquanto ela está aberta, e no fechamento animado ela
+    // segue montada sem ele.
+    <ComboboxList aria-labelledby={labelledBy}>
+      {(option: ListOption) =>
+        option.creating ? (
+          <OptionItem
+            key={`create:${option.value}`}
+            option={option}
+            renderItem={() => (
+              <ListItem {...listItem} title={messages.createOption(String(option.label))} />
+            )}
+            listItem={listItem}
+            className={className}
+          />
+        ) : (
+          <OptionItem
+            key={optionKey(option.value)}
+            option={option}
+            renderItem={renderItem}
+            listItem={listItem}
+            className={className}
+          />
+        )
+      }
+    </ComboboxList>
   );
 }
 
@@ -604,11 +596,18 @@ function OptionsPopup({
  * padrão (`listItem`), o `Chip` das escolhas (`chip`) e o popover dos erros
  * (`popover`).
  *
+ * A lista aberta se ancora na moldura inteira (com o `prependIcon` e o
+ * Limpar) e tem a largura dela. `popupHeader` e `popupFooter` ficam fixos
+ * acima e abaixo das opções, fora da lista; o Tab vai do input às ações
+ * deles, e Esc ou Shift+Tab voltam ao input. Em função, recebem os
+ * `FieldPopupControls` (o texto, `close`, `clear`, que apaga só o texto, e
+ * `focusInput`).
+ *
  * Partes: as da chave `Field` (`control` é o input da busca) e as próprias
  * (`autocompleteFieldParts`, chave `AutocompleteField`): `popup` (a lista
- * aberta), `option` (cada opção, em volta do `renderItem`), `chip` (cada
- * escolha do `multiple`) e `empty` (o texto da lista vazia, da busca e do
- * erro). A opção tem 44px de altura mínima abaixo de 768px (`md`) e 32px a
+ * aberta), `popupHeader` e `popupFooter`, `option` (cada opção, em volta do
+ * `renderItem`), `chip` (cada escolha do `multiple`) e `empty` (o texto da
+ * lista vazia, da busca e do erro). A opção tem 44px de altura mínima abaixo de 768px (`md`) e 32px a
  * partir dele: para trocar a de cima, use `md:`.
  *
  * Interno: usado pelo `FormBuilder` e pelo `TableFilters`.
@@ -640,7 +639,8 @@ export function AutocompleteFieldRenderer({
   });
   const multiple = config.multiple ?? false;
   const customFilter = config.filter;
-  const anchor = useComboboxAnchor();
+  // A moldura inteira (com o ícone e o Limpar) é a âncora do painel.
+  const box = useRef<HTMLDivElement>(null);
   const values = toValues(value, multiple);
   const { options: fixedList, optionLabel, optionValue } = config;
   // Normaliza só quando a lista ou a leitura mudam (a config estável do
@@ -694,6 +694,27 @@ export function AutocompleteFieldRenderer({
   // O input em si (o `inputRef` é do formulário) e as ações do Combobox.
   const localInput = useRef<HTMLInputElement>(null);
   const actions = useRef<ComboboxPrimitive.Root.Actions | null>(null);
+  // Marcado enquanto o `clear` do painel apaga o texto: o Base UI zera a
+  // escolha com o input vazio, e o `clear` apaga só o texto.
+  const clearingText = useRef(false);
+
+  // Os controles do cabeçalho e do rodapé do painel. O texto se apaga pelo
+  // evento de digitação do input, para o Base UI e a busca seguirem o mesmo
+  // caminho da tecla.
+  const focusInput = () => localInput.current?.focus();
+  const popupControls = {
+    value: text,
+    close: () => actions.current?.close(),
+    clear: () => {
+      const element = localInput.current;
+      if (!element) return;
+      clearingText.current = true;
+      setNativeValue(element, "");
+      clearingText.current = false;
+      element.focus();
+    },
+    focusInput,
+  };
 
   const commit = (next: readonly FieldOption[]) =>
     onChange(multiple ? next.map((option) => option.value) : next[0]?.value);
@@ -778,6 +799,7 @@ export function AutocompleteFieldRenderer({
       rootProps={rootProps}
     >
       <FieldBox
+        ref={box}
         {...fieldBoxStyle(config)}
         loading={busy}
         readonly={readonly}
@@ -801,6 +823,7 @@ export function AutocompleteFieldRenderer({
           }
           value={multiple ? selected : (selected[0] ?? null)}
           onValueChange={(next: ListOption | ListOption[] | null) => {
+            if (clearingText.current) return;
             const picked = next === null ? [] : Array.isArray(next) ? next : [next];
             const list = picked.map(toOption);
             remember(list);
@@ -853,7 +876,7 @@ export function AutocompleteFieldRenderer({
             else remote.cancel();
           }}
         >
-          <div ref={anchor} className="flex min-w-0 flex-1 items-stretch">
+          <div className="flex min-w-0 flex-1 items-stretch">
             {multiple ? (
               <ChosenChips
                 selected={selected}
@@ -876,14 +899,23 @@ export function AutocompleteFieldRenderer({
               readonly={readonly || disabled}
             />
           </div>
-          <OptionsPopup
-            anchor={anchor}
-            labelledBy={labelId(id)}
-            emptyText={emptyText}
-            renderItem={renderItem}
-            listItem={listItem}
+          <FieldPopup
+            slot="autocomplete-field"
+            anchor={box}
+            inputRef={localInput}
+            header={config.popupHeader}
+            footer={config.popupFooter}
+            controls={popupControls}
+            empty={emptyText}
             classNames={own}
-          />
+          >
+            <OptionsList
+              labelledBy={labelId(id)}
+              renderItem={renderItem}
+              listItem={listItem}
+              className={own?.option}
+            />
+          </FieldPopup>
         </Combobox>
       </FieldBox>
     </FieldFrame>

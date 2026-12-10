@@ -702,3 +702,98 @@ describe("campo autocomplete: avisos de config inválida", () => {
     expect(locked).toHaveAccessibleDescription("Sem estoque");
   });
 });
+
+describe("campo autocomplete: cabeçalho e rodapé do painel", () => {
+  const products: FieldOption[] = [
+    { value: 1, label: "Caneca" },
+    { value: 2, label: "Prato" },
+  ];
+
+  it("Tab do input chega ao botão do popupFooter; Esc nele fecha e devolve o foco ao input", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <AutocompleteField
+          label="Produto"
+          options={products}
+          popupFooter={<button type="button">Ver catálogo</button>}
+        />
+        <button type="button">Depois</button>
+      </>,
+    );
+    const input = screen.getByRole("combobox", { name: "Produto" });
+    await user.type(input, "ca");
+    await screen.findByRole("listbox");
+
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Ver catálogo" })).toHaveFocus();
+
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
+    expect(input).toHaveFocus();
+  });
+
+  it("Shift+Tab no header volta ao input; Tab no último do painel segue a página e fecha", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <AutocompleteField
+          label="Produto"
+          options={products}
+          popupHeader={<button type="button">Recentes</button>}
+          popupFooter={<button type="button">Ver catálogo</button>}
+        />
+        <button type="button">Depois</button>
+      </>,
+    );
+    const input = screen.getByRole("combobox", { name: "Produto" });
+    await user.type(input, "ca");
+    await screen.findByRole("listbox");
+
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Recentes" })).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(input).toHaveFocus();
+
+    await user.tab();
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Ver catálogo" })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByText("Depois")).toHaveFocus();
+    await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
+    // Fechar com o foco já fora do painel não o puxa de volta ao input.
+    expect(screen.getByText("Depois")).toHaveFocus();
+  });
+
+  it("o conteúdo em função recebe o texto e age no campo: limpa e fecha", async () => {
+    const user = userEvent.setup();
+    render(
+      <AutocompleteField
+        label="Produto"
+        options={products}
+        popupHeader={({ value, clear, close }) => (
+          <>
+            <span>Texto: {value}</span>
+            <button type="button" onClick={clear}>
+              Apagar
+            </button>
+            <button type="button" onClick={close}>
+              Fechar
+            </button>
+          </>
+        )}
+      />,
+    );
+    const input = screen.getByRole("combobox", { name: "Produto" });
+    await user.type(input, "ca");
+    expect(await screen.findByText("Texto: ca")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Apagar" }));
+    expect(input).toHaveValue("");
+    expect(input).toHaveFocus();
+
+    await user.click(screen.getByRole("button", { name: "Fechar" }));
+    await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
+    expect(input).toHaveFocus();
+  });
+});
