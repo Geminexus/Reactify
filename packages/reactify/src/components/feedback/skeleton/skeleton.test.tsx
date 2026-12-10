@@ -189,6 +189,17 @@ describe("Skeleton presets list e card: densidade da subárvore", () => {
     },
   );
 
+  it("list solto com density usa a escala da célula, como as linhas da List", () => {
+    render(<Skeleton preset="list" rows={1} density="compact" />);
+
+    expect(document.querySelector("[aria-hidden] > div")).toHaveClass(
+      "[--density-row-padding-y:var(--density-compact-cell-padding-y)]",
+    );
+    expect(document.querySelector("[aria-hidden] > div > div")).toHaveClass(
+      "py-(--density-row-padding-y)",
+    );
+  });
+
   it("table em cartões (contêiner estreito) herda a densidade da subárvore", () => {
     render(
       <div data-density="compact">

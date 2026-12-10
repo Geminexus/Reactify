@@ -3,6 +3,8 @@ import type { ComponentProps, ReactNode } from "react";
 import type { KitDensity } from "../../../foundations/vocabulary";
 import type { KitBreakpoint, Responsive } from "../../../lib/breakpoints";
 import { SUBTREE_DENSITY, useDensityClass } from "../../../lib/use-density-class";
+import { listRowDensityTables } from "../../../lib/density-tables";
+import { useResponsiveClasses } from "../../../lib/responsive-classes";
 import { cardBelowAttribute } from "../../data/data-table/card-below";
 import { hasContent, type ClassNames, type StateAttribute } from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
@@ -362,11 +364,19 @@ function ListShape({
   density: Responsive<KitDensity> | undefined;
   block?: string;
 }) {
-  const rowClass = useDensityClass(density, "row", "Skeleton.density");
+  // Na escala da célula, como as linhas da `List` (`listRowDensityTables`): a
+  // classe define o `--density-row-padding-y` que as linhas leem; sem
+  // densidade, aponta para a variável da lista, que segue a subárvore.
+  const densityClass = useResponsiveClasses(
+    density ?? "inherit",
+    listRowDensityTables,
+    "inherit",
+    "Skeleton.density",
+  );
   return (
-    <div className="flex flex-col gap-2">
+    <div className={cn("flex flex-col gap-2", densityClass)}>
       {Array.from({ length: rows }, (_, index) => (
-        <div key={index} className={cn("flex items-start gap-3 rounded-xl", rowClass)}>
+        <div key={index} className="flex items-start gap-3 rounded-xl py-(--density-row-padding-y)">
           {avatar && <Block className={cn("size-10 shrink-0 rounded-full", block)} />}
           {/* Cada traço fica na caixa da linha de texto do `ListItem` (título e descrição, com o vão de 2px). */}
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">

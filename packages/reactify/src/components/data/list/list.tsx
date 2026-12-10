@@ -585,16 +585,20 @@ export function List<R>(allProps: ListProps<R>) {
   };
   const queryProps = mergeSlotProps<QueryStateProps<ReadonlyArray<R>>>(
     {
-      // O esqueleto imita os itens: nas linhas, lê a mesma variável do `ul`
-      // (a classe vai no contêiner, e as linhas dele herdam); na grade, a
-      // densidade simples vai à forma, na escala da linha, como os cartões.
-      skeleton: {
-        preset: "list",
-        rows: layout === "grid" ? 6 : 4,
-        avatar: layout !== "simple",
-        className: rowsDensityClass,
-        density: layout === "grid" && typeof density === "string" ? density : undefined,
-      },
+      // O esqueleto imita os itens: nas linhas, recebe a densidade da lista e
+      // usa a mesma escala da célula do `ul`; na grade, a variável da lista
+      // aponta para a escala da linha, como os cartões (a densidade simples
+      // fixa o degrau; sem ela, a da subárvore).
+      skeleton:
+        layout === "grid"
+          ? {
+              preset: "list",
+              rows: 6,
+              avatar: true,
+              className:
+                gridSkeletonDensityClass[typeof density === "string" ? density : SUBTREE_DENSITY],
+            }
+          : { preset: "list", rows: 4, avatar: layout !== "simple", density },
     },
     slotProps?.queryState as Partial<QueryStateProps<ReadonlyArray<R>>> | undefined,
   );
@@ -667,6 +671,15 @@ function useListDensity(density: Responsive<KitDensity> | undefined, layout: Lis
         : SUBTREE_DENSITY;
   return { rowsDensityClass, itemDensity };
 }
+
+// O esqueleto da grade: redefine a variável da lista na escala da linha, que
+// a forma `list` do `Skeleton` lê (sem densidade própria).
+const gridSkeletonDensityClass: Record<string, string> = {
+  inherit: "[--density-list-row-padding-y:var(--density-row-padding-y)]",
+  default: "[--density-list-row-padding-y:var(--density-default-row-padding-y)]",
+  comfortable: "[--density-list-row-padding-y:var(--density-comfortable-row-padding-y)]",
+  compact: "[--density-list-row-padding-y:var(--density-compact-row-padding-y)]",
+};
 
 // A classe do `ul` da grade: o espaço entre os cartões e as colunas pela
 // largura da lista.

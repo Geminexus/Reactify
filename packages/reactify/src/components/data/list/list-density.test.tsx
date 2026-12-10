@@ -144,26 +144,39 @@ describe("List carregando: o esqueleto lê a densidade da lista", () => {
     return container.querySelector<HTMLElement>("[data-slot=skeleton]")!;
   }
 
-  it("nas linhas, o contêiner do esqueleto leva a classe do ul", () => {
-    const { container } = render(<OrderList items={[]} loading density="compact" />);
-    const region = skeleton(container);
+  // A forma `list` põe a classe da escala da célula no próprio contêiner das linhas.
+  function shape(container: HTMLElement) {
+    return skeleton(container).querySelector<HTMLElement>("[aria-hidden] > div")!;
+  }
 
-    expect(region).toHaveClass(listRow.compact);
-    expect(region.querySelector(".py-\\(--density-row-padding-y\\)")).not.toBeNull();
+  it("nas linhas, o contêiner das formas leva a classe do ul", () => {
+    const { container } = render(<OrderList items={[]} loading density="compact" />);
+
+    expect(shape(container)).toHaveClass(listRow.compact);
+    expect(shape(container).querySelector(".py-\\(--density-row-padding-y\\)")).not.toBeNull();
   });
 
   it("nas linhas sem densidade, o esqueleto aponta para a variável da lista", () => {
     const { container } = render(<OrderList items={[]} loading />);
 
-    expect(skeleton(container)).toHaveClass(listRow.inherit);
+    expect(shape(container)).toHaveClass(listRow.inherit);
   });
 
-  it("na grade, o esqueleto recebe a densidade na escala da linha", () => {
+  it("na grade, a variável da lista aponta para a escala da linha, como os cartões", () => {
     const { container } = render(<OrderList items={[]} loading layout="grid" density="compact" />);
 
-    expect(
-      skeleton(container).querySelector(".py-\\(--density-compact-row-padding-y\\)"),
-    ).not.toBeNull();
+    expect(skeleton(container)).toHaveClass(
+      "[--density-list-row-padding-y:var(--density-compact-row-padding-y)]",
+    );
+    expect(shape(container)).toHaveClass(listRow.inherit);
+  });
+
+  it("na grade sem densidade, a escala da linha segue a subárvore", () => {
+    const { container } = render(<OrderList items={[]} loading layout="grid" />);
+
+    expect(skeleton(container)).toHaveClass(
+      "[--density-list-row-padding-y:var(--density-row-padding-y)]",
+    );
   });
 });
 
