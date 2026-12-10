@@ -1,14 +1,18 @@
 import type { ReactElement } from "react";
-import { useLoaderData } from "react-router";
+import { useQuery } from "@tanstack/react-query";
 
 import { AppPage } from "../../../core/ui/app-page";
 import { useCodeSystem } from "../code-system/code-system";
 import { CodeSystemPicker } from "../code-system/code-system-picker";
 import { SongList } from "../components/song-list";
-import { songRepository } from "../repositories/song-repository";
+import { queryClient } from "../../../core/query/query-client";
+import { songQueries } from "../queries";
 
+// A rota não espera os dados: o `loader` só começa a busca junto com a
+// navegação, e cada bloco mostra o próprio carregando até ela chegar.
 export function loader() {
-  return songRepository.top();
+  void queryClient.prefetchQuery(songQueries.top());
+  return null;
 }
 
 // A saudação pela hora do dia.
@@ -22,7 +26,7 @@ function greeting(hour: number): string {
 // lugar), com o seletor do sistema à direita.
 export function Component(): ReactElement {
   const { system } = useCodeSystem();
-  const songs = useLoaderData<typeof loader>();
+  const top = useQuery(songQueries.top());
   return (
     <AppPage
       label="Início"
@@ -32,7 +36,7 @@ export function Component(): ReactElement {
       mobileLabel={false}
       mobileAction={<CodeSystemPicker />}
     >
-      <SongList label="Mais cantadas" songs={songs} />
+      <SongList label="Mais cantadas" songs={top.data} query={top} />
     </AppPage>
   );
 }

@@ -5,18 +5,23 @@ import { List, useFormat, useResponsiveValue } from "@geminexus/reactify";
 import type { Song } from "../types";
 import { FavoriteButton } from "./favorite-button";
 import { SongRow } from "./song-row";
-import { SongsTable } from "./songs-table";
+import { SongsTable, type SongsQuery } from "./songs-table";
 
 /**
  * Uma lista de músicas numerada, com o favorito: em linhas no celular e em
- * tabela no desktop (pelo breakpoint do kit).
+ * tabela no desktop (pelo breakpoint do kit). Com `query`, o bloco tem o
+ * próprio carregando (esqueleto no formato da lista ou da tabela), erro com
+ * "Tentar de novo" e vazio; o título aparece na hora e o total, com os dados.
  */
 export function SongList({
   label,
-  songs,
+  songs = [],
+  query,
 }: {
   label: string;
-  songs: readonly Song[];
+  songs?: readonly Song[];
+  /** O estado da busca (o resultado do `useQuery`). */
+  query?: SongsQuery;
 }): ReactElement {
   const mobile = useResponsiveValue({ mobile: true }, { fallback: false });
   // Os favoritos ficam aqui até a sessão e o backend entrarem.
@@ -36,25 +41,29 @@ export function SongList({
     />
   );
   const { formatPlural } = useFormat();
+  const loaded = query === undefined || query.status === "success";
   return (
     <section className="flex flex-col gap-3">
       {/* O título à esquerda e o total à direita, nos dois tamanhos de tela. */}
       <header className="flex items-baseline justify-between gap-3">
         <h2 className="text-heading">{label}</h2>
-        <span className="text-meta text-muted-foreground tabular-nums">
-          {formatPlural(songs.length, { one: "# música", other: "# músicas" })}
-        </span>
+        {loaded && (
+          <span className="text-meta text-muted-foreground tabular-nums">
+            {formatPlural(songs.length, { one: "# música", other: "# músicas" })}
+          </span>
+        )}
       </header>
       {mobile ? (
         <List
           label={label}
           items={songs}
+          query={query}
           getItemId={(song) => song.id}
           ordered
           renderItem={(song) => <SongRow song={song} actions={favorite(song)} />}
         />
       ) : (
-        <SongsTable label={label} songs={songs} actions={favorite} />
+        <SongsTable label={label} songs={songs} query={query} actions={favorite} />
       )}
     </section>
   );

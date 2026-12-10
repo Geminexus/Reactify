@@ -29,3 +29,12 @@ const layoutRoutes: RouteObject[] = (Object.keys(layouts) as LayoutName[]).map((
 // Por hash: a página é servida como arquivo (`blank.html`), sem fallback do
 // servidor para as rotas. Num app com servidor próprio, `createBrowserRouter`.
 export const router = createHashRouter([{ path: "/", Component: Root, children: layoutRoutes }]);
+
+// Com o navegador ocioso depois da primeira tela, baixa o código de todas as
+// rotas: nenhuma navegação espera o download da tela. O `lazy` de cada rota é
+// um `import()`, e o navegador guarda o módulo; o React Router o reusa ao abrir.
+function preloadRoutes(): void {
+  for (const { lazy } of routes) if (typeof lazy === "function") void lazy();
+}
+if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(preloadRoutes);
+else window.setTimeout(preloadRoutes, 1500);

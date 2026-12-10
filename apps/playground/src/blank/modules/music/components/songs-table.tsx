@@ -1,10 +1,19 @@
 import type { ReactElement, ReactNode } from "react";
 
-import { DataTable, TruncatedText, useFormat, type ColumnConfig } from "@geminexus/reactify";
+import {
+  DataTable,
+  TruncatedText,
+  useFormat,
+  type ColumnConfig,
+  type DataTableProps,
+} from "@geminexus/reactify";
 
 import type { Song } from "../types";
 import { SongCode } from "./song-code";
 import { SongCover } from "./song-cover";
+
+/** O estado da busca das músicas, como `List` e `DataTable` o recebem (o `useQuery` serve direto). */
+export type SongsQuery = DataTableProps<Song>["query"];
 
 // "3:36": minutos e segundos.
 function durationText(seconds: number): string {
@@ -19,10 +28,13 @@ function durationText(seconds: number): string {
 export function SongsTable({
   label,
   songs,
+  query,
   actions,
 }: {
   label: string;
   songs: readonly Song[];
+  /** O estado da busca (o resultado do `useQuery`): carregando, erro e "Tentar de novo". */
+  query?: SongsQuery;
   /** Ação na ponta de cada linha (o favorito). */
   actions?: (song: Song) => ReactNode;
 }): ReactElement {
@@ -109,6 +121,7 @@ export function SongsTable({
       items={songs}
       columns={columns}
       divider="none"
+      query={query}
       slots={{ summary: null, pageInfo: null }}
     />
   );
