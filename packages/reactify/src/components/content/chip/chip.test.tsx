@@ -440,6 +440,22 @@ describe("Chip: size", () => {
     expect(screen.getByText("Padrão").parentElement).toHaveClass("text-title");
     expect(screen.getByText("Instância").parentElement).toHaveClass("text-ui");
   });
+
+  it("{ mobile: lg } compõe com o padrão do KitDefaults (o md da peça preenche o meio)", () => {
+    render(
+      <KitDefaults value={{ Chip: { size: { lg: "lg" } } }}>
+        <Chip size={{ mobile: "lg" }}>Pago</Chip>
+      </KitDefaults>,
+    );
+
+    // lg no celular, md de md: (o padrão da peça) e lg de lg: (o do KitDefaults).
+    const chip = screen.getByText("Pago").parentElement;
+    expect(chip).toHaveClass(
+      "rounded-[calc(var(--chip-h)/2)]",
+      "md:rounded-xl",
+      "lg:rounded-[calc(var(--chip-h)/2)]",
+    );
+  });
 });
 
 describe("Chip: size lg e o Button lg", () => {

@@ -494,7 +494,9 @@ export function AppShell(allProps: AppShellProps) {
                     "min-w-0",
                     // No `inset` a barra é um painel: o banner ganha borda e raio
                     // próprios e um respiro da barra (o raio corta o `Alert` de dentro).
-                    inset && "mt-1 overflow-hidden rounded-xl border border-border",
+                    // Sem barra, o `p-1` da região já faz o respiro.
+                    inset && "overflow-hidden rounded-xl border border-border",
+                    inset && hasBar && "mt-1",
                     classNames?.banner,
                   )}
                 >

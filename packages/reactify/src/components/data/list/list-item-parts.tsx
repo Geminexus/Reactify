@@ -401,7 +401,7 @@ export function ListItemMeta({ className, ref, ...rest }: ListItemPartProps): Re
       data-slot="list-item-meta"
       className={cn(
         endCell,
-        "col-start-4 row-start-1 ml-3 shrink-0 text-meta text-muted-foreground tabular-nums",
+        "col-start-4 row-start-1 ms-3 shrink-0 text-meta text-muted-foreground tabular-nums",
         item.partClass("meta"),
         className,
       )}
@@ -428,8 +428,8 @@ export function ListItemStatus({
       data-slot="list-item-status"
       className={cn(
         endCell,
-        "col-start-5 row-start-1 ml-3 shrink-0",
-        "@max-kit-sm:col-start-3 @max-kit-sm:col-end-[-1] @max-kit-sm:row-start-6 @max-kit-sm:mt-1 @max-kit-sm:ml-0 @max-kit-sm:h-auto @max-kit-sm:justify-start",
+        "col-start-5 row-start-1 ms-3 shrink-0",
+        "@max-kit-sm:col-start-3 @max-kit-sm:col-end-[-1] @max-kit-sm:row-start-6 @max-kit-sm:mt-1 @max-kit-sm:ms-0 @max-kit-sm:h-auto @max-kit-sm:justify-start",
         item.partClass("status"),
         className,
       )}
@@ -491,7 +491,7 @@ export function ListItemActions({
       inert={item.disabled || undefined}
       className={cn(
         endCell,
-        "relative z-10 col-start-6 row-start-1 ml-3 shrink-0 gap-1",
+        "relative z-10 col-start-6 row-start-1 ms-3 shrink-0 gap-1",
         item.disabled && "opacity-50 [&_[data-disabled]]:opacity-100!",
         item.partClass("actions"),
         className,
