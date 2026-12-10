@@ -88,7 +88,8 @@ export type {
   OverflowEdges,
 } from "./lib/use-scroll-region";
 export { findActiveNavId } from "./components/shell/nav/nav";
-export { errorStatus, errorDetail } from "./lib/error-detail";
+export { errorStatus, errorDetail, errorKind } from "./lib/error-detail";
+export type { ErrorKind } from "./lib/error-detail";
 export { useControllableState } from "./lib/use-controllable-state";
 export type { ControllableStateOptions } from "./lib/use-controllable-state";
 export { useDraft } from "./lib/use-draft";

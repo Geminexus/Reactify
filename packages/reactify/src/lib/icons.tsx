@@ -36,10 +36,12 @@ import {
   PlusIcon,
   RotateCcwIcon,
   SearchIcon,
+  SearchXIcon,
   Trash2Icon,
   TriangleAlertIcon,
   UploadIcon,
   UserIcon,
+  WifiOffIcon,
   XIcon,
 } from "lucide-react";
 
@@ -152,6 +154,10 @@ export const kitIconNames = [
   "trendFlat",
   /** Sem acesso (QueryState). */
   "forbidden",
+  /** Sem conexão (erro `offline` do QueryState). */
+  "offline",
+  /** Item não encontrado (erro `notFound` do QueryState). */
+  "notFound",
   /** Ajuda de um rótulo, com o texto num tooltip: `hint` da coluna da DataTable. */
   "hint",
   /** Reserva do Avatar sem imagem nem nome. */
@@ -216,6 +222,8 @@ export const defaultIcons: KitIcons = {
   trendDown: <ArrowDownRightIcon aria-hidden />,
   trendFlat: <MinusIcon aria-hidden />,
   forbidden: <LockIcon aria-hidden />,
+  offline: <WifiOffIcon aria-hidden />,
+  notFound: <SearchXIcon aria-hidden />,
   hint: <CircleHelpIcon aria-hidden />,
   user: <UserIcon aria-hidden />,
   image: <ImageIcon aria-hidden />,

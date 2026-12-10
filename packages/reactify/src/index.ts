@@ -225,4 +225,5 @@ export type {
   KitVariant,
   KitDensity,
   KitRounded,
+  HeadingLevel,
 } from "./foundations/vocabulary";

@@ -13,6 +13,7 @@ describe("fronteira pública de helpers", () => {
       "createKitErrorMap",
       "dateInputFormat",
       "errorDetail",
+      "errorKind",
       "errorStatus",
       "filterItems",
       "findActiveNavId",

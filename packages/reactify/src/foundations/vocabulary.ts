@@ -437,3 +437,6 @@ const roundedTopClasses: Record<KitRounded, string> = {
 export function roundedTopClass(rounded: KitRounded): string {
   return roundedTopClasses[rounded];
 }
+
+/** Nível de um título: o `h1`…`h6` que a peça desenha. */
+export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
