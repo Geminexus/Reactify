@@ -335,8 +335,12 @@ describe("Toast: tom neutro, tempo e onClose", () => {
     act(() => {
       vi.advanceTimersByTime(9000);
     });
-
     expect(onClose).not.toHaveBeenCalled();
+
+    act(() => {
+      vi.advanceTimersByTime(3200);
+    });
+    expect(onClose).toHaveBeenCalledWith("timeout");
   });
 
   it("ação com show false não é desenhada", () => {

@@ -1,8 +1,10 @@
+import { useContext, useLayoutEffect } from "react";
 import type { ToasterProps as SonnerToasterProps } from "sonner";
 
 import { Toaster as ToasterPrimitive } from "../primitives/sonner";
 import type { Responsive } from "./breakpoints";
 import { useOptionalTheme } from "./theme";
+import { registerToasterActionDuration, ToasterMountedContext } from "./toaster-mounted";
 import { useResponsiveValue } from "./use-container-display";
 
 export type ToastPosition = NonNullable<SonnerToasterProps["position"]>;
@@ -31,7 +33,9 @@ export interface ToasterProps extends Omit<SonnerToasterProps, "position"> {
   mobileOffset?: SonnerToasterProps["mobileOffset"];
   /**
    * Tempo na tela do toast com `action`, em ms: o maior entre este e o
-   * `duration`. Padrão 8000. O `duration` da chamada sempre vence.
+   * `duration`. Padrão 8000. O `duration` da chamada sempre vence. Com mais de
+   * um host montado vale o maior `actionDuration` entre eles; um valor menor
+   * que o padrão de 8000 só vale se algum host o configurar.
    *
    * @example <KitProvider toaster={{ actionDuration: 10000 }}>
    */
@@ -78,8 +82,15 @@ export function ToasterHost({
   position: positionProp = "bottom-right",
   offset,
   mobileOffset,
+  actionDuration,
   ...props
 }: ToasterProps) {
+  // Mesma guarda do primitivo: um host de dentro do provider não registra.
+  const mountedByProvider = useContext(ToasterMountedContext);
+  useLayoutEffect(() => {
+    if (mountedByProvider) return;
+    return registerToasterActionDuration(actionDuration);
+  }, [mountedByProvider, actionDuration]);
   const kitTheme = useOptionalTheme()?.resolvedTheme;
   // O sonner escolhe a lista e o lado da animação pelo `position`: muda a
   // árvore, então resolve por JS, pela tela (o host fica fora de todo contêiner).

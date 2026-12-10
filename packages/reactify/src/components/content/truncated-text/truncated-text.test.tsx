@@ -1,8 +1,10 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, render, screen } from "@testing-library/react";
+import type { ReactElement } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
+import { KitProvider } from "../../../lib/kit-provider";
 import { TruncatedText } from "./truncated-text";
 
 // O jsdom não faz layout: simula a largura do texto e a da caixa.
@@ -96,22 +98,51 @@ describe("TruncatedText", () => {
     expect(tooltip).toHaveClass("custom-tip", "slot-tip");
   });
 
-  it("o atraso do tooltip segue o Tooltip.delay dos padrões", async () => {
-    stubWidths(400, 120);
-    render(
-      <KitDefaults value={{ Tooltip: { delay: 900 } }}>
-        <TruncatedText text="Caneca esmaltada" />
-      </KitDefaults>,
-    );
+  describe("atraso do tooltip", () => {
+    beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: false }));
+    afterEach(() => vi.useRealTimers());
 
-    await userEvent.hover(screen.getByText("Caneca esmaltada"));
-    await act(() => new Promise((resolve) => setTimeout(resolve, 500)));
-    // Antes do atraso o balão (o único `div`) ainda não abriu.
-    expect(screen.queryByText("Caneca esmaltada", { selector: "div" })).not.toBeInTheDocument();
+    // Hover com timers falsos; avança o relógio até `ms` e diz se o balão (o único `div`) abriu.
+    async function opensWithin(ui: ReactElement, ms: number) {
+      stubWidths(400, 120);
+      render(ui);
+      const target = screen.getByText("Caneca esmaltada");
+      fireEvent.pointerEnter(target, { pointerType: "mouse" });
+      fireEvent.mouseEnter(target);
+      fireEvent.mouseMove(target);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(ms);
+      });
+      return screen.queryByText("Caneca esmaltada", { selector: "div" }) !== null;
+    }
 
-    expect(
-      await screen.findByText("Caneca esmaltada", { selector: "div" }, { timeout: 2000 }),
-    ).toBeInTheDocument();
+    it("solto, segue o Tooltip.delay dos padrões", async () => {
+      const ui = (
+        <KitDefaults value={{ Tooltip: { delay: 900 } }}>
+          <TruncatedText text="Caneca esmaltada" />
+        </KitDefaults>
+      );
+      expect(await opensWithin(ui, 500)).toBe(false);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(600);
+      });
+      expect(screen.getByText("Caneca esmaltada", { selector: "div" })).toBeInTheDocument();
+    });
+
+    it("dentro do KitProvider, segue o Tooltip.delay de um KitDefaults aninhado", async () => {
+      const ui = (
+        <KitProvider toaster={false}>
+          <KitDefaults value={{ Tooltip: { delay: 900 } }}>
+            <TruncatedText text="Caneca esmaltada" />
+          </KitDefaults>
+        </KitProvider>
+      );
+      expect(await opensWithin(ui, 500)).toBe(false);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(600);
+      });
+      expect(screen.getByText("Caneca esmaltada", { selector: "div" })).toBeInTheDocument();
+    });
   });
 
   it("honra o data-slot de quem usa a peça e mantém o padrão sem ele", () => {

@@ -8,18 +8,18 @@ import {
   type ReactNode,
 } from "react";
 
-import { cn } from "../../../lib/utils";
-import { TooltipGroupContext, useTooltipDelay } from "../../overlay/tooltip/tooltip-group";
-import { useIsClipped } from "./use-is-clipped";
 import { mergeSlotProps, type ClassNames, type SlotProps } from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
+import { cn } from "../../../lib/utils";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "../../../primitives/tooltip";
+import { TooltipGroupContext, useTooltipDelay } from "../../overlay/tooltip/tooltip-group";
+import { useIsClipped } from "./use-is-clipped";
 
 const GroupContext = createContext(false);
 
@@ -157,6 +157,8 @@ export function TruncatedText(allProps: TruncatedTextProps) {
         // Quem desenha o texto dentro de outra peça pode dar o `data-slot` dela.
         data-slot={(rest as { "data-slot"?: string })["data-slot"] ?? "truncated-text"}
         render={render ?? <span />}
+        // O atraso vale também dentro do grupo (um `KitDefaults` aninhado muda o do grupo).
+        delay={delay}
         // Cortado, vira parada de Tab (o link já é; o `<span>` passa a ser).
         tabIndex={clipped ? 0 : undefined}
         style={lines > 1 ? { ...style, WebkitLineClamp: lines } : style}
