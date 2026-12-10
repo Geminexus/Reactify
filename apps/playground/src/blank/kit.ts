@@ -14,10 +14,11 @@ const defaults: KitDefaults = {
   // Menu: item em pílula e semibold, como o protótipo (o kit não tem `rounded` no
   // item), e
   // categoria menor, mais apagada que o texto de apoio (75% do tom), com mais
-  // ar acima e menos abaixo.
+  // ar acima e menos abaixo. O número do item herda a cor do item (o kit o pinta
+  // de branco e não tem parte para ele).
   Drawer: {
     classNames: {
-      item: "rounded-full font-semibold",
+      item: "rounded-full font-semibold [&_.text-count]:text-inherit",
       sectionLabel: "pt-2 pb-0 text-muted-foreground/75",
     },
   },

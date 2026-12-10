@@ -32,6 +32,15 @@
   --text-label: calc(0.75rem * var(--kit-scale));
   --text-label--line-height: calc(1rem * var(--kit-scale));
 
+  /* Título de cartaz (Anton): 32px no celular e 48px no desktop, com a escala. */
+  --text-display: calc(1.875rem * var(--kit-scale));
+  --text-display--line-height: calc(2.5rem * var(--kit-scale));
+  --text-display--letter-spacing: 0.01em;
+  @variant md {
+    --text-display: calc(2.8125rem * var(--kit-scale));
+    --text-display--line-height: calc(3.0625rem * var(--kit-scale));
+  }
+
   /* Densidade confortável mais alta no desktop: campo e item de menu (aba,
      nav, menu) com 48px, como o protótipo. No celular, o kit já dá 51px. */
   @variant md {
@@ -63,10 +72,13 @@
   animation: route-push var(--duration-slow) var(--ease-enter);
 }
 
-/* Bordas discretas no escuro (8% de branco), como o protótipo: a divisa da
-   drawer, do cartão e dos contornos. */
+/* Tema escuro: bordas discretas (8% de branco), como o protótipo (a divisa da
+   drawer, do cartão e dos contornos), e o texto de apoio. */
 .dark {
   --border: oklch(1 0 0 / 0.08);
+  /* Texto de apoio (item inativo do menu, descrição) mais claro, como o
+     `#C4C4CE` do protótipo; sai do neutro do app. */
+  --muted-foreground: oklch(from var(--neutral) 0.83 c h);
 }
 
 /* Campo tonal só com o fundo, sem o contorno que o kit põe (o botão tonal
