@@ -376,6 +376,7 @@ export interface KitComponentDefaults {
     | "snap"
     | "centerActive"
     | "gap"
+    | "itemWidth"
     | "className"
     | "classNames"
     | "slots"
@@ -695,6 +696,7 @@ const valueKeys: ValueKeys = {
     snap: false,
     centerActive: false,
     gap: false,
+    itemWidth: false,
   },
   SearchField: { debounce: false },
   SelectField: {},
