@@ -146,7 +146,10 @@ export interface ScrollRowProps
   /**
    * O item ativo (o marcado ou o link da página atual, `aria-current`) e o
    * item clicado vão para o centro. Padrão: `false` (o ativo só entra à
-   * vista e o clique não rola).
+   * vista e o clique não rola). A fileira acha o link ativo a cada render
+   * dela: a rota vem do `currentPath` do `KitProvider`, que a renderiza de
+   * novo. Um link que marca `aria-current` sozinho, sem render da fileira,
+   * não é trazido à vista.
    */
   centerActive?: boolean;
   /**
@@ -183,10 +186,12 @@ export interface ScrollRowProps
    * Conteúdo trocável por parte: `scrollButton` desenha cada seta
    * (`ScrollRowScrollButtonSlot`), com `renderDefault` para embrulhar a do
    * kit. Aplique o `className` recebido para manter a posição e o modo
-   * (`arrows`), e chame `scroll` no clique.
+   * (`arrows`), e chame `scroll` no clique. A seta própria leva
+   * `tabIndex={-1}` (fica fora da ordem do Tab, como a do kit: o teclado
+   * rola pelo foco), `aria-label={label}` e `aria-controls={controls}`.
    *
    * @example
-   * slots={{ scrollButton: ({ side, scroll, className, atEdge }) => <MinhaSeta lado={side} className={className} disabled={atEdge} onClick={scroll} /> }}
+   * slots={{ scrollButton: ({ side, label, controls, scroll, className, atEdge }) => <MinhaSeta lado={side} className={className} aria-label={label} aria-controls={controls} tabIndex={-1} aria-disabled={atEdge} onClick={scroll} /> }}
    */
   slots?: Slots<{ scrollButton: ScrollRowScrollButtonSlot }>;
 }

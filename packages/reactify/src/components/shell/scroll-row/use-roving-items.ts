@@ -27,10 +27,11 @@ export interface RovingItemsOptions {
  * `Home` e `End` movem o foco entre os itens, pulando os de `skip`. `Enter` e
  * `Espaço` ficam com o controle de dentro.
  *
- * Depois de cada commit (e quando a lista muda por dentro, pelo
- * `MutationObserver`), põe `tabIndex` 0/-1 no primeiro focável de cada item
- * (só nele: um card com mais de um botão mantém os outros no Tab). Ao
- * desligar, cada controle volta ao `tabindex` que tinha.
+ * Depois de cada commit (e quando a lista ganha ou perde elemento por dentro,
+ * pelo `MutationObserver`, uma passada por lote), põe `tabIndex` 0/-1 no
+ * primeiro focável de cada item (só nele: um card com mais de um botão mantém
+ * os outros no Tab). Cada passada percorre todos os itens. Ao desligar, cada
+ * controle volta ao `tabindex` que tinha.
  * Devolve o `onKeyDown` da lista.
  *
  * Interno da `ScrollRow`.
@@ -55,17 +56,32 @@ export function useRovingItems(list: HTMLElement | null, options: RovingItemsOpt
     });
   }, [list]);
 
+  // O commit da fileira já aplicou: o aviso do observer das mutações desse
+  // mesmo commit (que chega numa microtarefa logo depois) é pulado.
+  const appliedInCommit = useRef(false);
   useLayoutEffect(() => {
-    if (enabled) apply();
+    if (!enabled) return;
+    apply();
+    appliedInCommit.current = true;
+    queueMicrotask(() => {
+      appliedInCommit.current = false;
+    });
   });
 
   // Focável montado depois pelo estado do próprio item (sem commit da
-  // fileira) também sai do Tab: a lista é observada.
+  // fileira) também sai do Tab: a lista é observada. Só mutação com elemento
+  // (texto não muda focável), e uma passada por lote de mutações.
   useEffect(() => {
     if (!enabled || !list) return;
     const restore = touched.current;
     apply();
-    const observer = new MutationObserver(apply);
+    const observer = new MutationObserver((records) => {
+      if (appliedInCommit.current) return;
+      const touchesElement = records.some((record) =>
+        [...record.addedNodes, ...record.removedNodes].some((node) => node instanceof Element),
+      );
+      if (touchesElement) apply();
+    });
     observer.observe(list, { childList: true, subtree: true });
     return () => {
       observer.disconnect();
