@@ -44,9 +44,19 @@ export type ErrorKind =
   /** O resto: outros 4xx e erro sem forma conhecida. */
   | "unknown";
 
-/** Falha de rede sem status: o `TypeError` do fetch ou o `code: "ERR_NETWORK"` do axios. */
+/** Mensagens do `TypeError` que o fetch lança sem resposta: Chromium, Firefox e Safari. */
+const FETCH_FAILURE =
+  /^(failed to fetch|networkerror when attempting to fetch resource\.?|load failed)$/i;
+
+/**
+ * Conta como falha de rede, sem status: `code: "ERR_NETWORK"` (axios) ou o
+ * `TypeError` do fetch com a mensagem dos navegadores ("Failed to fetch",
+ * "NetworkError when attempting to fetch resource.", "Load failed"). Outro
+ * `TypeError` é bug de código, não rede.
+ */
 function isNetworkFailure(error: unknown): boolean {
-  return error instanceof TypeError || field(error, "code") === "ERR_NETWORK";
+  if (field(error, "code") === "ERR_NETWORK") return true;
+  return error instanceof TypeError && FETCH_FAILURE.test(error.message.trim());
 }
 
 /** Se há conexão: `options.online`, ou `navigator.onLine` (no servidor, `true`). */
