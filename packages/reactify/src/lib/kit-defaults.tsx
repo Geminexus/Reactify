@@ -161,6 +161,7 @@ const valueKeys: ValueKeys = {
   FileField: {},
   FormBuilder: { validateOn: false },
   FormDialog: { confirmOnClose: false, size: false, validateOn: false },
+  Haptics: { enabled: false, patterns: false },
   Highlight: {},
   Image: { aspect: false, fit: false, rounded: false, fallback: false, fallbackColor: false },
   List: { density: true, columns: false, empty: false, mediaSize: false, mediaFrame: false },

@@ -74,6 +74,7 @@ import type { ColProps, ContainerProps, RowProps } from "../components/shell/row
 import type { ScrollRowProps } from "../components/shell/scroll-row/scroll-row";
 import type { SplitLayoutProps } from "../components/shell/split-layout/split-layout";
 import type { StackProps } from "../components/shell/stack/stack";
+import type { HapticSequence } from "./haptics";
 
 // Os tipos do `KitDefaults` (a forma de cada chave e as regras da `global`),
 // fora do `kit-defaults.tsx`, que fica com o comportamento. O público sai
@@ -326,6 +327,23 @@ export interface KitComponentDefaults {
     FormDialogProps<z.ZodObject>,
     "confirmOnClose" | "size" | "validateOn" | "className" | "classNames"
   >;
+  /**
+   * A vibração do `useHaptic` e do `feedback.haptic` do `Button`. Os nomes de
+   * `patterns` somam entre os níveis (o mais interno vence por nome) e aos do
+   * kit (`hapticPresets`).
+   */
+  Haptics: {
+    /**
+     * `false` desliga a vibração da subárvore (preferência do app ou da
+     * pessoa). O movimento reduzido não a desliga. Padrão `true`.
+     */
+    enabled?: boolean;
+    /**
+     * Nomes de vibração: trocam o valor de um nome do kit (`tap: 25`) ou
+     * acrescentam nomes (`heart: [10, 30, 60]`), no formato da Vibration API.
+     */
+    patterns?: Readonly<Record<string, HapticSequence>>;
+  };
   /** O `className` e o `classNames` (a parte `mark`) do `Highlight`. */
   Highlight: PickDefaults<HighlightProps, "className" | "classNames">;
   /**

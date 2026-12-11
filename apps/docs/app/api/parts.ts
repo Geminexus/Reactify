@@ -165,6 +165,12 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
     root: true,
     slots: false,
   },
+  Haptics: {
+    where: "useHaptic e o feedback.haptic do Button",
+    parts: null,
+    root: false,
+    slots: false,
+  },
   Highlight: { where: "Highlight", parts: highlightParts, root: true, slots: false },
   Image: { where: "Image", parts: imageParts, root: true, slots: false },
   List: { where: "List", parts: listParts, root: true, slots: true },

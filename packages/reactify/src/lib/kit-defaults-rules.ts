@@ -64,6 +64,7 @@ export type KitComponentWithoutHide =
   | "Field"
   | "FileField"
   | "FormDialog"
+  | "Haptics"
   | "OtpField"
   | "Popover"
   | "RadioField"
