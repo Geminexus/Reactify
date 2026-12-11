@@ -1,4 +1,4 @@
-import { useContext, useState, type ComponentProps, type ReactNode } from "react";
+import { useCallback, useContext, useState, type ComponentProps, type ReactNode } from "react";
 
 import { cn } from "../../../lib/utils";
 import {
@@ -16,6 +16,7 @@ import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { KitIcon } from "../../../lib/kit-icon";
 import type { Responsive } from "../../../lib/breakpoints";
 import { useResponsiveClasses } from "../../../lib/responsive-classes";
+import { useInView } from "../../../lib/use-in-view";
 import {
   roundedClass,
   surfaceProps,
@@ -165,6 +166,14 @@ function ringColor(ring: true | KitColor): string {
 type ImageStatus = "idle" | "loading" | "loaded" | "error";
 
 /**
+ * Antecipação da carga preguiçosa: a foto começa a baixar a 300px da área
+ * visível. O avatar é pequeno e barato, então basta cobrir uma rolagem
+ * rápida de lista, sem o fôlego de 1250px que o navegador dá às imagens
+ * grandes no `loading="lazy"` nativo.
+ */
+const LAZY_ROOT_MARGIN = "300px";
+
+/**
  * Foto de uma pessoa ou marca, com as iniciais do nome (ou o ícone `user`) de
  * reserva sem imagem, enquanto ela carrega e se ela falhar. O nome acessível
  * é o `alt` (padrão: `name`); com `alt=""`, o avatar é decorativo.
@@ -174,6 +183,12 @@ type ImageStatus = "idle" | "loading" | "loaded" | "error";
  * `slotProps`. O `rounded` da `global` não chega ao avatar: o raio de todos
  * vai na chave `Avatar`. Num `AvatarGroup` no `xs` ou no `sm`, as iniciais
  * ficam numa letra só.
+ *
+ * A foto carrega preguiçosa: só começa a baixar quando o avatar chega perto
+ * da área visível (300px antes), e a reserva fica à vista até lá. No avatar
+ * do topo da página, passe `slotProps={{ image: { loading: "eager",
+ * fetchPriority: "high" } }}`: a foto baixa na hora. Sem
+ * `IntersectionObserver` (servidor, navegador antigo), carrega na hora.
  *
  * @example
  * <Avatar name="Maria da Silva" src={cliente.foto} />
@@ -202,6 +217,7 @@ export function Avatar(allProps: AvatarProps) {
     classNames,
     slotProps,
     style,
+    ref,
     ...rest
   } = props;
   const { locale } = useKit();
@@ -217,6 +233,28 @@ export function Avatar(allProps: AvatarProps) {
     "Avatar.size",
   );
   const hasImage = Boolean(src || srcSet);
+  const imageProps = slotProps?.image ?? {};
+  // A raiz é o alvo da carga preguiçosa; o `ref` de quem usa segue nela.
+  const [rootElement, setRootElement] = useState<HTMLSpanElement | null>(null);
+  const setRootRef = useCallback(
+    (node: HTMLSpanElement | null) => {
+      setRootElement(node);
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref],
+  );
+  // Sem foto ou com `eager`, nenhum observer. Sem `IntersectionObserver`
+  // (servidor, navegador antigo), carrega na hora, como antes; no servidor a
+  // foto não vai no HTML de todo jeito (o Base UI só a mostra carregada).
+  const lazy =
+    hasImage && imageProps.loading !== "eager" && typeof IntersectionObserver !== "undefined";
+  const nearView = useInView(rootElement, {
+    rootMargin: LAZY_ROOT_MARGIN,
+    once: true,
+    enabled: lazy,
+  });
+  const loadImage = hasImage && (!lazy || nearView);
   const showingFallback = !hasImage || status !== "loaded";
   const label = alt ?? name ?? "";
   const decorative = label === "";
@@ -245,10 +283,10 @@ export function Avatar(allProps: AvatarProps) {
     ) : (
       <KitIcon name="user" />
     );
-  const imageProps = slotProps?.image ?? {};
   return (
     <AvatarRoot
       {...rest}
+      ref={setRootRef}
       // O tamanho é do kit (`--avatar-size`): o `data-size` do primitivo sai.
       data-size={undefined}
       data-fallback={showingFallback || undefined}
@@ -266,7 +304,7 @@ export function Avatar(allProps: AvatarProps) {
           : ({ "--avatar-ring-color": ringColor(ring), ...style } as AvatarProps["style"])
       }
     >
-      {hasImage ? (
+      {loadImage ? (
         <AvatarImage
           {...imageProps}
           src={src}

@@ -1,10 +1,77 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
+import { stubIntersectionObserver } from "../../../test/intersection-observer";
 import { Avatar } from "./avatar";
 import { AvatarGroup } from "./avatar-group";
+
+/**
+ * Troca o `Image` do navegador (que o Base UI usa para pré-carregar a foto)
+ * por um que só anota cada endereço pedido, sem carregar nada.
+ */
+function stubImageRequests() {
+  const requested: string[] = [];
+  vi.stubGlobal(
+    "Image",
+    class {
+      complete = false;
+      naturalWidth = 0;
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      set src(value: string) {
+        requested.push(value);
+      }
+      set srcset(value: string) {
+        requested.push(value);
+      }
+    },
+  );
+  return requested;
+}
+
+describe("Avatar: carga preguiçosa da foto", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("só pede a foto quando o avatar chega perto da área visível", () => {
+    const requested = stubImageRequests();
+    const { intersect } = stubIntersectionObserver();
+    const { container } = render(<Avatar name="Maria da Silva" src="/fotos/maria.jpg" />);
+    const root = container.firstElementChild!;
+
+    expect(requested).toEqual([]);
+    // A reserva segue à vista enquanto a foto não foi pedida.
+    expect(screen.getByRole("img", { name: "Maria da Silva" })).toHaveTextContent("MS");
+
+    intersect(root, true);
+    expect(requested).toEqual(["/fotos/maria.jpg"]);
+  });
+
+  it('com loading="eager" no slotProps.image, pede a foto na hora, sem observar', () => {
+    const requested = stubImageRequests();
+    const { observers } = stubIntersectionObserver();
+    render(
+      <Avatar
+        name="Maria da Silva"
+        src="/fotos/maria.jpg"
+        slotProps={{ image: { loading: "eager" } }}
+      />,
+    );
+
+    expect(requested).toEqual(["/fotos/maria.jpg"]);
+    expect(observers).toHaveLength(0);
+  });
+
+  it("sem src nem srcSet, não cria observer", () => {
+    const { observers } = stubIntersectionObserver();
+    render(<Avatar name="Maria da Silva" />);
+
+    expect(observers).toHaveLength(0);
+  });
+});
 
 describe("Avatar", () => {
   it("sem src, mostra as iniciais como imagem com o nome por extenso", () => {
