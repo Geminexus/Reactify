@@ -1,10 +1,27 @@
-import * as React from "react";
+// Camada do kit sobre a cópia do shadcn (`src/vendor/shadcn/sheet.tsx`,
+// gerada pelo `make primitives:sync`; não se edita). Remontados aqui (degrau
+// 3 da escada, `remounted` no registro): o `SheetPortal` (com o
+// `PortalScope`), o `SheetOverlay` (movimento `motion-overlay`) e o
+// `SheetContent` (movimento `motion-sheet-*` por lado, o X com o ícone e o
+// texto do kit e o fundo com classe própria em `classNames.backdrop`). O
+// resto é o da cópia. O `make primitives:check` avisa quando o shadcn mexe
+// neste arquivo: confira a remontagem.
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog";
-import { cn } from "../lib/utils";
 
-import { Button } from "./button";
+import type { ClassNames } from "../lib/customization";
 import { useKit } from "../lib/kit-provider";
 import { PortalScope } from "../lib/responsive-scope";
+import { cn } from "../lib/utils";
+import {
+  Sheet as ShadcnSheet,
+  SheetClose,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "../vendor/shadcn/sheet";
+import { Button } from "./button";
 
 /**
  * Primitivo: painel que desliza de uma borda (`SheetTrigger`, `SheetContent`
@@ -13,17 +30,7 @@ import { PortalScope } from "../lib/responsive-scope";
  * diálogo e o `AppShell` para a navegação no celular; use o primitivo para um
  * painel lateral fixo (filtros, detalhe).
  */
-function Sheet({ ...props }: SheetPrimitive.Root.Props) {
-  return <SheetPrimitive.Root data-slot="sheet" {...props} />;
-}
-
-function SheetTrigger({ ...props }: SheetPrimitive.Trigger.Props) {
-  return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />;
-}
-
-function SheetClose({ ...props }: SheetPrimitive.Close.Props) {
-  return <SheetPrimitive.Close data-slot="sheet-close" {...props} />;
-}
+export const Sheet = ShadcnSheet;
 
 function SheetPortal({ children, ...props }: SheetPrimitive.Portal.Props) {
   return (
@@ -46,8 +53,18 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
   );
 }
 
+/** O elemento interno do `SheetContent` que aceita classe em `classNames`: o fundo. */
+export const sheetContentParts = ["backdrop"] as const;
+export type SheetContentPart = (typeof sheetContentParts)[number];
+
+/**
+ * O painel, com o fundo (`SheetOverlay`) que ele desenha por dentro.
+ * `className` vai no painel; `classNames.backdrop`, no fundo, que não é parte
+ * que se monta à mão aqui.
+ */
 function SheetContent({
   className,
+  classNames,
   children,
   side = "right",
   showCloseButton = true,
@@ -55,11 +72,13 @@ function SheetContent({
 }: SheetPrimitive.Popup.Props & {
   side?: "top" | "right" | "bottom" | "left";
   showCloseButton?: boolean;
+  /** Classes do elemento interno (`sheetContentParts`): o fundo. */
+  classNames?: ClassNames<SheetContentPart>;
 }) {
   const { icons, messages } = useKit();
   return (
     <SheetPortal>
-      <SheetOverlay />
+      <SheetOverlay className={classNames?.backdrop} />
       <SheetPrimitive.Popup
         data-slot="sheet-content"
         data-side={side}
@@ -84,48 +103,7 @@ function SheetContent({
   );
 }
 
-function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="sheet-header"
-      className={cn("flex flex-col gap-1.5 p-4", className)}
-      {...props}
-    />
-  );
-}
-
-function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="sheet-footer"
-      className={cn("mt-auto flex flex-col gap-2 p-4", className)}
-      {...props}
-    />
-  );
-}
-
-function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
-  return (
-    <SheetPrimitive.Title
-      data-slot="sheet-title"
-      className={cn("font-medium text-foreground", className)}
-      {...props}
-    />
-  );
-}
-
-function SheetDescription({ className, ...props }: SheetPrimitive.Description.Props) {
-  return (
-    <SheetPrimitive.Description
-      data-slot="sheet-description"
-      className={cn("text-sm text-muted-foreground", className)}
-      {...props}
-    />
-  );
-}
-
 export {
-  Sheet,
   SheetTrigger,
   SheetClose,
   SheetContent,
