@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from "react";
+import type { ReactElement } from "react";
 
 import { List, useFormat, useResponsiveValue } from "@geminexus/reactify";
 
@@ -24,22 +24,8 @@ export function SongList({
   query?: SongsQuery;
 }): ReactElement {
   const mobile = useResponsiveValue({ mobile: true }, { fallback: false });
-  // Os favoritos ficam aqui até a sessão e o backend entrarem.
-  const [favorites, setFavorites] = useState<ReadonlySet<string>>(new Set());
-  const toggle = (id: string) =>
-    setFavorites((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  const favorite = (song: Song) => (
-    <FavoriteButton
-      title={song.title}
-      active={favorites.has(song.id)}
-      onToggle={() => toggle(song.id)}
-    />
-  );
+  // O favorito lê o próprio estado (store por id): tocar não renderiza a lista.
+  const favorite = (song: Song) => <FavoriteButton songId={song.id} title={song.title} />;
   const { formatPlural } = useFormat();
   const loaded = query === undefined || query.status === "success";
   return (
