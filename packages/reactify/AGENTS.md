@@ -1828,7 +1828,8 @@ página de API marca "aceita breakpoint". Hoje (lista gerada da API pelo
 - `arrows`: ScrollRow
 - `aspect`: Image
 - `bleed`: ScrollRow
-- `block`: Button
+- `block`: Button, ButtonToggle
+- `closable`: Dialog, Drawer
 - `cols`: Col
 - `columns`: DescriptionList, List
 - `density`: Alert, ButtonToggle, Card, Chip, ChipGroup, DataTable, DescriptionList, List, ListItem, Pagination, Skeleton, TableFilters
