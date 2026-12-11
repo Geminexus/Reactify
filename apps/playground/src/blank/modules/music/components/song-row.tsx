@@ -16,6 +16,16 @@ export interface SongRowProps {
   href?: string;
 }
 
+// O número da posição (na List com `ordered`) em cartaz, estreito e no meio
+// da linha; a capa um pouco menor, para sobrar texto. Fora do componente: o
+// mesmo objeto em todas as linhas.
+const rowClassNames = {
+  position:
+    "-me-1.5 w-5 text-center font-display text-[length:calc(1.125rem*var(--kit-scale))] text-muted-foreground tabular-nums",
+  cover: "size-[calc(var(--spacing)*12.5)]",
+  actions: "row-span-full self-center",
+};
+
 /**
  * A linha de música do app (lista, busca, recentes): capa, título, artista com
  * as vezes cantada e, na direita, o código no sistema escolhido com o pacote.
@@ -39,14 +49,7 @@ export function SongRow({
       cover={<SongCover id={song.id} hue={song.hue} src={song.coverUrl} />}
       metaLayout="column"
       meta={showCode ? <SongCode song={song} /> : undefined}
-      // O número da posição (na List com `ordered`) em cartaz, estreito e no
-      // meio da linha; a capa um pouco menor, para sobrar texto.
-      classNames={{
-        position:
-          "-me-1.5 w-5 text-center font-display text-[length:calc(1.125rem*var(--kit-scale))] text-muted-foreground tabular-nums",
-        cover: "size-[calc(var(--spacing)*12.5)]",
-        actions: "row-span-full self-center",
-      }}
+      classNames={rowClassNames}
       actions={actions}
       onClick={onClick}
       href={href}

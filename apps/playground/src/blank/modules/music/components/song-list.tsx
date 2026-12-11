@@ -7,6 +7,10 @@ import { FavoriteButton } from "./favorite-button";
 import { SongRow } from "./song-row";
 import { SongsTable, type SongsQuery } from "./songs-table";
 
+// O favorito de cada linha: lê o próprio estado (store por id), então tocar
+// não renderiza a lista. Fora do componente, a função é estável.
+const favorite = (song: Song) => <FavoriteButton songId={song.id} title={song.title} />;
+
 /**
  * Uma lista de músicas numerada, com o favorito: em linhas no celular e em
  * tabela no desktop (pelo breakpoint do kit). Com `query`, o bloco tem o
@@ -24,8 +28,6 @@ export function SongList({
   query?: SongsQuery;
 }): ReactElement {
   const mobile = useResponsiveValue({ mobile: true }, { fallback: false });
-  // O favorito lê o próprio estado (store por id): tocar não renderiza a lista.
-  const favorite = (song: Song) => <FavoriteButton songId={song.id} title={song.title} />;
   const { formatPlural } = useFormat();
   const loaded = query === undefined || query.status === "success";
   return (
