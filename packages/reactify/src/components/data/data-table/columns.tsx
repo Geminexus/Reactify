@@ -12,6 +12,9 @@ import { useFormat } from "../../../lib/use-format";
 import { rowActionsAttribute, rowIdAttribute } from "./use-row-focus";
 import type { DataTableSlotProps } from "./data-table-types";
 
+/** Comprimento da `minWidth` de coluna: só unidades que a tabela resolve sem medir. */
+export type ColumnMinWidth = `${number}${"px" | "rem" | "%"}`;
+
 interface ColumnBase<R> {
   /** Chave estável da coluna; no modo cliente, também a chave do filtro que a filtra. */
   id: string;
@@ -95,6 +98,22 @@ interface ColumnBase<R> {
    * No cartão (abaixo do `cardBelow`) não pesa.
    */
   width?: string;
+  /**
+   * Largura mínima da coluna na tabela larga: quando falta espaço, as colunas
+   * sem mínimo truncam primeiro, e esta segura a largura até o fim. Esgotados os
+   * mínimos, a tabela rola. Com `minWidth` em alguma coluna, o layout fixo vira
+   * o automático do navegador, com o conteúdo neutro (`max-width: 0` nas
+   * células): as colunas continuam sem mexer quando as linhas chegam, a sobra
+   * vai para as colunas sem largura, e o mínimo vale por `min-width` no
+   * cabeçalho. Sem `minWidth` em nenhuma coluna, nada muda. No cartão (abaixo
+   * do `cardBelow`) não pesa.
+   *
+   * @example
+   * // O título nunca abaixo de 16rem; o álbum cede até 8rem.
+   * [{ id: "title", header: "Título", width: "auto", minWidth: "16rem" },
+   *  { id: "album", header: "Álbum", width: "28%", minWidth: "8rem" }]
+   */
+  minWidth?: ColumnMinWidth;
   /**
    * Célula da linha de total, ao pé da coluna (com fio de 2px, em semibold);
    * no cartão do celular, uma linha do cartão "Totais" no fim da lista, com o

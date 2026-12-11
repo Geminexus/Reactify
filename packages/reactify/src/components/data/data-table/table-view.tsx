@@ -152,6 +152,15 @@ function rowOpener<R>(
   return onItemClick && (() => onItemClick(item));
 }
 
+/**
+ * O layout com mínimo (`minWidth`): automático, com o conteúdo neutro. O
+ * `max-width: 0` tira o conteúdo da conta das larguras (as colunas não mexem
+ * quando as linhas chegam, e o texto trunca); no cartão, as células voltam ao
+ * normal.
+ */
+const minLayoutClass =
+  "table-auto [&_td]:max-w-0 [&_th]:max-w-0 table-card:[&_td]:max-w-none table-card:[&_th]:max-w-none";
+
 /** Layout fixo só com largura declarada em toda coluna de dados (ver `width`). */
 function isFixedLayout<R>(columns: readonly ColumnConfig<R>[]): boolean {
   return (
@@ -293,6 +302,9 @@ export function TableView<R extends RowData>({
   const selectingFor = (rowOpens: boolean) =>
     selectable && selectOnRowClick && (selection.selectedIds.length > 0 || !rowOpens);
   const fixedLayout = isFixedLayout(visibleColumns);
+  // Com mínimo em alguma coluna, o layout automático do navegador faz a
+  // prioridade de truncar (ver `minWidth`); sem mínimo, nada muda.
+  const minLayout = visibleColumns.some((column) => column.minWidth !== undefined);
   const openOf = (item: R) => rowOpener(item, itemHref, onItemClick, nameColumn);
   const rows = loading ? [] : table.getRowModel().rows;
   // Só as linhas que abrem ou se marcam são focáveis (e entram nas setas); com
@@ -390,7 +402,8 @@ export function TableView<R extends RowData>({
           <table
             className={cn(
               "w-full border-collapse text-ui",
-              fixedLayout && "table-fixed",
+              fixedLayout && !minLayout && "table-fixed",
+              minLayout && minLayoutClass,
               cardTableClass,
               classNames?.table,
             )}

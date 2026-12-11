@@ -35,6 +35,7 @@ export * from "./components/data/data-table/data-table";
 export {
   cellValue,
   type ColumnConfig,
+  type ColumnMinWidth,
   type ColumnType,
 } from "./components/data/data-table/columns";
 export * from "./components/data/table-filters";

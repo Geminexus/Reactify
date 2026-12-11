@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from "react";
+import { useId, type CSSProperties, type ReactNode } from "react";
 
 import { ActionBar } from "../../actions/action-bar/action-bar";
 import type { ActionConfig } from "../../actions/action-menu/action-menu";
@@ -28,6 +28,22 @@ import {
 
 // Peças de apresentação da `DataTable` (cabeçalho, faixa de lote, rodapé).
 // Uso interno da tabela.
+
+// Largura em comprimento fixo (`"7.5rem"`), que também serve de mínimo.
+const FIXED_LENGTH = /^(\d+(\.\d+)?|\.\d+)(px|rem|em)$/;
+
+/**
+ * O mínimo da coluna no cabeçalho: a `minWidth` ou, sem ela, a `width` em
+ * comprimento fixo. No layout automático (com `minWidth` em alguma coluna), a
+ * coluna não fica mais estreita que a maior célula mínima dela, e a de largura
+ * fixa segue exata; no layout fixo o navegador ignora o `min-width`.
+ */
+function headerMinWidth<R>(column: ColumnConfig<R>): CSSProperties | undefined {
+  const minWidth =
+    column.minWidth ??
+    (column.width !== undefined && FIXED_LENGTH.test(column.width) ? column.width : undefined);
+  return minWidth === undefined ? undefined : { minWidth };
+}
 
 /**
  * Faixa que aparece com linhas marcadas: quantas, limpar, e as ações em lote.
@@ -311,10 +327,12 @@ export function HeaderCell<R>({
       role={card ? "none" : undefined}
       aria-sort={card ? undefined : ariaSort}
       data-sort-label={inBar ? sortLabel : undefined}
+      style={headerMinWidth(column)}
       className={cn(
         tableHeaderCellClass,
+        headerMinWidth(column) !== undefined && "table-card:min-w-0!",
         alignClass[columnAlign(column)],
-        column.type === "actions" && "w-12",
+        column.type === "actions" && "w-12 min-w-12 table-card:min-w-0",
         cardHeadCellClass(inBar),
         inBar &&
           sortLabel !== undefined &&
