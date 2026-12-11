@@ -419,15 +419,7 @@ export function Drawer(allProps: DrawerProps) {
     shell !== null && location === "start" && !shell.isMobile && shell.startHidden;
   useReportStartMode(shell?.setStartMode, location, ownMode);
   useReportEndBackdrop(shell?.setEndBackdrop, location, mode, backdrop);
-  // A `start` fixa no desktop sobe acima do fundo da `end` aberta com
-  // `backdrop="content"`: o fundo, que cobre a tela, fica só sobre o conteúdo.
-  const aboveBackdrop =
-    shell !== null &&
-    location === "start" &&
-    !shell.isMobile &&
-    shell.endOpen &&
-    shell.endBackdrop === "content";
-  const raised = aboveBackdrop ? { "data-above-backdrop": "", className: "relative z-51" } : null;
+  const raised = aboveEndBackdrop(shell, location);
   const name = label ?? messages.mainNavigation;
   const inset = shell?.variant === "inset";
   // O painel é o contêiner dos breakpoints do conteúdo: o `aside` da
@@ -572,6 +564,21 @@ function useReportStartMode(
     setStartMode(mode);
     return () => setStartMode(null);
   }, [setStartMode, location, mode]);
+}
+
+// A `start` fixa no desktop sobe acima do fundo da `end` aberta com
+// `backdrop="content"`: o fundo, que cobre a tela, fica só sobre o conteúdo.
+function aboveEndBackdrop(
+  shell: ReturnType<typeof useAppShell>,
+  location: DrawerLocation,
+): { "data-above-backdrop": ""; className: string } | null {
+  const above =
+    shell !== null &&
+    location === "start" &&
+    !shell.isMobile &&
+    shell.endOpen &&
+    shell.endBackdrop === "content";
+  return above ? { "data-above-backdrop": "", className: "relative z-51" } : null;
 }
 
 // A `end` temporária registra no shell o fundo dela, que a `start` lê para
