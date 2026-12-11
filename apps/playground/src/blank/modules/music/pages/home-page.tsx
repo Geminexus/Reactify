@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import { AppPage } from "../../../core/ui/app-page";
-import { useCodeSystem } from "../code-system/code-system";
+import { CodeSystemLabel } from "../code-system/code-system-label";
 import { CodeSystemPicker } from "../code-system/code-system-picker";
 import { SongList } from "../components/song-list";
 import { queryClient } from "../../../core/query/query-client";
@@ -25,13 +25,16 @@ function greeting(hour: number): string {
 // Início. No celular, só "Início" como título (sem a saudação, para sobrar
 // lugar), com o seletor do sistema à direita.
 export function Component(): ReactElement {
-  const { system } = useCodeSystem();
   const top = useQuery(songQueries.top());
   return (
     <AppPage
       label="Início"
       title={greeting(new Date().getHours())}
-      description={`O que vamos cantar hoje? · códigos ${system.label}`}
+      description={
+        <>
+          O que vamos cantar hoje? · códigos <CodeSystemLabel />
+        </>
+      }
       swapOnMobile
       mobileLabel={false}
       mobileAction={<CodeSystemPicker />}
