@@ -279,6 +279,7 @@ export interface KitComponentDefaults {
     | "activeIcon"
     | "itemRounded"
     | "closable"
+    | "backdrop"
     | "className"
     | "classNames"
   >;

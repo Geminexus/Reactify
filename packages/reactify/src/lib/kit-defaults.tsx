@@ -155,6 +155,7 @@ const valueKeys: ValueKeys = {
     activeIcon: false,
     itemRounded: false,
     closable: false,
+    backdrop: false,
   },
   EmptyState: { frame: false, headingLevel: false },
   Field: {

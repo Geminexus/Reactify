@@ -7,7 +7,13 @@ import { hasContent } from "../../../lib/customization";
 import { KitIcon } from "../../../lib/kit-icon";
 import { ResponsiveScopeProvider } from "../../../lib/responsive-scope";
 import { cn } from "../../../lib/utils";
-import type { DrawerClassNames, DrawerLocation, DrawerProps, DrawerRenderState } from "./drawer";
+import type {
+  DrawerBackdrop,
+  DrawerClassNames,
+  DrawerLocation,
+  DrawerProps,
+  DrawerRenderState,
+} from "./drawer";
 import { panelClass } from "./drawer-styles";
 
 /*
@@ -155,6 +161,7 @@ export interface TemporaryDrawerOptions {
   name: string;
   closeLabel: string;
   closeHidden: string;
+  backdrop: DrawerBackdrop;
   body: (collapsed: boolean, toggle?: ReactNode, close?: ReactNode) => ReactNode;
 }
 
@@ -164,6 +171,7 @@ type DrawerOwnKeys = Pick<
   | "location"
   | "mode"
   | "closable"
+  | "backdrop"
   | "expandOnHover"
   | "swipeToOpen"
   | "open"
@@ -184,6 +192,11 @@ type DrawerOwnKeys = Pick<
   | "children"
 >;
 
+// O `modal` do Base UI por fundo: `content` mantém o foco preso e libera o
+// toque fora (a `start` acima do fundo); `none`, nem um nem outro.
+const backdropModal = { screen: true, content: "trap-focus", none: false } as const;
+const noBackdrop = { backdrop: "hidden" };
+
 /** O painel da temporária: o sheet com o título `sr-only` e o X da drawer. */
 export function renderTemporaryDrawer(options: TemporaryDrawerOptions) {
   const {
@@ -198,6 +211,7 @@ export function renderTemporaryDrawer(options: TemporaryDrawerOptions) {
     name,
     closeLabel,
     closeHidden,
+    backdrop,
     body,
   } = options;
   const { onClick, ref: _ref, ...popupProps } = rest;
@@ -215,7 +229,9 @@ export function renderTemporaryDrawer(options: TemporaryDrawerOptions) {
       setOpen(false);
   };
   return (
-    <Sheet open={open} onOpenChange={(next) => setOpen(next)}>
+    // `content` deixa a `start` clicável por cima do fundo (o clique fora segue
+    // fechando); `none` solta o foco e o toque no resto da página.
+    <Sheet open={open} onOpenChange={(next) => setOpen(next)} modal={backdropModal[backdrop]}>
       <SheetContent
         {...popupProps}
         // A raiz da temporária é o `div` do painel, um `HTMLElement` como o
@@ -224,9 +240,11 @@ export function renderTemporaryDrawer(options: TemporaryDrawerOptions) {
         data-slot="drawer"
         data-mode="temporary"
         data-location={location}
+        data-backdrop={backdrop}
         side={location === "start" ? "left" : "right"}
         onClick={closeOnLink}
         showCloseButton={false}
+        classNames={backdrop === "none" ? noBackdrop : undefined}
         // Temporária: área segura de cima, de baixo e do lado da borda (o `side` é físico).
         className={cn(
           "gap-0 pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]",

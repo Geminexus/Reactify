@@ -2,6 +2,7 @@ import { createContext, useContext, useMemo, type RefObject } from "react";
 
 import type { NavConfig, NavItemPropsFn } from "../nav/nav";
 import type { KitBreakpoint } from "../../../lib/breakpoints";
+import type { DrawerBackdrop } from "../drawer/drawer";
 
 /**
  * Acabamento da casca: `flat` (regiões coladas, separadas por filetes) ou
@@ -82,6 +83,14 @@ export interface AppShellState {
    */
   endOpen: boolean;
   setEndOpen: (open: boolean) => void;
+  /**
+   * O fundo da drawer `end` temporária (o `backdrop` dela), que ela mesma
+   * registra: com `"content"` e a `end` aberta, a `start` permanente ou rail
+   * sobe acima do fundo. Opcional, para o estado montado à mão (mock, teste);
+   * sem ele, vale `"screen"`.
+   */
+  endBackdrop?: DrawerBackdrop;
+  setEndBackdrop?: (backdrop: DrawerBackdrop) => void;
   /** A `nav` do `AppShell`, que a `Drawer` e a `BottomNav` sem `nav` própria usam. */
   nav: NavConfig | undefined;
   /**

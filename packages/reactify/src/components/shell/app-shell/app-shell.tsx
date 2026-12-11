@@ -20,6 +20,7 @@ import {
   type AppShellState,
   type AppShellVariant,
 } from "./app-shell-context";
+import type { DrawerBackdrop } from "../drawer/drawer";
 import type { NavConfig, NavItemPropsFn } from "../nav/nav";
 import { useNavActive } from "../nav/use-nav-active";
 import { useShellMain } from "./use-shell-main";
@@ -405,6 +406,7 @@ export function AppShell(allProps: AppShellProps) {
   const [railPinned, setRailPinned] = useState(false);
   const [startHidden, setStartHidden] = useState(false);
   const [startMode, setStartMode] = useState<AppShellState["startMode"]>(null);
+  const [endBackdrop, setEndBackdrop] = useState<DrawerBackdrop>("screen");
   const barRegistry = useBarVariantRegistry();
   const { appBarVariant } = barRegistry;
   const [wasMobile, setWasMobile] = useState(isMobile);
@@ -449,6 +451,8 @@ export function AppShell(allProps: AppShellProps) {
       setStartMode,
       ...barRegistry,
       hasEnd,
+      endBackdrop,
+      setEndBackdrop,
       nav,
       navItemProps,
       activeId,
@@ -465,6 +469,7 @@ export function AppShell(allProps: AppShellProps) {
       startMode,
       barRegistry,
       hasEnd,
+      endBackdrop,
       nav,
       navItemProps,
       activeId,

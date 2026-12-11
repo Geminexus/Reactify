@@ -13,6 +13,7 @@ import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Drawer, type DrawerRenderState } from "@geminexus/reactify/components/shell/drawer/drawer";
 import type { NavConfig } from "@geminexus/reactify/components/shell/nav/nav";
 import { Button } from "@geminexus/reactify/components/actions/button/button";
+import { AppShell } from "@geminexus/reactify/components/shell/app-shell/app-shell";
 import preview from "../../.storybook/preview";
 
 const nav: NavConfig = [
@@ -160,6 +161,13 @@ const meta = preview.meta({
       description:
         "`permanent` fica na tela; `rail` recolhe para os ícones e expande no hover, no foco e no botão; `temporary` abre por cima. Aceita um valor por breakpoint, como `{ base: 'rail', xl: 'permanent' }`.",
       table: { defaultValue: { summary: "permanent" } },
+    },
+    backdrop: {
+      control: "inline-radio",
+      options: ["screen", "content", "none"],
+      description:
+        "Temporária: o fundo. `screen` cobre a tela toda; `content`, só o conteúdo (a `start` permanente do `AppShell` fica nítida e clicável por cima); `none`, nenhum (e a drawer não é modal).",
+      table: { defaultValue: { summary: "screen" } },
     },
     submenu: {
       control: "inline-radio",
@@ -585,6 +593,61 @@ export const DetalhesADireita = meta.story({
 
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(page.queryByRole("dialog")).not.toBeInTheDocument());
+  },
+});
+
+function OrderDetailsInShell() {
+  const [open, setOpen] = useState(false);
+  return (
+    <AppShell
+      nav={nav}
+      start={<Drawer label="Menu da loja" />}
+      end={
+        <Drawer
+          location="end"
+          mode="temporary"
+          backdrop="content"
+          open={open}
+          onOpenChange={setOpen}
+          label="Detalhes do pedido #1093"
+          header={<span className="text-title">Pedido #1093</span>}
+        >
+          <p className="p-2 text-body">Mercado Boa Vista · 12 itens · em rota</p>
+        </Drawer>
+      }
+    >
+      <div className="p-6">
+        <Button onClick={() => setOpen(true)}>Ver detalhes do pedido</Button>
+      </div>
+    </AppShell>
+  );
+}
+
+export const FundoSoNoConteudo = meta.story({
+  name: "Fundo só no conteúdo",
+  render: () => <OrderDetailsInShell />,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`backdrop="content"` dentro do `AppShell`: o fundo cobre só o conteúdo, e o menu da esquerda fica nítido e clicável por cima.',
+      },
+    },
+  },
+  // Aberta, a `start` sobe acima do fundo; Esc fecha e ela volta ao lugar.
+  play: async ({ canvas, canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole("button", { name: "Ver detalhes do pedido" }));
+
+    const dialog = await page.findByRole("dialog", { name: "Detalhes do pedido #1093" });
+    await expect(dialog).toHaveAttribute("data-backdrop", "content");
+    // Com o diálogo aberto, o resto da página fica fora da árvore acessível.
+    const menu = canvas.getByRole("complementary", { name: "Menu da loja", hidden: true });
+    await waitFor(() => expect(menu).toHaveAttribute("data-above-backdrop"));
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(page.queryByRole("dialog")).not.toBeInTheDocument());
+    await expect(menu).not.toHaveAttribute("data-above-backdrop");
   },
 });
 
