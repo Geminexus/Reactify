@@ -139,7 +139,10 @@ export function useButtonFeedback(input: {
       data-slot="button-feedback-content"
       data-feedback={activation > 0 || undefined}
       className={cn(
-        "inline-flex items-center justify-center gap-[inherit]",
+        // Segue o layout da raiz: ocupa a largura dela e herda o alinhamento e
+        // o espaço, então `justify-between` (ou um `items-*`) dado ao botão
+        // vale para o conteúdo como sem `feedback`. Centralizado, nada muda.
+        "inline-flex min-w-0 flex-1 gap-[inherit] [align-items:inherit] [justify-content:inherit]",
         pop && "motion-activate-pop",
         resolvePartClass(classNames?.feedbackContent, input.state),
       )}

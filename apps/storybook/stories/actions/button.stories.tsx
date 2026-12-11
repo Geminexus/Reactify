@@ -638,6 +638,42 @@ export const RetornoAoAtivar = meta.story({
   },
 });
 
+export const RetornoComConteudoNasPontas = meta.story({
+  name: "Retorno com conteúdo nas pontas",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Com `feedback`, o conteúdo segue o layout da raiz: aqui, um botão de largura toda com `justify-between` leva o rótulo à esquerda e o valor à direita.",
+      },
+    },
+  },
+  render: () => (
+    <div className="w-80">
+      <Button
+        variant="tonal"
+        block
+        className="justify-between"
+        feedback={{ on: "press", haptic: "tap", animation: "pop" }}
+      >
+        <span>Pedido 1042</span>
+        <span data-testid="valor" className="tabular-nums">
+          R$ 418,90
+        </span>
+      </Button>
+    </div>
+  ),
+  // O valor encosta no fim do botão (descontado o padding), como sem `feedback`.
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole("button", { name: /Pedido 1042/ });
+    const value = canvas.getByTestId("valor");
+    const padding = parseFloat(getComputedStyle(button).paddingRight);
+    const gap =
+      button.getBoundingClientRect().right - padding - value.getBoundingClientRect().right;
+    await expect(Math.abs(gap)).toBeLessThan(2);
+  },
+});
+
 export const CorLivre = meta.story({
   name: "Cor livre",
   parameters: {
