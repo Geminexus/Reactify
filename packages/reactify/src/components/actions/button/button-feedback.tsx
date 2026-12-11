@@ -1,11 +1,18 @@
 import { useCallback, useState, type ReactNode } from "react";
 
-import { renderSlot, type Slot } from "../../../lib/customization";
+import {
+  renderSlot,
+  resolvePartClass,
+  type ClassNames,
+  type Slots,
+} from "../../../lib/customization";
 import { readQuery } from "../../../lib/display-store";
 import { warnOnce } from "../../../lib/dev-warning";
 import type { HapticPattern } from "../../../lib/haptics";
 import { useHaptic } from "../../../lib/use-haptic";
 import { cn } from "../../../lib/utils";
+import type { PressedLook } from "./button-parts";
+import type { ButtonClassState } from "./button";
 
 /*
  * O retorno do `Button` a cada disparo (`feedback`): a vibração, o atributo
@@ -68,10 +75,13 @@ interface FeedbackState {
   doneAt: number;
 }
 
-/** O que o `Button` usa do retorno: o disparo e o que ele desenha. */
+/** O que o `Button` usa do retorno: o clique e o que ele desenha. */
 export interface ButtonFeedbackRender {
-  /** Chamado no clique que não teve `preventDefault`; `turningOn`: o clique marca a alternância. */
-  trigger: (turningOn: boolean) => void;
+  /**
+   * O clique que não teve `preventDefault`: alterna (`look.flip`) e dispara
+   * o retorno quando é a vez (todo clique no `press`; o que marca no `activate`).
+   */
+  press: () => void;
   /** O `data-feedback` da raiz: ausente até o primeiro disparo, depois `odd` e `even` alternados. */
   rootValue: "odd" | "even" | undefined;
   /** O conteúdo no invólucro que remonta a cada disparo (sem `feedback`, como veio). */
@@ -88,13 +98,13 @@ export interface ButtonFeedbackRender {
  */
 export function useButtonFeedback(input: {
   feedback: ButtonFeedback | undefined;
-  toggle: boolean;
-  pressed: boolean;
-  effectSlot: Slot<ButtonFeedbackEffectVars> | undefined;
-  contentClassName: string | undefined;
-  effectClassName: string | undefined;
+  look: PressedLook;
+  slots: Slots<{ feedbackEffect: ButtonFeedbackEffectVars }> | undefined;
+  classNames: ClassNames<"feedbackContent" | "feedbackEffect", ButtonClassState> | undefined;
+  state: ButtonClassState;
 }): ButtonFeedbackRender {
-  const { feedback, toggle, pressed, effectSlot } = input;
+  const { feedback, look, classNames } = input;
+  const { toggle, pressed } = look;
   const vibrate = useHaptic();
   const [state, setState] = useState<FeedbackState>({
     activation: 0,
@@ -107,7 +117,10 @@ export function useButtonFeedback(input: {
       'Button.feedback: `on: "activate"` só dispara no botão de alternância (`pressed`, `defaultPressed` ou `onPressedChange`); fora dele, use `on: "press"`.',
     );
   }
-  const trigger = (turningOn: boolean) => {
+  const press = () => {
+    // Lido antes da troca: o clique marca quando a alternância estava desmarcada.
+    const turningOn = toggle && !pressed;
+    look.flip();
     if (!feedback || (on === "activate" && !turningOn)) return;
     if (feedback.haptic !== undefined && feedback.haptic !== false) vibrate(feedback.haptic);
     const reducedMotion = readQuery(reducedMotionQuery) === true;
@@ -118,7 +131,7 @@ export function useButtonFeedback(input: {
     () => setState((current) => ({ ...current, doneAt: activation })),
     [activation],
   );
-  if (!feedback) return { trigger, rootValue: undefined, wrap: (content) => content, effect: null };
+  if (!feedback) return { press, rootValue: undefined, wrap: (content) => content, effect: null };
   const pop = activation > 0 && feedback.animation === "pop";
   const wrap = (content: ReactNode) => (
     <span
@@ -128,7 +141,7 @@ export function useButtonFeedback(input: {
       className={cn(
         "inline-flex items-center justify-center gap-[inherit]",
         pop && "motion-activate-pop",
-        input.contentClassName,
+        resolvePartClass(classNames?.feedbackContent, input.state),
       )}
     >
       {content}
@@ -136,20 +149,25 @@ export function useButtonFeedback(input: {
   );
   const vars = { activation, pressed, reducedMotion: state.reducedMotion, done };
   const node =
-    activation > 0 && state.doneAt !== activation ? renderSlot(effectSlot, vars, () => null) : null;
+    activation > 0 && state.doneAt !== activation
+      ? renderSlot(input.slots?.feedbackEffect, vars, () => null)
+      : null;
   const effect =
     node === null || node === undefined || node === false ? null : (
       <span
         key={`effect-${activation}`}
         data-slot="button-feedback-effect"
         aria-hidden
-        className={cn("pointer-events-none absolute inset-0", input.effectClassName)}
+        className={cn(
+          "pointer-events-none absolute inset-0",
+          resolvePartClass(classNames?.feedbackEffect, input.state),
+        )}
       >
         {node}
       </span>
     );
   return {
-    trigger,
+    press,
     rootValue: activation === 0 ? undefined : activation % 2 ? "odd" : "even",
     wrap,
     effect,
