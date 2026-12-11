@@ -163,6 +163,28 @@
   }
 }
 
+/* Ativação (`Button feedback={{ animation: "pop" }}`): o conteúdo cresce a
+   1,25, passa um pouco do ponto na volta (0,95) e assenta em 1, como uma
+   mola, na duração lenta (320ms) com a curva simétrica `--ease-shake` em
+   cada trecho. Anima `scale` num elemento de dentro (o invólucro do
+   conteúdo), então convive com o `motion-press` da raiz, que afunda o botão.
+   Quem recomeça a animação é a remontagem do elemento a cada disparo, sem
+   segundo nome. Só roda sem preferência por movimento reduzido. */
+@utility motion-activate-pop {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: motion-activate-pop var(--duration-slow) var(--ease-shake);
+  }
+}
+
+@keyframes motion-activate-pop {
+  35% {
+    scale: 1.25;
+  }
+  70% {
+    scale: 0.95;
+  }
+}
+
 /* Painel que abre e fecha (Collapsible, Accordion): anima a altura medida
    pelo Base UI e recorta o conteúdo enquanto cresce.
 

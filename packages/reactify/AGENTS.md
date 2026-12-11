@@ -1965,6 +1965,17 @@ celular, passe
   `true` ou `false`) e `copied`, que fica `true` pelo `Timing.success` (2000
   ms) e anuncia `messages.copied`; com `Button success={copied}`, passe
   `announce: false` (o botão já anuncia);
+- vibração: `useHaptic()` devolve `vibrate(padrão?)`, ligado ao
+  `KitDefaults.Haptics` (`patterns` acrescenta ou troca nomes; `enabled:
+false` desliga); `haptic(padrão?, { patterns?, enabled? })` é a função
+  pura. O padrão é um nome (`tap`, o padrão, `double`, `triple`, `long`) ou a
+  série crua da Vibration API (`20`, `[30, 40, 30]`). Chame no tratador de um
+  gesto; no Android vai ao `navigator.vibrate`, no iOS 18+ vira toques do
+  sistema (um por trecho de vibração), no desktop não faz nada; nunca lança.
+  Para botão, use `Button feedback={{ haptic, animation: "pop", on }}`
+  (`on: "activate"`, padrão na alternância, dispara só ao marcar; a raiz
+  ganha `data-feedback` `odd`/`even` a cada disparo, e `slots.feedbackEffect`
+  é a camada de efeito que remonta a cada disparo);
 - `slotProps` e `mergeSlotProps(...camadas)` (de `lib/customization`): as
   props de cada subpeça; as camadas se somam (`className`, `on…` e `ref`
   compõem, o resto vence a mais forte);

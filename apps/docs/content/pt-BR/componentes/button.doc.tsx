@@ -6,6 +6,7 @@ import acoesDoPedido from "../../../examples/button/acoes-do-pedido.example.tsx?
 import cores from "../../../examples/button/cores.example.tsx?raw";
 import desabilitado from "../../../examples/button/desabilitado-com-motivo.example.tsx?raw";
 import excluirFatura from "../../../examples/button/excluir-fatura.example.tsx?raw";
+import favoritar from "../../../examples/button/favoritar.example.tsx?raw";
 import gerarEtiqueta from "../../../examples/button/gerar-etiqueta.example.tsx?raw";
 import link from "../../../examples/button/link.example.tsx?raw";
 import pedido from "../../../examples/button/pedido.ts?raw";
@@ -71,6 +72,8 @@ export default defineComponentDoc({
       appendIcon: "Ícone do fim",
       spinner: "Indicador do carregando",
       success: "Camada do sucesso (✓ e rótulo)",
+      feedbackContent: "Conteúdo que remonta a cada disparo (só com `feedback`)",
+      feedbackEffect: "Camada de efeito do disparo (só com `feedback`)",
     },
     render: (classNames) => (
       <Button
@@ -112,6 +115,11 @@ export default defineComponentDoc({
         title: "Só ícone",
         text: '`size="icon"` exige `aria-label` no tipo: sem ele, não compila. O ícone vai com `aria-hidden`.',
         example: exampleRef("button-so-icone", { "so-icone.tsx": soIcone }),
+      },
+      {
+        title: "Retorno ao ativar",
+        text: 'Toque no coração: `feedback` vibra o aparelho (`haptic`, um nome como `"tap"` ou a série crua `[30, 40, 30]`) e anima o conteúdo (`animation: "pop"`). Na alternância, dispara só ao marcar (`on: "activate"`, o padrão ali); fora dela, a cada clique (`"press"`). Montar já marcado nunca dispara. A animação do app entra pelo `data-feedback` da raiz (`odd` e `even`, alternados a cada disparo), pela parte `feedbackContent` (remonta a cada disparo: `classNames={{ feedbackContent: "data-feedback:animate-…" }}`) ou pelo `slots.feedbackEffect`, uma camada sobre o botão que monta de novo a cada disparo e recebe `reducedMotion` e `done()`. Com movimento reduzido, o `pop` não anima e a vibração segue.',
+        example: exampleRef("button-favoritar", { "favoritar.tsx": favoritar }),
       },
       {
         title: "Link",

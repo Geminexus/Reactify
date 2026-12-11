@@ -107,7 +107,7 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
     where: "Button, inclusive os internos (fechar do Dialog, do Chip)",
     parts: buttonParts,
     root: true,
-    slots: false,
+    slots: true,
   },
   ButtonToggle: { where: "ButtonToggle", parts: buttonToggleParts, root: true, slots: false },
   Card: {

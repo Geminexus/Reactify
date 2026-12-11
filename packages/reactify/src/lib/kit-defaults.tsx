@@ -99,7 +99,14 @@ const valueKeys: ValueKeys = {
   AvatarGroup: { max: false, size: false },
   BottomNav: { more: false, activeIcon: false },
   Breadcrumbs: { maxItems: false },
-  Button: { variant: true, color: false, rounded: true, size: false, block: false },
+  Button: {
+    variant: true,
+    color: false,
+    rounded: true,
+    size: false,
+    block: false,
+    feedback: false,
+  },
   ButtonToggle: {
     variant: ["outlined", "tonal", "solo", "text"],
     color: false,

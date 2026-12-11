@@ -194,7 +194,7 @@ export interface KitComponentDefaults {
    */
   Button: PickDefaults<
     ButtonProps,
-    "variant" | "color" | "rounded" | "block" | "className" | "classNames"
+    "variant" | "color" | "rounded" | "block" | "feedback" | "className" | "classNames" | "slots"
   > & {
     size?: Responsive<"sm" | "md" | "lg">;
   };
