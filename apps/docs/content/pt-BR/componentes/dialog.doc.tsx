@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
 import caixaComoConteiner from "../../../examples/dialog/caixa-como-conteiner.example.tsx?raw";
 import celular from "../../../examples/dialog/celular.example.tsx?raw";
+import fundoDoPainel from "../../../examples/dialog/fundo-do-painel.example.tsx?raw";
 import confirmarAoFechar from "../../../examples/dialog/confirmar-ao-fechar.example.tsx?raw";
 import confirmation from "../../../examples/dialog/confirmation.example.tsx?raw";
 import confirmationSubpecas from "../../../examples/dialog/confirmation-subpecas.example.tsx?raw";
@@ -161,6 +162,15 @@ export default defineComponentDoc({
         example: exampleRef(
           "dialog-celular",
           { "celular.tsx": celular },
+          { layout: "app", width: "mobile", height: "content" },
+        ),
+      },
+      {
+        title: "Fundo e título escondido",
+        text: "`background` desenha atrás do painel inteiro (alça, cabeçalho, corpo e rodapé), no formato dele: segue o raio da caixa e o do sheet, que fica reto quando maximizado, e não rola com o corpo. Serve para a capa borrada de um item ou um degradê. `titleHidden` deixa o título só para o leitor de tela, por breakpoint (`{ mobile: true }`): sem descrição, o cabeçalho some junto e o conteúdo sobe até a alça.",
+        example: exampleRef(
+          "dialog-fundo-do-painel",
+          { "fundo-do-painel.tsx": fundoDoPainel },
           { layout: "app", width: "mobile", height: "content" },
         ),
       },

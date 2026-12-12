@@ -324,6 +324,17 @@ const meta = preview.meta({
     role: "dialog",
   },
   argTypes: {
+    titleHidden: {
+      control: "boolean",
+      description:
+        "Deixa o título só para o leitor de tela. Aceita valor por breakpoint, como `{ mobile: true }`; sem descrição, o cabeçalho some junto.",
+      table: { defaultValue: { summary: "false" } },
+    },
+    background: {
+      control: false,
+      description:
+        "Fundo atrás do painel inteiro, no formato dele, parado enquanto o corpo rola (parte `background`).",
+    },
     open: {
       control: false,
       description:

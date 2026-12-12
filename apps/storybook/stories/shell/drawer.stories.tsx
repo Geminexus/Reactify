@@ -162,6 +162,11 @@ const meta = preview.meta({
         "`permanent` fica na tela; `rail` recolhe para os ícones e expande no hover, no foco e no botão; `temporary` abre por cima. Aceita um valor por breakpoint, como `{ base: 'rail', xl: 'permanent' }`.",
       table: { defaultValue: { summary: "permanent" } },
     },
+    background: {
+      control: false,
+      description:
+        "Fundo atrás do painel inteiro (permanente e temporária), parado enquanto o conteúdo rola (parte `background`).",
+    },
     backdrop: {
       control: "inline-radio",
       options: ["screen", "content", "none"],
@@ -648,6 +653,58 @@ export const FundoSoNoConteudo = meta.story({
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(page.queryByRole("dialog")).not.toBeInTheDocument());
     await expect(menu).not.toHaveAttribute("data-above-backdrop");
+  },
+});
+
+export const FundoDoPainel = meta.story({
+  name: "Fundo do painel",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`background` desenha atrás do painel inteiro, do header ao fim, e fica parado enquanto o conteúdo rola: para a capa borrada de um item ou um degradê.",
+      },
+    },
+  },
+  render: () => (
+    <div className="flex h-[480px] justify-end">
+      <Drawer
+        location="end"
+        label="Detalhes do pedido #1093"
+        header={<span className="text-title">Pedido #1093</span>}
+        background={
+          <div
+            data-testid="fundo"
+            className="h-full bg-linear-to-b from-primary/35 via-primary/10 to-transparent"
+          />
+        }
+      >
+        {/* Itens focáveis: o teclado alcança o que rola. */}
+        <ul className="flex flex-col gap-1 p-2">
+          {Array.from({ length: 30 }, (_, index) => (
+            <li key={index}>
+              <Button variant="text" block>
+                Volume {index + 1} conferido na doca
+              </Button>
+            </li>
+          ))}
+        </ul>
+      </Drawer>
+    </div>
+  ),
+  // O fundo começa no topo do painel (atrás do header) e não rola com o conteúdo.
+  play: async ({ canvas, canvasElement }) => {
+    const panel = canvas.getByRole("complementary", { name: "Detalhes do pedido #1093" });
+    const background = canvas.getByTestId("fundo");
+    const content = canvasElement.querySelector<HTMLElement>('[data-slot="drawer-content"]');
+    if (!content) throw new Error("A drawer não montou o conteúdo.");
+    await expect(
+      Math.abs(background.getBoundingClientRect().top - panel.getBoundingClientRect().top),
+    ).toBeLessThanOrEqual(1.5);
+    const before = background.getBoundingClientRect().top;
+    content.scrollTop = content.scrollHeight;
+    await waitFor(() => expect(content.scrollTop).toBeGreaterThan(0));
+    await expect(background.getBoundingClientRect().top).toBe(before);
   },
 });
 

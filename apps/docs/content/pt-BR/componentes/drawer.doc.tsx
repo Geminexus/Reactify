@@ -19,6 +19,7 @@ import {
   Tela,
   navegacao,
 } from "../../../examples/drawer/loja";
+import fundoDoPainel from "../../../examples/drawer/fundo-do-painel.example.tsx?raw";
 import fundoSoNoConteudo from "../../../examples/drawer/fundo-so-no-conteudo.example.tsx?raw";
 import loja from "../../../examples/drawer/loja.tsx?raw";
 import modoPorBreakpoint from "../../../examples/drawer/modo-por-breakpoint.example.tsx?raw";
@@ -158,6 +159,15 @@ export default defineComponentDoc({
         example: exampleRef(
           "drawer-fundo-so-no-conteudo",
           { "fundo-so-no-conteudo.tsx": fundoSoNoConteudo, "loja.tsx": loja },
+          "app",
+        ),
+      },
+      {
+        title: "Fundo do painel",
+        text: "`background` desenha atrás do painel inteiro, do header ao fim, na permanente e na temporária: fica parado enquanto o conteúdo rola e não recebe toque. A camada é a parte `background`; posicione o conteúdo dentro dela (um degradê de altura toda, uma capa borrada no topo). O rail não desenha fundo.",
+        example: exampleRef(
+          "drawer-fundo-do-painel",
+          { "fundo-do-painel.tsx": fundoDoPainel, "loja.tsx": loja },
           "app",
         ),
       },

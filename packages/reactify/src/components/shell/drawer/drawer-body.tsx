@@ -162,6 +162,7 @@ export interface TemporaryDrawerOptions {
   closeLabel: string;
   closeHidden: string;
   backdrop: DrawerBackdrop;
+  background: ReactNode;
   body: (collapsed: boolean, toggle?: ReactNode, close?: ReactNode) => ReactNode;
 }
 
@@ -172,6 +173,7 @@ type DrawerOwnKeys = Pick<
   | "mode"
   | "closable"
   | "backdrop"
+  | "background"
   | "expandOnHover"
   | "swipeToOpen"
   | "open"
@@ -191,6 +193,30 @@ type DrawerOwnKeys = Pick<
   | "breakpointsOf"
   | "children"
 >;
+
+/**
+ * A camada do `background`: atrás de todo o painel, fora do conteúdo que rola,
+ * sem toque e fora da árvore acessível. A raiz (o `aside` ou o painel da
+ * temporária) é o contexto dela (`relative isolate`).
+ */
+export function DrawerBackground({
+  background,
+  className,
+}: {
+  background: ReactNode;
+  className?: string | undefined;
+}) {
+  if (!hasContent(background)) return null;
+  return (
+    <div
+      data-slot="drawer-background"
+      aria-hidden
+      className={cn("pointer-events-none absolute inset-0 -z-10 overflow-hidden", className)}
+    >
+      {background}
+    </div>
+  );
+}
 
 // O `modal` do Base UI por fundo: `content` mantém o foco preso e libera o
 // toque fora (a `start` acima do fundo); `none`, nem um nem outro.
@@ -212,6 +238,7 @@ export function renderTemporaryDrawer(options: TemporaryDrawerOptions) {
     closeLabel,
     closeHidden,
     backdrop,
+    background,
     body,
   } = options;
   const { onClick, ref: _ref, ...popupProps } = rest;
@@ -253,9 +280,11 @@ export function renderTemporaryDrawer(options: TemporaryDrawerOptions) {
             : "pr-[env(safe-area-inset-right,0px)]",
           panelClass,
           panelContainer,
+          hasContent(background) && "isolate",
           className,
         )}
       >
+        <DrawerBackground background={background} className={classNames?.background} />
         <SheetTitle data-slot="drawer-title" className="sr-only">
           {name}
         </SheetTitle>

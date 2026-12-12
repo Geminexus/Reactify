@@ -31,7 +31,7 @@ import { useScopeElement } from "../../../lib/responsive-scope";
 import { cn } from "../../../lib/utils";
 import { hideClass } from "../../../lib/responsive-classes";
 import type { KitRounded } from "../../../foundations/vocabulary";
-import { renderDrawerBody, renderTemporaryDrawer } from "./drawer-body";
+import { DrawerBackground, renderDrawerBody, renderTemporaryDrawer } from "./drawer-body";
 import { DrawerRail } from "./drawer-rail";
 import { edgeClass, insetPanelClass, openWidthClass, panelClass } from "./drawer-styles";
 import { useDrawerSwipe } from "./use-drawer-swipe";
@@ -43,6 +43,7 @@ import { useDrawerSwipe } from "./use-drawer-swipe";
  * `sectionLabel`, `item`, `submenu` e `count`), repassadas a ela.
  */
 export const drawerParts = [
+  "background",
   "header",
   "content",
   "footer",
@@ -290,6 +291,18 @@ export interface DrawerProps
   classNames?: DrawerClassNames;
   /** Conteúdo livre no lugar da `nav` (detalhes, filtros). */
   children?: ReactNode;
+  /**
+   * Fundo atrás do painel inteiro (header, conteúdo e footer), na permanente
+   * e na temporária: fica parado enquanto o conteúdo rola e não recebe toque.
+   * Para a capa borrada de um item, um degradê da marca. A camada é a parte
+   * `background` (`classNames.background`); o conteúdo dela ocupa a camada
+   * inteira (posicione dentro dela, como um `absolute` no topo). O rail não
+   * desenha fundo.
+   *
+   * @example
+   * <Drawer location="end" background={<div className="h-full bg-linear-to-b from-primary/30 to-transparent" />}>…</Drawer>
+   */
+  background?: ReactNode;
 }
 
 /**
@@ -348,6 +361,7 @@ export function Drawer(allProps: DrawerProps) {
     classNames,
     breakpointsOf,
     children,
+    background,
     ...rest
     // O `hide` sai daqui: vale na permanente e no rail, nunca no painel aberto
     // da temporária (o fundo e o foco preso ficariam sem ele).
@@ -480,6 +494,7 @@ export function Drawer(allProps: DrawerProps) {
       closeLabel: messages.close,
       closeHidden,
       backdrop,
+      background,
       body,
     });
   }
@@ -518,6 +533,7 @@ export function Drawer(allProps: DrawerProps) {
       data-location={location}
       data-above-backdrop={raised?.["data-above-backdrop"]}
       className={cn(
+        hasContent(background) && "relative isolate",
         inset ? insetPanelClass : panelClass,
         "h-full shrink-0",
         openWidthClass[location].panel,
@@ -528,6 +544,7 @@ export function Drawer(allProps: DrawerProps) {
         raised?.className,
       )}
     >
+      <DrawerBackground background={background} className={classNames?.background} />
       {body(false)}
     </aside>
   );
