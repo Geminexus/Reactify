@@ -6,11 +6,14 @@ import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { DataTable, type DataTableSelection, type TableState } from "./data-table";
 import type { ColumnConfig } from "./columns";
 import type { DataTableFilterField } from "./data-table";
+import { preloadTableParts } from "../../../test/preload-table-parts";
 
 // Os filtros da tabela montam por `lazy`: com o módulo já carregado, o
-// `findBy` não esbarra na primeira transformação dele.
+// `findBy` não esbarra na primeira transformação dele. Os recursos opcionais
+// (seleção, menus, paginação) também: pré-carregados, montam sem `fallback`.
 beforeAll(async () => {
   await import("../table-filters");
+  await preloadTableParts();
 });
 
 interface OrderRow {

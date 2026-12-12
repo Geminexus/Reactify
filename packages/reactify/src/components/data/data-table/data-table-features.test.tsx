@@ -7,11 +7,14 @@ import { DataTable, type DataTableProps, type TableState } from "./data-table";
 import type { ColumnConfig } from "./columns";
 import { queryItems } from "../../../lib/collection";
 import { KitProvider } from "../../../lib/kit-provider";
+import { preloadTableParts } from "../../../test/preload-table-parts";
 
 // Os filtros da tabela montam por `lazy`: com o módulo já carregado, o
-// `findBy` não esbarra na primeira transformação dele.
+// `findBy` não esbarra na primeira transformação dele. Os recursos opcionais
+// (seleção, menus, paginação) também: pré-carregados, montam sem `fallback`.
 beforeAll(async () => {
   await import("../table-filters");
+  await preloadTableParts();
 });
 
 // Recursos da tabela: colunas escondíveis, linha expansível e clique na linha.

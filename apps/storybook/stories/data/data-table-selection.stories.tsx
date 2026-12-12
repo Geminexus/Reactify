@@ -65,13 +65,15 @@ export const SelecaoMultipla = meta.story({
     const [first, second, third, fourth] = bodyRows(canvasElement);
     const secondTop = second.getBoundingClientRect().top;
 
-    await userEvent.click(canvas.getAllByRole("checkbox", { name: "Selecionar Ana Souza" })[0]);
+    await userEvent.click(
+      (await canvas.findAllByRole("checkbox", { name: "Selecionar Ana Souza" }))[0],
+    );
     await expect(first).toHaveAttribute("aria-selected", "true");
     // A barra de lote aparece sem empurrar as linhas: o próximo clique cai onde se mirou.
-    await expect(canvas.getByRole("region", { name: "Ações em lote" })).toBeVisible();
+    await expect(await canvas.findByRole("region", { name: "Ações em lote" })).toBeVisible();
     await expect(Math.abs(second.getBoundingClientRect().top - secondTop)).toBeLessThanOrEqual(1);
     // Nem cobre o rodapé: o centro do botão de próxima página é dele mesmo.
-    const nextPage = canvas.getByRole("button", { name: "Próxima página" });
+    const nextPage = await canvas.findByRole("button", { name: "Próxima página" });
     nextPage.scrollIntoView({ block: "center" });
     const spot = nextPage.getBoundingClientRect();
     const hit = document.elementFromPoint(spot.left + spot.width / 2, spot.top + spot.height / 2);
@@ -85,7 +87,7 @@ export const SelecaoMultipla = meta.story({
     third.focus();
     await userEvent.keyboard(" ");
     await expect(third).toHaveAttribute("aria-selected", "true");
-    await expect(canvas.getByRole("region", { name: "Ações em lote" })).toHaveTextContent(
+    await expect(await canvas.findByRole("region", { name: "Ações em lote" })).toHaveTextContent(
       "3 selecionadas",
     );
 
@@ -99,7 +101,7 @@ export const SelecaoMultipla = meta.story({
     await expect(getComputedStyle(fourth.cells[0]).boxShadow).toBe("none");
 
     // A barra é do tema oposto: luminosidade do fundo longe da do fundo da página.
-    const bar = canvas.getByRole("region", { name: "Ações em lote" });
+    const bar = await canvas.findByRole("region", { name: "Ações em lote" });
     // O token é uma cor relativa (`oklch(from var(--neutral) …)`): lê a cor
     // calculada de um elemento com o fundo da página, não a propriedade crua.
     const probe = document.createElement("div");
@@ -123,6 +125,8 @@ export const SelecaoUnica = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
     openOrder.mockClear();
     const [first, second, third] = bodyRows(canvasElement);
+    // Os radios chegam sob demanda (`lazy`): espera o primeiro antes do resto.
+    await canvas.findAllByRole("radio");
     const radio = (name: string) => canvas.getAllByRole("radio", { name: `Selecionar ${name}` })[0];
 
     await userEvent.click(radio("Ana Souza"));
@@ -174,7 +178,9 @@ export const SelecaoMultiplaCelular = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
     const [first, second] = bodyRows(canvasElement);
 
-    await userEvent.click(canvas.getAllByRole("checkbox", { name: "Selecionar Ana Souza" })[0]);
+    await userEvent.click(
+      (await canvas.findAllByRole("checkbox", { name: "Selecionar Ana Souza" }))[0],
+    );
 
     // No cartão, o fio vira a borda esquerda e o fundo tingido vence o do cartão.
     // A troca de cor e borda passa por uma transição: espera ela assentar.
@@ -206,8 +212,10 @@ export const Customizado = meta.story({
     </div>
   ),
   play: async ({ canvas, canvasElement, userEvent }) => {
-    await userEvent.click(canvas.getAllByRole("checkbox", { name: "Selecionar Ana Souza" })[0]);
-    const bar = canvas.getByRole("region", { name: "Ações em lote" });
+    await userEvent.click(
+      (await canvas.findAllByRole("checkbox", { name: "Selecionar Ana Souza" }))[0],
+    );
+    const bar = await canvas.findByRole("region", { name: "Ações em lote" });
     await expect(bar).toHaveClass("rounded-none");
     await expect(bar.parentElement).toHaveClass("gap-1");
     await expect(bar.parentElement).not.toHaveClass("gap-3");
@@ -260,6 +268,8 @@ export const EscolherUmCliente = meta.story({
   play: async ({ canvas, userEvent }) => {
     continueWith.mockClear();
     const next = canvas.getByRole("button", { name: "Continuar" });
+    // Os radios chegam sob demanda (`lazy`): espera o primeiro antes do resto.
+    await canvas.findAllByRole("radio");
     const radio = (name: string) => canvas.getAllByRole("radio", { name: `Selecionar ${name}` })[0];
     await expect(next).toBeDisabled();
 
@@ -294,22 +304,24 @@ export const AcoesEmLoteEmPedidos = meta.story({
     </div>
   ),
   play: async ({ canvas, userEvent }) => {
-    const pick = (index: number) =>
-      userEvent.click(canvas.getAllByRole("checkbox", { name: /^Selecionar (?!todas)/ })[index]);
+    const pick = async (index: number) =>
+      userEvent.click(
+        (await canvas.findAllByRole("checkbox", { name: /^Selecionar (?!todas)/ }))[index],
+      );
 
     await pick(0);
     await pick(1);
-    await userEvent.click(canvas.getByRole("button", { name: "Página 2" }));
+    await userEvent.click(await canvas.findByRole("button", { name: "Página 2" }));
     await pick(0);
 
     // Duas da página 1 e uma da 2: a contagem soma as páginas.
-    const bar = canvas.getByRole("region", { name: "Ações em lote" });
+    const bar = await canvas.findByRole("region", { name: "Ações em lote" });
     await expect(bar).toHaveTextContent("3 selecionadas");
     await expect(within(bar).getByRole("button", { name: "Faturar" })).toBeInTheDocument();
 
     // Ordenar mantém as três.
     await userEvent.click(canvas.getByRole("button", { name: "Cliente" }));
-    await expect(canvas.getByRole("region", { name: "Ações em lote" })).toHaveTextContent(
+    await expect(await canvas.findByRole("region", { name: "Ações em lote" })).toHaveTextContent(
       "3 selecionadas",
     );
   },
@@ -322,13 +334,15 @@ export const ServidorFiltroLimpaASelecao = meta.story({
   render: () => <ServerOrdersTable onSelectedChange={selectedOnServer} />,
   play: async ({ canvas, userEvent }) => {
     selectedOnServer.mockClear();
-    const pick = (index: number) =>
-      userEvent.click(canvas.getAllByRole("checkbox", { name: /^Selecionar (?!todas)/ })[index]);
+    const pick = async (index: number) =>
+      userEvent.click(
+        (await canvas.findAllByRole("checkbox", { name: /^Selecionar (?!todas)/ }))[index],
+      );
 
     await pick(0);
-    await userEvent.click(canvas.getByRole("button", { name: "Página 2" }));
+    await userEvent.click(await canvas.findByRole("button", { name: "Página 2" }));
     await pick(0);
-    await expect(canvas.getByRole("region", { name: "Ações em lote" })).toHaveTextContent(
+    await expect(await canvas.findByRole("region", { name: "Ações em lote" })).toHaveTextContent(
       "2 selecionadas",
     );
 
@@ -370,7 +384,7 @@ async function checkMiddleInvoice(
 ) {
   const middle = bodyRows(canvasElement)[24];
   middle.scrollIntoView({ block: "center" });
-  await click(within(middle).getByRole("checkbox"));
+  await click(await within(middle).findByRole("checkbox"));
   await expect(middle).toHaveAttribute("aria-selected", "true");
 }
 
@@ -460,15 +474,17 @@ export const FaturaVencida = meta.story({
     await expect(getComputedStyle(overdue).backgroundColor).not.toBe(
       getComputedStyle(open).backgroundColor,
     );
-    const paidBox = within(paid).getByRole("checkbox");
+    const paidBox = await within(paid).findByRole("checkbox");
     await expect(paidBox).toHaveAttribute("aria-disabled", "true");
     // A caixa travada esmaece (a do primitivo, um `span` do Base UI).
     await waitFor(() => expect(getComputedStyle(paidBox).opacity).toBe("0.5"));
 
     // Marcar a página deixa as pagas de fora: 6 das 10.
-    await userEvent.click(canvas.getByRole("checkbox", { name: "Selecionar todas desta página" }));
+    await userEvent.click(
+      await canvas.findByRole("checkbox", { name: "Selecionar todas desta página" }),
+    );
     await expect(paid).toHaveAttribute("aria-selected", "false");
-    await expect(canvas.getByRole("region", { name: "Ações em lote" })).toHaveTextContent(
+    await expect(await canvas.findByRole("region", { name: "Ações em lote" })).toHaveTextContent(
       "6 selecionadas",
     );
   },
@@ -505,12 +521,14 @@ export const SelecionarOsFiltrados = meta.story({
     </div>
   ),
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("checkbox", { name: "Selecionar todas desta página" }));
+    await userEvent.click(
+      await canvas.findByRole("checkbox", { name: "Selecionar todas desta página" }),
+    );
     // Página inteira marcada e mais faturas em aberto do que a página: o resumo oferece todas.
     await userEvent.click(await canvas.findByRole("button", { name: "Selecionar os 24" }));
     // O botão some; o foco vai à contagem da faixa, não ao `body`.
     await expect(canvas.getByText("24 selecionadas")).toHaveFocus();
-    await expect(canvas.getByRole("region", { name: "Ações em lote" })).toHaveTextContent(
+    await expect(await canvas.findByRole("region", { name: "Ações em lote" })).toHaveTextContent(
       "24 selecionadas",
     );
     await expect(canvas.queryByRole("button", { name: /^Selecionar os/ })).not.toBeInTheDocument();
@@ -524,7 +542,7 @@ export const SelecionarOsFiltradosCelular = meta.story({
   play: async ({ canvas, userEvent }) => {
     // No cartão, o cabeçalho vira a barra acima da lista: a mesma caixa da página
     // (uma só na árvore), agora com o texto à vista.
-    const pageBox = canvas.getByRole("checkbox", { name: "Selecionar todas desta página" });
+    const pageBox = await canvas.findByRole("checkbox", { name: "Selecionar todas desta página" });
     const pageLabel = pageBox.closest("label");
     await expect(pageLabel?.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
     // Alinhada às caixas dos cartões.

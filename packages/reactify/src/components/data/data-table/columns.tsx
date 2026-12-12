@@ -1,6 +1,7 @@
 import type { KeyboardEvent, ReactNode } from "react";
 
-import { ActionMenu, type ActionConfig } from "../../actions/action-menu/action-menu";
+import type { ActionConfig } from "../../actions/action-menu/action-menu";
+import { LazyActionMenu } from "./lazy-table-parts";
 import { Chip, type ChipAppearance } from "../../content/chip/chip";
 import type { DateFormat, NumberFormat } from "../../../lib/format";
 import { TruncatedText } from "../../content/truncated-text/truncated-text";
@@ -296,7 +297,7 @@ export function CellContent<R>({
       return null;
     case "actions":
       return (
-        <ActionMenu
+        <LazyActionMenu
           {...slotProps?.actionMenu}
           actions={column.actions(row)}
           label={messages.actionsOf(rowLabel)}

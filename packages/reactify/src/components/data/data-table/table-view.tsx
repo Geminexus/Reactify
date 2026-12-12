@@ -11,7 +11,6 @@ import type { RowData } from "@tanstack/react-table";
 
 import { cellValue, type ColumnConfig } from "./columns";
 import { visibleActions } from "../../actions/action-menu/action-config";
-import { ColumnMenu } from "./column-menu";
 import { RowClickHint, followItemLink } from "./row-expansion";
 import { useRowFocus } from "./use-row-focus";
 import type { DataTableModel, SelectFiltered } from "./use-data-table-model";
@@ -37,7 +36,7 @@ import {
 } from "./table-parts";
 import { LoadingRows } from "./loading-rows";
 import { Skeleton as SkeletonBlock } from "../../../primitives/skeleton";
-import { Progress } from "../../feedback/progress/progress";
+import { LazyColumnMenu, LazyProgress } from "./lazy-table-parts";
 import { useAnnounceWhenSlow } from "../../../lib/announcer";
 import { useScrollRegion } from "../../../lib/use-scroll-region";
 import { useKit } from "../../../lib/kit-provider";
@@ -368,7 +367,7 @@ export function TableView<R extends RowData>({
             </div>
           )}
           {columnVisibility && (
-            <ColumnMenu
+            <LazyColumnMenu
               columns={columns}
               hidden={hidden}
               onHiddenChange={onHiddenChange}
@@ -381,7 +380,7 @@ export function TableView<R extends RowData>({
           posição absoluta: aparecer e sumir não muda a altura de nada. */}
       <div className="relative">
         {refreshing && (
-          <Progress
+          <LazyProgress
             {...mergeSlotProps<DataTableSlotProps["progress"]>(
               { className: refreshBarClass },
               slotProps?.progress,
