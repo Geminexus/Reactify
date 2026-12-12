@@ -43,7 +43,8 @@ import { contentWidth, hasBox, useElementMeasure } from "../../../lib/resize-sto
 import { cn } from "../../../lib/utils";
 import { textOf } from "../../../lib/item-text";
 import type { KitRounded } from "../../../foundations/vocabulary";
-import { ActionDialogContext, useActionDialog } from "../action-menu/action-dialog";
+import { ActionDialogContext } from "../action-menu/action-dialog";
+import { useActionDialog } from "../action-menu/use-action-dialog";
 
 // As props do botão de cada ação (`slotProps.button`); sai pela peça pública.
 export type { ActionButtonSlotProps };

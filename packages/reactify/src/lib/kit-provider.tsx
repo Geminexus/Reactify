@@ -13,10 +13,11 @@ import {
   type ReactNode,
 } from "react";
 
-// Import circular (kit-provider → confirm-dialog → confirmation → kit-provider): seguro
-// porque `useKit` e `KitContext` só são lidos no render; nunca no topo do módulo.
+// Os hosts do `confirm()` e do `ActionConfig.dialog` são leves: a caixa e o
+// `Dialog` chegam por `import()` no primeiro pedido, fora do pacote inicial de
+// quem usa o provider (todo `Button`). Não importe aqui, de forma estática,
+// nada de `components/overlay/dialog/`.
 import { ConfirmHost } from "../components/feedback/confirm-dialog/confirm-dialog";
-// Mesmo ciclo (kit-provider → action-dialog → dialog → kit-provider), seguro pelo mesmo motivo.
 import { ActionDialogHost } from "../components/actions/action-menu/action-dialog";
 import { TooltipGroup } from "../components/overlay/tooltip/tooltip-group";
 // Sem renderer: `<a href>` comum, que recarrega a página.

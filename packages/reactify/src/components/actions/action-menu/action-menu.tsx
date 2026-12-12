@@ -43,7 +43,8 @@ export {
   type ActionOverflow,
   type ActionPriority,
 } from "./action-config";
-import { ActionDialogContext, useActionDialog, useActionDialogScope } from "./action-dialog";
+import { ActionDialogContext, useActionDialogScope } from "./action-dialog";
+import { useActionDialog } from "./use-action-dialog";
 
 /**
  * As partes internas do menu, para `classNames`: `popup` (a caixa do menu

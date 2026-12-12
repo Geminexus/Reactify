@@ -30,9 +30,9 @@ import {
 import { opensDialog, runAction } from "../../actions/action-menu/run-action";
 import {
   ActionDialogContext,
-  useActionDialog,
   useActionDialogOpener,
 } from "../../actions/action-menu/action-dialog";
+import { useActionDialog } from "../../actions/action-menu/use-action-dialog";
 import { KitIcon } from "../../../lib/kit-icon";
 import {
   Dialog,

@@ -14,7 +14,8 @@ import {
   type ActionItemPropsFn,
 } from "../action-menu/action-config";
 import { ActionMenuItems } from "../action-menu/action-menu-items";
-import { ActionDialogContext, useActionDialog } from "../action-menu/action-dialog";
+import { ActionDialogContext } from "../action-menu/action-dialog";
+import { useActionDialog } from "../action-menu/use-action-dialog";
 
 /**
  * As partes internas do menu de contexto, para `classNames`, as mesmas do
