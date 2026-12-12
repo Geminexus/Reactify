@@ -1,8 +1,16 @@
 import type { RefObject } from "react";
 import { PackageIcon } from "lucide-react";
 
+import { beforeAll } from "vitest";
+
 import { describePieceContract } from "../../../test/piece-contract";
+import { preloadAlert } from "../../feedback/alert/lazy-alert";
 import { Page, pageParts, pageStates } from "./page";
+
+// Os avisos chegam sob demanda: com o módulo baixado, a guarda vê o `Alert`.
+beforeAll(async () => {
+  await preloadAlert();
+});
 
 describePieceContract({
   name: "Page",

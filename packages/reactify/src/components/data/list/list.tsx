@@ -5,7 +5,6 @@ import {
   type ReactNode,
 } from "react";
 import { cva } from "class-variance-authority";
-import { AnimatePresence } from "motion/react";
 
 import { visibleActions, type ActionConfig } from "../../actions/action-menu/action-menu";
 import {
@@ -20,6 +19,7 @@ import type { DataStateInput } from "../../../lib/data-state";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKit } from "../../../lib/kit-provider";
 import { resolveDataState } from "../../../lib/resolve-data-state";
+import { PresenceList } from "../../../lib/presence-list";
 import { cn } from "../../../lib/utils";
 import {
   mergeSlotProps,
@@ -618,7 +618,7 @@ export function List<R>(allProps: ListProps<R>) {
       >
         {() => {
           // Item novo entra e item removido sai; a primeira renderização não anima.
-          const presence = <AnimatePresence initial={false}>{buildRows()}</AnimatePresence>;
+          const presence = <PresenceList>{buildRows()}</PresenceList>;
           return (
             <>
               {ordered ? (

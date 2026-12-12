@@ -251,6 +251,37 @@
   }
 }
 
+/* Item que entra e sai de uma lista (`List`, pelo `PresenceList` de
+   `lib/presence-list.tsx`): o motor marca `data-presence` só depois da
+   primeira renderização. Entra com fade e 4px de subida (duração base,
+   `--ease-enter`); sai com fade (duração rápida, `--ease-exit`), sem receber
+   clique, e o motor o tira do DOM no `animationend`. A subida usa `transform`
+   para somar com o `translate` do deslize dos vizinhos (FLIP), sem brigar.
+   No movimento reduzido o motor não marca nada: a troca é direta. */
+@utility motion-presence {
+  &[data-presence="enter"] {
+    animation: motion-presence-enter var(--duration-base) var(--ease-enter);
+  }
+
+  &[data-presence="exit"] {
+    pointer-events: none;
+    animation: motion-presence-exit var(--duration-fast) var(--ease-exit) forwards;
+  }
+}
+
+@keyframes motion-presence-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.25rem);
+  }
+}
+
+@keyframes motion-presence-exit {
+  to {
+    opacity: 0;
+  }
+}
+
 /* Borda de carregamento: um traço que percorre a borda enquanto a peça
    carrega. A peça leva `motion-loading-border` (a caixa inteira) ou
    `motion-loading-line` (só o fio de baixo, no campo `filled`) e desenha o

@@ -7,7 +7,7 @@ import {
 } from "react";
 
 import { ActionButton } from "../../actions/action-bar/action-button";
-import { Alert } from "../alert/alert";
+import { LazyAlert } from "../alert/lazy-alert";
 import type { EmptyAction, EmptyFrame, EmptyStateProps } from "../empty-state/empty-state";
 import { EmptyStateView } from "../empty-state/empty-state-view";
 import { Skeleton, type SkeletonProps } from "../skeleton/skeleton";
@@ -313,7 +313,8 @@ function resolveErrorView(
 }
 
 // O aviso do erro com o dado antigo em tela (a nova busca falhou): o `Alert`
-// com a dica e a ação, no mesmo peso da ação do erro.
+// com a dica e a ação, no mesmo peso da ação do erro. O `Alert` chega sob
+// demanda (`LazyAlert`): só este caso raro paga o peso dele.
 function StaleErrorAlert({
   title,
   hint,
@@ -328,7 +329,7 @@ function StaleErrorAlert({
   buttonProps: NonNullable<EmptyStateProps["slotProps"]>["action"];
 }) {
   return (
-    <Alert
+    <LazyAlert
       tone="danger"
       title={title}
       className={classNames?.state}
@@ -347,7 +348,7 @@ function StaleErrorAlert({
           buttonProps={buttonProps}
         />
       )}
-    </Alert>
+    </LazyAlert>
   );
 }
 

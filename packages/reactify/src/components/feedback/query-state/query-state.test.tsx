@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -6,8 +6,15 @@ import { KitDefaults } from "../../../lib/kit-defaults";
 import { KitProvider } from "../../../lib/kit-provider";
 import { Card } from "../../content/card/card";
 import { QueryState } from "./query-state";
+import { preloadAlert } from "../alert/lazy-alert";
 import { Skeleton } from "../skeleton/skeleton";
 import type { DataState } from "../../../lib/data-state";
+
+// O aviso do erro com dado antigo chega sob demanda; com o módulo baixado, o
+// `getBy` logo depois do `render` o acha.
+beforeAll(async () => {
+  await preloadAlert();
+});
 
 const empty = { title: "Nenhum contato ainda", description: "Cadastre o primeiro contato." };
 

@@ -8,7 +8,6 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
-import { motion } from "motion/react";
 
 import type { DensityStep, KitDensity } from "../../../foundations/vocabulary";
 import type { Responsive } from "../../../lib/breakpoints";
@@ -19,7 +18,7 @@ import { listRowDensityTables } from "../../../lib/density-tables";
 import { useResponsiveClasses, type ResponsiveTables } from "../../../lib/responsive-classes";
 import { SUBTREE_DENSITY, useDensityClass } from "../../../lib/use-density-class";
 import { IconSlot } from "../../../lib/icon-slot";
-import { listItemPresence } from "../../../lib/presence";
+import { usePresenceItem } from "../../../lib/presence-list";
 import { cn } from "../../../lib/utils";
 import {
   mergeSlotProps,
@@ -296,6 +295,8 @@ export function ListItem(allProps: ListItemProps) {
     { density: SUBTREE_DENSITY },
   );
   const densityClassName = useItemDensityClass(density, row !== null && row.layout !== "grid");
+  // Entrada, saída e deslize dentro da `List` (`PresenceList`); fora dela, só a ref.
+  const presence = usePresenceItem(ref);
   const disabled = Boolean(disabledProp);
   const reason = disabledReasonText(disabledProp);
   const composed = title === undefined;
@@ -351,7 +352,7 @@ export function ListItem(allProps: ListItemProps) {
   );
   const rootClass = cn(
     listItemGridClass,
-    row && "group/list-item",
+    row && "group/list-item motion-presence",
     // O foco do link ou do botão esticado do título acende o item inteiro, para
     // dentro (`-inset`): as linhas se encostam. Só o do título: um link de
     // `details` tem o próprio anel.
@@ -387,31 +388,18 @@ export function ListItem(allProps: ListItemProps) {
     "data-meta-layout": metaLayout,
   };
   if (row) {
-    // O motion interpreta `onDrag*` e `onAnimation*` com outra assinatura que o DOM:
-    // no `li` da linha eles não valem (use o `itemProps` só para eventos de ponteiro e foco).
-    const domProps = Object.fromEntries(
-      Object.entries(common).filter(([key]) => !motionHandlers.has(key)),
-    );
     return (
-      <motion.li
-        {...(domProps as object)}
-        {...listItemPresence()}
+      <li
+        {...(common as ComponentProps<"li">)}
+        {...presence}
         aria-current={selected ? "true" : undefined}
       >
         {body}
-      </motion.li>
+      </li>
     );
   }
   return <div {...(common as ComponentProps<"div">)}>{body}</div>;
 }
-
-const motionHandlers = new Set([
-  "onDrag",
-  "onDragStart",
-  "onDragEnd",
-  "onAnimationStart",
-  "onAnimationEnd",
-]);
 
 // Os avisos de dev, depois de montar: as partes já se registraram em `seen`.
 function useItemWarnings(input: {
