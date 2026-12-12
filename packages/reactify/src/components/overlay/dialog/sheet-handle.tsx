@@ -16,6 +16,8 @@ interface SheetHandleProps {
   onMaximize: () => void;
   onRestore: () => void;
   onDismiss: () => void;
+  /** Avisa quando a subida pela alça começa (`true`) e quando termina (`false`). */
+  onExpandingChange?: (expanding: boolean) => void;
   /** Classes extras na alça (`classNames.handle` do Dialog). */
   className?: string;
 }
@@ -66,11 +68,20 @@ export function SheetHandle({
   onMaximize,
   onRestore,
   onDismiss,
+  onExpandingChange,
   className,
 }: SheetHandleProps) {
   const { messages } = useKit();
   const drag = useRef<HandleDrag | null>(null);
   const dragged = useRef(false);
+  // A subida em curso (compacto, passada a folga de toque): avisada só na
+  // troca, nunca a cada quadro do ponteiro.
+  const expanding = useRef(false);
+  const setExpanding = (next: boolean) => {
+    if (expanding.current === next) return;
+    expanding.current = next;
+    onExpandingChange?.(next);
+  };
 
   const handlePointerDown = (event: PointerEvent<HTMLButtonElement>) => {
     // O popup do sheet pelo eixo do gesto, que o primitivo sempre marca: o
@@ -96,6 +107,7 @@ export function SheetHandle({
     if (!current) return;
     const deltaY = event.clientY - current.startY;
     const followsPointer = maximized ? deltaY > 0 : deltaY < 0;
+    setExpanding(!maximized && deltaY <= -HANDLE_TAP_SLOP);
     setLiveHeight(
       current.popup,
       followsPointer ? Math.min(window.innerHeight, current.startHeight - deltaY) : null,
@@ -107,6 +119,7 @@ export function SheetHandle({
     if (!current) return;
     drag.current = null;
     setLiveHeight(current.popup, null);
+    setExpanding(false);
     const deltaY = event.clientY - current.startY;
     // Passou da folga de toque: foi arrasto, e o clique que vem depois não
     // alterna. Aquém do limiar, o sheet só volta para onde estava.
@@ -120,6 +133,7 @@ export function SheetHandle({
 
   const handlePointerCancel = () => {
     setLiveHeight(drag.current?.popup ?? null, null);
+    setExpanding(false);
     drag.current = null;
   };
 

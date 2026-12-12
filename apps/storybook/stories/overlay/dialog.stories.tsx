@@ -6,6 +6,7 @@ import { KitDefaults } from "@geminexus/reactify/lib/kit-defaults";
 import { Button } from "@geminexus/reactify/components/actions/button/button";
 import {
   Dialog,
+  DialogFold,
   useDialogControls,
   type DialogPart,
 } from "@geminexus/reactify/components/overlay/dialog/dialog";
@@ -999,5 +1000,54 @@ export const MaximizarPeloConteudo = meta.story({
     await userEvent.click(within(dialog).getByRole("button", { name: "Ver todos os volumes" }));
     await waitFor(() => expect(dialog).toHaveAttribute("data-maximized"));
     await expect(within(dialog).queryByRole("button", { name: "Ver todos os volumes" })).toBeNull();
+  },
+});
+
+export const DobraNoCelular = meta.story({
+  name: "Dobra no celular",
+  globals: phone,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`<DialogFold />` marca até onde o sheet abre: o resumo fica à vista, e o histórico, já montado embaixo, aparece ao arrastar a alça ou maximizar.",
+      },
+    },
+  },
+  render: (args) => (
+    <Dialog {...args} description={undefined} trigger={renameTrigger}>
+      <p className="text-body" data-testid="resumo">
+        Pedido 2026-0457 · 24 volumes · entrega amanhã.
+      </p>
+      <DialogFold />
+      <ul className="flex flex-col gap-3 text-body" data-testid="historico">
+        {Array.from({ length: 20 }, (_, index) => (
+          <li key={index}>Volume {index + 1} conferido na doca.</li>
+        ))}
+      </ul>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole("button", { name: "Renomear projeto" }));
+    const dialog = await page.findByRole("dialog", { name: "Renomear projeto" });
+    const fold = dialog.querySelector<HTMLElement>('[data-slot="dialog-fold"]');
+    if (!fold) throw new Error("A dobra não foi montada no sheet.");
+    // O sheet para logo abaixo da dobra: o histórico, montado, fica embaixo.
+    await waitFor(() =>
+      expect(
+        Math.abs(dialog.getBoundingClientRect().bottom - fold.getBoundingClientRect().bottom),
+      ).toBeLessThan(40),
+    );
+    await expect(within(dialog).getByTestId("historico")).toBeInTheDocument();
+    // Maximizado, o sheet passa da dobra.
+    await userEvent.click(within(dialog).getByRole("button", { name: "Tela inteira" }));
+    await waitFor(() => expect(dialog).toHaveAttribute("data-maximized"));
+    await waitFor(() =>
+      expect(
+        dialog.getBoundingClientRect().bottom - fold.getBoundingClientRect().bottom,
+      ).toBeGreaterThan(100),
+    );
   },
 });

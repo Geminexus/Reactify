@@ -1,7 +1,7 @@
 // O desenho do `Dialog` (fora do `src/index.ts`): a caixa centrada, o bottom
 // sheet do celular e as faixas de dentro (corpo que rola, cabeçalho do sheet,
 // o X). A lógica de abrir e fechar fica no `dialog.tsx`.
-import { useCallback, useRef, type ReactNode, type RefObject } from "react";
+import { useCallback, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
 import { tabbable } from "tabbable";
 
@@ -40,6 +40,7 @@ import { cn } from "../../../lib/utils";
 import type { DialogHeaderSlot, DialogPart, DialogProps } from "./dialog";
 import type { ChangeDetails, DialogPopupProps } from "./dialog-internals";
 import { SheetHandle } from "./sheet-handle";
+import { DialogFoldContext, useSheetFold } from "./dialog-fold";
 import { backgroundRootClass, DialogBackground, type TitleHiddenClasses } from "./dialog-extras";
 
 // O `--surface` repete o fundo da caixa (o do popover) para as peças fixas de
@@ -227,6 +228,8 @@ interface DialogSheetProps extends DialogFrameProps {
   actionsRef: RefObject<DrawerPrimitive.Root.Actions | null>;
   /** O pedido de fechar pela alça (passa pelo `persistent` e pelo `confirmOnClose`). */
   onHandleDismiss: () => void;
+  /** A subida pela alça em curso, para o `expanding` dos controles. */
+  onExpandingChange: (expanding: boolean) => void;
 }
 
 /** O bottom sheet do celular, com a alça, o cabeçalho, o corpo e o rodapé. */
@@ -258,8 +261,11 @@ export function DialogSheet({
   onMaximizedChange,
   actionsRef,
   onHandleDismiss,
+  onExpandingChange,
 }: DialogSheetProps) {
   const sheetRef = useRef<HTMLDivElement | null>(null);
+  const [fold, setFold] = useState<HTMLElement | null>(null);
+  useSheetFold(sheetRef, fold, maximized);
   const setSheet = useCallback(
     (node: HTMLDivElement | null) => {
       sheetRef.current = node;
@@ -296,6 +302,7 @@ export function DialogSheet({
             onMaximize={() => onMaximizedChange(true)}
             onRestore={() => onMaximizedChange(false)}
             onDismiss={onHandleDismiss}
+            onExpandingChange={onExpandingChange}
             className={classNames?.handle}
           />
           <SheetHeader
@@ -311,7 +318,7 @@ export function DialogSheet({
             classNames={classNames}
           />
           {wrap(
-            <>
+            <DialogFoldContext.Provider value={setFold}>
               <DialogBody
                 labelledBy={titleId}
                 className={cn(
@@ -328,7 +335,7 @@ export function DialogSheet({
                   {footer}
                 </DrawerFooter>
               )}
-            </>,
+            </DialogFoldContext.Provider>,
           )}
           {discardConfirmation}
         </DrawerContent>

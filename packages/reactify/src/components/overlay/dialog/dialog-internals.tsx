@@ -213,6 +213,7 @@ export function useDialogOpen({
     if (maximizedValue === undefined) setOwnMaximized(next);
     onMaximizedChange?.(next);
   };
+  const [expanding, setExpanding] = useState(false);
   const refusal = useRefusal();
   const [confirming, setConfirming] = useState(false);
   const actionsRef = useRef<DrawerPrimitive.Root.Actions | null>(null);
@@ -225,6 +226,7 @@ export function useDialogOpen({
     if (open) {
       setIsMobile(matchesMobile(mobileBreakpoint));
       setOwnMaximized(defaultMaximized);
+      setExpanding(false);
       // Recusas de uma abertura anterior não pulsam de novo na entrada.
       refusal.reset();
       setConfirming(false);
@@ -260,6 +262,8 @@ export function useDialogOpen({
     isMobile,
     maximized,
     setMaximized,
+    expanding,
+    setExpanding,
     refusal,
     confirming,
     setConfirming,

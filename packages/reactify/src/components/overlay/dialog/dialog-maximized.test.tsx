@@ -25,10 +25,11 @@ afterEach(() => {
 
 /** Um conteúdo fundo no diálogo que lê e muda o maximizar pelo hook. */
 function ShowMore() {
-  const { sheet, maximized, setMaximized } = useDialogControls();
+  const { sheet, maximized, expanding, setMaximized } = useDialogControls();
   return (
     <>
       <p>{`sheet: ${String(sheet)}, maximizado: ${String(maximized)}`}</p>
+      <p>{`subindo: ${String(expanding)}`}</p>
       <button type="button" onClick={() => setMaximized(true)}>
         Ver detalhes do pedido
       </button>
@@ -99,6 +100,41 @@ describe("Dialog: maximizar do sheet", () => {
 
     expect(screen.getByText("sheet: false, maximizado: false")).toBeInTheDocument();
     expect(document.querySelector(BOX)).not.toHaveAttribute("data-maximized");
+  });
+
+  it("puxar a alça para cima marca expanding até soltar, e soltar além do limiar maximiza", async () => {
+    setViewport(PHONE);
+    render(
+      <Dialog defaultOpen title="Pedido 1042">
+        <ShowMore />
+      </Dialog>,
+    );
+
+    const handle = await screen.findByRole("button", { name: "Tela inteira" });
+    expect(screen.getByText("subindo: false")).toBeInTheDocument();
+    fireEvent.pointerDown(handle, { pointerId: 1, pointerType: "touch", clientY: 400 });
+    fireEvent.pointerMove(handle, { pointerId: 1, pointerType: "touch", clientY: 360 });
+
+    expect(screen.getByText("subindo: true")).toBeInTheDocument();
+    fireEvent.pointerUp(handle, { pointerId: 1, pointerType: "touch", clientY: 300 });
+
+    expect(screen.getByText("subindo: false")).toBeInTheDocument();
+    expect(screen.getByText("sheet: true, maximizado: true")).toBeInTheDocument();
+  });
+
+  it("puxar a alça para baixo não marca expanding", async () => {
+    setViewport(PHONE);
+    render(
+      <Dialog defaultOpen title="Pedido 1042">
+        <ShowMore />
+      </Dialog>,
+    );
+
+    const handle = await screen.findByRole("button", { name: "Tela inteira" });
+    fireEvent.pointerDown(handle, { pointerId: 1, pointerType: "touch", clientY: 400 });
+    fireEvent.pointerMove(handle, { pointerId: 1, pointerType: "touch", clientY: 440 });
+
+    expect(screen.getByText("subindo: false")).toBeInTheDocument();
   });
 
   it("fora de um Dialog, o hook devolve o estado neutro", () => {

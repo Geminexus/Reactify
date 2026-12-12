@@ -35,6 +35,8 @@ import { DialogForm, useDialogOpen, warnInvalidUse, withRefusalProps } from "./d
 import { closableClasses, DialogBox, DialogSheet, type DialogFrameProps } from "./dialog-layout";
 import { titleHiddenClasses } from "./dialog-extras";
 
+export { DialogFold } from "./dialog-fold";
+
 export type DialogSize = "sm" | "md" | "lg";
 
 /** O que o conteúdo em função recebe para agir no diálogo. */
@@ -49,6 +51,12 @@ export interface DialogControls {
   /** Se o sheet ocupa a tela inteira; na caixa, sempre `false`. */
   maximized: boolean;
   /**
+   * Se a pessoa está puxando a alça para cima (o sheet cresce com o dedo e
+   * ainda não foi solto): para adiantar o que só aparece maximizado, antes do
+   * soltar. Volta a `false` ao soltar ou cancelar; na caixa, sempre `false`.
+   */
+  expanding: boolean;
+  /**
    * Maximiza (`true`) ou volta à altura do conteúdo (`false`), como a alça.
    * Na caixa, não faz nada. Com `maximized` controlado, só avisa o app.
    */
@@ -60,6 +68,7 @@ const neutralControls: DialogControls = {
   close: () => undefined,
   sheet: false,
   maximized: false,
+  expanding: false,
   setMaximized: () => undefined,
 };
 
@@ -469,6 +478,7 @@ export function Dialog(allProps: DialogProps) {
     close: () => setOpen(false),
     sheet: isSheet,
     maximized: isSheet && state.maximized,
+    expanding: isSheet && state.expanding,
     setMaximized: (next) => {
       if (isSheet) state.setMaximized(next);
     },
@@ -535,6 +545,7 @@ export function Dialog(allProps: DialogProps) {
         onMaximizedChange={state.setMaximized}
         actionsRef={state.actionsRef}
         onHandleDismiss={state.dismissFromHandle}
+        onExpandingChange={state.setExpanding}
       />
     );
   }
