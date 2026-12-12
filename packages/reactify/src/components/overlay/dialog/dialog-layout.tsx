@@ -40,6 +40,7 @@ import { cn } from "../../../lib/utils";
 import type { DialogHeaderSlot, DialogPart, DialogProps } from "./dialog";
 import type { ChangeDetails, DialogPopupProps } from "./dialog-internals";
 import { SheetHandle } from "./sheet-handle";
+import { backgroundRootClass, DialogBackground, type TitleHiddenClasses } from "./dialog-extras";
 
 // O `--surface` repete o fundo da caixa (o do popover) para as peças fixas de
 // dentro (cabeçalho e rodapé da DataTable, via `bg-surface`) cobrirem o que
@@ -206,6 +207,10 @@ export interface DialogFrameProps {
   closable: boolean;
   /** As classes do X e do respiro do cabeçalho por breakpoint. */
   closeClasses: ClosableClasses;
+  /** As classes do `titleHidden`: o título e o cabeçalho por breakpoint. */
+  titleClasses: TitleHiddenClasses;
+  /** O fundo atrás do painel inteiro (`background`). */
+  background: ReactNode;
   loading: boolean;
   body: ReactNode;
   footer: ReactNode;
@@ -242,6 +247,8 @@ export function DialogSheet({
   headerSlot,
   closable,
   closeClasses,
+  titleClasses,
+  background,
   loading,
   body,
   footer,
@@ -277,9 +284,10 @@ export function DialogSheet({
           {...popupProps}
           ref={setSheet}
           initialFocus={(openType) => sheetInitialFocus(sheetRef.current, openType)}
-          className={cn(sheetClass, className)}
+          className={cn(sheetClass, backgroundRootClass(background), className)}
           classNames={{ backdrop: classNames?.backdrop }}
         >
+          <DialogBackground background={background} className={classNames?.background} />
           {/* A alça vem primeiro no DOM, como na tela: a ordem de leitura e
             de Tab é a visual. O foco inicial não cai nela (`initialFocus`). */}
           <SheetHandle
@@ -298,6 +306,7 @@ export function DialogSheet({
             headerSlot={headerSlot}
             closable={closable}
             closeClasses={closeClasses}
+            titleClasses={titleClasses}
             loading={loading}
             classNames={classNames}
           />
@@ -360,6 +369,8 @@ export function DialogBox({
   headerSlot,
   closable,
   closeClasses,
+  titleClasses,
+  background,
   loading,
   body,
   footer,
@@ -388,13 +399,20 @@ export function DialogBox({
             "grid-rows-[auto_minmax(0,1fr)_auto] px-0",
             surfaceClass,
             fullscreen ? fullscreenClass : ["max-h-[85dvh]", sizeClassName],
+            backgroundRootClass(background),
             className,
           )}
           classNames={{ backdrop: classNames?.backdrop }}
         >
+          <DialogBackground background={background} className={classNames?.background} />
           {/* Sem o X, o título usa a largura que ele reservava. */}
           <DialogHeader
-            className={cn(closable ? closeClasses.boxHeader : "pr-6", "pl-6", classNames?.header)}
+            className={cn(
+              closable ? closeClasses.boxHeader : "pr-6",
+              "pl-6",
+              titleClasses.header,
+              classNames?.header,
+            )}
           >
             {headerContent(headerSlot, {
               title,
@@ -403,7 +421,11 @@ export function DialogBox({
                 <DialogTitle
                   id={titleId}
                   render={headingRender(headingLevel)}
-                  className={cn("text-title leading-snug text-balance", classNames?.title)}
+                  className={cn(
+                    "text-title leading-snug text-balance",
+                    titleClasses.title,
+                    classNames?.title,
+                  )}
                 >
                   {title}
                 </DialogTitle>
@@ -507,6 +529,7 @@ interface SheetHeaderProps {
   headerSlot: DialogFrameProps["headerSlot"];
   closable: boolean;
   closeClasses: ClosableClasses;
+  titleClasses: TitleHiddenClasses;
   loading: boolean;
   classNames?: ClassNames<DialogPart>;
 }
@@ -520,6 +543,7 @@ function SheetHeader({
   headerSlot,
   closable,
   closeClasses,
+  titleClasses,
   loading,
   classNames,
 }: SheetHeaderProps) {
@@ -529,6 +553,7 @@ function SheetHeader({
       className={cn(
         "relative pb-2 text-left",
         closable && closeClasses.sheetHeader,
+        titleClasses.header,
         classNames?.header,
       )}
     >
@@ -542,7 +567,11 @@ function SheetHeader({
             data-slot="dialog-title"
             id={titleId}
             render={headingRender(headingLevel)}
-            className={cn("text-left text-title leading-snug text-balance", classNames?.title)}
+            className={cn(
+              "text-left text-title leading-snug text-balance",
+              titleClasses.title,
+              classNames?.title,
+            )}
           >
             {title}
           </DrawerTitle>

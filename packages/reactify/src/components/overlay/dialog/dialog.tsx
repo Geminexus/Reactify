@@ -1,6 +1,11 @@
 import { useEffect, useId, type ComponentProps, type FormEvent, type ReactNode } from "react";
 
-import { type ClassNames, type Slots, type StateAttribute } from "../../../lib/customization";
+import {
+  hasContent,
+  type ClassNames,
+  type Slots,
+  type StateAttribute,
+} from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
 import type { HeadingLevel } from "../../../foundations/vocabulary";
 import { useKitDefaults } from "../../../lib/kit-defaults";
@@ -20,6 +25,7 @@ import { cn } from "../../../lib/utils";
 import { Confirmation } from "./confirmation";
 import { DialogForm, useDialogOpen, warnInvalidUse, withRefusalProps } from "./dialog-internals";
 import { closableClasses, DialogBox, DialogSheet, type DialogFrameProps } from "./dialog-layout";
+import { titleHiddenClasses } from "./dialog-extras";
 
 export type DialogSize = "sm" | "md" | "lg";
 
@@ -127,6 +133,30 @@ export interface DialogProps extends Omit<
    */
   closable?: Responsive<boolean>;
   /**
+   * Deixa o título só para o leitor de tela: continua dando nome ao diálogo,
+   * mas não aparece. Aceita valor por breakpoint, resolvido por CSS, como o
+   * `closable` (`{ mobile: true }`: escondido só no celular, onde a alça do
+   * sheet já basta). Sem descrição nem `slots.header`, o cabeçalho some junto
+   * onde o título some, e o corpo sobe até a alça (ou até o topo da caixa);
+   * com o X à vista, ele fica no canto, sobre o topo do corpo. Padrão `false`.
+   *
+   * @example
+   * <Dialog title="Detalhes do pedido" titleHidden={{ mobile: true }}>…</Dialog>
+   */
+  titleHidden?: Responsive<boolean>;
+  /**
+   * Fundo atrás do painel inteiro (alça, cabeçalho, corpo e rodapé), no
+   * formato dele: segue o raio da caixa e o do sheet (reto quando maximizado),
+   * fica parado enquanto o corpo rola e não recebe toque. Para a capa borrada
+   * de um item, um degradê da marca, uma textura. A camada é a parte
+   * `background` (`classNames.background`); o conteúdo dela ocupa a camada
+   * inteira (posicione dentro dela, como um `absolute` no topo).
+   *
+   * @example
+   * <Dialog title="Pedido 1042" background={<div className="h-full bg-linear-to-b from-primary/30 to-transparent" />}>…</Dialog>
+   */
+  background?: ReactNode;
+  /**
    * Pergunta "Descartar alterações?" antes de fechar por Esc, clique fora, o
    * gesto "voltar" do sistema (`close-watcher`), arrastar o sheet ou a alça
    * para baixo e o X (Fechar). A função é lida na hora de fechar (o estado
@@ -177,8 +207,9 @@ export interface DialogProps extends Omit<
    */
   className?: string;
   /**
-   * Classes por parte (`dialogParts`): `backdrop`, `header`, `title`,
-   * `description`, `body`, `footer`, `close` e `handle` (só no sheet). A
+   * Classes por parte (`dialogParts`): `backdrop`, `background` (com o
+   * `background`), `header`, `title`, `description`, `body`, `footer`,
+   * `close` e `handle` (só no sheet). A
    * parte que não aparece não recebe classe. Os `data-*` de estado estão em
    * `dialogStates` (`data-fullscreen`, `data-maximized`, `data-refused`…).
    */
@@ -205,6 +236,7 @@ export interface DialogProps extends Omit<
 /** As partes do Dialog que aceitam classe em `classNames`. */
 export const dialogParts = [
   "backdrop",
+  "background",
   "header",
   "title",
   "description",
@@ -262,7 +294,7 @@ const sizeTable: ResponsiveTable<DialogSize> = {
 const sizeTables: ResponsiveTables<DialogSize> = { screen: sizeTable, container: sizeTable };
 
 /** As props do Dialog que aceitam valor por breakpoint. */
-export const dialogResponsiveProps = ["size", "closable"] as const;
+export const dialogResponsiveProps = ["size", "closable", "titleHidden"] as const;
 
 /**
  * Diálogo modal com título, descrição, corpo que rola e rodapé de ações.
@@ -328,6 +360,8 @@ export function Dialog(allProps: DialogProps) {
     actions,
     onSubmit,
     closable = true,
+    titleHidden = false,
+    background,
     confirmOnClose = false,
     size = "md",
     fullscreen = false,
@@ -392,6 +426,12 @@ export function Dialog(allProps: DialogProps) {
     headerSlot: slots?.header,
     closable: closable !== false,
     closeClasses: closableClasses(closable, asContainer ? "container" : "screen", mobileBreakpoint),
+    titleClasses: titleHiddenClasses(titleHidden, {
+      scope: asContainer ? "container" : "screen",
+      mobileBreakpoint,
+      collapsible: !hasContent(description) && slots?.header === undefined,
+    }),
+    background,
     loading,
     body: typeof children === "function" ? children(controls) : children,
     footer: typeof actions === "function" ? actions(controls) : actions,

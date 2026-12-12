@@ -843,3 +843,107 @@ export const CorpoLongoNoCelular = meta.story({
     await expect(body).not.toHaveAttribute("data-scroll-end");
   },
 });
+
+// O fundo de exemplo: um degradê do tom principal que esmaece para baixo.
+const orderBackground = (
+  <div
+    data-testid="fundo"
+    className="h-full bg-linear-to-b from-primary/35 via-primary/10 to-transparent"
+  />
+);
+
+export const FundoETituloEscondidoNoCelular = meta.story({
+  name: "Fundo e título escondido no celular",
+  globals: phone,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`background` desenha atrás do painel inteiro, da alça ao rodapé, no formato dele, e não rola com o corpo. `titleHidden={{ mobile: true }}` deixa o título só para o leitor de tela: sem descrição, o cabeçalho some e o conteúdo sobe até a alça.",
+      },
+    },
+  },
+  render: (args) => (
+    // Sem descrição: o cabeçalho fica sem nada à vista e some.
+    <Dialog
+      {...args}
+      description={undefined}
+      trigger={renameTrigger}
+      background={orderBackground}
+      titleHidden={{ mobile: true }}
+      closable={{ mobile: false }}
+    >
+      <ul className="flex flex-col gap-3 text-body">
+        {Array.from({ length: 24 }, (_, index) => (
+          <li key={index}>Volume {index + 1} do pedido 2026-0457, conferido na doca.</li>
+        ))}
+      </ul>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole("button", { name: "Renomear projeto" }));
+    const dialog = await page.findByRole("dialog", { name: "Renomear projeto" });
+    const background = within(dialog).getByTestId("fundo");
+    const body = dialog.querySelector<HTMLElement>('[data-slot="dialog-body"]');
+    const handle = dialog.querySelector<HTMLElement>('[data-slot="dialog-handle"]');
+    if (!body || !handle) throw new Error("O sheet não montou o corpo ou a alça.");
+    // O fundo cobre o painel desde o topo, sob a alça (dentro do fio de 1px da borda).
+    await waitFor(() =>
+      expect(
+        Math.abs(background.getBoundingClientRect().top - dialog.getBoundingClientRect().top),
+      ).toBeLessThanOrEqual(1.5),
+    );
+    await expect(
+      Math.abs(background.getBoundingClientRect().width - dialog.getBoundingClientRect().width),
+    ).toBeLessThanOrEqual(2);
+    // O título não ocupa lugar: o corpo começa logo abaixo da alça.
+    const title = within(dialog).getByRole("heading", { name: "Renomear projeto" });
+    await expect(title.getBoundingClientRect().height).toBeLessThanOrEqual(1);
+    await expect(
+      body.getBoundingClientRect().top - handle.getBoundingClientRect().bottom,
+    ).toBeLessThan(16);
+    // Rolar o corpo não leva o fundo junto.
+    const before = background.getBoundingClientRect().top;
+    body.scrollTop = body.scrollHeight;
+    await waitFor(() => expect(body).toHaveAttribute("data-scroll-start"));
+    await expect(background.getBoundingClientRect().top).toBe(before);
+  },
+});
+
+export const FundoNaCaixa = meta.story({
+  name: "Fundo na caixa",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Na caixa do desktop, o `background` ocupa a caixa inteira, com o raio dela; o `titleHidden` por breakpoint deixa o título à vista aqui.",
+      },
+    },
+  },
+  render: (args) => (
+    <Dialog
+      {...args}
+      trigger={renameTrigger}
+      background={orderBackground}
+      titleHidden={{ mobile: true }}
+    >
+      <p className="text-body">O nome aparece na lista de projetos e nos relatórios.</p>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole("button", { name: "Renomear projeto" }));
+    const dialog = await page.findByRole("dialog", { name: "Renomear projeto" });
+    const background = within(dialog).getByTestId("fundo");
+    const box = dialog.getBoundingClientRect();
+    const layer = background.getBoundingClientRect();
+    // Dentro do fio de 1px da caixa.
+    await expect(Math.abs(layer.top - box.top)).toBeLessThanOrEqual(1.5);
+    await expect(Math.abs(layer.height - box.height)).toBeLessThanOrEqual(3);
+    const title = within(dialog).getByRole("heading", { name: "Renomear projeto" });
+    await expect(title.getBoundingClientRect().height).toBeGreaterThan(10);
+  },
+});
