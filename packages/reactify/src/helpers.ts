@@ -29,19 +29,11 @@ export {
   formatBytes,
   formatPlural,
   compareText,
-  dateInputFormat,
-  formatDateInput,
-  parseDateInput,
   toLocalDate,
 } from "./lib/format";
-export type {
-  NumberFormat,
-  NumberFormatOptions,
-  DateFormat,
-  DateInputFormat,
-  DateInputPart,
-  PluralForms,
-} from "./lib/format";
+export { dateInputFormat, formatDateInput, parseDateInput } from "./lib/date-input";
+export type { NumberFormat, NumberFormatOptions, DateFormat, PluralForms } from "./lib/format";
+export type { DateInputFormat, DateInputPart } from "./lib/date-input";
 export { useFormat } from "./lib/use-format";
 export type { KitFormat } from "./lib/use-format";
 export {
