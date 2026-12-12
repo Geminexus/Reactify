@@ -9,7 +9,7 @@ import type { BulkBar } from "./bulk-bar";
 import type { ColumnMenu } from "./column-menu";
 import type { PageSizeSelect } from "./page-size-select";
 import type { SelectAllCheckbox, SelectionInput } from "./selection-input";
-import { lazyPart } from "./lazy-part";
+import { lazyPart } from "../../../lib/lazy-part";
 import { useKit } from "../../../lib/kit-provider";
 
 // Os recursos opcionais da `DataTable` chegam por `import()`: a tabela que não

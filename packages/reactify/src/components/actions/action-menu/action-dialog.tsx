@@ -68,7 +68,12 @@ function discard(): void {}
 // O diálogo fica num módulo à parte, baixado só na primeira abertura: o
 // `KitProvider` (e todo `Button`) não leva o `Dialog` ao pacote inicial.
 const RootActionDialog = lazyView<DialogAction>(
-  () => import("./use-action-dialog").then((module) => module.RootActionDialog),
+  // Junto com o `Dialog`: aberto logo em seguida, ele monta sem suspender e anima.
+  () =>
+    import("./use-action-dialog").then(async (module) => {
+      await module.preloadActionDialog();
+      return module.RootActionDialog;
+    }),
   "ActionConfig.dialog: o diálogo não carregou; a abertura foi descartada.",
   discard,
 );

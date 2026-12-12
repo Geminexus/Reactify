@@ -1,10 +1,9 @@
-import { lazy, Suspense, type ComponentType } from "react";
+import { Suspense } from "react";
 
+import { lazyPart } from "../../../lib/lazy-part";
 import type { AlertProps } from "./alert";
 
-type AlertComponent = ComponentType<AlertProps>;
-
-let loaded: AlertComponent | undefined;
+const AlertView = lazyPart<AlertProps>(() => import("./alert").then((module) => module.Alert));
 
 /**
  * Baixa o módulo do `Alert` antes do primeiro uso; depois dele, o
@@ -12,26 +11,8 @@ let loaded: AlertComponent | undefined;
  * `beforeAll` para o `getBy` logo depois do `render` achar o aviso.
  */
 export function preloadAlert(): Promise<void> {
-  return import("./alert").then((module) => {
-    loaded = module.Alert;
-  });
+  return AlertView.preload().then(() => undefined);
 }
-
-// Com o módulo já baixado, o `lazy` recebe um thenable que resolve na hora
-// (chama o `then` de forma síncrona) e não suspende.
-const AlertView = lazy<AlertComponent>(() => {
-  const ready = loaded;
-  if (ready === undefined) {
-    return import("./alert").then((module) => {
-      loaded = module.Alert;
-      return { default: module.Alert };
-    });
-  }
-  const thenable = {
-    then: (resolve: (module: { default: AlertComponent }) => void) => resolve({ default: ready }),
-  };
-  return thenable as unknown as Promise<{ default: AlertComponent }>;
-});
 
 /**
  * O `Alert` baixado sob demanda, para peças que só às vezes mostram um aviso

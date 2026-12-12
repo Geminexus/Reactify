@@ -1,5 +1,7 @@
 import {
+  Suspense,
   useCallback,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useState,
@@ -8,10 +10,22 @@ import {
   type SetStateAction,
 } from "react";
 
-import { Dialog } from "../../overlay/dialog/dialog";
+import { lazyPart } from "../../../lib/lazy-part";
+import type { DialogProps } from "../../overlay/dialog/dialog";
 import type { ActionDialog } from "./action-config";
 import type { ActionDialogScope, DialogAction, OpenActionDialog } from "./action-dialog";
 import type { DeferredViewProps } from "../../../lib/deferred-view";
+
+// O `Dialog` (com `Drawer`, `floating-ui` e o `Alert`) fica fora do pacote de
+// quem só desenha um menu ou uma barra: baixa quando alguma ação tem `dialog`.
+const Dialog = lazyPart<DialogProps>(() =>
+  import("../../overlay/dialog/dialog").then((module) => module.Dialog),
+);
+
+/** Baixa o `Dialog` dos diálogos de ação antes do primeiro uso. @internal */
+export function preloadActionDialog(): Promise<unknown> {
+  return Dialog.preload();
+}
 
 interface Shown {
   /** A ação como estava ao abrir: vale se ela sair da lista da peça. */
@@ -47,6 +61,12 @@ export function useActionDialog(
     }),
     [open, actions],
   );
+  // Adianta o `Dialog` assim que há ação com diálogo: aberto, ele monta sem
+  // suspender e anima a entrada.
+  const hasDialog = actions.some((action) => action.dialog !== undefined);
+  useEffect(() => {
+    if (hasDialog) void Dialog.preload();
+  }, [hasDialog]);
   if (!shown) return [scope, null];
   const { id } = shown.action;
   const live = id === undefined ? undefined : actions.find((action) => action.id === id)?.dialog;
@@ -60,22 +80,23 @@ function renderShown(
 ): ReactNode {
   const { key, open } = shown;
   return (
-    <Dialog
-      key={key}
-      {...dialog}
-      open={open}
-      onOpenChange={(next) => {
-        if (!next) {
-          setShown((current) => (current?.key === key ? { ...current, open: false } : current));
-        }
-        dialog.onOpenChange?.(next);
-      }}
-      // Fechado, as props ficam até a saída terminar, para a animação de fechar.
-      onOpenChangeComplete={(isOpen) => {
-        if (!isOpen) setShown((current) => (current?.key === key ? null : current));
-        dialog.onOpenChangeComplete?.(isOpen);
-      }}
-    />
+    <Suspense key={key} fallback={null}>
+      <Dialog
+        {...dialog}
+        open={open}
+        onOpenChange={(next) => {
+          if (!next) {
+            setShown((current) => (current?.key === key ? { ...current, open: false } : current));
+          }
+          dialog.onOpenChange?.(next);
+        }}
+        // Fechado, as props ficam até a saída terminar, para a animação de fechar.
+        onOpenChangeComplete={(isOpen) => {
+          if (!isOpen) setShown((current) => (current?.key === key ? null : current));
+          dialog.onOpenChangeComplete?.(isOpen);
+        }}
+      />
+    </Suspense>
   );
 }
 
