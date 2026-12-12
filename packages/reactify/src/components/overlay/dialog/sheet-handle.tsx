@@ -314,10 +314,14 @@ export function SheetHandle({
       }}
       onClick={handleClick}
       className={cn(
-        "relative flex h-6 w-full shrink-0 cursor-grab touch-none items-center justify-center rounded-t-xl active:cursor-grabbing",
+        // `z-10`: acima do corpo, que vem depois no DOM e cobriria a parte
+        // de baixo da área de toque.
+        "relative z-10 flex h-6 w-full shrink-0 cursor-grab touch-none items-center justify-center rounded-t-xl active:cursor-grabbing",
         "focus-visible:focus-outline-inset",
-        // Área de toque de 44px, maior que a faixa visível.
-        "before:absolute before:inset-x-0 before:-inset-y-2.5",
+        // Área de toque bem maior que a faixa visível: um pouco acima dela e
+        // uns 24px sobre o topo do conteúdo, para puxar o sheet sem precisar
+        // acertar a borda (e sem rolar o corpo por engano).
+        "before:absolute before:inset-x-0 before:-top-2.5 before:-bottom-6",
         "after:block after:h-1.5 after:w-24 after:rounded-full after:bg-input",
         className,
       )}

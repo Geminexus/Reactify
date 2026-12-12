@@ -1163,3 +1163,33 @@ export const FecharArrastandoNoCelular = meta.story({
     });
   },
 });
+
+export const AlcaComAreaDeToque = meta.story({
+  name: "Alça com área de toque",
+  globals: phone,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A alça pega o toque numa faixa maior que a visível: um pouco acima dela e uns 24px sobre o topo do conteúdo, por cima do corpo. Puxar ali cresce o sheet, em vez de rolar o corpo.",
+      },
+    },
+  },
+  render: Playground.input.render,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole("button", { name: "Renomear projeto" }));
+    const dialog = await page.findByRole("dialog", { name: "Renomear projeto" });
+    const handle = within(dialog).getByRole("button", { name: "Tela inteira" });
+    // Medido com o sheet parado: durante a entrada ele ainda está fora da tela.
+    await waitForRest(dialog);
+    const rect = handle.getBoundingClientRect();
+    const doc = canvasElement.ownerDocument;
+    // Abaixo da faixa visível, sobre o topo do corpo, o toque ainda é da alça.
+    for (const below of [8, 20]) {
+      const hit = doc.elementFromPoint(rect.left + rect.width / 2, rect.bottom + below);
+      await expect(hit === handle || handle.contains(hit)).toBe(true);
+    }
+  },
+});
