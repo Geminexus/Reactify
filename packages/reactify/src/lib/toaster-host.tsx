@@ -1,12 +1,15 @@
-import { useContext, useLayoutEffect } from "react";
+import { Suspense, useContext, useLayoutEffect, useSyncExternalStore } from "react";
 import type { ToasterProps as SonnerToasterProps } from "sonner";
 
-import { Toaster as ToasterPrimitive } from "../primitives/sonner";
 import type { Responsive } from "./breakpoints";
+import { warnOnce } from "./dev-warning";
+import { lazyPart } from "./lazy-part";
+import { isToastRequested, preloadSonner, subscribeToastRequest } from "./sonner-bridge";
 import { useOptionalTheme } from "./theme";
 import {
   registerToasterActionDuration,
   registerToasterActionPlacement,
+  registerToasterHost,
   ToasterMountedContext,
 } from "./toaster-mounted";
 import { useResponsiveValue } from "./use-container-display";
@@ -89,17 +92,48 @@ export function toasterOffset(
   return result;
 }
 
-/** O host do sonner com o tema do kit; o `Toaster` público e o provider o usam. */
-export function ToasterHost({
-  position: positionProp = "bottom-right",
-  offset,
-  mobileOffset,
-  actionDuration,
-  actionPlacement,
-  ...props
-}: ToasterProps) {
-  // Mesma guarda do primitivo: um host de dentro do provider não registra.
-  const mountedByProvider = useContext(ToasterMountedContext);
+// O `Toaster` do sonner baixado sob demanda. Se o módulo não baixa (rede
+// caiu, deploy trocou os arquivos), a falha não derruba o app: sai no console
+// e o host não desenha nada.
+const SonnerToaster = lazyPart<SonnerToasterProps>(() =>
+  import("./sonner-view").then(
+    (module) => module.SonnerView,
+    (error: unknown) => {
+      console.error("Toaster: não foi possível baixar o sonner; os toasts não aparecem.", error);
+      return () => null;
+    },
+  ),
+);
+
+/**
+ * Baixa o sonner e o `Toaster` dele antes do primeiro toast; depois disso, o
+ * host desenha sem passar pelo `fallback` e o `toast()` vai direto ao sonner.
+ * Interno: os testes chamam no `beforeAll`, para achar o toast logo depois do
+ * `act`.
+ */
+export function preloadToaster(): Promise<void> {
+  return Promise.all([preloadSonner(), SonnerToaster.preload()]).then(() => undefined);
+}
+
+const notRequested = () => false;
+
+/**
+ * O lado leve do host: registra o host, o `duration`, o `actionDuration` e o
+ * `actionPlacement` e avisa do host duplicado desde a montagem, sem esperar o
+ * sonner. Interno; vem antes do `return` do host para os layout effects
+ * rodarem mesmo quando ele cala.
+ */
+function useToasterRegistration(
+  mountedByProvider: boolean,
+  { duration, actionDuration, actionPlacement }: ToasterProps,
+) {
+  // No efeito de layout: roda antes de qualquer efeito comum, então um
+  // `toast()` disparado na montagem de um filho já encontra o host. Um host
+  // de dentro do provider (que já monta o dele) não registra.
+  useLayoutEffect(() => {
+    if (mountedByProvider) return;
+    return registerToasterHost(duration);
+  }, [mountedByProvider, duration]);
   useLayoutEffect(() => {
     if (mountedByProvider) return;
     return registerToasterActionDuration(actionDuration);
@@ -108,6 +142,37 @@ export function ToasterHost({
     if (mountedByProvider) return;
     return registerToasterActionPlacement(actionPlacement);
   }, [mountedByProvider, actionPlacement]);
+}
+
+/**
+ * O host do sonner com o tema do kit; o `Toaster` público e o provider o
+ * usam. O sonner (o módulo e o `Toaster` dele) só é baixado no primeiro
+ * `toast()`: até lá o host só registra. O toast pedido antes da carga não se
+ * perde: o sonner o reaplica ao `Toaster` que se inscreve depois.
+ */
+export function ToasterHost(props: ToasterProps) {
+  const mountedByProvider = useContext(ToasterMountedContext);
+  useToasterRegistration(mountedByProvider, props);
+  const requested = useSyncExternalStore(subscribeToastRequest, isToastRequested, notRequested);
+  if (mountedByProvider) {
+    warnOnce(
+      "Toaster: o KitProvider já monta o Toaster; tire o seu ou passe `toaster={false}` ao KitProvider.",
+    );
+    return null;
+  }
+  if (!requested) return null;
+  return <ToasterView {...props} />;
+}
+
+/** O `Toaster` do sonner com a posição, o respiro e o tema resolvidos. */
+function ToasterView({
+  position: positionProp = "bottom-right",
+  offset,
+  mobileOffset,
+  actionDuration: _actionDuration,
+  actionPlacement: _actionPlacement,
+  ...props
+}: ToasterProps) {
   const kitTheme = useOptionalTheme()?.resolvedTheme;
   // O sonner escolhe a lista e o lado da animação pelo `position`: muda a
   // árvore, então resolve por JS, pela tela (o host fica fora de todo contêiner).
@@ -117,12 +182,14 @@ export function ToasterHost({
       label: "Toaster.position",
     }) ?? "bottom-right";
   return (
-    <ToasterPrimitive
-      {...props}
-      position={position}
-      offset={toasterOffset(offset, 24)}
-      mobileOffset={toasterOffset(mobileOffset, 16)}
-      theme={props.theme ?? kitTheme ?? "system"}
-    />
+    <Suspense fallback={null}>
+      <SonnerToaster
+        {...props}
+        position={position}
+        offset={toasterOffset(offset, 24)}
+        mobileOffset={toasterOffset(mobileOffset, 16)}
+        theme={props.theme ?? kitTheme ?? "system"}
+      />
+    </Suspense>
   );
 }

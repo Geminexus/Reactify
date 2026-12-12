@@ -1,5 +1,4 @@
 import { type ComponentPropsWithRef, type ReactElement, type ReactNode } from "react";
-import { toast as sonnerToast } from "sonner";
 
 import { Button } from "../../actions/button/button";
 import { ActionButton, type IdlessAction } from "../../actions/action-bar/action-button";
@@ -11,6 +10,7 @@ import { headingTag } from "../../../lib/heading";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKit } from "../../../lib/kit-provider";
 import { useKitDefaults } from "../../../lib/kit-defaults";
+import { dismissSonnerToast, showSonnerToast } from "../../../lib/sonner-bridge";
 import { ToasterHost, type ToasterProps } from "../../../lib/toaster-host";
 import {
   hasToasterHost,
@@ -314,6 +314,8 @@ interface MountOptions {
 /**
  * Põe um toast no motor do sonner: posição, tempo, pilha, arrasto e o
  * `onClose` uma vez só. `draw` desenha o conteúdo com o id e o `close` dele.
+ * O sonner é baixado no primeiro toast (pela ponte, `lib/sonner-bridge`); o
+ * id volta na hora, gerado pela ponte quando a chamada não traz um.
  */
 function mount(
   draw: (toastId: ToastId, close: (reason: "action" | "dismiss") => void) => ReactElement,
@@ -336,24 +338,23 @@ function mount(
     closed = true;
     onClose?.(reason);
   };
-  const data = {
-    // `duration` vai sempre presente: ao trocar o toast de mesmo id (carregando
-    // → sucesso), um valor ausente herdaria o `Infinity` do carregando.
-    duration,
-    dismissible,
-    className,
-    onAutoClose: () => close("timeout"),
-    onDismiss: () => close("dismiss"),
-  };
-  return sonnerToast.custom(
+  return showSonnerToast(
     (toastId) =>
       draw(toastId, (reason) => {
         close(reason);
-        sonnerToast.dismiss(toastId);
+        dismissSonnerToast(toastId);
       }),
-    // O `id` só vai quando existe: uma chave `id: undefined` sobrescreveria o
-    // id que o sonner gerou, e fechar, ação e promessa perderiam o toast.
-    id === undefined ? data : { ...data, id },
+    {
+      id,
+      // `duration` vai sempre presente: ao trocar o toast de mesmo id
+      // (carregando → sucesso), um valor ausente herdaria o `Infinity` do
+      // carregando.
+      duration,
+      dismissible,
+      className,
+      onAutoClose: () => close("timeout"),
+      onDismiss: () => close("dismiss"),
+    },
   );
 }
 
@@ -551,7 +552,7 @@ export const toast: ToastApi = Object.assign(
     },
     custom: showCustom,
     /** Dispensa o toast do id; sem id, todos. */
-    dismiss: (id?: ToastId) => sonnerToast.dismiss(id),
+    dismiss: (id?: ToastId) => dismissSonnerToast(id),
   },
 );
 
