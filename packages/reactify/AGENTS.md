@@ -1845,6 +1845,7 @@ página de API marca "aceita breakpoint". Hoje (lista gerada da API pelo
 - `order`: Col
 - `size`: Avatar, AvatarGroup, Button, Chip, ChipGroup, Dialog, FormDialog
 - `swipe`: ScrollRow
+- `titleHidden`: Dialog
 
 <!-- /gerado -->
 
