@@ -1,11 +1,17 @@
 import { useState } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 
 import { DataTable, type DataTableSelection, type TableState } from "./data-table";
 import type { ColumnConfig } from "./columns";
 import type { DataTableFilterField } from "./data-table";
+
+// Os filtros da tabela montam por `lazy`: com o módulo já carregado, o
+// `findBy` não esbarra na primeira transformação dele.
+beforeAll(async () => {
+  await import("../table-filters");
+});
 
 interface OrderRow {
   id: string;
@@ -162,7 +168,7 @@ describe("DataTable: seleção persistente no modo cliente", () => {
 
     await check("p01");
     await check("p02");
-    await user.type(screen.getByRole("textbox", { name: "Situação" }), "pago");
+    await user.type(await screen.findByRole("textbox", { name: "Situação" }), "pago");
     await screen.findAllByText("1–10 de 13");
     await archiveNow();
     expect(archive).toHaveBeenLastCalledWith(["p01"]);
@@ -307,7 +313,7 @@ describe("DataTable: seleção persistente no modo servidor", () => {
     await archiveNow();
     expect(archive).toHaveBeenCalledWith(["p01"]);
 
-    await user.type(screen.getByRole("textbox", { name: "Situação" }), "pago");
+    await user.type(await screen.findByRole("textbox", { name: "Situação" }), "pago");
 
     await vi.waitFor(() => expect(onSelectedChange).toHaveBeenLastCalledWith([]));
     expect(screen.queryByRole("region", { name: "Ações em lote" })).not.toBeInTheDocument();

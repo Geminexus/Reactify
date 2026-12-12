@@ -1,10 +1,16 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { DataTable } from "./data-table";
 import { KitDefaults } from "../../../lib/kit-defaults";
 import type { ColumnConfig } from "./columns";
+
+// Os filtros da tabela montam por `lazy`: com o módulo já carregado, o
+// `findBy` não esbarra na primeira transformação dele.
+beforeAll(async () => {
+  await import("../table-filters");
+});
 
 interface Invoice {
   id: string;
@@ -186,7 +192,7 @@ describe("DataTable: estilo e conteúdo por coluna", () => {
 
     expect(ref.current).toBe(screen.getByTestId("faturas"));
   });
-  it("a instância vence o slotProps dos padrões (errorMessage e filterOptions)", () => {
+  it("a instância vence o slotProps dos padrões (errorMessage e filterOptions)", async () => {
     render(
       <KitDefaults
         value={{
@@ -212,7 +218,7 @@ describe("DataTable: estilo e conteúdo por coluna", () => {
     expect(screen.getByText("Erro da instância")).toBeInTheDocument();
     expect(screen.queryByText("Erro do padrão")).not.toBeInTheDocument();
     // `collapse: false` da instância: o campo fica à vista, sem o painel.
-    expect(screen.getByRole("textbox", { name: "Cliente" })).toBeInTheDocument();
+    expect(await screen.findByRole("textbox", { name: "Cliente" })).toBeInTheDocument();
   });
 
   it("slotProps.queryState.error troca o título do erro", () => {
@@ -237,7 +243,7 @@ describe("DataTable: estilo e conteúdo por coluna", () => {
     expect(hint).toHaveAttribute("aria-hidden", "true");
     expect(cell).toHaveTextContent("Valor com impostos");
   });
-  it("filterOptions.slotProps chega ao cartão dos filtros", () => {
+  it("filterOptions.slotProps chega ao cartão dos filtros", async () => {
     render(
       <DataTable
         items={invoices}
@@ -247,7 +253,7 @@ describe("DataTable: estilo e conteúdo por coluna", () => {
       />,
     );
 
-    const input = screen.getByRole("textbox", { name: "Cliente" });
+    const input = await screen.findByRole("textbox", { name: "Cliente" });
     expect(input.closest(".custom-filters-card")).not.toBeNull();
   });
 });

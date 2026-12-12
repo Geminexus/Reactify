@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -7,6 +7,12 @@ import { DataTable, type DataTableProps, type TableState } from "./data-table";
 import type { ColumnConfig } from "./columns";
 import { queryItems } from "../../../lib/collection";
 import { KitProvider } from "../../../lib/kit-provider";
+
+// Os filtros da tabela montam por `lazy`: com o módulo já carregado, o
+// `findBy` não esbarra na primeira transformação dele.
+beforeAll(async () => {
+  await import("../table-filters");
+});
 
 // Recursos da tabela: colunas escondíveis, linha expansível e clique na linha.
 
@@ -777,12 +783,13 @@ describe("DataTable: busca e filtro próprio", () => {
     within(screen.getAllByRole("rowgroup")[1])
       .getAllByRole("row")
       .map((row) => within(row).getAllByRole("cell")[0].textContent ?? "");
-  const search = () => screen.getByRole("textbox", { name: "Buscar" });
+  // Os filtros montam por `lazy`: o campo de busca chega depois da tabela.
+  const search = () => screen.findByRole("textbox", { name: "Buscar" });
 
   it("busca filtra pelas colunas de texto e conta como filtro", async () => {
     render(<DataTable items={products} columns={columns} search />);
 
-    await userEvent.type(search(), "garrafa");
+    await userEvent.type(await search(), "garrafa");
 
     await waitFor(() => expect(names()).toEqual(["Garrafa térmica"]));
     expect(screen.getByText("1 item · 1 filtro")).toBeInTheDocument();
@@ -791,7 +798,7 @@ describe("DataTable: busca e filtro próprio", () => {
 
     await userEvent.click(within(pills).getByRole("button", { name: "Limpar filtros" }));
     expect(names()).toHaveLength(3);
-    expect(search()).toHaveValue("");
+    expect(await search()).toHaveValue("");
   });
 
   it("a busca poda a seleção como os filtros", async () => {
@@ -807,7 +814,7 @@ describe("DataTable: busca e filtro próprio", () => {
     await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Caneca de cerâmica" }));
     await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Garrafa térmica" }));
 
-    await userEvent.type(search(), "caneca");
+    await userEvent.type(await search(), "caneca");
     await waitFor(() => expect(onSelectedChange).toHaveBeenLastCalledWith(["p1"]));
 
     // Limpar a busca depois não devolve o que saiu.
@@ -871,7 +878,7 @@ describe("DataTable: busca e filtro próprio", () => {
     }
     render(<Server />);
 
-    await userEvent.type(search(), "garrafa");
+    await userEvent.type(await search(), "garrafa");
 
     await waitFor(() =>
       expect(onStateChange).toHaveBeenLastCalledWith(

@@ -1,4 +1,4 @@
-import { useMemo, type ComponentPropsWithRef, type ReactNode } from "react";
+import { Suspense, useMemo, type ComponentPropsWithRef, type ReactNode } from "react";
 import type { RowData } from "@tanstack/react-table";
 import type { FieldValues } from "react-hook-form";
 
@@ -10,7 +10,8 @@ import type { KitBreakpoint, Responsive } from "../../../lib/breakpoints";
 import { cardBelowAttribute } from "./card-below";
 import { TableView, nameColumnOf } from "./table-view";
 import { warnOnce } from "../../../lib/dev-warning";
-import { TableFilters, type FilterFieldConfig, type TableFiltersProps } from "../table-filters";
+import type { FilterFieldConfig, TableFiltersProps } from "../table-filters";
+import { LazyTableFilters } from "./lazy-table-filters";
 import type { KitDensity } from "../../../foundations/vocabulary";
 import { QueryState, type EmptyConfig } from "../../feedback/query-state/query-state";
 import type { DataStateInput } from "../../../lib/data-state";
@@ -703,14 +704,16 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
         className={cn("@container flex w-full min-w-0 flex-col gap-3", className)}
       >
         {stripFields.length > 0 && (
-          <TableFilters
-            {...tableFiltersProps}
-            fields={stripFields}
-            values={stripValues}
-            onChange={setFilters}
-            // O vazio por filtro já traz "Limpar filtros"; um botão só.
-            showClearAll={!(loaded && filtersActive && filteredCount === 0)}
-          />
+          <Suspense fallback={null}>
+            <LazyTableFilters
+              {...tableFiltersProps}
+              fields={stripFields}
+              values={stripValues}
+              onChange={setFilters}
+              // O vazio por filtro já traz "Limpar filtros"; um botão só.
+              showClearAll={!(loaded && filtersActive && filteredCount === 0)}
+            />
+          </Suspense>
         )}
 
         <QueryState

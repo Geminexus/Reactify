@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { renderSlot, type Slots } from "../../../lib/customization";
 import type { KitMessages } from "../../../lib/messages";
-import { isEmptyFilter } from "../table-filters";
+import { isEmptyFilter } from "../../../lib/collection";
 
 /**
  * O que os slots de texto da `DataTable` recebem. `from` e `to` são o

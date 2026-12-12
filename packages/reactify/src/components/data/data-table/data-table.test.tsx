@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -7,6 +7,12 @@ import { DataTable, type DataTableProps, type TableState } from "./data-table";
 import type { ColumnConfig } from "./columns";
 import type { DataTableFilterField } from "./data-table";
 import { KitDefaults } from "../../../lib/kit-defaults";
+
+// Os filtros da tabela montam por `lazy`: com o módulo já carregado, o
+// `findBy` não esbarra na primeira transformação dele.
+beforeAll(async () => {
+  await import("../table-filters");
+});
 
 interface ProductRow {
   id: string;
@@ -333,7 +339,10 @@ describe("DataTable no modo cliente", () => {
       />,
     );
 
-    await userEvent.type(screen.getByRole("textbox", { name: "Buscar por nome" }), "caderno");
+    await userEvent.type(
+      await screen.findByRole("textbox", { name: "Buscar por nome" }),
+      "caderno",
+    );
 
     await waitFor(() => expect(firstColumn()).toEqual(["Caderno pautado", "Caderno espiral"]));
     expect(onChange).toHaveBeenLastCalledWith(
@@ -759,14 +768,14 @@ describe("DataTable: classNames", () => {
     for (const row of rows) expect(row).toHaveClass("custom-row-instance", "custom-row-defaults");
   });
 
-  it("os filtros dentro da tabela seguem a chave TableFilters", () => {
+  it("os filtros dentro da tabela seguem a chave TableFilters", async () => {
     render(
       <KitDefaults value={{ TableFilters: { classNames: { field: "custom-filter-field" } } }}>
         <Harness filterFields={nameFilter} />
       </KitDefaults>,
     );
 
-    const input = screen.getByRole("textbox", { name: "Buscar por nome" });
+    const input = await screen.findByRole("textbox", { name: "Buscar por nome" });
     expect(input.closest(".custom-filter-field")).not.toBeNull();
   });
 });

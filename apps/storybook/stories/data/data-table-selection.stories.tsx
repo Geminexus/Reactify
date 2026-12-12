@@ -333,7 +333,7 @@ export const ServidorFiltroLimpaASelecao = meta.story({
     );
 
     // O servidor só conhece a página: trocar o filtro esvazia a seleção.
-    await userEvent.type(canvas.getByRole("textbox", { name: "Cliente" }), "Ana");
+    await userEvent.type(await canvas.findByRole("textbox", { name: "Cliente" }), "Ana");
     await waitFor(() =>
       expect(canvas.queryByRole("region", { name: "Ações em lote" })).not.toBeInTheDocument(),
     );
