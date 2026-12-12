@@ -158,7 +158,7 @@ export default defineComponentDoc({
       },
       {
         title: "Celular",
-        text: 'Abaixo de 768px de tela (`md`), o diálogo vira bottom sheet com alça: tocar nela, ou arrastá-la para cima, ocupa a tela; arrastar para baixo fecha. `mobile="dialog"` mantém a caixa centrada, e `fullscreen="mobile"` abre em tela cheia. Aqui o exemplo abre já aberto (`defaultOpen`).',
+        text: 'Abaixo de 768px de tela (`md`), o diálogo vira bottom sheet com alça: tocar nela, ou arrastá-la para cima, ocupa a tela; arrastar para baixo fecha. `mobile="dialog"` mantém a caixa centrada, e `fullscreen="mobile"` abre em tela cheia. O maximizar é estado do app quando ele quiser (`maximized`, `defaultMaximized`, `onMaximizedChange`), e o conteúdo o lê e muda por `useDialogControls()` (um "Ver mais" que abre o sheet inteiro). Aqui o exemplo abre já aberto (`defaultOpen`).',
         example: exampleRef(
           "dialog-celular",
           { "celular.tsx": celular },

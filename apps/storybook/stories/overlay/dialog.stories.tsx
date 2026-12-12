@@ -4,7 +4,11 @@ import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import type { ClassNames } from "@geminexus/reactify/lib/customization";
 import { KitDefaults } from "@geminexus/reactify/lib/kit-defaults";
 import { Button } from "@geminexus/reactify/components/actions/button/button";
-import { Dialog, type DialogPart } from "@geminexus/reactify/components/overlay/dialog/dialog";
+import {
+  Dialog,
+  useDialogControls,
+  type DialogPart,
+} from "@geminexus/reactify/components/overlay/dialog/dialog";
 import preview from "../../.storybook/preview";
 
 // Os estados abrem pelo `trigger` e fecham pelo `close()` das ações, sem
@@ -956,5 +960,44 @@ export const FundoNaCaixa = meta.story({
     await expect(Math.abs(layer.height - box.height)).toBeLessThanOrEqual(3);
     const title = within(dialog).getByRole("heading", { name: "Renomear projeto" });
     await expect(title.getBoundingClientRect().height).toBeGreaterThan(10);
+  },
+});
+
+// O "Ver tudo" do conteúdo: só no sheet ainda na altura do conteúdo.
+function SeeAll() {
+  const { sheet, maximized, setMaximized } = useDialogControls();
+  if (!sheet || maximized) return null;
+  return (
+    <Button variant="text" onClick={() => setMaximized(true)}>
+      Ver todos os volumes
+    </Button>
+  );
+}
+
+export const MaximizarPeloConteudo = meta.story({
+  name: "Maximizar pelo conteúdo",
+  globals: phone,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`useDialogControls()` dá ao conteúdo o estado do sheet: aqui, "Ver todos os volumes" aparece só na altura do conteúdo e maximiza o sheet, como a alça.',
+      },
+    },
+  },
+  render: (args) => (
+    <Dialog {...args} trigger={renameTrigger}>
+      <p className="text-body">Pedido 2026-0457 · 24 volumes conferidos na doca.</p>
+      <SeeAll />
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole("button", { name: "Renomear projeto" }));
+    const dialog = await page.findByRole("dialog", { name: "Renomear projeto" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Ver todos os volumes" }));
+    await waitFor(() => expect(dialog).toHaveAttribute("data-maximized"));
+    await expect(within(dialog).queryByRole("button", { name: "Ver todos os volumes" })).toBeNull();
   },
 });

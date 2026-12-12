@@ -178,6 +178,10 @@ interface DialogOpenOptions {
   persistent: boolean;
   loading: boolean;
   confirmOnClose: NonNullable<DialogProps["confirmOnClose"]>;
+  /** O `maximized` do app (controlado), o `defaultMaximized` e o aviso. */
+  maximizedValue: boolean | undefined;
+  defaultMaximized: boolean;
+  onMaximizedChange: ((maximized: boolean) => void) | undefined;
 }
 
 /**
@@ -192,10 +196,23 @@ export function useDialogOpen({
   persistent,
   loading,
   confirmOnClose,
+  maximizedValue,
+  defaultMaximized,
+  onMaximizedChange,
 }: DialogOpenOptions) {
   const [isMobile, setIsMobile] = useState(() => matchesMobile(mobileBreakpoint));
   const [wasOpen, setWasOpen] = useState(open);
-  const [maximized, setMaximized] = useState(false);
+  // O par à mão, não o `useControllableState`: a cada abertura o sheet volta
+  // ao `defaultMaximized`, e essa volta não avisa o app (seria um aviso
+  // durante o render). Controlado, o valor é sempre o do app.
+  const [ownMaximized, setOwnMaximized] = useState(defaultMaximized);
+  const maximized = maximizedValue ?? ownMaximized;
+  const setMaximized = (update: boolean | ((current: boolean) => boolean)) => {
+    const next = typeof update === "function" ? update(maximized) : update;
+    if (next === maximized) return;
+    if (maximizedValue === undefined) setOwnMaximized(next);
+    onMaximizedChange?.(next);
+  };
   const refusal = useRefusal();
   const [confirming, setConfirming] = useState(false);
   const actionsRef = useRef<DrawerPrimitive.Root.Actions | null>(null);
@@ -207,7 +224,7 @@ export function useDialogOpen({
     setWasOpen(open);
     if (open) {
       setIsMobile(matchesMobile(mobileBreakpoint));
-      setMaximized(false);
+      setOwnMaximized(defaultMaximized);
       // Recusas de uma abertura anterior não pulsam de novo na entrada.
       refusal.reset();
       setConfirming(false);

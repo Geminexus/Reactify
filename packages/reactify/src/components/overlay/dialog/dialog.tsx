@@ -1,4 +1,12 @@
-import { useEffect, useId, type ComponentProps, type FormEvent, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  type ComponentProps,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 
 import {
   hasContent,
@@ -36,6 +44,38 @@ export interface DialogControls {
    * `confirmOnClose`.
    */
   close: () => void;
+  /** Se o diálogo está em forma de bottom sheet (celular, com `mobile="sheet"`). */
+  sheet: boolean;
+  /** Se o sheet ocupa a tela inteira; na caixa, sempre `false`. */
+  maximized: boolean;
+  /**
+   * Maximiza (`true`) ou volta à altura do conteúdo (`false`), como a alça.
+   * Na caixa, não faz nada. Com `maximized` controlado, só avisa o app.
+   */
+  setMaximized: (maximized: boolean) => void;
+}
+
+// Fora de um Dialog: nada a fechar nem maximizar.
+const neutralControls: DialogControls = {
+  close: () => undefined,
+  sheet: false,
+  maximized: false,
+  setMaximized: () => undefined,
+};
+
+const DialogControlsContext = createContext<DialogControls>(neutralControls);
+
+/**
+ * Os controles do Dialog em volta, para uma peça em qualquer profundidade do
+ * conteúdo: fechar, saber se é sheet e maximizar ("Ver mais" que abre o sheet
+ * inteiro). Fora de um Dialog, o estado neutro (nada acontece).
+ *
+ * @example
+ * const { sheet, maximized, setMaximized } = useDialogControls();
+ * {sheet && !maximized && <Button onClick={() => setMaximized(true)}>Ver mais</Button>}
+ */
+export function useDialogControls(): DialogControls {
+  return useContext(DialogControlsContext);
 }
 
 /**
@@ -144,6 +184,18 @@ export interface DialogProps extends Omit<
    * <Dialog title="Detalhes do pedido" titleHidden={{ mobile: true }}>…</Dialog>
    */
   titleHidden?: Responsive<boolean>;
+  /**
+   * No sheet do celular, se ele ocupa a tela inteira (o que a alça alterna).
+   * Controlado com `onMaximizedChange`; sem ele, estado interno, que volta ao
+   * `defaultMaximized` a cada abertura. Na caixa, não vale. O conteúdo lê e
+   * muda o mesmo estado por `useDialogControls()` (ou pelo `children` em
+   * função).
+   */
+  maximized?: boolean;
+  /** O `maximized` de cada abertura sem controle. Padrão `false` (a altura do conteúdo). */
+  defaultMaximized?: boolean;
+  /** Avisa quando a alça ou o conteúdo maximiza ou volta à altura do conteúdo. */
+  onMaximizedChange?: (maximized: boolean) => void;
   /**
    * Fundo atrás do painel inteiro (alça, cabeçalho, corpo e rodapé), no
    * formato dele: segue o raio da caixa e o do sheet (reto quando maximizado),
@@ -362,6 +414,9 @@ export function Dialog(allProps: DialogProps) {
     closable = true,
     titleHidden = false,
     background,
+    maximized: maximizedValue,
+    defaultMaximized = false,
+    onMaximizedChange,
     confirmOnClose = false,
     size = "md",
     fullscreen = false,
@@ -400,12 +455,24 @@ export function Dialog(allProps: DialogProps) {
     persistent,
     loading,
     confirmOnClose,
+    maximizedValue,
+    defaultMaximized,
+    onMaximizedChange,
   });
   const { refusal, setConfirming } = state;
   useTitleGuard(open, popup, titleId, slots?.header !== undefined);
 
-  // Fechar explícito: não pergunta, como o Cancelar.
-  const controls: DialogControls = { close: () => setOpen(false) };
+  const isFullscreen = fullscreen === true || (fullscreen === "mobile" && state.isMobile);
+  const isSheet = state.isMobile && mobile === "sheet" && !isFullscreen;
+  // Fechar explícito: não pergunta, como o Cancelar. O maximizar só existe no sheet.
+  const controls: DialogControls = {
+    close: () => setOpen(false),
+    sheet: isSheet,
+    maximized: isSheet && state.maximized,
+    setMaximized: (next) => {
+      if (isSheet) state.setMaximized(next);
+    },
+  };
   const frame: DialogFrameProps = {
     trigger: trigger && withOpenOnClick(trigger, () => setOpen(true), open),
     open,
@@ -440,9 +507,11 @@ export function Dialog(allProps: DialogProps) {
     // provider fica sempre montado: trocar a prop não remonta o conteúdo.
     wrap: (content) => (
       <ResponsiveScopeProvider scope={asContainer ? "container" : "screen"} container={popup}>
-        <DialogForm onSubmit={onSubmit} loading={loading} controls={controls}>
-          {content}
-        </DialogForm>
+        <DialogControlsContext.Provider value={controls}>
+          <DialogForm onSubmit={onSubmit} loading={loading} controls={controls}>
+            {content}
+          </DialogForm>
+        </DialogControlsContext.Provider>
       </ResponsiveScopeProvider>
     ),
     // Só existe com `confirmOnClose`: a confirmação não tem, então não se repete.
@@ -458,8 +527,7 @@ export function Dialog(allProps: DialogProps) {
     ),
   };
 
-  const isFullscreen = fullscreen === true || (fullscreen === "mobile" && state.isMobile);
-  if (state.isMobile && mobile === "sheet" && !isFullscreen) {
+  if (isSheet) {
     return (
       <DialogSheet
         {...frame}
