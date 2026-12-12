@@ -11,6 +11,13 @@ import {
   type DialogPart,
 } from "@geminexus/reactify/components/overlay/dialog/dialog";
 import preview from "../../.storybook/preview";
+import {
+  dragSheetDown,
+  releaseMotion,
+  sampleSheetHeights,
+  waitForRest,
+  withMotion,
+} from "./sheet-gesture";
 
 // Os estados abrem pelo `trigger` e fecham pelo `close()` das ações, sem
 // estado de aberto no app.
@@ -901,6 +908,8 @@ export const FundoETituloEscondidoNoCelular = meta.story({
     const page = within(canvasElement.ownerDocument.body);
     await userEvent.click(canvas.getByRole("button", { name: "Renomear projeto" }));
     const dialog = await page.findByRole("dialog", { name: "Renomear projeto" });
+    // As medidas valem com o sheet parado, não no meio da entrada.
+    await waitForRest(dialog);
     const background = within(dialog).getByTestId("fundo");
     const body = dialog.querySelector<HTMLElement>('[data-slot="dialog-body"]');
     const handle = dialog.querySelector<HTMLElement>('[data-slot="dialog-handle"]');
@@ -1030,7 +1039,15 @@ export const DobraNoCelular = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const page = within(canvasElement.ownerDocument.body);
-    await userEvent.click(canvas.getByRole("button", { name: "Renomear projeto" }));
+    // Com movimento, a entrada só desliza: o sheet já nasce na altura da dobra,
+    // sem abrir na altura do conteúdo e encolher no caminho.
+    const heights = await withMotion(async () => {
+      const sampling = sampleSheetHeights(canvasElement.ownerDocument, 600);
+      await userEvent.click(canvas.getByRole("button", { name: "Renomear projeto" }));
+      return sampling;
+    });
+    await expect(heights.length).toBeGreaterThan(3);
+    await expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(1);
     const dialog = await page.findByRole("dialog", { name: "Renomear projeto" });
     const fold = dialog.querySelector<HTMLElement>('[data-slot="dialog-fold"]');
     if (!fold) throw new Error("A dobra não foi montada no sheet.");
@@ -1049,5 +1066,100 @@ export const DobraNoCelular = meta.story({
         dialog.getBoundingClientRect().bottom - fold.getBoundingClientRect().bottom,
       ).toBeGreaterThan(100),
     );
+  },
+});
+
+/** O sheet aberto da story, já parado na altura dele. */
+async function openSheet(canvasElement: HTMLElement) {
+  const canvas = within(canvasElement);
+  const page = within(canvasElement.ownerDocument.body);
+  await userEvent.click(canvas.getByRole("button", { name: "Renomear projeto" }));
+  const dialog = await page.findByRole("dialog", { name: "Renomear projeto" });
+  await waitForRest(dialog);
+  return { dialog, page };
+}
+
+/** Passo do dedo por quadro nos gestos abaixo (~1,5 px/ms a 60 Hz). */
+const FINGER_STEP = 25;
+/** Passo do dedo por quadro no arremesso (~3,6 px/ms a 60 Hz). */
+const FLING_STEP = 60;
+
+export const FecharArrastandoNoCelular = meta.story({
+  name: "Fechar arrastando no celular",
+  globals: phone,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Arrastar o sheet para baixo fecha, e a saída continua o gesto: o sheet não salta para fora num quadro nem volta para cima. Maximizado, um arrasto longo da alça fecha de uma vez; o sheet encolhe até a altura do conteúdo e, dali, desliza para fora.",
+      },
+    },
+  },
+  render: (args) => (
+    <Dialog {...args} trigger={renameTrigger} actions={renameActions}>
+      <p className="text-body">Pedido 2026-0457 · 24 volumes · entrega amanhã.</p>
+    </Dialog>
+  ),
+  play: async ({ canvasElement, step }) => {
+    await withMotion(async () => {
+      await step("pelo corpo, com o dedo, no compacto", async () => {
+        const { dialog, page } = await openSheet(canvasElement);
+        const body = dialog.querySelector('[data-slot="dialog-body"] p');
+        if (!body) throw new Error("O corpo do sheet não foi renderizado.");
+        const frames = await dragSheetDown({
+          from: body,
+          sheet: dialog,
+          distance: 200,
+          step: FINGER_STEP,
+          pointerType: "touch",
+        });
+        await waitFor(() => expect(page.queryByRole("dialog")).toBeNull());
+        const motion = releaseMotion(frames);
+        // A saída segue no ritmo do dedo, sem saltar para fora num quadro.
+        await expect(motion.maxStep).toBeLessThanOrEqual(FINGER_STEP * 3);
+        await expect(motion.maxRecoil).toBeLessThanOrEqual(1);
+        await expect(motion.reversals).toBe(0);
+      });
+      await step("arremesso rápido pelo corpo: desliza sem piscar", async () => {
+        const { dialog, page } = await openSheet(canvasElement);
+        const body = dialog.querySelector('[data-slot="dialog-body"] p');
+        if (!body) throw new Error("O corpo do sheet não foi renderizado.");
+        // 120 px em três quadros (~3,6 px/ms): abaixo da metade do sheet, fecha
+        // pela velocidade.
+        const frames = await dragSheetDown({
+          from: body,
+          sheet: dialog,
+          distance: 120,
+          step: FLING_STEP,
+          pointerType: "touch",
+        });
+        await waitFor(() => expect(page.queryByRole("dialog")).toBeNull());
+        const motion = releaseMotion(frames);
+        await expect(motion.maxStep).toBeLessThanOrEqual(FLING_STEP * 2);
+        await expect(motion.maxRecoil).toBeLessThanOrEqual(1);
+        await expect(motion.reversals).toBe(0);
+      });
+      await step("pela alça, maximizado, até perto do fim da tela, num gesto só", async () => {
+        const { dialog, page } = await openSheet(canvasElement);
+        const handle = within(dialog).getByRole("button", { name: "Tela inteira" });
+        await userEvent.click(handle);
+        await waitFor(() => expect(dialog).toHaveAttribute("data-maximized"));
+        await waitForRest(dialog);
+        const frames = await dragSheetDown({
+          from: handle,
+          sheet: dialog,
+          distance: 780,
+          step: FINGER_STEP,
+          pointerType: "touch",
+        });
+        await waitFor(() => expect(page.queryByRole("dialog")).toBeNull());
+        const motion = releaseMotion(frames);
+        await expect(motion.maxStep).toBeLessThanOrEqual(FINGER_STEP * 3);
+        await expect(motion.maxRecoil).toBeLessThanOrEqual(1);
+        // A altura ao vivo fica até o fim da saída: nada volta a crescer.
+        await expect(motion.maxGrowth).toBeLessThanOrEqual(1);
+        await expect(motion.reversals).toBe(0);
+      });
+    });
   },
 });

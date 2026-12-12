@@ -40,7 +40,7 @@ import { cn } from "../../../lib/utils";
 import type { DialogHeaderSlot, DialogPart, DialogProps } from "./dialog";
 import type { ChangeDetails, DialogPopupProps } from "./dialog-internals";
 import { SheetHandle } from "./sheet-handle";
-import { DialogFoldContext, useSheetFold } from "./dialog-fold";
+import { DialogFoldContext, useSheetCompactHeight, useSheetFold } from "./dialog-fold";
 import { backgroundRootClass, DialogBackground, type TitleHiddenClasses } from "./dialog-extras";
 
 // O `--surface` repete o fundo da caixa (o do popover) para as peças fixas de
@@ -142,8 +142,18 @@ const fullscreenClass = [
  * inteira pelos seletores deles, mais específicos.
  *
  * Enquanto a alça arrasta (`data-sheet-dragging`), a altura segue o dedo sem
- * transição, e o deslocamento amortecido que o arrasto do Base UI aplicaria
- * ao subir fica zerado (`!` vence o estilo inline dele).
+ * transição, e o deslocamento do arrasto do Base UI vira o da alça
+ * (`--sheet-drag-offset`, o quanto o sheet desceu abaixo da altura compacta;
+ * `!` vence o estilo inline dele, e zera o amortecido que ele aplicaria ao
+ * subir). Ao fechar pela alça, a altura e o deslocamento ficam no popup
+ * durante a saída (`dismissFromPose`, na alça): ela parte de onde o dedo
+ * soltou.
+ *
+ * A saída por gesto é linear e dura o tempo que o resto do sheet leva no ritmo
+ * do dedo. A do primitivo (a força do gesto vezes a duração rápida, com a
+ * curva de entrada) durava de 15 a 150 ms e começava 6× mais rápida que a
+ * média: o sheet saltava para fora num quadro, com o fundo ainda escuro, e o
+ * fechar por arrasto piscava.
  */
 const sheetClass = [
   surfaceClass,
@@ -154,7 +164,17 @@ const sheetClass = [
   "data-maximized:data-[swipe-axis=y]:[--drawer-content-max-height:100dvh]",
   "data-maximized:data-[swipe-direction=down]:rounded-t-none",
   "data-maximized:pt-[env(safe-area-inset-top)]",
-  "data-sheet-dragging:duration-0 data-sheet-dragging:[--drawer-swipe-movement-y:0px]!",
+  "data-sheet-dragging:duration-0 data-sheet-dragging:[--drawer-swipe-movement-y:var(--sheet-drag-offset,0px)]!",
+  // Na entrada só o deslizar anima: a altura da dobra, gravada antes da
+  // pintura, não vira um encolher durante a subida.
+  "data-starting-style:[transition-property:transform,opacity]",
+  // Saída por gesto: linear, na duração do gesto. Do arrasto do Drawer, a
+  // duração física do Base UI (80 a 360 ms, a distância que falta sobre a
+  // velocidade), que ele entrega comprimida em `--drawer-swipe-strength`
+  // (0,1 a 1); da alça, a que ela mede (`--sheet-exit-duration`).
+  "data-swipe-dismiss:[--sheet-exit-duration:calc(80ms_+_(var(--drawer-swipe-strength)_-_0.1)_*_311.11ms)]",
+  "data-ending-style:data-swipe-dismiss:ease-linear data-ending-style:data-swipe-dismiss:duration-(--sheet-exit-duration)",
+  "data-ending-style:data-sheet-dismissing:ease-linear data-ending-style:data-sheet-dismissing:duration-(--sheet-exit-duration)",
 ];
 
 /**
@@ -226,8 +246,11 @@ interface DialogSheetProps extends DialogFrameProps {
   onMaximizedChange: (update: boolean | ((current: boolean) => boolean)) => void;
   /** As ações do Drawer: a alça fecha por elas. */
   actionsRef: RefObject<DrawerPrimitive.Root.Actions | null>;
-  /** O pedido de fechar pela alça (passa pelo `persistent` e pelo `confirmOnClose`). */
-  onHandleDismiss: () => void;
+  /**
+   * O pedido de fechar pela alça (passa pelo `persistent` e pelo
+   * `confirmOnClose`); devolve se o sheet de fato começou a fechar.
+   */
+  onHandleDismiss: () => boolean;
   /** A subida pela alça em curso, para o `expanding` dos controles. */
   onExpandingChange: (expanding: boolean) => void;
 }
@@ -265,10 +288,15 @@ export function DialogSheet({
 }: DialogSheetProps) {
   const sheetRef = useRef<HTMLDivElement | null>(null);
   const [fold, setFold] = useState<HTMLElement | null>(null);
+  // O popup também em estado: ele monta depois da abertura (no portal), e a
+  // medida da altura compacta precisa saber quando ele chega.
+  const [sheet, setSheetElement] = useState<HTMLDivElement | null>(null);
   useSheetFold(sheetRef, fold, maximized);
+  const getCompactHeight = useSheetCompactHeight(sheet, fold, maximized);
   const setSheet = useCallback(
     (node: HTMLDivElement | null) => {
       sheetRef.current = node;
+      setSheetElement(node);
       popupRef(node);
     },
     [popupRef],
@@ -302,6 +330,7 @@ export function DialogSheet({
             onMaximize={() => onMaximizedChange(true)}
             onRestore={() => onMaximizedChange(false)}
             onDismiss={onHandleDismiss}
+            getCompactHeight={getCompactHeight}
             onExpandingChange={onExpandingChange}
             className={classNames?.handle}
           />

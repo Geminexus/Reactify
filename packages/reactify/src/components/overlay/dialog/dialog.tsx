@@ -323,7 +323,7 @@ export const dialogStates = [
   {
     part: "root",
     attr: "data-sheet-dragging",
-    when: "A alça do sheet está sendo arrastada (a altura segue o ponteiro).",
+    when: "A alça do sheet está sendo arrastada (a altura e, abaixo da altura compacta, a posição seguem o ponteiro).",
   },
   {
     part: "root",
@@ -367,8 +367,11 @@ export const dialogResponsiveProps = ["size", "closable", "titleHidden"] as cons
  * cheia e rodapé do sheet respeitam a área segura do aparelho.
  *
  * No celular (abaixo de `md`) vira bottom sheet com alça (`mobile="sheet"`, o
- * padrão): arrastar a alça para cima maximiza; para baixo volta ao compacto
- * (se maximizado) ou fecha; tocar nela (ou Enter/Espaço) alterna maximizar.
+ * padrão): arrastar a alça para cima maximiza; para baixo fecha. Maximizado,
+ * descer encolhe até a altura compacta (do conteúdo ou da `DialogFold`) e
+ * depois desliza: soltar abaixo dela (ou num arremesso para baixo) fecha num
+ * gesto só, acima dela volta ao compacto. Tocar na alça (ou Enter/Espaço)
+ * alterna maximizar.
  * `fullscreen` ocupa a tela inteira em qualquer tamanho, ou só no celular com
  * `"mobile"`; em tela cheia não há sheet.
  *

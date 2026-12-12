@@ -252,10 +252,16 @@ export function useDialogOpen({
     setOpen(next);
   };
 
-  const dismissFromHandle = () => {
+  // Devolve se o sheet de fato começou a fechar: recusado ou perguntando, a
+  // alça devolve o sheet para onde estava.
+  const dismissFromHandle = (): boolean => {
     if (persistent || loading) refuse();
     else if (asksBeforeClose()) setConfirming(true);
-    else actionsRef.current?.close();
+    else if (actionsRef.current) {
+      actionsRef.current.close();
+      return true;
+    }
+    return false;
   };
 
   return {

@@ -1,4 +1,12 @@
-import { createContext, useContext, useEffect, type RefObject } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  type RefObject,
+} from "react";
 
 import { observeResize } from "../../../lib/resize-store";
 
@@ -42,13 +50,18 @@ function heightToFold(popup: HTMLElement, fold: HTMLElement): number | undefined
  * `--drawer-height` a altura até ela, e a segue quando o conteúdo muda. O
  * arrasto da alça (estilo ao vivo) e o maximizado (classe) vencem essa
  * altura; sem dobra ou maximizado, ela sai.
+ *
+ * Grava antes da pintura (`useLayoutEffect`): ainda na entrada
+ * (`data-starting-style`, que tira a altura das transições no `sheetClass`), o
+ * sheet já nasce na altura da dobra. Gravada depois, ele abria na altura do
+ * conteúdo inteiro e encolhia até a dobra enquanto subia.
  */
 export function useSheetFold(
   popupRef: RefObject<HTMLElement | null>,
   fold: HTMLElement | null,
   maximized: boolean,
 ) {
-  useEffect(() => {
+  useLayoutEffect(() => {
     const popup = popupRef.current;
     if (!popup) return;
     if (!fold || maximized) {
@@ -68,4 +81,36 @@ export function useSheetFold(
       popup.style.removeProperty("--drawer-height");
     };
   }, [popupRef, fold, maximized]);
+}
+
+/**
+ * A altura do sheet compacto, para a alça decidir, maximizada, se a descida
+ * fecha (abaixo dela) ou volta ao compacto. Com a dobra, é a altura até ela
+ * (medida na hora, vale também maximizado); sem dobra, a última altura do
+ * sheet compacto em repouso. Aberto já maximizado e sem dobra, o sheet nunca
+ * foi compacto: vale metade da tela.
+ */
+export function useSheetCompactHeight(
+  popup: HTMLElement | null,
+  fold: HTMLElement | null,
+  maximized: boolean,
+) {
+  // A medida é de um popup só: cada abertura monta outro, e a de antes não vale.
+  const measured = useRef<{ popup: HTMLElement; height: number } | null>(null);
+  useEffect(() => {
+    if (!popup || maximized) return;
+    const measure = () => {
+      // A altura ao vivo do arrasto não é a do compacto.
+      if (!popup.hasAttribute("data-sheet-dragging"))
+        measured.current = { popup, height: popup.offsetHeight };
+    };
+    measure();
+    return observeResize(popup, measure);
+  }, [popup, maximized]);
+  return useCallback(() => {
+    const toFold = popup && fold ? heightToFold(popup, fold) : undefined;
+    if (toFold !== undefined) return toFold;
+    const last = measured.current;
+    return last?.popup === popup && last.height > 0 ? last.height : window.innerHeight / 2;
+  }, [popup, fold]);
 }
