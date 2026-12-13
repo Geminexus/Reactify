@@ -311,8 +311,15 @@ const accentClass: Record<ListAccent | "none", string> = {
 // O `after` cobre o item: a área de clique é a linha toda, mas o único
 // elemento focável é o link (ou o botão), e as ações (acima dele no z) seguem
 // clicáveis.
+// `block max-w-full`: o link e o botão ficam na largura do título, e um
+// `TruncatedText` dentro deles corta em vez de crescer por cima da `meta`.
 const stretched =
-  "rounded-sm outline-none after:absolute after:inset-0 after:content-[''] focus-visible:underline";
+  "block max-w-full rounded-sm outline-none after:absolute after:inset-0 after:content-[''] focus-visible:underline";
+
+// Só o título, sem descrição, motivo, detalhes nem extra: ele ocupa todas as
+// linhas e fica no meio da altura do item (a da mídia), não colado no topo.
+const aloneTitle =
+  "[[data-slot=list-item]:not(:has(>[data-slot=list-item-description],>[data-slot=list-item-reason],>[data-slot=list-item-details],>[data-slot=list-item-extra]))>&]:row-span-full [[data-slot=list-item]:not(:has(>[data-slot=list-item-description],>[data-slot=list-item-reason],>[data-slot=list-item-details],>[data-slot=list-item-extra]))>&]:self-center";
 
 /**
  * O título do item. Leva o link (`href`) ou o botão esticado (`onClick`) do
@@ -359,7 +366,8 @@ export function ListItemTitle({
       ref={ref}
       data-slot="list-item-title"
       className={cn(
-        "col-start-3 row-start-1 text-ui text-foreground [overflow-wrap:anywhere]",
+        "col-start-3 row-start-1 min-w-0 text-ui text-foreground [overflow-wrap:anywhere]",
+        row?.layout !== "grid" && aloneTitle,
         item.disabled && "opacity-50",
         item.partClass("title"),
         className,
