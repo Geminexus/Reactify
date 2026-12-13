@@ -33,6 +33,7 @@ import {
 import {
   imageAspectTables,
   imageFallbackClass,
+  imageFallbackIconClass,
   imageFitClass,
   imageImageClass,
   imageRootClass,
@@ -331,7 +332,9 @@ export function Image(allProps: ImageProps) {
           {/* O nome vem do `aria-label`: o conteúdo da placa fica fora da leitura. */}
           <span aria-hidden className="contents">
             {renderSlot(fallback, { alt }, () => (
-              <KitIcon name="image" />
+              <span className={imageFallbackIconClass}>
+                <KitIcon name="image" />
+              </span>
             ))}
           </span>
         </span>

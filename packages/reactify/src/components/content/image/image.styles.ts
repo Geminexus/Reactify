@@ -110,8 +110,16 @@ export const imageFitClass = {
 } as const;
 
 /**
- * A placa de reserva: sobre a caixa inteira, com o ícone em
- * `muted-foreground`, a 30% do menor lado da caixa (entre 1rem e 2,5rem).
+ * A placa de reserva: sobre a caixa inteira, em `muted-foreground`, sem
+ * respiro: o conteúdo próprio do `fallback` (a arte da capa) usa a caixa
+ * toda, no tamanho que ele mesmo diz.
  */
 export const imageFallbackClass =
-  "absolute inset-0 flex items-center justify-center p-2 text-muted-foreground [&_svg]:size-[clamp(1rem,30cqmin,2.5rem)] [container-type:size]";
+  "absolute inset-0 flex items-center justify-center text-muted-foreground [container-type:size]";
+
+/**
+ * O ícone padrão da reserva (e só ele): a 30% do menor lado da caixa (entre
+ * 1rem e 2,5rem), com respiro para não encostar na borda.
+ */
+export const imageFallbackIconClass =
+  "flex items-center justify-center p-2 [&_svg]:size-[clamp(1rem,30cqmin,2.5rem)]";
