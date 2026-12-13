@@ -385,7 +385,7 @@ export interface KitComponentDefaults {
   >;
   ListItem: PickDefaults<ListItemProps, "density" | "metaLayout" | "className" | "classNames">;
   Markdown: PickDefaults<MarkdownProps, "externalLinks" | "className" | "classNames" | "slots">;
-  Metric: PickDefaults<MetricProps, "className" | "classNames" | "slots">;
+  Metric: PickDefaults<MetricProps, "layout" | "chevron" | "className" | "classNames" | "slots">;
   /**
    * A navegação por config da `Drawer`. O `submenu` e o `activeIcon` valem
    * quando a `Drawer` não recebe o dela (nem o tem na chave `Drawer`).

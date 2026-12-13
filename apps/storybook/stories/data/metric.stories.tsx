@@ -1,4 +1,4 @@
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { PackageXIcon, ShoppingCartIcon, StarIcon, WalletIcon } from "lucide-react";
 
 import { Metric } from "@geminexus/reactify/components/data/metric/metric";
@@ -17,6 +17,18 @@ const meta = preview.meta({
     delta: { value: 3_150, label: "vs. mês anterior", goodWhen: "up" },
   },
   argTypes: {
+    layout: {
+      control: "inline-radio",
+      options: ["label-first", "value-first"],
+      description: "O rótulo ou o número em cima.",
+      table: { defaultValue: { summary: "label-first" } },
+    },
+    chevron: {
+      control: "boolean",
+      description: "A seta depois do rótulo, com href ou onClick.",
+      table: { defaultValue: { summary: "true" } },
+    },
+    onClick: { control: false, description: "Ação na mesma tela: a métrica vira botão." },
     label: { control: "text", description: "O que o número mede." },
     value: { control: "number", description: "Valor; ausente aparece como “—”." },
     format: {
@@ -269,6 +281,53 @@ export const TextosLongos = meta.story({
       <Metric {...args} />
     </div>
   ),
+});
+
+export const NumeroEmCima = meta.story({
+  name: "Número em cima, ação sem seta",
+  args: { onClick: fn() },
+  globals: { viewport: { value: "celular", isRotated: false } },
+  render: (args) => (
+    <div className="grid grid-cols-3 gap-2">
+      {[
+        { label: "Músicas", value: 214 },
+        { label: "Álbuns", value: 18 },
+        { label: "Parcerias", value: 37 },
+      ].map((item) => (
+        <Metric
+          key={item.label}
+          label={item.label}
+          value={item.value}
+          layout="value-first"
+          chevron={false}
+          onClick={args.onClick}
+          className={card}
+        />
+      ))}
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "layout value-first põe o número em cima; onClick age na mesma tela; chevron={false} evita quebrar o rótulo num terço da largura.",
+      },
+    },
+  },
+  play: async ({ canvas, args }) => {
+    const button = canvas.getByRole("button", { name: "Parcerias" });
+    const metric = button.closest("[data-slot=metric]") as HTMLElement;
+    const value = metric.querySelector("[data-slot=metric-value]") as HTMLElement;
+    // O número fica acima do rótulo.
+    await expect(value.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      button.getBoundingClientRect().top + 1,
+    );
+    // O rótulo cabe numa linha (sem a seta a empurrar).
+    const lineHeight = parseFloat(getComputedStyle(button).lineHeight);
+    await expect(button.getBoundingClientRect().height).toBeLessThan(lineHeight * 1.5);
+    await userEvent.click(button);
+    await expect(args.onClick).toHaveBeenCalled();
+  },
 });
 
 export const Customizado = meta.story({

@@ -195,7 +195,7 @@ const valueKeys: ValueKeys = {
   },
   ListItem: { density: true, metaLayout: false },
   Markdown: { externalLinks: false },
-  Metric: {},
+  Metric: { layout: false, chevron: false },
   NavList: { submenu: false, activeIcon: false, itemRounded: false },
   OtpField: {},
   Page: {
