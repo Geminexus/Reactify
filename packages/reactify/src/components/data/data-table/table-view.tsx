@@ -9,7 +9,7 @@ import {
 } from "react";
 import type { RowData } from "@tanstack/react-table";
 
-import { cellValue, type ColumnConfig } from "./columns";
+import { cellValue, columnHideClass, type ColumnConfig } from "./columns";
 import { visibleActions } from "../../actions/action-menu/action-config";
 import { RowClickHint, followItemLink } from "./row-expansion";
 import { useRowFocus } from "./use-row-focus";
@@ -216,6 +216,19 @@ export interface TableViewProps<R extends RowData> {
   /** Rodapé da paginação (intervalo, por página, páginas); a primeira carga não tem. */
   pagination?: ReactNode;
   /**
+   * O que a rolagem infinita põe no corpo da tabela (`aria-busy`, o alvo do
+   * foco devolvido, a âncora do item do topo): as `listProps` do `useListEnd`.
+   */
+  listProps?: {
+    "aria-busy"?: boolean;
+    tabIndex?: number;
+    ref?: (node: HTMLElement | null) => void;
+  };
+  /** Antes da tabela: a sentinela e o esqueleto do começo da rolagem infinita. */
+  before?: ReactNode;
+  /** Depois da tabela: a sentinela e a área do fim da rolagem infinita. */
+  after?: ReactNode;
+  /**
    * O que o `footer` das colunas recebe (os filtrados no cliente, a página no
    * servidor); sem ele, ou sem coluna com `footer`, não há linha de total.
    */
@@ -264,6 +277,9 @@ export function TableView<R extends RowData>({
   hidden,
   onHiddenChange,
   pagination,
+  listProps,
+  before,
+  after,
   totalsItems,
   loadingRows,
   classNames,
@@ -378,6 +394,7 @@ export function TableView<R extends RowData>({
       )}
       {/* A barra fica fora da rolagem para cobrir a largura visível, e em
           posição absoluta: aparecer e sumir não muda a altura de nada. */}
+      {before}
       <div className="relative">
         {refreshing && (
           <LazyProgress
@@ -415,6 +432,7 @@ export function TableView<R extends RowData>({
               {visibleColumns.map((column) => (
                 <col
                   key={column.id}
+                  className={columnHideClass(column)}
                   style={column.width === undefined ? undefined : { width: column.width }}
                 />
               ))}
@@ -443,7 +461,13 @@ export function TableView<R extends RowData>({
                 />
               </tbody>
             ) : (
-              <tbody className={cardBodyClass}>
+              <tbody
+                {...listProps}
+                className={cn(
+                  cardBodyClass,
+                  listProps && "outline-none focus-visible:focus-outline-inset",
+                )}
+              >
                 {rows.map((row, index) => {
                   const onOpen = openOf(row.original);
                   return (
@@ -494,6 +518,7 @@ export function TableView<R extends RowData>({
           </table>
         </div>
       </div>
+      {after}
       <StickyBottom bulkBar={bulkBar} footer={pagination} className={classNames?.bottom} />
     </div>
   );

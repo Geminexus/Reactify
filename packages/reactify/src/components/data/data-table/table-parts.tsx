@@ -1,7 +1,7 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
 
 import { Button } from "../../actions/button/button";
-import { ColumnHeaderText, columnText, type ColumnConfig } from "./columns";
+import { ColumnHeaderText, columnHideClass, columnText, type ColumnConfig } from "./columns";
 import type { DataTableHeaderCellVars, DataTableSlotProps } from "./data-table-types";
 import { Tooltip } from "../../overlay/tooltip/tooltip";
 import { hasContent, mergeSlotProps, renderSlot, type Slot } from "../../../lib/customization";
@@ -252,6 +252,7 @@ export function HeaderCell<R>({
           "table-card:items-center table-card:gap-2 table-card:text-ui table-card:normal-case table-card:before:content-[attr(data-sort-label)]",
         className,
         column.headerClassName,
+        columnHideClass(column),
       )}
     >
       {column.type === "actions" ? (

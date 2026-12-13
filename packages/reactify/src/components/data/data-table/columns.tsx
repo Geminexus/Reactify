@@ -66,6 +66,16 @@ interface ColumnBase<R> {
    */
   priority?: 1 | 2 | 3;
   /**
+   * Esconde a coluna (cabeçalho, células e largura) abaixo deste breakpoint
+   * da largura da própria tabela (o contêiner), na tabela larga e no cartão.
+   * Serve à tabela sem cartão (`cardBelow={false}`), em que a `priority` não
+   * esconde nada: `hideBelow: "md"` tira a coluna abaixo de 768px de tabela.
+   *
+   * @example
+   * { id: "city", header: "Cidade", hideBelow: "lg" }
+   */
+  hideBelow?: "sm" | "md" | "lg" | "xl";
+  /**
    * Ordena pelo cabeçalho (no cartão, um botão na barra acima da lista). No modo
    * `client`, o padrão é `true` em `text`, `number`, `date` e `status`, e em
    * `custom` com `accessor` ou `sort`; `false` em `actions`. No modo `server`,
@@ -225,10 +235,26 @@ export function ColumnHeaderText({
   );
 }
 
-/** As classes da célula da coluna nesta linha (`cellClassName`). */
+// Classes completas para o Tailwind enxergar: a coluna some abaixo do
+// breakpoint do contêiner da tabela (`hideBelow`).
+const hideBelowClass = {
+  sm: "@max-kit-sm:hidden",
+  md: "@max-kit-md:hidden",
+  lg: "@max-kit-lg:hidden",
+  xl: "@max-kit-xl:hidden",
+} as const;
+
+/** A classe que esconde a coluna abaixo do `hideBelow` (cabeçalho, células e `col`). */
+export function columnHideClass<R>(column: ColumnConfig<R>): string | undefined {
+  return column.hideBelow && hideBelowClass[column.hideBelow];
+}
+
+/** As classes da célula da coluna nesta linha (`cellClassName` e o `hideBelow`). */
 export function columnCellClass<R>(column: ColumnConfig<R>, row: R): string | undefined {
   const own = column.cellClassName;
-  return typeof own === "function" ? own(row) : own;
+  const hide = columnHideClass(column);
+  const value = typeof own === "function" ? own(row) : own;
+  return hide && value ? `${value} ${hide}` : (hide ?? value);
 }
 
 /** Valor bruto da célula: o `accessor` ou a propriedade de mesmo `id`. */

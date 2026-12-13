@@ -1,4 +1,4 @@
-import { Suspense, useMemo, type ComponentPropsWithRef, type ReactNode } from "react";
+import { Suspense, useMemo, useRef, type ComponentPropsWithRef, type ReactNode } from "react";
 import type { RowData } from "@tanstack/react-table";
 import type { FieldValues } from "react-hook-form";
 
@@ -33,6 +33,7 @@ import type { QueryContext } from "../../../lib/collection";
 import { useCollectionCore } from "../../../lib/use-collection";
 import { useShallowStable } from "../../../lib/use-shallow-stable";
 import { useHiddenColumns } from "./use-hidden-columns";
+import { ListEnd, ListStart, useListEnd, type ListEndProps } from "../list/list-end";
 import type {
   DataTableFilterField,
   DataTableRowState,
@@ -62,7 +63,7 @@ export type {
 // o texto vai a `state.search`, fora de `filters`.
 const SEARCH_KEY = "__search";
 
-interface DataTableBaseProps<R> extends KitCommonProps {
+interface DataTableBaseProps<R> extends KitCommonProps, ListEndProps {
   /** Itens: a lista inteira no modo `client`, só a página no modo `server`. */
   items: readonly R[];
   /**
@@ -91,7 +92,7 @@ interface DataTableBaseProps<R> extends KitCommonProps {
    * TanStack Query serve direto. Padrão: `status` `"success"`. O `status`
    * `"error"` vence o `loading`.
    */
-  query?: Partial<Omit<DataStateInput<unknown>, "data">>;
+  query?: Partial<Omit<DataStateInput<unknown>, "data">> | undefined;
   /**
    * Carregando, sem montar uma `query`: sem itens, o esqueleto; com itens, a
    * barra de "atualizando" sob o cabeçalho.
@@ -157,6 +158,18 @@ interface DataTableBaseProps<R> extends KitCommonProps {
    * maior pede um backend que pagine além disso.
    */
   pageSizeOptions?: readonly number[];
+  /**
+   * `false`: sem paginação nem rodapé; todas as linhas na tela (a lista que
+   * cresce por "Carregar mais" ou por rolagem). Com `onEndReached` (a rolagem
+   * infinita, as mesmas props da `List`), a paginação já sai. Padrão: `true`.
+   */
+  pagination?: boolean | undefined;
+  /**
+   * Ao trocar de página, leva o topo da tabela de volta à vista, se ele
+   * ficou acima da área visível (a página longa que se lia até o fim).
+   * Padrão: `false` (a rolagem fica onde está).
+   */
+  scrollToTopOnPageChange?: boolean | undefined;
   /**
    * Cabeçalho fixo: a tabela rola por dentro até `--data-table-max-height`
    * (padrão: 70% da área visível do `main` da casca, `70dvh` fora dela e num
@@ -287,6 +300,7 @@ export const dataTableParts = [
   "totals",
   "bottom",
   "footer",
+  "end",
   "bulkCount",
   "hint",
   "cardSort",
@@ -520,8 +534,25 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
     defaultHiddenColumns: _defaultHiddenColumns,
     onHiddenColumnsChange: _onHiddenColumnsChange,
     getItemId: _getItemId,
+    pagination: _pagination,
+    scrollToTopOnPageChange,
+    hasMore: _hasMore,
+    onEndReached: _onEndReached,
+    loadingMore: _loadingMore,
+    loadMoreError: _loadMoreError,
+    endLabel: _endLabel,
+    scrollRoot: _scrollRoot,
+    hasPrevious: _hasPrevious,
+    onStartReached: _onStartReached,
+    loadingPrevious: _loadingPrevious,
+    loadAhead: _loadAhead,
+    loadMoreSkeleton: _loadMoreSkeleton,
     ...rest
   } = props;
+  // A rolagem infinita (o motor da `List`) tira a paginação: as linhas crescem.
+  const end = useListEnd(props, items.length, "DataTable");
+  const paginate = props.pagination !== false && !end.paged && !end.twoWay;
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const cellDensity = useCellDensity(density);
   const tableFiltersProps = useTableFiltersProps(slotProps?.tableFilters, filterOptions);
   // Os dois abrem a linha: o link vence, para o destino continuar real.
@@ -559,8 +590,15 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
       fields: columns,
       filterBy,
       search: searchOptions,
-      state: props.state,
-      defaultState: { pageSize: pageSizeOptions[0], ...props.defaultState },
+      // Sem paginação, uma página só com tudo (o estado do app segue com a
+      // ordem e os filtros).
+      state:
+        props.state && !paginate ? { ...props.state, page: 1, pageSize: ALL_ROWS } : props.state,
+      defaultState: {
+        pageSize: pageSizeOptions[0],
+        ...props.defaultState,
+        ...(paginate ? {} : { page: 1, pageSize: ALL_ROWS }),
+      },
       onStateChange: props.onStateChange,
       manual: !isClient,
       total,
@@ -596,7 +634,7 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
     opens: !!itemHref || !!onItemClick,
   });
   // Tamanho desconhecido falha explícito: o seletor não teria opção marcada.
-  assertPageSizeOption(state.pageSize, pageSizeOptions);
+  if (paginate) assertPageSizeOption(state.pageSize, pageSizeOptions);
 
   // O campo de busca vive entre os filtros, com a chave interna; no estado, o
   // texto vai a `state.search`.
@@ -689,7 +727,7 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
     <TableView
       {...viewProps}
       refreshing={false}
-      loadingRows={skeletonRowsOf(skeletonRows, state.pageSize)}
+      loadingRows={skeletonRowsOf(skeletonRows, paginate ? state.pageSize : 8)}
       bulkBar={bulkBar}
     />
   );
@@ -699,6 +737,7 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
     <TruncatedTextGroup>
       <div
         {...rest}
+        ref={mergeRootRef(rest.ref, rootRef)}
         data-slot="data-table"
         data-card-below={cardBelowAttribute(cardBelow)}
         className={cn("@container flex w-full min-w-0 flex-col gap-3", className)}
@@ -736,21 +775,41 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
               selectFiltered={model.selectFiltered}
               bulkBar={bulkBar}
               totalsItems={collection.filtered}
-              pagination={
-                <PageFooter
-                  pageInfo={pageInfo}
-                  page={collection.page}
-                  pageCount={pageCount}
-                  onPageChange={(page) => changeState({ ...state, page })}
-                  pageSize={state.pageSize}
-                  // Mais itens que a menor opção: só então trocar o tamanho muda algo.
-                  pageSizeOptions={
-                    filteredCount > Math.min(...pageSizeOptions) ? pageSizeOptions : []
-                  }
-                  onPageSizeChange={(pageSize) => changeState({ ...state, page: 1, pageSize })}
-                  className={classNames?.footer}
-                  pagination={slotProps?.pagination}
+              listProps={end.paged || end.twoWay ? end.listProps : undefined}
+              before={<ListStart end={end} layout="simple" />}
+              after={
+                <ListEnd
+                  end={end}
+                  layout="simple"
+                  gridClassName={undefined}
+                  className={classNames?.end}
+                  slot={slots?.end}
+                  slotProps={slotProps?.end}
                 />
+              }
+              pagination={
+                paginate && (
+                  <PageFooter
+                    pageInfo={pageInfo}
+                    page={collection.page}
+                    pageCount={pageCount}
+                    onPageChange={(page) => {
+                      changeState({ ...state, page });
+                      if (scrollToTopOnPageChange) scrollTableIntoView(rootRef.current);
+                    }}
+                    pageSize={state.pageSize}
+                    // Mais de uma opção e mais itens que a menor: só então
+                    // trocar o tamanho muda algo.
+                    pageSizeOptions={
+                      pageSizeOptions.length > 1 && filteredCount > Math.min(...pageSizeOptions)
+                        ? pageSizeOptions
+                        : []
+                    }
+                    onPageSizeChange={(pageSize) => changeState({ ...state, page: 1, pageSize })}
+                    className={classNames?.footer}
+                    pagination={slotProps?.pagination}
+                  />
+                )
               }
             />
           )}
@@ -761,6 +820,26 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
       </div>
     </TruncatedTextGroup>
   );
+}
+
+// O tamanho de página da tabela sem paginação: todas as linhas numa página.
+const ALL_ROWS = Number.MAX_SAFE_INTEGER;
+
+// Leva o topo da tabela à vista quando ele ficou acima da área visível.
+function scrollTableIntoView(root: HTMLElement | null) {
+  if (root && root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: "start" });
+}
+
+// A `ref` da raiz: a do app e a interna, no mesmo nó.
+function mergeRootRef(
+  outer: DataTableRootProps<unknown>["ref"],
+  inner: { current: HTMLDivElement | null },
+) {
+  return (node: HTMLDivElement | null) => {
+    inner.current = node;
+    if (typeof outer === "function") outer(node);
+    else if (outer) outer.current = node;
+  };
 }
 
 /** Os `filter` dos campos pela chave: o `filterBy` do motor. */
