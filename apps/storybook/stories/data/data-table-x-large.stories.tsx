@@ -72,7 +72,7 @@ export const CartaoNoCelular = meta.story({
     docs: {
       description: {
         story:
-          "Em 390px com o tamanho `x-large`, o selo de situação fica dentro do cartão e a barra de ordem, acima da lista: o texto do selo quebra (sem cortar) e os botões de ordenar descem de linha, nada passa da borda.",
+          "Em 390px com o tamanho `x-large`, o selo de situação fica dentro do cartão e a barra de ordem, acima da lista: o texto do selo quebra (sem cortar) e os botões de ordenar ficam numa linha só, que rola de lado dentro da tabela (sem cortar o texto de nenhum), e nada passa da borda.",
       },
     },
   },
@@ -92,12 +92,24 @@ export const CartaoNoCelular = meta.story({
     }
     const root = canvasElement.querySelector<HTMLElement>("[data-slot=data-table]")!;
     const rootBox = root.getBoundingClientRect();
-    // A barra do cartão (o cabeçalho): cada botão de ordenar quebra de linha
-    // dentro da tabela, com o texto inteiro.
+    // A barra do cartão (o cabeçalho): uma linha só, que rola de lado dentro da
+    // tabela; cada botão de ordenar mostra o texto inteiro.
+    // A barra tem respiro em volta (o anel de foco fora do corte), devolvido
+    // por margem negativa: o que conta é a caixa de dentro dela.
+    const bar = canvasElement.querySelector<HTMLElement>("thead")!;
+    const barStyle = getComputedStyle(bar);
+    const barBox = bar.getBoundingClientRect();
+    const barInner = new DOMRect(
+      barBox.left + parseFloat(barStyle.paddingLeft),
+      barBox.top,
+      barBox.width - parseFloat(barStyle.paddingLeft) - parseFloat(barStyle.paddingRight),
+      barBox.height,
+    );
+    await expect(inside(barInner, rootBox)).toBe(true);
+    await expect(getComputedStyle(bar).overflowX).toBe("auto");
     const sortButtons = [...canvasElement.querySelectorAll<HTMLElement>("thead button")];
     await expect(sortButtons.length).toBeGreaterThan(0);
     for (const button of sortButtons) {
-      await expect(inside(button.getBoundingClientRect(), rootBox)).toBe(true);
       await expect(button.scrollWidth).toBeLessThanOrEqual(button.clientWidth + 1);
     }
   },
