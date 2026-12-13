@@ -31,6 +31,7 @@ export const componentCategories: Readonly<Record<string, ComponentGroupId>> = {
   Card: "contencao",
   Chip: "contencao",
   Dialog: "contencao",
+  DialogFold: "contencao",
   Confirmation: "contencao",
   Popover: "contencao",
   Tooltip: "contencao",
