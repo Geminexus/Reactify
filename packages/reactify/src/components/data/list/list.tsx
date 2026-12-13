@@ -19,7 +19,7 @@ import type { DataStateInput } from "../../../lib/data-state";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKit } from "../../../lib/kit-provider";
 import { resolveDataState } from "../../../lib/resolve-data-state";
-import { PresenceList } from "../../../lib/presence-list";
+import { PresenceList, type PresenceMode } from "../../../lib/presence-list";
 import { cn } from "../../../lib/utils";
 import {
   mergeSlotProps,
@@ -33,7 +33,7 @@ import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useResponsiveClasses } from "../../../lib/responsive-classes";
 import { useResponsiveValue } from "../../../lib/use-container-display";
 import { SUBTREE_DENSITY } from "../../../lib/use-density-class";
-import { ListEnd, useListEnd } from "./list-end";
+import { ListEnd, ListStart, useListEnd, type ListEndProps } from "./list-end";
 import { ListItem, listItemParts } from "./list-item";
 import {
   ListItemActions,
@@ -191,7 +191,10 @@ export interface ListEndSlotVars {
 export type ListSlots = Slots<{ end: ListEndSlotVars }>;
 
 export interface ListBaseProps<R>
-  extends Omit<ComponentPropsWithRef<"div">, "children" | "className">, KitCommonProps {
+  extends
+    Omit<ComponentPropsWithRef<"div">, "children" | "className">,
+    KitCommonProps,
+    ListEndProps {
   /**
    * `simple`: linhas de texto. `media`: linhas com ícone, avatar ou
    * miniatura. `grid`: grade de cartões, com as colunas de `columns`.
@@ -210,7 +213,7 @@ export interface ListBaseProps<R>
    * Estado da busca dos itens, parcial (`status`, `error`, `isFetching`,
    * `refetch`). Sem ela, a lista mostra os `items` (ou o vazio).
    */
-  query?: Partial<Omit<DataStateInput<unknown>, "data">>;
+  query?: Partial<Omit<DataStateInput<unknown>, "data">> | undefined;
   /**
    * Carregando: sem itens, o esqueleto; com itens, eles ficam e aparece a
    * marca “Atualizando”. O `status: "error"` da `query` vence.
@@ -298,43 +301,14 @@ export interface ListBaseProps<R>
   /** Conteúdo trocável por parte (`ListSlots`): `end`, o fim da rolagem infinita. */
   slots?: ListSlots;
   /**
-   * O rolador da lista quando não é o `main` da casca nem a tela (painel com
-   * rolagem, corpo de um `Dialog`): com ele, a carga antecipa meia altura do
-   * rolador. Sem ele, num rolador próprio a lista carrega quando o fim aparece.
-   *
-   * @example
-   * const [panel, setPanel] = useState<HTMLDivElement | null>(null);
-   * <div ref={setPanel} className="overflow-auto"><List scrollRoot={panel} … /></div>
+   * O quanto os itens animam ao entrar e sair. `true`: entram com fade,
+   * saem com fade e os vizinhos deslizam. `"enter"`: só o fade de entrada do
+   * item novo (o removido sai na hora, os vizinhos não deslizam). `false`:
+   * nada anima (a troca de filtro ou de página não pisca). Padrão: `true`;
+   * com `onStartReached`, `"enter"` (o deslize brigaria com a âncora do item
+   * do topo).
    */
-  scrollRoot?: Element | null;
-  /** Há mais itens para carregar no fim (rolagem infinita). Use com `onEndReached`. */
-  hasMore?: boolean;
-  /**
-   * Chamada quando o fim da lista chega a meia altura do rolador da área
-   * visível, com `hasMore` e sem `loadingMore` nem `loadMoreError`. É chamada
-   * no máximo uma vez por estado: de novo só quando algo muda (o fim sai e
-   * volta à vista, uma carga termina, o erro some, `items` cresce). O
-   * "Tentar de novo" do erro também a chama.
-   *
-   * @example
-   * <List label="Pedidos" items={pages.items} render={toItem}
-   *   hasMore={pages.hasMore} onEndReached={pages.loadMore}
-   *   loadingMore={pages.loading} loadMoreError={pages.error} />
-   */
-  onEndReached?: () => void;
-  /** Carregando a próxima parte: esqueleto no fim e `aria-busy` na lista. */
-  loadingMore?: boolean;
-  /**
-   * Falha ao carregar a próxima parte: o aviso no fim, com o texto do
-   * `errorDetail` e o botão "Tentar de novo" (`messages.retry`), que chama
-   * `onEndReached`. `null` e `undefined` são "sem erro".
-   */
-  loadMoreError?: unknown;
-  /**
-   * O que aparece no fim quando `hasMore` é `false` (só com `onEndReached` e
-   * algum item). Padrão: `messages.listEnd`. `false` não mostra nada.
-   */
-  endLabel?: ReactNode | false;
+  animate?: boolean | "enter" | undefined;
 }
 
 export type ListProps<R> = ListBaseProps<R> &
@@ -524,6 +498,12 @@ export function List<R>(allProps: ListProps<R>) {
     loadMoreError: _loadMoreError,
     endLabel: _endLabel,
     scrollRoot: _scrollRoot,
+    hasPrevious: _hasPrevious,
+    onStartReached: _onStartReached,
+    loadingPrevious: _loadingPrevious,
+    loadAhead: _loadAhead,
+    loadMoreSkeleton: _loadMoreSkeleton,
+    animate,
     slots,
     ...rest
   } = useKitDefaults("List", allProps, {
@@ -618,9 +598,12 @@ export function List<R>(allProps: ListProps<R>) {
       >
         {() => {
           // Item novo entra e item removido sai; a primeira renderização não anima.
-          const presence = <PresenceList>{buildRows()}</PresenceList>;
+          const presence = (
+            <PresenceList mode={presenceMode(animate, end.twoWay)}>{buildRows()}</PresenceList>
+          );
           return (
             <>
+              <ListStart end={end} layout={layout} />
               {ordered ? (
                 <ol {...listProps} start={start}>
                   {presence}
@@ -642,6 +625,13 @@ export function List<R>(allProps: ListProps<R>) {
       </QueryState>
     </div>
   );
+}
+
+// O modo da presença: o `animate` da instância (ou do `KitDefaults`) ou, na
+// lista que cresce para cima, só a entrada.
+function presenceMode(animate: boolean | "enter" | undefined, twoWay: boolean): PresenceMode {
+  const value = animate ?? (twoWay ? "enter" : true);
+  return value === true ? "full" : value === false ? "none" : "enter";
 }
 
 // Nas linhas, a densidade sai do `ul` (`listRowDensityTables`), na escala da

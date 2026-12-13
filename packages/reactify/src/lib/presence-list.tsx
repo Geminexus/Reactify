@@ -49,20 +49,42 @@ type Settle = (key: string, state: "enter" | "exit") => void;
  * e a aplica no próprio elemento, que leva a classe `motion-presence`. No
  * movimento reduzido (tokens em 0) a troca é direta.
  */
-export function PresenceList({ children }: { children: ReactNode }) {
+export function PresenceList({
+  children,
+  mode = "full",
+}: {
+  children: ReactNode;
+  /**
+   * `full`: entrada, saída e deslize dos vizinhos. `enter`: só a entrada do
+   * item novo (o removido sai na hora e os vizinhos não deslizam). `none`:
+   * nada anima; os filhos passam direto.
+   */
+  mode?: PresenceMode;
+}) {
   const [nodes] = useState(() => new Map<string, HTMLElement>());
   const [source, setSource] = useState(children);
   const [entries, setEntries] = useState(() => initialPresence(keyedElements(children)));
   if (source !== children) {
-    // Estado derivado dos filhos, calculado na renderização (sem efeito).
+    // Estado derivado dos filhos, calculado na renderização (sem efeito). Sem
+    // animação, o estado só acompanha os filhos (a troca de modo começa parada).
     setSource(children);
-    setEntries(mergePresence(entries, keyedElements(children), readMotion));
+    setEntries(
+      mode === "none"
+        ? initialPresence(keyedElements(children))
+        : mergePresence(
+            entries,
+            keyedElements(children),
+            mode === "enter" ? readEnterOnly : readMotion,
+          ),
+    );
   }
   const settle = useCallback<Settle>(
     (key, state) => setEntries((current) => settlePresence(current, key, state)),
     [],
   );
-  const signature = entries.map((entry) => entry.key).join("\u0000");
+  if (mode === "none") return children;
+  // Sem deslize, a assinatura não muda: o `FlipGroup` não mede.
+  const signature = mode === "full" ? entries.map((entry) => entry.key).join("\u0000") : "";
   return (
     <FlipGroup nodes={nodes} signature={signature}>
       {entries.map((entry) => (
@@ -79,6 +101,13 @@ function keyedElements(children: ReactNode): ReactElement[] {
 function readMotion(): PresenceMotion {
   return { enter: MOTION.base > 0, exit: MOTION.fast > 0 };
 }
+
+function readEnterOnly(): PresenceMotion {
+  return { enter: MOTION.base > 0, exit: false };
+}
+
+/** O quanto a `PresenceList` anima: tudo, só a entrada ou nada. */
+export type PresenceMode = "full" | "enter" | "none";
 
 function PresenceSlot({
   entry,

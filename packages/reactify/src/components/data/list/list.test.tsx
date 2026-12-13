@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
@@ -729,6 +729,152 @@ describe("List com rolagem infinita", () => {
 
     expect(error).toHaveBeenCalledWith(expect.stringContaining("`onEndReached`"));
     error.mockRestore();
+  });
+
+  // A sentinela do começo é o irmão logo antes do `ul`.
+  function startSentinel() {
+    return screen.getByRole("list", { name: "Pedidos" }).previousElementSibling as Element;
+  }
+
+  it("onStartReached carrega a parte de antes, e nenhuma borda pede com outra em voo", () => {
+    const { intersect } = stubIntersectionObserver();
+    const onStartReached = vi.fn();
+    const onEndReached = vi.fn();
+    const { rerender } = render(
+      <OrderList
+        hasPrevious
+        onStartReached={onStartReached}
+        hasMore
+        loadingMore
+        onEndReached={onEndReached}
+      />,
+    );
+    // O fim está carregando: o começo à vista espera.
+    intersect(startSentinel(), true);
+    expect(onStartReached).not.toHaveBeenCalled();
+
+    rerender(
+      <OrderList hasPrevious onStartReached={onStartReached} hasMore onEndReached={onEndReached} />,
+    );
+    expect(onStartReached).toHaveBeenCalledTimes(1);
+    // Com a parte de antes em voo, o fim à vista também espera.
+    rerender(
+      <OrderList
+        hasPrevious
+        loadingPrevious
+        onStartReached={onStartReached}
+        hasMore
+        onEndReached={onEndReached}
+      />,
+    );
+    intersect(sentinel(), true);
+    expect(onEndReached).not.toHaveBeenCalled();
+    expect(screen.getByRole("list", { name: "Pedidos" })).toHaveAttribute("aria-busy", "true");
+  });
+
+  it("a promessa do onEndReached vale como carga em voo até terminar", async () => {
+    const { intersect } = stubIntersectionObserver();
+    let finish = () => {};
+    const onEndReached = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const onStartReached = vi.fn();
+    render(
+      <OrderList hasMore onEndReached={onEndReached} hasPrevious onStartReached={onStartReached} />,
+    );
+    intersect(sentinel(), true);
+    expect(onEndReached).toHaveBeenCalledTimes(1);
+    const list = screen.getByRole("list", { name: "Pedidos" });
+    expect(list).toHaveAttribute("aria-busy", "true");
+    // Rolagem rápida: as bordas de novo à vista, sem outro pedido.
+    intersect(startSentinel(), true);
+    intersect(sentinel(), false);
+    intersect(sentinel(), true);
+    expect(onEndReached).toHaveBeenCalledTimes(1);
+    expect(onStartReached).not.toHaveBeenCalled();
+
+    await act(async () => finish());
+    // Terminada a carga, só uma das bordas que seguem à vista pede a próxima.
+    expect(onStartReached.mock.calls.length + onEndReached.mock.calls.length).toBe(2);
+  });
+
+  it("loadAhead muda a antecipação das duas bordas", () => {
+    const { observing } = stubIntersectionObserver();
+    render(
+      <OrderList
+        hasMore
+        onEndReached={() => {}}
+        hasPrevious
+        onStartReached={() => {}}
+        loadAhead={2}
+      />,
+    );
+    expect(observing(sentinel()).map((fake) => fake.rootMargin)).toEqual(["0px 0px 200% 0px"]);
+    expect(observing(startSentinel()).map((fake) => fake.rootMargin)).toEqual(["200% 0px 0px 0px"]);
+  });
+
+  it("loadMoreSkeleton={false} carrega sem esqueleto, ainda com aria-busy", () => {
+    stubIntersectionObserver();
+    render(<OrderList hasMore loadingMore loadMoreSkeleton={false} onEndReached={() => {}} />);
+
+    expect(screen.getByRole("list", { name: "Pedidos" })).toHaveAttribute("aria-busy", "true");
+    expect(document.querySelector('[data-slot="list-end"]')).toBeNull();
+  });
+
+  it("hasPrevious sem onStartReached avisa em dev", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<OrderList hasPrevious />);
+
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("`onStartReached`"));
+    error.mockRestore();
+  });
+});
+
+describe("List com animate", () => {
+  // O setup zera as durações (movimento reduzido); aqui valem as do tema.
+  let tokens: HTMLStyleElement;
+  beforeEach(() => {
+    tokens = document.createElement("style");
+    tokens.textContent = ":root { --duration-base: 220ms; --duration-fast: 150ms; }";
+    document.head.append(tokens);
+  });
+  afterEach(() => tokens.remove());
+
+  function Animated({ rows, animate }: { rows: Row[]; animate?: boolean | "enter" }) {
+    return (
+      <List
+        label="Clientes"
+        items={rows}
+        animate={animate}
+        render={(row) => ({ id: row.id, title: row.name })}
+      />
+    );
+  }
+
+  it("por padrão o item novo entra animado", () => {
+    const { rerender } = render(<Animated rows={[padaria]} />);
+    rerender(<Animated rows={[padaria, livraria]} />);
+
+    expect(items()[1]).toHaveAttribute("data-presence", "enter");
+  });
+
+  it("animate={false} troca os itens na hora: nem entrada nem saída", () => {
+    const { rerender } = render(<Animated rows={[padaria, livraria]} animate={false} />);
+    rerender(<Animated rows={[oficina, livraria]} animate={false} />);
+
+    expect(names()).toEqual(["Oficina Rápida", "Livraria do Bairro"]);
+    expect(items()[0]).not.toHaveAttribute("data-presence");
+  });
+
+  it('animate="enter" anima a entrada e tira o removido na hora', () => {
+    const { rerender } = render(<Animated rows={[padaria, livraria]} animate="enter" />);
+    rerender(<Animated rows={[oficina, livraria]} animate="enter" />);
+
+    expect(names()).toEqual(["Oficina Rápida", "Livraria do Bairro"]);
+    expect(items()[0]).toHaveAttribute("data-presence", "enter");
   });
 });
 

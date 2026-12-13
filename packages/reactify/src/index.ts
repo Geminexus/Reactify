@@ -40,6 +40,7 @@ export {
 } from "./components/data/data-table/columns";
 export * from "./components/data/table-filters";
 export * from "./components/data/list/list";
+export type { ListEndProps } from "./components/data/list/list-end";
 export * from "./components/data/list/list-item";
 export {
   ListItemActions,
