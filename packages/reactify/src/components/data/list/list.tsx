@@ -563,25 +563,7 @@ export function List<R>(allProps: ListProps<R>) {
     className: cn(listClass, end.listClassName, classNames?.list),
     ...end.listProps,
   };
-  const queryProps = mergeSlotProps<QueryStateProps<ReadonlyArray<R>>>(
-    {
-      // O esqueleto imita os itens: nas linhas, recebe a densidade da lista e
-      // usa a mesma escala da célula do `ul`; na grade, a variável da lista
-      // aponta para a escala da linha, como os cartões (a densidade simples
-      // fixa o degrau; sem ela, a da subárvore).
-      skeleton:
-        layout === "grid"
-          ? {
-              preset: "list",
-              rows: 6,
-              avatar: true,
-              className:
-                gridSkeletonDensityClass[typeof density === "string" ? density : SUBTREE_DENSITY],
-            }
-          : { preset: "list", rows: 4, avatar: layout !== "simple", density },
-    },
-    slotProps?.queryState as Partial<QueryStateProps<ReadonlyArray<R>>> | undefined,
-  );
+  const queryProps = listQueryStateProps<R>(layout, density, slotProps?.queryState);
   return (
     // O contêiner das colunas e do carimbo, em todo estado.
     <div {...rest} data-slot="list" className={cn("@container w-full min-w-0", className)}>
@@ -624,6 +606,34 @@ export function List<R>(allProps: ListProps<R>) {
         }}
       </QueryState>
     </div>
+  );
+}
+
+// As props do `QueryState` da lista: o esqueleto que imita os itens, somado
+// ao `slotProps.queryState`.
+function listQueryStateProps<R>(
+  layout: ListLayout,
+  density: Responsive<KitDensity> | undefined,
+  queryState: Partial<ListSlotProps["queryState"]> | undefined,
+) {
+  return mergeSlotProps<QueryStateProps<ReadonlyArray<R>>>(
+    {
+      // O esqueleto imita os itens: nas linhas, recebe a densidade da lista e
+      // usa a mesma escala da célula do `ul`; na grade, a variável da lista
+      // aponta para a escala da linha, como os cartões (a densidade simples
+      // fixa o degrau; sem ela, a da subárvore).
+      skeleton:
+        layout === "grid"
+          ? {
+              preset: "list",
+              rows: 6,
+              avatar: true,
+              className:
+                gridSkeletonDensityClass[typeof density === "string" ? density : SUBTREE_DENSITY],
+            }
+          : { preset: "list", rows: 4, avatar: layout !== "simple", density },
+    },
+    queryState as Partial<QueryStateProps<ReadonlyArray<R>>> | undefined,
   );
 }
 
