@@ -232,7 +232,15 @@ export interface KitComponentDefaults {
   };
   ChipGroup: PickDefaults<
     ChipGroupProps,
-    "variant" | "color" | "density" | "size" | "filter" | "className" | "classNames" | "slots"
+    | "variant"
+    | "color"
+    | "density"
+    | "size"
+    | "filter"
+    | "wrap"
+    | "className"
+    | "classNames"
+    | "slots"
   >;
   CodeBlock: PickDefaults<CodeBlockProps, "theme" | "className" | "classNames">;
   /** O `useCollection`: o tamanho de página sem `pageSize` no estado (padrão 10). */

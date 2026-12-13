@@ -1,4 +1,4 @@
-import { fn } from "storybook/test";
+import { expect, fn } from "storybook/test";
 
 import { kitTones } from "@geminexus/reactify/foundations/vocabulary";
 import {
@@ -32,6 +32,11 @@ const meta = preview.meta({
     onValueChange: fn(),
   },
   argTypes: {
+    wrap: {
+      control: "object",
+      description: "Quebra em linhas (true) ou uma linha que rola (false); aceita breakpoint.",
+      table: { defaultValue: { summary: "true" } },
+    },
     items: {
       control: "object",
       description:
@@ -150,6 +155,42 @@ export const Celular = meta.story({
       { value: "reposicao", label: "Aguardando reposição do fornecedor" },
     ],
     defaultValue: ["pago", "baixo"],
+  },
+});
+
+export const LinhaQueRola = meta.story({
+  name: "Linha que rola no celular",
+  globals: { viewport: { value: "celular", isRotated: false } },
+  parameters: {
+    layout: "padded",
+    docs: {
+      description: {
+        story:
+          "Com wrap={{ mobile: false }}, no celular os chips ficam numa linha só que rola de lado, cada um inteiro; a ponta com chip escondido esmaece.",
+      },
+    },
+  },
+  args: {
+    label: "Filtros do estoque",
+    wrap: { mobile: false },
+    items: [
+      ...statuses.slice(0, 4),
+      { value: "baixo", label: "Estoque baixo" },
+      { value: "reposicao", label: "Aguardando reposição do fornecedor" },
+    ],
+    defaultValue: ["pago"],
+  },
+  play: async ({ canvas }) => {
+    const group = canvas.getByRole("group", { name: "Filtros do estoque" });
+    const chips = [...group.querySelectorAll<HTMLElement>("button")];
+    const top = chips[0].getBoundingClientRect().top;
+    // Uma linha só: todos no mesmo topo.
+    for (const chip of chips) await expect(chip.getBoundingClientRect().top).toBeCloseTo(top, 0);
+    // A linha rola, e o chip longo não encolhe (o texto cabe inteiro nele).
+    await expect(group.scrollWidth).toBeGreaterThan(group.clientWidth);
+    const long = chips.at(-1) as HTMLElement;
+    await expect(long.scrollWidth).toBeLessThanOrEqual(long.clientWidth + 1);
+    await expect(group).toHaveAttribute("data-scroll-end");
   },
 });
 
