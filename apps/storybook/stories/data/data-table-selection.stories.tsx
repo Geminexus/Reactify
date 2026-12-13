@@ -12,6 +12,7 @@ import {
   customers,
 } from "./data-table-selection.fixtures";
 import { OrdersTable } from "./orders-table.fixture";
+import { preloadTableParts } from "./preload-table-parts.fixture";
 import { Button } from "@geminexus/reactify/components/actions/button/button";
 import { Card } from "@geminexus/reactify/components/content/card/card";
 import preview from "../../.storybook/preview";
@@ -22,6 +23,8 @@ import preview from "../../.storybook/preview";
 const meta = preview.meta({
   title: "Dados/DataTable/Seleção",
   component: DataTable,
+  // Os recursos opcionais da tabela baixados antes do render (o fixture diz por quê).
+  loaders: [preloadTableParts],
   parameters: {
     // A tabela ocupa a largura toda; cada story põe a própria moldura (`p-2`).
     layout: "fullscreen",
