@@ -126,7 +126,7 @@ export function SongsTable({
   // da lista (`SongList`).
   return (
     <DataTable
-      label={label}
+      aria-label={label}
       items={songs}
       columns={columns}
       divider="none"
