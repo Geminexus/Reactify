@@ -9,6 +9,8 @@ export interface SheetFrame {
   /** Opacidade do fundo (backdrop) no quadro. */
   backdrop: number;
   released: boolean;
+  /** O instante do quadro (o `requestAnimationFrame`), em ms. */
+  time: number;
 }
 
 const nextFrame = () => new Promise<number>((resolve) => requestAnimationFrame(resolve));
@@ -102,12 +104,12 @@ export async function dragSheetDown({
   const frames: SheetFrame[] = [];
   let released = false;
   let sampling = true;
-  const sample = () => {
+  const sample = (time: number) => {
     if (!sampling) return;
     const rect = sheet.getBoundingClientRect();
     const backdrop = document.querySelector('[data-slot="drawer-overlay"]');
     const opacity = backdrop ? Number(getComputedStyle(backdrop).opacity) : 0;
-    frames.push({ top: rect.top, height: rect.height, backdrop: opacity, released });
+    frames.push({ top: rect.top, height: rect.height, backdrop: opacity, released, time });
     requestAnimationFrame(sample);
   };
   requestAnimationFrame(sample);
@@ -136,12 +138,21 @@ export async function dragSheetDown({
   return frames;
 }
 
+/** Um quadro a 60 Hz, em ms. */
+const FRAME_MS = 1000 / 60;
+
 /**
  * Do último quadro antes de soltar até o sheet sair: o maior passo (px) do
  * topo entre dois quadros, o maior recuo (px que o topo subiu) e o maior
  * crescimento da altura (px), e quantas vezes algo volta atrás (o topo sobe ou
  * o fundo escurece de novo: as piscadas). Quadros do sheet já desmontado (topo e altura
  * zerados) ficam de fora.
+ *
+ * O passo conta por quadro de 60 Hz: com a máquina carregada, o navegador pula
+ * quadros, e o topo andava 3 quadros de uma vez entre duas amostras, o que
+ * parecia um salto sem ser. O passo entre amostras se divide pelos quadros
+ * que passaram entre elas (pelo menos 1), e o salto de verdade, num quadro
+ * só, continua aparecendo inteiro.
  */
 export function releaseMotion(frames: SheetFrame[]) {
   const first = frames.findIndex((frame) => frame.released);
@@ -152,7 +163,8 @@ export function releaseMotion(frames: SheetFrame[]) {
   let reversals = 0;
   for (let index = 1; index < after.length; index += 1) {
     const delta = after[index].top - after[index - 1].top;
-    maxStep = Math.max(maxStep, delta);
+    const elapsed = Math.max(1, Math.round((after[index].time - after[index - 1].time) / FRAME_MS));
+    maxStep = Math.max(maxStep, delta / elapsed);
     maxRecoil = Math.max(maxRecoil, -delta);
     maxGrowth = Math.max(maxGrowth, after[index].height - after[index - 1].height);
     const darker = after[index].backdrop - after[index - 1].backdrop > 0.02;
