@@ -173,7 +173,14 @@ describe("fronteira do pacote (dist)", () => {
 
     const button = await import("@geminexus/reactify/components/actions/button/button");
     expect("SUCCESS_VISIBLE_MS" in button).toBe(false);
-    expect(button.buttonParts).toEqual(["prependIcon", "appendIcon", "spinner", "success"]);
+    expect(button.buttonParts).toEqual([
+      "prependIcon",
+      "appendIcon",
+      "spinner",
+      "success",
+      "feedbackContent",
+      "feedbackEffect",
+    ]);
 
     const helpers = await import("@geminexus/reactify/helpers");
     expect(helpers.applyMask("52998224725", "cpf")).toBe("529.982.247-25");
