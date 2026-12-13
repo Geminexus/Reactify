@@ -333,8 +333,13 @@ export const NavegacaoEmLinha = meta.story({
   render: () => (
     // Fora da casca do decorador: sem botão de menu, a barra como na tela larga.
     <AppShellContext.Provider value={null}>
-      <div className="flex flex-col gap-6 bg-background p-4">
+      {/* Quatro barras na mesma página: dentro de uma `section` (sem nome, para
+          não virar região em volta do `main` da casca), o `<header>` deixa de
+          ser `banner` (um só por página), e cada `nav` tem nome próprio, para
+          os marcos não se repetirem (axe `landmark-unique`). */}
+      <section className="flex flex-col gap-6 bg-background p-4">
         <AppBar
+          slotProps={{ nav: { "aria-label": "Navegação da barra docked" } }}
           brand={storeBrand}
           brandHref="#inicio"
           nav={shortNav}
@@ -343,6 +348,7 @@ export const NavegacaoEmLinha = meta.story({
         />
         <AppBar
           variant="floating"
+          slotProps={{ nav: { "aria-label": "Navegação da barra floating" } }}
           brand={storeBrand}
           brandHref="#inicio"
           nav={shortNav}
@@ -353,13 +359,22 @@ export const NavegacaoEmLinha = meta.story({
         <AppShell
           variant="inset"
           className="h-48"
-          appBar={<AppBar brand={storeBrand} brandHref="#inicio" nav={shortNav} activeId="home" />}
+          appBar={
+            <AppBar
+              slotProps={{ nav: { "aria-label": "Navegação da barra inset" } }}
+              brand={storeBrand}
+              brandHref="#inicio"
+              nav={shortNav}
+              activeId="home"
+            />
+          }
         >
           <p className="p-4 text-ui text-muted-foreground">Pedidos do dia.</p>
         </AppShell>
         {/* A fila cheia numa barra de 820px: rola com esmaecimento nas pontas. */}
         <div className="w-[820px] max-w-full">
           <AppBar
+            slotProps={{ nav: { "aria-label": "Navegação da barra de 820px" } }}
             brand={storeBrand}
             brandHref="#inicio"
             nav={topNav}
@@ -367,7 +382,7 @@ export const NavegacaoEmLinha = meta.story({
             actions={<Button size="sm">Novo pedido</Button>}
           />
         </div>
-      </div>
+      </section>
     </AppShellContext.Provider>
   ),
   parameters: {
