@@ -8,16 +8,16 @@ import type { PagePart } from "@geminexus/reactify";
 
 ```ts
 type PagePart =
-  | "header"
-  | "meta"
   | "title"
   | "content"
+  | "header"
+  | "meta"
   | "actions"
   | "description"
   | "icon"
+  | "tabs"
   | "breadcrumbs"
-  | "alerts"
-  | "tabs";
+  | "alerts";
 ```
 
 ## Usado em

@@ -77,7 +77,24 @@
     "discard",
     "save"
   ],
-  "states": [],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-placement",
+      "values": [
+        "bottom",
+        "bottom-start",
+        "bottom-end",
+        "top"
+      ],
+      "when": "A posição em vigor (`placement`)."
+    },
+    {
+      "part": "root",
+      "attr": "data-saving",
+      "when": "Gravando (`saving` ou a `Promise` do `onSave`)."
+    }
+  ],
   "inherits": [
     "react"
   ],

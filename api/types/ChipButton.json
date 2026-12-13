@@ -1,0 +1,17 @@
+{
+  "id": "ChipButton",
+  "name": "ChipButton",
+  "kind": "interface",
+  "internal": true,
+  "description": "Chip botão: `onClick` desenha um `<button type=\"button\">`, com as props de `<button>`.",
+  "definition": "interface ChipButton\n  extends\n    ChipClickableBase,\n    ChipNativeProps<\"button\">,\n    Pick<ComponentProps<\"button\">, \"form\" | \"formAction\">,\n    WithoutAnchorProps {\n  /** A raiz: o elemento desenhado, `span`, `button` ou `a` (pela forma do chip). */\n  ref?: Ref<HTMLButtonElement>;\n  /** Só vale com `onClick`, e sempre `button`: o chip não envia formulário. */\n  type?: \"button\";\n  /** Chamado no clique, com o evento; desenha um botão. */\n  onClick: (event: MouseEvent<HTMLButtonElement>) => void;\n  href?: never;\n  /**\n   * Marcado (filtro ligado): `aria-pressed`, o ✓ antes do rótulo e a\n   * superfície `tonal` no `color`. `false` marca como solto (`aria-pressed=\"false\"`).\n   */\n  selected?: boolean;\n}",
+  "types": [
+    "ChipClickableBase",
+    "ChipNativeProps",
+    "WithoutAnchorProps"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "ChipProps"
+  ]
+}

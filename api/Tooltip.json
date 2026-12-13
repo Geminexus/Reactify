@@ -1,6 +1,6 @@
 {
   "name": "Tooltip",
-  "description": "Dica ao passar o mouse ou focar. Funciona solta (traz o provider) e,\ndentro do `KitProvider`, usa o provider dele, que agrupa as dicas.\nNa chave `Tooltip` do `KitProvider.defaults` e do `KitDefaults`, `delay` e\n`align` valem como padrão (a instância vence) e `className` e `classNames`\nsomam às da instância.",
+  "description": "Dica ao passar o mouse ou focar. Funciona solta (traz o provider) e,\ndentro do `KitProvider`, usa o provider dele, que agrupa as dicas.\nAs props nativas (`id`, `aria-*`, eventos) e a `ref` vão ao balão.\nNa chave `Tooltip` do `KitProvider.defaults` e do `KitDefaults`, `delay` e\n`align` valem como padrão (a instância vence) e `className` e `classNames`\nsomam às da instância.",
   "import": "@geminexus/reactify",
   "props": [
     {
@@ -88,7 +88,9 @@
     "arrow"
   ],
   "states": [],
-  "inherits": [],
+  "inherits": [
+    "react"
+  ],
   "types": [
     "ClassNames",
     "TooltipPart"

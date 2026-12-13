@@ -1,6 +1,6 @@
 {
   "name": "Tabs",
-  "description": "Abas a partir de uma lista de configuração. Com muitas abas ou tela estreita\n(em qualquer largura, não num breakpoint fixo), a lista rola na horizontal\nem vez de quebrar ou espremer os rótulos: o gesto de arrastar ou rolar\nfunciona, e botões nas pontas fazem o mesmo, cada um só enquanto há abas\nescondidas do seu lado. Os botões ficam fora da ordem do Tab: no teclado, as\nsetas percorrem as abas e a ativa entra na vista; o leitor de tela os alcança\npelo nome (\"Próximas abas\"). Trocar de aba traz a ativa para a vista rolando só a\nlista, sem mover a página enquanto a lista está à vista (fora dela, o\n`block: \"nearest\"` rola a página o mínimo para mostrá-la).\n\nO painel já aberto fica montado ao trocar de aba (`keepMounted`, padrão\n`\"visited\"`): o que foi digitado nele não se perde.",
+  "description": "Abas a partir de uma lista de configuração. Com muitas abas ou tela estreita\n(em qualquer largura, não num breakpoint fixo), a lista rola na horizontal\nem vez de quebrar ou espremer os rótulos: o gesto de arrastar ou rolar\nfunciona, e botões nas pontas fazem o mesmo, cada um só enquanto há abas\nescondidas do seu lado (cada clique leva a primeira aba cortada à outra\nponta, e o ícone espelha em RTL). Os botões ficam fora da ordem do Tab: no\nteclado, as setas percorrem as abas e a ativa entra na vista; o leitor de\ntela os alcança pelo nome (\"Próximas abas\"). Na montagem e a cada troca, a\naba ativa entra na vista rolando só a lista, nunca a página.\n\nO painel já aberto fica montado ao trocar de aba (`keepMounted`, padrão\n`\"visited\"`): o que foi digitado nele não se perde.",
   "import": "@geminexus/reactify",
   "props": [
     {
@@ -30,6 +30,14 @@
       "required": false
     },
     {
+      "name": "color",
+      "type": "KitColor",
+      "resolvedType": "KitCssColor | \"progress\" | \"success\" | \"destructive\" | \"primary\" | \"neutral\" | \"info\" | \"warning\" | \"danger\"",
+      "default": "\"primary\"",
+      "description": "Papel da cor da aba ativa: um tom do kit ou uma cor livre. No `pill`, a\npílula cheia na cor, com o texto no contraste dela; no `line`, o fio e o\ntexto na cor. `neutral` é o desenho sem cor (a pílula em papel batido com\nfio, o fio no tom do texto). Padrão: `primary`.",
+      "required": false
+    },
+    {
       "name": "grow",
       "type": "boolean",
       "default": "false",
@@ -46,7 +54,7 @@
     {
       "name": "direction",
       "type": "Responsive<\"horizontal\" | \"vertical\">",
-      "resolvedType": "\"horizontal\" | \"vertical\" | Partial<Record<KitBreakpointName | \"mobile\", \"horizontal\" | \"vertical\">>",
+      "resolvedType": "\"horizontal\" | \"vertical\" | Partial<Record<\"mobile\" | KitBreakpointName, \"horizontal\" | \"vertical\">>",
       "default": "\"horizontal\"",
       "description": "`horizontal` (padrão): a lista sobre os painéis. `vertical`: a lista à\nesquerda do painel, com as setas de cima e de baixo; com o contêiner (a\nlargura da raiz) abaixo de `md` (768px), volta à horizontal, que não\nespreme o painel. A raiz deve ocupar a largura do contêiner (bloco, o\npadrão): dentro de um pai que a encolhe ao conteúdo (flex em linha,\n`inline-block`), a largura dela passaria a depender da orientação.\n\nAceita valor por breakpoint (`{ base: \"horizontal\", lg: \"vertical\" }`),\npela tela ou pelo contêiner em volta (cartão, painel); a vertical segue\npedindo a raiz a partir de `md`. Resolvido por JS, porque muda o\n`aria-orientation` e as setas: no servidor vale o da `base`, e a troca\nacontece na hidratação.",
       "required": false,
@@ -74,15 +82,28 @@
     {
       "name": "classNames",
       "type": "ClassNames<TabsPart, TabsClassState>",
-      "resolvedType": "{ panel?: ClassNameValue<TabsClassState> | undefined; list?: ClassNameValue<TabsClassState> | undefined; tab?: ClassNameValue<TabsClassState> | undefined; count?: ClassNameValue<TabsClassState> | undefined; scrollButton?: ClassNameValue<TabsClassState> | undefined; }",
-      "description": "Classes por parte (`tabsParts`): `list` (a faixa de abas), `tab` (cada\naba), `count` (a contagem), `panel` (cada painel com `content`) e\n`scrollButton` (os botões de rolar das pontas, só quando a lista estoura).\nA altura da aba muda a partir de `md` (768px): para vencer, use a mesma\nvariante (`md:h-12`). Cada parte aceita texto ou função do estado\n(`TabsClassState`): `{ tab: ({ active }) => (active ? \"text-primary\" : undefined) }`.",
+      "resolvedType": "{ indicator?: ClassNameValue<TabsClassState> | undefined; panel?: ClassNameValue<TabsClassState> | undefined; list?: ClassNameValue<TabsClassState> | undefined; tab?: ClassNameValue<TabsClassState> | undefined; end?: ClassNameValue<TabsClassState> | undefined; count?: ClassNameValue<TabsClassState> | undefined; scrollButton?: ClassNameValue<TabsClassState> | undefined; listFrame?: ClassNameValue<TabsClassState> | undefined; }",
+      "description": "Classes por parte (`tabsParts`): `listFrame` (a moldura da faixa com os\nbotões de rolar), `list` (a faixa de abas), `tab` (cada\naba), `count` (a contagem), `panel` (cada painel com `content`),\n`indicator` (o fio ou a pílula da aba ativa) e `scrollButton` (os botões\nde rolar das pontas, só quando a lista estoura).\nA altura da aba muda a partir de `md` (768px): para vencer, use a mesma\nvariante (`md:h-12`). Cada parte aceita texto ou função do estado\n(`TabsClassState`): `{ tab: ({ active }) => (active ? \"text-primary\" : undefined) }`.",
       "required": false
     },
     {
       "name": "slots",
-      "type": "Slots<{ tab: { tab: TabConfig; active: boolean; }; }>",
-      "resolvedType": "{ tab?: Slot<{ tab: TabConfig; active: boolean; }>; }",
-      "description": "Conteúdo de cada aba (`tab`): recebe `{ tab, active }` e o padrão (ícone,\nrótulo e contagem), para embrulhá-lo, por exemplo com um selo \"Novo\". O\nnome acessível segue o texto do conteúdo; com `count`, segue o rótulo e a\ncontagem.",
+      "type": "Slots<{ tab: { tab: TabConfig; active: boolean; }; end: TabsEndSlotVars; }>",
+      "resolvedType": "{ tab?: Slot<{ tab: TabConfig; active: boolean; }>; end?: Slot<TabsEndSlotVars>; }",
+      "description": "Conteúdo de cada aba (`tab`): recebe `{ tab, active }` e o padrão (ícone,\nrótulo e contagem), para embrulhá-lo, por exemplo com um selo \"Novo\". O\nnome acessível segue o texto do conteúdo; com `count`, segue o rótulo e a\ncontagem. `end`: conteúdo na ponta final da faixa, dentro dela (a\nordem da lista ao lado das abas, um filtro): fica preso junto com a faixa\nquando ela é `sticky` (`classNames.listFrame`) e não rola com as abas.\nRecebe `{ value }`, a aba ativa.\n@example slots={{ end: ({ value }) => value === \"songs\" && <SortSelect /> }}",
+      "required": false
+    },
+    {
+      "name": "itemProps",
+      "type": "(tab: TabConfig, state: TabItemState) => ItemDomProps | undefined",
+      "description": "Props de cada elemento da aba (o gatilho, ou o link com `href`): eventos,\n`data-*`, `aria-*`, `className`, `style`. O kit vence no que ele põe\n(`role`, `aria-selected`, `data-active`…); `className` e `style` somam e os\neventos encadeiam, o do kit primeiro.\n@example itemProps={(tab) => ({ \"data-testid\": `aba-${tab.value}` })}",
+      "required": false
+    },
+    {
+      "name": "slotProps",
+      "type": "SlotProps<TabsSlotProps>",
+      "resolvedType": "{ scrollButton?: Partial<Pick<ButtonProps, \"variant\" | \"rounded\" | \"className\" | \"color\" | \"classNames\">> | undefined; tooltip?: Partial<ReasonTooltipProps> | undefined; }",
+      "description": "Props das subpeças do kit (`TabsSlotProps`): `scrollButton` e `tooltip`.\nAceita padrão pelo `KitDefaults` (chave `Tabs`); a instância vence.\n@example <Tabs label=\"Seções\" tabs={tabs} slotProps={{ tooltip: { side: \"bottom\" } }} />",
       "required": false
     },
     {
@@ -102,16 +123,21 @@
     }
   ],
   "slots": [
-    "tab"
+    "tab",
+    "end"
   ],
   "slotTypes": {
-    "tab": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ tab: TabConfig; active: boolean; }>"
+    "tab": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ tab: TabConfig; active: boolean; }>",
+    "end": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<TabsEndSlotVars>"
   },
   "parts": [
+    "listFrame",
     "list",
+    "end",
     "tab",
     "count",
     "panel",
+    "indicator",
     "scrollButton"
   ],
   "states": [
@@ -130,6 +156,25 @@
       "when": "A orientação em uso (`direction`; a vertical cai para a horizontal num contêiner estreito)."
     },
     {
+      "part": "list",
+      "attr": "data-variant",
+      "values": [
+        "line",
+        "pill"
+      ],
+      "when": "A aparência da lista (`variant`)."
+    },
+    {
+      "part": "list",
+      "attr": "data-scroll-start",
+      "when": "Há abas escondidas antes do início da lista."
+    },
+    {
+      "part": "list",
+      "attr": "data-scroll-end",
+      "when": "Há abas escondidas depois do fim da lista."
+    },
+    {
       "part": "tab",
       "attr": "data-active",
       "when": "A aba ativa (também `aria-selected`)."
@@ -145,15 +190,23 @@
       "when": "O painel de uma aba que não é a ativa."
     }
   ],
-  "inherits": [],
+  "inherits": [
+    "react"
+  ],
   "types": [
     "ClassNames",
     "HideValue",
+    "ItemDomProps",
+    "KitColor",
     "Responsive",
+    "SlotProps",
     "SlotRender",
     "Slots",
     "TabConfig",
+    "TabItemState",
     "TabsClassState",
-    "TabsPart"
+    "TabsEndSlotVars",
+    "TabsPart",
+    "TabsSlotProps"
   ]
 }

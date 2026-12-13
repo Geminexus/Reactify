@@ -14,6 +14,12 @@
       ]
     },
     {
+      "path": "DataTable",
+      "members": [
+        "cardBelow"
+      ]
+    },
+    {
       "path": "KitProvider",
       "members": [
         "display"
@@ -35,6 +41,7 @@
   "usedByTypes": [
     "KitBreakpointName",
     "KitProviderProps",
+    "SkeletonProps",
     "TableFiltersProps"
   ]
 }

@@ -1,0 +1,18 @@
+{
+  "id": "ChipGroupItemState",
+  "name": "ChipGroupItemState",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O estado de um chip que o `itemProps` recebe.",
+  "definition": "interface ChipGroupItemState {\n  /** Escolhido (marcado). */\n  pressed: boolean;\n  /** Bloqueado (`disabled` do item, com ou sem motivo, ou do grupo). */\n  disabled: boolean;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "ChipGroup",
+      "members": [
+        "itemProps"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

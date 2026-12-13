@@ -12,8 +12,13 @@ import type { ButtonToggleItem } from "@geminexus/reactify";
 interface ButtonToggleItem {
   /** Valor que entra na lista do grupo quando o item está marcado. Único no grupo. */
   value: string;
-  /** Rótulo do item. Com `iconOnly`, vira o nome acessível e a dica. */
-  label: string;
+  /**
+   * Rótulo do item: texto ou nó (um selo ao lado do nome). Com `iconOnly`,
+   * o texto vira o nome acessível e a dica; com nó, passe o `textValue`.
+   */
+  label: ReactNode;
+  /** O texto do `label` quando ele é um nó: o nome acessível e a dica do só ícone. */
+  textValue?: string;
   /** Ícone antes do rótulo (decorativo). Obrigatório com `iconOnly`. */
   icon?: ReactNode;
   /**
@@ -28,6 +33,6 @@ interface ButtonToggleItem {
 
 ## Usado em
 
-- [ButtonToggle](https://geminexus.github.io/Reactify/api/ButtonToggle.md): `items`
+- [ButtonToggle](https://geminexus.github.io/Reactify/api/ButtonToggle.md): `items`, `itemProps`
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/ButtonToggleItem.json](https://geminexus.github.io/Reactify/api/types/ButtonToggleItem.json).

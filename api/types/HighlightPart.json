@@ -1,0 +1,18 @@
+{
+  "id": "HighlightPart",
+  "name": "HighlightPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type HighlightPart = \"mark\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Highlight",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

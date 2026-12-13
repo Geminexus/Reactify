@@ -1,0 +1,13 @@
+{
+  "id": "ActionItemState",
+  "name": "ActionItemState",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O estado de uma ação que o `itemProps` recebe.",
+  "definition": "interface ActionItemState {\n  /** Desabilitada (`disabled`, com ou sem motivo) ou em andamento (`loading`). */\n  disabled: boolean;\n}",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "ActionItemPropsFn"
+  ]
+}

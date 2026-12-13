@@ -1,8 +1,10 @@
 # NavItemLabel
 
-O rótulo visível do item. Com contagem, ele sai da árvore acessível e o
-nome completo vai em `sr-only` (sem `aria-label`, que não pode divergir do
-texto visível).
+O rótulo visível do item, num nó só: o texto fica na árvore acessível e só a
+contagem positiva vai em `sr-only`, como sufixo (`messages.navItemCount` ou
+`messages.navItemTotal`): o nome sai "Pedidos, 3 pendentes" sem repetir o
+rótulo no DOM. Vale também para o rótulo em nó, que dá o nome pelo próprio
+conteúdo.
 
 ```tsx
 import { NavItemLabel } from "@geminexus/reactify";
@@ -12,8 +14,9 @@ import { NavItemLabel } from "@geminexus/reactify";
 
 | Nome | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
-| `label` (obrigatória) | `string` | — |  |
+| `label` (obrigatória) | `ReactNode` | — |  |
 | `badge` (obrigatória) | `number` | — |  |
+| `count` | `number` | — |  |
 | `className` | `string` | — |  |
 
 ## Eventos

@@ -1,0 +1,21 @@
+{
+  "id": "PopoverHeaderSlot",
+  "name": "PopoverHeaderSlot",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O que o `slots.header` recebe: o `title` e a `description` dados e as peças\ndo kit prontas, para reaproveitar uma delas no desenho próprio.",
+  "definition": "interface PopoverHeaderSlot {\n  title: ReactNode;\n  description: ReactNode;\n  /**\n   * O título do kit (o elemento do `headingLevel`, que dá nome ao painel);\n   * nada sem `title`. Chame-o no próprio slot, não num componente filho: o\n   * kit sabe que o título foi desenhado (e que ele dá o nome) na hora da\n   * chamada. Slot que não o desenha passa o nome pelo `label` (sem ele,\n   * avisa em dev).\n   */\n  renderTitle: () => ReactNode;\n  /** A descrição do kit, ligada como descrição acessível; nada sem `description`. */\n  renderDescription: () => ReactNode;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Popover",
+      "members": [
+        "slots",
+        "slots.header"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "PopoverOwnProps"
+  ]
+}

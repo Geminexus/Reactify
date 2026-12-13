@@ -12,9 +12,8 @@ subárvore, também sem React.
 
 Sem prop nem `KitDefaults`, a peça lê as variáveis da subárvore: campos com
 moldura, `Card`, `List`, `ListItem`, `DataTable`, `Chip`, `ChipGroup`,
-`Alert`, `Pagination`, `ButtonToggle` e o `Skeleton preset="table"`. A
-`List` em linhas, sem densidade nenhuma, fica no `comfortable`. Os
-`Skeleton` `list` e `card` não seguem a subárvore: ficam no `default`.
+`Alert`, `Pagination`, `ButtonToggle` e o `Skeleton` (presets `table`, `list`
+e `card`). A `List` em linhas, sem densidade nenhuma, fica no `comfortable`.
 
 Nas peças, `density` aceita valor por breakpoint (`{ base: "compact", md:
 "default" }`, `{ mobile: "compact" }`), resolvido por CSS (`densityClass`).
@@ -40,11 +39,13 @@ type KitDensity = "default" | "comfortable" | "compact";
 - [CurrencyField](https://geminexus.github.io/Reactify/api/CurrencyField.md): `density`
 - [DataTable](https://geminexus.github.io/Reactify/api/DataTable.md): `density`
 - [DateField](https://geminexus.github.io/Reactify/api/DateField.md): `density`
+- [DescriptionList](https://geminexus.github.io/Reactify/api/DescriptionList.md): `density`
 - [List](https://geminexus.github.io/Reactify/api/List.md): `density`
 - [ListItem](https://geminexus.github.io/Reactify/api/ListItem.md): `density`
 - [NumberField](https://geminexus.github.io/Reactify/api/NumberField.md): `density`
 - [OtpField](https://geminexus.github.io/Reactify/api/OtpField.md): `density`
 - [Pagination](https://geminexus.github.io/Reactify/api/Pagination.md): `density`
+- [SearchField](https://geminexus.github.io/Reactify/api/SearchField.md): `density`
 - [SecretField](https://geminexus.github.io/Reactify/api/SecretField.md): `density`
 - [SelectField](https://geminexus.github.io/Reactify/api/SelectField.md): `density`
 - [Skeleton](https://geminexus.github.io/Reactify/api/Skeleton.md): `density`
@@ -54,6 +55,6 @@ type KitDensity = "default" | "comfortable" | "compact";
 
 ## Citado pelos tipos
 
-[AlertProps](https://geminexus.github.io/Reactify/api/tipos/AlertProps.md), [CardProps](https://geminexus.github.io/Reactify/api/tipos/CardProps.md), [FieldBoxStyle](https://geminexus.github.io/Reactify/api/tipos/FieldBoxStyle.md), [KitPreferences](https://geminexus.github.io/Reactify/api/tipos/KitPreferences.md), [KitVisualConfig](https://geminexus.github.io/Reactify/api/tipos/KitVisualConfig.md), [SkeletonProps](https://geminexus.github.io/Reactify/api/tipos/SkeletonProps.md)
+[AlertProps](https://geminexus.github.io/Reactify/api/tipos/AlertProps.md), [CardProps](https://geminexus.github.io/Reactify/api/tipos/CardProps.md), [ChipBaseProps](https://geminexus.github.io/Reactify/api/tipos/ChipBaseProps.md), [ChipGroupSlotProps](https://geminexus.github.io/Reactify/api/tipos/ChipGroupSlotProps.md), [FieldBoxStyle](https://geminexus.github.io/Reactify/api/tipos/FieldBoxStyle.md), [KitPreferences](https://geminexus.github.io/Reactify/api/tipos/KitPreferences.md), [KitVisualConfig](https://geminexus.github.io/Reactify/api/tipos/KitVisualConfig.md), [ListItemProps](https://geminexus.github.io/Reactify/api/tipos/ListItemProps.md), [PaginationProps](https://geminexus.github.io/Reactify/api/tipos/PaginationProps.md), [SkeletonProps](https://geminexus.github.io/Reactify/api/tipos/SkeletonProps.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/KitDensity.json](https://geminexus.github.io/Reactify/api/types/KitDensity.json).

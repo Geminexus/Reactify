@@ -1,0 +1,16 @@
+{
+  "id": "ActionButtonSlotProps",
+  "name": "ActionButtonSlotProps",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "As props do botão de uma ação que a peça deixa trocar (`slotProps` da\n`ActionBar`): estilo, cor, raio e classes.",
+  "definition": "type ActionButtonSlotProps = Pick<\n  ButtonProps,\n  \"variant\" | \"color\" | \"rounded\" | \"className\" | \"classNames\"\n>;",
+  "types": [
+    "ButtonProps"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "ActionBarSlotProps",
+    "EmptyStateSlotProps"
+  ]
+}

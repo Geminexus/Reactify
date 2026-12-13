@@ -8,15 +8,36 @@
   "types": [],
   "usedIn": [
     {
+      "path": "Alert",
+      "members": [
+        "slots.icon",
+        "slots.title",
+        "slots.close"
+      ]
+    },
+    {
       "path": "AppBar",
       "members": [
         "slots.menuButton"
       ]
     },
     {
+      "path": "AvatarGroup",
+      "members": [
+        "slots.more"
+      ]
+    },
+    {
       "path": "Breadcrumbs",
       "members": [
+        "slots.level",
         "slots.separator"
+      ]
+    },
+    {
+      "path": "Button",
+      "members": [
+        "slots.feedbackEffect"
       ]
     },
     {
@@ -27,6 +48,20 @@
         "slots.title",
         "slots.body",
         "slots.actions"
+      ]
+    },
+    {
+      "path": "ChipGroup",
+      "members": [
+        "slots.chip"
+      ]
+    },
+    {
+      "path": "CommandPalette",
+      "members": [
+        "slots.empty",
+        "slots.footer",
+        "slots.item"
       ]
     },
     {
@@ -44,7 +79,28 @@
       "path": "DataTable",
       "members": [
         "slots.summary",
-        "slots.pageInfo"
+        "slots.pageInfo",
+        "slots.headerCell",
+        "slots.end"
+      ]
+    },
+    {
+      "path": "DescriptionList",
+      "members": [
+        "slots.label",
+        "slots.value"
+      ]
+    },
+    {
+      "path": "Dialog",
+      "members": [
+        "slots.header"
+      ]
+    },
+    {
+      "path": "List",
+      "members": [
+        "slots.end"
       ]
     },
     {
@@ -78,11 +134,19 @@
       ]
     },
     {
+      "path": "Metric",
+      "members": [
+        "slots.value",
+        "slots.trend"
+      ]
+    },
+    {
       "path": "Page",
       "members": [
         "slots.title",
         "slots.description",
-        "slots.actions"
+        "slots.actions",
+        "slots.header"
       ]
     },
     {
@@ -90,13 +154,26 @@
       "members": [
         "slots.title",
         "slots.description",
-        "slots.actions"
+        "slots.actions",
+        "slots.header"
       ]
     },
     {
       "path": "Pagination",
       "members": [
         "slots.summary"
+      ]
+    },
+    {
+      "path": "Popover",
+      "members": [
+        "slots.header"
+      ]
+    },
+    {
+      "path": "primitives/AlertDialogAction",
+      "members": [
+        "slots.feedbackEffect"
       ]
     },
     {
@@ -118,10 +195,24 @@
       ]
     },
     {
+      "path": "ScrollIndex",
+      "members": [
+        "slots.chip",
+        "slots.item"
+      ]
+    },
+    {
+      "path": "ScrollRow",
+      "members": [
+        "slots.scrollButton"
+      ]
+    },
+    {
       "path": "Stepper",
       "members": [
         "slots.indicator",
-        "slots.content"
+        "slots.content",
+        "slots.step"
       ]
     },
     {
@@ -134,7 +225,8 @@
     {
       "path": "Tabs",
       "members": [
-        "slots.tab"
+        "slots.tab",
+        "slots.end"
       ]
     }
   ],

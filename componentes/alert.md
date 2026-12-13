@@ -17,6 +17,7 @@ import { Alert } from "@geminexus/reactify";
 | `variant` | `AlertVariant` | `"tonal"` | Superfície. Padrão: `tonal`. |
 | `icon` | `ReactNode \| false` | — | Ícone no lugar do ícone do tom (elemento de qualquer biblioteca), ou `false` para tirar o ícone. Sem ícone, o título carrega o tom sozinho: escreva-o de modo que o sentido não dependa da cor. |
 | `title` | `ReactNode` | — | Frase curta do que aconteceu, em destaque. |
+| `headingLevel` | `HeadingLevel` | — | Nível do título (`h1`…`h6`). Sem ele, o título é um `div`. |
 | `children` | `ReactNode` | — | Detalhe e próximo passo. |
 | `actions` | `ReactNode \| ((api: { close: () => void; }) => ReactNode)` | — | Ações do aviso, abaixo do texto (botões do kit, links). Para a ação herdar a cor do aviso em qualquer variante, use `color="currentColor"` no Button. |
 | `density` (aceita breakpoint) | `Responsive<KitDensity>` | — | Respiro e vão do aviso. Sem a prop nem padrão (`KitDefaults`), segue a densidade da subárvore (`data-density` num ancestral, `data-kit-density` do `<html>`; `default` sem nenhum). Aceita valor por breakpoint (`{ base: "compact", md: "default" }`), resolvido por CSS; com `{ mobile: v }`, acima do celular volta à da subárvore. |
@@ -28,7 +29,10 @@ import { Alert } from "@geminexus/reactify";
 | `open` | `boolean` | — | Aviso visível (controlado). Padrão: aberto, sem estado no app. |
 | `defaultOpen` | `boolean` | `true` | Estado inicial do modo não controlado. Padrão: `true`. |
 | `dismissLabel` | `string` | — | Nome acessível do X. Padrão: o `dismissAlert` das mensagens do kit. |
+| `slots` | `Slots<AlertSlotMap>` | — | Conteúdo das partes, com o padrão em `renderDefault`: `icon` (o que vai na casa do ícone, que o kit mantém com a medida e o alinhamento), `title` (o texto, dentro do elemento do título) e `close` (o X inteiro, com o `close` do kit). O slot desenha a parte mesmo sem a prop (`icon` com `false`, sem `title`); `null` a tira. Aceita padrão pelo `KitDefaults` (chave `Alert`): um ícone próprio por tom em todo o app, por exemplo. Atenção ao `title` no padrão: ele roda em todo aviso da subárvore, também nos sem `title`; devolva `renderDefault()` (vazio sem título) quando não houver o que acrescentar. @example slots={{ icon: ({ tone }, renderDefault) => (tone === "danger" ? <ShieldAlertIcon /> : renderDefault()) }} |
 | `hide` (aceita breakpoint) | `HideValue` | — | Quando esconder a peça, só por CSS (segura na pré-renderização): `true` sempre; um breakpoint (`"md"`, o mesmo que `{ md: true }`) dele para cima; `"mobile"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto por breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a peça fica com o display dela. Num cartão ou diálogo com `breakpointsOf="container"`, painel ou drawer, os breakpoints são os do contêiner (ver `breakpointsOf`); o `"mobile"` segue sempre a tela. Valor inválido gera `console.error` em dev e não esconde. É só visual: o campo escondido segue validando no formulário; para tirá-lo, não o renderize. |
+
+Repassa também as props nativas do elemento.
 
 ### Eventos
 
@@ -39,17 +43,22 @@ import { Alert } from "@geminexus/reactify";
 
 ### Slots
 
-Sem slots: o conteúdo entra por children e pelas props.
+- `slots.icon`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode> \| SlotRender<{ tone: AlertTone; icon: ReactNode; }>`
+- `slots.title`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode> \| SlotRender<{ title: ReactNode; }>`
+- `slots.close`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode> \| (SlotRender<{ close: () => void; label: string; }>)`
 
 ### Partes
 
+- `className`
+  - `data-tone` (`"info" | "success" | "warning" | "danger"`): O tom em vigor (`tone`).
+  - `data-variant` (`"tonal" | "outlined" | "flat" | "solo"`): A superfície em vigor (`variant`).
 - `classNames.icon`
 - `classNames.title`
 - `classNames.content`
 - `classNames.actions`
 - `classNames.close`
 
-Tipos do kit citados: [AlertPart](https://geminexus.github.io/Reactify/api/tipos/AlertPart.md), [AlertTone](https://geminexus.github.io/Reactify/api/tipos/AlertTone.md), [AlertVariant](https://geminexus.github.io/Reactify/api/tipos/AlertVariant.md), [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [KitColor](https://geminexus.github.io/Reactify/api/tipos/KitColor.md), [KitDensity](https://geminexus.github.io/Reactify/api/tipos/KitDensity.md), [KitRounded](https://geminexus.github.io/Reactify/api/tipos/KitRounded.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md).
+Tipos do kit citados: [AlertPart](https://geminexus.github.io/Reactify/api/tipos/AlertPart.md), [AlertSlotMap](https://geminexus.github.io/Reactify/api/tipos/AlertSlotMap.md), [AlertTone](https://geminexus.github.io/Reactify/api/tipos/AlertTone.md), [AlertVariant](https://geminexus.github.io/Reactify/api/tipos/AlertVariant.md), [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [HeadingLevel](https://geminexus.github.io/Reactify/api/tipos/HeadingLevel.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [KitColor](https://geminexus.github.io/Reactify/api/tipos/KitColor.md), [KitDensity](https://geminexus.github.io/Reactify/api/tipos/KitDensity.md), [KitRounded](https://geminexus.github.io/Reactify/api/tipos/KitRounded.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [SlotRender](https://geminexus.github.io/Reactify/api/tipos/SlotRender.md), [Slots](https://geminexus.github.io/Reactify/api/tipos/Slots.md).
 
 ## Anatomia
 
@@ -138,7 +147,7 @@ function AlertColors() {
 
 #### Ícone
 
-`icon` troca o ícone do tom por qualquer `ReactNode`; `icon={false}` o tira. Sem ícone, o texto precisa dizer o tom sozinho.
+`icon` troca o ícone do tom por qualquer `ReactNode`; `icon={false}` o tira. Sem ícone, o texto precisa dizer o tom sozinho. Para o app inteiro, `slots.icon` (no `KitDefaults`, chave `Alert`) recebe o `tone` e o `renderDefault`; `slots.title` e `slots.close` trocam o título e o X da mesma forma.
 
 ```tsx title="icones.tsx"
 import { Alert } from "@geminexus/reactify";

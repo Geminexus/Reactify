@@ -4,7 +4,7 @@
   "kind": "interface",
   "import": "@geminexus/reactify",
   "description": "",
-  "definition": "interface TabConfig {\n  value: string;\n  label: string;\n  /** Ícone antes do rótulo. Decorativo: fica fora do nome acessível. */\n  icon?: ReactNode;\n  /**\n   * Contagem ao lado do rótulo (itens, faturas); número tabular. Entra no nome\n   * acessível da aba (\"Itens, 12\").\n   */\n  count?: number;\n  disabled?: boolean;\n  /** Painel da aba. Sem ele, a tela mostra o conteúdo por conta própria. */\n  content?: ReactNode;\n  /**\n   * Destino da aba: ela vira link, desenhado pelo `linkRenderer` do kit, e\n   * mantém o papel de aba. Com `currentPath` no `KitProvider`, a aba cujo\n   * `href` casa a rota fica ativa (a de `href` mais longo; ver `exact`).\n   * Desabilitada, não navega.\n   */\n  href?: string;\n  /** Só casa a rota igual ao `href`, não as páginas dentro dele (a aba \"Resumo\" de `/pedidos/42`). */\n  exact?: boolean;\n}",
+  "definition": "interface TabConfig {\n  value: string;\n  /**\n   * Rótulo da aba. Aceita nó (um selo, um ícone ao lado do texto); com nó, passe\n   * o `textValue`, que dá o nome acessível e entra na contagem (\"Itens, 12\").\n   */\n  label: ReactNode;\n  /** O texto do `label` quando ele não é texto: nome acessível da aba. */\n  textValue?: string;\n  /** Ícone antes do rótulo. Decorativo: fica fora do nome acessível. */\n  icon?: ReactNode;\n  /**\n   * Contagem ao lado do rótulo (itens, faturas); número tabular. Entra no nome\n   * acessível da aba (\"Itens, 12\").\n   */\n  count?: number;\n  /**\n   * Aba desabilitada. Com texto, é o motivo: a aba segue focável nas setas,\n   * mostra o motivo numa dica (mouse, foco e toque), é descrita como\n   * \"Indisponível: <motivo>\" e não troca no clique nem no Enter.\n   */\n  disabled?: boolean | string;\n  /** Painel da aba. Sem ele, a tela mostra o conteúdo por conta própria. */\n  content?: ReactNode;\n  /**\n   * Destino da aba: ela vira link, desenhado pelo `linkRenderer` do kit, e\n   * mantém o papel de aba. Com `currentPath` no `KitProvider`, a aba cujo\n   * `href` casa a rota fica ativa (a de `href` mais longo; ver `exact`).\n   * Desabilitada, não navega.\n   */\n  href?: string;\n  /** Só casa a rota igual ao `href`, não as páginas dentro dele (a aba \"Resumo\" de `/pedidos/42`). */\n  exact?: boolean;\n}",
   "types": [],
   "usedIn": [
     {
@@ -12,11 +12,12 @@
       "members": [
         "tabs",
         "slots",
+        "itemProps",
         "slots.tab"
       ]
     }
   ],
   "usedByTypes": [
-    "TabsProps"
+    "TabsOwnProps"
   ]
 }

@@ -40,5 +40,6 @@ As peças aplicam classes de `foundations/motion.css`; o app só as usa numa pe�
 | Campo com erro no envio                   | `motion-shake`          | treme 4px na horizontal, uma vez por tentativa |
 | Botão e campo carregando (`border`)       | `motion-loading-border` | um traço percorre a borda, em ritmo constante  |
 | Toque                                     | `motion-press`          | afunda 3% enquanto pressionado                 |
+| Botão ao ativar (`feedback`)              | `motion-activate-pop`   | o conteúdo cresce a 1,25 e volta, como mola    |
 
 Para um item de lista que entra e sai, use `listItemPresence()` com o `motion` (ver [Utilitários](https://geminexus.github.io/Reactify/recursos/utilitarios.md)).

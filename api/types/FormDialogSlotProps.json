@@ -1,0 +1,23 @@
+{
+  "id": "FormDialogSlotProps",
+  "name": "FormDialogSlotProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As subpeças do kit que o `FormDialog` desenha, para o `slotProps`: as do\nformulário de dentro (`FormBuilderSlotProps`) e as da caixa. Somam às do kit\ne aos padrões (chaves `FormDialog` e `FormBuilder`); a instância vence.",
+  "definition": "interface FormDialogSlotProps extends FormBuilderSlotProps {\n  /**\n   * O `Dialog` da caixa: `size`, `mobile`, `fullscreen`, `closable`,\n   * `persistent`, `breakpointsOf`, `className` e `classNames`. Vale por cima\n   * das props de mesmo nome do `FormDialog`.\n   */\n  dialog: Pick<\n    DialogProps,\n    | \"size\"\n    | \"mobile\"\n    | \"fullscreen\"\n    | \"closable\"\n    | \"persistent\"\n    | \"breakpointsOf\"\n    | \"className\"\n    | \"classNames\"\n  >;\n  /** O botão Cancelar do rodapé: `variant`, `color` e `className`. */\n  cancelButton: FormButtonSlotProps;\n  /** O `Stepper` das etapas (`steps`): `layout`, `label`, `className`, `classNames` e `slots`. */\n  stepper: Pick<StepperProps, \"layout\" | \"label\" | \"className\" | \"classNames\" | \"slots\">;\n}",
+  "types": [
+    "DialogProps",
+    "FormBuilderSlotProps",
+    "FormButtonSlotProps",
+    "StepperProps"
+  ],
+  "usedIn": [
+    {
+      "path": "FormDialog",
+      "members": [
+        "slotProps"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

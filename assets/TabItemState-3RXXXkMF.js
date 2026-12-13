@@ -1,0 +1,6 @@
+var e={id:`TabItemState`,name:`TabItemState`,kind:`interface`,import:`@geminexus/reactify`,description:"O estado de uma aba que o `itemProps` recebe.",definition:`interface TabItemState {
+  /** É a aba ativa. */
+  active: boolean;
+  /** Desabilitada (\`disabled\`, com ou sem motivo). */
+  disabled: boolean;
+}`,types:[],usedIn:[{path:`Tabs`,members:[`itemProps`]}],usedByTypes:[`TabsOwnProps`],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`TabItemState`,light:`#702C00`,dark:`#FFA657`},{text:` {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** É a aba ativa. */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`active`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:"/** Desabilitada (`disabled`, com ou sem motivo). */",light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`disabled`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

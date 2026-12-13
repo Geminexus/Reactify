@@ -1,0 +1,18 @@
+{
+  "id": "ListItemDomProps",
+  "name": "ListItemDomProps",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Props do `li` de cada item da List: eventos, `data-*`, `aria-*`, `className`, `style`.",
+  "definition": "type ListItemDomProps = Omit<\n  HTMLAttributes<HTMLLIElement>,\n  \"children\" | \"onClick\" | \"ref\" | \"value\"\n> & { [key: `data-${string}`]: string | undefined };",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "List",
+      "members": [
+        "itemProps"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

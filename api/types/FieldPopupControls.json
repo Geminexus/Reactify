@@ -1,0 +1,13 @@
+{
+  "id": "FieldPopupControls",
+  "name": "FieldPopupControls",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O que o conteúdo em função do painel de sugestões (`popupHeader`,\n`popupFooter`) recebe para agir no campo, sem estado no app.",
+  "definition": "interface FieldPopupControls {\n  /** O texto no campo. */\n  value: string;\n  /** Fecha o painel; o foco volta ao campo. */\n  close: () => void;\n  /**\n   * Apaga o texto digitado; o foco volta ao campo. No `autocomplete`, a\n   * escolha feita (o valor) fica: sem texto digitado por cima dela, o campo\n   * segue mostrando o rótulo da escolha.\n   */\n  clear: () => void;\n  /** Põe o foco no campo. */\n  focusInput: () => void;\n}",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "FieldPopupContent"
+  ]
+}

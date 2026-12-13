@@ -1,0 +1,18 @@
+{
+  "id": "ScrollIndexPart",
+  "name": "ScrollIndexPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type ScrollIndexPart = \"content\" | \"chip\" | \"item\" | \"rail\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "ScrollIndex",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

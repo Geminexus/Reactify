@@ -25,8 +25,8 @@
     {
       "name": "classNames",
       "type": "ClassNames<MarkdownPart>",
-      "resolvedType": "{ a?: string | undefined; blockquote?: string | undefined; code?: string | undefined; del?: string | undefined; em?: string | undefined; h1?: string | undefined; h2?: string | undefined; h3?: string | undefined; h4?: string | undefined; h5?: string | undefined; h6?: string | undefined; hr?: string | undefined; img?: string | undefined; li?: string | undefined; ol?: string | undefined; p?: string | undefined; strong?: string | undefined; table?: string | undefined; td?: string | undefined; th?: string | undefined; thead?: string | undefined; tr?: string | undefined; ul?: string | undefined; codeBlock?: string | undefined; taskCheckbox?: string | undefined; }",
-      "description": "Classes por elemento (`MarkdownPart`), somadas às do padrão. Em\n`codeBlock`, viram o `className` do `CodeBlock`; em `table`, vão na\n`<table>` (a moldura com rolagem fica em volta); a imagem de fora, que vira\nlink, recebe as de `a`.",
+      "resolvedType": "{ a?: string | undefined; blockquote?: string | undefined; code?: string | undefined; del?: string | undefined; em?: string | undefined; h1?: string | undefined; h2?: string | undefined; h3?: string | undefined; h4?: string | undefined; h5?: string | undefined; h6?: string | undefined; hr?: string | undefined; img?: string | undefined; li?: string | undefined; ol?: string | undefined; p?: string | undefined; strong?: string | undefined; table?: string | undefined; td?: string | undefined; th?: string | undefined; thead?: string | undefined; tr?: string | undefined; ul?: string | undefined; codeBlock?: string | undefined; tableBorder?: string | undefined; tableFrame?: string | undefined; taskCheckbox?: string | undefined; }",
+      "description": "Classes por elemento (`MarkdownPart`), somadas às do padrão. Em\n`codeBlock`, viram o `className` do `CodeBlock`; em `table`, vão na\n`<table>`, em `tableFrame`, na moldura com rolagem que a envolve e em\n`tableBorder`, no fio de fora; a\nimagem de fora, que vira link, recebe as de `a`.",
       "required": false
     },
     {
@@ -34,6 +34,13 @@
       "type": "Slots<MarkdownSlotVars>",
       "resolvedType": "{ h1?: Slot<ChildrenVars>; h2?: Slot<ChildrenVars>; h3?: Slot<ChildrenVars>; h4?: Slot<ChildrenVars>; h5?: Slot<ChildrenVars>; h6?: Slot<ChildrenVars>; p?: Slot<ChildrenVars & { task: boolean; }>; ul?: Slot<ChildrenVars>; ol?: Slot<ChildrenVars>; li?: Slot<ChildrenVars & { task: boolean; }>; a?: Slot<{ href?: string | undefined; children: ReactNode; }>; strong?: Slot<ChildrenVars>; em?: Slot<ChildrenVars>; del?: Slot<ChildrenVars>; blockquote?: Slot<ChildrenVars>; hr?: Slot<Record<string, never>>; code?: Slot<ChildrenVars>; codeBlock?: Slot<{ code: string; language?: string | undefined; }>; table?: Slot<ChildrenVars>; thead?: Slot<ChildrenVars>; tr?: Slot<ChildrenVars>; th?: Slot<ChildrenVars & { style?: CSSProperties | undefined; }>; td?: Slot<ChildrenVars & { style?: CSSProperties | undefined; }>; img?: Slot<{ src: string; alt: string; allowed: boolean; }>; taskCheckbox?: Slot<{ checked: boolean; }>; }",
       "description": "Renderizador por elemento. **Exceção declarada do kit:** aqui o slot troca\no elemento inteiro, não só o conteúdo. Para embrulhar sem perder o padrão\n(rolagem da tabela, `rel` do link, regra de imagem, `<label>` da tarefa),\nchame `renderDefault()` dentro da função. `null` não desenha o elemento.\n\nEm `p` e `li`, quando `vars.task` é verdadeiro, chame `renderDefault()`:\nsem ele a caixa da tarefa perde o nome acessível. Em `img`, o padrão\nrespeita a regra de origem (imagem de fora vira link) e `vars.allowed` diz\na decisão; um slot que desenha a própria `<img>` assume esse risco.",
+      "required": false
+    },
+    {
+      "name": "slotProps",
+      "type": "SlotProps<MarkdownSlotProps>",
+      "resolvedType": "{ codeBlock?: Partial<{ theme?: CodeTheme | undefined; className?: string | undefined; classNames?: Partial<Record<\"title\" | \"content\" | \"header\" | \"line\" | \"copy\" | \"actions\", string>> | undefined; }> | undefined; }",
+      "description": "Props da subpeça `codeBlock` (`MarkdownSlotProps`), somadas às do kit.\n@example <Markdown slotProps={{ codeBlock: { classNames: { header: \"bg-muted\" } } }}>{texto}</Markdown>",
       "required": false
     },
     {
@@ -134,6 +141,8 @@
     "code",
     "codeBlock",
     "table",
+    "tableBorder",
+    "tableFrame",
     "thead",
     "tr",
     "th",
@@ -143,24 +152,28 @@
   ],
   "states": [
     {
-      "part": "table",
+      "part": "tableFrame",
       "attr": "data-scroll-start",
       "when": "A tabela não cabe e há coluna escondida antes da vista (a moldura rola)."
     },
     {
-      "part": "table",
+      "part": "tableFrame",
       "attr": "data-scroll-end",
       "when": "A tabela não cabe e há coluna escondida depois da vista (a moldura rola)."
     }
   ],
-  "inherits": [],
+  "inherits": [
+    "react"
+  ],
   "types": [
     "ChildrenVars",
     "ClassNames",
     "HideValue",
     "MarkdownExternalLinks",
     "MarkdownPart",
+    "MarkdownSlotProps",
     "MarkdownSlotVars",
+    "SlotProps",
     "SlotRender",
     "Slots"
   ]

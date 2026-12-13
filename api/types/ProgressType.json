@@ -14,5 +14,7 @@
       ]
     }
   ],
-  "usedByTypes": []
+  "usedByTypes": [
+    "ProgressProps"
+  ]
 }

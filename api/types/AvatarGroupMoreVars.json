@@ -1,0 +1,20 @@
+{
+  "id": "AvatarGroupMoreVars",
+  "name": "AvatarGroupMoreVars",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As variáveis que o slot `more` recebe: quantos não aparecem (`count`), o\nnome por extenso (`label`, da mensagem `avatarMore`) e os avatares ocultos\n(`hidden`), para listá-los num popover.",
+  "definition": "interface AvatarGroupMoreVars {\n  count: number;\n  label: string;\n  hidden: ReactNode[];\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "AvatarGroup",
+      "members": [
+        "slots.more"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "AvatarGroupSlots"
+  ]
+}

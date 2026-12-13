@@ -8,8 +8,16 @@
   "types": [
     "IdlessAction"
   ],
-  "usedIn": [],
+  "usedIn": [
+    {
+      "path": "EmptyState",
+      "members": [
+        "action"
+      ]
+    }
+  ],
   "usedByTypes": [
-    "EmptyConfig"
+    "EmptyStateProps",
+    "ErrorStateConfig"
   ]
 }

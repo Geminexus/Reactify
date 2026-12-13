@@ -4,7 +4,7 @@
   "kind": "type",
   "import": "@geminexus/reactify",
   "description": "",
-  "definition": "type TableFiltersPart =\n  | \"button\"\n  | \"counter\"\n  | \"panel\"\n  | \"field\"\n  | \"chips\"\n  | \"chip\"\n  | \"clear\"\n  | \"toolbar\";",
+  "definition": "type TableFiltersPart =\n  | \"chip\"\n  | \"field\"\n  | \"chips\"\n  | \"clear\"\n  | \"toolbar\"\n  | \"button\"\n  | \"counter\"\n  | \"panel\";",
   "types": [],
   "usedIn": [
     {

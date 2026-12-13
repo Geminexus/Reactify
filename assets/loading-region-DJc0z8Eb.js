@@ -1,0 +1,1 @@
+import{p as e}from"./i18n-ZHmQ7Wpb.js";import{On as t}from"./base-ui-BfAuwm1M.js";var n=t();function r({children:t,hideContent:r=!0,...i}){let{messages:a}=e();return(0,n.jsx)(`div`,{...i,"aria-label":i[`aria-label`]??a.loading,role:`status`,children:r?(0,n.jsx)(`div`,{"aria-hidden":!0,children:t}):t})}export{r as t};

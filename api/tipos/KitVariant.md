@@ -6,6 +6,8 @@ Estilo da superfície.
 - `outlined`: sem fundo; contorno e texto no tom.
 - `text`: sem fundo nem contorno; texto no tom e tinta suave no hover.
 - `plain`: só o texto no tom, sem tinta no hover (mínimo, como um link).
+- `solo`: fundo da superfície neutra (`muted`), sem borda; o tom tinge só
+  o texto e o ícone (o fundo tingido é o `tonal`).
 
 ```tsx
 import type { KitVariant } from "@geminexus/reactify";
@@ -14,7 +16,7 @@ import type { KitVariant } from "@geminexus/reactify";
 ## Definição
 
 ```ts
-type KitVariant = "flat" | "tonal" | "outlined" | "text" | "plain";
+type KitVariant = "flat" | "tonal" | "outlined" | "text" | "plain" | "solo";
 ```
 
 ## Usado em
@@ -26,6 +28,6 @@ type KitVariant = "flat" | "tonal" | "outlined" | "text" | "plain";
 
 ## Citado pelos tipos
 
-[ChipVariant](https://geminexus.github.io/Reactify/api/tipos/ChipVariant.md)
+[ButtonOwnProps](https://geminexus.github.io/Reactify/api/tipos/ButtonOwnProps.md), [ChipVariant](https://geminexus.github.io/Reactify/api/tipos/ChipVariant.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/KitVariant.json](https://geminexus.github.io/Reactify/api/types/KitVariant.json).

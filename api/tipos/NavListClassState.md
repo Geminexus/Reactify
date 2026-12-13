@@ -1,8 +1,8 @@
 # NavListClassState
 
 O estado que a função de cada parte em `classNames` recebe, com os mesmos
-nomes dos `data-*` do item (`navListStates`). No `item`, o do próprio item
-(o grupo é `active` quando contém a página aberta); no `submenu`, o do grupo
+nomes dos `data-*` do item (`navListStates`). No `item` e no `count`, o do
+próprio item (o grupo é `active` quando contém a página aberta); no `submenu`, o do grupo
 dono; no `nav` e no `sectionLabel`, os dois são sempre `false`.
 
 ```tsx

@@ -16,6 +16,6 @@ type ConfirmationKind = "confirm" | "discard";
 
 ## Citado pelos tipos
 
-[ConfirmationProps](https://geminexus.github.io/Reactify/api/tipos/ConfirmationProps.md), [ConfirmationVars](https://geminexus.github.io/Reactify/api/tipos/ConfirmationVars.md)
+[ConfirmationOwnProps](https://geminexus.github.io/Reactify/api/tipos/ConfirmationOwnProps.md), [ConfirmationVars](https://geminexus.github.io/Reactify/api/tipos/ConfirmationVars.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/ConfirmationKind.json](https://geminexus.github.io/Reactify/api/types/ConfirmationKind.json).

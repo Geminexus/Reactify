@@ -10,11 +10,12 @@
     {
       "path": "DataTable",
       "members": [
-        "slots",
         "slots.summary",
         "slots.pageInfo"
       ]
     }
   ],
-  "usedByTypes": []
+  "usedByTypes": [
+    "TableTextSlots"
+  ]
 }

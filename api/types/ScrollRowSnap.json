@@ -1,0 +1,18 @@
+{
+  "id": "ScrollRowSnap",
+  "name": "ScrollRowSnap",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Onde o item para ao fim do gesto (`scroll-snap`).",
+  "definition": "type ScrollRowSnap = \"start\" | \"center\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "ScrollRow",
+      "members": [
+        "snap"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

@@ -40,6 +40,18 @@
       ]
     },
     {
+      "path": "Avatar",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "AvatarGroup",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
       "path": "BottomNav",
       "members": [
         "classNames"
@@ -112,7 +124,25 @@
       ]
     },
     {
+      "path": "DescriptionList",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
       "path": "Dialog",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "EmptyState",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "ExpandableText",
       "members": [
         "classNames"
       ]
@@ -132,6 +162,18 @@
     },
     {
       "path": "FormSections",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "Highlight",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "Image",
       "members": [
         "classNames"
       ]
@@ -209,6 +251,12 @@
       ]
     },
     {
+      "path": "primitives/SheetContent",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
       "path": "primitives/Slider",
       "members": [
         "classNames"
@@ -234,6 +282,18 @@
     },
     {
       "path": "SaveBar",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "ScrollIndex",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "ScrollRow",
       "members": [
         "classNames"
       ]
@@ -282,15 +342,32 @@
     }
   ],
   "usedByTypes": [
+    "ActionBarProps",
+    "ActionMenuProps",
     "AlertProps",
+    "ButtonOwnProps",
     "CardProps",
-    "ConfirmationProps",
+    "CardSlotProps",
+    "ChipBaseProps",
+    "ChipGroupSlotProps",
+    "ConfirmationOwnProps",
+    "DialogProps",
     "DrawerClassNames",
+    "EmptyStateProps",
     "FieldBase",
+    "ListItemProps",
+    "MarkdownSlotProps",
+    "PaginationProps",
+    "PopoverOwnProps",
     "PresetBase",
+    "ProgressProps",
+    "QueryStateProps",
     "SaveBarProps",
     "SkeletonProps",
+    "StepperProps",
     "TableFiltersProps",
-    "TabsProps"
+    "TabsOwnProps",
+    "TooltipOwnProps",
+    "TruncatedTextProps"
   ]
 }

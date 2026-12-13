@@ -4,7 +4,7 @@
   "kind": "type",
   "import": "@geminexus/reactify",
   "description": "",
-  "definition": "type StepperPart =\n  | \"panel\"\n  | \"indicator\"\n  | \"label\"\n  | \"step\"\n  | \"actions\"\n  | \"description\"\n  | \"connector\";",
+  "definition": "type StepperPart =\n  | \"content\"\n  | \"indicator\"\n  | \"panel\"\n  | \"head\"\n  | \"header\"\n  | \"label\"\n  | \"step\"\n  | \"optional\"\n  | \"actions\"\n  | \"description\"\n  | \"connector\";",
   "types": [],
   "usedIn": [
     {
@@ -14,5 +14,7 @@
       ]
     }
   ],
-  "usedByTypes": []
+  "usedByTypes": [
+    "StepperProps"
+  ]
 }

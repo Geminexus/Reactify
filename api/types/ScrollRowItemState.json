@@ -1,0 +1,18 @@
+{
+  "id": "ScrollRowItemState",
+  "name": "ScrollRowItemState",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O estado de um item, para o conteúdo em função (regra 6).",
+  "definition": "interface ScrollRowItemState {\n  value: string | undefined;\n  selected: boolean;\n  /** O motivo (`string`) ou `true`, para o controle de dentro mostrar. */\n  disabled: boolean | string;\n  /** Marca este item (sem efeito se desabilitado ou já marcado). */\n  select: () => void;\n  /** Traz este item à vista; `\"center\"` o centraliza. */\n  reveal: (align?: \"nearest\" | \"center\") => void;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "ScrollRowItem",
+      "members": [
+        "children"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

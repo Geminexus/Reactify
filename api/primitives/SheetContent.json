@@ -1,6 +1,6 @@
 {
   "name": "SheetContent",
-  "description": "",
+  "description": "O painel, com o fundo (`SheetOverlay`) que ele desenha por dentro.\n`className` vai no painel; `classNames.backdrop`, no fundo, que não é parte\nque se monta à mão aqui.",
   "import": "@geminexus/reactify/primitives",
   "props": [
     {
@@ -16,15 +16,27 @@
       "default": "true",
       "description": "",
       "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<SheetContentPart>",
+      "resolvedType": "{ backdrop?: string | undefined; }",
+      "description": "Classes do elemento interno (`sheetContentParts`): o fundo.",
+      "required": false
     }
   ],
   "events": [],
   "slots": [],
-  "parts": [],
+  "parts": [
+    "backdrop"
+  ],
   "states": [],
   "inherits": [
     "@base-ui/react",
     "react"
   ],
-  "types": []
+  "types": [
+    "ClassNames",
+    "SheetContentPart"
+  ]
 }

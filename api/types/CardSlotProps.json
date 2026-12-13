@@ -1,0 +1,25 @@
+{
+  "id": "CardSlotProps",
+  "name": "CardSlotProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "A subpeça do kit que o cartão desenha, para o `slotProps`. Soma às props do\ncartão e vence os padrões do `Progress`.",
+  "definition": "interface CardSlotProps {\n  /**\n   * A barra do `loading`: `size`, `color`, `className` e `classNames` (as\n   * partes do `Progress`).\n   */\n  progress: {\n    size?: ProgressSize;\n    color?: KitColor;\n    className?: string;\n    classNames?: ClassNames<ProgressPart>;\n  };\n}",
+  "types": [
+    "ClassNames",
+    "KitColor",
+    "ProgressPart",
+    "ProgressSize"
+  ],
+  "usedIn": [
+    {
+      "path": "Card",
+      "members": [
+        "slotProps"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "CardProps"
+  ]
+}

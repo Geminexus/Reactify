@@ -1,0 +1,20 @@
+{
+  "id": "DescriptionListItem",
+  "name": "DescriptionListItem",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Um par da `DescriptionList`: o rótulo (o termo) e o valor (a definição).",
+  "definition": "interface DescriptionListItem {\n  /** O nome do dado (\"Cliente\", \"Prazo de entrega\"). Texto ou nó (com selo, ênfase). */\n  label: ReactNode;\n  /**\n   * O dado. Texto ou nó (um `Chip` de situação, um link, um `Avatar`). Vazio\n   * (`undefined`, `null` ou `\"\"`) aparece como \"—\" e é lido como sem valor.\n   */\n  value?: ReactNode;\n  /** A chave do par na lista. Padrão: a posição. Passe-a quando a lista muda de ordem. */\n  id?: string | number;\n  /** Ícone antes do rótulo (`<CalendarIcon aria-hidden />`), de qualquer biblioteca. */\n  icon?: ReactNode;\n  /** Ocupa a linha inteira da grade, com `columns` acima de 1 (endereço, observação). */\n  fullWidth?: boolean;\n  /** Classes extras só neste par (o elemento que junta o rótulo e o valor). */\n  className?: string;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "DescriptionList",
+      "members": [
+        "items"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "DescriptionListSlotVars"
+  ]
+}

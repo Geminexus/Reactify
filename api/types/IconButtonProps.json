@@ -1,0 +1,17 @@
+{
+  "id": "IconButtonProps",
+  "name": "IconButtonProps",
+  "kind": "interface",
+  "internal": true,
+  "description": "",
+  "definition": "interface IconButtonProps extends ButtonOwnProps {\n  /**\n   * Só ícone: sempre (`\"icon\"`) ou num breakpoint (`{ mobile: \"icon\" }`, a\n   * barra de ações que vira ícones no celular). Exige `aria-label`, que vira o\n   * nome acessível do botão; por breakpoint, ele contém o texto do rótulo\n   * visível (rótulo \"Imprimir\", `aria-label=\"Imprimir pedido\"`), para quem\n   * fala o que vê achar o botão (WCAG 2.5.3). Por breakpoint, o rótulo\n   * (`children`) sai só na faixa do `icon` e fica o `prependIcon` (ou o\n   * `appendIcon`); a altura\n   * segue por CSS, mas a troca do conteúdo é por JS: no servidor vale o da\n   * `base`, e a troca acontece na hidratação.\n   */\n  size: Responsive<ButtonSizeName>;\n  \"aria-label\": string;\n}",
+  "types": [
+    "ButtonOwnProps",
+    "ButtonSizeName",
+    "Responsive"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "ButtonProps"
+  ]
+}

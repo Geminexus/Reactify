@@ -13,17 +13,20 @@ import { AppShell } from "@geminexus/reactify";
 | Nome | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
 | `appBar` | `ReactNode` | — | A barra do topo (a `AppBar`). |
+| `banner` | `ReactNode` | — | Faixa sob a `AppBar`, na largura dela: aviso global (sem conexão, manutenção). Fica na região da barra, presa com ela quando o documento rola, e só existe com conteúdo. Quem anuncia é o conteúdo (o `Alert` `warning` já é `role="alert"`); a caixa não é região viva. No `inset`, o banner é um painel com borda e raio, com o mesmo respiro da barra (4px abaixo dela). Sob uma `AppBar` `floating`, acompanha a pílula (margens laterais, 8px abaixo dela, borda e raio); a variante vem do registro da própria `AppBar`, então no HTML do servidor o ajuste entra só ao hidratar. Cada classe cede ao `classNames.banner` (`"mt-0"` tira o respiro). @example <AppShell banner={online ? null : <Alert tone="warning" density="compact" rounded="none" title="Você está sem conexão." />} /> |
 | `start` | `ReactNode` | — | A drawer do início (a `Drawer` com a navegação). No celular, a `Drawer` `location="start"` vira temporária e abre pelo botão da `AppBar`. |
 | `end` | `ReactNode` | — | A drawer do fim (detalhes, filtros). No celular, a `Drawer` `location="end"` vira temporária e abre por `setEndOpen(true)` (`useAppShell()`), por exemplo do `endButton` da `AppBar`; no desktop, a de `mode="temporary"` abre pelo mesmo estado. |
 | `mobileNav` | `ReactNode` | — | A navegação do celular (a `BottomNav`); só aparece abaixo do `mobileBreakpoint`. |
 | `nav` | `NavConfig` | — | A config da navegação, uma vez só: a `Drawer` `start` (sem `children`) e a `BottomNav` sem `nav` própria a leem daqui. Uma `nav` escrita na peça vence. |
+| `navItemProps` | `NavItemPropsFn` | — | Props do elemento interativo de cada item da `nav` (o link, o botão do grupo ou da ação), para a `Drawer` e a `BottomNav` que leem a `nav` daqui: pré-carregar a rota no hover, marcar para teste. Um `itemProps` escrito na peça vence. Ver `NavItemPropsFn`. @example <AppShell nav={nav} navItemProps={(item) => ({ onPointerEnter: () => preload(item.id) })} /> |
 | `activeId` | `string` | — | `id` do item da página aberta. Sem ele, vale o item da `nav` cujo `href` casa o `currentPath` do `KitProvider`. |
 | `footer` | `ReactNode` | — | O rodapé (barra de status). |
 | `layout` | `AppShellLayout` | `"appBarFirst"` | Ordem das regiões. Padrão: `appBarFirst`. |
 | `variant` | `AppShellVariant` | `"flat"` | Acabamento: `flat` cola as regiões, separadas por filetes; `inset` faz da barra, das drawers e do `main` painéis com borda e raio, a 8px um do outro, sobre um fundo neutro. Abaixo do `mobileBreakpoint`, `inset` vale como `flat`. Padrão: `flat`. |
 | `mobileBreakpoint` | `KitBreakpoint` | — | Abaixo deste breakpoint, a tela é de celular. Padrão: o `display.mobileBreakpoint` do `KitProvider` (`md`, 768px). A prop vale só para a casca: o `Dialog` (sheet), o `Sidebar` e o `useDisplay` seguem o `display.mobileBreakpoint` do `KitProvider`. |
 | `scroll` | `AppShellScroll` | `"main"` | Quem rola abaixo do `mobileBreakpoint`. `main` (padrão): a raiz fica na altura da tela e só o `main` rola. `document`: a raiz cresce com o conteúdo e o documento rola, para a barra de endereço do navegador recolher; a região `appBar` fica presa no topo (`sticky`) e a folga da `mobileNav` segue na raiz. No desktop nada muda: só o `main` rola. |
-| `scrollKey` | `string \| number \| null` | — | Chave da página aberta: quando muda (depois da montagem), o conteúdo volta ao topo (o `main`, ou o documento com `scroll="document"` no celular). Padrão: o caminho do `currentPath` do `KitProvider`, sem `?query` nem `#hash` (paginar, filtrar ou ir a uma âncora não rola; o `currentPath` chegar depois de `undefined` também não). Para rolar por query, passe um `scrollKey` próprio; `null` desliga a rolagem. |
+| `scrollKey` | `string \| number \| null` | — | Chave da página aberta: quando muda (depois da montagem), o conteúdo volta ao topo (o `main`, ou o documento com `scroll="document"` no celular); no voltar e no avançar do navegador, à posição guardada (`restoreScroll`). Padrão: o caminho do `currentPath` do `KitProvider`, sem `?query` nem `#hash` (paginar, filtrar ou ir a uma âncora não rola; o `currentPath` chegar depois de `undefined` também não). Para rolar por query, passe um `scrollKey` próprio; `null` desliga a rolagem. |
+| `restoreScroll` | `boolean` | `true` | Ao voltar ou avançar no histórico do navegador para uma página já vista, o `main` volta à posição em que estava, guardada por `scrollKey`; numa navegação nova, vai ao topo. Com o documento rolando (`scroll="document"` no celular), o voltar e o avançar ficam com o navegador ou o roteador, e só a navegação nova vai ao topo. `false`: toda troca de `scrollKey` vai ao topo, como antes. `scrollKey={null}` segue desligando tudo. A troca é sempre instantânea (ignora o `scroll-behavior: smooth` do app) e feita uma vez: se o conteúdo chega depois e é mais curto naquele instante, a posição fica limitada ao fim dele. As posições vivem enquanto a casca vive: um `AppShell` remontado a cada página perde a restauração. Aceita padrão pelo `KitDefaults` (chave `AppShell`). |
 | `className` | `string` | — | Classes extras da raiz. A raiz reserva embaixo a folga da `mobileNav` com `pb-(--shell-bottom-inset)`: um `p-*` ou `pb-*` aqui substitui essa folga. |
 | `classNames` | `ClassNames<AppShellPart>` | — | Classes por parte (`appShellParts`); somam às do kit. `classNames.mobileNav` vai na caixa fixa no pé da tela que envolve a `mobileNav`: serve para posição e `z-index` (a `BottomNav` já é `fixed`). |
 | `children` | `ReactNode` | — | A página aberta, no `main`. |
@@ -41,7 +44,13 @@ Sem slots: o conteúdo entra por children e pelas props.
 
 ### Partes
 
+- `className`
+  - `data-scroll` (`"main" | "document"`): Quem rola agora: `document` só no celular com `scroll="document"`.
+  - `data-layout` (`"appBarFirst" | "drawerFirst"`): A ordem das regiões (`layout`).
+  - `data-variant` (`"flat" | "inset"`): O acabamento em vigor: `inset` só no desktop; abaixo do `mobileBreakpoint`, sempre `flat`.
 - `classNames.appBar`
+  - `data-app-bar-variant` (`"docked" | "floating" | "inset" | "plain"`): A variante resolvida da `AppBar` do kit na região (registrada por ela, depois de hidratar); sem `AppBar` do kit, ausente.
+- `classNames.banner`
 - `classNames.start`
 - `classNames.end`
 - `classNames.main`
@@ -49,12 +58,13 @@ Sem slots: o conteúdo entra por children e pelas props.
 - `classNames.mobileNav`
 - `classNames.skipLink`
 
-Tipos do kit citados: [AppShellLayout](https://geminexus.github.io/Reactify/api/tipos/AppShellLayout.md), [AppShellPart](https://geminexus.github.io/Reactify/api/tipos/AppShellPart.md), [AppShellScroll](https://geminexus.github.io/Reactify/api/tipos/AppShellScroll.md), [AppShellVariant](https://geminexus.github.io/Reactify/api/tipos/AppShellVariant.md), [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [KitBreakpoint](https://geminexus.github.io/Reactify/api/tipos/KitBreakpoint.md), [NavConfig](https://geminexus.github.io/Reactify/api/tipos/NavConfig.md).
+Tipos do kit citados: [AppShellLayout](https://geminexus.github.io/Reactify/api/tipos/AppShellLayout.md), [AppShellPart](https://geminexus.github.io/Reactify/api/tipos/AppShellPart.md), [AppShellScroll](https://geminexus.github.io/Reactify/api/tipos/AppShellScroll.md), [AppShellVariant](https://geminexus.github.io/Reactify/api/tipos/AppShellVariant.md), [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [KitBreakpoint](https://geminexus.github.io/Reactify/api/tipos/KitBreakpoint.md), [NavConfig](https://geminexus.github.io/Reactify/api/tipos/NavConfig.md), [NavItemPropsFn](https://geminexus.github.io/Reactify/api/tipos/NavItemPropsFn.md).
 
 ## Anatomia
 
 - `className`: Raiz
 - `classNames.appBar`: Barra do topo
+- `classNames.banner`
 - `classNames.start`: Drawer do início
 - `classNames.end`: Drawer do fim
 - `classNames.main`: Conteúdo
@@ -414,9 +424,724 @@ export function Tela({ caminho }: { caminho: string }) {
 }
 ```
 
+#### Banner de aviso
+
+`banner` é uma faixa sob a `AppBar`, na largura dela, presa com a barra quando o documento rola e só presente com conteúdo. Serve ao aviso global (sem conexão, manutenção): `useOnline()` decide quando mostrar. Quem anuncia é o `Alert` de dentro, a caixa não é região viva. Troque a conexão no exemplo.
+
+```tsx title="banner.tsx"
+import { Alert, AppBar, AppShell, ButtonToggle, Drawer, useOnline } from "@geminexus/reactify";
+import { useState } from "react";
+
+import { AcoesDaBarra, AppDeExemplo, Conta, Marca, Tela, navegacao } from "./loja";
+
+function Banner() {
+  const online = useOnline();
+  // O botão simula a queda; sem ele, `useOnline()` já acompanha a rede real.
+  const [simulado, setSimulado] = useState(true);
+  const semConexao = simulado || !online;
+  return (
+    <div className="flex h-full flex-col">
+      <div className="flex items-center gap-3 border-b border-border px-4 py-2">
+        <span aria-hidden className="text-ui font-semibold">
+          Conexão
+        </span>
+        <ButtonToggle
+          label="Conexão"
+          density="compact"
+          mandatory
+          value={[simulado ? "off" : "on"]}
+          onValueChange={([proximo]) => proximo && setSimulado(proximo === "off")}
+          items={[
+            { value: "on", label: "Online" },
+            { value: "off", label: "Sem conexão" },
+          ]}
+        />
+      </div>
+      <div className="min-h-0 flex-1">
+        <AppDeExemplo inicial="/pedidos">
+          {(caminho) => (
+            <AppShell
+              nav={navegacao}
+              appBar={<AppBar brand={<Marca />} actions={<AcoesDaBarra />} />}
+              // O `Alert` anuncia o aviso; a caixa do banner some sem conteúdo.
+              banner={
+                semConexao ? (
+                  <Alert
+                    tone="warning"
+                    density="compact"
+                    rounded="none"
+                    title="Você está sem conexão."
+                  />
+                ) : null
+              }
+              start={<Drawer footer={<Conta />} />}
+            >
+              <Tela caminho={caminho} />
+            </AppShell>
+          )}
+        </AppDeExemplo>
+      </div>
+    </div>
+  );
+}
+```
+
+```tsx title="loja.tsx"
+import {
+  Button,
+  Chip,
+  KitProvider,
+  Page,
+  type LinkRenderer,
+  type NavConfig,
+} from "@geminexus/reactify";
+import {
+  BellIcon,
+  BoxesIcon,
+  FileTextIcon,
+  HouseIcon,
+  PackageIcon,
+  StoreIcon,
+  TruckIcon,
+  UsersIcon,
+} from "lucide-react";
+import { useCallback, useState, type ReactNode } from "react";
+
+// A navegação do app, uma vez só: a Drawer e a BottomNav leem a mesma config.
+export const navegacao: NavConfig = [
+  {
+    id: "loja",
+    items: [
+      {
+        id: "inicio",
+        label: "Início",
+        icon: <HouseIcon aria-hidden />,
+        href: "/inicio",
+        mobile: true,
+      },
+      {
+        id: "pedidos",
+        label: "Pedidos",
+        icon: <PackageIcon aria-hidden />,
+        href: "/pedidos",
+        badge: 3,
+        mobile: true,
+      },
+      {
+        id: "clientes",
+        label: "Clientes",
+        icon: <UsersIcon aria-hidden />,
+        href: "/clientes",
+        mobile: true,
+      },
+      {
+        id: "entregas",
+        label: "Entregas",
+        icon: <TruckIcon aria-hidden />,
+        href: "/entregas",
+        mobile: true,
+      },
+      { id: "estoque", label: "Estoque", icon: <BoxesIcon aria-hidden />, href: "/estoque" },
+      { id: "faturas", label: "Faturas", icon: <FileTextIcon aria-hidden />, href: "/faturas" },
+    ],
+  },
+];
+
+/** A marca da loja; `compacta` deixa só o símbolo (o rail recolhido). */
+export function Marca({ compacta = false }: { compacta?: boolean }) {
+  return (
+    <span className="flex items-center gap-2 text-ui font-semibold text-foreground">
+      <StoreIcon aria-hidden className="size-5 shrink-0 text-primary" />
+      {compacta ? <span className="sr-only">Loja Aurora</span> : "Loja Aurora"}
+    </span>
+  );
+}
+
+/** Quem está logado: as iniciais e, aberta, o nome e o cargo. */
+export function Conta({ compacta = false }: { compacta?: boolean }) {
+  return (
+    <span className="flex min-w-0 items-center gap-2">
+      <span
+        aria-hidden
+        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-meta font-semibold text-secondary-foreground"
+      >
+        MA
+      </span>
+      <span className={compacta ? "sr-only" : "flex min-w-0 flex-col"}>
+        <span className="break-words text-ui text-foreground">Marina Alves</span>
+        <span className="break-words text-meta text-muted-foreground">Gerente</span>
+      </span>
+    </span>
+  );
+}
+
+/** As ações da barra do topo: os avisos e as iniciais de quem está logado. */
+export function AcoesDaBarra() {
+  return (
+    <>
+      <Button variant="text" size="icon" aria-label="Avisos">
+        <BellIcon aria-hidden />
+      </Button>
+      <span
+        role="img"
+        aria-label="Marina Alves"
+        className="flex size-8 items-center justify-center rounded-full bg-secondary text-meta font-semibold text-secondary-foreground"
+      >
+        MA
+      </span>
+    </>
+  );
+}
+
+/**
+ * O app de exemplo: no app de verdade, o caminho e a navegação vêm do router;
+ * aqui, um estado faz o papel dele e o `KitProvider` marca o item ativo pelo
+ * `currentPath`.
+ */
+export function AppDeExemplo({
+  inicial = "/pedidos",
+  children,
+}: {
+  inicial?: string;
+  children: (caminho: string) => ReactNode;
+}) {
+  const [caminho, setCaminho] = useState(inicial);
+  // Estável: um `linkRenderer` novo a cada render redesenharia tudo que lê o kit.
+  const linkRenderer = useCallback<LinkRenderer>(
+    (href, conteudo, props) => (
+      <a
+        href={href}
+        {...props}
+        onClick={(event) => {
+          // O clique do kit (fechar a drawer temporária) roda antes.
+          props.onClick?.(event);
+          event.preventDefault();
+          setCaminho(href);
+        }}
+      >
+        {conteudo}
+      </a>
+    ),
+    [],
+  );
+  return (
+    <KitProvider currentPath={caminho} linkRenderer={linkRenderer}>
+      {children(caminho)}
+    </KitProvider>
+  );
+}
+
+interface Linha {
+  id: string;
+  titulo: string;
+  detalhe: string;
+  valor?: string;
+  status?: { texto: string; cor: "warning" | "progress" | "success" | "info" };
+}
+
+const telas: Record<string, { titulo: string; resumo: string; linhas: Linha[] }> = {
+  "/inicio": {
+    titulo: "Início",
+    resumo: "Quarta, 9 de dezembro · loja Centro",
+    linhas: [
+      { id: "a", titulo: "Pedidos para aprovar", detalhe: "Desde ontem às 18h", valor: "3" },
+      { id: "b", titulo: "Entregas na rua", detalhe: "4 rotas saíram às 8h30", valor: "17" },
+      { id: "c", titulo: "Produtos abaixo do mínimo", detalhe: "Reposição sugerida", valor: "6" },
+    ],
+  },
+  "/pedidos": {
+    titulo: "Pedidos",
+    resumo: "128 pedidos · 3 aguardando pagamento",
+    linhas: [
+      {
+        id: "4821",
+        titulo: "Mercado Bom Preço",
+        detalhe: "#4821 · entrega 12/12",
+        valor: "R$ 1.249,90",
+        status: { texto: "Aguardando pagamento", cor: "warning" },
+      },
+      {
+        id: "4820",
+        titulo: "Padaria Trigo Fino",
+        detalhe: "#4820 · entrega 11/12",
+        valor: "R$ 386,00",
+        status: { texto: "Em separação", cor: "progress" },
+      },
+      {
+        id: "4819",
+        titulo: "Café Serra Azul",
+        detalhe: "#4819 · entrega 10/12",
+        valor: "R$ 2.180,50",
+        status: { texto: "Entregue", cor: "success" },
+      },
+      {
+        id: "4818",
+        titulo: "Empório Vila Rica",
+        detalhe: "#4818 · entrega 10/12",
+        valor: "R$ 714,20",
+        status: { texto: "Entregue", cor: "success" },
+      },
+    ],
+  },
+  "/clientes": {
+    titulo: "Clientes",
+    resumo: "864 clientes · 12 novos no mês",
+    linhas: [
+      {
+        id: "a",
+        titulo: "Mercado Bom Preço Ltda.",
+        detalhe: "Belo Horizonte",
+        valor: "142 pedidos",
+      },
+      { id: "b", titulo: "Padaria Trigo Fino", detalhe: "Contagem", valor: "87 pedidos" },
+      { id: "c", titulo: "Café Serra Azul", detalhe: "Nova Lima", valor: "63 pedidos" },
+    ],
+  },
+  "/entregas": {
+    titulo: "Entregas",
+    resumo: "9 rotas hoje · 2 atrasadas",
+    linhas: [
+      {
+        id: "a",
+        titulo: "Rota Centro",
+        detalhe: "5 paradas · saída 08:30",
+        status: { texto: "Em rota", cor: "progress" },
+      },
+      {
+        id: "b",
+        titulo: "Rota Savassi",
+        detalhe: "4 paradas · saída 09:00",
+        status: { texto: "Atrasada", cor: "warning" },
+      },
+      {
+        id: "c",
+        titulo: "Rota Pampulha",
+        detalhe: "6 paradas · saída 10:15",
+        status: { texto: "Concluída", cor: "success" },
+      },
+    ],
+  },
+  "/estoque": {
+    titulo: "Estoque",
+    resumo: "412 produtos · 6 abaixo do mínimo",
+    linhas: [
+      {
+        id: "a",
+        titulo: "Café torrado em grãos 1 kg",
+        detalhe: "CAF-1KG",
+        valor: "18 un.",
+        status: { texto: "Abaixo do mínimo", cor: "warning" },
+      },
+      { id: "b", titulo: "Açúcar cristal 5 kg", detalhe: "ACU-5KG", valor: "240 un." },
+      { id: "c", titulo: "Farinha de trigo 1 kg", detalhe: "FAR-1KG", valor: "96 un." },
+    ],
+  },
+  "/faturas": {
+    titulo: "Faturas",
+    resumo: "Dezembro · 2 vencem esta semana",
+    linhas: [
+      {
+        id: "a",
+        titulo: "Fatura 2026-118",
+        detalhe: "Mercado Bom Preço · vence 12/12",
+        valor: "R$ 4.380,00",
+        status: { texto: "Em aberto", cor: "info" },
+      },
+      {
+        id: "b",
+        titulo: "Fatura 2026-117",
+        detalhe: "Café Serra Azul · paga 05/12",
+        valor: "R$ 2.180,50",
+        status: { texto: "Paga", cor: "success" },
+      },
+    ],
+  },
+};
+
+/** A página aberta: o título, o resumo e as linhas da rota. */
+export function Tela({ caminho }: { caminho: string }) {
+  const tela = telas[caminho] ?? telas["/pedidos"];
+  return (
+    <Page title={tela.titulo} description={tela.resumo}>
+      <ul className="m-0 flex list-none flex-col divide-y divide-border rounded-lg border border-border bg-card p-0">
+        {tela.linhas.map((linha) => (
+          <li key={linha.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
+            {/* `basis-44`: sem espaço, o selo e o valor descem para a linha de baixo. */}
+            <span className="flex min-w-0 flex-1 basis-44 flex-col">
+              <span className="break-words text-body text-foreground">{linha.titulo}</span>
+              <span className="text-meta text-muted-foreground tabular-nums">{linha.detalhe}</span>
+            </span>
+            {linha.status && (
+              <Chip variant="tonal" color={linha.status.cor} density="compact">
+                {linha.status.texto}
+              </Chip>
+            )}
+            {linha.valor && <span className="text-body tabular-nums">{linha.valor}</span>}
+          </li>
+        ))}
+      </ul>
+    </Page>
+  );
+}
+```
+
 #### Breakpoint do celular
 
-Abaixo de 768px (`md`, o `mobileBreakpoint` padrão), a drawer `start` vira painel temporário aberto pelo botão de menu da `AppBar`, o `inset` vale como `flat` e a `mobileNav` aparece fixa no pé. O quadro abre na largura Celular; em Tablet, `mobileBreakpoint="lg"` já vale o celular.
+Abaixo de 768px (`md`, o `mobileBreakpoint` padrão), a drawer `start` vira painel temporário aberto pelo botão de menu da `AppBar`, o `inset` vale como `flat` e a `mobileNav` aparece fixa no pé. O `navItemProps` põe eventos e `data-*` (preload, rastreio) nos itens da `Drawer` e da `BottomNav` de uma vez. O quadro abre na largura Celular; em Tablet, `mobileBreakpoint="lg"` já vale o celular.
+
+```tsx title="celular.tsx"
+import {
+  AppBar,
+  AppShell,
+  BottomNav,
+  ButtonToggle,
+  Drawer,
+  type KitBreakpoint,
+} from "@geminexus/reactify";
+import { useState } from "react";
+
+import { AcoesDaBarra, AppDeExemplo, Conta, Marca, Tela, navegacao } from "./loja";
+
+function Celular() {
+  const [breakpoint, setBreakpoint] = useState<KitBreakpoint>("md");
+  return (
+    <div className="flex h-full flex-col">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border px-4 py-2">
+        <code aria-hidden className="font-mono text-meta font-semibold">
+          mobileBreakpoint
+        </code>
+        <ButtonToggle
+          label="mobileBreakpoint"
+          density="compact"
+          mandatory
+          value={[breakpoint]}
+          onValueChange={([proximo]) => proximo && setBreakpoint(proximo as KitBreakpoint)}
+          items={(["md", "lg", "xl"] as const).map((value) => ({ value, label: value }))}
+        />
+      </div>
+      <div className="min-h-0 flex-1">
+        <AppDeExemplo inicial="/entregas">
+          {(caminho) => (
+            <AppShell
+              mobileBreakpoint={breakpoint}
+              nav={navegacao}
+              appBar={<AppBar brand={<Marca />} actions={<AcoesDaBarra />} />}
+              start={<Drawer footer={<Conta />} />}
+              // Só aparece abaixo do `mobileBreakpoint`, com os links `mobile: true`.
+              mobileNav={<BottomNav />}
+            >
+              <Tela caminho={caminho} />
+            </AppShell>
+          )}
+        </AppDeExemplo>
+      </div>
+    </div>
+  );
+}
+```
+
+```tsx title="loja.tsx"
+import {
+  Button,
+  Chip,
+  KitProvider,
+  Page,
+  type LinkRenderer,
+  type NavConfig,
+} from "@geminexus/reactify";
+import {
+  BellIcon,
+  BoxesIcon,
+  FileTextIcon,
+  HouseIcon,
+  PackageIcon,
+  StoreIcon,
+  TruckIcon,
+  UsersIcon,
+} from "lucide-react";
+import { useCallback, useState, type ReactNode } from "react";
+
+// A navegação do app, uma vez só: a Drawer e a BottomNav leem a mesma config.
+export const navegacao: NavConfig = [
+  {
+    id: "loja",
+    items: [
+      {
+        id: "inicio",
+        label: "Início",
+        icon: <HouseIcon aria-hidden />,
+        href: "/inicio",
+        mobile: true,
+      },
+      {
+        id: "pedidos",
+        label: "Pedidos",
+        icon: <PackageIcon aria-hidden />,
+        href: "/pedidos",
+        badge: 3,
+        mobile: true,
+      },
+      {
+        id: "clientes",
+        label: "Clientes",
+        icon: <UsersIcon aria-hidden />,
+        href: "/clientes",
+        mobile: true,
+      },
+      {
+        id: "entregas",
+        label: "Entregas",
+        icon: <TruckIcon aria-hidden />,
+        href: "/entregas",
+        mobile: true,
+      },
+      { id: "estoque", label: "Estoque", icon: <BoxesIcon aria-hidden />, href: "/estoque" },
+      { id: "faturas", label: "Faturas", icon: <FileTextIcon aria-hidden />, href: "/faturas" },
+    ],
+  },
+];
+
+/** A marca da loja; `compacta` deixa só o símbolo (o rail recolhido). */
+export function Marca({ compacta = false }: { compacta?: boolean }) {
+  return (
+    <span className="flex items-center gap-2 text-ui font-semibold text-foreground">
+      <StoreIcon aria-hidden className="size-5 shrink-0 text-primary" />
+      {compacta ? <span className="sr-only">Loja Aurora</span> : "Loja Aurora"}
+    </span>
+  );
+}
+
+/** Quem está logado: as iniciais e, aberta, o nome e o cargo. */
+export function Conta({ compacta = false }: { compacta?: boolean }) {
+  return (
+    <span className="flex min-w-0 items-center gap-2">
+      <span
+        aria-hidden
+        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-meta font-semibold text-secondary-foreground"
+      >
+        MA
+      </span>
+      <span className={compacta ? "sr-only" : "flex min-w-0 flex-col"}>
+        <span className="break-words text-ui text-foreground">Marina Alves</span>
+        <span className="break-words text-meta text-muted-foreground">Gerente</span>
+      </span>
+    </span>
+  );
+}
+
+/** As ações da barra do topo: os avisos e as iniciais de quem está logado. */
+export function AcoesDaBarra() {
+  return (
+    <>
+      <Button variant="text" size="icon" aria-label="Avisos">
+        <BellIcon aria-hidden />
+      </Button>
+      <span
+        role="img"
+        aria-label="Marina Alves"
+        className="flex size-8 items-center justify-center rounded-full bg-secondary text-meta font-semibold text-secondary-foreground"
+      >
+        MA
+      </span>
+    </>
+  );
+}
+
+/**
+ * O app de exemplo: no app de verdade, o caminho e a navegação vêm do router;
+ * aqui, um estado faz o papel dele e o `KitProvider` marca o item ativo pelo
+ * `currentPath`.
+ */
+export function AppDeExemplo({
+  inicial = "/pedidos",
+  children,
+}: {
+  inicial?: string;
+  children: (caminho: string) => ReactNode;
+}) {
+  const [caminho, setCaminho] = useState(inicial);
+  // Estável: um `linkRenderer` novo a cada render redesenharia tudo que lê o kit.
+  const linkRenderer = useCallback<LinkRenderer>(
+    (href, conteudo, props) => (
+      <a
+        href={href}
+        {...props}
+        onClick={(event) => {
+          // O clique do kit (fechar a drawer temporária) roda antes.
+          props.onClick?.(event);
+          event.preventDefault();
+          setCaminho(href);
+        }}
+      >
+        {conteudo}
+      </a>
+    ),
+    [],
+  );
+  return (
+    <KitProvider currentPath={caminho} linkRenderer={linkRenderer}>
+      {children(caminho)}
+    </KitProvider>
+  );
+}
+
+interface Linha {
+  id: string;
+  titulo: string;
+  detalhe: string;
+  valor?: string;
+  status?: { texto: string; cor: "warning" | "progress" | "success" | "info" };
+}
+
+const telas: Record<string, { titulo: string; resumo: string; linhas: Linha[] }> = {
+  "/inicio": {
+    titulo: "Início",
+    resumo: "Quarta, 9 de dezembro · loja Centro",
+    linhas: [
+      { id: "a", titulo: "Pedidos para aprovar", detalhe: "Desde ontem às 18h", valor: "3" },
+      { id: "b", titulo: "Entregas na rua", detalhe: "4 rotas saíram às 8h30", valor: "17" },
+      { id: "c", titulo: "Produtos abaixo do mínimo", detalhe: "Reposição sugerida", valor: "6" },
+    ],
+  },
+  "/pedidos": {
+    titulo: "Pedidos",
+    resumo: "128 pedidos · 3 aguardando pagamento",
+    linhas: [
+      {
+        id: "4821",
+        titulo: "Mercado Bom Preço",
+        detalhe: "#4821 · entrega 12/12",
+        valor: "R$ 1.249,90",
+        status: { texto: "Aguardando pagamento", cor: "warning" },
+      },
+      {
+        id: "4820",
+        titulo: "Padaria Trigo Fino",
+        detalhe: "#4820 · entrega 11/12",
+        valor: "R$ 386,00",
+        status: { texto: "Em separação", cor: "progress" },
+      },
+      {
+        id: "4819",
+        titulo: "Café Serra Azul",
+        detalhe: "#4819 · entrega 10/12",
+        valor: "R$ 2.180,50",
+        status: { texto: "Entregue", cor: "success" },
+      },
+      {
+        id: "4818",
+        titulo: "Empório Vila Rica",
+        detalhe: "#4818 · entrega 10/12",
+        valor: "R$ 714,20",
+        status: { texto: "Entregue", cor: "success" },
+      },
+    ],
+  },
+  "/clientes": {
+    titulo: "Clientes",
+    resumo: "864 clientes · 12 novos no mês",
+    linhas: [
+      {
+        id: "a",
+        titulo: "Mercado Bom Preço Ltda.",
+        detalhe: "Belo Horizonte",
+        valor: "142 pedidos",
+      },
+      { id: "b", titulo: "Padaria Trigo Fino", detalhe: "Contagem", valor: "87 pedidos" },
+      { id: "c", titulo: "Café Serra Azul", detalhe: "Nova Lima", valor: "63 pedidos" },
+    ],
+  },
+  "/entregas": {
+    titulo: "Entregas",
+    resumo: "9 rotas hoje · 2 atrasadas",
+    linhas: [
+      {
+        id: "a",
+        titulo: "Rota Centro",
+        detalhe: "5 paradas · saída 08:30",
+        status: { texto: "Em rota", cor: "progress" },
+      },
+      {
+        id: "b",
+        titulo: "Rota Savassi",
+        detalhe: "4 paradas · saída 09:00",
+        status: { texto: "Atrasada", cor: "warning" },
+      },
+      {
+        id: "c",
+        titulo: "Rota Pampulha",
+        detalhe: "6 paradas · saída 10:15",
+        status: { texto: "Concluída", cor: "success" },
+      },
+    ],
+  },
+  "/estoque": {
+    titulo: "Estoque",
+    resumo: "412 produtos · 6 abaixo do mínimo",
+    linhas: [
+      {
+        id: "a",
+        titulo: "Café torrado em grãos 1 kg",
+        detalhe: "CAF-1KG",
+        valor: "18 un.",
+        status: { texto: "Abaixo do mínimo", cor: "warning" },
+      },
+      { id: "b", titulo: "Açúcar cristal 5 kg", detalhe: "ACU-5KG", valor: "240 un." },
+      { id: "c", titulo: "Farinha de trigo 1 kg", detalhe: "FAR-1KG", valor: "96 un." },
+    ],
+  },
+  "/faturas": {
+    titulo: "Faturas",
+    resumo: "Dezembro · 2 vencem esta semana",
+    linhas: [
+      {
+        id: "a",
+        titulo: "Fatura 2026-118",
+        detalhe: "Mercado Bom Preço · vence 12/12",
+        valor: "R$ 4.380,00",
+        status: { texto: "Em aberto", cor: "info" },
+      },
+      {
+        id: "b",
+        titulo: "Fatura 2026-117",
+        detalhe: "Café Serra Azul · paga 05/12",
+        valor: "R$ 2.180,50",
+        status: { texto: "Paga", cor: "success" },
+      },
+    ],
+  },
+};
+
+/** A página aberta: o título, o resumo e as linhas da rota. */
+export function Tela({ caminho }: { caminho: string }) {
+  const tela = telas[caminho] ?? telas["/pedidos"];
+  return (
+    <Page title={tela.titulo} description={tela.resumo}>
+      <ul className="m-0 flex list-none flex-col divide-y divide-border rounded-lg border border-border bg-card p-0">
+        {tela.linhas.map((linha) => (
+          <li key={linha.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
+            {/* `basis-44`: sem espaço, o selo e o valor descem para a linha de baixo. */}
+            <span className="flex min-w-0 flex-1 basis-44 flex-col">
+              <span className="break-words text-body text-foreground">{linha.titulo}</span>
+              <span className="text-meta text-muted-foreground tabular-nums">{linha.detalhe}</span>
+            </span>
+            {linha.status && (
+              <Chip variant="tonal" color={linha.status.cor} density="compact">
+                {linha.status.texto}
+              </Chip>
+            )}
+            {linha.valor && <span className="text-body tabular-nums">{linha.valor}</span>}
+          </li>
+        ))}
+      </ul>
+    </Page>
+  );
+}
+```
+
+#### Rolagem, restauração e variáveis
+
+O `main` rola; `restoreScroll` (padrão `true`, também no `KitDefaults.AppShell`) faz o voltar e o avançar do navegador devolverem a posição de cada `scrollKey`, e a navegação nova vai ao topo. A troca é sempre instantânea (ignora o `scroll-behavior: smooth`), vale enquanto a casca vive (remontar o `AppShell` por página perde a restauração) e, com o documento rolando no celular, fica com o navegador. A casca publica no `:root` `--shell-top`, `--shell-bottom`, `--shell-left` e `--shell-right` (a app bar, o rodapé preso e a `mobileNav`, no mínimo a área segura do aparelho): use `var(--shell-bottom)` para fugir da `BottomNav` e deixe `scroll-padding` por conta do kit. `useShellGeometry()` (em `helpers`) dá os mesmos números e o `scroller`, o `scrollMode`, o `inShell` e o `scrollToTop()` do botão de voltar ao topo. Com `viewport-fit=cover` no `meta viewport`, a `AppBar`, a `BottomNav`, o link de pular e a `Drawer` temporária respeitam a área segura.
 
 ```tsx title="celular.tsx"
 import {

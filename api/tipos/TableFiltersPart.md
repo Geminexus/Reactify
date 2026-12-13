@@ -8,14 +8,14 @@ import type { TableFiltersPart } from "@geminexus/reactify";
 
 ```ts
 type TableFiltersPart =
-  | "button"
-  | "counter"
-  | "panel"
+  | "chip"
   | "field"
   | "chips"
-  | "chip"
   | "clear"
-  | "toolbar";
+  | "toolbar"
+  | "button"
+  | "counter"
+  | "panel";
 ```
 
 ## Usado em

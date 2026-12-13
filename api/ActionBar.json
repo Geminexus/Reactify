@@ -27,14 +27,12 @@
     {
       "name": "primaryAction",
       "type": "ActionConfig",
-      "resolvedType": "ActionBase & ({ onSelect: () => void; href?: undefined; } | { href: string; onSelect?: (() => void) | undefined; confirm?: undefined; })",
       "description": "A ação principal da área; sempre à vista, no fim da barra (recolhida, logo antes de \"Mais ações\").",
       "required": false
     },
     {
       "name": "actions",
       "type": "ReadonlyArray<ActionConfig>",
-      "resolvedType": "readonly ActionConfig[]",
       "default": "[]",
       "description": "As demais ações, na ordem em que aparecem. Padrão: nenhuma.",
       "required": false
@@ -43,6 +41,19 @@
       "name": "overflowBelow",
       "type": "number | false",
       "description": "Largura, em px, que sobra para as ações (a barra menos o início) abaixo\nda qual só a primária e as ações `overflow: \"never\"` ficam à vista e as\ndemais vão para \"Mais ações\". Acima dela, a barra recolhe ação por ação o\nque não cabe, pela `priority` de cada uma (sem ela, de trás para frente).\nA barra ocupa a largura do contêiner, então recolhe igual num painel\nestreito, num diálogo ou no celular. Padrão: 360. `false` nunca recolhe\npela largura (as `always` e as destrutivas seguem no menu).\nA barra mede a própria largura; num contêiner do tamanho do conteúdo\n(ações num cabeçalho em linha), passe `false`. No `headerActions` do\n`Card`, o `false` já vem por padrão.",
+      "required": false
+    },
+    {
+      "name": "itemProps",
+      "type": "ActionItemPropsFn",
+      "description": "Props do elemento de cada ação (`ActionItemPropsFn`): o botão à vista, a\nprimária e o item de \"Mais ações\". O kit vence no estado; classes somam;\no clique do kit (o `onSelect`, a confirmação) roda antes do seu.\n@example itemProps={(action) => ({ \"data-testid\": `acao-${action.id}` })}",
+      "required": false
+    },
+    {
+      "name": "slotProps",
+      "type": "SlotProps<ActionBarSlotProps>",
+      "resolvedType": "{ primaryButton?: Partial<ActionButtonSlotProps> | undefined; button?: Partial<ActionButtonSlotProps> | undefined; overflowMenu?: Partial<Pick<ActionMenuProps, \"rounded\" | \"className\" | \"classNames\">> | undefined; }",
+      "description": "Props das subpeças do kit (`ActionBarSlotProps`): `primaryButton`,\n`button` e `overflowMenu`. Aceita padrão pelo `KitDefaults` (chave\n`ActionBar`); a instância vence.\n@example <ActionBar primaryAction={send} slotProps={{ primaryButton: { variant: \"tonal\" } }} />",
       "required": false
     },
     {
@@ -64,6 +75,15 @@
   "states": [
     {
       "part": "root",
+      "attr": "data-variant",
+      "values": [
+        "plain",
+        "bar"
+      ],
+      "when": "A superfície em vigor (`variant`)."
+    },
+    {
+      "part": "root",
       "attr": "data-overflow",
       "values": [
         "none",
@@ -78,9 +98,12 @@
   ],
   "types": [
     "ActionBarPart",
+    "ActionBarSlotProps",
     "ActionBarVariant",
     "ActionConfig",
+    "ActionItemPropsFn",
     "ClassNames",
-    "HideValue"
+    "HideValue",
+    "SlotProps"
   ]
 }

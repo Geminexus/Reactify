@@ -1,0 +1,132 @@
+{
+  "name": "DescriptionList",
+  "description": "Pares de rótulo e valor em texto: os dados de um pedido, de um cliente, de\numa fatura. É uma lista de definição (`dl`, `dt`, `dd`): o leitor de tela\nanuncia cada termo com a definição dele.\n\nO layout (`inline` ou `stacked`) e as colunas seguem a largura da própria\nlista, não a da tela: dentro de um cartão estreito ou de um painel, a lista\nse arruma pelo espaço que tem.\n\nPartes (`descriptionListParts`): `list`, `item`, `label`, `value` e `icon`;\na raiz segue no `className`. `className`, `classNames`, `slots`, `layout`,\n`columns` e `density` aceitam padrão pelo `KitDefaults` (chave\n`DescriptionList`).",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "items",
+      "type": "readonly DescriptionListItem[]",
+      "description": "Os pares, na ordem: `{ label, value }`, com `icon`, `fullWidth`, `id` e\n`className` opcionais.",
+      "required": true
+    },
+    {
+      "name": "layout",
+      "type": "Responsive<DescriptionListLayout>",
+      "resolvedType": "DescriptionListLayout | Partial<Record<\"mobile\" | KitBreakpointName, DescriptionListLayout>>",
+      "default": "\"inline\"",
+      "description": "Como cada par se arruma: `inline`, o rótulo à esquerda e o valor à\ndireita, alinhados entre os pares; `stacked`, o rótulo acima do valor.\nAceita valor por breakpoint, da largura da própria lista\n(`{ base: \"stacked\", sm: \"inline\" }`); `mobile` segue a tela.",
+      "required": false,
+      "responsive": true
+    },
+    {
+      "name": "columns",
+      "type": "Responsive<GridColumns>",
+      "resolvedType": "GridColumns | Partial<Record<\"mobile\" | KitBreakpointName, GridColumns>>",
+      "default": "1",
+      "description": "Colunas de pares, de 1 a 4, por breakpoint da largura da própria lista\n(`{ base: 1, md: 2 }`). Um par com `fullWidth` ocupa a linha inteira.",
+      "required": false,
+      "responsive": true
+    },
+    {
+      "name": "density",
+      "type": "Responsive<KitDensity>",
+      "resolvedType": "KitDensity | Partial<Record<\"mobile\" | KitBreakpointName, KitDensity>>",
+      "description": "O respiro de cada par, na escala da linha. Sem ela, segue a densidade da\nsubárvore. Aceita valor por breakpoint, da largura da própria lista.",
+      "required": false,
+      "responsive": true
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "description": "Carregando: o valor de cada par vira esqueleto, numa região que anuncia\n\"Carregando\"; os rótulos ficam. Sem `items`, desenha três pares de esqueleto.",
+      "required": false
+    },
+    {
+      "name": "empty",
+      "type": "ReactNode",
+      "description": "O que mostrar sem pares (`items` vazio), fora do carregando. Padrão: nada.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes extras na raiz (o contêiner da lista).",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<DescriptionListPart>",
+      "resolvedType": "{ label?: string | undefined; list?: string | undefined; value?: string | undefined; icon?: string | undefined; item?: string | undefined; }",
+      "description": "Classes por parte (`descriptionListParts`): `list` (o `dl`, a grade das\ncolunas), `item` (cada par), `label` (o `dt`), `value` (o `dd`) e `icon`\n(o ícone do rótulo). Para um par só, use o `className` do item.",
+      "required": false
+    },
+    {
+      "name": "slots",
+      "type": "Slots<{ label: DescriptionListSlotVars; value: DescriptionListSlotVars; }>",
+      "resolvedType": "{ label?: Slot<DescriptionListSlotVars>; value?: Slot<DescriptionListSlotVars>; }",
+      "description": "Conteúdo do rótulo e do valor de cada par, em nó ou em função com\n`renderDefault`; recebem o `item` e o `index`. O kit mantém o `dt` e o\n`dd` em volta. O `value` não roda com `loading`.\n@example slots={{ value: ({ item }, renderDefault) => item.id === \"total\" ? <strong>{renderDefault()}</strong> : renderDefault() }}",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [],
+  "slots": [
+    "label",
+    "value"
+  ],
+  "slotTypes": {
+    "label": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<DescriptionListSlotVars>",
+    "value": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<DescriptionListSlotVars>"
+  },
+  "parts": [
+    "list",
+    "item",
+    "label",
+    "value",
+    "icon"
+  ],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-layout",
+      "values": [
+        "inline",
+        "stacked"
+      ],
+      "when": "O layout em vigor: o `layout` resolvido pelo breakpoint da largura da própria lista. No servidor e antes da medida, vale o da `base`."
+    },
+    {
+      "part": "root",
+      "attr": "data-loading",
+      "when": "Carregando (`loading`)."
+    },
+    {
+      "part": "root",
+      "attr": "data-empty",
+      "when": "Sem pares (`items` vazio), fora do carregando."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "ClassNames",
+    "DescriptionListItem",
+    "DescriptionListLayout",
+    "DescriptionListPart",
+    "DescriptionListSlotVars",
+    "GridColumns",
+    "HideValue",
+    "KitDensity",
+    "Responsive",
+    "SlotRender",
+    "Slots"
+  ]
+}

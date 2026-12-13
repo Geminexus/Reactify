@@ -10,9 +10,12 @@ import type { AppBarPart } from "@geminexus/reactify";
 type AppBarPart =
   | "title"
   | "content"
+  | "nav"
   | "actions"
   | "menuButton"
   | "brand"
+  | "navItem"
+  | "navMenu"
   | "endButton";
 ```
 

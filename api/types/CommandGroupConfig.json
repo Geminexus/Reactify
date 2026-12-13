@@ -4,7 +4,7 @@
   "kind": "interface",
   "import": "@geminexus/reactify",
   "description": "",
-  "definition": "interface CommandGroupConfig {\n  /** Chave estável do grupo. */\n  id: string;\n  label: string;\n  items: ReadonlyArray<CommandItemConfig>;\n}",
+  "definition": "interface CommandGroupConfig {\n  /** Chave estável do grupo. */\n  id: string;\n  /**\n   * Título do grupo: texto ou nó (ícone, contagem). O grupo não entra na\n   * busca, então o nó não pede `textValue`.\n   */\n  label: ReactNode;\n  items: ReadonlyArray<CommandItemConfig>;\n}",
   "types": [
     "CommandItemConfig"
   ],

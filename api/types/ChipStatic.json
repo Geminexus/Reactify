@@ -1,0 +1,18 @@
+{
+  "id": "ChipStatic",
+  "name": "ChipStatic",
+  "kind": "interface",
+  "internal": true,
+  "description": "Chip estático: superfície sem ação; só o fechar é interativo.",
+  "definition": "interface ChipStatic extends ChipNativeProps<\"span\">, WithoutAnchorProps, WithoutFormProps {\n  /** A raiz: o elemento desenhado, `span`, `button` ou `a` (pela forma do chip). */\n  ref?: Ref<HTMLSpanElement>;\n  /** Estilo da superfície. Padrão: `tonal`. `plain` só vale em chip clicável. */\n  variant?: Exclude<ChipVariant, \"plain\">;\n  onClick?: never;\n  href?: never;\n  selected?: never;\n  disabled?: never;\n  /**\n   * Mostra o botão de fechar, que chama `onClose`. Padrão: `true` quando há\n   * `onClose`; `false` o esconde mesmo com `onClose`.\n   */\n  closable?: boolean;\n  /** Chamado ao clicar no botão de fechar; quem usa remove o chip. Sozinho, já mostra o fechar. */\n  onClose?: () => void;\n  /** Nome acessível do botão de fechar. Padrão: o texto do chip junto do `chipCloseNamed` das mensagens (\"Remover Pedidos atrasados\"); sem texto, o `chipClose` (\"Remover\"). */\n  closeLabel?: string;\n}",
+  "types": [
+    "ChipNativeProps",
+    "ChipVariant",
+    "WithoutAnchorProps",
+    "WithoutFormProps"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "ChipProps"
+  ]
+}

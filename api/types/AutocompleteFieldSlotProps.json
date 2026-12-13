@@ -1,0 +1,25 @@
+{
+  "id": "AutocompleteFieldSlotProps",
+  "name": "AutocompleteFieldSlotProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As subpeças do `autocomplete`, além das da moldura: o `ListItem` da opção\npadrão (sem `renderItem`) e do item \"Criar\", e o `Chip` de cada escolha do\n`multiple`.",
+  "definition": "interface AutocompleteFieldSlotProps extends InputSlotProps {\n  /** O `ListItem` da opção padrão e do \"Criar\": `density`, `className`, `classNames`. */\n  listItem: Pick<ListItemProps, \"density\" | \"className\" | \"classNames\">;\n  /** O `Chip` de cada escolha do `multiple`: `variant`, `color`, `density`, `className`, `classNames`. */\n  chip: Pick<ChipProps, \"color\" | \"density\" | \"className\" | \"classNames\"> & {\n    /** O chip das escolhas fecha: `plain` (sem fundo nem fio) não vale nele. */\n    variant?: Exclude<ChipVariant, \"plain\">;\n  };\n}",
+  "types": [
+    "ChipProps",
+    "ChipVariant",
+    "InputSlotProps",
+    "ListItemProps"
+  ],
+  "usedIn": [
+    {
+      "path": "AutocompleteField",
+      "members": [
+        "slotProps"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

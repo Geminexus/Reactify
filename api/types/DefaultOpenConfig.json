@@ -1,0 +1,13 @@
+{
+  "id": "DefaultOpenConfig",
+  "name": "DefaultOpenConfig",
+  "kind": "interface",
+  "internal": true,
+  "description": "",
+  "definition": "interface DefaultOpenConfig {\n  /**\n   * A lista (no `date`, o calendário) começa aberta ao montar; depois, abre e\n   * fecha como sempre. Não abre com `readonly` nem `disabled`. Padrão `false`.\n   */\n  defaultOpen?: boolean;\n}",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "TableFiltersDialogProps",
+  "name": "TableFiltersDialogProps",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "As props do `Dialog` do painel que o `slotProps.dialog` troca.",
+  "definition": "type TableFiltersDialogProps = Pick<\n  DialogProps,\n  \"size\" | \"mobile\" | \"fullscreen\" | \"className\" | \"classNames\"\n>;",
+  "types": [
+    "DialogProps"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "TableFiltersSlotProps"
+  ]
+}

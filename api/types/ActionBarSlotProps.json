@@ -1,0 +1,23 @@
+{
+  "id": "ActionBarSlotProps",
+  "name": "ActionBarSlotProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As subpeças do kit que a barra desenha, para o `slotProps`. Somam às do kit\n(a primária `flat`, as demais `outlined`, o raio aninhado da `bar`) e\nvencem os padrões do `Button` e do `ActionMenu`.",
+  "definition": "interface ActionBarSlotProps {\n  /** O botão da `primaryAction`: `variant`, `color`, `rounded`, `className`, `classNames`. */\n  primaryButton: ActionButtonSlotProps;\n  /** O botão de cada ação comum à vista: `variant`, `color`, `rounded`, `className`, `classNames`. */\n  button: ActionButtonSlotProps;\n  /** O menu \"Mais ações\": `rounded`, `className` (o botão de reticências) e `classNames`. */\n  overflowMenu: Pick<ActionMenuProps, \"rounded\" | \"className\" | \"classNames\">;\n}",
+  "types": [
+    "ActionButtonSlotProps",
+    "ActionMenuProps"
+  ],
+  "usedIn": [
+    {
+      "path": "ActionBar",
+      "members": [
+        "slotProps"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "ActionBarProps"
+  ]
+}

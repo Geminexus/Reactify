@@ -1,0 +1,161 @@
+{
+  "name": "ScrollIndex",
+  "description": "Índice de rolagem rápida (o A–Z dos contatos) ao lado de uma lista longa,\ncom seções livres (letras, anos, estados). No mouse, uma coluna de rótulos\nclicáveis ao lado da lista; no toque, uma faixa presa à borda direita, de\nsegurar e arrastar (o salto espera o dedo repousar e acontece na hora ao\nsoltar). As duas aparecem enquanto a lista rola e somem com fade um pouco\ndepois de ela parar; o mouse ou o foco na coluna e um toque na faixa as\ntrazem de volta. Enquanto rola, um chip no topo diz a seção à vista. No\nmovimento reduzido, nada de transição.\n\nA lista marca a posição de cada item com `indexPosition(posição)` (no\n`itemProps` da `List`, no `rowProps` da `DataTable`). Com `onJump`, a\nlista carregada sob demanda traz a seção, e o kit a alinha quando chega;\ncom a `List` de rolagem nos dois sentidos (`onStartReached`), a parte de\nantes entra acima sem tirar o item do lugar.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "sections",
+      "type": "ReadonlyArray<ScrollIndexSection>",
+      "resolvedType": "readonly ScrollIndexSection[]",
+      "description": "Onde cada seção começa, em ordem: o rótulo e a posição do primeiro item\n(o `data-index-pos` dele). Sem seções (uma ordem que não é por nome), a\nfaixa e o chip não aparecem.",
+      "required": true
+    },
+    {
+      "name": "labels",
+      "type": "ReadonlyArray<string>",
+      "description": "Os rótulos da faixa, em ordem, inclusive os sem itens (aparecem\napagados). Padrão: os rótulos de `sections`. Para o A–Z completo,\n`AZ_INDEX_LABELS`.",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "Nome acessível da faixa. Padrão: `messages.scrollIndex`.",
+      "required": false
+    },
+    {
+      "name": "layout",
+      "type": "Responsive<ScrollIndexLayout>",
+      "resolvedType": "ScrollIndexLayout | Partial<Record<\"mobile\" | KitBreakpointName, ScrollIndexLayout>>",
+      "default": "{ mobile: \"strip\" }",
+      "description": "A forma da faixa: `column` (coluna ao lado) ou `strip` (faixa na borda\npara arrastar). Aceita valor por breakpoint, resolvido por JS. Padrão:\n`{ mobile: \"strip\" }` (a faixa no celular, a coluna acima dele).",
+      "required": false,
+      "responsive": true
+    },
+    {
+      "name": "inset",
+      "type": "number",
+      "description": "A faixa fixa sobre a lista no topo (uma barra de abas), em px: o item\ndo salto fica logo abaixo dela, e o chip e a coluna também. Padrão: o\ntopo coberto pela casca (`useShellGeometry().insets.top`).",
+      "required": false
+    },
+    {
+      "name": "scrollRoot",
+      "type": "Element | null",
+      "description": "O rolador quando não é o `main` da casca nem a tela (como na `List`).",
+      "required": false
+    },
+    {
+      "name": "hideDelay",
+      "type": "number",
+      "default": "600",
+      "description": "Quanto tempo depois da rolagem parar a faixa e o chip somem, em ms. Padrão: 600.",
+      "required": false
+    },
+    {
+      "name": "dragDelay",
+      "type": "number",
+      "default": "140",
+      "description": "Quanto o dedo repousa num rótulo da `strip` antes do salto, em ms. Padrão: 140.",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "description": "A lista indexada (`List` ou `DataTable`), com os itens marcados por `indexPosition`.",
+      "required": true
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes da raiz (a grade da lista e da coluna).",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<ScrollIndexPart>",
+      "resolvedType": "{ content?: string | undefined; chip?: string | undefined; item?: string | undefined; rail?: string | undefined; }",
+      "description": "Classes por parte (`scrollIndexParts`): `content`, `rail`, `item` e `chip`.",
+      "required": false
+    },
+    {
+      "name": "slots",
+      "type": "ScrollIndexSlots",
+      "resolvedType": "{ chip?: Slot<{ label: string; }>; item?: Slot<{ label: string; present: boolean; active: boolean; }>; }",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [
+    {
+      "name": "onJump",
+      "type": "(label: string, offset: number) => void",
+      "description": "Chamada no salto, com a seção e a posição do primeiro item dela: a lista\ncarregada sob demanda traz os itens da seção (a página dela). O kit leva\no item da posição para logo abaixo da faixa do topo assim que ele é\ndesenhado. Sem ela, os itens já estão todos na lista e o kit só rola."
+    }
+  ],
+  "slots": [
+    "chip",
+    "item"
+  ],
+  "slotTypes": {
+    "chip": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ label: string; }>",
+    "item": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ label: string; present: boolean; active: boolean; }>"
+  },
+  "parts": [
+    "content",
+    "rail",
+    "item",
+    "chip"
+  ],
+  "states": [
+    {
+      "part": "rail",
+      "attr": "data-visible",
+      "when": "A faixa à vista (rolando, arrastando, mouse ou foco)."
+    },
+    {
+      "part": "rail",
+      "attr": "data-dragging",
+      "when": "O dedo arrastando pela faixa (`strip`)."
+    },
+    {
+      "part": "rail",
+      "attr": "data-layout",
+      "when": "A forma em vigor: `column` ou `strip`."
+    },
+    {
+      "part": "item",
+      "attr": "data-active",
+      "when": "A seção no topo da área visível (ou sob o dedo)."
+    },
+    {
+      "part": "item",
+      "attr": "data-disabled",
+      "when": "Rótulo sem itens (sem seção em `sections`)."
+    },
+    {
+      "part": "chip",
+      "attr": "data-visible",
+      "when": "O chip à vista (rolando ou arrastando)."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "ClassNames",
+    "HideValue",
+    "Responsive",
+    "ScrollIndexLayout",
+    "ScrollIndexPart",
+    "ScrollIndexSection",
+    "ScrollIndexSlots",
+    "SlotRender"
+  ]
+}

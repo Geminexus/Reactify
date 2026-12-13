@@ -4,7 +4,7 @@
   "kind": "interface",
   "import": "@geminexus/reactify",
   "description": "O mínimo que o kit lê de uma busca. O resultado do TanStack Query já serve,\nsem adaptador; para outra biblioteca, mapeie estes campos.",
-  "definition": "interface DataStateInput<T> {\n  status: DataStatus;\n  data?: T;\n  /** O erro como veio; o kit só lê `status`/`problem.status` e `detail`/`problem.detail`. */\n  error?: unknown;\n  /** Nova busca em andamento (com ou sem dado em tela). Padrão: `false`. */\n  isFetching?: boolean;\n  /** Sem ele, o erro não oferece \"Tentar de novo\". */\n  refetch?: () => unknown;\n}",
+  "definition": "interface DataStateInput<T> {\n  status: DataStatus;\n  /**\n   * O dado; aceita `undefined` explícito (o `data: T | undefined` do\n   * `useQuery` com `exactOptionalPropertyTypes`).\n   */\n  data?: T | undefined;\n  /** O erro como veio; o kit só lê `status`/`problem.status` e `detail`/`problem.detail`. */\n  error?: unknown;\n  /** Nova busca em andamento (com ou sem dado em tela). Padrão: `false`. */\n  isFetching?: boolean | undefined;\n  /**\n   * O dado em tela é o de antes, mantido enquanto o novo chega (o\n   * `placeholderData: keepPreviousData` do TanStack Query). O conteúdo leva\n   * `data-placeholder`; a marca \"Atualizando\" segue por cima, sem empurrar nada.\n   */\n  isPlaceholderData?: boolean | undefined;\n  /** Sem ele, o erro não oferece \"Tentar de novo\". */\n  refetch?: (() => unknown) | undefined;\n}",
   "types": [
     "DataStatus"
   ],
@@ -28,5 +28,7 @@
       ]
     }
   ],
-  "usedByTypes": []
+  "usedByTypes": [
+    "QueryStateProps"
+  ]
 }

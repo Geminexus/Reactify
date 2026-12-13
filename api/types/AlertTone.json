@@ -10,11 +10,13 @@
     {
       "path": "Alert",
       "members": [
-        "tone"
+        "tone",
+        "slots.icon"
       ]
     }
   ],
   "usedByTypes": [
-    "AlertProps"
+    "AlertProps",
+    "AlertSlotMap"
   ]
 }

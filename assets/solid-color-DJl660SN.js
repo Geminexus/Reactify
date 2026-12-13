@@ -1,0 +1,1 @@
+import{n as e}from"./vocabulary-C-4J8BqR.js";var t={primary:`var(--primary)`,neutral:`var(--foreground)`,info:`var(--state-info-solid)`,progress:`var(--state-progress-solid)`,success:`var(--state-success-solid)`,warning:`var(--state-warning-solid)`,danger:`var(--state-danger-solid)`,destructive:`var(--destructive)`};function n(n){return e(n)?t[n]:n}export{n as t};

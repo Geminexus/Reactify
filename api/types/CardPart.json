@@ -4,7 +4,7 @@
   "kind": "type",
   "import": "@geminexus/reactify",
   "description": "",
-  "definition": "type CardPart =\n  | \"body\"\n  | \"header\"\n  | \"title\"\n  | \"prependIcon\"\n  | \"actions\"\n  | \"media\"\n  | \"subtitle\"\n  | \"headerActions\"\n  | \"loader\";",
+  "definition": "type CardPart =\n  | \"title\"\n  | \"media\"\n  | \"body\"\n  | \"header\"\n  | \"prependIcon\"\n  | \"actions\"\n  | \"subtitle\"\n  | \"headerActions\"\n  | \"loader\";",
   "types": [],
   "usedIn": [
     {

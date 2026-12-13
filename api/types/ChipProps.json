@@ -1,0 +1,20 @@
+{
+  "id": "ChipProps",
+  "name": "ChipProps",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "As props do Chip, pela forma: estático (`<span>`), botão (`onClick`) ou\nlink (`href`). Cada forma aceita as props nativas e o `ref` do elemento que\ndesenha. As de `<a>` (`target`, `download`, `hrefLang`, `referrerPolicy`)\nsó compilam no link (o `rel` é atributo global no React e vale em todas), e\nas de formulário (`type`, `form`, `formAction`), só no botão. O link\ndesabilitado desenha um `<span>`, que é o que o `ref` recebe nele.",
+  "definition": "type ChipProps = ChipBaseProps & (ChipStatic | ChipButton | ChipLink);",
+  "types": [
+    "ChipBaseProps",
+    "ChipButton",
+    "ChipLink",
+    "ChipStatic"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "AutocompleteFieldSlotProps",
+    "DataTableSlotProps",
+    "TableFiltersSlotProps"
+  ]
+}

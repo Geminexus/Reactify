@@ -2,6 +2,7 @@
 
 Dica ao passar o mouse ou focar. Funciona solta (traz o provider) e,
 dentro do `KitProvider`, usa o provider dele, que agrupa as dicas.
+As props nativas (`id`, `aria-*`, eventos) e a `ref` vão ao balão.
 Na chave `Tooltip` do `KitProvider.defaults` e do `KitDefaults`, `delay` e
 `align` valem como padrão (a instância vence) e `className` e `classNames`
 somam às da instância.
@@ -25,6 +26,8 @@ import { Tooltip } from "@geminexus/reactify";
 | `openOnClick` | `boolean` | `false` | Abre também no clique e no toque, onde não há hover. O `onClick` do elemento continua valendo. Padrão: `false` (o clique fecha a dica). |
 | `className` | `string` | — | Classes extras no balão; vencem as do kit no merge. Cor e estilo vão aqui, com tokens: `bg-primary text-primary-foreground`. |
 | `classNames` | `ClassNames<TooltipPart>` | — | Classes por parte (`tooltipParts`): `arrow`, a seta. Acompanhe a cor do balão: `bg-primary fill-primary`. |
+
+Repassa também as props nativas do elemento.
 
 ## Eventos
 

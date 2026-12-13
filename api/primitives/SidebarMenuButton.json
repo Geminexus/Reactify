@@ -12,7 +12,7 @@
     },
     {
       "name": "tooltip",
-      "type": "string | TooltipPopupProps & { classNames?: Partial<Record<\"arrow\", string>>; } & Pick<TooltipPositionerProps, \"align\" | ... 2 more ... | \"alignOffset\">",
+      "type": "string | TooltipPopupProps & { classNames?: Partial<Record<\"arrow\", string>>; } & Pick<TooltipPositionerProps, \"side\" | ... 3 more ... | \"collisionPadding\">",
       "description": "",
       "required": false
     },

@@ -1,0 +1,18 @@
+{
+  "id": "ImageFallbackVars",
+  "name": "ImageFallbackVars",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As variáveis do `fallback` em forma de função.",
+  "definition": "interface ImageFallbackVars {\n  /** O `alt` da imagem (`\"\"` quando ela é decorativa). */\n  alt: string;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Image",
+      "members": [
+        "fallback"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

@@ -28,8 +28,14 @@ interface LinkRenderProps extends Omit<ComponentProps<"a">, "href" | "children" 
   "data-disabled"?: string;
   "data-loading"?: string;
   "data-selected"?: string;
+  /** Qualquer outro `data-*` do `itemProps` de um item, tipado até o `linkRenderer`. */
+  [key: `data-${string}`]: string | undefined;
 }
 ```
+
+## Usado em
+
+- [Metric](https://geminexus.github.io/Reactify/api/Metric.md): `slotProps`
 
 ## Citado pelos tipos
 

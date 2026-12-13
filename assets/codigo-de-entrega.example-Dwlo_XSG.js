@@ -1,0 +1,1 @@
+import{t as e}from"./otp-field-rvn1Vikm.js";import{n as t}from"./toast-m-3Mj6pQ.js";import{On as n}from"./base-ui-BfAuwm1M.js";var r=n();function i(){return(0,r.jsx)(e,{label:`Código de confirmação da entrega`,length:6,hint:`O cliente recebeu o código por SMS.`,onComplete:e=>{t.success(`Entrega confirmada com o código ${e}`)}})}export{i as default};

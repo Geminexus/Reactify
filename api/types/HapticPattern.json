@@ -1,0 +1,16 @@
+{
+  "id": "HapticPattern",
+  "name": "HapticPattern",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "O que o `haptic` aceita: um nome (do kit ou acrescentado em\n`KitDefaults.Haptics.patterns`) ou a vibração crua (`HapticSequence`).",
+  "definition": "type HapticPattern = HapticName | (string & {}) | HapticSequence;",
+  "types": [
+    "HapticName",
+    "HapticSequence"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "ButtonFeedback"
+  ]
+}

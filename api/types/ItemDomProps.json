@@ -1,0 +1,40 @@
+{
+  "id": "ItemDomProps",
+  "name": "ItemDomProps",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Props do elemento interativo de um item (a aba, o item do menu, o botão da\nbarra), que o `itemProps` de uma peça devolve: eventos, `data-*`, `aria-*`,\n`className` e `style`. O kit vence nos atributos que ele mesmo põe; em toda\npeça, `role`, `tabIndex`, `aria-disabled`, `aria-describedby`, `data-slot`,\n`data-variant` e `data-disabled` nunca vêm do app, e cada peça soma o\nestado dela (`aria-current`, `aria-selected`, os `data-*` dos `States`).\n`className` soma; `style` soma por propriedade, e a do kit vence no\nconflito (a posição e o tamanho que ele calcula). Os eventos encadeiam, o\ndo kit primeiro e o seu depois.",
+  "definition": "type ItemDomProps = Omit<HTMLAttributes<HTMLElement>, \"children\"> & {\n  [key: `data-${string}`]: string | undefined;\n};",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "ButtonToggle",
+      "members": [
+        "itemProps"
+      ]
+    },
+    {
+      "path": "ChipGroup",
+      "members": [
+        "itemProps"
+      ]
+    },
+    {
+      "path": "DataTable",
+      "members": [
+        "rowProps"
+      ]
+    },
+    {
+      "path": "Tabs",
+      "members": [
+        "itemProps"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "ActionItemPropsFn",
+    "BreadcrumbItemPropsFn",
+    "TabsOwnProps"
+  ]
+}

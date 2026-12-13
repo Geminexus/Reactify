@@ -1,0 +1,24 @@
+{
+  "id": "ListMediaFrame",
+  "name": "ListMediaFrame",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "`plate`: placa neutra (borda e fundo), com a via do `accent`. `none`: só o\nconteúdo, com o raio.",
+  "definition": "type ListMediaFrame = \"plate\" | \"none\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "List",
+      "members": [
+        "mediaFrame"
+      ]
+    },
+    {
+      "path": "ListItemMedia",
+      "members": [
+        "frame"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

@@ -8,7 +8,9 @@ import type { CardProps } from "@geminexus/reactify";
 
 ```ts
 interface CardProps
-  extends Omit<ComponentProps<"div">, "title" | "className" | "children">, KitCommonProps {
+  extends
+    Omit<ComponentProps<"section">, "title" | "className" | "children" | "onClick" | "color">,
+    KitCommonProps {
   /**
    * De onde vêm os breakpoints do conteúdo (`hide`, valores por breakpoint).
    * Padrão: segue o escopo de fora (a tela, ou o painel, drawer ou diálogo em
@@ -24,18 +26,42 @@ interface CardProps
   breakpointsOf?: "screen" | "container";
   /**
    * Superfície. `outlined` (padrão): folha com fio. `flat`: folha sem fio,
-   * sobre fundo que já a destaca. `tonal`: fundo de papel batido, sem fio.
-   * `plain`: sem superfície, sem fio e sem padding (seção solta na página).
+   * sobre fundo que já a destaca. `tonal`: fundo de papel batido, sem fio;
+   * dentro dele, o tonal neutro (chip, avatar, selo) sobe um degrau
+   * (`--secondary-raised`, e o hover no `--accent-raised`) para não sumir
+   * no fundo. `solo`: fundo da superfície neutra (`muted`), sem fio; com
+   * `color`, a cor tinge só o texto. `plain`: sem superfície, sem fio e sem padding (seção solta
+   * na página).
    *
    * @default "outlined"
    */
   variant?: CardVariant;
   /**
-   * Nível do título (`2`, `3` ou `4`). Com ele, o `title` vai num heading e a
-   * raiz vira `<section>` nomeada por ele (landmark `region`). Sem ele, a raiz
-   * é um `div` e o título, um `div`.
+   * Cor da superfície: um tom do kit ou uma cor CSS livre, como no `Chip` e
+   * no `Avatar`. No `flat`, o fundo sólido na cor com o texto de contraste
+   * (preto ou branco); no `tonal`, o fundo tingido; no `outlined`, o fio e o
+   * texto na cor; no `plain`, só o texto. Com cor livre, o `tonal` e o
+   * `outlined` não pintam o texto (fica o do cartão, legível nos dois
+   * temas). No `flat` e no `tonal`, o texto de apoio segue o do cartão. Sem
+   * ela, as superfícies neutras do tema. O AA do `flat` e do `plain` com
+   * cor livre fica com quem a passa.
+   *
+   * @example
+   * <Card variant="flat" color="hsl(250 38% 24%)" title="Nº 1 da semana" />
    */
-  headingLevel?: 2 | 3 | 4;
+  color?: KitColor;
+  /**
+   * Alinhamento do conteúdo: `start` (padrão) ou `center` (cabeçalho em
+   * coluna, textos e ações centrados). Sai em `data-align`.
+   */
+  align?: CardAlign;
+  /**
+   * Nível do título (`1` a `6`). Com ele, o `title` vai num heading (`h1`–`h6`)
+   * e a raiz vira `<section>` nomeada por ele (landmark `region`). Sem ele, a
+   * raiz é um `div` e o título, um `div`. Por isso as props nativas e o `ref`
+   * são os de `HTMLElement` (`ComponentProps<"section">`), que servem aos dois.
+   */
+  headingLevel?: HeadingLevel;
   /** Ações alinhadas ao título, no cabeçalho (por exemplo, uma `ActionBar`). */
   headerActions?: ReactNode;
   /**
@@ -99,6 +125,18 @@ interface CardProps
    */
   href?: string;
   /**
+   * Ação do cartão inteiro na mesma tela (abrir o detalhe, escolher): o
+   * título vira um botão que se estica sobre o cartão, como o do `ListItem`
+   * (nome acessível é o título, o único elemento focável). As `actions` e o
+   * `headerActions` ficam acima dele. Exige `title`; com `href` junto, vale o
+   * `href` (aviso em dev). Por isso o `onClick` não chega à raiz: o clique
+   * nativo na raiz vai pelo `onClickCapture`.
+   *
+   * @example
+   * <Card title="Pedido 1042" subtitle="3 itens" onClick={() => abrir("1042")} />
+   */
+  onClick?: () => void;
+  /**
    * Carregando: barra indeterminada no topo do cartão (o `Progress` do kit,
    * anunciada como `messages.loading`) e `aria-busy` na raiz. O conteúdo
    * segue à mostra.
@@ -117,6 +155,14 @@ interface CardProps
    * às do kit e às dos padrões; no conflito, vence a daqui.
    */
   classNames?: ClassNames<CardPart>;
+  /**
+   * Props da subpeça `progress` (`CardSlotProps`), somadas às do cartão: o
+   * tamanho, a cor e as classes da barra do `loading`.
+   *
+   * @example
+   * <Card loading title="Pedido" slotProps={{ progress: { color: "success" } }} />
+   */
+  slotProps?: SlotProps<CardSlotProps>;
   /**
    * Conteúdo das partes, para usar o cartão como esqueleto e trocar uma
    * região: `media`, `header` (o cabeçalho inteiro: ícone, textos e
@@ -142,10 +188,10 @@ interface CardProps
 }
 ```
 
-Tipos do kit citados: [CardLayout](https://geminexus.github.io/Reactify/api/tipos/CardLayout.md), [CardPart](https://geminexus.github.io/Reactify/api/tipos/CardPart.md), [CardVariant](https://geminexus.github.io/Reactify/api/tipos/CardVariant.md), [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [KitCommonProps](https://geminexus.github.io/Reactify/api/tipos/KitCommonProps.md), [KitDefaults](https://geminexus.github.io/Reactify/api/tipos/KitDefaults.md), [KitDensity](https://geminexus.github.io/Reactify/api/tipos/KitDensity.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [Slots](https://geminexus.github.io/Reactify/api/tipos/Slots.md).
+Tipos do kit citados: [CardAlign](https://geminexus.github.io/Reactify/api/tipos/CardAlign.md), [CardLayout](https://geminexus.github.io/Reactify/api/tipos/CardLayout.md), [CardPart](https://geminexus.github.io/Reactify/api/tipos/CardPart.md), [CardSlotProps](https://geminexus.github.io/Reactify/api/tipos/CardSlotProps.md), [CardVariant](https://geminexus.github.io/Reactify/api/tipos/CardVariant.md), [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [HeadingLevel](https://geminexus.github.io/Reactify/api/tipos/HeadingLevel.md), [KitColor](https://geminexus.github.io/Reactify/api/tipos/KitColor.md), [KitCommonProps](https://geminexus.github.io/Reactify/api/tipos/KitCommonProps.md), [KitDefaults](https://geminexus.github.io/Reactify/api/tipos/KitDefaults.md), [KitDensity](https://geminexus.github.io/Reactify/api/tipos/KitDensity.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md), [Slots](https://geminexus.github.io/Reactify/api/tipos/Slots.md).
 
 ## Citado pelos tipos
 
-[TableFiltersProps](https://geminexus.github.io/Reactify/api/tipos/TableFiltersProps.md)
+[FormBuilderSlotProps](https://geminexus.github.io/Reactify/api/tipos/FormBuilderSlotProps.md), [TableFiltersProps](https://geminexus.github.io/Reactify/api/tipos/TableFiltersProps.md), [TableFiltersSlotProps](https://geminexus.github.io/Reactify/api/tipos/TableFiltersSlotProps.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/CardProps.json](https://geminexus.github.io/Reactify/api/types/CardProps.json).

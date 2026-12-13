@@ -1,0 +1,14 @@
+{
+  "id": "FieldOptionGroup",
+  "name": "FieldOptionGroup",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Cabeçalho de grupo em nó (ícone, selo, ênfase): o `label` desenha e o\n`textValue` é o nome do grupo para o leitor de tela e a chave que junta as\nopções (as do mesmo `textValue` ficam no mesmo grupo). Declare uma vez e\nrepita o objeto nas opções.",
+  "definition": "interface FieldOptionGroup {\n  label: ReactNode;\n  textValue: string;\n}",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "FieldOption",
+    "SearchItem"
+  ]
+}

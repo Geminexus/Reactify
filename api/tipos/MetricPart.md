@@ -7,7 +7,7 @@ import type { MetricPart } from "@geminexus/reactify";
 ## Definição
 
 ```ts
-type MetricPart = "label" | "icon" | "value" | "trend";
+type MetricPart = "label" | "value" | "icon" | "trend" | "chevron";
 ```
 
 ## Usado em

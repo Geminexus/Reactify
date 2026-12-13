@@ -1,0 +1,1 @@
+var e=`font-[family-name:var(--text-code--font-family,var(--font-mono))]`,t=`font-[family-name:var(--text-label--font-family,var(--font-sans))]`,n=`text-[length:inherit] leading-[inherit]`;export{n,t as r,e as t};

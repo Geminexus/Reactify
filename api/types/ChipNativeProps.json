@@ -1,0 +1,18 @@
+{
+  "id": "ChipNativeProps",
+  "name": "ChipNativeProps",
+  "kind": "type",
+  "internal": true,
+  "description": "",
+  "definition": "type ChipNativeProps<T extends \"span\" | \"button\" | \"a\"> = { [P in Exclude<keyof ComponentProps<T>, \"children\" | \"color\" | \"onClick\" | \"ref\" | \"disabled\" | \"href\" | keyof WithoutAnchorProps | keyof WithoutFormProps>]: ComponentProps<T>[P]; };",
+  "types": [
+    "WithoutAnchorProps",
+    "WithoutFormProps"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "ChipButton",
+    "ChipLink",
+    "ChipStatic"
+  ]
+}

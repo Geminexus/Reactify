@@ -1,12 +1,18 @@
 {
   "name": "Progress",
-  "description": "Progresso de uma tarefa longa: barra (`linear`) ou anel (`circular`), com\nou sem valor conhecido. O rótulo é o nome acessível (visível, ou só para\nleitor de tela com `hideLabel`); `aria-valuenow` acompanha o valor.\n\n`type`, `size` e `color` aceitam padrão pelo `KitProvider` e pelo `KitDefaults`\n(chave `Progress`).\n\nPartes (`progressParts`): `label`, `track`, `indicator` e `value`.\n`className` é a raiz; `className` e `classNames` somam aos dos padrões.",
+  "description": "Progresso de uma tarefa longa: barra (`linear`) ou anel (`circular`), com\nou sem valor conhecido. O rótulo é o nome acessível (visível, ou só para\nleitor de tela com `hideLabel`); `aria-valuenow` acompanha o valor.\n\n`type`, `size` e `color` aceitam padrão pelo `KitProvider` e pelo `KitDefaults`\n(chave `Progress`).\n\nPartes (`progressParts`): `label`, `track`, `indicator` e `value`.\n`className` é a raiz; `className` e `classNames` somam aos dos padrões.\nAs props nativas de `div` e a `ref` chegam à raiz; estados em `progressStates`.",
   "import": "@geminexus/reactify",
   "props": [
     {
       "name": "label",
+      "type": "ReactNode",
+      "description": "O que está andando (\"Importando pedidos\"); é o nome acessível. Sem ele, o\nnome é `messages.loading` (\"Carregando\") e o rótulo fica oculto. Aceita um\nnó (com ênfase, selo); então passe `textValue`, que dá o nome acessível.",
+      "required": false
+    },
+    {
+      "name": "textValue",
       "type": "string",
-      "description": "O que está andando (\"Importando pedidos\"); é o nome acessível. Sem ele, o\nnome é `messages.loading` (\"Carregando\") e o rótulo fica oculto.",
+      "description": "O texto do `label` quando ele não é texto; o nome acessível da barra.",
       "required": false
     },
     {
@@ -59,7 +65,7 @@
     {
       "name": "color",
       "type": "KitColor",
-      "resolvedType": "KitCssColor | \"progress\" | \"success\" | \"primary\" | \"destructive\" | \"neutral\" | \"info\" | \"warning\" | \"danger\"",
+      "resolvedType": "KitCssColor | \"progress\" | \"success\" | \"destructive\" | \"primary\" | \"neutral\" | \"info\" | \"warning\" | \"danger\"",
       "default": "\"progress\"",
       "description": "Cor do traço: um tom do kit ou uma cor CSS livre. Padrão `progress`, o\níndigo de andamento (a primária da marca fica só no botão principal). Todo\ntom passa 3:1 contra o trilho e as superfícies (`warning` usa a cor de\ntexto do tom, mais escura que o amarelo sólido). Com cor livre, o\ncontraste fica com quem passa a cor.",
       "required": false
@@ -94,8 +100,53 @@
     "indicator",
     "value"
   ],
-  "states": [],
-  "inherits": [],
+  "states": [
+    {
+      "part": [
+        "root",
+        "label",
+        "track",
+        "indicator",
+        "value"
+      ],
+      "attr": "data-indeterminate",
+      "when": "Sem `value`: não se sabe quanto falta."
+    },
+    {
+      "part": [
+        "root",
+        "label",
+        "track",
+        "indicator",
+        "value"
+      ],
+      "attr": "data-progressing",
+      "when": "Com `value` abaixo de `max`."
+    },
+    {
+      "part": [
+        "root",
+        "label",
+        "track",
+        "indicator",
+        "value"
+      ],
+      "attr": "data-complete",
+      "when": "`value` chegou a `max`."
+    },
+    {
+      "part": "root",
+      "attr": "data-type",
+      "values": [
+        "linear",
+        "circular"
+      ],
+      "when": "A forma em vigor (`type`): barra ou anel."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
   "types": [
     "ClassNames",
     "HideValue",

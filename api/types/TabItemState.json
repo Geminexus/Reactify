@@ -1,0 +1,20 @@
+{
+  "id": "TabItemState",
+  "name": "TabItemState",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O estado de uma aba que o `itemProps` recebe.",
+  "definition": "interface TabItemState {\n  /** É a aba ativa. */\n  active: boolean;\n  /** Desabilitada (`disabled`, com ou sem motivo). */\n  disabled: boolean;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Tabs",
+      "members": [
+        "itemProps"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "TabsOwnProps"
+  ]
+}

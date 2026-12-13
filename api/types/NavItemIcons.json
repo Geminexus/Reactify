@@ -1,0 +1,15 @@
+{
+  "id": "NavItemIcons",
+  "name": "NavItemIcons",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Os ícones do item de primeiro nível, por estado e por plataforma. A escolha\né do kit (`navItemIcon`), igual em todas as peças:\n\n- lista da `Drawer`, rail, flyout e `AppBar`: `activeIcon ?? icon` no item\n  ativo, `icon` no resto;\n- `BottomNav`: inativo, `mobileIcon ?? icon`; ativo,\n  `mobileActiveIcon ?? activeIcon ?? mobileIcon ?? icon`, nessa ordem.\n\nCom `activeIcon: false` na peça (ou na chave `NavList`, `Drawer` ou\n`BottomNav` dos padrões), o ativo mantém o ícone do inativo.",
+  "definition": "interface NavItemIcons {\n  /** Ícone do item. Sem ele, a lista aberta mostra só o rótulo e o rail, a inicial. */\n  icon?: ReactNode;\n  /**\n   * Ícone do item ativo (a página aberta, ou o grupo que a contém), como a\n   * versão preenchida do `icon`. Vale em todos os modos; sem ele, o ativo usa\n   * o `icon`.\n   */\n  activeIcon?: ReactNode;\n  /**\n   * Ícone na barra do celular (`BottomNav`), par do `shortLabel`. Sem ele, a\n   * barra usa o `icon`.\n   */\n  mobileIcon?: ReactNode;\n  /**\n   * Ícone do item ativo na `BottomNav`. Sem ele, vale o `activeIcon`, depois\n   * o `mobileIcon` e por fim o `icon`.\n   */\n  mobileActiveIcon?: ReactNode;\n}",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "NavAction",
+    "NavGroup",
+    "NavLink"
+  ]
+}

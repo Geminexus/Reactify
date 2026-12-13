@@ -1,0 +1,21 @@
+{
+  "id": "ErrorKind",
+  "name": "ErrorKind",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "O tipo da falha, que decide título, dica, ícone e \"Tentar de novo\" do erro\nmostrado ao usuário (`QueryState`).",
+  "definition": "type ErrorKind =\n  /** Sem status e sem conexão (`navigator.onLine === false`). */\n  | \"offline\"\n  /** Sem status, falha de rede (`TypeError` do fetch, `code: \"ERR_NETWORK\"`, status 0). */\n  | \"network\"\n  /** Falha do servidor (5xx). */\n  | \"server\"\n  /** Sessão ausente ou expirada (401). */\n  | \"unauthorized\"\n  /** Sem permissão (403). */\n  | \"forbidden\"\n  /** Item ou endereço inexistente (404). */\n  | \"notFound\"\n  /** O resto: outros 4xx e erro sem forma conhecida. */\n  | \"unknown\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "QueryState",
+      "members": [
+        "slots.error"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "ErrorInfo",
+    "QueryStateSlots"
+  ]
+}

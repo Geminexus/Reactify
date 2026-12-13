@@ -7,7 +7,15 @@ import type { TabsPart } from "@geminexus/reactify";
 ## Definição
 
 ```ts
-type TabsPart = "panel" | "list" | "tab" | "count" | "scrollButton";
+type TabsPart =
+  | "indicator"
+  | "panel"
+  | "list"
+  | "tab"
+  | "end"
+  | "count"
+  | "scrollButton"
+  | "listFrame";
 ```
 
 ## Usado em
@@ -16,6 +24,6 @@ type TabsPart = "panel" | "list" | "tab" | "count" | "scrollButton";
 
 ## Citado pelos tipos
 
-[TabsProps](https://geminexus.github.io/Reactify/api/tipos/TabsProps.md)
+[TabsOwnProps](https://geminexus.github.io/Reactify/api/tipos/TabsOwnProps.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/TabsPart.json](https://geminexus.github.io/Reactify/api/types/TabsPart.json).

@@ -1,0 +1,15 @@
+{
+  "id": "PopoverProps",
+  "name": "PopoverProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As props do `Popover`: as próprias e as nativas de `div`, que vão ao painel\n(a raiz, em portal), com a `ref`.",
+  "definition": "interface PopoverProps\n  extends Omit<ComponentPropsWithRef<\"div\">, keyof PopoverOwnProps | \"children\">, PopoverOwnProps {}",
+  "types": [
+    "PopoverOwnProps"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "FieldSlotProps"
+  ]
+}

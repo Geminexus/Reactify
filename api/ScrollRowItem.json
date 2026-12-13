@@ -1,0 +1,36 @@
+{
+  "name": "ScrollRowItem",
+  "description": "Um item da `ScrollRow` com valor e estado. Ponha-o como **filho direto** da\nfileira: ela o desenha como o `li` (a parte `item`), com as props nativas,\no `data-selected` e o estado para o conteúdo em função. Marcar é explícito,\npelo `select()`: o clique no item não marca sozinho, e um botão secundário\ndentro do card não marca. O estado anunciado é do controle de dentro\n(`selected` no `Chip`, `aria-current` no link).",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "value",
+      "type": "string",
+      "description": "Valor do item na seleção. Único na fileira.",
+      "required": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean | string",
+      "description": "Não se marca; `string` é o motivo, repassado ao conteúdo: o `Button` ou o\n`Chip` de dentro o mostra com `disabled={disabled}`. `true` também tira o item das\nsetas do teclado; com motivo, ele fica.",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode | ((state: ScrollRowItemState) => ReactNode)",
+      "resolvedType": "((state: ScrollRowItemState) => ReactNode) | string | boolean | number | bigint | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | null",
+      "description": "O conteúdo, ou uma função do estado (`selected`, `select`, `disabled`, `reveal`).",
+      "required": true
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "ScrollRowItemState"
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "name": "Dialog",
-  "description": "Diálogo modal com título, descrição, corpo que rola e rodapé de ações.\n\nAbre pelo `trigger` sem estado no app (não controlado; `defaultOpen` começa\naberto) ou pelo par `open`/`onOpenChange` (controlado). `children` e\n`actions` em função recebem `{ close }`, que fecha sem passar pelo\n`confirmOnClose`. Com `onSubmit`, corpo e rodapé viram um `<form>`. Tela\ncheia e rodapé do sheet respeitam a área segura do aparelho.\n\nNo celular (abaixo de `md`) vira bottom sheet com alça (`mobile=\"sheet\"`, o\npadrão): arrastar a alça para cima maximiza; para baixo volta ao compacto\n(se maximizado) ou fecha; tocar nela (ou Enter/Espaço) alterna maximizar.\n`fullscreen` ocupa a tela inteira em qualquer tamanho, ou só no celular com\n`\"mobile\"`; em tela cheia não há sheet.\n\nO `hide` e os valores por breakpoint do corpo e do rodapé seguem a tela;\ncom `breakpointsOf=\"container\"`, a largura da caixa (ou do sheet), como o\n`Card`. A caixa abre em portal: não herda o contêiner do painel de onde foi\naberta. O Dialog não tem `hide`: ele é\naberto e fechado, não escondido. O `size` aceita valor por breakpoint\n(`dialogResponsiveProps`), sempre pela tela.\n\nO modo é decidido uma vez, ao abrir (lido do store de breakpoints da tela na\nhora, sem quadro extra), e fica até a próxima abertura: girar a tela ou redimensionar\ncom o diálogo aberto não troca a forma, então o que a pessoa digitou não se\nperde. O gesto \"voltar\" do sistema (`close-watcher`, o voltar do Android)\nsegue o `persistent` e o `confirmOnClose` como o Esc; só a rota e o\nhistórico do navegador são da tela, porque o kit não conhece o router.\n\nPartes (`dialogParts`): `backdrop` (o fundo), `header`, `title`,\n`description`, `body` (o corpo que rola), `footer` (o rodapé das ações),\n`close` (o X, que vence o `className` dos padrões do `Button`) e `handle`\n(a alça do sheet). O popup segue no `className`. Na chave `Dialog` do\n`KitProvider.defaults` e do `KitDefaults`, `size`, `mobile`, `fullscreen` e\n`closable` valem quando a instância não os passa, e `className` e `classNames` somam\nàs da instância; valem também no `FormDialog` e nas confirmações do kit\n(o `confirm()` e o \"Descartar alterações?\"), que são diálogos do kit.\n\nO \"Descartar alterações?\" é a `Confirmation` do kit (`kind=\"discard\"`):\ntexto, ícone e botões se customizam pela chave `Confirmation` dos padrões.\nPara customizá-lo só num diálogo, envolva esse `Dialog` num `KitDefaults`\ncom a chave `Confirmation`; o Dialog não tem prop para isso.",
+  "description": "Diálogo modal com título, descrição, corpo que rola e rodapé de ações.\n\nAbre pelo `trigger` sem estado no app (não controlado; `defaultOpen` começa\naberto) ou pelo par `open`/`onOpenChange` (controlado). `children` e\n`actions` em função recebem `{ close }`, que fecha sem passar pelo\n`confirmOnClose`. Com `onSubmit`, corpo e rodapé viram um `<form>`. Tela\ncheia e rodapé do sheet respeitam a área segura do aparelho.\n\nNo celular (abaixo de `md`) vira bottom sheet com alça (`mobile=\"sheet\"`, o\npadrão): arrastar a alça para cima maximiza; para baixo fecha. Maximizado,\ndescer encolhe até a altura compacta (do conteúdo ou da `DialogFold`) e\ndepois desliza: soltar abaixo dela (ou num arremesso para baixo) fecha num\ngesto só, acima dela volta ao compacto. Tocar na alça (ou Enter/Espaço)\nalterna maximizar.\n`fullscreen` ocupa a tela inteira em qualquer tamanho, ou só no celular com\n`\"mobile\"`; em tela cheia não há sheet.\n\nO `hide` e os valores por breakpoint do corpo e do rodapé seguem a tela;\ncom `breakpointsOf=\"container\"`, a largura da caixa (ou do sheet), como o\n`Card`. A caixa abre em portal: não herda o contêiner do painel de onde foi\naberta. O Dialog não tem `hide`: ele é\naberto e fechado, não escondido. O `size` aceita valor por breakpoint\n(`dialogResponsiveProps`), sempre pela tela; o `closable`, pela tela ou, com\n`breakpointsOf=\"container\"`, pela caixa.\n\nO modo é decidido uma vez, ao abrir (lido do store de breakpoints da tela na\nhora, sem quadro extra), e fica até a próxima abertura: girar a tela ou redimensionar\ncom o diálogo aberto não troca a forma, então o que a pessoa digitou não se\nperde. O gesto \"voltar\" do sistema (`close-watcher`, o voltar do Android)\nsegue o `persistent` e o `confirmOnClose` como o Esc; só a rota e o\nhistórico do navegador são da tela, porque o kit não conhece o router.\n\nPartes (`dialogParts`): `backdrop` (o fundo), `header`, `title`,\n`description`, `body` (o corpo que rola), `footer` (o rodapé das ações),\n`close` (o X, que vence o `className` dos padrões do `Button`) e `handle`\n(a alça do sheet). O popup segue no `className`. Na chave `Dialog` do\n`KitProvider.defaults` e do `KitDefaults`, `size`, `mobile`, `fullscreen` e\n`closable` valem quando a instância não os passa, e `className` e `classNames` somam\nàs da instância; valem também no `FormDialog` e nas confirmações do kit\n(o `confirm()` e o \"Descartar alterações?\"), que são diálogos do kit.\n\nO \"Descartar alterações?\" é a `Confirmation` do kit (`kind=\"discard\"`):\ntexto, ícone e botões se customizam pela chave `Confirmation` dos padrões.\nPara customizá-lo só num diálogo, envolva esse `Dialog` num `KitDefaults`\ncom a chave `Confirmation`; o Dialog não tem prop para isso.",
   "import": "@geminexus/reactify",
   "props": [
     {
@@ -41,6 +41,13 @@
       "required": false
     },
     {
+      "name": "headingLevel",
+      "type": "HeadingLevel",
+      "resolvedType": "1 | 2 | 3 | 4 | 5 | 6",
+      "description": "Nível do título (`h1`…`h6`), para o diálogo seguir a hierarquia da página.\nSem ele, o título é `h2`.",
+      "required": false
+    },
+    {
       "name": "children",
       "type": "DialogContent",
       "resolvedType": "((controls: DialogControls) => ReactNode) | string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | null",
@@ -56,9 +63,39 @@
     },
     {
       "name": "closable",
-      "type": "boolean",
+      "type": "Responsive<boolean>",
+      "resolvedType": "boolean | Partial<Record<\"mobile\" | KitBreakpointName, boolean>>",
       "default": "true",
-      "description": "Mostra o X (Fechar) no canto. Padrão `true`. Com `false`, o diálogo fecha\npelas `actions`, Esc, clique fora e o gesto (esses, só sem `persistent`).",
+      "description": "Mostra o X (Fechar) no canto. Padrão `true`. Com `false`, o diálogo fecha\npelas `actions`, Esc, clique fora e o gesto (esses, só sem `persistent`):\no `closable` só controla o X. Aceita valor por breakpoint, resolvido por\nCSS (o X fica montado e some, e o respiro do cabeçalho some junto), pela\ntela ou, com `breakpointsOf=\"container\"`, pela caixa; o `mobile` segue a\ntela.\n@example <Dialog closable={{ mobile: false }} title=\"Renomear projeto\">…</Dialog> // sem o X no celular",
+      "required": false,
+      "responsive": true
+    },
+    {
+      "name": "titleHidden",
+      "type": "Responsive<boolean>",
+      "resolvedType": "boolean | Partial<Record<\"mobile\" | KitBreakpointName, boolean>>",
+      "default": "false",
+      "description": "Deixa o título só para o leitor de tela: continua dando nome ao diálogo,\nmas não aparece. Aceita valor por breakpoint, resolvido por CSS, como o\n`closable` (`{ mobile: true }`: escondido só no celular, onde a alça do\nsheet já basta). Sem descrição nem `slots.header`, o cabeçalho some junto\nonde o título some, e o corpo sobe até a alça (ou até o topo da caixa);\ncom o X à vista, ele fica no canto, sobre o topo do corpo. Padrão `false`.\n@example <Dialog title=\"Detalhes do pedido\" titleHidden={{ mobile: true }}>…</Dialog>",
+      "required": false,
+      "responsive": true
+    },
+    {
+      "name": "maximized",
+      "type": "boolean",
+      "description": "No sheet do celular, se ele ocupa a tela inteira (o que a alça alterna).\nControlado com `onMaximizedChange`; sem ele, estado interno, que volta ao\n`defaultMaximized` a cada abertura. Na caixa, não vale. O conteúdo lê e\nmuda o mesmo estado por `useDialogControls()` (ou pelo `children` em\nfunção).",
+      "required": false
+    },
+    {
+      "name": "defaultMaximized",
+      "type": "boolean",
+      "default": "false",
+      "description": "O `maximized` de cada abertura sem controle. Padrão `false` (a altura do conteúdo).",
+      "required": false
+    },
+    {
+      "name": "background",
+      "type": "ReactNode",
+      "description": "Fundo atrás do painel inteiro (alça, cabeçalho, corpo e rodapé), no\nformato dele: segue o raio da caixa e o do sheet (reto quando maximizado),\nfica parado enquanto o corpo rola e não recebe toque. Para a capa borrada\nde um item, um degradê da marca, uma textura. A camada é a parte\n`background` (`classNames.background`); o conteúdo dela ocupa a camada\ninteira (posicione dentro dela, como um `absolute` no topo).\n@example <Dialog title=\"Pedido 1042\" background={<div className=\"h-full bg-linear-to-b from-primary/30 to-transparent\" />}>…</Dialog>",
       "required": false
     },
     {
@@ -71,7 +108,7 @@
     {
       "name": "size",
       "type": "Responsive<DialogSize>",
-      "resolvedType": "DialogSize | Partial<Record<KitBreakpointName | \"mobile\", DialogSize>>",
+      "resolvedType": "DialogSize | Partial<Record<\"mobile\" | KitBreakpointName, DialogSize>>",
       "default": "\"md\"",
       "description": "Largura máxima a partir de `sm`; não vale em tela cheia nem no sheet.\nAceita valor por breakpoint (`{ base: \"md\", lg: \"lg\" }`), sempre pela\ntela: a caixa abre sobre a página, fora de qualquer contêiner (o escopo\nde contêiner do Dialog vale para o conteúdo dela). Resolvido por CSS, sem\nesperar a hidratação.",
       "required": false,
@@ -121,8 +158,15 @@
     {
       "name": "classNames",
       "type": "ClassNames<DialogPart>",
-      "resolvedType": "{ body?: string | undefined; footer?: string | undefined; header?: string | undefined; title?: string | undefined; backdrop?: string | undefined; description?: string | undefined; close?: string | undefined; handle?: string | undefined; }",
-      "description": "Classes por parte (`dialogParts`): `backdrop`, `header`, `title`,\n`description`, `body`, `footer`, `close` e `handle` (só no sheet). A\nparte que não aparece não recebe classe.",
+      "resolvedType": "{ title?: string | undefined; body?: string | undefined; footer?: string | undefined; header?: string | undefined; backdrop?: string | undefined; background?: string | undefined; description?: string | undefined; close?: string | undefined; handle?: string | undefined; }",
+      "description": "Classes por parte (`dialogParts`): `backdrop`, `background` (com o\n`background`), `header`, `title`, `description`, `body`, `footer`,\n`close` e `handle` (só no sheet). A\nparte que não aparece não recebe classe. Os `data-*` de estado estão em\n`dialogStates` (`data-fullscreen`, `data-maximized`, `data-refused`…).",
+      "required": false
+    },
+    {
+      "name": "slots",
+      "type": "Slots<{ header: DialogHeaderSlot; }>",
+      "resolvedType": "{ header?: Slot<DialogHeaderSlot>; }",
+      "description": "Conteúdo das partes. `header`: o conteúdo do cabeçalho inteiro (um selo\nou um ícone ao lado do título, um passo acima dele). Recebe o `title`, a\n`description` e as peças do kit (`renderTitle`, `renderDescription`) e o\npadrão (`renderDefault`, os dois juntos). O kit mantém a faixa do\ncabeçalho (o recuo, o lugar do X) e a parte `header` do `classNames`.\nAceita padrão pelo `KitDefaults` (chave `Dialog`).\n@example slots={{ header: ({ renderTitle, renderDescription }) => (\n  <>\n    <div className=\"flex items-center gap-2\">{renderTitle()}<Badge>Rascunho</Badge></div>\n    {renderDescription()}\n  </>\n) }}",
       "required": false
     }
   ],
@@ -141,11 +185,22 @@
       "name": "onSubmit",
       "type": "(event: FormEvent<HTMLFormElement>, controls: DialogControls) => void",
       "description": "Torna corpo e rodapé um `<form>`: Enter num campo ou um `type=\"submit\"`\nnas `actions` envia. O kit chama `event.preventDefault()` antes, então a\npágina não recarrega. O segundo argumento traz `{ close }`, para fechar\ndepois de salvar sem estado no app. Com `loading`, o envio é ignorado\n(o Enter num campo não reenvia). Não use com outro `<form>` dentro\n(como o do `FormDialog`): formulário aninhado é inválido."
+    },
+    {
+      "name": "onMaximizedChange",
+      "type": "(maximized: boolean) => void",
+      "description": "Avisa quando a alça ou o conteúdo maximiza ou volta à altura do conteúdo."
     }
   ],
-  "slots": [],
+  "slots": [
+    "header"
+  ],
+  "slotTypes": {
+    "header": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<DialogHeaderSlot>"
+  },
   "parts": [
     "backdrop",
+    "background",
     "header",
     "title",
     "description",
@@ -155,6 +210,26 @@
     "handle"
   ],
   "states": [
+    {
+      "part": "root",
+      "attr": "data-fullscreen",
+      "when": "A caixa ocupa a tela inteira (`fullscreen`, ou `\"mobile\"` no celular)."
+    },
+    {
+      "part": "root",
+      "attr": "data-maximized",
+      "when": "O sheet do celular está maximizado (pela alça)."
+    },
+    {
+      "part": "root",
+      "attr": "data-sheet-dragging",
+      "when": "A alça do sheet está sendo arrastada (a altura e, abaixo da altura compacta, a posição seguem o ponteiro)."
+    },
+    {
+      "part": "root",
+      "attr": "data-refused",
+      "when": "Uma tentativa de fechar foi recusada (`persistent`, `loading`) e há movimento reduzido no lugar do pulso; sai na próxima entrada de ponteiro ou tecla."
+    },
     {
       "part": "body",
       "attr": "data-scroll-start",
@@ -173,9 +248,13 @@
     "ClassNames",
     "DialogContent",
     "DialogControls",
+    "DialogHeaderSlot",
     "DialogPart",
     "DialogSize",
+    "HeadingLevel",
     "Responsive",
+    "SlotRender",
+    "Slots",
     "TriggerElement"
   ]
 }

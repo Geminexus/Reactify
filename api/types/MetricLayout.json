@@ -1,0 +1,18 @@
+{
+  "id": "MetricLayout",
+  "name": "MetricLayout",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "A ordem visual da `Metric`: o rótulo ou o número em cima.",
+  "definition": "type MetricLayout = \"label-first\" | \"value-first\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Metric",
+      "members": [
+        "layout"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "TooltipOwnProps",
+  "name": "TooltipOwnProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "interface TooltipOwnProps {\n  /** Texto curto que complementa o elemento (nunca a única forma de ler algo essencial). */\n  content: ReactNode;\n  /** O elemento que recebe o foco ou o mouse; um só, interativo. */\n  children: ReactElement;\n  /** Lado do elemento em que o tooltip abre (troca sozinho sem espaço). Padrão: `top`. */\n  side?: \"top\" | \"right\" | \"bottom\" | \"left\";\n  /** Alinhamento do balão no lado escolhido. Padrão: `center`. */\n  align?: \"start\" | \"center\" | \"end\";\n  /**\n   * Atraso, em ms, entre o mouse chegar ao elemento e a dica abrir. Padrão:\n   * 300. É comportamento, não animação: as durações de animação seguem só os\n   * tokens. Dentro do `KitProvider`, as dicas formam um grupo: depois de uma\n   * abrir, a vizinha abre na hora. Não vale para o `TruncatedText`\n   * (constante própria).\n   */\n  delay?: number;\n  /**\n   * Desliga a dica sem tirar o elemento da árvore: quem alterna a dica (o\n   * item do rail recolhido e expandido) mantém o elemento, e o foco, no lugar.\n   */\n  disabled?: boolean;\n  /** Controlado. Sem `open`, a dica guarda o próprio estado. */\n  open?: boolean;\n  /** Estado inicial sem `open`. Padrão: `false`. */\n  defaultOpen?: boolean;\n  /** Pedido de abrir ou fechar (mouse, foco, clique com `openOnClick`, Esc, clique fora). */\n  onOpenChange?: (open: boolean) => void;\n  /**\n   * Abre também no clique e no toque, onde não há hover. O `onClick` do\n   * elemento continua valendo. Padrão: `false` (o clique fecha a dica).\n   */\n  openOnClick?: boolean;\n  /**\n   * Classes extras no balão; vencem as do kit no merge. Cor e estilo vão\n   * aqui, com tokens: `bg-primary text-primary-foreground`.\n   */\n  className?: string;\n  /**\n   * Classes por parte (`tooltipParts`): `arrow`, a seta. Acompanhe a cor do\n   * balão: `bg-primary fill-primary`.\n   */\n  classNames?: ClassNames<TooltipPart>;\n}",
+  "types": [
+    "ClassNames",
+    "TooltipPart"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "TooltipProps"
+  ]
+}

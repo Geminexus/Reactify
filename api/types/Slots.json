@@ -10,7 +10,19 @@
   ],
   "usedIn": [
     {
+      "path": "Alert",
+      "members": [
+        "slots"
+      ]
+    },
+    {
       "path": "AppBar",
+      "members": [
+        "slots"
+      ]
+    },
+    {
+      "path": "AvatarGroup",
       "members": [
         "slots"
       ]
@@ -22,19 +34,49 @@
       ]
     },
     {
+      "path": "Button",
+      "members": [
+        "slots"
+      ]
+    },
+    {
       "path": "Card",
       "members": [
         "slots"
       ]
     },
     {
-      "path": "DataTable",
+      "path": "ChipGroup",
+      "members": [
+        "slots"
+      ]
+    },
+    {
+      "path": "CommandPalette",
+      "members": [
+        "slots"
+      ]
+    },
+    {
+      "path": "DescriptionList",
+      "members": [
+        "slots"
+      ]
+    },
+    {
+      "path": "Dialog",
       "members": [
         "slots"
       ]
     },
     {
       "path": "Markdown",
+      "members": [
+        "slots"
+      ]
+    },
+    {
+      "path": "Metric",
       "members": [
         "slots"
       ]
@@ -58,7 +100,25 @@
       ]
     },
     {
+      "path": "Popover",
+      "members": [
+        "slots"
+      ]
+    },
+    {
+      "path": "primitives/AlertDialogAction",
+      "members": [
+        "slots"
+      ]
+    },
+    {
       "path": "SaveBar",
+      "members": [
+        "slots"
+      ]
+    },
+    {
+      "path": "ScrollRow",
       "members": [
         "slots"
       ]
@@ -77,12 +137,21 @@
     }
   ],
   "usedByTypes": [
+    "AlertProps",
+    "ButtonOwnProps",
     "CardProps",
     "ConfirmationSlots",
+    "DataTableSlots",
+    "DialogProps",
+    "ListSlots",
+    "PaginationProps",
+    "PopoverOwnProps",
     "QueryStateSlots",
     "SaveBarProps",
+    "ScrollIndexSlots",
     "StepperSlots",
     "TableFiltersPanelSlots",
-    "TabsProps"
+    "TableTextSlots",
+    "TabsOwnProps"
   ]
 }

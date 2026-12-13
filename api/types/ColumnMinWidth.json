@@ -1,0 +1,13 @@
+{
+  "id": "ColumnMinWidth",
+  "name": "ColumnMinWidth",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Comprimento da `minWidth` de coluna: só unidades que a tabela resolve sem medir.",
+  "definition": "type ColumnMinWidth = `${number}${\"px\" | \"rem\" | \"%\"}`;",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "ColumnBase"
+  ]
+}

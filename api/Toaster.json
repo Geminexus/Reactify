@@ -1,14 +1,38 @@
 {
   "name": "Toaster",
-  "description": "Host dos toasts, com as cores dos tokens. O `KitProvider` já monta um na\nraiz (configure-o por `toaster`); monte este só com `toaster={false}` no\nprovider, ou fora dele. Dentro de um provider que já monta o dele, não\ndesenha nada e avisa no console. Segue o tema do `KitProvider`\n(`useTheme`); a prop `theme` fixa outro.",
+  "description": "Host dos toasts, com as cores dos tokens. O `KitProvider` já monta um na\nraiz (configure-o por `toaster`); monte este só com `toaster={false}` no\nprovider, ou fora dele. Dentro de um provider que já monta o dele, não\ndesenha nada e avisa no console. Segue o tema do `KitProvider`\n(`useTheme`); a prop `theme` fixa outro. `position` aceita valor por\nbreakpoint e `offset` conta a partir da borda livre, já acima da casca.",
   "import": "@geminexus/reactify",
   "props": [
     {
       "name": "position",
-      "type": "ToastPosition",
-      "resolvedType": "\"top-left\" | \"top-right\" | \"bottom-left\" | \"bottom-right\" | \"top-center\" | \"bottom-center\"",
+      "type": "Responsive<ToastPosition>",
+      "resolvedType": "ToastPosition | Partial<Record<\"mobile\" | KitBreakpointName, ToastPosition>>",
       "default": "\"bottom-right\"",
-      "description": "Canto da tela onde os toasts aparecem. Padrão: `bottom-right`. Abaixo de\n600px, o toast ocupa a largura da tela (menos a margem) e só o lado de\ncima ou de baixo vale.",
+      "description": "Onde os toasts aparecem, ou um valor por breakpoint da tela. Padrão:\n`bottom-right`. Abaixo de 600px o toast ocupa a largura da tela e só o\nlado de cima ou de baixo vale.\n@example position={{ base: \"bottom-center\", md: \"top-center\" }}",
+      "required": false
+    },
+    {
+      "name": "offset",
+      "type": "Offset",
+      "description": "Distância da borda livre da tela: o kit soma a casca (`--shell-top`,\n`--shell-bottom`) e a área segura (`--shell-left`, `--shell-right`), então\no toast nunca fica sob a app bar nem sob a `BottomNav`. Número (px),\ntexto CSS ou um valor por lado. Padrão: 24px; abaixo de 600px, o\n`mobileOffset` (padrão 16px).",
+      "required": false
+    },
+    {
+      "name": "mobileOffset",
+      "type": "Offset",
+      "description": "Como `offset`, para telas abaixo de 600px. Padrão: 16px.",
+      "required": false
+    },
+    {
+      "name": "actionDuration",
+      "type": "number",
+      "description": "Tempo na tela do toast com `action`, em ms: o maior entre este e o\n`duration`. Padrão 8000. O `duration` da chamada sempre vence. Com mais de\num host montado vale o maior `actionDuration` entre eles; um valor menor\nque o padrão de 8000 só vale se algum host o configurar.\n@example <KitProvider toaster={{ actionDuration: 10000 }}>",
+      "required": false
+    },
+    {
+      "name": "actionPlacement",
+      "type": "\"start\" | \"end\"",
+      "description": "Onde fica o botão de ação do toast: `\"start\"` (padrão) no início, ou\n`\"end\"` no fim da linha (à direita no LTR), abaixo da descrição. A opção\n`actionPlacement` do `toast(...)` e a chave `Toast` dos padrões vencem este valor.\n@example <KitProvider toaster={{ actionPlacement: \"end\" }}>",
       "required": false
     }
   ],
@@ -20,6 +44,7 @@
     "sonner"
   ],
   "types": [
+    "Responsive",
     "ToastPosition"
   ]
 }

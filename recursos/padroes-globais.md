@@ -173,6 +173,28 @@ const driverDefaults: KitDefaults = { Button: { size: { mobile: "lg" } } };
 
 `mobile` segue sempre a tela do aparelho (abaixo do `display.mobileBreakpoint` do `KitProvider`, padrão `md`); `sm` a `xl` seguem o contêiner quando a peça está num painel do `SplitLayout`, numa `Drawer` ou num cartão com `breakpointsOf="container"`.
 
+## Tempos
+
+A chave `Timing` não é de uma peça: guarda os tempos que a pessoa percebe, para o app inteiro ou um trecho.
+
+| Chave      | Padrão  | Onde vale                                                                                                                                                      |
+| ---------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `debounce` | 300 ms  | a pausa na digitação: `useDebouncedValue` e `useDebouncedCallback` sem `delay`, a busca do `SearchField` e do `Autocomplete`, o filtro de texto da `DataTable` |
+| `success`  | 2000 ms | quanto o "feito" fica à vista: o sucesso do `Button` e do envio do `FormBuilder`, o `copied` do `useCopy` e o "Copiado" do `CodeBlock`                         |
+
+`defaults={{ Timing: { debounce: 500 } }}` deixa toda busca do app mais paciente; o `debounce` da instância (ou da chave `SearchField`) ainda vence. O atraso da dica fica na chave `Tooltip` (`delay`), que o `TruncatedText` também segue.
+
+## Vibração
+
+A chave `Haptics` guarda a vibração do `useHaptic` e do `feedback.haptic` do `Button`.
+
+| Chave      | Padrão | Onde vale                                                                                                                       |
+| ---------- | ------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`  | `true` | `false` desliga a vibração da subárvore (uma preferência do app); o movimento reduzido não a desliga                            |
+| `patterns` | —      | nomes de vibração: trocam um nome do kit (`tap`, `double`, `triple`, `long`) ou acrescentam outros, no formato da Vibration API |
+
+`defaults={{ Haptics: { patterns: { tap: 25, heart: [10, 30, 60] } } }}` deixa o toque mais forte e cria o nome `heart` para o app inteiro. Os nomes somam entre os níveis: um `KitDefaults` de dentro troca só os nomes que diz.
+
 ## Precedência
 
 | Tipo                       | Como os níveis se juntam                                                                                   |

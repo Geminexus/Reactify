@@ -1,0 +1,15 @@
+{
+  "id": "TooltipProps",
+  "name": "TooltipProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As props do `Tooltip`: as próprias e as nativas de `div`, que vão ao balão\n(a raiz, em portal), com a `ref`. O `children` é o elemento que abre a dica.",
+  "definition": "interface TooltipProps\n  extends Omit<ComponentPropsWithRef<\"div\">, keyof TooltipOwnProps>, TooltipOwnProps {}",
+  "types": [
+    "TooltipOwnProps"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "ReasonTooltipProps"
+  ]
+}

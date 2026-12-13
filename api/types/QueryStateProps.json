@@ -1,0 +1,26 @@
+{
+  "id": "QueryStateProps",
+  "name": "QueryStateProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As props do QueryState. As nativas de `div` (`id`, `data-*`, eventos, `ref`)\nvão à raiz do estado em tela, como o `className`; num estado desenhado por\nslot, a um invólucro sem caixa (`display: contents`) em volta do slot. Com\n`skeleton` de preset, a raiz do carregando é o próprio `Skeleton`.",
+  "definition": "interface QueryStateProps<T>\n  extends Omit<ComponentPropsWithRef<\"div\">, \"children\" | \"className\">, KitCommonProps {\n  /**\n   * Estado da busca (`DataStateInput`): o resultado do TanStack Query serve\n   * direto. Só `status` é obrigatório; sem `refetch`, o erro não oferece\n   * \"Tentar de novo\".\n   */\n  query: DataStateInput<T>;\n  /** Diz se o dado, já carregado, conta como vazio. Padrão: lista vazia, `null` ou `undefined`. */\n  isEmpty?: (data: T) => boolean;\n  /** O que o vazio mostra. Padrão: o `emptyTitle` das mensagens. */\n  empty?: EmptyConfig | undefined;\n  /**\n   * O que o erro mostra, por cima do padrão do tipo da falha (título, dica,\n   * ícone e ação por `ErrorKind`). Objeto vale para todo erro; função decide\n   * por tipo e devolve `undefined` para ficar no padrão:\n   * `error={({ kind }) => kind === \"unauthorized\" ? { action: { label: \"Entrar\", href: \"/entrar\" } } : undefined}`.\n   */\n  error?: ErrorStateConfig | ((info: ErrorInfo) => ErrorStateConfig | undefined);\n  /**\n   * Texto do erro genérico (rede, servidor e desconhecido); sem ele, o\n   * `loadError` das mensagens do kit.\n   * @deprecated Use `error.title`. Continua valendo até a 1.0.\n   */\n  errorMessage?: string;\n  /** Moldura do vazio e do erro (`EmptyFrame`; ver `EmptyState.frame`). */\n  frame?: EmptyFrame;\n  /** Nível do título do vazio e do erro (`h1`…`h6`); sem ele, o título é um `div`. */\n  headingLevel?: HeadingLevel;\n  /**\n   * Esqueleto: um nó (fica numa região \"Carregando\") ou o objeto de um preset\n   * (`{ preset: \"list\" }`), que já anuncia. O nó `<Skeleton preset>` também\n   * já anuncia e entra sem a região de fora. Sem ele (`undefined`), um bloco\n   * genérico; `null` ou `false`, nenhum esqueleto (nada é desenhado).\n   */\n  skeleton?: ReactNode | SkeletonPreset;\n  /** Conteúdo de cada estado (`QueryStateSlots`). */\n  slots?: QueryStateSlots;\n  /** Desenha o conteúdo com o dado carregado (e não vazio). */\n  children: (data: T) => ReactNode;\n  /**\n   * Classes extras na raiz do estado que está em tela (o vazio, o erro, o\n   * esqueleto ou o envoltório do conteúdo): layout, como margem e posição na\n   * grade. Estilo só do quadro vai em `classNames.state`; só do conteúdo, em\n   * `classNames.content`.\n   */\n  className?: string;\n  /**\n   * Classes por parte (`queryStateParts`): `state` é o quadro do vazio, do\n   * erro e do sem acesso (o aviso, no erro com o dado antigo em tela);\n   * `content`, o envoltório do conteúdo carregado; `icon`, `title`,\n   * `description` e `action`, as partes do quadro (no aviso, `description` é\n   * a dica e `action` o botão). `refreshing` é a marca \"Atualizando\" sobre o\n   * conteúdo, durante uma nova busca.\n   */\n  classNames?: ClassNames<QueryStatePart>;\n}",
+  "types": [
+    "ClassNames",
+    "DataStateInput",
+    "EmptyConfig",
+    "EmptyFrame",
+    "ErrorInfo",
+    "ErrorStateConfig",
+    "HeadingLevel",
+    "KitCommonProps",
+    "QueryStatePart",
+    "QueryStateSlots",
+    "SkeletonPreset"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "DataTableSlotProps",
+    "ListSlotProps"
+  ]
+}

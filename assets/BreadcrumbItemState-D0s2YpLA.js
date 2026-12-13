@@ -1,0 +1,6 @@
+var e={id:`BreadcrumbItemState`,name:`BreadcrumbItemState`,kind:`interface`,import:`@geminexus/reactify`,description:"O estado de um nível para o `itemProps`.",definition:`interface BreadcrumbItemState {
+  /** Posição do nível na lista \`items\` (0 na raiz). */
+  index: number;
+  /** É a página atual (o último nível). */
+  current: boolean;
+}`,types:[],usedIn:[],usedByTypes:[`BreadcrumbItemPropsFn`],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`BreadcrumbItemState`,light:`#702C00`,dark:`#FFA657`},{text:` {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:"/** Posição do nível na lista `items` (0 na raiz). */",light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`index`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`number`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** É a página atual (o último nível). */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`current`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

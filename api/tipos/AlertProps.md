@@ -1,5 +1,8 @@
 # AlertProps
 
+As props do Alert. As nativas de `div` (`id`, `data-*`, `aria-*`, eventos,
+`ref`) chegam à raiz; o arrasto e a animação ficam com o kit.
+
 ```tsx
 import type { AlertProps } from "@geminexus/reactify";
 ```
@@ -7,7 +10,7 @@ import type { AlertProps } from "@geminexus/reactify";
 ## Definição
 
 ```ts
-interface AlertProps extends KitCommonProps {
+interface AlertProps extends AlertNativeProps, KitCommonProps {
   /**
    * Tom do aviso: escolhe o ícone padrão, a cor e o anúncio (`danger` e
    * `warning` são anunciados na hora). Padrão: `info`.
@@ -29,6 +32,8 @@ interface AlertProps extends KitCommonProps {
   icon?: ReactNode | false;
   /** Frase curta do que aconteceu, em destaque. */
   title?: ReactNode;
+  /** Nível do título (`h1`…`h6`). Sem ele, o título é um `div`. */
+  headingLevel?: HeadingLevel;
   /** Detalhe e próximo passo. */
   children?: ReactNode;
   /**
@@ -84,13 +89,28 @@ interface AlertProps extends KitCommonProps {
   onExited?: () => void;
   /** Nome acessível do X. Padrão: o `dismissAlert` das mensagens do kit. */
   dismissLabel?: string;
+  /**
+   * Conteúdo das partes, com o padrão em `renderDefault`: `icon` (o que vai
+   * na casa do ícone, que o kit mantém com a medida e o alinhamento), `title`
+   * (o texto, dentro do elemento do título) e `close` (o X inteiro, com o
+   * `close` do kit). O slot desenha a parte mesmo sem a prop (`icon` com
+   * `false`, sem `title`); `null` a tira. Aceita padrão pelo `KitDefaults`
+   * (chave `Alert`): um ícone próprio por tom em todo o app, por exemplo.
+   * Atenção ao `title` no padrão: ele roda em todo aviso da subárvore, também
+   * nos sem `title`; devolva `renderDefault()` (vazio sem título) quando não
+   * houver o que acrescentar.
+   *
+   * @example
+   * slots={{ icon: ({ tone }, renderDefault) => (tone === "danger" ? <ShieldAlertIcon /> : renderDefault()) }}
+   */
+  slots?: Slots<AlertSlotMap>;
 }
 ```
 
-Tipos do kit citados: [AlertPart](https://geminexus.github.io/Reactify/api/tipos/AlertPart.md), [AlertTone](https://geminexus.github.io/Reactify/api/tipos/AlertTone.md), [AlertVariant](https://geminexus.github.io/Reactify/api/tipos/AlertVariant.md), [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [KitColor](https://geminexus.github.io/Reactify/api/tipos/KitColor.md), [KitCommonProps](https://geminexus.github.io/Reactify/api/tipos/KitCommonProps.md), [KitDensity](https://geminexus.github.io/Reactify/api/tipos/KitDensity.md), [KitRounded](https://geminexus.github.io/Reactify/api/tipos/KitRounded.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md).
+Tipos do kit citados: [AlertNativeProps](https://geminexus.github.io/Reactify/api/tipos/AlertNativeProps.md), [AlertPart](https://geminexus.github.io/Reactify/api/tipos/AlertPart.md), [AlertSlotMap](https://geminexus.github.io/Reactify/api/tipos/AlertSlotMap.md), [AlertTone](https://geminexus.github.io/Reactify/api/tipos/AlertTone.md), [AlertVariant](https://geminexus.github.io/Reactify/api/tipos/AlertVariant.md), [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [HeadingLevel](https://geminexus.github.io/Reactify/api/tipos/HeadingLevel.md), [KitColor](https://geminexus.github.io/Reactify/api/tipos/KitColor.md), [KitCommonProps](https://geminexus.github.io/Reactify/api/tipos/KitCommonProps.md), [KitDensity](https://geminexus.github.io/Reactify/api/tipos/KitDensity.md), [KitRounded](https://geminexus.github.io/Reactify/api/tipos/KitRounded.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [Slots](https://geminexus.github.io/Reactify/api/tipos/Slots.md).
 
 ## Citado pelos tipos
 
-[PageAlert](https://geminexus.github.io/Reactify/api/tipos/PageAlert.md)
+[ConfirmationSlotProps](https://geminexus.github.io/Reactify/api/tipos/ConfirmationSlotProps.md), [FormBuilderSlotProps](https://geminexus.github.io/Reactify/api/tipos/FormBuilderSlotProps.md), [PageAlert](https://geminexus.github.io/Reactify/api/tipos/PageAlert.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/AlertProps.json](https://geminexus.github.io/Reactify/api/types/AlertProps.json).

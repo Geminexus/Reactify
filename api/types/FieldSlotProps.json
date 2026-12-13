@@ -1,0 +1,60 @@
+{
+  "id": "FieldSlotProps",
+  "name": "FieldSlotProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As subpeças do kit que a moldura de todo campo desenha, para o `slotProps`\nda config. Somam às do kit e vencem os padrões da subpeça (`Popover`).",
+  "definition": "interface FieldSlotProps {\n  /** O popover dos demais erros (o selo \"+N\"): `side`, `align`, `className`, `classNames`. */\n  popover: Pick<PopoverProps, \"side\" | \"align\" | \"className\" | \"classNames\">;\n}",
+  "types": [
+    "PopoverProps"
+  ],
+  "usedIn": [
+    {
+      "path": "CheckboxField",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "DateField",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "FileField",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "OtpField",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "RadioField",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "SliderField",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "SwitchField",
+      "members": [
+        "slotProps"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "FieldBase",
+    "InputSlotProps",
+    "SelectFieldSlotProps"
+  ]
+}

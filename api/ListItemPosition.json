@@ -1,0 +1,21 @@
+{
+  "name": "ListItemPosition",
+  "description": "Posição da linha na List `ordered` (`formatNumber(\"integer\")`). Sem filhos,\nlê a posição do contexto; fora da lista numerada e sem filhos, não desenha.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "ref",
+      "type": "Ref<HTMLElement>",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": []
+}

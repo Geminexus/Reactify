@@ -1,0 +1,30 @@
+{
+  "id": "FormBuilderSlotProps",
+  "name": "FormBuilderSlotProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As subpeças do kit que o formulário desenha, para o `slotProps`. Somam às do\nkit e aos padrões (chave `FormBuilder`); a instância vence.",
+  "definition": "interface FormBuilderSlotProps {\n  /**\n   * O `Card` de cada seção (inclusive as de dentro): `variant` (padrão\n   * `\"plain\"`), `density`, `className`, `classNames` e `slots`.\n   */\n  card: Pick<CardProps, \"variant\" | \"density\" | \"className\" | \"classNames\" | \"slots\">;\n  /**\n   * O `Card` de cada item da seção repetível (`repeatItem` é a classe dele):\n   * `variant`, `density`, `className`, `classNames` e `slots`.\n   */\n  repeatItemCard: Pick<CardProps, \"variant\" | \"density\" | \"className\" | \"classNames\" | \"slots\">;\n  /** O botão de enviar (`submitLabel`): `variant`, `color` e `className`. */\n  submitButton: FormButtonSlotProps;\n  /** O `Alert` do erro geral do envio, no topo: `variant`, `density`, `className` e `classNames`. */\n  saveErrorAlert: Pick<AlertProps, \"variant\" | \"density\" | \"className\" | \"classNames\">;\n  /** O `Alert` da falha do `loadDefaults`, com o \"Tentar de novo\": as mesmas props do `saveErrorAlert`. */\n  loadErrorAlert: Pick<AlertProps, \"variant\" | \"density\" | \"className\" | \"classNames\">;\n}",
+  "types": [
+    "AlertProps",
+    "CardProps",
+    "FormButtonSlotProps"
+  ],
+  "usedIn": [
+    {
+      "path": "FormBuilder",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "FormSections",
+      "members": [
+        "slotProps"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "FormDialogSlotProps"
+  ]
+}

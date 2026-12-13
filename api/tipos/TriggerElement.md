@@ -23,6 +23,6 @@ type TriggerElement = ReactElement<{
 
 ## Citado pelos tipos
 
-[ConfirmationProps](https://geminexus.github.io/Reactify/api/tipos/ConfirmationProps.md)
+[ConfirmationOwnProps](https://geminexus.github.io/Reactify/api/tipos/ConfirmationOwnProps.md), [DialogProps](https://geminexus.github.io/Reactify/api/tipos/DialogProps.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/TriggerElement.json](https://geminexus.github.io/Reactify/api/types/TriggerElement.json).

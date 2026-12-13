@@ -1,0 +1,13 @@
+{
+  "id": "ImgProps",
+  "name": "ImgProps",
+  "kind": "type",
+  "internal": true,
+  "description": "",
+  "definition": "type ImgProps = Omit<ComponentProps<\"img\">, \"src\" | \"srcSet\" | \"sizes\" | \"alt\">;",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "ImageSlotProps"
+  ]
+}

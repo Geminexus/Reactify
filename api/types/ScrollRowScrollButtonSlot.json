@@ -1,0 +1,19 @@
+{
+  "id": "ScrollRowScrollButtonSlot",
+  "name": "ScrollRowScrollButtonSlot",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As variáveis do slot `scrollButton` (cada seta).",
+  "definition": "interface ScrollRowScrollButtonSlot {\n  side: \"start\" | \"end\";\n  /** Na ponta: nada a rolar desse lado (`aria-disabled` na seta do kit). */\n  atEdge: boolean;\n  /** O nome acessível da seta (\"Itens anteriores\", \"Próximos itens\"). */\n  label: string;\n  /** O id da viewport, para o `aria-controls`. */\n  controls: string;\n  /** Posição sobre a ponta e visibilidade por `arrows`. */\n  className: string;\n  /** Rola um passo (`step`) para este lado; sem efeito na ponta. */\n  scroll: () => void;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "ScrollRow",
+      "members": [
+        "slots",
+        "slots.scrollButton"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

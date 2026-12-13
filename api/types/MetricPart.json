@@ -4,7 +4,7 @@
   "kind": "type",
   "import": "@geminexus/reactify",
   "description": "",
-  "definition": "type MetricPart = \"label\" | \"icon\" | \"value\" | \"trend\";",
+  "definition": "type MetricPart = \"label\" | \"value\" | \"icon\" | \"trend\" | \"chevron\";",
   "types": [],
   "usedIn": [
     {

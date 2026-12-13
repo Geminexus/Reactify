@@ -82,15 +82,22 @@
     {
       "name": "classNames",
       "type": "ClassNames<FormBuilderPart>",
-      "resolvedType": "{ section?: string | undefined; error?: string | undefined; actions?: string | undefined; submit?: string | undefined; repeatItem?: string | undefined; repeatItemTitle?: string | undefined; repeatAdd?: string | undefined; }",
+      "resolvedType": "{ section?: string | undefined; grid?: string | undefined; error?: string | undefined; loading?: string | undefined; sectionToggle?: string | undefined; actions?: string | undefined; submit?: string | undefined; repeatItem?: string | undefined; repeatItemTitle?: string | undefined; repeatAdd?: string | undefined; }",
       "description": "Classes por parte (`formBuilderParts`), somadas às do kit e às dos\npadrões (chave `FormBuilder`); no conflito, vence a da instância.",
       "required": false
     },
     {
       "name": "saveBar",
       "type": "boolean | Pick<SaveBarProps, \"placement\" | \"slots\" | \"className\" | \"classNames\">",
-      "resolvedType": "boolean | Pick<SaveBarProps, \"className\" | \"slots\" | \"placement\" | \"classNames\">",
+      "resolvedType": "boolean | Pick<SaveBarProps, \"className\" | \"classNames\" | \"slots\" | \"placement\">",
       "description": "Barra de salvar (`SaveBar`) ligada ao formulário: aparece com alteração\npendente (`isDirty`), Salvar envia pelo fluxo normal (valida e chama o\n`onSubmit`) e Descartar volta ao que estava salvo. Todo envio que dá certo\n(com ou sem `saveBar`) faz dos valores enviados a nova base, e o\n`onDirtyChange(false)` chega. `true` usa a posição padrão; o\nobjeto aceita `placement`, `slots`, `className` e `classNames`. Os botões\nde envio do formulário (`submitLabel`) seguem como estão.",
+      "required": false
+    },
+    {
+      "name": "slotProps",
+      "type": "SlotProps<FormBuilderSlotProps>",
+      "resolvedType": "{ card?: Partial<Pick<CardProps, \"variant\" | \"density\" | \"className\" | \"classNames\" | \"slots\">> | undefined; repeatItemCard?: Partial<Pick<CardProps, \"variant\" | \"density\" | \"className\" | \"classNames\" | \"slots\">> | undefined; submitButton?: Partial<FormButtonSlotProps> | undefined; saveErrorAlert?: Partial<Pick<AlertProps, \"variant\" | \"density\" | \"className\" | \"classNames\">> | undefined; loadErrorAlert?: Partial<Pick<AlertProps, \"variant\" | \"density\" | \"className\" | \"classNames\">> | undefined; }",
+      "description": "Props das subpeças do kit (`FormBuilderSlotProps`): `card` (a seção),\n`saveErrorAlert` e `loadErrorAlert`. Aceita padrão pelo `KitDefaults`\n(chave `FormBuilder`).\n@example <FormBuilder schema={schema} fields={fields} onSubmit={save} slotProps={{ card: { variant: \"outlined\" } }} />",
       "required": false
     },
     {
@@ -136,7 +143,10 @@
   "slots": [],
   "parts": [
     "section",
+    "sectionToggle",
+    "grid",
     "error",
+    "loading",
     "actions",
     "submit",
     "repeatItem",
@@ -144,16 +154,20 @@
     "repeatAdd"
   ],
   "states": [],
-  "inherits": [],
+  "inherits": [
+    "react"
+  ],
   "types": [
     "ClassNames",
     "FormActions",
     "FormBuilderHandle",
     "FormBuilderPart",
+    "FormBuilderSlotProps",
     "FormEntry",
     "FormSection",
     "HideValue",
     "SaveBarProps",
+    "SlotProps",
     "ValidateOn"
   ]
 }

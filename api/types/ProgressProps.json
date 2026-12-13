@@ -1,0 +1,20 @@
+{
+  "id": "ProgressProps",
+  "name": "ProgressProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As props do Progress. As nativas de `div` (`id`, `data-*`, eventos, `ref`)\nchegam à raiz; o valor, o `role` e os `aria-value*` são do kit.",
+  "definition": "interface ProgressProps\n  extends\n    Omit<ComponentPropsWithRef<\"div\">, \"children\" | \"color\" | \"className\" | \"defaultValue\">,\n    KitCommonProps {\n  /**\n   * O que está andando (\"Importando pedidos\"); é o nome acessível. Sem ele, o\n   * nome é `messages.loading` (\"Carregando\") e o rótulo fica oculto. Aceita um\n   * nó (com ênfase, selo); então passe `textValue`, que dá o nome acessível.\n   */\n  label?: ReactNode;\n  /** O texto do `label` quando ele não é texto; o nome acessível da barra. */\n  textValue?: string;\n  /**\n   * De 0 a `max`. Ausente = indeterminado (não sabemos quanto falta): um traço\n   * percorre a barra, ou um arco gira no anel; no movimento reduzido, a barra\n   * ou o anel fica cheio e esmaecido, parado.\n   */\n  value?: number;\n  /** Valor que fecha a tarefa (`value === max` é 100%). Padrão: 100. */\n  max?: number;\n  /**\n   * Texto do valor, mostrado e anunciado (`aria-valuetext`): `(3, 18) => \"3 de\n   * 18 arquivos\"`. Sem ele, o valor é a porcentagem de `value/max`.\n   */\n  formatValue?: (value: number, max: number) => string;\n  /** Tamanho: `sm`, `md` (padrão), `lg` ou um número em px. Ver `ProgressSize`. */\n  size?: ProgressSize;\n  /** `linear` (padrão) é a barra; `circular`, o anel. */\n  type?: ProgressType;\n  /** Mostra a porcentagem: ao lado do rótulo na barra, no centro do anel. */\n  showValue?: boolean;\n  /**\n   * Rótulo só para leitor de tela, quando o lugar já diz o que carrega (a\n   * barra sob o cabeçalho da `DataTable`, a do arquivo no `FileField`).\n   */\n  hideLabel?: boolean;\n  /**\n   * Cor do traço: um tom do kit ou uma cor CSS livre. Padrão `progress`, o\n   * índigo de andamento (a primária da marca fica só no botão principal). Todo\n   * tom passa 3:1 contra o trilho e as superfícies (`warning` usa a cor de\n   * texto do tom, mais escura que o amarelo sólido). Com cor livre, o\n   * contraste fica com quem passa a cor.\n   */\n  color?: KitColor;\n  /**\n   * Classes do root. No anel, `--progress-size` sobrescreve o diâmetro que\n   * `size` dá (`[--progress-size:--spacing(10)]`), na instância ou num\n   * ancestral. Abaixo de 56px o valor fica oculto.\n   */\n  className?: string;\n  /**\n   * Classes por parte (`progressParts`): `label`, `track` (o trilho da barra\n   * ou o círculo de fundo do anel), `indicator` (o traço de progresso) e\n   * `value` (a porcentagem). No anel, a cor do traço vem de `stroke-*`.\n   */\n  classNames?: ClassNames<ProgressPart>;\n}",
+  "types": [
+    "ClassNames",
+    "KitColor",
+    "KitCommonProps",
+    "ProgressPart",
+    "ProgressSize",
+    "ProgressType"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "DataTableSlotProps"
+  ]
+}

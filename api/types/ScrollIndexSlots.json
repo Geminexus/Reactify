@@ -1,0 +1,21 @@
+{
+  "id": "ScrollIndexSlots",
+  "name": "ScrollIndexSlots",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Slots do `ScrollIndex`: `chip` troca o conteúdo do chip da seção; `item`, o\nconteúdo de cada rótulo da faixa (o botão, o clique e o teclado seguem do\nkit).",
+  "definition": "type ScrollIndexSlots = Slots<ScrollIndexSlotVars>;",
+  "types": [
+    "ScrollIndexSlotVars",
+    "Slots"
+  ],
+  "usedIn": [
+    {
+      "path": "ScrollIndex",
+      "members": [
+        "slots"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

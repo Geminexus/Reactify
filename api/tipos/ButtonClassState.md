@@ -17,6 +17,8 @@ interface ButtonClassState {
   loading: boolean;
   success: boolean;
   disabled: boolean;
+  /** Botão de alternância marcado (`data-pressed`); `false` fora da alternância. */
+  pressed: boolean;
 }
 ```
 
@@ -24,5 +26,9 @@ interface ButtonClassState {
 
 - [Button](https://geminexus.github.io/Reactify/api/Button.md): `classNames`
 - [AlertDialogAction (primitivo)](https://geminexus.github.io/Reactify/primitivos/sobreposicao.md): `classNames`
+
+## Citado pelos tipos
+
+[ButtonOwnProps](https://geminexus.github.io/Reactify/api/tipos/ButtonOwnProps.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/ButtonClassState.json](https://geminexus.github.io/Reactify/api/types/ButtonClassState.json).

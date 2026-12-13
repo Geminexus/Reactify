@@ -1,0 +1,22 @@
+{
+  "id": "EmptyStateSlotProps",
+  "name": "EmptyStateSlotProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As subpeças do kit que o EmptyState desenha, para o `slotProps`.",
+  "definition": "interface EmptyStateSlotProps {\n  /** O botão da ação (e o \"Tentar de novo\" do erro do `QueryState`). */\n  action: ActionButtonSlotProps;\n}",
+  "types": [
+    "ActionButtonSlotProps"
+  ],
+  "usedIn": [
+    {
+      "path": "EmptyState",
+      "members": [
+        "slotProps"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "EmptyStateProps"
+  ]
+}

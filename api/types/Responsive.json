@@ -16,6 +16,26 @@
       ]
     },
     {
+      "path": "AutocompleteField",
+      "members": [
+        "density",
+        "width",
+        "labelPlacement"
+      ]
+    },
+    {
+      "path": "Avatar",
+      "members": [
+        "size"
+      ]
+    },
+    {
+      "path": "AvatarGroup",
+      "members": [
+        "size"
+      ]
+    },
+    {
       "path": "Button",
       "members": [
         "block"
@@ -25,6 +45,7 @@
       "path": "ButtonToggle",
       "members": [
         "iconOnly",
+        "block",
         "density"
       ]
     },
@@ -36,15 +57,25 @@
       ]
     },
     {
+      "path": "CheckboxField",
+      "members": [
+        "width",
+        "labelPlacement"
+      ]
+    },
+    {
       "path": "Chip",
       "members": [
-        "density"
+        "density",
+        "size"
       ]
     },
     {
       "path": "ChipGroup",
       "members": [
-        "density"
+        "density",
+        "size",
+        "wrap"
       ]
     },
     {
@@ -57,27 +88,67 @@
       ]
     },
     {
+      "path": "CurrencyField",
+      "members": [
+        "density",
+        "labelPlacement",
+        "width"
+      ]
+    },
+    {
       "path": "DataTable",
       "members": [
         "density"
       ]
     },
     {
+      "path": "DateField",
+      "members": [
+        "density",
+        "labelPlacement",
+        "width"
+      ]
+    },
+    {
+      "path": "DescriptionList",
+      "members": [
+        "layout",
+        "columns",
+        "density"
+      ]
+    },
+    {
       "path": "Dialog",
       "members": [
+        "closable",
+        "titleHidden",
         "size"
       ]
     },
     {
       "path": "Drawer",
       "members": [
-        "mode"
+        "mode",
+        "closable"
+      ]
+    },
+    {
+      "path": "FileField",
+      "members": [
+        "labelPlacement",
+        "width"
       ]
     },
     {
       "path": "FormDialog",
       "members": [
         "size"
+      ]
+    },
+    {
+      "path": "Image",
+      "members": [
+        "aspect"
       ]
     },
     {
@@ -95,6 +166,22 @@
       ]
     },
     {
+      "path": "NumberField",
+      "members": [
+        "density",
+        "labelPlacement",
+        "width"
+      ]
+    },
+    {
+      "path": "OtpField",
+      "members": [
+        "density",
+        "labelPlacement",
+        "width"
+      ]
+    },
+    {
       "path": "Pagination",
       "members": [
         "density",
@@ -108,11 +195,71 @@
       ]
     },
     {
+      "path": "RadioField",
+      "members": [
+        "width",
+        "labelPlacement"
+      ]
+    },
+    {
       "path": "Row",
       "members": [
         "gap",
         "align",
         "justify"
+      ]
+    },
+    {
+      "path": "ScrollIndex",
+      "members": [
+        "layout"
+      ]
+    },
+    {
+      "path": "ScrollRow",
+      "members": [
+        "arrows",
+        "swipe",
+        "bleed",
+        "gap",
+        "itemWidth"
+      ]
+    },
+    {
+      "path": "SearchField",
+      "members": [
+        "density",
+        "width",
+        "labelPlacement"
+      ]
+    },
+    {
+      "path": "SecretField",
+      "members": [
+        "density",
+        "labelPlacement",
+        "width"
+      ]
+    },
+    {
+      "path": "SelectField",
+      "members": [
+        "density",
+        "width",
+        "labelPlacement"
+      ]
+    },
+    {
+      "path": "Skeleton",
+      "members": [
+        "density"
+      ]
+    },
+    {
+      "path": "SliderField",
+      "members": [
+        "labelPlacement",
+        "width"
       ]
     },
     {
@@ -131,6 +278,13 @@
       ]
     },
     {
+      "path": "SwitchField",
+      "members": [
+        "labelPlacement",
+        "width"
+      ]
+    },
+    {
       "path": "TableFilters",
       "members": [
         "density",
@@ -142,16 +296,50 @@
       "members": [
         "direction"
       ]
+    },
+    {
+      "path": "TextareaField",
+      "members": [
+        "density",
+        "labelPlacement",
+        "width"
+      ]
+    },
+    {
+      "path": "TextField",
+      "members": [
+        "density",
+        "labelPlacement",
+        "width"
+      ]
+    },
+    {
+      "path": "Toaster",
+      "members": [
+        "position"
+      ]
     }
   ],
   "usedByTypes": [
     "AlertProps",
+    "ButtonOwnProps",
     "CardProps",
+    "ChipBaseProps",
+    "ChipGroupSlotProps",
     "ContentEntry",
+    "DialogProps",
     "FieldBase",
+    "FieldBoxStyle",
     "HideValue",
+    "IconButtonProps",
     "KitVisualConfig",
+    "ListItemProps",
+    "PaginationProps",
+    "SkeletonProps",
+    "StepperProps",
     "TableFiltersProps",
-    "TabsProps"
+    "TabsOwnProps",
+    "TextButtonProps",
+    "ToasterProps"
   ]
 }

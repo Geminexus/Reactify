@@ -1,0 +1,23 @@
+var e={id:`NavLink`,name:`NavLink`,kind:`interface`,import:`@geminexus/reactify`,description:`Link de primeiro nível da navegação.`,definition:`interface NavLink extends NavItemBase, NavItemIcons {
+  href: string;
+  /**
+   * Casa só o caminho igual ao \`href\` (com \`currentPath\`), não as páginas
+   * dentro dele. Padrão: casa também \`href/...\`.
+   */
+  exact?: boolean;
+  /** Onde abrir o link. Com \`_blank\`, o kit soma \`rel="noopener noreferrer"\`. */
+  target?: string;
+  /** \`true\` põe o link na barra inferior do celular (\`BottomNav\`). */
+  mobile?: boolean;
+  /**
+   * Rótulo curto para os lugares estreitos: "Onde" para "Onde cantar". Na
+   * barra do celular (\`BottomNav\`), é o rótulo visível e também o nome
+   * acessível do item (o nome segue o texto que se vê). No rail recolhido, dá
+   * a inicial do item sem ícone; a dica e o nome seguem o \`label\` inteiro. A
+   * drawer aberta mostra o \`label\`. Por ser texto, a palavra que não cabe na
+   * barra corta com reticências em todo navegador.
+   */
+  shortLabel?: string;
+  /** Efeito ao seguir o link (registro, fechar um painel); não cancela a navegação. */
+  onSelect?: () => void;
+}`,types:[`NavItemBase`,`NavItemIcons`],usedIn:[],usedByTypes:[`NavItem`],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`NavLink`,light:`#702C00`,dark:`#FFA657`},{text:` `},{text:`extends`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`NavItemBase`,light:`#023B95`,dark:`#79C0FF`,ref:`NavItemBase`},{text:`, `,light:`#0E1116`,dark:`#E6EDF3`},{text:`NavItemIcons`,light:`#023B95`,dark:`#79C0FF`,ref:`NavItemIcons`},{text:` {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`href`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`string`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/**`,light:`#66707B`,dark:`#8B949E`}],[{text:"   * Casa só o caminho igual ao `href` (com `currentPath`), não as páginas",light:`#66707B`,dark:`#8B949E`}],[{text:"   * dentro dele. Padrão: casa também `href/...`.",light:`#66707B`,dark:`#8B949E`}],[{text:`   */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`exact`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:'/** Onde abrir o link. Com `_blank`, o kit soma `rel="noopener noreferrer"`. */',light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`target`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`string`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:"/** `true` põe o link na barra inferior do celular (`BottomNav`). */",light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`mobile`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/**`,light:`#66707B`,dark:`#8B949E`}],[{text:`   * Rótulo curto para os lugares estreitos: "Onde" para "Onde cantar". Na`,light:`#66707B`,dark:`#8B949E`}],[{text:"   * barra do celular (`BottomNav`), é o rótulo visível e também o nome",light:`#66707B`,dark:`#8B949E`}],[{text:`   * acessível do item (o nome segue o texto que se vê). No rail recolhido, dá`,light:`#66707B`,dark:`#8B949E`}],[{text:"   * a inicial do item sem ícone; a dica e o nome seguem o `label` inteiro. A",light:`#66707B`,dark:`#8B949E`}],[{text:"   * drawer aberta mostra o `label`. Por ser texto, a palavra que não cabe na",light:`#66707B`,dark:`#8B949E`}],[{text:`   * barra corta com reticências em todo navegador.`,light:`#66707B`,dark:`#8B949E`}],[{text:`   */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`shortLabel`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`string`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** Efeito ao seguir o link (registro, fechar um painel); não cancela a navegação. */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`onSelect`,light:`#622CBC`,dark:`#D2A8FF`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` () `,light:`#0E1116`,dark:`#E6EDF3`},{text:`=>`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`void`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

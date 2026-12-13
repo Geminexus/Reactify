@@ -1,6 +1,6 @@
 {
   "name": "Popover",
-  "description": "Painel flutuante ancorado a um botão, com título opcional. Guarda o próprio\nestado: o `trigger` abre, e o conteúdo em função fecha (`{ close }`).\n\nPartes (`popoverParts`): `header` (o cabeçalho), `title` e `description`.\nO painel, e a largura dele, seguem no `className` (`w-96` troca o `w-72`\ndo kit). Na chave `Popover` do `KitProvider.defaults` e do `KitDefaults`,\n`offset` vale como padrão e `className` e `classNames` somam às da\ninstância.",
+  "description": "Painel flutuante ancorado a um botão, com título opcional. Guarda o próprio\nestado: o `trigger` abre, e o conteúdo em função fecha (`{ close }`).\n\nPartes (`popoverParts`): `header` (o cabeçalho), `title` e `description`.\nO painel, e a largura dele, seguem no `className` (`w-96` troca o `w-72`\ndo kit); as props nativas (`id`, `aria-*`, eventos) e a `ref` também vão\nnele. Na chave `Popover` do `KitProvider.defaults` e do `KitDefaults`,\n`offset` vale como padrão e `className` e `classNames` somam às da\ninstância.",
   "import": "@geminexus/reactify",
   "props": [
     {
@@ -25,6 +25,13 @@
       "name": "description",
       "type": "ReactNode",
       "description": "Frase de apoio sob o título.",
+      "required": false
+    },
+    {
+      "name": "headingLevel",
+      "type": "HeadingLevel",
+      "resolvedType": "1 | 2 | 3 | 4 | 5 | 6",
+      "description": "Nível do título (`h1`…`h6`), para seguir a hierarquia da página. Sem ele, `h2`.",
       "required": false
     },
     {
@@ -83,8 +90,15 @@
     {
       "name": "classNames",
       "type": "ClassNames<PopoverPart>",
-      "resolvedType": "{ header?: string | undefined; title?: string | undefined; description?: string | undefined; }",
+      "resolvedType": "{ title?: string | undefined; header?: string | undefined; description?: string | undefined; }",
       "description": "Classes por parte (`popoverParts`): `header`, `title` e `description`.\nA parte que não aparece (a descrição sem texto) não recebe classe.",
+      "required": false
+    },
+    {
+      "name": "slots",
+      "type": "Slots<{ header: PopoverHeaderSlot; }>",
+      "resolvedType": "{ header?: Slot<PopoverHeaderSlot>; }",
+      "description": "Conteúdo das partes. `header`: o conteúdo do cabeçalho inteiro (um ícone\nao lado do título, um link \"Limpar\" no canto). Recebe o `title`, a\n`description`, as peças do kit (`renderTitle`, `renderDescription`) e o\npadrão (`renderDefault`, os dois juntos). O kit mantém a faixa do\ncabeçalho e a parte `header` do `classNames`; o slot desenha o cabeçalho\nmesmo sem `title` (passe `label` para o nome), e `null` o tira. Aceita\npadrão pelo `KitDefaults` (chave `Popover`).\n@example slots={{ header: (_, renderDefault) => <div className=\"flex justify-between\">{renderDefault()}<ClearButton /></div> }}",
       "required": false
     }
   ],
@@ -95,17 +109,28 @@
       "description": "Pedido de abrir ou fechar (botão, Esc, clique fora, `close()`)."
     }
   ],
-  "slots": [],
+  "slots": [
+    "header"
+  ],
+  "slotTypes": {
+    "header": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<PopoverHeaderSlot>"
+  },
   "parts": [
     "header",
     "title",
     "description"
   ],
   "states": [],
-  "inherits": [],
+  "inherits": [
+    "react"
+  ],
   "types": [
     "ClassNames",
+    "HeadingLevel",
     "PopoverControls",
-    "PopoverPart"
+    "PopoverHeaderSlot",
+    "PopoverPart",
+    "SlotRender",
+    "Slots"
   ]
 }

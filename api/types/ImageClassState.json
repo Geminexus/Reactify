@@ -1,0 +1,18 @@
+{
+  "id": "ImageClassState",
+  "name": "ImageClassState",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O estado que a função de cada parte em `classNames` recebe, com os nomes\ndos `data-*` da raiz (`imageStates`).",
+  "definition": "interface ImageClassState {\n  loading: boolean;\n  error: boolean;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Image",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

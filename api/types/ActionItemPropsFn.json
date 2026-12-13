@@ -1,0 +1,43 @@
+{
+  "id": "ActionItemPropsFn",
+  "name": "ActionItemPropsFn",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Props do elemento interativo de cada ação (o item do menu, o botão da\nbarra, o comando da paleta): pré-carregar o destino no hover, marcar para\nteste, medir. O kit vence nos atributos que ele mesmo põe (`role`,\n`aria-*` de estado, `tabIndex`, `data-*` dos `States`); `className` e\n`style` somam; os eventos encadeiam, o do kit primeiro (o `onSelect` e a\nconfirmação rodam antes do seu `onClick`). Na ação com `href`, as props\nchegam ao `linkRenderer`.",
+  "definition": "type ActionItemPropsFn = (\n  action: ActionConfig,\n  state: ActionItemState,\n) => ItemDomProps | undefined;",
+  "types": [
+    "ActionConfig",
+    "ActionItemState",
+    "ItemDomProps"
+  ],
+  "usedIn": [
+    {
+      "path": "ActionBar",
+      "members": [
+        "itemProps"
+      ]
+    },
+    {
+      "path": "ActionMenu",
+      "members": [
+        "itemProps"
+      ]
+    },
+    {
+      "path": "CommandPalette",
+      "members": [
+        "itemProps"
+      ]
+    },
+    {
+      "path": "ContextMenu",
+      "members": [
+        "itemProps"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "ActionBarProps",
+    "ActionMenuProps"
+  ]
+}

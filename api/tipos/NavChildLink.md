@@ -9,20 +9,18 @@ import type { NavChildLink } from "@geminexus/reactify";
 ## Definição
 
 ```ts
-interface NavChildLink {
-  id: string;
-  label: string;
+interface NavChildLink extends NavItemBase {
   href: string;
-  badge?: number;
   /** Casa só o caminho igual ao `href` (ver `NavLink.exact`). */
   exact?: boolean;
-  /** Indisponível, com o motivo em texto (ver `NavLink.disabled`). */
-  disabled?: boolean | string;
   /** Onde abrir o link. Com `_blank`, o kit soma `rel="noopener noreferrer"`. */
   target?: string;
-  "data-testid"?: string;
+  /** Efeito ao seguir o link (ver `NavLink.onSelect`). */
+  onSelect?: () => void;
 }
 ```
+
+Tipos do kit citados: [NavItemBase](https://geminexus.github.io/Reactify/api/tipos/NavItemBase.md).
 
 ## Citado pelos tipos
 

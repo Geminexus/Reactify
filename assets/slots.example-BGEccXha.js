@@ -1,0 +1,1 @@
+import{t as e}from"./tela-C414qlra.js";import{On as t}from"./base-ui-BfAuwm1M.js";var n=t();function r(){return(0,n.jsx)(e,{pagination:{pageSize:3,slots:{summary:(e,t)=>(0,n.jsxs)(n.Fragment,{children:[t(),` · 3 por página`]})}}})}export{r as default};

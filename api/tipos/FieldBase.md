@@ -1,13 +1,14 @@
 # FieldBase
 
 `P`: as partes próprias do tipo do campo, além das da moldura (`FieldPart`).
+`S`: as subpeças do `slotProps`.
 
 Tipo interno: o kit não o exporta. Aparece aqui porque um tipo público é feito dele.
 
 ## Definição
 
 ```ts
-interface FieldBase<V extends FieldValues, P extends string = never> {
+interface FieldBase<V extends FieldValues, P extends string = never, S = FieldSlotProps> {
   name: Path<V>;
   /** Classes da célula do campo na grade do `FormBuilder`. */
   className?: string;
@@ -18,12 +19,32 @@ interface FieldBase<V extends FieldValues, P extends string = never> {
    */
   classNames?: ClassNames<FieldPart | P>;
   /**
+   * Props das subpeças do kit que o campo desenha (`FieldSlotProps`; no
+   * `autocomplete`, `AutocompleteFieldSlotProps`). Somam às do kit; no
+   * conflito, vence a da config.
+   *
+   * @example slotProps: { popover: { align: "start" } }
+   */
+  slotProps?: SlotProps<S>;
+  /**
    * Rótulo do campo; aceita componente (ícone, ênfase, link). Continua ligado
    * ao controle: o nome acessível é o texto que ele renderiza.
    */
   label: ReactNode;
   /** Texto de apoio sob o campo; entra na descrição acessível do controle. */
   hint?: ReactNode;
+  /**
+   * Onde fica o rótulo: `top` (padrão) acima do controle; `hidden` só para o
+   * leitor de tela (a busca em pílula, o campo de uma barra), e o controle
+   * segue com o nome; `inline` ao lado do controle, na mesma linha (barra de
+   * filtros). A ajuda e o erro seguem embaixo. Por breakpoint
+   * (`{ base: "hidden", md: "inline" }`), resolvido por CSS no escopo em vigor
+   * (tela ou contêiner); o `data-label-placement` leva o valor do `base`.
+   * Padrão do app pela chave `Field` do `KitDefaults`.
+   *
+   * @example <SearchField label="Buscar músicas" labelPlacement="hidden" />
+   */
+  labelPlacement?: Responsive<FieldLabelPlacement>;
   placeholder?: string;
   /** Largura na grade (ver `ColSpan`): `6`, ou por breakpoint, `{ base: 12, sm: 6, lg: 4 }`. */
   colSpan?: ColSpan | Responsive<ColSpan>;
@@ -67,7 +88,7 @@ interface FieldBase<V extends FieldValues, P extends string = never> {
 }
 ```
 
-Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [ColSpan-components-form-field-types](https://geminexus.github.io/Reactify/api/tipos/ColSpan-components-form-field-types.md), [CustomFieldProps](https://geminexus.github.io/Reactify/api/tipos/CustomFieldProps.md), [FieldPart](https://geminexus.github.io/Reactify/api/tipos/FieldPart.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md).
+Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [ColSpan-components-form-field-types](https://geminexus.github.io/Reactify/api/tipos/ColSpan-components-form-field-types.md), [CustomFieldProps](https://geminexus.github.io/Reactify/api/tipos/CustomFieldProps.md), [FieldLabelPlacement](https://geminexus.github.io/Reactify/api/tipos/FieldLabelPlacement.md), [FieldPart](https://geminexus.github.io/Reactify/api/tipos/FieldPart.md), [FieldSlotProps](https://geminexus.github.io/Reactify/api/tipos/FieldSlotProps.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md).
 
 ## Citado pelos tipos
 

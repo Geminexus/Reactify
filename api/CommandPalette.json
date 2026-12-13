@@ -6,7 +6,6 @@
     {
       "name": "groups",
       "type": "ReadonlyArray<CommandGroupConfig>",
-      "resolvedType": "readonly CommandGroupConfig[]",
       "description": "Grupos de comandos. O `id` de cada comando é único na paleta inteira.",
       "required": true
     },
@@ -92,8 +91,27 @@
     {
       "name": "classNames",
       "type": "ClassNames<CommandPalettePart>",
-      "resolvedType": "{ empty?: string | undefined; input?: string | undefined; close?: string | undefined; group?: string | undefined; list?: string | undefined; item?: string | undefined; shortcut?: string | undefined; }",
-      "description": "Classes por parte (`commandPaletteParts`): `input` (o campo de busca),\n`close` (o botão Fechar), `list` (a rolagem dos comandos), `group` (cada\ngrupo, com o título), `item` (cada comando), `empty` (o \"nenhuma ação\nencontrada\") e `shortcut` (cada tecla do atalho). O popup muda de posição\ne de altura do item a partir de `md` (768px) e de largura a partir de `sm`\n(640px): para vencer, use a mesma variante (`md:top-8`).",
+      "resolvedType": "{ group?: string | undefined; empty?: string | undefined; input?: string | undefined; list?: string | undefined; close?: string | undefined; item?: string | undefined; groupHeading?: string | undefined; shortcut?: string | undefined; }",
+      "description": "Classes por parte (`commandPaletteParts`): `input` (o campo de busca),\n`close` (o botão Fechar), `list` (a rolagem dos comandos), `group` (cada\ngrupo, com o título), `groupHeading` (o texto do título do grupo), `item` (cada comando), `empty` (o \"nenhuma ação\nencontrada\") e `shortcut` (cada tecla do atalho). O popup muda de posição\ne de altura do item a partir de `md` (768px) e de largura a partir de `sm`\n(640px): para vencer, use a mesma variante (`md:top-8`).",
+      "required": false
+    },
+    {
+      "name": "itemProps",
+      "type": "ActionItemPropsFn",
+      "description": "Props do elemento de cada comando (a opção da lista): eventos, `data-*`,\n`aria-*`, `className`. O kit vence no estado (`role`, `aria-*`, `data-*`\ndos `States`); `className` soma; o clique do kit roda antes do seu. Com\n`href`, vão para a opção, não para o link escondido.\n@example itemProps={(command) => ({ \"data-testid\": `comando-${command.id}` })}",
+      "required": false
+    },
+    {
+      "name": "slotProps",
+      "type": "SlotProps<CommandPaletteSlotProps>",
+      "resolvedType": "{ listItem?: Partial<Pick<ListItemProps, \"density\" | \"classNames\">> | undefined; }",
+      "description": "Props das subpeças do kit (`CommandPaletteSlotProps`): `listItem`. Aceita\npadrão pelo `KitDefaults` (chave `CommandPalette`); a instância vence.\n@example <CommandPalette groups={groups} slotProps={{ listItem: { density: \"default\" } }} />",
+      "required": false
+    },
+    {
+      "name": "slots",
+      "type": "Slots<CommandPaletteSlotMap>",
+      "description": "Conteúdo de partes: `empty` (o texto do \"nenhuma ação encontrada\"),\n`footer` (rodapé sob a lista, como uma linha de atalhos) e `item` (o\nconteúdo de cada comando: um selo ao lado, outro desenho inteiro). O\n`empty` e o `item` aceitam função com `renderDefault`. No `item`, o kit\nmantém a opção em volta: o papel, a seleção pelas setas, o\n`aria-keyshortcuts`, a escolha e o link do `href`; o nome acessível\nsai do conteúdo do slot (ou do `textValue`, com rótulo em nó).\n@example slots={{ footer: <p className=\"p-2 text-meta\">Enter executa</p> }}\nslots={{ item: ({ item }, renderDefault) => item.id === \"export\" ? <>{renderDefault()}<Badge>novo</Badge></> : renderDefault() }}",
       "required": false
     }
   ],
@@ -109,23 +127,62 @@
       "description": "A cada tecla na busca. Com `filter={false}`, é aqui que o app busca no\nservidor e devolve os `groups` já filtrados. Com a busca não controlada,\nfechar a paleta limpa o texto e chama `onSearchChange(\"\")`."
     }
   ],
-  "slots": [],
+  "slots": [
+    "empty",
+    "footer",
+    "item"
+  ],
+  "slotTypes": {
+    "empty": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<undefined>",
+    "footer": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<undefined>",
+    "item": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<CommandPaletteItemSlot>"
+  },
   "parts": [
     "input",
     "close",
     "list",
     "group",
+    "groupHeading",
     "item",
     "empty",
     "shortcut"
   ],
-  "states": [],
-  "inherits": [],
+  "states": [
+    {
+      "part": "item",
+      "attr": "data-variant",
+      "values": [
+        "default",
+        "destructive"
+      ],
+      "when": "`destructive`: o comando apaga ou interrompe (`destructive`); `default`: os demais."
+    },
+    {
+      "part": "item",
+      "attr": "data-selected",
+      "when": "Comando ativo (a seta ou o ponteiro o marcou)."
+    },
+    {
+      "part": "item",
+      "attr": "data-disabled",
+      "when": "Comando desabilitado ou em andamento."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
   "types": [
+    "ActionItemPropsFn",
     "ClassNames",
     "CommandGroupConfig",
     "CommandItemConfig",
+    "CommandPaletteItemSlot",
     "CommandPalettePart",
+    "CommandPaletteSlotMap",
+    "CommandPaletteSlotProps",
+    "SlotProps",
+    "SlotRender",
+    "Slots",
     "TriggerElement"
   ]
 }

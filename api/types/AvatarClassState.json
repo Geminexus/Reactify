@@ -1,0 +1,18 @@
+{
+  "id": "AvatarClassState",
+  "name": "AvatarClassState",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O estado que a função de cada parte em `classNames` recebe, com o nome do\n`data-*` da raiz (`avatarStates`): a reserva à vista (`fallback`).",
+  "definition": "interface AvatarClassState {\n  fallback: boolean;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Avatar",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

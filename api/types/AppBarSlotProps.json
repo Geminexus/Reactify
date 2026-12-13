@@ -1,0 +1,20 @@
+{
+  "id": "AppBarSlotProps",
+  "name": "AppBarSlotProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As subpeças da AppBar para o `slotProps`: o `<nav>` da navegação em linha.",
+  "definition": "interface AppBarSlotProps {\n  /** Props nativas do `<nav>` (`aria-label`, `className`) e o `hide` por breakpoint. */\n  nav: AppBarNavProps;\n}",
+  "types": [
+    "AppBarNavProps"
+  ],
+  "usedIn": [
+    {
+      "path": "AppBar",
+      "members": [
+        "slotProps"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

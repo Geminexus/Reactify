@@ -1,6 +1,6 @@
 {
   "name": "QueryState",
-  "description": "Decide o que a tela de uma query mostra: carregando (esqueleto), sem acesso\n(403, sem tentar de novo), erro (com \"Tentar de novo\" se há `refetch`), vazio\nou o conteúdo. Com dado em tela e nova busca em andamento, o conteúdo fica e\naparece a marca \"Atualizando\" (anunciada por uma região que já existe antes).",
+  "description": "Decide o que a tela de uma query mostra: carregando (esqueleto), erro, vazio\nou o conteúdo. O erro é dito pelo tipo da falha (`errorKind`): sem conexão,\nrede, servidor, sessão expirada (401), sem acesso (403), não encontrado\n(404) ou desconhecido, cada um com título, dica e ícone das `messages` e dos\n`icons`; \"Tentar de novo\" (com `refetch`) só onde buscar de novo pode\nmudar a resposta. Com dado em tela e nova busca em andamento, o conteúdo\nfica e aparece a marca \"Atualizando\" (anunciada por uma região que já\nexiste antes).",
   "import": "@geminexus/reactify",
   "props": [
     {
@@ -22,9 +22,29 @@
       "required": false
     },
     {
+      "name": "error",
+      "type": "ErrorStateConfig | ((info: ErrorInfo) => ErrorStateConfig | undefined)",
+      "description": "O que o erro mostra, por cima do padrão do tipo da falha (título, dica,\nícone e ação por `ErrorKind`). Objeto vale para todo erro; função decide\npor tipo e devolve `undefined` para ficar no padrão:\n`error={({ kind }) => kind === \"unauthorized\" ? { action: { label: \"Entrar\", href: \"/entrar\" } } : undefined}`.",
+      "required": false
+    },
+    {
       "name": "errorMessage",
       "type": "string",
-      "description": "Texto do erro; sem ele, o `loadError` das mensagens do kit.",
+      "description": "Texto do erro genérico (rede, servidor e desconhecido); sem ele, o\n`loadError` das mensagens do kit.\n@deprecated Use `error.title`. Continua valendo até a 1.0.",
+      "required": false
+    },
+    {
+      "name": "frame",
+      "type": "EmptyFrame",
+      "resolvedType": "\"none\" | \"solid\" | \"dashed\"",
+      "description": "Moldura do vazio e do erro (`EmptyFrame`; ver `EmptyState.frame`).",
+      "required": false
+    },
+    {
+      "name": "headingLevel",
+      "type": "HeadingLevel",
+      "resolvedType": "1 | 2 | 3 | 4 | 5 | 6",
+      "description": "Nível do título do vazio e do erro (`h1`…`h6`); sem ele, o título é um `div`.",
       "required": false
     },
     {
@@ -36,7 +56,6 @@
     {
       "name": "slots",
       "type": "QueryStateSlots",
-      "resolvedType": "{ loading?: Slot<Record<string, never>>; empty?: Slot<{ config: EmptyConfig; }>; error?: Slot<{ error: unknown; detail?: string | undefined; refetch?: (() => unknown) | undefined; }>; forbidden?: Slot<{ error: unknown; }>; }",
       "description": "Conteúdo de cada estado (`QueryStateSlots`).",
       "required": false
     },
@@ -49,14 +68,14 @@
     {
       "name": "className",
       "type": "string",
-      "description": "Classes extras na raiz do estado que está em tela (o vazio, o erro, o\nesqueleto ou o envoltório do conteúdo).",
+      "description": "Classes extras na raiz do estado que está em tela (o vazio, o erro, o\nesqueleto ou o envoltório do conteúdo): layout, como margem e posição na\ngrade. Estilo só do quadro vai em `classNames.state`; só do conteúdo, em\n`classNames.content`.",
       "required": false
     },
     {
       "name": "classNames",
       "type": "ClassNames<QueryStatePart>",
-      "resolvedType": "{ title?: string | undefined; description?: string | undefined; action?: string | undefined; icon?: string | undefined; }",
-      "description": "Classes por parte (`queryStateParts`) dos estados de vazio e de erro:\n`icon`, `title`, `description` e `action`. No erro com o dado antigo em\ntela, `title` e `action` vão ao aviso e ao botão de tentar de novo, e\n`description` ao detalhe.",
+      "resolvedType": "{ title?: string | undefined; content?: string | undefined; action?: string | undefined; description?: string | undefined; icon?: string | undefined; state?: string | undefined; refreshing?: string | undefined; }",
+      "description": "Classes por parte (`queryStateParts`): `state` é o quadro do vazio, do\nerro e do sem acesso (o aviso, no erro com o dado antigo em tela);\n`content`, o envoltório do conteúdo carregado; `icon`, `title`,\n`description` e `action`, as partes do quadro (no aviso, `description` é\na dica e `action` o botão). `refreshing` é a marca \"Atualizando\" sobre o\nconteúdo, durante uma nova busca.",
       "required": false
     },
     {
@@ -78,21 +97,87 @@
   "slotTypes": {
     "loading": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<Record<string, never>>",
     "empty": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ config: EmptyConfig; }>",
-    "error": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | (SlotRender<{ error: unknown; detail?: string | undefined; refetch?: (() => unknown) | undefined; }>)",
+    "error": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | (SlotRender<{ error: unknown; detail?: string | undefined; refetch?: (() => unknown) | undefined; kind: ErrorKind; }>)",
     "forbidden": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ error: unknown; }>"
   },
   "parts": [
+    "state",
+    "content",
+    "refreshing",
     "icon",
     "title",
     "description",
     "action"
   ],
-  "states": [],
-  "inherits": [],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-status",
+      "values": [
+        "pending",
+        "error",
+        "forbidden",
+        "empty",
+        "success"
+      ],
+      "when": "O estado em tela: carregando, erro, sem acesso (403), vazio ou o conteúdo. Com `skeleton` de preset, o carregando é o `Skeleton` (com o `data-preset` dele), sem este atributo."
+    },
+    {
+      "part": "root",
+      "attr": "data-fetching",
+      "when": "Nova busca em andamento com o conteúdo em tela (`isFetching`)."
+    },
+    {
+      "part": "root",
+      "attr": "data-placeholder",
+      "when": "O conteúdo em tela é o dado de antes, à espera do novo (`isPlaceholderData`)."
+    },
+    {
+      "part": "root",
+      "attr": "data-error-kind",
+      "values": [
+        "offline",
+        "network",
+        "server",
+        "unauthorized",
+        "forbidden",
+        "notFound",
+        "unknown"
+      ],
+      "when": "O tipo da falha (`errorKind`), na raiz do erro e do sem acesso: o quadro, o invólucro do erro com o dado antigo em tela e o do estado desenhado por slot."
+    },
+    {
+      "part": "state",
+      "attr": "data-frame",
+      "values": [
+        "none",
+        "solid",
+        "dashed"
+      ],
+      "when": "A moldura em vigor do quadro do vazio e do erro (ver `EmptyState.frame`). Não sai no erro com o dado antigo em tela (o aviso não é quadro) nem no invólucro do estado desenhado por slot."
+    },
+    {
+      "part": "state",
+      "attr": "data-layout",
+      "values": [
+        "block",
+        "inline"
+      ],
+      "when": "A forma do vazio e do erro (`EmptyConfig.layout`; ver `EmptyState.layout`)."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
   "types": [
     "ClassNames",
     "DataStateInput",
     "EmptyConfig",
+    "EmptyFrame",
+    "ErrorInfo",
+    "ErrorKind",
+    "ErrorStateConfig",
+    "HeadingLevel",
     "HideValue",
     "QueryStatePart",
     "QueryStateSlots",

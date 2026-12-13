@@ -10,7 +10,7 @@ import type { NavSection } from "@geminexus/reactify";
 interface NavSection {
   id: string;
   /** Título da seção; sem ele, a seção não tem cabeçalho. */
-  label?: string;
+  label?: ReactNode;
   items: ReadonlyArray<NavItem>;
 }
 ```

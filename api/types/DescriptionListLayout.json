@@ -1,0 +1,18 @@
+{
+  "id": "DescriptionListLayout",
+  "name": "DescriptionListLayout",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Como o rótulo e o valor de cada par se arrumam.",
+  "definition": "type DescriptionListLayout = \"inline\" | \"stacked\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "DescriptionList",
+      "members": [
+        "layout"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

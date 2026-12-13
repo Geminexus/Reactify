@@ -1,0 +1,6 @@
+var e={id:`DataTableRowState`,name:`DataTableRowState`,kind:`interface`,import:`@geminexus/reactify`,description:"O estado de uma linha para o `rowProps`.",definition:`interface DataTableRowState {
+  /** A posição na página, a partir de 0. */
+  index: number;
+  selected: boolean;
+  expanded: boolean;
+}`,types:[],usedIn:[{path:`DataTable`,members:[`rowProps`]}],usedByTypes:[],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`DataTableRowState`,light:`#702C00`,dark:`#FFA657`},{text:` {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** A posição na página, a partir de 0. */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`index`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`number`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`selected`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`expanded`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

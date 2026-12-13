@@ -19,8 +19,11 @@ import { FormSections } from "@geminexus/reactify";
 | `readonly` | `boolean` | — | Todos os campos só para ler (valor visível e focável, sem edição). |
 | `headingLevel` | `2 \| 3` | — | Nível do título das seções: `3` (padrão) ou `2`; as de dentro ficam um nível abaixo. |
 | `className` | `string` | — | Classes da raiz (o bloco das seções). |
-| `classNames` | `ClassNames<FormBuilderPart>` | — | Classes por parte, as do `FormBuilder` (`formBuilderParts`): aqui valem `section`, `repeatItem`, `repeatItemTitle` e `repeatAdd` (sem formulário nem botão, `error`, `actions` e `submit` não aparecem). Somam aos padrões da chave `FormBuilder`. |
+| `classNames` | `ClassNames<FormBuilderPart>` | — | Classes por parte, as do `FormBuilder` (`formBuilderParts`): aqui valem `section`, `sectionToggle`, `grid`, `repeatItem`, `repeatItemTitle` e `repeatAdd` (sem formulário nem botão, `error`, `loading`, `actions` e `submit` não aparecem). Somam aos padrões da chave `FormBuilder`. |
+| `slotProps` | `SlotProps<Pick<FormBuilderSlotProps, "card" \| "repeatItemCard">>` | — | Props das subpeças do kit: `card` e `repeatItemCard`, os `Card` da seção e do item da repetível (como no `FormBuilder`). Somam aos padrões da chave `FormBuilder`. |
 | `hide` (aceita breakpoint) | `HideValue` | — | Quando esconder a peça, só por CSS (segura na pré-renderização): `true` sempre; um breakpoint (`"md"`, o mesmo que `{ md: true }`) dele para cima; `"mobile"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto por breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a peça fica com o display dela. Num cartão ou diálogo com `breakpointsOf="container"`, painel ou drawer, os breakpoints são os do contêiner (ver `breakpointsOf`); o `"mobile"` segue sempre a tela. Valor inválido gera `console.error` em dev e não esconde. É só visual: o campo escondido segue validando no formulário; para tirá-lo, não o renderize. |
+
+Repassa também as props nativas do elemento.
 
 ### Eventos
 
@@ -33,14 +36,17 @@ Sem slots: o conteúdo entra por children e pelas props.
 ### Partes
 
 - `classNames.section`
+- `classNames.grid`
 - `classNames.error`
+- `classNames.loading`
+- `classNames.sectionToggle`
 - `classNames.actions`
 - `classNames.submit`
 - `classNames.repeatItem`
 - `classNames.repeatItemTitle`
 - `classNames.repeatAdd`
 
-Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [FormBuilderPart](https://geminexus.github.io/Reactify/api/tipos/FormBuilderPart.md), [FormEntry](https://geminexus.github.io/Reactify/api/tipos/FormEntry.md), [FormSection](https://geminexus.github.io/Reactify/api/tipos/FormSection.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md).
+Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [FormBuilderPart](https://geminexus.github.io/Reactify/api/tipos/FormBuilderPart.md), [FormBuilderSlotProps](https://geminexus.github.io/Reactify/api/tipos/FormBuilderSlotProps.md), [FormEntry](https://geminexus.github.io/Reactify/api/tipos/FormEntry.md), [FormSection](https://geminexus.github.io/Reactify/api/tipos/FormSection.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md).
 
 ## Guia
 

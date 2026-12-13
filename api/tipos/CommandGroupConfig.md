@@ -10,7 +10,11 @@ import type { CommandGroupConfig } from "@geminexus/reactify";
 interface CommandGroupConfig {
   /** Chave estável do grupo. */
   id: string;
-  label: string;
+  /**
+   * Título do grupo: texto ou nó (ícone, contagem). O grupo não entra na
+   * busca, então o nó não pede `textValue`.
+   */
+  label: ReactNode;
   items: ReadonlyArray<CommandItemConfig>;
 }
 ```

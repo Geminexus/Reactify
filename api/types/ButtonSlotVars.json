@@ -1,0 +1,28 @@
+{
+  "id": "ButtonSlotVars",
+  "name": "ButtonSlotVars",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As partes que o Button deixa trocar por `slots`, com o que cada uma recebe.",
+  "definition": "interface ButtonSlotVars {\n  /**\n   * A camada de efeito de cada disparo do `feedback` (partículas, um brilho):\n   * desenhada sobre o botão (`absolute inset-0`, `pointer-events: none`,\n   * `aria-hidden`), fora do layout e do nome acessível, sem recorte (pode\n   * sair da caixa). Monta de novo a cada disparo, então a animação começa do\n   * zero; fica até o próximo disparo ou até o `done()`. Nunca na montagem.\n   */\n  feedbackEffect: ButtonFeedbackEffectVars;\n}",
+  "types": [
+    "ButtonFeedbackEffectVars"
+  ],
+  "usedIn": [
+    {
+      "path": "Button",
+      "members": [
+        "slots"
+      ]
+    },
+    {
+      "path": "primitives/AlertDialogAction",
+      "members": [
+        "slots"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "ButtonOwnProps"
+  ]
+}

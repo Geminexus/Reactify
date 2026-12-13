@@ -1,0 +1,24 @@
+{
+  "id": "ButtonProps",
+  "name": "ButtonProps",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "As props do Button sem `href`: o tamanho (com `icon`, exige `aria-label`:\nsem ele, não compila) e as props e o `ref` de `<button>`.",
+  "definition": "type ButtonProps = (TextButtonProps | IconButtonProps) & ButtonElementProps;",
+  "types": [
+    "ButtonElementProps",
+    "IconButtonProps",
+    "TextButtonProps"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "ActionButtonSlotProps",
+    "ActionMenuProps",
+    "ConfirmationSlotProps",
+    "FormButtonSlotProps",
+    "ScrollRowButtonProps",
+    "StepperButtonSlotProps",
+    "TableFiltersSlotProps",
+    "TabsSlotProps"
+  ]
+}

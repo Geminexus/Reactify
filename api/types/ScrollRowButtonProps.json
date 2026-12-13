@@ -1,0 +1,15 @@
+{
+  "id": "ScrollRowButtonProps",
+  "name": "ScrollRowButtonProps",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "As props do `Button` que a seta aceita: as de estilo e as nativas do\n`button`. A fileira guarda `size` (\"icon\"), `onClick`, `aria-label`,\n`aria-controls`, `tabIndex` e o ícone.",
+  "definition": "type ScrollRowButtonProps = Partial<\n  Pick<ButtonProps, \"variant\" | \"color\" | \"rounded\" | \"className\" | \"classNames\">\n> &\n  Omit<\n    ComponentProps<\"button\">,\n    \"onClick\" | \"children\" | \"aria-label\" | \"aria-controls\" | \"tabIndex\" | \"color\" | \"disabled\"\n  >;",
+  "types": [
+    "ButtonProps"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "ScrollRowSlotProps"
+  ]
+}

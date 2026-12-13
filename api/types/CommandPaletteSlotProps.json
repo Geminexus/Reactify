@@ -1,0 +1,20 @@
+{
+  "id": "CommandPaletteSlotProps",
+  "name": "CommandPaletteSlotProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "interface CommandPaletteSlotProps {\n  /** O conteúdo de cada comando: `density` e `classNames` do `ListItem`. */\n  listItem: Pick<ListItemProps, \"density\" | \"classNames\">;\n}",
+  "types": [
+    "ListItemProps"
+  ],
+  "usedIn": [
+    {
+      "path": "CommandPalette",
+      "members": [
+        "slotProps"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

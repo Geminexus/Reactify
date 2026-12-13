@@ -7,7 +7,7 @@ import type { CardVariant } from "@geminexus/reactify";
 ## Definição
 
 ```ts
-type CardVariant = "outlined" | "flat" | "tonal" | "plain";
+type CardVariant = "outlined" | "flat" | "tonal" | "solo" | "plain";
 ```
 
 ## Usado em

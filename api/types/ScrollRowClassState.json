@@ -1,0 +1,18 @@
+{
+  "id": "ScrollRowClassState",
+  "name": "ScrollRowClassState",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O estado que as classes recebem (os nomes seguem os `data-*`).",
+  "definition": "interface ScrollRowClassState {\n  overflow: boolean;\n  scrollStart: boolean;\n  scrollEnd: boolean;\n  /** Só na parte `item`. */\n  selected: boolean;\n  /** Só na parte `scrollButton`. */\n  side: \"start\" | \"end\" | undefined;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "ScrollRow",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

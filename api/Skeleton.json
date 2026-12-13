@@ -1,6 +1,6 @@
 {
   "name": "Skeleton",
-  "description": "Lugar do conteúdo enquanto ele carrega. O bloco simples (sem `preset`) é\ndecorativo; os presets são o placeholder de uma região inteira e anunciam o\ncarregamento com `messages.loading` (ou o `aria-label` recebido).\n\nO `density` dos presets `table`, `list` e `card` aceita padrão pelo `KitProvider` e pelo\n`KitDefaults` (chave `Skeleton`, ou a `global`). Sem prop nem padrão, o preset\n`table` segue a densidade da subárvore (`data-density` do ancestral ou o\n`data-kit-density` do `<html>`; `default` sem nenhuma); `list` e `card` ficam em `default`.\n\nPartes (`skeletonParts`): `block`, cada forma que pulsa. `className` é a\nregião; `className` e `classNames` somam aos dos padrões (chave `Skeleton`).\nO `hide` esconde o esqueleto enquanto carrega; com `loading={false}`, o\npreset devolve só os filhos, sem raiz, e o `hide` não vale (aviso em dev).",
+  "description": "Lugar do conteúdo enquanto ele carrega. O bloco simples (sem `preset`) é\ndecorativo; os presets são o placeholder de uma região inteira e anunciam o\ncarregamento com `messages.loading` (ou o `aria-label` recebido).\n\nO `density` dos presets `table`, `list` e `card` aceita valor por breakpoint\n(`{ base: \"compact\", md: \"default\" }`) e padrão pelo `KitProvider` e pelo\n`KitDefaults` (chave `Skeleton`, ou a `global`). Sem prop nem padrão, os presets\n`table`, `list` e `card` seguem a densidade da subárvore (`data-density` do\nancestral ou o `data-kit-density` do `<html>`; `default` sem nenhuma).\n\nPartes (`skeletonParts`): `block`, cada forma que pulsa. `className` é a\nregião; `className` e `classNames` somam aos dos padrões (chave `Skeleton`).\nAs props nativas de `div` e a `ref` chegam à raiz (a região que anuncia, ou o\npróprio bloco); estados em `skeletonStates`. O `hide` esconde o esqueleto enquanto carrega; com `loading={false}`, o\npreset devolve só os filhos, sem raiz, e o `hide` não vale (aviso em dev).",
   "import": "@geminexus/reactify",
   "props": [
     {
@@ -14,7 +14,7 @@
     {
       "name": "preset",
       "type": "\"table\" | \"text\" | \"list\" | \"card\" | \"avatar\"",
-      "description": "Parágrafo: `lines` linhas, a última mais curta.\nTabela: cabeçalho e `rows` linhas. `columns` é a quantidade ou a\ndescrição das colunas reais (cabeçalho e largura). Abaixo de `@2xl`\n(672px do contêiner) vira cartões, como a `DataTable`. É contêiner de\nconsulta: a largura vem do pai (num pai que encolhe ao conteúdo, dê\nlargura a ele).\nLista: `rows` itens de título e descrição, com ou sem avatar à esquerda.\nCartão: título (com avatar, se pedido) e `lines` linhas de texto.\nAvatar: o círculo de 40px.",
+      "description": "Parágrafo: `lines` linhas, a última mais curta.\nTabela: cabeçalho e `rows` linhas. `columns` é a quantidade ou a\ndescrição das colunas reais (cabeçalho e largura). Abaixo do\n`cardBelow` (padrão `md`, 48rem do contêiner) vira cartões, como a\n`DataTable`. É contêiner de consulta: a largura vem do pai (num pai\nque encolhe ao conteúdo, dê largura a ele).\nLista: `rows` itens de título e descrição, com ou sem avatar à esquerda.\nCartão: título (com avatar, se pedido) e `lines` linhas de texto.\nAvatar: o círculo de 40px.",
       "required": false
     },
     {
@@ -37,6 +37,13 @@
       "required": false
     },
     {
+      "name": "cardBelow",
+      "type": "false | \"sm\" | \"md\" | \"lg\" | \"xl\"",
+      "default": "\"md\"",
+      "description": "O mesmo `cardBelow` da `DataTable` que o esqueleto imita: abaixo dessa\nlargura do contêiner, cartões; `false`, sempre tabela. Padrão `\"md\"`;\naceita padrão pelo `KitDefaults` (chave `Skeleton`).",
+      "required": false
+    },
+    {
       "name": "rows",
       "type": "number",
       "description": "Linhas abaixo do cabeçalho. Padrão: 5.\nQuantidade de itens. Padrão: 4.",
@@ -50,10 +57,10 @@
     },
     {
       "name": "density",
-      "type": "KitDensity",
-      "default": "\"default\"",
-      "description": "Respiro das linhas, o mesmo da `DataTable`: a linha do esqueleto tem a\naltura da linha real. Não pesa nos cartões do contêiner estreito.\nRespiro de cada item, o do `ListItem` real. Padrão: `default`.\nRespiro interno do cartão, o do `Card` real. Padrão: `default`.",
-      "required": false
+      "type": "Responsive<KitDensity>",
+      "description": "Respiro das linhas, o mesmo da `DataTable`: a linha do esqueleto tem a\naltura da linha real; os cartões do contêiner estreito usam o mesmo\ndegrau na escala de bloco. Aceita valor por breakpoint, resolvido por CSS.\nRespiro de cada item, o do `ListItem` real. Padrão: o da subárvore.\nAceita valor por breakpoint, resolvido por CSS.\nRespiro interno do cartão, o do `Card` real. Padrão: o da subárvore.\nAceita valor por breakpoint, resolvido por CSS.",
+      "required": false,
+      "responsive": true
     },
     {
       "name": "avatar",
@@ -68,7 +75,32 @@
   "parts": [
     "block"
   ],
-  "states": [],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-preset",
+      "values": [
+        "text",
+        "table",
+        "list",
+        "card",
+        "avatar"
+      ],
+      "when": "O preset em vigor (`preset`); o bloco simples não o tem."
+    },
+    {
+      "part": "root",
+      "attr": "data-card-below",
+      "values": [
+        "sm",
+        "md",
+        "lg",
+        "xl",
+        "none"
+      ],
+      "when": "Preset `table`: o corte do modo cartão (`cardBelow`; `none` com `false`), que a variante `table-card:` lê."
+    }
+  ],
   "inherits": [
     "react"
   ],
@@ -76,6 +108,7 @@
     "ClassNames",
     "HideValue",
     "KitDensity",
+    "Responsive",
     "SkeletonColumn",
     "SkeletonPart"
   ]

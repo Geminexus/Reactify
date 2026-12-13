@@ -1,0 +1,16 @@
+{
+  "id": "FormButtonSlotProps",
+  "name": "FormButtonSlotProps",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "O que o `slotProps` deixa trocar num botão do formulário.",
+  "definition": "type FormButtonSlotProps = Pick<ButtonProps, \"variant\" | \"color\" | \"className\">;",
+  "types": [
+    "ButtonProps"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "FormBuilderSlotProps",
+    "FormDialogSlotProps"
+  ]
+}

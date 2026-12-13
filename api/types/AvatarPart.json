@@ -1,0 +1,18 @@
+{
+  "id": "AvatarPart",
+  "name": "AvatarPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type AvatarPart = \"link\" | \"image\" | \"fallback\" | \"badge\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Avatar",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

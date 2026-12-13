@@ -1,0 +1,6 @@
+var e={id:`EmptyStatePart`,name:`EmptyStatePart`,kind:`type`,import:`@geminexus/reactify`,description:``,definition:`type EmptyStatePart =
+  | "title"
+  | "content"
+  | "action"
+  | "description"
+  | "icon";`,types:[],usedIn:[{path:`EmptyState`,members:[`classNames`]}],usedByTypes:[`EmptyStateProps`],lines:[[{text:`type`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`EmptyStatePart`,light:`#702C00`,dark:`#FFA657`},{text:` `},{text:`=`,light:`#A0111F`,dark:`#FF7B72`}],[{text:`  `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"title"`,light:`#032563`,dark:`#A5D6FF`}],[{text:`  `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"content"`,light:`#032563`,dark:`#A5D6FF`}],[{text:`  `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"action"`,light:`#032563`,dark:`#A5D6FF`}],[{text:`  `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"description"`,light:`#032563`,dark:`#A5D6FF`}],[{text:`  `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"icon"`,light:`#032563`,dark:`#A5D6FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

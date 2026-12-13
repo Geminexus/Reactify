@@ -25,9 +25,34 @@
     {
       "name": "actions",
       "type": "ReadonlyArray<ActionConfig>",
-      "resolvedType": "readonly ActionConfig[]",
       "description": "Ações do menu, na ordem: `id`, `label`, `icon?`, `onSelect` (ou `href`),\n`show?` (`false` tira a ação), `disabled?` (texto vira o motivo, abaixo\ndo rótulo), `destructive?`, `loading?` e `confirm?` (pergunta antes de rodar).",
       "required": true
+    },
+    {
+      "name": "itemProps",
+      "type": "ActionItemPropsFn",
+      "description": "Props do elemento de cada item (`ActionItemPropsFn`): eventos, `data-*`,\n`aria-*`, `className` e `style`. O kit vence no estado do item; classes\nsomam; o clique do kit (o `onSelect`, a confirmação) roda antes do seu.\n@example itemProps={(action) => ({ \"data-testid\": `acao-${action.id}` })}",
+      "required": false
+    },
+    {
+      "name": "slotProps",
+      "type": "SlotProps<ActionMenuSlotProps>",
+      "resolvedType": "{ popup?: Partial<Pick<MenuPopupProps & Pick<MenuPositionerProps, \"side\" | \"align\" | \"sideOffset\" | \"alignOffset\" | \"collisionPadding\">, \"side\" | \"align\">> | undefined; }",
+      "description": "Props das subpeças do kit (`ActionMenuSlotProps`): `popup`, o lado e o\nalinhamento da caixa. Aceita padrão pelo `KitDefaults` (chave\n`ActionMenu`); a instância vence.\n@example <ActionMenu actions={actions} slotProps={{ popup: { align: \"start\" } }} />",
+      "required": false
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "description": "Menu aberto (controlado). Sem ele, o menu guarda o próprio estado.",
+      "required": false
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "default": "false",
+      "description": "Começa aberto (não controlado). Padrão: `false`.",
+      "required": false
     },
     {
       "name": "label",
@@ -45,15 +70,15 @@
     {
       "name": "variant",
       "type": "KitVariant",
-      "resolvedType": "\"flat\" | \"tonal\" | \"outlined\" | \"text\" | \"plain\"",
+      "resolvedType": "\"flat\" | \"tonal\" | \"outlined\" | \"text\" | \"plain\" | \"solo\"",
       "default": "\"outlined\"",
-      "description": "Estilo da superfície (vocabulário do kit). `outlined`: as ações\ncomuns. `flat`: a ação principal da área, uma por vez. `text`: ação\ndiscreta em barra ou linha. `tonal`: destaque suave. `plain`: navegação\ndentro do texto, com o sublinhado da marca. Padrão: `outlined`.",
+      "description": "Estilo da superfície (vocabulário do kit). `outlined`: as ações\ncomuns. `flat`: a ação principal da área, uma por vez. `text`: ação\ndiscreta em barra ou linha. `tonal`: destaque suave. `plain`: navegação\ndentro do texto, com o sublinhado da marca. `solo`: fundo neutro sem\nborda, com o `color` só no texto e no ícone. Padrão: `outlined`.",
       "required": false
     },
     {
       "name": "color",
       "type": "KitColor",
-      "resolvedType": "KitCssColor | \"progress\" | \"success\" | \"primary\" | \"destructive\" | \"neutral\" | \"info\" | \"warning\" | \"danger\"",
+      "resolvedType": "KitCssColor | \"progress\" | \"success\" | \"destructive\" | \"primary\" | \"neutral\" | \"info\" | \"warning\" | \"danger\"",
       "default": "\"neutral\"",
       "description": "Papel da ação: um tom do kit ou uma cor livre. `primary` para a ação\nprincipal; `destructive` apaga ou interrompe (sempre com ícone e texto).\nPadrão: `neutral`.",
       "required": false
@@ -73,7 +98,13 @@
       "responsive": true
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "description": "Pedido de abrir ou fechar (o ativador, um item escolhido, Esc, clique fora)."
+    }
+  ],
   "slots": [],
   "parts": [
     "popup",
@@ -82,17 +113,35 @@
     "reason",
     "separator"
   ],
-  "states": [],
+  "states": [
+    {
+      "part": "item",
+      "attr": "data-variant",
+      "values": [
+        "default",
+        "destructive"
+      ],
+      "when": "`destructive`: a ação apaga ou interrompe (`destructive`); `default`: as demais."
+    },
+    {
+      "part": "item",
+      "attr": "data-disabled",
+      "when": "A ação não roda: `disabled` (com ou sem motivo) ou `loading`."
+    }
+  ],
   "inherits": [
     "react"
   ],
   "types": [
     "ActionConfig",
+    "ActionItemPropsFn",
     "ActionMenuPart",
+    "ActionMenuSlotProps",
     "ClassNames",
     "HideValue",
     "KitColor",
     "KitRounded",
-    "KitVariant"
+    "KitVariant",
+    "SlotProps"
   ]
 }

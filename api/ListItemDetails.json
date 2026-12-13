@@ -1,0 +1,21 @@
+{
+  "name": "ListItemDetails",
+  "description": "Linha de dados secundários (cliente, data, valor), sob a descrição.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "ref",
+      "type": "Ref<HTMLElement>",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": []
+}

@@ -4,7 +4,7 @@
   "kind": "type",
   "import": "@geminexus/reactify",
   "description": "",
-  "definition": "type CodeBlockPart =\n  | \"header\"\n  | \"title\"\n  | \"line\"\n  | \"content\"\n  | \"actions\"\n  | \"copy\";",
+  "definition": "type CodeBlockPart =\n  | \"title\"\n  | \"content\"\n  | \"header\"\n  | \"line\"\n  | \"copy\"\n  | \"actions\";",
   "types": [],
   "usedIn": [
     {
@@ -14,5 +14,7 @@
       ]
     }
   ],
-  "usedByTypes": []
+  "usedByTypes": [
+    "MarkdownSlotProps"
+  ]
 }

@@ -1,0 +1,26 @@
+{
+  "id": "TableFiltersSlotProps",
+  "name": "TableFiltersSlotProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As subpeças do kit que os filtros desenham, para o `slotProps`. Somam ao que\na peça passa por dentro e vencem os padrões da chave da subpeça.",
+  "definition": "interface TableFiltersSlotProps {\n  /**\n   * O cartão próprio dos filtros: `variant`, `density`, `className` e\n   * `classNames` (as partes do `Card`). Vence o `variant` e o `density` da\n   * peça. Dentro de um `Card` não há cartão próprio: ignorado.\n   */\n  card: Pick<CardProps, \"variant\" | \"density\" | \"className\" | \"classNames\">;\n  /**\n   * O painel do modo `collapse` (o `Dialog` aberto pelo botão \"Filtros\"):\n   * `size`, `mobile`, `fullscreen`, `className` e `classNames` (as partes do\n   * `Dialog`). O título, o corpo e as ações seguem do kit.\n   */\n  dialog: TableFiltersDialogProps;\n  /**\n   * Cada pílula de filtro aplicado: `variant`, `color`, `density`, `className`\n   * e `classNames` (as partes do `Chip`). Vence o ajuste do quadro tonal.\n   */\n  chip: Pick<ChipProps, \"color\" | \"density\" | \"className\" | \"classNames\"> & {\n    /** O estilo da pílula; `plain` não vale no chip estático. */\n    variant?: Exclude<ChipVariant, \"plain\">;\n  };\n  /**\n   * O botão \"Limpar filtros\" (base `plain` e `neutral`): `variant`, `color`,\n   * `className` e `classNames` (as partes do `Button`).\n   */\n  clearButton: Pick<ButtonProps, \"variant\" | \"color\" | \"className\" | \"classNames\">;\n}",
+  "types": [
+    "ButtonProps",
+    "CardProps",
+    "ChipProps",
+    "ChipVariant",
+    "TableFiltersDialogProps"
+  ],
+  "usedIn": [
+    {
+      "path": "TableFilters",
+      "members": [
+        "slotProps"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "TableFiltersProps"
+  ]
+}

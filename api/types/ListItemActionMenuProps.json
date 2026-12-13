@@ -1,0 +1,22 @@
+{
+  "id": "ListItemActionMenuProps",
+  "name": "ListItemActionMenuProps",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "As props do `ActionMenu` do item que a List deixa trocar (`slotProps.actionMenu`).",
+  "definition": "type ListItemActionMenuProps = Pick<ActionMenuProps, \"rounded\" | \"className\" | \"classNames\">;",
+  "types": [
+    "ActionMenuProps"
+  ],
+  "usedIn": [
+    {
+      "path": "ListItemActions",
+      "members": [
+        "menuProps"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "ListSlotProps"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "SearchFieldSlotProps",
+  "name": "SearchFieldSlotProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As subpeças do `search`, além das da moldura: o `ListItem` da sugestão\npadrão (sem `renderItem`).",
+  "definition": "interface SearchFieldSlotProps extends InputSlotProps {\n  /** O `ListItem` da sugestão padrão: `density`, `className`, `classNames`. */\n  listItem: Pick<ListItemProps, \"density\" | \"className\" | \"classNames\">;\n}",
+  "types": [
+    "InputSlotProps",
+    "ListItemProps"
+  ],
+  "usedIn": [
+    {
+      "path": "SearchField",
+      "members": [
+        "slotProps"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

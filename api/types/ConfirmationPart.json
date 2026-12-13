@@ -15,7 +15,7 @@
     }
   ],
   "usedByTypes": [
-    "ConfirmationProps",
+    "ConfirmationOwnProps",
     "ConfirmationSlots"
   ]
 }

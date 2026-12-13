@@ -1,0 +1,13 @@
+var e={id:`ChipGroupChipSlotVars`,name:`ChipGroupChipSlotVars`,kind:`interface`,import:`@geminexus/reactify`,description:"As variáveis do slot `chip` (o chip inteiro).",definition:`interface ChipGroupChipSlotVars {
+  item: ChipGroupItem;
+  /** Escolhido (marcado). */
+  pressed: boolean;
+  /** Bloqueado (\`disabled\` do item, com ou sem motivo, ou do grupo). */
+  disabled: boolean;
+  /**
+   * As props do botão do chip (papel, \`aria-pressed\`, foco das setas, clique,
+   * nome, \`itemProps\`): o desenho próprio as espalha no seu \`<button>\` para
+   * seguir marcando e navegando como o do kit.
+   */
+  props: ComponentProps<"button">;
+}`,types:[`ChipGroupItem`],usedIn:[{path:`ChipGroup`,members:[`slots`,`slots.chip`]}],usedByTypes:[],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ChipGroupChipSlotVars`,light:`#702C00`,dark:`#FFA657`},{text:` {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`item`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ChipGroupItem`,light:`#702C00`,dark:`#FFA657`,ref:`ChipGroupItem`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** Escolhido (marcado). */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`pressed`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:"/** Bloqueado (`disabled` do item, com ou sem motivo, ou do grupo). */",light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`disabled`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/**`,light:`#66707B`,dark:`#8B949E`}],[{text:"   * As props do botão do chip (papel, `aria-pressed`, foco das setas, clique,",light:`#66707B`,dark:`#8B949E`}],[{text:"   * nome, `itemProps`): o desenho próprio as espalha no seu `<button>` para",light:`#66707B`,dark:`#8B949E`}],[{text:`   * seguir marcando e navegando como o do kit.`,light:`#66707B`,dark:`#8B949E`}],[{text:`   */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`props`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ComponentProps`,light:`#702C00`,dark:`#FFA657`},{text:`<`,light:`#0E1116`,dark:`#E6EDF3`},{text:`"button"`,light:`#032563`,dark:`#A5D6FF`},{text:`>;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

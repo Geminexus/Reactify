@@ -4,7 +4,7 @@
   "kind": "type",
   "import": "@geminexus/reactify",
   "description": "",
-  "definition": "type ButtonTogglePart = \"track\" | \"icon\" | \"item\";",
+  "definition": "type ButtonTogglePart = \"track\" | \"icon\" | \"item\" | \"pressed\";",
   "types": [],
   "usedIn": [
     {

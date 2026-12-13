@@ -9,6 +9,12 @@
       "default": "\"default\"",
       "description": "",
       "required": false
+    },
+    {
+      "name": "indicatorClassName",
+      "type": "string",
+      "description": "Classes do indicador da aba ativa (as `Tabs` do kit expõem como `classNames.indicator`).",
+      "required": false
     }
   ],
   "events": [],

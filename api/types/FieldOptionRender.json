@@ -1,0 +1,42 @@
+{
+  "id": "FieldOptionRender",
+  "name": "FieldOptionRender",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Desenha o conteúdo de uma opção (ícone, avatar, componente próprio); o\npadrão é o desenho do kit. O papel de opção, o teclado e a escolha seguem\ndo campo; no radio e no checkbox, o controle e o `<label>` também (o nó\né o texto ao lado do controle).",
+  "definition": "type FieldOptionRender<T = unknown> = (\n  option: FieldOption<T>,\n  state: FieldOptionState,\n) => ReactNode;",
+  "types": [
+    "FieldOption",
+    "FieldOptionState"
+  ],
+  "usedIn": [
+    {
+      "path": "AutocompleteField",
+      "members": [
+        "renderItem"
+      ]
+    },
+    {
+      "path": "CheckboxField",
+      "members": [
+        "renderItem"
+      ]
+    },
+    {
+      "path": "RadioField",
+      "members": [
+        "renderItem"
+      ]
+    },
+    {
+      "path": "SelectField",
+      "members": [
+        "renderItem"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "FieldConfig",
+    "RenderItemConfig"
+  ]
+}

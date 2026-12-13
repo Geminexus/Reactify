@@ -1,12 +1,12 @@
 {
   "name": "AppBar",
-  "description": "Barra do topo: botão de menu (no celular, ou em qualquer largura com\n`menuButton=\"always\"`, dentro de um `AppShell` com drawer `start`), marca,\ntítulo, `children` (o meio, como uma busca) e ações. A raiz é um\n`<header>` (região `banner` quando é filha direta do `body`). Com o botão\nde menu à vista, abaixo de `sm` (640px) a marca sai e o título fica com o\nespaço; um `classNames.brand` que mude a exibição usa o mesmo prefixo\n(`sm:`).\n\nO `variant` vem da instância, do `KitDefaults` ou da casca: dentro de um\n`AppShell` `inset` a barra é `inset` (painel), senão `docked`; `floating`\né sempre escolha explícita. A raiz expõe o resultado em `data-variant`.\n`variant`, `className`, `classNames` e `slots` aceitam padrão pelo\n`KitDefaults` (chave `AppBar`).",
+  "description": "Barra do topo: botão de menu (no celular, ou em qualquer largura com\n`menuButton=\"always\"`, dentro de um `AppShell` com drawer `start`), marca\n(link com `brandHref`), navegação em linha (`nav`, a partir do breakpoint\nde celular), título, `children` (o meio, como uma busca) e ações. A raiz é um\n`<header>` (região `banner` quando é filha direta do `body`). Com o botão\nde menu à vista e um `title` (ou `children`), abaixo de `sm` (640px) a\nmarca sai e o título fica com o espaço; sem eles, a marca fica entre o\nmenu e as ações quando cabe na largura (medida) e sai quando não cabe. Um\n`classNames.brand` que mude a exibição usa o mesmo prefixo (`sm:`).\n\nO `variant` vem da instância, do `KitDefaults` ou da casca: dentro de um\n`AppShell` `inset` a barra é `inset` (painel), senão `docked`; `floating`\né sempre escolha explícita. A raiz expõe o resultado em `data-variant`.\n`variant`, `className`, `classNames`, `slots` e `slotProps` aceitam padrão\npelo `KitDefaults` (chave `AppBar`).",
   "import": "@geminexus/reactify",
   "props": [
     {
       "name": "variant",
       "type": "AppBarVariant",
-      "resolvedType": "\"docked\" | \"floating\"",
+      "resolvedType": "\"docked\" | \"floating\" | \"plain\"",
       "default": "\"docked\"",
       "description": "Acabamento da barra. Padrão: `docked`; dentro de um `AppShell` `inset`\n(no desktop), a barra vira um painel com borda e raio.",
       "required": false
@@ -15,6 +15,30 @@
       "name": "brand",
       "type": "ReactNode",
       "description": "Logo ou nome do app, à esquerda.",
+      "required": false
+    },
+    {
+      "name": "brandHref",
+      "type": "string",
+      "description": "Destino da marca (em geral o início): a marca vira link pelo\n`linkRenderer`, com o foco do kit. O nome do link é o texto da marca ou o\n`alt` do logo; sem nenhum dos dois, avisa no console em desenvolvimento.\n@example <AppBar brand={<img src=\"/logo.svg\" alt=\"Loja Centro\" />} brandHref=\"/\" />",
+      "required": false
+    },
+    {
+      "name": "nav",
+      "type": "NavConfig | boolean",
+      "description": "Navegação em linha, depois da marca, a partir do breakpoint de celular.\n`true` lê a `nav` do `AppShell`; uma `NavConfig` própria vence. As seções\nviram uma fila só, sem o título da seção; o grupo abre um menu embaixo.\nNo celular a fila some (a `BottomNav` e a drawer cuidam); a faixa muda\npor `slotProps.nav.hide`. Sem espaço, a fila rola na horizontal com\nesmaecimento nas pontas, sem quebrar nem encolher: até cinco itens\ncabem bem.\n@example <AppShell nav={nav} appBar={<AppBar brand={<Logo />} brandHref=\"/\" nav />} mobileNav={<BottomNav />}>…</AppShell>",
+      "required": false
+    },
+    {
+      "name": "activeId",
+      "type": "string",
+      "description": "`id` do item da página aberta na `nav`. Sem ele, o do `AppShell` (com\n`nav` em `true`) ou o item cujo `href` casa o `currentPath` do `KitProvider`.",
+      "required": false
+    },
+    {
+      "name": "navItemProps",
+      "type": "NavItemPropsFn",
+      "description": "Props do elemento de cada item da `nav` (pré-carregar a rota no hover,\nmarcar para teste). Sem ela, com `nav` em `true`, vale o `navItemProps`\ndo `AppShell`. Ver `NavItemPropsFn`.",
       "required": false
     },
     {
@@ -51,7 +75,7 @@
     {
       "name": "classNames",
       "type": "ClassNames<AppBarPart>",
-      "resolvedType": "{ title?: string | undefined; content?: string | undefined; actions?: string | undefined; menuButton?: string | undefined; brand?: string | undefined; endButton?: string | undefined; }",
+      "resolvedType": "{ title?: string | undefined; content?: string | undefined; nav?: string | undefined; actions?: string | undefined; menuButton?: string | undefined; brand?: string | undefined; navItem?: string | undefined; navMenu?: string | undefined; endButton?: string | undefined; }",
       "description": "Classes por parte (`appBarParts`); somam às do kit.",
       "required": false
     },
@@ -60,6 +84,12 @@
       "type": "Slots<{ menuButton: AppBarMenuButtonVars; }>",
       "resolvedType": "{ menuButton?: Slot<AppBarMenuButtonVars>; }",
       "description": "Conteúdo das partes. `menuButton` em função recebe `{ open, setOpen }` e\no botão padrão; ele existe no celular (ou em qualquer largura, com\n`menuButton=\"always\"`), com drawer `start` no shell. `open` é `true`\nquando a navegação está à vista por inteiro: a temporária aberta (no\ncelular, ou de `mode=\"temporary\"` no desktop), o rail fixo expandido ou\na permanente à vista (não escondida). `setOpen(next)` leva a ele.",
+      "required": false
+    },
+    {
+      "name": "slotProps",
+      "type": "SlotProps<AppBarSlotProps>",
+      "description": "Props das subpeças (`AppBarSlotProps`): `nav` vai ao `<nav>` da navegação\nem linha, com o `hide` por breakpoint.\n@example slotProps={{ nav: { \"aria-label\": \"Seções\", hide: { base: true, lg: false } } }}",
       "required": false
     },
     {
@@ -81,21 +111,50 @@
   "parts": [
     "menuButton",
     "brand",
+    "nav",
+    "navItem",
+    "navMenu",
     "title",
     "content",
     "actions",
     "endButton"
   ],
-  "states": [],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-variant",
+      "values": [
+        "docked",
+        "floating",
+        "inset",
+        "plain"
+      ],
+      "when": "O acabamento em vigor: o `variant` dado ou, sem ele, `inset` dentro de um `AppShell` `inset` (no desktop) e `docked` no resto."
+    },
+    {
+      "part": "navItem",
+      "attr": "data-active",
+      "when": "A página aberta, ou o grupo que a contém (o link também traz `aria-current`)."
+    },
+    {
+      "part": "navItem",
+      "attr": "data-disabled",
+      "when": "Item indisponível (`disabled`)."
+    }
+  ],
   "inherits": [
     "react"
   ],
   "types": [
     "AppBarMenuButtonVars",
     "AppBarPart",
+    "AppBarSlotProps",
     "AppBarVariant",
     "ClassNames",
     "HideValue",
+    "NavConfig",
+    "NavItemPropsFn",
+    "SlotProps",
     "SlotRender",
     "Slots"
   ]

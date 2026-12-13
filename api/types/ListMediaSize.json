@@ -1,0 +1,26 @@
+{
+  "id": "ListMediaSize",
+  "name": "ListMediaSize",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Tamanho da mídia: 32, 40, 56 ou 72px; `auto` segue o conteúdo (coluna de código, sigla).",
+  "definition": "type ListMediaSize = \"sm\" | \"md\" | \"lg\" | \"xl\" | \"auto\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "List",
+      "members": [
+        "mediaSize"
+      ]
+    },
+    {
+      "path": "ListItemMedia",
+      "members": [
+        "size"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "ListCoverSize"
+  ]
+}

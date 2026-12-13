@@ -1,6 +1,6 @@
 {
   "name": "Alert",
-  "description": "Aviso fixo na página. Todo tom tem ícone e texto (a cor nunca é a única\npista). `danger` e `warning` são anunciados na hora (`role=\"alert\"`).\n\n`variant`, `color`, `density`, `rounded`, `border` e `closable` aceitam padrão\npelo `KitProvider` e pelo `KitDefaults` (chave `Alert`). Um `color` padrão vale como a prop: troca a cor de todo\ntom da subárvore, e o ícone e o anúncio continuam os do `tone`.\n\nPartes (`alertParts`): `icon`, `title`, `content`, `actions` e `close`.\n`className` é o aviso; `className` e `classNames` somam aos dos padrões.",
+  "description": "Aviso fixo na página. Todo tom tem ícone e texto (a cor nunca é a única\npista). `danger` e `warning` são anunciados na hora (`role=\"alert\"`).\n\n`variant`, `color`, `density`, `rounded`, `border` e `closable` aceitam padrão\npelo `KitProvider` e pelo `KitDefaults` (chave `Alert`). Um `color` padrão vale como a prop: troca a cor de todo\ntom da subárvore, e o ícone e o anúncio continuam os do `tone`.\n\nPartes (`alertParts`): `icon`, `title`, `content`, `actions` e `close`.\n`className` é o aviso; `className` e `classNames` somam aos dos padrões.\n`slots` troca o conteúdo do ícone, do título e o X, com `renderDefault`.\nAs props nativas de `div` e a `ref` chegam à raiz; estados em `alertStates`.",
   "import": "@geminexus/reactify",
   "props": [
     {
@@ -14,14 +14,14 @@
     {
       "name": "color",
       "type": "KitColor",
-      "resolvedType": "KitCssColor | \"progress\" | \"success\" | \"primary\" | \"destructive\" | \"neutral\" | \"info\" | \"warning\" | \"danger\"",
+      "resolvedType": "KitCssColor | \"progress\" | \"success\" | \"destructive\" | \"primary\" | \"neutral\" | \"info\" | \"warning\" | \"danger\"",
       "description": "Cor no lugar da cor do tom: outro tom do kit (`primary`, `neutral`,\n`progress`...) ou uma cor CSS livre. O ícone e o anúncio continuam os do\n`tone`. Com cor livre, o contraste AA do texto fica com quem passa a cor.",
       "required": false
     },
     {
       "name": "variant",
       "type": "AlertVariant",
-      "resolvedType": "\"tonal\" | \"outlined\" | \"flat\"",
+      "resolvedType": "\"tonal\" | \"outlined\" | \"flat\" | \"solo\"",
       "default": "\"tonal\"",
       "description": "Superfície. Padrão: `tonal`.",
       "required": false
@@ -39,6 +39,13 @@
       "required": false
     },
     {
+      "name": "headingLevel",
+      "type": "HeadingLevel",
+      "resolvedType": "1 | 2 | 3 | 4 | 5 | 6",
+      "description": "Nível do título (`h1`…`h6`). Sem ele, o título é um `div`.",
+      "required": false
+    },
+    {
       "name": "children",
       "type": "ReactNode",
       "description": "Detalhe e próximo passo.",
@@ -53,7 +60,7 @@
     {
       "name": "density",
       "type": "Responsive<KitDensity>",
-      "resolvedType": "KitDensity | Partial<Record<KitBreakpointName | \"mobile\", KitDensity>>",
+      "resolvedType": "KitDensity | Partial<Record<\"mobile\" | KitBreakpointName, KitDensity>>",
       "description": "Respiro e vão do aviso. Sem a prop nem padrão (`KitDefaults`), segue a\ndensidade da subárvore (`data-density` num ancestral, `data-kit-density` do\n`<html>`; `default` sem nenhum). Aceita valor por breakpoint\n(`{ base: \"compact\", md: \"default\" }`), resolvido por CSS; com\n`{ mobile: v }`, acima do celular volta à da subárvore.",
       "required": false,
       "responsive": true
@@ -112,6 +119,13 @@
       "required": false
     },
     {
+      "name": "slots",
+      "type": "Slots<AlertSlotMap>",
+      "resolvedType": "{ icon?: Slot<{ tone: AlertTone; icon: ReactNode; }>; title?: Slot<{ title: ReactNode; }>; close?: Slot<{ close: () => void; label: string; }>; }",
+      "description": "Conteúdo das partes, com o padrão em `renderDefault`: `icon` (o que vai\nna casa do ícone, que o kit mantém com a medida e o alinhamento), `title`\n(o texto, dentro do elemento do título) e `close` (o X inteiro, com o\n`close` do kit). O slot desenha a parte mesmo sem a prop (`icon` com\n`false`, sem `title`); `null` a tira. Aceita padrão pelo `KitDefaults`\n(chave `Alert`): um ícone próprio por tom em todo o app, por exemplo.\nAtenção ao `title` no padrão: ele roda em todo aviso da subárvore, também\nnos sem `title`; devolva `renderDefault()` (vazio sem título) quando não\nhouver o que acrescentar.\n@example slots={{ icon: ({ tone }, renderDefault) => (tone === \"danger\" ? <ShieldAlertIcon /> : renderDefault()) }}",
+      "required": false
+    },
+    {
       "name": "hide",
       "type": "HideValue",
       "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
@@ -132,7 +146,16 @@
       "description": "Chamado uma vez, ao fim da saída (depois de deslizar e de a altura\nrecolher): é onde o app tira o aviso da lista."
     }
   ],
-  "slots": [],
+  "slots": [
+    "icon",
+    "title",
+    "close"
+  ],
+  "slotTypes": {
+    "icon": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ tone: AlertTone; icon: ReactNode; }>",
+    "title": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ title: ReactNode; }>",
+    "close": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | (SlotRender<{ close: () => void; label: string; }>)"
+  },
   "parts": [
     "icon",
     "title",
@@ -140,17 +163,46 @@
     "actions",
     "close"
   ],
-  "states": [],
-  "inherits": [],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-tone",
+      "values": [
+        "info",
+        "success",
+        "warning",
+        "danger"
+      ],
+      "when": "O tom em vigor (`tone`)."
+    },
+    {
+      "part": "root",
+      "attr": "data-variant",
+      "values": [
+        "tonal",
+        "outlined",
+        "flat",
+        "solo"
+      ],
+      "when": "A superfície em vigor (`variant`)."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
   "types": [
     "AlertPart",
+    "AlertSlotMap",
     "AlertTone",
     "AlertVariant",
     "ClassNames",
+    "HeadingLevel",
     "HideValue",
     "KitColor",
     "KitDensity",
     "KitRounded",
-    "Responsive"
+    "Responsive",
+    "SlotRender",
+    "Slots"
   ]
 }

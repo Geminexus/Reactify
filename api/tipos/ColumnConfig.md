@@ -62,4 +62,8 @@ Tipos do kit citados: [ActionConfig](https://geminexus.github.io/Reactify/api/ti
 
 - [DataTable](https://geminexus.github.io/Reactify/api/DataTable.md): `columns`
 
+## Citado pelos tipos
+
+[DataTableHeaderColumn](https://geminexus.github.io/Reactify/api/tipos/DataTableHeaderColumn.md)
+
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/ColumnConfig.json](https://geminexus.github.io/Reactify/api/types/ColumnConfig.json).

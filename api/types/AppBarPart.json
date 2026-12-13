@@ -4,7 +4,7 @@
   "kind": "type",
   "import": "@geminexus/reactify",
   "description": "",
-  "definition": "type AppBarPart =\n  | \"title\"\n  | \"content\"\n  | \"actions\"\n  | \"menuButton\"\n  | \"brand\"\n  | \"endButton\";",
+  "definition": "type AppBarPart =\n  | \"title\"\n  | \"content\"\n  | \"nav\"\n  | \"actions\"\n  | \"menuButton\"\n  | \"brand\"\n  | \"navItem\"\n  | \"navMenu\"\n  | \"endButton\";",
   "types": [],
   "usedIn": [
     {

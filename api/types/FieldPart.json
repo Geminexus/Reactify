@@ -4,7 +4,7 @@
   "kind": "type",
   "import": "@geminexus/reactify",
   "description": "",
-  "definition": "type FieldPart =\n  | \"counter\"\n  | \"control\"\n  | \"label\"\n  | \"prefix\"\n  | \"hint\"\n  | \"box\"\n  | \"suffix\"\n  | \"error\";",
+  "definition": "type FieldPart =\n  | \"prefix\"\n  | \"control\"\n  | \"counter\"\n  | \"label\"\n  | \"hint\"\n  | \"box\"\n  | \"suffix\"\n  | \"error\";",
   "types": [],
   "usedIn": [],
   "usedByTypes": [

@@ -1,0 +1,17 @@
+{
+  "id": "ChipLink",
+  "name": "ChipLink",
+  "kind": "interface",
+  "internal": true,
+  "description": "Chip link: `href` desenha o link do `linkRenderer`, com as props de `<a>`\n(`target`, `rel`, `download`), que ele espalha no elemento.",
+  "definition": "interface ChipLink\n  extends\n    ChipClickableBase,\n    ChipNativeProps<\"a\">,\n    Pick<ComponentProps<\"a\">, \"target\" | \"rel\" | \"download\" | \"hrefLang\" | \"referrerPolicy\">,\n    WithoutFormProps {\n  /** A raiz: o elemento desenhado, `span`, `button` ou `a` (pela forma do chip). */\n  ref?: Ref<HTMLAnchorElement>;\n  /** Destino; desenha o link do `linkRenderer`. */\n  href: string;\n  onClick?: never;\n  selected?: never;\n}",
+  "types": [
+    "ChipClickableBase",
+    "ChipNativeProps",
+    "WithoutFormProps"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "ChipProps"
+  ]
+}

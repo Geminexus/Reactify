@@ -1,0 +1,13 @@
+{
+  "id": "HapticName",
+  "name": "HapticName",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Os nomes de vibração que o kit traz (`hapticPresets`).",
+  "definition": "type HapticName = \"tap\" | \"double\" | \"triple\" | \"long\";",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "HapticPattern"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "ButtonFeedback",
+  "name": "ButtonFeedback",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O retorno tátil e visual do `Button` (`feedback`). Cru de propósito: o kit\ndispara e marca; a animação é do app, pelo `data-feedback`, pela parte\n`feedbackContent` ou pelo `slots.feedbackEffect`, salvo o `animation: \"pop\"`.",
+  "definition": "interface ButtonFeedback {\n  /**\n   * Quando dispara. `\"press\"`: a cada clique (ou Enter e Espaço).\n   * `\"activate\"`: só no clique que marca a alternância (`aria-pressed` de\n   * `false` a `true`), o caso do favoritar; desmarcar não dispara. Mudar\n   * `pressed` por fora (dados que chegaram) e montar já marcado nunca\n   * disparam: só o gesto da pessoa. Padrão: `\"activate\"` no botão de\n   * alternância (`pressed`, `defaultPressed` ou `onPressedChange`) e\n   * `\"press\"` fora dele.\n   */\n  on?: \"press\" | \"activate\";\n  /**\n   * A vibração de cada disparo (`haptic`): um nome (`\"tap\"`, `\"double\"`,\n   * `\"triple\"`, `\"long\"` ou um do `KitDefaults.Haptics`) ou a série crua\n   * (`20`, `[30, 40, 30]`). Ausente ou `false`: não vibra.\n   */\n  haptic?: HapticPattern | false;\n  /**\n   * A animação do kit no conteúdo a cada disparo. `\"pop\"`: o conteúdo cresce\n   * a 1,25 e volta, como uma mola (`motion-activate-pop`, na duração lenta);\n   * com movimento reduzido, não anima. Ausente ou `false`: nenhuma (anime\n   * pelo `data-feedback`).\n   */\n  animation?: \"pop\" | false;\n}",
+  "types": [
+    "HapticPattern"
+  ],
+  "usedIn": [
+    {
+      "path": "Button",
+      "members": [
+        "feedback"
+      ]
+    },
+    {
+      "path": "primitives/AlertDialogAction",
+      "members": [
+        "feedback"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "ButtonOwnProps"
+  ]
+}

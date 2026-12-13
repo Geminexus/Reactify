@@ -1,0 +1,18 @@
+{
+  "id": "AvatarSlotProps",
+  "name": "AvatarSlotProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As subpeças do Avatar, para o `slotProps`.",
+  "definition": "interface AvatarSlotProps {\n  /** O `<img>` da foto (`loading`, `crossOrigin`, `referrerPolicy`, `ref`…). */\n  image: Omit<ComponentProps<\"img\">, \"src\" | \"srcSet\" | \"sizes\" | \"alt\">;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Avatar",
+      "members": [
+        "slotProps"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

@@ -12,6 +12,7 @@
   ],
   "usedIn": [],
   "usedByTypes": [
+    "NavItemPropsFn",
     "NavSection"
   ]
 }

@@ -8,14 +8,17 @@ import type { DrawerPart } from "@geminexus/reactify";
 
 ```ts
 type DrawerPart =
+  | "content"
   | "footer"
   | "header"
   | "nav"
-  | "content"
+  | "background"
+  | "close"
   | "item"
+  | "count"
+  | "submenu"
   | "railToggle"
-  | "sectionLabel"
-  | "submenu";
+  | "sectionLabel";
 ```
 
 ## Citado pelos tipos

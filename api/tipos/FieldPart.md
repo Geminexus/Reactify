@@ -8,10 +8,10 @@ import type { FieldPart } from "@geminexus/reactify";
 
 ```ts
 type FieldPart =
-  | "counter"
-  | "control"
-  | "label"
   | "prefix"
+  | "control"
+  | "counter"
+  | "label"
   | "hint"
   | "box"
   | "suffix"

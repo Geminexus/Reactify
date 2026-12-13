@@ -1,0 +1,22 @@
+{
+  "id": "DataTableHeaderCellVars",
+  "name": "DataTableHeaderCellVars",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O que o slot `headerCell` recebe.",
+  "definition": "interface DataTableHeaderCellVars {\n  column: DataTableHeaderColumn;\n  /** O conteúdo padrão: o `header` da coluna (a `hint` fica do kit, ao lado). */\n  children: ReactNode;\n  /** A ordem atual por esta coluna. */\n  sorted: false | \"asc\" | \"desc\";\n}",
+  "types": [
+    "DataTableHeaderColumn"
+  ],
+  "usedIn": [
+    {
+      "path": "DataTable",
+      "members": [
+        "slots.headerCell"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "DataTableSlots"
+  ]
+}

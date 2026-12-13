@@ -2,6 +2,7 @@
 
 `docked`: faixa na largura toda, com filete embaixo, sem raio nem sombra.
 `floating`: pílula com sombra, afastada das bordas.
+`plain`: a faixa do `docked` sem superfície: o fundo da página, sem fio.
 
 ```tsx
 import type { AppBarVariant } from "@geminexus/reactify";
@@ -10,7 +11,7 @@ import type { AppBarVariant } from "@geminexus/reactify";
 ## Definição
 
 ```ts
-type AppBarVariant = "docked" | "floating";
+type AppBarVariant = "docked" | "floating" | "plain";
 ```
 
 ## Usado em

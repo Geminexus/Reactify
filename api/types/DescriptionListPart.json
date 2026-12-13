@@ -1,0 +1,18 @@
+{
+  "id": "DescriptionListPart",
+  "name": "DescriptionListPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type DescriptionListPart = \"label\" | \"list\" | \"value\" | \"icon\" | \"item\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "DescriptionList",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

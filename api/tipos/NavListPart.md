@@ -7,7 +7,12 @@ import type { NavListPart } from "@geminexus/reactify";
 ## Definição
 
 ```ts
-type NavListPart = "nav" | "item" | "sectionLabel" | "submenu";
+type NavListPart =
+  | "nav"
+  | "item"
+  | "count"
+  | "submenu"
+  | "sectionLabel";
 ```
 
 ## Usado em

@@ -26,9 +26,12 @@ import { FormBuilder } from "@geminexus/reactify";
 | `className` | `string` | — | Classes do `<form>`. |
 | `classNames` | `ClassNames<FormBuilderPart>` | — | Classes por parte (`formBuilderParts`), somadas às do kit e às dos padrões (chave `FormBuilder`); no conflito, vence a da instância. |
 | `saveBar` | `boolean \| Pick<SaveBarProps, "placement" \| "slots" \| "className" \| "classNames">` | — | Barra de salvar (`SaveBar`) ligada ao formulário: aparece com alteração pendente (`isDirty`), Salvar envia pelo fluxo normal (valida e chama o `onSubmit`) e Descartar volta ao que estava salvo. Todo envio que dá certo (com ou sem `saveBar`) faz dos valores enviados a nova base, e o `onDirtyChange(false)` chega. `true` usa a posição padrão; o objeto aceita `placement`, `slots`, `className` e `classNames`. Os botões de envio do formulário (`submitLabel`) seguem como estão. |
+| `slotProps` | `SlotProps<FormBuilderSlotProps>` | — | Props das subpeças do kit (`FormBuilderSlotProps`): `card` (a seção), `saveErrorAlert` e `loadErrorAlert`. Aceita padrão pelo `KitDefaults` (chave `FormBuilder`). @example <FormBuilder schema={schema} fields={fields} onSubmit={save} slotProps={{ card: { variant: "outlined" } }} /> |
 | `disabled` | `boolean` | `false` | Formulário todo desabilitado: os campos esmaecem e não recebem edição, o botão de enviar fica desabilitado e o envio é ignorado (também o Enter). Os valores seguem no formulário. Cada campo também aceita o próprio `disabled`, inclusive como função dos valores. |
 | `readonly` | `boolean` | `false` | Formulário só para ler: os campos viram só leitura (valor visível, selecionável e focável, sem edição), o botão de enviar e a `saveBar` não aparecem e o envio é ignorado. |
 | `hide` (aceita breakpoint) | `HideValue` | — | Quando esconder a peça, só por CSS (segura na pré-renderização): `true` sempre; um breakpoint (`"md"`, o mesmo que `{ md: true }`) dele para cima; `"mobile"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto por breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a peça fica com o display dela. Num cartão ou diálogo com `breakpointsOf="container"`, painel ou drawer, os breakpoints são os do contêiner (ver `breakpointsOf`); o `"mobile"` segue sempre a tela. Valor inválido gera `console.error` em dev e não esconde. É só visual: o campo escondido segue validando no formulário; para tirá-lo, não o renderize. |
+
+Repassa também as props nativas do elemento.
 
 ### Eventos
 
@@ -45,14 +48,17 @@ Sem slots: o conteúdo entra por children e pelas props.
 ### Partes
 
 - `classNames.section`
+- `classNames.sectionToggle`
+- `classNames.grid`
 - `classNames.error`
+- `classNames.loading`
 - `classNames.actions`
 - `classNames.submit`
 - `classNames.repeatItem`
 - `classNames.repeatItemTitle`
 - `classNames.repeatAdd`
 
-Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [FormActions](https://geminexus.github.io/Reactify/api/tipos/FormActions.md), [FormBuilderHandle](https://geminexus.github.io/Reactify/api/tipos/FormBuilderHandle.md), [FormBuilderPart](https://geminexus.github.io/Reactify/api/tipos/FormBuilderPart.md), [FormEntry](https://geminexus.github.io/Reactify/api/tipos/FormEntry.md), [FormSection](https://geminexus.github.io/Reactify/api/tipos/FormSection.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [SaveBarProps](https://geminexus.github.io/Reactify/api/tipos/SaveBarProps.md), [ValidateOn](https://geminexus.github.io/Reactify/api/tipos/ValidateOn.md).
+Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [FormActions](https://geminexus.github.io/Reactify/api/tipos/FormActions.md), [FormBuilderHandle](https://geminexus.github.io/Reactify/api/tipos/FormBuilderHandle.md), [FormBuilderPart](https://geminexus.github.io/Reactify/api/tipos/FormBuilderPart.md), [FormBuilderSlotProps](https://geminexus.github.io/Reactify/api/tipos/FormBuilderSlotProps.md), [FormEntry](https://geminexus.github.io/Reactify/api/tipos/FormEntry.md), [FormSection](https://geminexus.github.io/Reactify/api/tipos/FormSection.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [SaveBarProps](https://geminexus.github.io/Reactify/api/tipos/SaveBarProps.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md), [ValidateOn](https://geminexus.github.io/Reactify/api/tipos/ValidateOn.md).
 
 ## Guia
 
@@ -165,7 +171,7 @@ export async function saveCustomer(customer: Customer) {
 
 #### Seções em cartão
 
-`classNames.section` vale para cada seção: aqui, cada uma num cartão. A parte `error` customiza o aviso do topo, e `actions` a linha do enviar.
+`classNames.section` vale para cada seção: aqui, cada uma num cartão. A parte `error` customiza o aviso do topo, e `actions` a linha do enviar. `slotProps.card` troca as props do `Card` de cada seção (`variant`, `density`) e `slotProps.saveErrorAlert` e `loadErrorAlert`, as dos avisos de erro; as props nativas do `<form>` (`data-*`, `ref`) chegam à raiz.
 
 ```tsx title="secoes-em-cartao.tsx"
 import { FormBuilder, rules, toast } from "@geminexus/reactify";

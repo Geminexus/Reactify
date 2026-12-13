@@ -1,6 +1,6 @@
 {
   "name": "NavList",
-  "description": "Lista da navegação por config (uso interno da Drawer). Os links vêm do\n`linkRenderer` do `KitProvider`, com `aria-current=\"page\"` no ativo. O\ngrupo abre os filhos como flyout (no hover, no clique e no Enter; Esc\nfecha e devolve o foco) ou como acordeão (aberto de início quando contém\na página aberta).",
+  "description": "Lista da navegação por config (uso interno da Drawer). Os links vêm do\n`linkRenderer` do `KitProvider`, com `aria-current=\"page\"` no ativo. O\ngrupo abre os filhos como flyout (no hover, no clique e no Enter; Esc\nfecha e devolve o foco) ou como acordeão (aberto de início quando contém\na página aberta). Props nativas e eventos do `<nav>` chegam à raiz.",
   "import": "@geminexus/reactify",
   "props": [
     {
@@ -27,7 +27,7 @@
       "name": "collapsed",
       "type": "boolean",
       "default": "false",
-      "description": "Rail recolhido: só os ícones. O rótulo vira o nome acessível do link (e\ndica no hover e no foco), com a contagem do `badge` quando passa de zero\n(`navItemWithCount`), e o grupo abre sempre como flyout, com o rótulo\ndele no topo.",
+      "description": "Rail recolhido: só os ícones. O rótulo vira o nome acessível do link (e\ndica no hover e no foco), com a contagem do `badge` (ou, sem ela, do\n`count`) quando passa de zero (`navItemWithCount`, `navItemTotal`), e o grupo abre sempre como flyout, com o rótulo\ndele no topo.",
       "required": false
     },
     {
@@ -45,8 +45,28 @@
     {
       "name": "classNames",
       "type": "ClassNames<NavListPart, NavListClassState>",
-      "resolvedType": "{ nav?: ClassNameValue<NavListClassState> | undefined; item?: ClassNameValue<NavListClassState> | undefined; sectionLabel?: ClassNameValue<NavListClassState> | undefined; submenu?: ClassNameValue<NavListClassState> | undefined; }",
+      "resolvedType": "{ nav?: ClassNameValue<NavListClassState> | undefined; item?: ClassNameValue<NavListClassState> | undefined; count?: ClassNameValue<NavListClassState> | undefined; submenu?: ClassNameValue<NavListClassState> | undefined; sectionLabel?: ClassNameValue<NavListClassState> | undefined; }",
       "description": "Classes por parte (`navListParts`); somam às do kit. Cada parte aceita\ntexto ou função do estado (`NavListClassState`):\n`{ item: ({ active }) => (active ? \"text-primary\" : undefined) }`.",
+      "required": false
+    },
+    {
+      "name": "itemProps",
+      "type": "NavItemPropsFn",
+      "description": "Props do elemento interativo de cada item (o link, o botão do grupo ou da\nação, o item do flyout): pré-carregar a rota no hover, marcar para teste.\nRecebe o item e o estado (`active`, `disabled`, `level`). Ver `NavItemPropsFn`.\n@example itemProps={(item) => ({ onPointerEnter: () => preload(item.id) })}",
+      "required": false
+    },
+    {
+      "name": "activeIcon",
+      "type": "boolean",
+      "default": "true",
+      "description": "Troca o `icon` pelo `activeIcon` no item ativo (ver `NavItemIcons`).\n`false` mantém o ícone normal. Padrão: `true`; sem a prop, vale o da\nchave `NavList` dos padrões.\n@example <NavList nav={nav} activeIcon={false} />",
+      "required": false
+    },
+    {
+      "name": "itemRounded",
+      "type": "KitRounded",
+      "resolvedType": "\"none\" | \"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | \"full\"",
+      "description": "Raio dos itens (o fundo do ativo e do hover). Sem a prop, vale o da chave\n`NavList` dos padrões e, depois, `sm`. O flyout em portal segue o padrão.\n@example <NavList nav={nav} itemRounded=\"full\" />",
       "required": false
     },
     {
@@ -64,7 +84,8 @@
     "nav",
     "sectionLabel",
     "item",
-    "submenu"
+    "submenu",
+    "count"
   ],
   "states": [
     {
@@ -78,11 +99,15 @@
       "when": "Item indisponível (`disabled`), focável e sem navegar."
     }
   ],
-  "inherits": [],
+  "inherits": [
+    "react"
+  ],
   "types": [
     "ClassNames",
     "HideValue",
+    "KitRounded",
     "NavConfig",
+    "NavItemPropsFn",
     "NavListClassState",
     "NavListPart"
   ]

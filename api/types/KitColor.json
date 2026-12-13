@@ -23,6 +23,13 @@
       ]
     },
     {
+      "path": "Avatar",
+      "members": [
+        "ring",
+        "color"
+      ]
+    },
+    {
       "path": "Button",
       "members": [
         "color"
@@ -30,6 +37,12 @@
     },
     {
       "path": "ButtonToggle",
+      "members": [
+        "color"
+      ]
+    },
+    {
+      "path": "Card",
       "members": [
         "color"
       ]
@@ -44,6 +57,12 @@
       "path": "ChipGroup",
       "members": [
         "color"
+      ]
+    },
+    {
+      "path": "Image",
+      "members": [
+        "fallbackColor"
       ]
     },
     {
@@ -63,10 +82,24 @@
       "members": [
         "color"
       ]
+    },
+    {
+      "path": "Tabs",
+      "members": [
+        "color"
+      ]
     }
   ],
   "usedByTypes": [
     "AlertProps",
-    "ChipAppearance"
+    "ButtonOwnProps",
+    "CardProps",
+    "CardSlotProps",
+    "ChipAppearance",
+    "ChipBaseProps",
+    "ChipGroupItem",
+    "ChipGroupSlotProps",
+    "ProgressProps",
+    "TabsOwnProps"
   ]
 }

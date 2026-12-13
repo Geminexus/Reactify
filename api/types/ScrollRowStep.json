@@ -1,0 +1,18 @@
+{
+  "id": "ScrollRowStep",
+  "name": "ScrollRowStep",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Quanto cada seta rola: a página visível alinhada a um item, ou um item.",
+  "definition": "type ScrollRowStep = \"page\" | \"item\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "ScrollRow",
+      "members": [
+        "step"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

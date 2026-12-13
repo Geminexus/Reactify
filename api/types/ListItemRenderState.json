@@ -1,0 +1,22 @@
+{
+  "id": "ListItemRenderState",
+  "name": "ListItemRenderState",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O lugar do item na lista, o segundo argumento do `render`, do `renderItem` e do `itemProps`.",
+  "definition": "interface ListItemRenderState {\n  /** Índice em `items`, a partir de 0. */\n  index: number;\n  /** A posição mostrada no `ordered`: `start + index`. */\n  position: number;\n  layout: ListLayout;\n}",
+  "types": [
+    "ListLayout"
+  ],
+  "usedIn": [
+    {
+      "path": "List",
+      "members": [
+        "itemProps",
+        "render",
+        "renderItem"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

@@ -1,0 +1,6 @@
+var e={id:`ScrollIndexSection`,name:`ScrollIndexSection`,kind:`interface`,import:`@geminexus/reactify`,description:"Onde uma seção do `ScrollIndex` começa: a posição do primeiro item dela.",definition:`interface ScrollIndexSection {
+  /** O rótulo na faixa e no chip ("A", "2024", "Pendentes"). */
+  label: string;
+  /** A posição do primeiro item da seção (o \`data-index-pos\` dele). */
+  offset: number;
+}`,types:[],usedIn:[{path:`ScrollIndex`,members:[`sections`]}],usedByTypes:[],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ScrollIndexSection`,light:`#702C00`,dark:`#FFA657`},{text:` {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** O rótulo na faixa e no chip ("A", "2024", "Pendentes"). */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`label`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`string`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:"/** A posição do primeiro item da seção (o `data-index-pos` dele). */",light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`offset`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`number`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

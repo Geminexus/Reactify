@@ -4,6 +4,12 @@
   "import": "@geminexus/reactify",
   "props": [
     {
+      "name": "classNames",
+      "type": "Partial<Record<\"prefix\" | \"control\" | \"track\" | \"indicator\" | \"thumb\" | \"counter\" | \"label\" | \"hint\" | \"box\" | \"suffix\" | \"error\", string>>",
+      "description": "Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões)\ne as próprias do tipo (`selectFieldParts` e afins, com a chave do campo).\nSomam às do kit e às dos padrões; no conflito, vence a da config.",
+      "required": false
+    },
+    {
       "name": "label",
       "type": "ReactNode",
       "description": "Rótulo do campo; aceita componente (ícone, ênfase, link). Continua ligado\nao controle: o nome acessível é o texto que ele renderiza.",
@@ -16,6 +22,12 @@
       "required": false
     },
     {
+      "name": "step",
+      "type": "number",
+      "description": "Quanto as setas (botões e teclado) andam; padrão 1. Param em `min` e `max`.",
+      "required": false
+    },
+    {
       "name": "min",
       "type": "number",
       "description": "",
@@ -25,12 +37,6 @@
       "name": "max",
       "type": "number",
       "description": "",
-      "required": false
-    },
-    {
-      "name": "step",
-      "type": "number",
-      "description": "Quanto as setas (botões e teclado) andam; padrão 1. Param em `min` e `max`.",
       "required": false
     },
     {
@@ -64,9 +70,17 @@
       "required": false
     },
     {
-      "name": "classNames",
-      "type": "Partial<Record<\"counter\" | \"control\" | \"track\" | \"indicator\" | \"thumb\" | \"label\" | \"prefix\" | \"hint\" | \"box\" | \"suffix\" | \"error\", string>>",
-      "description": "Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões)\ne as próprias do tipo (`selectFieldParts` e afins, com a chave do campo).\nSomam às do kit e às dos padrões; no conflito, vence a da config.",
+      "name": "slotProps",
+      "type": "SlotProps<FieldSlotProps>",
+      "resolvedType": "{ popover?: Partial<Pick<PopoverProps, \"className\" | \"classNames\" | \"side\" | \"align\">> | undefined; }",
+      "description": "Props das subpeças do kit que o campo desenha (`FieldSlotProps`; no\n`autocomplete`, `AutocompleteFieldSlotProps`). Somam às do kit; no\nconflito, vence a da config.\n@example slotProps: { popover: { align: \"start\" } }",
+      "required": false
+    },
+    {
+      "name": "labelPlacement",
+      "type": "Responsive<FieldLabelPlacement>",
+      "resolvedType": "FieldLabelPlacement | Partial<Record<\"mobile\" | KitBreakpointName, FieldLabelPlacement>>",
+      "description": "Onde fica o rótulo: `top` (padrão) acima do controle; `hidden` só para o\nleitor de tela (a busca em pílula, o campo de uma barra), e o controle\nsegue com o nome; `inline` ao lado do controle, na mesma linha (barra de\nfiltros). A ajuda e o erro seguem embaixo. Por breakpoint\n(`{ base: \"hidden\", md: \"inline\" }`), resolvido por CSS no escopo em vigor\n(tela ou contêiner); o `data-label-placement` leva o valor do `base`.\nPadrão do app pela chave `Field` do `KitDefaults`.\n@example <SearchField label=\"Buscar músicas\" labelPlacement=\"hidden\" />",
       "required": false
     },
     {
@@ -138,6 +152,13 @@
       "required": false
     },
     {
+      "name": "width",
+      "type": "Responsive<string>",
+      "resolvedType": "string | Partial<Record<\"mobile\" | KitBreakpointName, string>>",
+      "description": "Largura do campo (rótulo, moldura, ajuda e erro): `\"full\"` (padrão, a\nlinha toda), `\"auto\"` (o tamanho natural do controle, para uma fileira\nou barra), um token de espaço (`\"64\"`, 64 × `--spacing`) ou um valor CSS\n(`\"16rem\"`, `\"40%\"`, `\"var(--busca)\"`). Por breakpoint\n(`{ base: \"full\", md: \"auto\" }`), no escopo em vigor (tela ou\ncontêiner); abaixo do primeiro breakpoint dado, a linha toda. No\n`FormBuilder`, a largura é a do `colSpan`.\n@example <SelectField label=\"Ver como\" labelPlacement=\"inline\" width=\"auto\" options={papeis} />",
+      "required": false
+    },
+    {
       "name": "ref",
       "type": "Ref<HTMLElement>",
       "description": "Chega ao controle: o foco no primeiro erro (`Controller`) usa.",
@@ -161,10 +182,10 @@
     "track",
     "indicator",
     "thumb",
-    "counter",
-    "control",
-    "label",
     "prefix",
+    "control",
+    "counter",
+    "label",
     "hint",
     "box",
     "suffix",
@@ -188,10 +209,42 @@
       "part": "box",
       "attr": "data-readonly",
       "when": "Campo somente leitura (`readonly`)."
+    },
+    {
+      "part": "box",
+      "attr": "data-variant",
+      "values": [
+        "outlined",
+        "filled",
+        "tonal",
+        "solo",
+        "underlined"
+      ],
+      "when": "O estilo da moldura em vigor (`variant`, da config ou dos padrões)."
+    },
+    {
+      "part": "root",
+      "attr": "data-label-placement",
+      "values": [
+        "hidden",
+        "inline"
+      ],
+      "when": "O rótulo fora do lugar de sempre no `base` (`labelPlacement`); ausente no `top`."
+    },
+    {
+      "part": "counter",
+      "attr": "data-over",
+      "when": "O texto passou do limite do `counter` (número)."
     }
   ],
-  "inherits": [],
+  "inherits": [
+    "react"
+  ],
   "types": [
-    "HideValue"
+    "FieldLabelPlacement",
+    "FieldSlotProps",
+    "HideValue",
+    "Responsive",
+    "SlotProps"
   ]
 }

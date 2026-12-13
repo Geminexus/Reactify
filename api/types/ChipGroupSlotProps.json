@@ -1,0 +1,27 @@
+{
+  "id": "ChipGroupSlotProps",
+  "name": "ChipGroupSlotProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "A subpeça do kit que o grupo desenha, para o `slotProps`. Soma às props do\ngrupo e vence os padrões do `Chip`.",
+  "definition": "interface ChipGroupSlotProps {\n  /**\n   * Cada chip: `variant` (o solto), `color` (o marcado), `density`,\n   * `className` e `classNames` (as partes do `Chip`).\n   */\n  chip: {\n    variant?: ChipVariant;\n    color?: KitColor;\n    density?: Responsive<KitDensity>;\n    size?: Responsive<ChipSize>;\n    className?: string;\n    classNames?: ClassNames<ChipPart, ChipClassState>;\n  };\n}",
+  "types": [
+    "ChipClassState",
+    "ChipPart",
+    "ChipSize",
+    "ChipVariant",
+    "ClassNames",
+    "KitColor",
+    "KitDensity",
+    "Responsive"
+  ],
+  "usedIn": [
+    {
+      "path": "ChipGroup",
+      "members": [
+        "slotProps"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

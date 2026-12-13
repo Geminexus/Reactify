@@ -10,6 +10,7 @@ import type { AppShellPart } from "@geminexus/reactify";
 type AppShellPart =
   | "footer"
   | "main"
+  | "banner"
   | "start"
   | "end"
   | "appBar"

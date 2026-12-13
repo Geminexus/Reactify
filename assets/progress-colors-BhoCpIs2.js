@@ -1,0 +1,1 @@
+var e={primary:`primary-outline`,neutral:`foreground`,info:`state-info-solid`,progress:`state-progress-solid`,success:`state-success-solid`,warning:`state-warning-foreground`,danger:`state-danger-solid`,destructive:`destructive`};export{e as t};

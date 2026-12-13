@@ -4,7 +4,8 @@ Padrões de props para uma subárvore: uma seção de botões tonais, um
 formulário todo compacto. Aninha: cada `KitDefaults` vale por cima do de
 fora, prop a prop (`global` com `global`, `Button` com `Button`); o que ele
 não diz continua vindo de fora. As props de valor e os `slots` do nível
-interno substituem os de fora; `className` e `classNames` somam às de fora
+interno substituem os de fora; os `slotProps` somam subpeça a subpeça, pelas
+regras do `mergeSlotProps`; `className` e `classNames` somam às de fora
 (`Card: { classNames: { title: "…" } }` aqui e no `KitProvider` dão as
 duas classes ao título), e a instância soma por último.
 

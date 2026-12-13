@@ -1,0 +1,15 @@
+{
+  "id": "ActionDialog",
+  "name": "ActionDialog",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "O diálogo que a ação abre (`ActionConfig.dialog`): as props do `Dialog` do\nkit, sem as de abrir (`open`, `defaultOpen`, `trigger`), que são da ação.",
+  "definition": "type ActionDialog = Omit<DialogProps, \"open\" | \"defaultOpen\" | \"trigger\">;",
+  "types": [
+    "DialogProps"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "ActionConfig"
+  ]
+}

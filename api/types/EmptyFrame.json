@@ -1,0 +1,27 @@
+{
+  "id": "EmptyFrame",
+  "name": "EmptyFrame",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "A moldura do vazio. `solid`: fio de 1px. `dashed`: tracejada (lê como área\nde soltar). `none`: sem fio.",
+  "definition": "type EmptyFrame = \"none\" | \"solid\" | \"dashed\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "EmptyState",
+      "members": [
+        "frame"
+      ]
+    },
+    {
+      "path": "QueryState",
+      "members": [
+        "frame"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "EmptyStateProps",
+    "QueryStateProps"
+  ]
+}

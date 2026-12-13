@@ -1,0 +1,13 @@
+{
+  "id": "SearchFieldPart",
+  "name": "SearchFieldPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type SearchFieldPart =\n  | \"popup\"\n  | \"option\"\n  | \"group\"\n  | \"popupHeader\"\n  | \"popupFooter\"\n  | \"empty\"\n  | \"media\";",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

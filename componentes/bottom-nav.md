@@ -1,6 +1,6 @@
 # BottomNav
 
-A navegação do celular: uma pílula fixa no pé da tela com os links `mobile` da mesma config da Drawer.
+A navegação do celular: uma pílula fixa no pé da tela com os links, ações e grupos `mobile` da mesma config da Drawer.
 
 ```tsx
 import { BottomNav } from "@geminexus/reactify";
@@ -13,9 +13,12 @@ import { BottomNav } from "@geminexus/reactify";
 | Nome | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
 | `nav` | `NavConfig` | — | A mesma config da Drawer: entram os links com `mobile: true`. Sem ela, a `nav` do `AppShell`; sem nenhuma das duas, a barra não desenha nada (e avisa no console, em desenvolvimento). |
+| `itemProps` | `NavItemPropsFn` | — | Props do elemento interativo de cada item da barra e do menu dos grupos (o link, o botão da ação ou do grupo, o item do menu): pré-carregar a rota no hover, marcar para teste. Sem ele, vale o `navItemProps` do `AppShell` (quando a `nav` vem dele). Ver `NavItemPropsFn`. @example itemProps={(item) => ({ onPointerEnter: () => preload(item.id) })} |
 | `activeId` | `string` | — | `id` do item da página aberta. Sem ele, o do `AppShell` (quando a `nav` vem dele) ou o item cujo `href` casa o `currentPath` do `KitProvider`. |
 | `label` | `string` | — | Nome acessível do `<nav>`. Padrão: a mensagem `mainNavigation` do kit. |
 | `classNames` | `ClassNames<BottomNavPart>` | — | Classes por parte (`bottomNavParts`); somam às do kit. |
+| `more` | `boolean` | `true` | O botão "Mais", que abre a drawer `start` quando sobra item sem `mobile`. Padrão: `true`. Com `false`, a barra mostra só os itens `mobile`, para o app que dá outro caminho aos que sobram (um botão flutuante, uma tela). |
+| `activeIcon` | `boolean` | `true` | Troca o ícone no item ativo: `mobileActiveIcon ?? activeIcon ?? mobileIcon ?? icon` (ver `NavItemIcons`). `false` mantém o ícone do inativo (`mobileIcon ?? icon`). Padrão: `true`; sem a prop, vale o da chave `BottomNav` dos padrões. @example <BottomNav nav={nav} activeIcon={false} /> |
 | `hide` (aceita breakpoint) | `HideValue` | — | Quando esconder a peça, só por CSS (segura na pré-renderização): `true` sempre; um breakpoint (`"md"`, o mesmo que `{ md: true }`) dele para cima; `"mobile"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto por breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a peça fica com o display dela. Num cartão ou diálogo com `breakpointsOf="container"`, painel ou drawer, os breakpoints são os do contêiner (ver `breakpointsOf`); o `"mobile"` segue sempre a tela. Valor inválido gera `console.error` em dev e não esconde. É só visual: o campo escondido segue validando no formulário; para tirá-lo, não o renderize. |
 
 Repassa também as props nativas do elemento.
@@ -31,11 +34,12 @@ Sem slots: o conteúdo entra por children e pelas props.
 ### Partes
 
 - `classNames.item`
-  - `data-active`: A página aberta (o link também traz `aria-current`).
+  - `data-active`: A página aberta (o link também traz `aria-current`) ou o grupo que a contém.
   - `data-disabled`: Item indisponível (`disabled`).
 - `classNames.more`
+- `classNames.submenu`
 
-Tipos do kit citados: [BottomNavPart](https://geminexus.github.io/Reactify/api/tipos/BottomNavPart.md), [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [NavConfig](https://geminexus.github.io/Reactify/api/tipos/NavConfig.md).
+Tipos do kit citados: [BottomNavPart](https://geminexus.github.io/Reactify/api/tipos/BottomNavPart.md), [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [NavConfig](https://geminexus.github.io/Reactify/api/tipos/NavConfig.md), [NavItemPropsFn](https://geminexus.github.io/Reactify/api/tipos/NavItemPropsFn.md).
 
 ## Guia
 
@@ -43,7 +47,7 @@ Tipos do kit citados: [BottomNavPart](https://geminexus.github.io/Reactify/api/t
 
 #### No AppShell, com o Mais
 
-Na `mobileNav` do `AppShell`, a barra lê a `nav` da casca e aparece só abaixo do `mobileBreakpoint` (768px, `md`). Os links sem `mobile: true` ficam no botão Mais, que abre a drawer `start`. O quadro abre na largura Celular.
+Na `mobileNav` do `AppShell`, a barra lê a `nav` da casca e aparece só abaixo do `mobileBreakpoint` (768px, `md`). Os links sem `mobile: true` ficam no botão Mais, que abre a drawer `start`. Ação e grupo também entram na barra com `mobile: true`: a ação roda o `onSelect`, e o grupo abre o menu para cima. O item desabilitado com motivo segue focável e diz o motivo (mouse, foco e toque). `itemProps` põe eventos e `data-*` em cada item. O quadro abre na largura Celular.
 
 ```tsx title="mais-na-casca.tsx"
 import { AppBar, AppShell, BottomNav, Drawer } from "@geminexus/reactify";

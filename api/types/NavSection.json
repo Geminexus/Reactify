@@ -4,7 +4,7 @@
   "kind": "interface",
   "import": "@geminexus/reactify",
   "description": "",
-  "definition": "interface NavSection {\n  id: string;\n  /** Título da seção; sem ele, a seção não tem cabeçalho. */\n  label?: string;\n  items: ReadonlyArray<NavItem>;\n}",
+  "definition": "interface NavSection {\n  id: string;\n  /** Título da seção; sem ele, a seção não tem cabeçalho. */\n  label?: ReactNode;\n  items: ReadonlyArray<NavItem>;\n}",
   "types": [
     "NavItem"
   ],

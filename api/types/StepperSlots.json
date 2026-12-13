@@ -3,10 +3,11 @@
   "name": "StepperSlots",
   "kind": "type",
   "import": "@geminexus/reactify",
-  "description": "Slots: `indicator` (o conteúdo da bolinha) e `content` (o bloco de texto inteiro da etapa).",
-  "definition": "type StepperSlots = Slots<{ indicator: StepSlotVars; content: StepSlotVars }>;",
+  "description": "Slots: `indicator` (o conteúdo da bolinha), `content` (o bloco de texto\ninteiro da etapa) e `step` (a etapa inteira: bolinha, textos e o botão, no\n`li` do kit).",
+  "definition": "type StepperSlots = Slots<{\n  indicator: StepSlotVars;\n  content: StepSlotVars;\n  step: StepItemSlotVars;\n}>;",
   "types": [
     "Slots",
+    "StepItemSlotVars",
     "StepSlotVars"
   ],
   "usedIn": [
@@ -17,5 +18,7 @@
       ]
     }
   ],
-  "usedByTypes": []
+  "usedByTypes": [
+    "StepperProps"
+  ]
 }

@@ -1,0 +1,18 @@
+{
+  "id": "DataTableRowState",
+  "name": "DataTableRowState",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O estado de uma linha para o `rowProps`.",
+  "definition": "interface DataTableRowState {\n  /** A posição na página, a partir de 0. */\n  index: number;\n  selected: boolean;\n  expanded: boolean;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "DataTable",
+      "members": [
+        "rowProps"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

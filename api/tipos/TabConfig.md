@@ -9,7 +9,13 @@ import type { TabConfig } from "@geminexus/reactify";
 ```ts
 interface TabConfig {
   value: string;
-  label: string;
+  /**
+   * Rótulo da aba. Aceita nó (um selo, um ícone ao lado do texto); com nó, passe
+   * o `textValue`, que dá o nome acessível e entra na contagem ("Itens, 12").
+   */
+  label: ReactNode;
+  /** O texto do `label` quando ele não é texto: nome acessível da aba. */
+  textValue?: string;
   /** Ícone antes do rótulo. Decorativo: fica fora do nome acessível. */
   icon?: ReactNode;
   /**
@@ -17,7 +23,12 @@ interface TabConfig {
    * acessível da aba ("Itens, 12").
    */
   count?: number;
-  disabled?: boolean;
+  /**
+   * Aba desabilitada. Com texto, é o motivo: a aba segue focável nas setas,
+   * mostra o motivo numa dica (mouse, foco e toque), é descrita como
+   * "Indisponível: <motivo>" e não troca no clique nem no Enter.
+   */
+  disabled?: boolean | string;
   /** Painel da aba. Sem ele, a tela mostra o conteúdo por conta própria. */
   content?: ReactNode;
   /**
@@ -34,10 +45,10 @@ interface TabConfig {
 
 ## Usado em
 
-- [Tabs](https://geminexus.github.io/Reactify/api/Tabs.md): `tabs`, `slots`, `slots.tab`
+- [Tabs](https://geminexus.github.io/Reactify/api/Tabs.md): `tabs`, `slots`, `itemProps`, `slots.tab`
 
 ## Citado pelos tipos
 
-[TabsProps](https://geminexus.github.io/Reactify/api/tipos/TabsProps.md)
+[TabsOwnProps](https://geminexus.github.io/Reactify/api/tipos/TabsOwnProps.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/TabConfig.json](https://geminexus.github.io/Reactify/api/types/TabConfig.json).

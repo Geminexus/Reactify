@@ -1,0 +1,104 @@
+{
+  "id": "FieldLabelPlacement",
+  "name": "FieldLabelPlacement",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Onde fica o rótulo do campo (`labelPlacement`).",
+  "definition": "type FieldLabelPlacement = \"top\" | \"hidden\" | \"inline\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "AutocompleteField",
+      "members": [
+        "labelPlacement"
+      ]
+    },
+    {
+      "path": "CheckboxField",
+      "members": [
+        "labelPlacement"
+      ]
+    },
+    {
+      "path": "CurrencyField",
+      "members": [
+        "labelPlacement"
+      ]
+    },
+    {
+      "path": "DateField",
+      "members": [
+        "labelPlacement"
+      ]
+    },
+    {
+      "path": "FileField",
+      "members": [
+        "labelPlacement"
+      ]
+    },
+    {
+      "path": "NumberField",
+      "members": [
+        "labelPlacement"
+      ]
+    },
+    {
+      "path": "OtpField",
+      "members": [
+        "labelPlacement"
+      ]
+    },
+    {
+      "path": "RadioField",
+      "members": [
+        "labelPlacement"
+      ]
+    },
+    {
+      "path": "SearchField",
+      "members": [
+        "labelPlacement"
+      ]
+    },
+    {
+      "path": "SecretField",
+      "members": [
+        "labelPlacement"
+      ]
+    },
+    {
+      "path": "SelectField",
+      "members": [
+        "labelPlacement"
+      ]
+    },
+    {
+      "path": "SliderField",
+      "members": [
+        "labelPlacement"
+      ]
+    },
+    {
+      "path": "SwitchField",
+      "members": [
+        "labelPlacement"
+      ]
+    },
+    {
+      "path": "TextareaField",
+      "members": [
+        "labelPlacement"
+      ]
+    },
+    {
+      "path": "TextField",
+      "members": [
+        "labelPlacement"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "FieldBase"
+  ]
+}

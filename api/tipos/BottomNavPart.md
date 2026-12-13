@@ -7,7 +7,7 @@ import type { BottomNavPart } from "@geminexus/reactify";
 ## Definição
 
 ```ts
-type BottomNavPart = "item" | "more";
+type BottomNavPart = "item" | "more" | "submenu";
 ```
 
 ## Usado em

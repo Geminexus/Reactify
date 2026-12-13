@@ -108,7 +108,8 @@ interface KitProviderProps {
    * `href` marcam o item ativo sozinhos, sem `activeId`: vale o `href` mais
    * longo que é o caminho ou um prefixo dele (`exact` no item exige o
    * caminho inteiro). O `activeId` escrito no uso vence. Sem ele, o do
-   * provider de fora.
+   * provider de fora. Para ler a rota numa peça, use `useCurrentPath()` (de
+   * `helpers`): ela não está no `useKit()`.
    */
   currentPath?: string;
   /**
@@ -147,6 +148,15 @@ interface KitProviderProps {
    * `onChange`. Vence `kit.preferences`. Só vale no provider da raiz.
    */
   preferences?: KitPreferencesConfig;
+  /**
+   * O `nonce` da requisição (CSP com `script-src 'nonce-…'`). Chega aos
+   * scripts do Base UI e ao `KitScript` de dentro do provider; os `<style>` do
+   * Base UI ficam desligados (a regra vem no `theme.css`). Só vale no provider
+   * da raiz: o aninhado herda. Não entra no `createKit`, pois muda a cada
+   * requisição. Não monte um `CSPProvider` do Base UI por fora: o do kit o
+   * substitui.
+   */
+  nonce?: string;
   children: ReactNode;
 }
 ```

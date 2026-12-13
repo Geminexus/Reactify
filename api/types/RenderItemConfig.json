@@ -1,0 +1,15 @@
+{
+  "id": "RenderItemConfig",
+  "name": "RenderItemConfig",
+  "kind": "interface",
+  "internal": true,
+  "description": "",
+  "definition": "interface RenderItemConfig {\n  /**\n   * Desenha o conteúdo de cada opção (ver `FieldOptionRender`). O padrão é o\n   * desenho do kit: o rótulo e, sob ele, a descrição ou o motivo.\n   */\n  renderItem?: FieldOptionRender;\n}",
+  "types": [
+    "FieldOptionRender"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "NavItemBase",
+  "name": "NavItemBase",
+  "kind": "interface",
+  "internal": true,
+  "description": "O que todo item da navegação tem: chave, rótulo, contagens, motivo de\nindisponível e o gancho de teste.",
+  "definition": "interface NavItemBase {\n  /** Chave estável; o kit compara o `activeId` com ela. */\n  id: string;\n  /**\n   * Rótulo do item: texto ou nó (`<>Pedidos <Tag /></>`). Quando não é texto,\n   * passe também o `textValue`. Na `BottomNav`, a palavra que não cabe corta\n   * com reticências só no rótulo em texto; em nó, o WebKit corta seco, sem \"…\".\n   */\n  label: ReactNode;\n  /**\n   * O texto do rótulo quando ele é um nó: nome acessível no rail, dica,\n   * inicial (item sem ícone) e a largura do rótulo na `BottomNav`. Sem ele,\n   * um rótulo em nó gera `console.error` em dev, na peça que precisa do texto.\n   */\n  textValue?: string;\n  /** Contagem de pendências (aprovações, falhas novas); `0` não aparece. */\n  badge?: number;\n  /**\n   * Total informativo (\"12 artistas\"); `0` não aparece. Na lista aberta é um\n   * número discreto à direita, sem fundo, na cor do item (parte `count` do\n   * `classNames`); no rail e na `BottomNav`, o selo sobre o ícone. O nome\n   * acessível sai \"Artistas, 12\" (`navItemTotal`). Com `badge` positivo, o\n   * `badge` vence em todos os modos e o `count` não aparece: a pendência é o\n   * que pede atenção.\n   */\n  count?: number;\n  /**\n   * Item indisponível: fica visível com `aria-disabled=\"true\"`, focável, sem\n   * agir e nunca ativo. Em texto, é o motivo: o leitor de tela o lê como\n   * descrição e a dica o mostra (mouse, foco e toque). Vale em link, ação e\n   * grupo (o grupo desabilitado não abre).\n   */\n  disabled?: boolean | string;\n  /** Vai no elemento interativo do item (o link, o botão do grupo ou da ação). */\n  \"data-testid\"?: string;\n}",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "NavAction",
+    "NavChildGroup",
+    "NavChildLink",
+    "NavGroup",
+    "NavLink"
+  ]
+}

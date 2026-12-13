@@ -1,0 +1,20 @@
+{
+  "id": "CardAlign",
+  "name": "CardAlign",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "O alinhamento do conteúdo: `start` (padrão: à esquerda, o cabeçalho em\nlinha) ou `center` (ícone, título, apoio, conteúdo e ações centrados, em\ncoluna: o cartão de destaque, de pessoa ou de artista).",
+  "definition": "type CardAlign = \"start\" | \"center\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Card",
+      "members": [
+        "align"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "CardProps"
+  ]
+}

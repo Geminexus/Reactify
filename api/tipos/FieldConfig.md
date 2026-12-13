@@ -8,7 +8,7 @@ import type { FieldConfig } from "@geminexus/reactify";
 
 ```ts
 type FieldConfig<V extends FieldValues = FieldValues> =
-  | (FieldBase<V> &
+  | (FieldBase<V, never, InputSlotProps> &
       FieldBoxStyle &
       ClearableConfig &
       CounterConfig &
@@ -21,10 +21,13 @@ type FieldConfig<V extends FieldValues = FieldValues> =
          * telefone já vem do preset.
          */
         inputType?: "text" | "email" | "tel" | "url" | "search";
-        /** O `autocomplete` nativo do input (`"email"`, `"postal-code"`, `"off"`…). */
+        /**
+         * O `autocomplete` nativo do input (`"email"`, `"postal-code"`, `"off"`…).
+         * O `slotProps.input.autoComplete` vence este.
+         */
         autoComplete?: string;
       })
-  | (FieldBase<V> &
+  | (FieldBase<V, never, InputSlotProps> &
       FieldBoxStyle &
       ClearableConfig &
       CounterConfig & {
@@ -34,7 +37,7 @@ type FieldConfig<V extends FieldValues = FieldValues> =
         /** Altura máxima, em linhas; o texto rola depois dela. Sem ela, a área cresce sem limite. */
         maxRows?: number;
       })
-  | (FieldBase<V> &
+  | (FieldBase<V, never, InputSlotProps> &
       FieldBoxStyle &
       ClearableConfig &
       AffixConfig &
@@ -49,7 +52,7 @@ type FieldConfig<V extends FieldValues = FieldValues> =
         /** Casas decimais fixas na exibição, no `locale` do `KitProvider`. */
         precision?: number;
       })
-  | (FieldBase<V> &
+  | (FieldBase<V, never, InputSlotProps> &
       FieldBoxStyle &
       ClearableConfig & {
         type: "currency";
@@ -89,22 +92,32 @@ type FieldConfig<V extends FieldValues = FieldValues> =
          */
         submitOnComplete?: boolean;
       })
-  | (FieldBase<V, SelectFieldPart> &
+  | (FieldBase<V, SelectFieldPart, SelectFieldSlotProps> &
       FieldBoxStyle &
       ClearableConfig &
-      OptionsConfig & {
+      OptionsConfig &
+      RenderItemConfig &
+      DefaultOpenConfig & {
         type: "select";
         /**
          * Várias escolhas: o valor vira a lista dos `value`, na ordem em que
          * foram escolhidos, e a lista segue aberta a cada escolha. O gatilho
-         * mostra os 2 primeiros rótulos e "+N" para o resto ("Caneca,
-         * Luminária +2"). Padrão `false` (um `value` só).
+         * mostra os primeiros rótulos (`maxLabels`) e "+N" para o resto
+         * ("Caneca, Luminária +2"). Padrão `false` (um `value` só).
          */
         multiple?: boolean;
+        /**
+         * Com `multiple`, quantos rótulos o gatilho mostra antes do "+N"
+         * (inteiro, 1 ou mais). O padrão do app vem da chave `SelectField` do
+         * `KitDefaults`. Padrão 2.
+         */
+        maxLabels?: number;
       })
-  | (FieldBase<V, AutocompleteFieldPart> &
+  | (FieldBase<V, AutocompleteFieldPart, AutocompleteFieldSlotProps> &
       FieldBoxStyle &
       ClearableConfig &
+      DefaultOpenConfig &
+      PopupContentConfig &
       AutocompleteSource & {
         type: "autocomplete";
         /**
@@ -123,7 +136,7 @@ type FieldConfig<V extends FieldValues = FieldValues> =
          * padrão é um `ListItem` com o rótulo, a descrição e um ✓ na escolhida.
          * O papel de opção e a escolha pelo teclado continuam do campo.
          */
-        renderItem?: (option: FieldOption, state: AutocompleteItemState) => ReactNode;
+        renderItem?: FieldOptionRender;
         /**
          * Aceita valor novo (tags): com um texto que não é rótulo de nenhuma
          * opção (sem caixa nem acento), a lista mostra por último o item
@@ -134,22 +147,75 @@ type FieldConfig<V extends FieldValues = FieldValues> =
          */
         allowCreate?: boolean;
       })
+  | (FieldBase<V, SearchFieldPart, SearchFieldSlotProps> &
+      FieldBoxStyle &
+      ClearableConfig &
+      DefaultOpenConfig &
+      PopupContentConfig & {
+        /**
+         * Busca de texto livre com sugestões: o texto digitado é o valor (vazio,
+         * `undefined`), e Enter sem sugestão destacada envia o formulário. As
+         * sugestões são atalhos: com `href`, levam à página; sem, `onSelect`;
+         * sem `onSelect`, preenchem o campo com o texto delas.
+         */
+        type: "search";
+        /** Sugestões, já filtradas pelo app (ver `filter`). Texto puro serve como sugestão. */
+        items?: readonly (SearchItem | string)[];
+        /**
+         * O texto para buscar sugestões, depois da pausa na digitação. Texto
+         * vazio (e o Limpar) sai na hora; Enter cancela o pendente.
+         */
+        onQueryChange?: (query: string) => void;
+        /** Pausa, em ms, antes do `onQueryChange`. Padrão: `KitDefaults.SearchField.debounce` (250). */
+        debounce?: number;
+        /** Chamado ao escolher uma sugestão sem `href`. */
+        onSelect?: (item: SearchItem | string) => void;
+        /**
+         * `false` (padrão): as sugestões como vieram. `true`: o kit filtra pelo
+         * texto, sem caixa nem acento. Função: o critério próprio.
+         */
+        filter?: boolean | ((item: SearchItem | string, query: string) => boolean);
+        /**
+         * Desenha o conteúdo de cada sugestão. O padrão é o do kit: a mídia, o
+         * rótulo com o termo destacado e a descrição. O papel de opção e o
+         * teclado continuam do campo.
+         */
+        renderItem?: (item: SearchItem | string, state: SearchItemState) => ReactNode;
+        /** Atributos e eventos de cada sugestão (`data-*`, `onPointerEnter`). */
+        itemProps?: (item: SearchItem | string) => SearchItemNativeProps;
+      })
   | (FieldBase<V, CheckboxFieldPart> &
-      Partial<OptionsConfig> & {
+      Partial<OptionsConfig> &
+      RenderItemConfig & {
         type: "checkbox";
         /**
          * Em grupo (com `options`), as opções em linha a partir de `md`; no
          * celular seguem em coluna. Sem efeito sem `options`.
          */
         inline?: boolean;
+        /**
+         * Em grupo (com `options`), a caixa mestre antes das opções: marca ou
+         * desmarca todas as que se escolhem, fica mista (`aria-checked="mixed"`)
+         * com parte marcada e mostra a contagem das que se escolhem ("3/5"; as
+         * desabilitadas não entram). `true` usa o texto do
+         * kit (`messages.selectAllOptions`); um nó é o rótulo. Sem efeito sem
+         * `options`.
+         *
+         * @example selectAll: "Todas as permissões"
+         */
+        selectAll?: ReactNode;
       })
   | (FieldBase<V, SwitchFieldPart> & { type: "switch" })
   | (FieldBase<V, RadioFieldPart> &
-      OptionsConfig & {
+      OptionsConfig &
+      RenderItemConfig & {
         type: "radio";
         /** As opções em linha a partir de `md`; no celular seguem em coluna. */
         inline?: boolean;
-      })
+      } &
+      // A forma (`list` ou `cards`) e, só nos cartões, o lado do botão. Sai em
+      // `data-layout` na raiz.
+      RadioFieldLayoutConfig)
   | (FieldBase<V, SliderFieldPart> &
       RangeConfig & {
         type: "slider";
@@ -175,7 +241,8 @@ type FieldConfig<V extends FieldValues = FieldValues> =
       })
   | (FieldBase<V, DateFieldPart> &
       FieldBoxStyle &
-      ClearableConfig & {
+      ClearableConfig &
+      DefaultOpenConfig & {
         /** Data sem hora: um `Date` (ou `DateRangeValue` com `range`); ver `DateRangeValue`. */
         type: "date";
         /**
@@ -213,7 +280,7 @@ type FieldConfig<V extends FieldValues = FieldValues> =
          */
         valueFormat?: "date" | "iso";
       })
-  | (FieldBase<V> &
+  | (FieldBase<V, never, InputSlotProps> &
       FieldBoxStyle & {
         type: "secret";
         /**
@@ -224,7 +291,7 @@ type FieldConfig<V extends FieldValues = FieldValues> =
         /**
          * O `autocomplete` do input. Padrão `"new-password"` (cadastro e troca
          * de senha); use `"current-password"` num login, para o gerenciador de
-         * senhas preencher.
+         * senhas preencher. O `slotProps.input.autoComplete` vence este.
          */
         autoComplete?: "new-password" | "current-password" | "off";
       })
@@ -271,7 +338,7 @@ type FieldConfig<V extends FieldValues = FieldValues> =
     });
 ```
 
-Tipos do kit citados: [AffixConfig](https://geminexus.github.io/Reactify/api/tipos/AffixConfig.md), [AutocompleteFieldPart](https://geminexus.github.io/Reactify/api/tipos/AutocompleteFieldPart.md), [AutocompleteItemState](https://geminexus.github.io/Reactify/api/tipos/AutocompleteItemState.md), [AutocompleteSource](https://geminexus.github.io/Reactify/api/tipos/AutocompleteSource.md), [CheckboxFieldPart](https://geminexus.github.io/Reactify/api/tipos/CheckboxFieldPart.md), [ClearableConfig](https://geminexus.github.io/Reactify/api/tipos/ClearableConfig.md), [CounterConfig](https://geminexus.github.io/Reactify/api/tipos/CounterConfig.md), [DateFieldPart](https://geminexus.github.io/Reactify/api/tipos/DateFieldPart.md), [DateHoliday](https://geminexus.github.io/Reactify/api/tipos/DateHoliday.md), [FieldBase](https://geminexus.github.io/Reactify/api/tipos/FieldBase.md), [FieldBoxStyle](https://geminexus.github.io/Reactify/api/tipos/FieldBoxStyle.md), [FieldOption](https://geminexus.github.io/Reactify/api/tipos/FieldOption.md), [FileFieldPart](https://geminexus.github.io/Reactify/api/tipos/FileFieldPart.md), [FileUpload](https://geminexus.github.io/Reactify/api/tipos/FileUpload.md), [MaskConfig](https://geminexus.github.io/Reactify/api/tipos/MaskConfig.md), [OptionsConfig](https://geminexus.github.io/Reactify/api/tipos/OptionsConfig.md), [OtpFieldPart](https://geminexus.github.io/Reactify/api/tipos/OtpFieldPart.md), [RadioFieldPart](https://geminexus.github.io/Reactify/api/tipos/RadioFieldPart.md), [RangeConfig](https://geminexus.github.io/Reactify/api/tipos/RangeConfig.md), [SelectFieldPart](https://geminexus.github.io/Reactify/api/tipos/SelectFieldPart.md), [SliderFieldPart](https://geminexus.github.io/Reactify/api/tipos/SliderFieldPart.md), [SwitchFieldPart](https://geminexus.github.io/Reactify/api/tipos/SwitchFieldPart.md).
+Tipos do kit citados: [AffixConfig](https://geminexus.github.io/Reactify/api/tipos/AffixConfig.md), [AutocompleteFieldPart](https://geminexus.github.io/Reactify/api/tipos/AutocompleteFieldPart.md), [AutocompleteFieldSlotProps](https://geminexus.github.io/Reactify/api/tipos/AutocompleteFieldSlotProps.md), [AutocompleteSource](https://geminexus.github.io/Reactify/api/tipos/AutocompleteSource.md), [CheckboxFieldPart](https://geminexus.github.io/Reactify/api/tipos/CheckboxFieldPart.md), [ClearableConfig](https://geminexus.github.io/Reactify/api/tipos/ClearableConfig.md), [CounterConfig](https://geminexus.github.io/Reactify/api/tipos/CounterConfig.md), [DateFieldPart](https://geminexus.github.io/Reactify/api/tipos/DateFieldPart.md), [DateHoliday](https://geminexus.github.io/Reactify/api/tipos/DateHoliday.md), [DefaultOpenConfig](https://geminexus.github.io/Reactify/api/tipos/DefaultOpenConfig.md), [FieldBase](https://geminexus.github.io/Reactify/api/tipos/FieldBase.md), [FieldBoxStyle](https://geminexus.github.io/Reactify/api/tipos/FieldBoxStyle.md), [FieldOptionRender](https://geminexus.github.io/Reactify/api/tipos/FieldOptionRender.md), [FileFieldPart](https://geminexus.github.io/Reactify/api/tipos/FileFieldPart.md), [FileUpload](https://geminexus.github.io/Reactify/api/tipos/FileUpload.md), [InputSlotProps](https://geminexus.github.io/Reactify/api/tipos/InputSlotProps.md), [MaskConfig](https://geminexus.github.io/Reactify/api/tipos/MaskConfig.md), [OptionsConfig](https://geminexus.github.io/Reactify/api/tipos/OptionsConfig.md), [OtpFieldPart](https://geminexus.github.io/Reactify/api/tipos/OtpFieldPart.md), [PopupContentConfig](https://geminexus.github.io/Reactify/api/tipos/PopupContentConfig.md), [RadioFieldLayoutConfig](https://geminexus.github.io/Reactify/api/tipos/RadioFieldLayoutConfig.md), [RadioFieldPart](https://geminexus.github.io/Reactify/api/tipos/RadioFieldPart.md), [RangeConfig](https://geminexus.github.io/Reactify/api/tipos/RangeConfig.md), [RenderItemConfig](https://geminexus.github.io/Reactify/api/tipos/RenderItemConfig.md), [SearchFieldPart](https://geminexus.github.io/Reactify/api/tipos/SearchFieldPart.md), [SearchFieldSlotProps](https://geminexus.github.io/Reactify/api/tipos/SearchFieldSlotProps.md), [SearchItem](https://geminexus.github.io/Reactify/api/tipos/SearchItem.md), [SearchItemNativeProps](https://geminexus.github.io/Reactify/api/tipos/SearchItemNativeProps.md), [SearchItemState](https://geminexus.github.io/Reactify/api/tipos/SearchItemState.md), [SelectFieldPart](https://geminexus.github.io/Reactify/api/tipos/SelectFieldPart.md), [SelectFieldSlotProps](https://geminexus.github.io/Reactify/api/tipos/SelectFieldSlotProps.md), [SliderFieldPart](https://geminexus.github.io/Reactify/api/tipos/SliderFieldPart.md), [SwitchFieldPart](https://geminexus.github.io/Reactify/api/tipos/SwitchFieldPart.md).
 
 ## Citado pelos tipos
 

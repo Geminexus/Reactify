@@ -18,4 +18,8 @@ type ProgressSize = "sm" | "md" | "lg" | number;
 
 - [Progress](https://geminexus.github.io/Reactify/api/Progress.md): `size`
 
+## Citado pelos tipos
+
+[CardSlotProps](https://geminexus.github.io/Reactify/api/tipos/CardSlotProps.md), [ProgressProps](https://geminexus.github.io/Reactify/api/tipos/ProgressProps.md)
+
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/ProgressSize.json](https://geminexus.github.io/Reactify/api/types/ProgressSize.json).

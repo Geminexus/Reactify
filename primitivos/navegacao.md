@@ -505,6 +505,7 @@ Sem partes em classNames: o className vale na raiz.
 | Nome | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
 | `variant` | `"line" \| "default" \| "pill" \| null` | `"default"` |  |
+| `indicatorClassName` | `string` | — | Classes do indicador da aba ativa (as `Tabs` do kit expõem como `classNames.indicator`). |
 
 Repassa também as props do @base-ui/react e as props nativas do elemento.
 
@@ -829,7 +830,7 @@ Sem partes em classNames: o className vale na raiz.
 | Nome | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
 | `isActive` | `boolean` | `false` |  |
-| `tooltip` | `string \| TooltipPopupProps & { classNames?: Partial<Record<"arrow", string>>; } & Pick<TooltipPositionerProps, "align" \| ... 2 more ... \| "alignOffset">` | — |  |
+| `tooltip` | `string \| TooltipPopupProps & { classNames?: Partial<Record<"arrow", string>>; } & Pick<TooltipPositionerProps, "side" \| ... 3 more ... \| "collisionPadding">` | — |  |
 | `variant` | `"default" \| "outline" \| null` | `"default"` |  |
 | `size` | `"sm" \| "lg" \| "default" \| null` | `"default"` |  |
 

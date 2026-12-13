@@ -16,4 +16,8 @@ Tipos do kit citados: [DialogControls](https://geminexus.github.io/Reactify/api/
 
 - [Dialog](https://geminexus.github.io/Reactify/api/Dialog.md): `children`, `actions`
 
+## Citado pelos tipos
+
+[DialogProps](https://geminexus.github.io/Reactify/api/tipos/DialogProps.md)
+
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/DialogContent.json](https://geminexus.github.io/Reactify/api/types/DialogContent.json).

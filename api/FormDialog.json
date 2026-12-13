@@ -4,6 +4,13 @@
   "import": "@geminexus/reactify",
   "props": [
     {
+      "name": "slotProps",
+      "type": "SlotProps<FormDialogSlotProps>",
+      "resolvedType": "{ dialog?: Partial<Pick<DialogProps, \"className\" | \"size\" | \"mobile\" | \"fullscreen\" | \"classNames\" | \"breakpointsOf\" | \"closable\" | \"persistent\">> | undefined; cancelButton?: Partial<FormButtonSlotProps> | undefined; stepper?: Partial<Pick<StepperProps, \"className\" | \"classNames\" | \"label\" | \"slots\" | \"layout\">> | undefined; card?: Partial<Pick<CardProps, \"variant\" | \"density\" | \"className\" | \"classNames\" | \"slots\">> | undefined; repeatItemCard?: Partial<Pick<CardProps, \"variant\" | \"density\" | \"className\" | \"classNames\" | \"slots\">> | undefined; submitButton?: Partial<FormButtonSlotProps> | undefined; saveErrorAlert?: Partial<Pick<AlertProps, \"variant\" | \"density\" | \"className\" | \"classNames\">> | undefined; loadErrorAlert?: Partial<Pick<AlertProps, \"variant\" | \"density\" | \"className\" | \"classNames\">> | undefined; }",
+      "description": "Props das subpeças do kit (`FormDialogSlotProps`): `dialog`, `stepper`,\n`cancelButton`, `submitButton` (o Próximo e o envio do rodapé), `card`,\n`repeatItemCard`, `saveErrorAlert` e `loadErrorAlert`. Aceita padrão pelo\n`KitDefaults` (chave `FormDialog`).\n@example <FormDialog title=\"Novo contato\" submitLabel=\"Salvar\" schema={schema} fields={fields} onSubmit={save}\n  slotProps={{ dialog: { size: \"md\" } }} />",
+      "required": false
+    },
+    {
       "name": "breakpointsOf",
       "type": "\"screen\" | \"container\"",
       "description": "De onde vêm os breakpoints do formulário (o `colSpan` dos campos),\nrepassado ao `Dialog`. Sem a prop, da tela: a partir de `md` (768px de\ntela) o `colSpan` vale. `\"container\"` (opt-in) segue a largura da caixa,\nque no tamanho `lg` (até 672px) nunca chega ao `md`.",
@@ -18,14 +25,14 @@
     {
       "name": "classNames",
       "type": "ClassNames<DialogPart>",
-      "resolvedType": "{ body?: string | undefined; footer?: string | undefined; header?: string | undefined; title?: string | undefined; backdrop?: string | undefined; description?: string | undefined; close?: string | undefined; handle?: string | undefined; }",
+      "resolvedType": "{ title?: string | undefined; body?: string | undefined; footer?: string | undefined; header?: string | undefined; backdrop?: string | undefined; background?: string | undefined; description?: string | undefined; close?: string | undefined; handle?: string | undefined; }",
       "description": "Classes por parte do `Dialog` (`dialogParts`), repassadas a ele. Somam às\nda chave `FormDialog` e às da chave `Dialog` dos padrões.",
       "required": false
     },
     {
       "name": "formClassNames",
       "type": "ClassNames<FormBuilderPart>",
-      "resolvedType": "{ section?: string | undefined; error?: string | undefined; actions?: string | undefined; submit?: string | undefined; repeatItem?: string | undefined; repeatItemTitle?: string | undefined; repeatAdd?: string | undefined; }",
+      "resolvedType": "{ section?: string | undefined; grid?: string | undefined; error?: string | undefined; loading?: string | undefined; sectionToggle?: string | undefined; actions?: string | undefined; submit?: string | undefined; repeatItem?: string | undefined; repeatItemTitle?: string | undefined; repeatAdd?: string | undefined; }",
       "description": "Classes por parte do formulário de dentro (`formBuilderParts`: `section`,\n`error`, `repeatItem`...). Somam às da chave `FormBuilder` dos padrões.",
       "required": false
     },
@@ -63,7 +70,7 @@
     {
       "name": "size",
       "type": "Responsive<DialogSize>",
-      "resolvedType": "DialogSize | Partial<Record<KitBreakpointName | \"mobile\", DialogSize>>",
+      "resolvedType": "DialogSize | Partial<Record<\"mobile\" | KitBreakpointName, DialogSize>>",
       "default": "\"lg\"",
       "description": "Largura máxima a partir de `sm`; aceita valor por breakpoint\n(`formDialogResponsiveProps`, ver `Dialog`). Padrão `\"lg\"`.",
       "required": false,
@@ -111,6 +118,12 @@
       "name": "id",
       "type": "string",
       "description": "`id` do `<form>`, para um botão de fora enviar com `form={id}`.",
+      "required": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "description": "Formulário todo desabilitado: os campos esmaecem e não recebem edição, o\nbotão de enviar fica desabilitado e o envio é ignorado (também o Enter).\nOs valores seguem no formulário. Cada campo também aceita o próprio\n`disabled`, inclusive como função dos valores.",
       "required": false
     },
     {
@@ -168,12 +181,6 @@
       "type": "Ref<FormBuilderHandle<output<S>>>",
       "description": "Acesso de fora ao formulário (`FormBuilderHandle`): `reset`, `validate`,\n`resetValidation`, `setValues`, `getValues`, `setErrors`, `isDirty` e\n`submit` (o envio do botão, que devolve se deu certo).\nDentro de um `component`, o `useFormContext` do react-hook-form também\nlê e escreve os campos.",
       "required": false
-    },
-    {
-      "name": "disabled",
-      "type": "boolean",
-      "description": "Formulário todo desabilitado: os campos esmaecem e não recebem edição, o\nbotão de enviar fica desabilitado e o envio é ignorado (também o Enter).\nOs valores seguem no formulário. Cada campo também aceita o próprio\n`disabled`, inclusive como função dos valores.",
-      "required": false
     }
   ],
   "events": [
@@ -200,16 +207,37 @@
   ],
   "slots": [],
   "parts": [
-    "body",
-    "footer",
+    "backdrop",
+    "background",
     "header",
     "title",
-    "backdrop",
     "description",
+    "body",
+    "footer",
     "close",
     "handle"
   ],
   "states": [
+    {
+      "part": "root",
+      "attr": "data-fullscreen",
+      "when": "A caixa ocupa a tela inteira (`fullscreen`, ou `\"mobile\"` no celular)."
+    },
+    {
+      "part": "root",
+      "attr": "data-maximized",
+      "when": "O sheet do celular está maximizado (pela alça)."
+    },
+    {
+      "part": "root",
+      "attr": "data-sheet-dragging",
+      "when": "A alça do sheet está sendo arrastada (a altura e, abaixo da altura compacta, a posição seguem o ponteiro)."
+    },
+    {
+      "part": "root",
+      "attr": "data-refused",
+      "when": "Uma tentativa de fechar foi recusada (`persistent`, `loading`) e há movimento reduzido no lugar do pulso; sai na próxima entrada de ponteiro ou tecla."
+    },
     {
       "part": "body",
       "attr": "data-scroll-start",
@@ -221,7 +249,9 @@
       "when": "O corpo rola e há conteúdo escondido abaixo da vista."
     }
   ],
-  "inherits": [],
+  "inherits": [
+    "react"
+  ],
   "types": [
     "ClassNames",
     "DialogPart",
@@ -229,10 +259,12 @@
     "FormActions",
     "FormBuilderHandle",
     "FormBuilderPart",
+    "FormDialogSlotProps",
     "FormDialogStep",
     "FormEntry",
     "FormSection",
     "Responsive",
+    "SlotProps",
     "TriggerElement",
     "ValidateOn"
   ]

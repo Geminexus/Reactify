@@ -1,0 +1,20 @@
+{
+  "id": "CommandPaletteSlotMap",
+  "name": "CommandPaletteSlotMap",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As partes da paleta que aceitam conteúdo (`slots`), com o que cada uma recebe.",
+  "definition": "interface CommandPaletteSlotMap {\n  /** O \"nenhuma ação encontrada\": o nó (dica, ação) ou a função com `renderDefault`. */\n  empty: undefined;\n  /** Rodapé sob a lista (atalhos, dica); sem padrão. */\n  footer: undefined;\n  /**\n   * O conteúdo de cada comando (o `ListItem` do kit, com ícone, rótulo,\n   * segunda linha e atalho), dentro da opção do kit.\n   */\n  item: CommandPaletteItemSlot;\n}",
+  "types": [
+    "CommandPaletteItemSlot"
+  ],
+  "usedIn": [
+    {
+      "path": "CommandPalette",
+      "members": [
+        "slots"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

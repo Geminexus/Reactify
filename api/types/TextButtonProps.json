@@ -1,0 +1,16 @@
+{
+  "id": "TextButtonProps",
+  "name": "TextButtonProps",
+  "kind": "interface",
+  "internal": true,
+  "description": "",
+  "definition": "interface TextButtonProps extends ButtonOwnProps {\n  /**\n   * `sm` para listas densas; `lg` para a ação de uma tela vazia. Padrão: `md`.\n   * Aceita valor por breakpoint (`{ base: \"sm\", md: \"md\" }`), resolvido por CSS.\n   */\n  size?: Responsive<\"sm\" | \"md\" | \"lg\">;\n}",
+  "types": [
+    "ButtonOwnProps",
+    "Responsive"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "ButtonProps"
+  ]
+}

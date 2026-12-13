@@ -1,0 +1,81 @@
+{
+  "name": "AvatarGroup",
+  "description": "Avatares lado a lado, cada um entrando um quarto do lado sobre o anterior,\nseparados por um fio da cor da superfície (num `Card`, a do cartão). Com\n`max`, os que sobram viram \"+N\". É só composição: os filhos são `Avatar`.\nNo `xs` e no `sm`, as iniciais ficam numa letra só: a sobreposição cobriria\na segunda.\n\n`max` e `size` aceitam padrão pelo `KitDefaults` (chave `AvatarGroup`),\njunto de `className` e `classNames`.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "max",
+      "type": "number",
+      "description": "Quantos avatares aparecem; o resto vira \"+N\", com o nome por extenso\n(\"Mais 3 pessoas\", a mensagem `avatarMore`). Padrão: todos.",
+      "required": false
+    },
+    {
+      "name": "size",
+      "type": "Responsive<AvatarSize>",
+      "resolvedType": "AvatarSize | Partial<Record<\"mobile\" | KitBreakpointName, AvatarSize>>",
+      "default": "\"md\"",
+      "description": "Tamanho de todos os avatares do grupo (e do \"+N\"); o do avatar vence.\nAceita valor por breakpoint.",
+      "required": false,
+      "responsive": true
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "Nome acessível do grupo (\"Responsáveis\").",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "description": "Os `Avatar` do grupo, na ordem em que aparecem.",
+      "required": true
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<AvatarGroupPart>",
+      "resolvedType": "{ more?: string | undefined; }",
+      "description": "Classes por parte (`avatarGroupParts`): `more` (o \"+N\"). A raiz segue no `className`.",
+      "required": false
+    },
+    {
+      "name": "slots",
+      "type": "Slots<AvatarGroupSlots>",
+      "resolvedType": "{ more?: Slot<AvatarGroupMoreVars>; }",
+      "description": "Conteúdo do \"+N\" (`more`). O kit mantém a casa redonda no tamanho do\ngrupo; o padrão (`renderDefault`) é o texto \"+N\" lido por extenso. Para\ntorná-lo acionável, embrulhe o padrão num botão: o nome dele vem do\nanúncio. Dê ao botão `size-full rounded-full` para ele ocupar a casa\ninteira: a área de toque passa a ser o círculo, não só o texto \"+N\".\n@example slots={{ more: ({ hidden }, renderDefault) => (\n  <button\n    type=\"button\"\n    className=\"size-full rounded-full\"\n    onClick={() => abrir(hidden)}\n  >\n    {renderDefault()}\n  </button>\n) }}",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [],
+  "slots": [
+    "more"
+  ],
+  "slotTypes": {
+    "more": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<AvatarGroupMoreVars>"
+  },
+  "parts": [
+    "more"
+  ],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "AvatarGroupMoreVars",
+    "AvatarGroupPart",
+    "AvatarGroupSlots",
+    "AvatarSize",
+    "ClassNames",
+    "HideValue",
+    "Responsive",
+    "SlotRender",
+    "Slots"
+  ]
+}

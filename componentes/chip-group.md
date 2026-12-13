@@ -22,7 +22,12 @@ import { ChipGroup } from "@geminexus/reactify";
 | `variant` | `ChipVariant` | `"outlined"` | Estilo do chip solto; o marcado é sempre `tonal` no `color`. Padrão: `outlined`. |
 | `color` | `KitColor` | `"primary"` | Papel da cor do chip marcado: um tom do kit ou uma cor livre. Padrão: `primary`. |
 | `density` (aceita breakpoint) | `Responsive<KitDensity>` | — | Altura e espaçamento de cada chip. Aceita valor por breakpoint (`{ base: "compact", md: "default" }`), resolvido por CSS; com `{ mobile: v }`, acima do celular volta ao padrão. |
+| `size` (aceita breakpoint) | `Responsive<ChipSize>` | — | Tamanho de cada chip: `md` (padrão) ou `lg`, a altura do `Button` `lg`, para chips tocados no celular. Aceita valor por breakpoint (`{ base: "lg", md: "md" }`). |
+| `wrap` (aceita breakpoint) | `Responsive<boolean>` | — | Quebra os chips em linhas (`true`, o padrão) ou os põe numa linha só que rola de lado (`false`), com os chips no tamanho deles e as pontas esmaecidas onde há chip escondido. Aceita valor por breakpoint, resolvido por CSS: `{ mobile: false }` rola no celular e quebra acima dele. Para a linha encostar nas bordas da tela, desfaça o respiro da página no `className` (`-mx-4 px-4`): a rolagem vai até a borda e o primeiro chip fica alinhado ao texto. @example <ChipGroup label="Gênero" items={genres} wrap={{ mobile: false }} /> |
 | `disabled` | `boolean` | `false` | Bloqueia o grupo todo. |
+| `itemProps` | `(item: ChipGroupItem, state: ChipGroupItemState) => ItemDomProps \| undefined` | — | Props do botão de cada chip: marcar para teste, medir, pré-carregar. O kit vence nos atributos que ele põe (`aria-pressed`, `aria-describedby`, `data-*` dos `States`); `className` e `style` somam; os eventos encadeiam, o do kit primeiro. @example itemProps={(item) => ({ "data-testid": `status-${item.value}` })} |
+| `slotProps` | `SlotProps<ChipGroupSlotProps>` | — | Props da subpeça `chip` (`ChipGroupSlotProps`), somadas às do grupo. |
+| `slots` | `Slots<{ chip: ChipGroupChipSlotVars; }>` | — | O chip inteiro (`chip`): recebe `{ item, pressed, disabled, props }` e o `renderDefault`, o `Chip` do kit, para embrulhá-lo ou somar um selo. Sem chamá-lo, o app desenha o dele: espalhe `props` no seu `<button>` para ele seguir marcando, com o foco das setas e o nome do chip. @example slots={{ chip: ({ item, props }) => <button {...props} className="size-8 rounded-full" style={{ background: cores[item.value] }} /> }} |
 | `className` | `string` | — | Classes do grupo (a raiz). |
 | `classNames` | `ClassNames<ChipGroupPart>` | — | Classes por parte (`chipGroupParts`): `chip` (cada chip). |
 | `hide` (aceita breakpoint) | `HideValue` | — | Quando esconder a peça, só por CSS (segura na pré-renderização): `true` sempre; um breakpoint (`"md"`, o mesmo que `{ md: true }`) dele para cima; `"mobile"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto por breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a peça fica com o display dela. Num cartão ou diálogo com `breakpointsOf="container"`, painel ou drawer, os breakpoints são os do contêiner (ver `breakpointsOf`); o `"mobile"` segue sempre a tela. Valor inválido gera `console.error` em dev e não esconde. É só visual: o campo escondido segue validando no formulário; para tirá-lo, não o renderize. |
@@ -37,16 +42,18 @@ Repassa também as props nativas do elemento.
 
 ### Slots
 
-Sem slots: o conteúdo entra por children e pelas props.
+- `slots.chip`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode> \| SlotRender<ChipGroupChipSlotVars>`
 
 ### Partes
 
 - `classNames.chip`
+  - `data-variant` (`"flat" | "tonal" | "outlined" | "text" | "plain" | "solo" | "stamp"`): O estilo do chip em vigor: o do grupo, ou `tonal` quando escolhido.
+  - `data-color`: O papel do chip em vigor: `neutral` solto, o `color` do grupo quando escolhido.
   - `data-pressed`: Chip escolhido.
   - `data-selected`: Chip escolhido num grupo `filter` (com o ✓).
   - `data-disabled`: Chip bloqueado (`disabled` do item ou do grupo).
 
-Tipos do kit citados: [ChipGroupItem](https://geminexus.github.io/Reactify/api/tipos/ChipGroupItem.md), [ChipGroupPart](https://geminexus.github.io/Reactify/api/tipos/ChipGroupPart.md), [ChipVariant](https://geminexus.github.io/Reactify/api/tipos/ChipVariant.md), [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [KitColor](https://geminexus.github.io/Reactify/api/tipos/KitColor.md), [KitDensity](https://geminexus.github.io/Reactify/api/tipos/KitDensity.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md).
+Tipos do kit citados: [ChipGroupChipSlotVars](https://geminexus.github.io/Reactify/api/tipos/ChipGroupChipSlotVars.md), [ChipGroupItem](https://geminexus.github.io/Reactify/api/tipos/ChipGroupItem.md), [ChipGroupItemState](https://geminexus.github.io/Reactify/api/tipos/ChipGroupItemState.md), [ChipGroupPart](https://geminexus.github.io/Reactify/api/tipos/ChipGroupPart.md), [ChipGroupSlotProps](https://geminexus.github.io/Reactify/api/tipos/ChipGroupSlotProps.md), [ChipSize](https://geminexus.github.io/Reactify/api/tipos/ChipSize.md), [ChipVariant](https://geminexus.github.io/Reactify/api/tipos/ChipVariant.md), [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [ItemDomProps](https://geminexus.github.io/Reactify/api/tipos/ItemDomProps.md), [KitColor](https://geminexus.github.io/Reactify/api/tipos/KitColor.md), [KitDensity](https://geminexus.github.io/Reactify/api/tipos/KitDensity.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md), [SlotRender](https://geminexus.github.io/Reactify/api/tipos/SlotRender.md), [Slots](https://geminexus.github.io/Reactify/api/tipos/Slots.md).
 
 ## Anatomia
 
@@ -144,7 +151,7 @@ function TamanhoDaCamiseta() {
 
 #### Muitos chips
 
-Os chips quebram de linha quando não cabem, em qualquer largura: nenhum fica escondido nem cortado.
+Os chips quebram de linha quando não cabem, em qualquer largura: nenhum fica escondido nem cortado. O `label` aceita nó (um contador ao lado do nome) com `textValue` como nome acessível; `itemProps` põe eventos e `data-*` em cada botão e `slotProps.chip` ajusta o `Chip` de dentro.
 
 ```tsx title="categorias.tsx"
 import { ChipGroup, type ChipGroupItem } from "@geminexus/reactify";
@@ -183,6 +190,58 @@ function CategoriasDoEstoque() {
       multiple
       filter
     />
+  );
+}
+```
+
+#### Amostra de cor
+
+O `color` do item desenha um ponto na cor exata antes do rótulo: o sólido do tom ou a cor livre. `slots.chip` troca o chip inteiro: com `renderDefault`, embrulha o do kit; sem ele, o desenho do app espalha as `props` do botão e segue marcando, com as setas e o nome do chip.
+
+```tsx title="amostra-de-cor.tsx"
+import { ChipGroup, type ChipGroupItem } from "@geminexus/reactify";
+
+const cores: ChipGroupItem[] = [
+  { value: "grafite", label: "Grafite", color: "#374151" },
+  { value: "areia", label: "Areia", color: "#d6c7a1" },
+  { value: "oceano", label: "Oceano", color: "#1d4ed8" },
+  { value: "musgo", label: "Musgo", color: "#3f6212" },
+  { value: "marca", label: "Cor da marca", color: "primary" },
+];
+
+const hex: Record<string, string> = {
+  grafite: "#374151",
+  areia: "#d6c7a1",
+  oceano: "#1d4ed8",
+  musgo: "#3f6212",
+  marca: "var(--primary)",
+};
+
+function AmostraDeCor() {
+  return (
+    <div className="flex flex-col gap-6">
+      {/* O `color` do item desenha o ponto na cor exata, também no marcado. */}
+      <ChipGroup label="Cor da caneca" items={cores} mandatory defaultValue={["oceano"]} />
+      {/* `slots.chip` troca o chip inteiro: a amostra redonda leva as `props`
+          do botão e segue marcando, com as setas e o nome da cor. O marcado é
+          o anel duplo colado; o foco, o contorno mais afastado. */}
+      <ChipGroup
+        label="Cor da tampa"
+        items={cores}
+        mandatory
+        defaultValue={["grafite"]}
+        slots={{
+          chip: ({ item, props }) => (
+            <button
+              {...props}
+              type="button"
+              className="size-9 rounded-full ring-1 ring-foreground/30 ring-inset aria-pressed:shadow-[0_0_0_2px_var(--background),0_0_0_4px_var(--primary)] focus-visible:outline-2 focus-visible:outline-offset-[6px] focus-visible:outline-ring"
+              style={{ background: hex[item.value] }}
+            />
+          ),
+        }}
+      />
+    </div>
   );
 }
 ```

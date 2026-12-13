@@ -4,7 +4,7 @@
   "kind": "type",
   "import": "@geminexus/reactify",
   "description": "",
-  "definition": "type AutocompleteFieldPart = \"chip\" | \"popup\" | \"option\" | \"empty\";",
+  "definition": "type AutocompleteFieldPart =\n  | \"popup\"\n  | \"option\"\n  | \"popupHeader\"\n  | \"popupFooter\"\n  | \"chip\"\n  | \"empty\";",
   "types": [],
   "usedIn": [],
   "usedByTypes": [

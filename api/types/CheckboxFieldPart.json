@@ -4,7 +4,7 @@
   "kind": "type",
   "import": "@geminexus/reactify",
   "description": "",
-  "definition": "type CheckboxFieldPart = \"option\" | \"control\";",
+  "definition": "type CheckboxFieldPart =\n  | \"option\"\n  | \"control\"\n  | \"optionLabel\"\n  | \"optionDescription\"\n  | \"selectAll\";",
   "types": [],
   "usedIn": [],
   "usedByTypes": [

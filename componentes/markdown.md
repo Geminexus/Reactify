@@ -15,11 +15,14 @@ import { Markdown } from "@geminexus/reactify";
 | `children` (obrigatória) | `string` | — | O texto em Markdown (com GFM: tabelas, listas de tarefas, riscado). |
 | `streaming` | `boolean` | `false` | O texto ainda está chegando: o fim pela metade (cerca de código aberta, tabela sem a linha separadora) é tratado para não quebrar o layout nem piscar o que já apareceu. |
 | `className` | `string` | — | Classes extras na raiz do texto (largura, margem). |
-| `classNames` | `ClassNames<MarkdownPart>` | — | Classes por elemento (`MarkdownPart`), somadas às do padrão. Em `codeBlock`, viram o `className` do `CodeBlock`; em `table`, vão na `<table>` (a moldura com rolagem fica em volta); a imagem de fora, que vira link, recebe as de `a`. |
+| `classNames` | `ClassNames<MarkdownPart>` | — | Classes por elemento (`MarkdownPart`), somadas às do padrão. Em `codeBlock`, viram o `className` do `CodeBlock`; em `table`, vão na `<table>`, em `tableFrame`, na moldura com rolagem que a envolve e em `tableBorder`, no fio de fora; a imagem de fora, que vira link, recebe as de `a`. |
 | `slots` | `Slots<MarkdownSlotVars>` | — | Renderizador por elemento. **Exceção declarada do kit:** aqui o slot troca o elemento inteiro, não só o conteúdo. Para embrulhar sem perder o padrão (rolagem da tabela, `rel` do link, regra de imagem, `<label>` da tarefa), chame `renderDefault()` dentro da função. `null` não desenha o elemento. Em `p` e `li`, quando `vars.task` é verdadeiro, chame `renderDefault()`: sem ele a caixa da tarefa perde o nome acessível. Em `img`, o padrão respeita a regra de origem (imagem de fora vira link) e `vars.allowed` diz a decisão; um slot que desenha a própria `<img>` assume esse risco. |
+| `slotProps` | `SlotProps<MarkdownSlotProps>` | — | Props da subpeça `codeBlock` (`MarkdownSlotProps`), somadas às do kit. @example <Markdown slotProps={{ codeBlock: { classNames: { header: "bg-muted" } } }}>{texto}</Markdown> |
 | `allowedImageOrigins` | `ReadonlyArray<string>` | — | Origens (`https://arquivos.exemplo.com`) de onde imagens podem carregar, além da própria origem da tela. Imagem de outra origem vira link. |
 | `externalLinks` | `MarkdownExternalLinks` | `"new-tab"` | Onde abre o link externo (com esquema, como `https://`): `"new-tab"` (padrão) abre em nova aba com `rel="noreferrer noopener"`; `"same-tab"` abre na mesma. O link relativo (`/pedidos/42`) e o absoluto da origem da tela abrem sempre na mesma aba, pelo `linkRenderer` do `KitProvider` (o da mesma origem, depois da montagem: no servidor ele sai como externo). |
 | `hide` (aceita breakpoint) | `HideValue` | — | Quando esconder a peça, só por CSS (segura na pré-renderização): `true` sempre; um breakpoint (`"md"`, o mesmo que `{ md: true }`) dele para cima; `"mobile"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto por breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a peça fica com o display dela. Num cartão ou diálogo com `breakpointsOf="container"`, painel ou drawer, os breakpoints são os do contêiner (ver `breakpointsOf`); o `"mobile"` segue sempre a tela. Valor inválido gera `console.error` em dev e não esconde. É só visual: o campo escondido segue validando no formulário; para tirá-lo, não o renderize. |
+
+Repassa também as props nativas do elemento.
 
 ### Eventos
 
@@ -74,6 +77,8 @@ Sem eventos próprios.
 - `classNames.code`
 - `classNames.codeBlock`
 - `classNames.table`
+- `classNames.tableBorder`
+- `classNames.tableFrame`
   - `data-scroll-start`: A tabela não cabe e há coluna escondida antes da vista (a moldura rola).
   - `data-scroll-end`: A tabela não cabe e há coluna escondida depois da vista (a moldura rola).
 - `classNames.thead`
@@ -83,7 +88,7 @@ Sem eventos próprios.
 - `classNames.img`
 - `classNames.taskCheckbox`
 
-Tipos do kit citados: [ChildrenVars](https://geminexus.github.io/Reactify/api/tipos/ChildrenVars.md), [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [MarkdownExternalLinks](https://geminexus.github.io/Reactify/api/tipos/MarkdownExternalLinks.md), [MarkdownPart](https://geminexus.github.io/Reactify/api/tipos/MarkdownPart.md), [MarkdownSlotVars](https://geminexus.github.io/Reactify/api/tipos/MarkdownSlotVars.md), [SlotRender](https://geminexus.github.io/Reactify/api/tipos/SlotRender.md), [Slots](https://geminexus.github.io/Reactify/api/tipos/Slots.md).
+Tipos do kit citados: [ChildrenVars](https://geminexus.github.io/Reactify/api/tipos/ChildrenVars.md), [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [MarkdownExternalLinks](https://geminexus.github.io/Reactify/api/tipos/MarkdownExternalLinks.md), [MarkdownPart](https://geminexus.github.io/Reactify/api/tipos/MarkdownPart.md), [MarkdownSlotProps](https://geminexus.github.io/Reactify/api/tipos/MarkdownSlotProps.md), [MarkdownSlotVars](https://geminexus.github.io/Reactify/api/tipos/MarkdownSlotVars.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md), [SlotRender](https://geminexus.github.io/Reactify/api/tipos/SlotRender.md), [Slots](https://geminexus.github.io/Reactify/api/tipos/Slots.md).
 
 ## Guia
 
@@ -217,7 +222,7 @@ function DeliveryNote() {
 
 #### Slots e classes por elemento
 
-`slots` troca o elemento inteiro, e `renderDefault()` desenha o padrão para embrulhá-lo sem perder a rolagem da tabela, o `rel` do link nem o nome da caixa de tarefa. `classNames` soma classes por elemento, como na citação.
+`slots` troca o elemento inteiro, e `renderDefault()` desenha o padrão para embrulhá-lo sem perder a rolagem da tabela, o `rel` do link nem o nome da caixa de tarefa. `classNames` soma classes por elemento, como na citação, e `slotProps.codeBlock` ajusta o `CodeBlock` dos blocos cercados (`theme`, classes).
 
 ```tsx title="slots.tsx"
 import { Button, Card, Markdown } from "@geminexus/reactify";

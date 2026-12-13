@@ -1,0 +1,44 @@
+var e={id:`TooltipOwnProps`,name:`TooltipOwnProps`,kind:`interface`,import:`@geminexus/reactify`,description:``,definition:`interface TooltipOwnProps {
+  /** Texto curto que complementa o elemento (nunca a única forma de ler algo essencial). */
+  content: ReactNode;
+  /** O elemento que recebe o foco ou o mouse; um só, interativo. */
+  children: ReactElement;
+  /** Lado do elemento em que o tooltip abre (troca sozinho sem espaço). Padrão: \`top\`. */
+  side?: "top" | "right" | "bottom" | "left";
+  /** Alinhamento do balão no lado escolhido. Padrão: \`center\`. */
+  align?: "start" | "center" | "end";
+  /**
+   * Atraso, em ms, entre o mouse chegar ao elemento e a dica abrir. Padrão:
+   * 300. É comportamento, não animação: as durações de animação seguem só os
+   * tokens. Dentro do \`KitProvider\`, as dicas formam um grupo: depois de uma
+   * abrir, a vizinha abre na hora. Não vale para o \`TruncatedText\`
+   * (constante própria).
+   */
+  delay?: number;
+  /**
+   * Desliga a dica sem tirar o elemento da árvore: quem alterna a dica (o
+   * item do rail recolhido e expandido) mantém o elemento, e o foco, no lugar.
+   */
+  disabled?: boolean;
+  /** Controlado. Sem \`open\`, a dica guarda o próprio estado. */
+  open?: boolean;
+  /** Estado inicial sem \`open\`. Padrão: \`false\`. */
+  defaultOpen?: boolean;
+  /** Pedido de abrir ou fechar (mouse, foco, clique com \`openOnClick\`, Esc, clique fora). */
+  onOpenChange?: (open: boolean) => void;
+  /**
+   * Abre também no clique e no toque, onde não há hover. O \`onClick\` do
+   * elemento continua valendo. Padrão: \`false\` (o clique fecha a dica).
+   */
+  openOnClick?: boolean;
+  /**
+   * Classes extras no balão; vencem as do kit no merge. Cor e estilo vão
+   * aqui, com tokens: \`bg-primary text-primary-foreground\`.
+   */
+  className?: string;
+  /**
+   * Classes por parte (\`tooltipParts\`): \`arrow\`, a seta. Acompanhe a cor do
+   * balão: \`bg-primary fill-primary\`.
+   */
+  classNames?: ClassNames<TooltipPart>;
+}`,types:[`ClassNames`,`TooltipPart`],usedIn:[],usedByTypes:[`TooltipProps`],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`TooltipOwnProps`,light:`#702C00`,dark:`#FFA657`},{text:` {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** Texto curto que complementa o elemento (nunca a única forma de ler algo essencial). */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`content`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ReactNode`,light:`#702C00`,dark:`#FFA657`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** O elemento que recebe o foco ou o mouse; um só, interativo. */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`children`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ReactElement`,light:`#702C00`,dark:`#FFA657`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:"/** Lado do elemento em que o tooltip abre (troca sozinho sem espaço). Padrão: `top`. */",light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`side`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"top"`,light:`#032563`,dark:`#A5D6FF`},{text:` `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"right"`,light:`#032563`,dark:`#A5D6FF`},{text:` `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"bottom"`,light:`#032563`,dark:`#A5D6FF`},{text:` `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"left"`,light:`#032563`,dark:`#A5D6FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:"/** Alinhamento do balão no lado escolhido. Padrão: `center`. */",light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`align`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"start"`,light:`#032563`,dark:`#A5D6FF`},{text:` `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"center"`,light:`#032563`,dark:`#A5D6FF`},{text:` `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"end"`,light:`#032563`,dark:`#A5D6FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/**`,light:`#66707B`,dark:`#8B949E`}],[{text:`   * Atraso, em ms, entre o mouse chegar ao elemento e a dica abrir. Padrão:`,light:`#66707B`,dark:`#8B949E`}],[{text:`   * 300. É comportamento, não animação: as durações de animação seguem só os`,light:`#66707B`,dark:`#8B949E`}],[{text:"   * tokens. Dentro do `KitProvider`, as dicas formam um grupo: depois de uma",light:`#66707B`,dark:`#8B949E`}],[{text:"   * abrir, a vizinha abre na hora. Não vale para o `TruncatedText`",light:`#66707B`,dark:`#8B949E`}],[{text:`   * (constante própria).`,light:`#66707B`,dark:`#8B949E`}],[{text:`   */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`delay`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`number`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/**`,light:`#66707B`,dark:`#8B949E`}],[{text:`   * Desliga a dica sem tirar o elemento da árvore: quem alterna a dica (o`,light:`#66707B`,dark:`#8B949E`}],[{text:`   * item do rail recolhido e expandido) mantém o elemento, e o foco, no lugar.`,light:`#66707B`,dark:`#8B949E`}],[{text:`   */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`disabled`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:"/** Controlado. Sem `open`, a dica guarda o próprio estado. */",light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`open`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:"/** Estado inicial sem `open`. Padrão: `false`. */",light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`defaultOpen`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:"/** Pedido de abrir ou fechar (mouse, foco, clique com `openOnClick`, Esc, clique fora). */",light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`onOpenChange`,light:`#622CBC`,dark:`#D2A8FF`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` (`,light:`#0E1116`,dark:`#E6EDF3`},{text:`open`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`) `,light:`#0E1116`,dark:`#E6EDF3`},{text:`=>`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`void`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/**`,light:`#66707B`,dark:`#8B949E`}],[{text:"   * Abre também no clique e no toque, onde não há hover. O `onClick` do",light:`#66707B`,dark:`#8B949E`}],[{text:"   * elemento continua valendo. Padrão: `false` (o clique fecha a dica).",light:`#66707B`,dark:`#8B949E`}],[{text:`   */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`openOnClick`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/**`,light:`#66707B`,dark:`#8B949E`}],[{text:`   * Classes extras no balão; vencem as do kit no merge. Cor e estilo vão`,light:`#66707B`,dark:`#8B949E`}],[{text:"   * aqui, com tokens: `bg-primary text-primary-foreground`.",light:`#66707B`,dark:`#8B949E`}],[{text:`   */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`className`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`string`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/**`,light:`#66707B`,dark:`#8B949E`}],[{text:"   * Classes por parte (`tooltipParts`): `arrow`, a seta. Acompanhe a cor do",light:`#66707B`,dark:`#8B949E`}],[{text:"   * balão: `bg-primary fill-primary`.",light:`#66707B`,dark:`#8B949E`}],[{text:`   */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`classNames`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ClassNames`,light:`#702C00`,dark:`#FFA657`,ref:`ClassNames`},{text:`<`,light:`#0E1116`,dark:`#E6EDF3`},{text:`TooltipPart`,light:`#702C00`,dark:`#FFA657`,ref:`TooltipPart`},{text:`>;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

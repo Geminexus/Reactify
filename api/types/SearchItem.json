@@ -1,0 +1,22 @@
+{
+  "id": "SearchItem",
+  "name": "SearchItem",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Uma sugestão do `search`. Rótulo em nó pede `textValue`.",
+  "definition": "interface SearchItem {\n  /** Chave estável. */\n  id: string;\n  label: ReactNode;\n  /**\n   * O texto da sugestão: nome acessível, destaque do termo e o que vai ao\n   * campo no preenchimento. Padrão: o `label`, se for texto.\n   */\n  textValue?: string;\n  /** Linha de apoio sob o rótulo. */\n  description?: ReactNode;\n  /** Ícone, avatar ou capa à frente. */\n  media?: ReactNode;\n  /** A sugestão leva a outra página: o item vira o link do `linkRenderer`. */\n  href?: string;\n  /**\n   * Grupo: os do mesmo `group` ficam juntos, com o nome, na ordem da primeira\n   * aparição. Texto, ou nó com o texto (`FieldOptionGroup`).\n   */\n  group?: string | FieldOptionGroup;\n  /** Não se escolhe; texto é o motivo, mostrado e lido junto do item. */\n  disabled?: boolean | string;\n}",
+  "types": [
+    "FieldOptionGroup"
+  ],
+  "usedIn": [
+    {
+      "path": "SearchField",
+      "members": [
+        "render"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

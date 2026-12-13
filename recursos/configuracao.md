@@ -170,7 +170,7 @@ Da mais forte à mais fraca:
 3. a preferência da pessoa;
 4. a `density` do `createKit` e o `defaults.global.density` do provider.
 
-As duas últimas chegam às peças só por CSS, pelo `data-density` e pelo `data-kit-density` do `<html>`, e por isso não piscam. Sem prop nem `KitDefaults`, seguem a densidade da subárvore os campos com moldura, `Card`, `List`, `ListItem`, `DataTable`, `Chip`, `ChipGroup`, `Alert`, `Pagination`, `ButtonToggle` e o `Skeleton` de tabela. A `List` em linhas, sem densidade nenhuma, fica no `comfortable`.
+As duas últimas chegam às peças só por CSS, pelo `data-density` e pelo `data-kit-density` do `<html>`, e por isso não piscam. Sem prop nem `KitDefaults`, seguem a densidade da subárvore os campos com moldura, `Card`, `List`, `ListItem`, `DataTable`, `Chip`, `ChipGroup`, `Alert`, `Pagination`, `ButtonToggle`, o `Skeleton` de tabela, as abas, os itens de navegação, de menu e da paleta e as opções do `SelectField` e do `AutocompleteField`. A `List` em linhas segue a escala da célula da `DataTable` (8, 12 e 16px): sem densidade nenhuma, fica no `default`, igual a escolher "Padrão". Veja [Espaçamento](https://geminexus.github.io/Reactify/estilos/espacamento.md#densidade).
 
 ## Trocar a configuração com o app rodando
 
@@ -412,4 +412,6 @@ No Vite, importe a URL com `import kitInitUrl from "@geminexus/reactify/kit-init
 
 - **`--spacing` é redefinido.** O código do app que usa `p-4` ou `gap-2` cresce junto com a UI (é o desejado); layout do app medido em `px` fixo não acompanha.
 - **O estilo inline do `<html>` vence o `:root` do app.** Quem usa `createKit` para a marca não precisa mais do `--brand` no CSS; misturar os dois caminhos faz o `createKit` ganhar.
+- **O que o app escreveu no `<html>` é preservado.** Um `style="--brand: …"` vindo do servidor ou um `data-density` posto pela página continuam lá enquanto a config do kit não tiver a chave; com a chave, a config vence e, quando a chave sai (ou o provider desmonta), o valor do app volta. O que o script da primeira pintura escreveu e a config do cliente não tem sai.
+- **Um `KitProvider` raiz por documento.** Dois provedores raiz ao mesmo tempo (dois `createRoot`, micro-frontends) avisam no console em desenvolvimento: só o último montado vale no `<html>`, e desmontá-lo devolve o do anterior. Aninhe os provedores ou use `ThemeScope` para uma subárvore com outra marca.
 - **`x-large` no celular** soma 1,25 à escala do app (cerca de 1,33 com o padrão): confira as peças densas, como tabelas e barras de ação, em 390px.

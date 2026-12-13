@@ -1,0 +1,27 @@
+{
+  "id": "ChipSize",
+  "name": "ChipSize",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "O tamanho do chip: `md` (a altura sai da densidade) ou `lg` (a altura do `Button` `lg`).",
+  "definition": "type ChipSize = \"md\" | \"lg\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Chip",
+      "members": [
+        "size"
+      ]
+    },
+    {
+      "path": "ChipGroup",
+      "members": [
+        "size"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "ChipBaseProps",
+    "ChipGroupSlotProps"
+  ]
+}

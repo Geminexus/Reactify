@@ -22,8 +22,36 @@ interface KitMessages {
   actionFailed: string;
   noAccessTitle: string;
   noAccessDescription: string;
+  /** Título do erro sem conexão (`QueryState`, `errorKind` `offline`). */
+  offlineTitle: string;
+  /** Dica do erro sem conexão. */
+  offlineHint: string;
+  /** Dica do erro de rede com conexão (`errorKind` `network`). */
+  networkErrorHint: string;
+  /** Dica do erro do servidor (`errorKind` `server`). */
+  serverErrorHint: string;
+  /** Título do erro de sessão expirada (`errorKind` `unauthorized`). */
+  sessionExpiredTitle: string;
+  /** Dica do erro de sessão expirada. */
+  sessionExpiredHint: string;
+  /** Título do erro de item não encontrado (`errorKind` `notFound`). */
+  notFoundTitle: string;
+  /** Dica do erro de item não encontrado. */
+  notFoundHint: string;
   /** Título do vazio quando o `QueryState` não recebe `empty`. */
   emptyTitle: string;
+  /** Rolagem infinita da `List`: o anúncio e o esqueleto enquanto carrega a próxima parte. */
+  loadingMore: string;
+  /** Rolagem infinita da `List`: a próxima parte falhou (o botão reusa `retry`). */
+  loadMoreFailed: string;
+  /** Rolagem infinita da `List`: o fim, sem mais itens (`endLabel`). */
+  listEnd: string;
+  /** Nome acessível da faixa do `ScrollIndex`. */
+  scrollIndex: string;
+  /** O botão que abre o `ExpandableText`. */
+  readMore: string;
+  /** O botão que recolhe o `ExpandableText`. */
+  readLess: string;
 
   // Ações comuns.
   cancel: string;
@@ -68,12 +96,13 @@ interface KitMessages {
   chooseAtLeastOne: string;
   mustCheck: string;
   chooseOneOption: string;
-  minLength: (min: string) => string;
-  minItems: (min: string) => string;
+  /** Nas mensagens com contagem, o primeiro argumento é o número formatado e o segundo a contagem crua (para o `formatPlural`). */
+  minLength: (min: string, count: number) => string;
+  minItems: (min: string, count: number) => string;
   minValue: (min: string) => string;
   greaterThan: (min: string) => string;
-  maxLength: (max: string) => string;
-  maxItems: (max: string) => string;
+  maxLength: (max: string, count: number) => string;
+  maxItems: (max: string, count: number) => string;
   maxValue: (max: string) => string;
   lessThan: (max: string) => string;
 
@@ -109,16 +138,31 @@ interface KitMessages {
   searchPlaceholder: string;
   searching: string;
   searchError: string;
+  /** Painel do `SearchField` sem sugestões, com texto digitado: diz o que o Enter faz. */
+  searchNoSuggestions: (text: string) => string;
+  /** Anúncio do `SearchField`: quantas sugestões há. `count` é o número formatado; `rawCount`, a contagem crua (para o `formatPlural`). */
+  suggestionCount: (count: string, rawCount: number) => string;
   nothingFound: string;
   createOption: (text: string) => string;
   removeOption: (label: string) => string;
   /** Botão "+N" do autocomplete com `maxChips`: abre a lista com as escolhas que não cabem. */
   moreChosen: (count: string) => string;
-  /** Lista do autocomplete com `minQueryLength`, enquanto o texto é curto demais para buscar. */
-  searchTooShort: (count: string) => string;
+  /**
+   * Lista do autocomplete com `minQueryLength`, enquanto o texto é curto demais
+   * para buscar. `min` é o número formatado; `count`, a contagem crua (para o `formatPlural`).
+   */
+  searchTooShort: (min: string, count: number) => string;
   clearInput: string;
   /** Marca do campo não obrigatório (`requiredMark: "optional"`), depois do rótulo. */
   optionalMark: string;
+  /** Rótulo padrão da caixa mestre do `CheckboxField` em grupo (`selectAll: true`). */
+  selectAllOptions: string;
+  /**
+   * A contagem da caixa mestre para o leitor de tela ("3 de 5 marcadas"):
+   * `checked` e `total` já formatados; `count` (as marcadas) escolhe a forma
+   * pelo `formatPlural`.
+   */
+  optionsChecked: (checked: string, total: string, count: number) => string;
   characterCount: (count: number, max?: number) => string;
   /** Aviso (região viva) de que o texto passou do limite do contador. */
   counterOver: (max: number) => string;
@@ -196,9 +240,9 @@ interface KitMessages {
   selectAllFiltered: (count: string) => string;
   selectRow: (label: string) => string;
   sortBy: string;
-  noSort: string;
-  sortAscending: (column: string) => string;
-  sortDescending: (column: string) => string;
+  /** A ordem atual no nome do botão de ordenar, no cartão ("Cliente, crescente"). */
+  sortedAscending: string;
+  sortedDescending: string;
   selectedCount: (count: number) => string;
   pageRange: (from: number, to: number, total: number) => string;
   rowsPerPage: string;
@@ -208,6 +252,8 @@ interface KitMessages {
   columns: string;
   /** Motivo da coluna do nome travada no menu "Colunas" (a linha abre por ela). */
   columnLockedName: string;
+  /** Nome do botão "?" da ajuda de uma coluna da DataTable (`hint`). */
+  columnHint: (column: string) => string;
   /** Rótulo da linha de total (`footer` das colunas) e título do cartão dela no celular. */
   totals: string;
   /** Nome acessível do botão que expande a linha; recebe o nome da linha. */
@@ -232,6 +278,13 @@ interface KitMessages {
 
   // Conteúdo.
   chipClose: string;
+  /** Nome do fechar quando o chip tem texto: distingue um chip do outro ("Remover Pedidos atrasados"). */
+  chipCloseNamed: (label: string) => string;
+  /**
+   * Nome do "+N" do `AvatarGroup`: quantas pessoas não aparecem. `count` é o
+   * número formatado; `rawCount`, a contagem crua (para o `formatPlural`).
+   */
+  avatarMore: (count: string, rawCount: number) => string;
   /**
    * Descrição do item com motivo num grupo (`ButtonToggle`, `ChipGroup`): diz
    * que o item está indisponível e por quê.
@@ -240,6 +293,10 @@ interface KitMessages {
   externalImage: string;
   copyCode: string;
   codeCopied: string;
+  /** Anúncio do `useCopy` ao copiar. */
+  copied: string;
+  /** Anúncio do `useCopy` quando a área de transferência recusa. */
+  copyFailed: string;
   /** Nome do bloco de código rolável, com a linguagem quando o bloco a declara. */
   codeBlock: (language: string | undefined) => string;
   /** Botões de rolar do `MessageScroller` (primitivo) até o começo e o fim. */
@@ -308,6 +365,16 @@ interface KitMessages {
    * pendências; recebe o rótulo e a contagem (maior que zero).
    */
   navItemWithCount: (label: string, count: number) => string;
+  /**
+   * Sufixo acessível da contagem de pendências, lido depois do rótulo visível
+   * do item (`NavItemLabel`); recebe a contagem (maior que zero).
+   */
+  navItemCount: (count: number) => string;
+  /**
+   * Sufixo acessível do total informativo do item (`count`), lido depois do
+   * rótulo: "Artistas, 12". Recebe o total (maior que zero).
+   */
+  navItemTotal: (count: number) => string;
   /** Nome do botão do rail que fixa o menu aberto, enquanto o menu está solto. */
   pinNavigation: string;
   /** Nome do botão do rail que solta o menu, enquanto ele está fixado aberto. */
@@ -315,6 +382,14 @@ interface KitMessages {
 
   /** Nome da moldura de uma tabela do `Markdown` larga demais, que rola na horizontal. */
   scrollableTable: string;
+
+  // Região que rola (`useScrollRegion`) e fileira deslizante (`ScrollRow`).
+  /** Nome padrão de uma região que rola quando ela vira parada de Tab (sem `label` nem `labelledBy`). */
+  scrollableRegion: string;
+  /** Nome da seta do `ScrollRow` que rola para os itens anteriores. */
+  scrollRowPrevious: string;
+  /** Nome da seta do `ScrollRow` que rola para os próximos itens. */
+  scrollRowNext: string;
 
   // Questionário (primitivo `Questionnaire`).
   /** Nome acessível da barra de progresso do questionário. */

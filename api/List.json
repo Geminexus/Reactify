@@ -1,12 +1,12 @@
 {
   "name": "List",
-  "description": "Lista de registros a partir de uma config por item: linhas simples, linhas\ncom mídia ou grade de cartões, sobre a mesma base, o `ListItem`. Carregando\n(o `Skeleton` de lista), vazio e erro vêm do `QueryState`, com padrão: sem\n`query` nem `empty`, a lista vazia mostra `messages.emptyTitle`, e\n`loading` sem itens mostra o esqueleto. O link do título vem do\n`KitProvider`.\n\nA busca, a ordem e a página ficam fora da lista: componha com o\n`useCollection` (de `helpers`) e a `Pagination`.\n\nTudo segue a largura da própria lista (o contêiner), não a da tela: as\ncolunas da grade (`columns`, padrão uma, duas a partir de 640px e três a\npartir de 768px) e o carimbo, que desce para baixo do texto abaixo de\n640px. Partes (`listParts`): `item`, `media`, `actions` e `details`; a\nlista (`ul`) segue no `className`. `density`, `columns`, `empty`,\n`className` e `classNames` aceitam padrão pelo `KitProvider` e pelo\n`KitDefaults` (chave `List`). O conteúdo de cada item é um `ListItem`, que\nsegue a chave `ListItem`. `layout`, `density` e `columns` aceitam valor por\nbreakpoint (`listResponsiveProps`).",
+  "description": "Lista de registros a partir de uma config por item (`render`) ou da\ncomposição (`renderItem`, que devolve um `ListItem`): linhas simples, linhas\ncom mídia ou grade de cartões, sobre a mesma base, o `ListItem`. A raiz é uma\n`div` (contêiner das colunas e do carimbo), em todo estado; a lista em si é\no `ul` (ou o `ol` do `ordered`) com `role=\"list\"`. Props nativas, `ref` e\n`className` vão à raiz. Carregando (o `Skeleton` de lista), vazio e erro vêm\ndo `QueryState`, com padrão: sem `query` nem `empty`, a lista vazia mostra\n`messages.emptyTitle`, e `loading` sem itens mostra o esqueleto (troque-o por\n`slotProps.queryState`). O link do título vem do `KitProvider`.\n\nA busca, a ordem e a página ficam fora da lista: componha com o\n`useCollection` (de `helpers`) e a `Pagination`.\n\nTudo segue a largura da própria lista (o contêiner), não a da tela: as\ncolunas da grade (`columns`, padrão uma, duas a partir de 640px e três a\npartir de 768px) e o carimbo, que desce para baixo do texto abaixo de\n640px (é um elemento só, posicionado por CSS). Partes (`listParts`): `list`,\n`item` e as do item. `itemProps` põe eventos e `data-*` no `li` de cada item\n(preload no `onPointerEnter`). `ordered` numera (`start` muda o primeiro\nnúmero). `mediaSize` e `mediaFrame` ajustam a mídia da config. `cover` põe a\ncapa no topo do cartão da grade (a miniatura nas linhas).\n\n`density`, `columns`, `empty`, `mediaSize`, `mediaFrame`, `className`,\n`classNames` e `slotProps` aceitam padrão pelo `KitProvider` e pelo\n`KitDefaults` (chave `List`). O conteúdo de cada item é um `ListItem`, que\nsegue a chave `ListItem`. `layout`, `density` e `columns` aceitam valor por\nbreakpoint (`listResponsiveProps`).",
   "import": "@geminexus/reactify",
   "props": [
     {
       "name": "layout",
       "type": "Responsive<ListLayout>",
-      "resolvedType": "ListLayout | Partial<Record<KitBreakpointName | \"mobile\", ListLayout>>",
+      "resolvedType": "ListLayout | Partial<Record<\"mobile\" | KitBreakpointName, ListLayout>>",
       "default": "\"simple\"",
       "description": "`simple`: linhas de texto. `media`: linhas com ícone, avatar ou\nminiatura. `grid`: grade de cartões, com as colunas de `columns`.\nPadrão: `simple`.\n\nAceita valor por breakpoint (`{ base: \"media\", lg: \"grid\" }`), pela tela\nou pelo contêiner em volta (cartão, painel), não pela largura da própria\nlista como as `columns`. Resolvido por JS, porque troca a mídia, a forma\ndos itens e a densidade padrão: no servidor vale o da `base`, e a troca\nacontece na hidratação.",
       "required": false,
@@ -19,15 +19,9 @@
       "required": true
     },
     {
-      "name": "render",
-      "type": "(item: R) => ListItemContent",
-      "description": "Converte um registro no conteúdo do item (título, mídia, carimbo, ações).",
-      "required": true
-    },
-    {
       "name": "query",
       "type": "Partial<Omit<DataStateInput<unknown>, \"data\">>",
-      "resolvedType": "{ error?: unknown; status?: DataStatus | undefined; isFetching?: boolean | undefined; refetch?: (() => unknown) | undefined; }",
+      "resolvedType": "{ status?: DataStatus | undefined; error?: unknown; isFetching?: boolean | undefined; isPlaceholderData?: boolean | undefined; refetch?: (() => unknown) | undefined; }",
       "description": "Estado da busca dos itens, parcial (`status`, `error`, `isFetching`,\n`refetch`). Sem ela, a lista mostra os `items` (ou o vazio).",
       "required": false
     },
@@ -52,17 +46,17 @@
     {
       "name": "density",
       "type": "Responsive<KitDensity>",
-      "resolvedType": "KitDensity | Partial<Record<KitBreakpointName | \"mobile\", KitDensity>>",
-      "description": "Respiro vertical dos itens. Sem a prop nem padrão (`KitDefaults`), segue a\ndensidade da subárvore (`data-density` num ancestral, `data-kit-density` do\n`<html>`); sem nenhuma, `comfortable` nas linhas e `default` na grade.\nAceita valor por breakpoint (`{ base: \"compact\", md: \"default\" }`),\nresolvido por CSS; com `{ mobile: v }`, acima do celular volta ao padrão.",
+      "resolvedType": "KitDensity | Partial<Record<\"mobile\" | KitBreakpointName, KitDensity>>",
+      "description": "Respiro vertical dos itens. Nas linhas, a escala da célula da `DataTable`\n(8, 12 e 16px em `compact`, `default` e `comfortable`), posta no `ul`: a\nlinha da lista se alinha à da tabela. Na grade, cada cartão usa a escala\nda linha. Sem a prop nem padrão (`KitDefaults`), segue a densidade da\nsubárvore (`data-density` num ancestral, `data-kit-density` do `<html>`);\nsem nenhuma, vale a `default`, igual a escolher \"Padrão\". Aceita valor\npor breakpoint (`{ base: \"compact\", md: \"default\" }`), resolvido por CSS;\ncom `{ mobile: v }`, acima do celular volta ao padrão do `KitDefaults` ou,\nsem ele, à densidade da subárvore.\n@example <List label=\"Pedidos\" items={orders} render={toItem} density={{ mobile: \"compact\" }} />",
       "required": false,
       "responsive": true
     },
     {
       "name": "columns",
       "type": "Responsive<ListColumns>",
-      "resolvedType": "ListColumns | Partial<Record<KitBreakpointName | \"mobile\", ListColumns>>",
+      "resolvedType": "ListColumns | Partial<Record<\"mobile\" | KitBreakpointName, ListColumns>>",
       "default": "{ base: 1, sm: 2, md: 3 }",
-      "description": "Colunas da grade (`layout=\"grid\"`), pela largura da própria lista (o\ncontêiner), não da tela. Padrão: `{ base: 1, sm: 2, md: 3 }` (duas a\npartir de 640px de contêiner, três a partir de 768px). Fora da grade é\nignorada, com aviso em dev. Aceita valor por breakpoint, sempre da largura\nda lista, em qualquer escopo. `{ mobile: v }` é o aparelho: vale com a\ntela abaixo do breakpoint de celular do provider (`max-md:`); fora dele, o\npadrão em vigor pela largura da lista, com os degraus presos à tela\n(`md:@kit-sm:`). Para trocar por `className`, use a mesma variante\n(`max-md:grid-cols-2`, `md:@kit-sm:grid-cols-3`).",
+      "description": "Colunas da grade (`layout=\"grid\"`), pela largura da própria lista (o\ncontêiner), não da tela. Padrão: `{ base: 1, sm: 2, md: 3 }` (duas a\npartir de 640px de contêiner, três a partir de 768px). Fora da grade é\nignorada, com aviso em dev. Aceita valor por breakpoint, sempre da largura\nda lista, em qualquer escopo. `{ mobile: v }` é o aparelho: vale com a\ntela abaixo do breakpoint de celular do provider (`max-md:`); fora dele, o\npadrão em vigor pela largura da lista, com os degraus presos à tela\n(`md:@kit-sm:`). Para trocar por classe, use a mesma variante em\n`classNames.list` (`max-md:grid-cols-2`, `md:@kit-sm:grid-cols-3`).",
       "required": false,
       "responsive": true
     },
@@ -75,16 +69,72 @@
       "required": false
     },
     {
+      "name": "ordered",
+      "type": "boolean",
+      "default": "false",
+      "description": "Lista numerada: `ol`, com a posição de cada item na frente (`ListItemPosition`).",
+      "required": false
+    },
+    {
+      "name": "start",
+      "type": "number",
+      "default": "1",
+      "description": "Primeira posição do `ordered` (a página 2, com 20 por página, começa em 21). Padrão: 1.",
+      "required": false
+    },
+    {
+      "name": "mediaSize",
+      "type": "ListMediaSize",
+      "resolvedType": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"auto\"",
+      "default": "\"md\"",
+      "description": "Tamanho da mídia de todos os itens da config. Padrão: `md` (40px). A capa\n(`cover`) como miniatura nas linhas usa o mesmo tamanho, com padrão `lg`\n(56px); o `auto` não vale para ela, que fica em `lg`.",
+      "required": false
+    },
+    {
+      "name": "mediaFrame",
+      "type": "ListMediaFrame",
+      "resolvedType": "\"plate\" | \"none\"",
+      "default": "\"plate\"",
+      "description": "Moldura da mídia de todos os itens da config. Padrão: `plate` (a placa).",
+      "required": false
+    },
+    {
+      "name": "itemProps",
+      "type": "(item: R, state: ListItemRenderState) => ListItemDomProps",
+      "description": "Eventos e atributos do `li` de cada item (preload, `data-*`). Os eventos\nrodam junto com os do item (o `onFocus` recebe o foco do link de dentro).",
+      "required": false
+    },
+    {
       "name": "className",
       "type": "string",
-      "description": "Classes extras na lista (`ul`) e no esqueleto do carregamento. Para trocar\nas colunas da grade, prefira `columns`.",
+      "description": "Classes da raiz (a `div` que é o contêiner das colunas e do carimbo, em\ntodo estado: carregando, vazio, erro e lista). O `ul`/`ol` leva\n`classNames.list`.",
       "required": false
     },
     {
       "name": "classNames",
       "type": "ClassNames<ListPart>",
-      "resolvedType": "{ details?: string | undefined; actions?: string | undefined; item?: string | undefined; media?: string | undefined; }",
-      "description": "Classes por parte (`listParts`): `item` (cada `li`, a linha ou o\ncartão), `media` (a placa da mídia), `actions` (a casa do menu de\nações, na ponta) e `details` (a linha de dados secundários). A parte que não\naparece não recebe classe.",
+      "resolvedType": "{ title?: string | undefined; media?: string | undefined; details?: string | undefined; meta?: string | undefined; list?: string | undefined; status?: string | undefined; end?: string | undefined; actions?: string | undefined; description?: string | undefined; item?: string | undefined; reason?: string | undefined; cover?: string | undefined; position?: string | undefined; }",
+      "description": "Classes por parte (`listParts`): `list` (o `ul`/`ol`), `item` (cada `li`,\na linha ou o cartão) e as partes do item (`position`, `cover`, `media`, `title`,\n`description`, `reason`, `details`, `meta`, `status`, `actions`). A parte que não\naparece não recebe classe. Para mudar o respiro lateral do cartão da grade,\ntroque a variável, não o `px-*`: `classNames={{ item: \"[--list-card-bleed:--spacing(6)]\" }}`\n(a capa usa a mesma variável para encostar nas bordas). O raio do cartão é\na `--list-card-radius` (padrão `--radius-xl`), que a capa também segue:\n`classNames={{ item: \"[--list-card-radius:var(--radius-2xl)]\" }}`.",
+      "required": false
+    },
+    {
+      "name": "slotProps",
+      "type": "SlotProps<ListSlotProps>",
+      "description": "Props das subpeças do kit que a lista desenha (`ListSlotProps`):\n`queryState` (o esqueleto próprio e o conteúdo de carregando, vazio e\nerro) e `actionMenu`. Somam com o padrão do `KitDefaults` (a instância\nvence).",
+      "required": false
+    },
+    {
+      "name": "slots",
+      "type": "ListSlots",
+      "resolvedType": "{ end?: Slot<ListEndSlotVars>; }",
+      "description": "Conteúdo trocável por parte (`ListSlots`): `end`, o fim da rolagem infinita.",
+      "required": false
+    },
+    {
+      "name": "animate",
+      "type": "boolean | \"enter\"",
+      "default": "true",
+      "description": "O quanto os itens animam ao entrar e sair. `true`: entram com fade,\nsaem com fade e os vizinhos deslizam. `\"enter\"`: só o fade de entrada do\nitem novo (o removido sai na hora, os vizinhos não deslizam). `false`:\nnada anima (a troca de filtro ou de página não pisca). Padrão: `true`;\ncom `onStartReached`, `\"enter\"` (o deslize brigaria com a âncora do item\ndo topo).",
       "required": false
     },
     {
@@ -94,6 +144,80 @@
       "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
       "required": false,
       "responsive": true
+    },
+    {
+      "name": "scrollRoot",
+      "type": "Element | null",
+      "description": "O rolador da lista quando não é o `main` da casca nem a tela (painel com\nrolagem, corpo de um `Dialog`): com ele, a carga antecipa pelo rolador\ncerto. Sem ele, num rolador próprio a lista carrega quando a borda aparece.\n@example const [panel, setPanel] = useState<HTMLDivElement | null>(null);\n<div ref={setPanel} className=\"overflow-auto\"><List scrollRoot={panel} … /></div>",
+      "required": false
+    },
+    {
+      "name": "hasMore",
+      "type": "boolean",
+      "description": "Há mais itens para carregar no fim (rolagem infinita). Use com `onEndReached`.",
+      "required": false
+    },
+    {
+      "name": "loadingMore",
+      "type": "boolean",
+      "description": "Carregando a próxima parte: esqueleto no fim e `aria-busy` na lista.",
+      "required": false
+    },
+    {
+      "name": "loadMoreError",
+      "type": "unknown",
+      "description": "Falha ao carregar a próxima parte: o aviso no fim, com o texto do\n`errorDetail` e o botão \"Tentar de novo\" (`messages.retry`), que chama\n`onEndReached`. `null` e `undefined` são \"sem erro\".",
+      "required": false
+    },
+    {
+      "name": "endLabel",
+      "type": "ReactNode | false",
+      "description": "O que aparece no fim quando `hasMore` é `false` (só com `onEndReached` e\nalgum item). Padrão: `messages.listEnd`. `false` não mostra nada.",
+      "required": false
+    },
+    {
+      "name": "hasPrevious",
+      "type": "boolean",
+      "description": "Há itens antes do primeiro (a lista começou no meio, depois de um salto\ndo `ScrollIndex`). Use com `onStartReached`.",
+      "required": false
+    },
+    {
+      "name": "loadingPrevious",
+      "type": "boolean",
+      "description": "Carregando a parte de antes: esqueleto no começo e `aria-busy` na lista.",
+      "required": false
+    },
+    {
+      "name": "loadAhead",
+      "type": "number | string",
+      "default": "0.5",
+      "description": "Quanto antes da borda a carga começa. Número: fração da altura do\nrolador (`2` = duas telas antes). Texto: um comprimento do CSS\n(`\"800px\"`). Padrão: `0.5` (meia tela).",
+      "required": false
+    },
+    {
+      "name": "loadMoreSkeleton",
+      "type": "boolean",
+      "default": "true",
+      "description": "O esqueleto na borda enquanto a parte carrega. `false`: a carga fica\ninvisível (o anúncio ao leitor de tela e o `aria-busy` seguem), para quem\ncarrega bem antes da borda com `loadAhead`. Padrão: `true`.",
+      "required": false
+    },
+    {
+      "name": "render",
+      "type": "(item: R, state: ListItemRenderState) => ListItemContent",
+      "description": "Converte um registro no conteúdo do item (título, mídia, carimbo, ações).",
+      "required": false
+    },
+    {
+      "name": "renderItem",
+      "type": "(item: R, state: ListItemRenderState) => ReactNode",
+      "description": "Composição: devolve um `ListItem` (ou um componente seu que devolva um).",
+      "required": false
+    },
+    {
+      "name": "getItemId",
+      "type": "(item: R) => string",
+      "description": "Chave do item; sem ela, o `id` do `render`.",
+      "required": false
     }
   ],
   "events": [
@@ -101,14 +225,38 @@
       "name": "onItemClick",
       "type": "(item: R) => void",
       "description": "Abre o item na mesma tela (o título vira um botão esticado). Vale para o\nitem sem `href` nem `onClick` próprios, e nunca para o desabilitado."
+    },
+    {
+      "name": "onEndReached",
+      "type": "() => void | PromiseLike<unknown>",
+      "description": "Chamada quando o fim da lista chega a `loadAhead` do rolador da área\nvisível, com `hasMore` e sem carga em voo (de nenhuma das bordas) nem\n`loadMoreError`. É chamada no máximo uma vez por estado: de novo só\nquando algo muda (o fim sai e volta à vista, uma carga termina, o erro\nsome, `items` cresce). O \"Tentar de novo\" do erro também a chama.\n\nUma página por vez: devolvendo uma promessa (o `fetchNextPage` do\nTanStack Query, direto), o kit a guarda como carga em voo até ela\nterminar, mesmo sem `loadingMore`, e nenhuma borda pede outra no meio\n(sem rajada na rolagem rápida, sem cancelar a página em voo).\n@example <List label=\"Pedidos\" items={pages.items} render={toItem}\n  hasMore={pages.hasMore} onEndReached={pages.loadMore}\n  loadingMore={pages.loading} loadMoreError={pages.error} />"
+    },
+    {
+      "name": "onStartReached",
+      "type": "() => void | PromiseLike<unknown>",
+      "description": "Chamada quando o começo da lista chega a `loadAhead` acima da área\nvisível, com `hasPrevious` e sem carga em voo. Mesmas regras do\n`onEndReached` (uma vez por estado; promessa = carga em voo). Com ela, o\nitem do topo fica parado quando os anteriores entram acima (âncora de\nrolagem do kit, que também vale no Safari) e a animação padrão passa a\nser só a entrada (`animate=\"enter\"`).\n@example <List label=\"Clientes\" items={items} render={toItem}\n  hasPrevious={query.hasPreviousPage} onStartReached={() => query.fetchPreviousPage()}\n  hasMore={query.hasNextPage} onEndReached={() => query.fetchNextPage()} />"
     }
   ],
-  "slots": [],
+  "slots": [
+    "end"
+  ],
+  "slotTypes": {
+    "end": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<ListEndSlotVars>"
+  },
   "parts": [
+    "list",
     "item",
+    "end",
+    "position",
+    "cover",
     "media",
-    "actions",
-    "details"
+    "title",
+    "description",
+    "reason",
+    "details",
+    "meta",
+    "status",
+    "actions"
   ],
   "states": [
     {
@@ -120,9 +268,21 @@
       "part": "item",
       "attr": "data-disabled",
       "when": "Item indisponível (`disabled`)."
+    },
+    {
+      "part": "end",
+      "attr": "data-loading",
+      "when": "Carregando a próxima parte (`loadingMore`)."
+    },
+    {
+      "part": "end",
+      "attr": "data-error",
+      "when": "A próxima parte falhou (`loadMoreError`)."
     }
   ],
-  "inherits": [],
+  "inherits": [
+    "react"
+  ],
   "types": [
     "ClassNames",
     "DataStateInput",
@@ -131,9 +291,18 @@
     "KitDensity",
     "ListColumns",
     "ListDivider",
+    "ListEndSlotVars",
     "ListItemContent",
+    "ListItemDomProps",
+    "ListItemRenderState",
     "ListLayout",
+    "ListMediaFrame",
+    "ListMediaSize",
     "ListPart",
-    "Responsive"
+    "ListSlotProps",
+    "ListSlots",
+    "Responsive",
+    "SlotProps",
+    "SlotRender"
   ]
 }

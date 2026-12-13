@@ -1,0 +1,15 @@
+var e={id:`ChipClickableBase`,name:`ChipClickableBase`,kind:`interface`,internal:!0,description:`O que o chip clicável (botão ou link) tem em comum.`,definition:`interface ChipClickableBase {
+  /** Estilo da superfície. Padrão: \`tonal\`. */
+  variant?: ChipVariant;
+  closable?: never;
+  onClose?: never;
+  closeLabel?: never;
+  /**
+   * Bloqueia o chip: o botão não chama o \`onClick\` e o link vira um
+   * \`<span role="link" aria-disabled>\` sem destino. Texto não vazio é o
+   * motivo, como no \`Button\`: o chip segue focável, e o motivo abre num
+   * tooltip (mouse, foco e toque) e vira a descrição acessível. Com motivo, o
+   * Chip desenha um irmão \`sr-only\` (a descrição) ao lado da raiz.
+   */
+  disabled?: boolean | string;
+}`,types:[`ChipVariant`],usedIn:[],usedByTypes:[`ChipButton`,`ChipLink`],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ChipClickableBase`,light:`#702C00`,dark:`#FFA657`},{text:` {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:"/** Estilo da superfície. Padrão: `tonal`. */",light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`variant`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ChipVariant`,light:`#702C00`,dark:`#FFA657`,ref:`ChipVariant`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`closable`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`never`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`onClose`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`never`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`closeLabel`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`never`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/**`,light:`#66707B`,dark:`#8B949E`}],[{text:"   * Bloqueia o chip: o botão não chama o `onClick` e o link vira um",light:`#66707B`,dark:`#8B949E`}],[{text:'   * `<span role="link" aria-disabled>` sem destino. Texto não vazio é o',light:`#66707B`,dark:`#8B949E`}],[{text:"   * motivo, como no `Button`: o chip segue focável, e o motivo abre num",light:`#66707B`,dark:`#8B949E`}],[{text:`   * tooltip (mouse, foco e toque) e vira a descrição acessível. Com motivo, o`,light:`#66707B`,dark:`#8B949E`}],[{text:"   * Chip desenha um irmão `sr-only` (a descrição) ao lado da raiz.",light:`#66707B`,dark:`#8B949E`}],[{text:`   */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`disabled`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:` `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`string`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

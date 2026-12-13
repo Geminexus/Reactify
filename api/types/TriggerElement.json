@@ -33,6 +33,7 @@
     }
   ],
   "usedByTypes": [
-    "ConfirmationProps"
+    "ConfirmationOwnProps",
+    "DialogProps"
   ]
 }

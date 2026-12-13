@@ -1,0 +1,18 @@
+{
+  "id": "DataTableDivider",
+  "name": "DataTableDivider",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "O fio entre as linhas da DataTable (`divider`).",
+  "definition": "type DataTableDivider = \"line\" | \"none\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "DataTable",
+      "members": [
+        "divider"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

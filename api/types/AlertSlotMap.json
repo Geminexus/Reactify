@@ -1,0 +1,22 @@
+{
+  "id": "AlertSlotMap",
+  "name": "AlertSlotMap",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O que cada slot do Alert recebe (`slots`).",
+  "definition": "interface AlertSlotMap {\n  /** O conteúdo da casa do ícone: o ícone em vigor (o do tom, ou o `icon`). */\n  icon: { tone: AlertTone; icon: ReactNode };\n  /** O conteúdo do título, dentro do elemento do kit (o do `headingLevel`). */\n  title: { title: ReactNode };\n  /**\n   * O X inteiro (com `closable`): `close` pede fechar como o X do kit (a\n   * saída, o `onOpenChange`), e `label` é o nome acessível padrão dele.\n   */\n  close: { close: () => void; label: string };\n}",
+  "types": [
+    "AlertTone"
+  ],
+  "usedIn": [
+    {
+      "path": "Alert",
+      "members": [
+        "slots"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "AlertProps"
+  ]
+}

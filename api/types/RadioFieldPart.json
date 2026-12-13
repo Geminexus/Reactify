@@ -4,7 +4,7 @@
   "kind": "type",
   "import": "@geminexus/reactify",
   "description": "",
-  "definition": "type RadioFieldPart = \"option\";",
+  "definition": "type RadioFieldPart =\n  | \"option\"\n  | \"control\"\n  | \"optionLabel\"\n  | \"optionDescription\";",
   "types": [],
   "usedIn": [],
   "usedByTypes": [

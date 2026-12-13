@@ -1,0 +1,20 @@
+{
+  "id": "ActionMenuSlotProps",
+  "name": "ActionMenuSlotProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As subpeças do kit que o menu desenha, para o `slotProps`.",
+  "definition": "interface ActionMenuSlotProps {\n  /**\n   * A caixa do menu aberto: lado (`side`, padrão `bottom`) e alinhamento\n   * (`align`, padrão `end`) em relação ao ativador. Classes vão em\n   * `classNames.popup`.\n   */\n  popup: Pick<ComponentProps<typeof DropdownMenuContent>, \"side\" | \"align\">;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "ActionMenu",
+      "members": [
+        "slotProps"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "ActionMenuProps"
+  ]
+}

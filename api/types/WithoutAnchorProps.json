@@ -1,0 +1,16 @@
+{
+  "id": "WithoutAnchorProps",
+  "name": "WithoutAnchorProps",
+  "kind": "interface",
+  "internal": true,
+  "description": "Sem as props de `<a>`: a forma que não é link. O `rel` fica de fora: nos\ntipos do React ele é atributo global (RDFa, `HTMLAttributes`), e fechá-lo\nquebraria quem repassa as props nativas de qualquer elemento.",
+  "definition": "interface WithoutAnchorProps {\n  target?: never;\n  download?: never;\n  hrefLang?: never;\n  referrerPolicy?: never;\n}",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "ButtonElementProps",
+    "ChipButton",
+    "ChipNativeProps",
+    "ChipStatic"
+  ]
+}

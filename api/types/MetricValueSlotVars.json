@@ -1,0 +1,19 @@
+{
+  "id": "MetricValueSlotVars",
+  "name": "MetricValueSlotVars",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Variáveis do slot `value` da Metric.",
+  "definition": "interface MetricValueSlotVars {\n  /** O valor recebido. */\n  value: number | null | undefined;\n  /** O valor formatado; `undefined` quando a métrica o mostra como \"—\". */\n  text: string | undefined;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Metric",
+      "members": [
+        "slots",
+        "slots.value"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

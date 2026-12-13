@@ -1,0 +1,15 @@
+{
+  "id": "WithoutFormProps",
+  "name": "WithoutFormProps",
+  "kind": "interface",
+  "internal": true,
+  "description": "Sem as props de formulário de `<button>`: a forma que não é botão.",
+  "definition": "interface WithoutFormProps {\n  type?: never;\n  form?: never;\n  formAction?: never;\n}",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "ChipLink",
+    "ChipNativeProps",
+    "ChipStatic"
+  ]
+}

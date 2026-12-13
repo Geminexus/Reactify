@@ -1,0 +1,13 @@
+{
+  "id": "FieldOptionState",
+  "name": "FieldOptionState",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Estado de uma opção para o `renderItem` (select, radio, checkbox e\nautocomplete).",
+  "definition": "interface FieldOptionState {\n  /** A opção está no valor do campo. */\n  selected: boolean;\n  /**\n   * Destaque do teclado ou do ponteiro (select e autocomplete): Enter a\n   * escolhe. No radio e no checkbox, sempre `false`.\n   */\n  active: boolean;\n  /** A opção não se escolhe (`disabled` da opção ou do campo). */\n  disabled: boolean;\n}",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "FieldOptionRender"
+  ]
+}

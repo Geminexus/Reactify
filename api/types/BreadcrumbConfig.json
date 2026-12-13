@@ -4,15 +4,20 @@
   "kind": "interface",
   "import": "@geminexus/reactify",
   "description": "",
-  "definition": "interface BreadcrumbConfig {\n  label: string;\n  /**\n   * Link pronto. O último item é a página atual e ignora o `href`; um nível do\n   * meio sem `href` (seção sem página própria) vira texto, sem link.\n   */\n  href?: string;\n  /**\n   * Ícone antes do rótulo (elemento de qualquer biblioteca). Fica\n   * dentro do link (ou da página atual), com o rótulo, no mesmo alvo de\n   * clique; é decorativo: o nome acessível continua o `label`.\n   */\n  icon?: ReactNode;\n}",
+  "definition": "interface BreadcrumbConfig {\n  /**\n   * O texto do nível, ou um nó (ícone, selo, texto com destaque). Com um nó,\n   * passe `textValue`: ele dá o nome acessível, a dica do texto cortado e o\n   * item do menu do `…`.\n   */\n  label: ReactNode;\n  /** O texto do `label` quando ele é um nó (nome acessível e dica do corte). */\n  textValue?: string;\n  /**\n   * Link pronto. O último item é a página atual e ignora o `href`; um nível do\n   * meio sem `href` (seção sem página própria) vira texto, sem link.\n   */\n  href?: string;\n  /**\n   * Ícone antes do rótulo (elemento de qualquer biblioteca). Fica\n   * dentro do link (ou da página atual), com o rótulo, no mesmo alvo de\n   * clique; é decorativo: o nome acessível continua o `label`.\n   */\n  icon?: ReactNode;\n}",
   "types": [],
   "usedIn": [
     {
       "path": "Breadcrumbs",
       "members": [
-        "items"
+        "items",
+        "slots",
+        "slots.level",
+        "slots.separator"
       ]
     }
   ],
-  "usedByTypes": []
+  "usedByTypes": [
+    "BreadcrumbItemPropsFn"
+  ]
 }

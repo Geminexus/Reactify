@@ -1,0 +1,20 @@
+{
+  "id": "EmptyLayout",
+  "name": "EmptyLayout",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "A forma do vazio. `block`: o quadro centralizado, com título em destaque.\n`inline`: uma linha discreta (texto apagado, sem quadro nem destaque),\npara a seção vazia dentro de uma tela (uma aba sem itens).",
+  "definition": "type EmptyLayout = \"block\" | \"inline\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "EmptyState",
+      "members": [
+        "layout"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "EmptyStateProps"
+  ]
+}

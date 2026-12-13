@@ -14,4 +14,8 @@ type ButtonSizeName = "sm" | "md" | "lg" | "icon";
 
 - [Button](https://geminexus.github.io/Reactify/api/Button.md): `size`
 
+## Citado pelos tipos
+
+[IconButtonProps](https://geminexus.github.io/Reactify/api/tipos/IconButtonProps.md)
+
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/ButtonSizeName.json](https://geminexus.github.io/Reactify/api/types/ButtonSizeName.json).

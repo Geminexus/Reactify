@@ -1,0 +1,18 @@
+{
+  "id": "GridColumns",
+  "name": "GridColumns",
+  "kind": "type",
+  "internal": true,
+  "description": "Número de colunas de uma grade que segue a própria largura.",
+  "definition": "type GridColumns = 1 | 2 | 3 | 4;",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "DescriptionList",
+      "members": [
+        "columns"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

@@ -1,0 +1,18 @@
+{
+  "id": "ButtonToggleItemState",
+  "name": "ButtonToggleItemState",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O estado de um item que o `itemProps` recebe.",
+  "definition": "interface ButtonToggleItemState {\n  /** Escolhido (marcado). */\n  pressed: boolean;\n  /** Bloqueado (`disabled` do item, com ou sem motivo, ou do grupo). */\n  disabled: boolean;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "ButtonToggle",
+      "members": [
+        "itemProps"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

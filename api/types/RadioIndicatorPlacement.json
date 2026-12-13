@@ -1,0 +1,20 @@
+{
+  "id": "RadioIndicatorPlacement",
+  "name": "RadioIndicatorPlacement",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "O lado do botão no cartão do `radio`: `start` ou `end` (lógicos, seguem o RTL).",
+  "definition": "type RadioIndicatorPlacement = \"start\" | \"end\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "RadioField",
+      "members": [
+        "indicatorPlacement"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "RadioFieldLayoutConfig"
+  ]
+}

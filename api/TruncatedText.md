@@ -24,6 +24,7 @@ import { TruncatedText } from "@geminexus/reactify";
 | `className` | `string` | — | Classes extras no elemento que trunca (largura máxima, tipografia). |
 | `render` | `ReactElement` | — | Elemento a desenhar no lugar do `<span>` (um link, o título de uma peça): ele é que trunca, recebe o foco quando cortado e abre o tooltip. |
 | `classNames` | `ClassNames<TruncatedTextPart>` | — | Classes por parte (`truncatedTextParts`): `tooltip`, o balão com o texto inteiro. |
+| `slotProps` | `SlotProps<TruncatedTextSlotProps>` | — | Props da subpeça `tooltip` (`TruncatedTextSlotProps`), somadas às do texto: o alinhamento do balão e a classe dele. @example <TruncatedText text={nome} slotProps={{ tooltip: { align: "start" } }} /> |
 | `hide` (aceita breakpoint) | `HideValue` | — | Quando esconder a peça, só por CSS (segura na pré-renderização): `true` sempre; um breakpoint (`"md"`, o mesmo que `{ md: true }`) dele para cima; `"mobile"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto por breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a peça fica com o display dela. Num cartão ou diálogo com `breakpointsOf="container"`, painel ou drawer, os breakpoints são os do contêiner (ver `breakpointsOf`); o `"mobile"` segue sempre a tela. Valor inválido gera `console.error` em dev e não esconde. É só visual: o campo escondido segue validando no formulário; para tirá-lo, não o renderize. |
 
 Repassa também as props nativas do elemento.
@@ -40,7 +41,7 @@ Sem slots: o conteúdo entra por children e pelas props.
 
 - `classNames.tooltip`
 
-Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [TruncatedTextPart](https://geminexus.github.io/Reactify/api/tipos/TruncatedTextPart.md).
+Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md), [TruncatedTextPart](https://geminexus.github.io/Reactify/api/tipos/TruncatedTextPart.md), [TruncatedTextSlotProps](https://geminexus.github.io/Reactify/api/tipos/TruncatedTextSlotProps.md).
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/TruncatedText.json](https://geminexus.github.io/Reactify/api/TruncatedText.json).
 

@@ -32,6 +32,8 @@ type MarkdownPart =
   | "tr"
   | "ul"
   | "codeBlock"
+  | "tableBorder"
+  | "tableFrame"
   | "taskCheckbox";
 ```
 

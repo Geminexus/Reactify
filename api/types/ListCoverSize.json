@@ -1,0 +1,20 @@
+{
+  "id": "ListCoverSize",
+  "name": "ListCoverSize",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Tamanho da capa como miniatura nas linhas: 32, 40, 56 ou 72px.",
+  "definition": "type ListCoverSize = Exclude<ListMediaSize, \"auto\">;",
+  "types": [
+    "ListMediaSize"
+  ],
+  "usedIn": [
+    {
+      "path": "ListItemCover",
+      "members": [
+        "size"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

@@ -1,0 +1,119 @@
+{
+  "name": "Image",
+  "description": "Imagem com a caixa reservada antes de carregar (`aspect`), entrada por\nopacidade e reserva sem `src` ou com erro, no mesmo tamanho. Carrega\npreguiçosa (`loading=\"lazy\"`, `decoding=\"async\"`): na imagem do topo da\npágina, passe `loading=\"eager\"` e `fetchPriority=\"high\"`.\n\n`aspect`, `fit`, `rounded`, `fallback` e `fallbackColor` aceitam padrão\npelo `KitDefaults` (chave `Image`), junto de `className`, `classNames` e\n`slotProps`. O `rounded` da `global` não chega à imagem: o raio de todas\nvai na chave `Image`.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "alt",
+      "type": "string",
+      "description": "Obrigatório. `\"\"` quando a imagem é decorativa (o texto ao lado já diz).",
+      "required": true
+    },
+    {
+      "name": "width",
+      "type": "string | number",
+      "description": "Largura da imagem, como no `<img>`. Com `height`, dá só a proporção da\ncaixa no `aspect=\"auto\"`: a largura vem do `className` ou do pai.",
+      "required": false
+    },
+    {
+      "name": "height",
+      "type": "string | number",
+      "description": "Altura da imagem, como no `<img>`. Com `width`, dá só a proporção da\ncaixa no `aspect=\"auto\"`: a altura sai da largura e da proporção.",
+      "required": false
+    },
+    {
+      "name": "aspect",
+      "type": "Responsive<ImageAspect>",
+      "resolvedType": "ImageAspect | Partial<Record<\"mobile\" | KitBreakpointName, ImageAspect>>",
+      "default": "\"auto\"",
+      "description": "Proporção da caixa, reservada antes de carregar: `square` 1:1, `video`\n16:9, `photo` 4:3, `portrait` 3:4. Com `auto`, a caixa segue a imagem,\nou a proporção de `width` e `height` quando os dois vêm. Aceita valor por\nbreakpoint (`{ base: \"square\", md: \"video\" }`).",
+      "required": false,
+      "responsive": true
+    },
+    {
+      "name": "fit",
+      "type": "\"cover\" | \"contain\"",
+      "default": "\"cover\"",
+      "description": "Como a imagem ocupa a caixa: `cover` recorta para preencher, `contain`\nmostra inteira sobre o fundo da reserva.",
+      "required": false
+    },
+    {
+      "name": "rounded",
+      "type": "KitRounded",
+      "resolvedType": "\"none\" | \"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | \"full\"",
+      "default": "\"none\"",
+      "description": "Raio. Quem contém a imagem (o `Card`) já recorta.",
+      "required": false
+    },
+    {
+      "name": "fallback",
+      "type": "Slot<ImageFallbackVars>",
+      "resolvedType": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<ImageFallbackVars> | null",
+      "description": "O que aparece sem `src` ou se a imagem falhar, na caixa da imagem. Padrão:\na placa neutra com o ícone `image` do `KitProvider`. Em função, recebe o\n`alt` e o `renderDefault` (para somar um texto ao ícone). O nome\nacessível continua o `alt`.",
+      "required": false
+    },
+    {
+      "name": "fallbackColor",
+      "type": "KitColor",
+      "resolvedType": "KitCssColor | \"progress\" | \"success\" | \"destructive\" | \"primary\" | \"neutral\" | \"info\" | \"warning\" | \"danger\"",
+      "description": "Cor da placa de reserva: um tom do kit ou uma cor livre, na superfície\ncheia (`flat`), com o ícone em preto ou branco pelo contraste. Pinta a\ncaixa inteira (a capa de um álbum sem foto). Padrão: a placa neutra.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<ImagePart, ImageClassState>",
+      "resolvedType": "{ image?: ClassNameValue<ImageClassState> | undefined; fallback?: ClassNameValue<ImageClassState> | undefined; }",
+      "description": "Classes por parte (`imageParts`): `image` (o `<img>`) e `fallback` (a\nplaca de reserva). Cada parte aceita texto ou função do estado\n(`ImageClassState`). A raiz (a caixa) segue no `className`.",
+      "required": false
+    },
+    {
+      "name": "slotProps",
+      "type": "SlotProps<ImageSlotProps>",
+      "description": "Props das subpeças (`ImageSlotProps`): o `<img>` em `image`.",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [
+    "image",
+    "fallback"
+  ],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-loading",
+      "when": "A imagem ainda carrega no cliente (o HTML do servidor não leva o atributo)."
+    },
+    {
+      "part": "root",
+      "attr": "data-error",
+      "when": "Sem `src`, ou o carregamento falhou: a reserva está à vista."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "ClassNames",
+    "HideValue",
+    "ImageAspect",
+    "ImageClassState",
+    "ImageFallbackVars",
+    "ImagePart",
+    "ImageSlotProps",
+    "KitColor",
+    "KitRounded",
+    "Responsive",
+    "Slot",
+    "SlotProps"
+  ]
+}

@@ -6,7 +6,7 @@
     {
       "name": "gap",
       "type": "Responsive<FlexGap>",
-      "resolvedType": "FlexGap | Partial<Record<KitBreakpointName | \"mobile\", FlexGap>>",
+      "resolvedType": "FlexGap | Partial<Record<\"mobile\" | KitBreakpointName, FlexGap>>",
       "default": "\"md\"",
       "description": "Espaço entre as colunas, na escala do kit (`none` a `xl`). Um token vale\npara os dois eixos; `{ x, y }` dá um por eixo; aceita um valor por breakpoint,\nresolvido por CSS. Com `{ mobile: v }`, acima do celular volta ao padrão\n(o do `KitDefaults` ou `md`). Padrão: `md` (16px).\n@example <Row gap={{ x: \"lg\", y: \"xs\" }} />\n<Row gap={{ base: \"sm\", md: { x: \"xl\" } }} />",
       "required": false,
@@ -15,7 +15,7 @@
     {
       "name": "align",
       "type": "Responsive<FlexAlign>",
-      "resolvedType": "FlexAlign | Partial<Record<KitBreakpointName | \"mobile\", FlexAlign>>",
+      "resolvedType": "FlexAlign | Partial<Record<\"mobile\" | KitBreakpointName, FlexAlign>>",
       "default": "\"stretch\"",
       "description": "Alinhamento das colunas no eixo vertical; aceita um valor por breakpoint\n(`{ mobile: v }` volta a `stretch` acima do celular). Padrão: `stretch`.\n@example <Row align={{ base: \"start\", md: \"center\" }} />",
       "required": false,
@@ -24,7 +24,7 @@
     {
       "name": "justify",
       "type": "Responsive<FlexJustify>",
-      "resolvedType": "FlexJustify | Partial<Record<KitBreakpointName | \"mobile\", FlexJustify>>",
+      "resolvedType": "FlexJustify | Partial<Record<\"mobile\" | KitBreakpointName, FlexJustify>>",
       "default": "\"start\"",
       "description": "Distribuição das colunas na linha; aceita um valor por breakpoint\n(`{ mobile: v }` volta a `start` acima do celular). Padrão: `start`.\n@example <Row justify={{ base: \"start\", lg: \"between\" }} />",
       "required": false,

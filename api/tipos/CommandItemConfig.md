@@ -39,6 +39,6 @@ Tipos do kit citados: [ActionConfig](https://geminexus.github.io/Reactify/api/ti
 
 ## Citado pelos tipos
 
-[CommandGroupConfig](https://geminexus.github.io/Reactify/api/tipos/CommandGroupConfig.md)
+[CommandGroupConfig](https://geminexus.github.io/Reactify/api/tipos/CommandGroupConfig.md), [CommandPaletteItemSlot](https://geminexus.github.io/Reactify/api/tipos/CommandPaletteItemSlot.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/CommandItemConfig.json](https://geminexus.github.io/Reactify/api/types/CommandItemConfig.json).

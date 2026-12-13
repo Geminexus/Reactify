@@ -1,0 +1,18 @@
+{
+  "id": "ImageAspect",
+  "name": "ImageAspect",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "`square` 1:1 · `video` 16:9 · `photo` 4:3 · `portrait` 3:4 · `auto`: a da própria imagem.",
+  "definition": "type ImageAspect = \"auto\" | \"square\" | \"video\" | \"photo\" | \"portrait\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Image",
+      "members": [
+        "aspect"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

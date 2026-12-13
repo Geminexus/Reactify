@@ -56,8 +56,14 @@
     {
       "name": "classNames",
       "type": "ClassNames<CodeBlockPart>",
-      "resolvedType": "{ header?: string | undefined; title?: string | undefined; line?: string | undefined; content?: string | undefined; actions?: string | undefined; copy?: string | undefined; }",
+      "resolvedType": "{ title?: string | undefined; content?: string | undefined; header?: string | undefined; line?: string | undefined; copy?: string | undefined; actions?: string | undefined; }",
       "description": "Classes por parte (`codeBlockParts`).",
+      "required": false
+    },
+    {
+      "name": "slotProps",
+      "type": "SlotProps<CodeBlockSlotProps>",
+      "description": "Props da subpeça `copy` (`CodeBlockSlotProps`), somadas às do kit.\n@example <CodeBlock code={cmd} slotProps={{ copy: { onClick: () => track(\"copiou\") } }} />",
       "required": false
     },
     {
@@ -79,14 +85,32 @@
     "content",
     "line"
   ],
-  "states": [],
+  "states": [
+    {
+      "part": "copy",
+      "attr": "data-copied",
+      "when": "O código acabou de ser copiado (volta sozinho depois de `Timing.success`, 2 s)."
+    },
+    {
+      "part": "content",
+      "attr": "data-wrap",
+      "when": "Quebra de linha ligada (`wrap`)."
+    },
+    {
+      "part": "content",
+      "attr": "data-numbered",
+      "when": "Linhas numeradas (`lineNumbers`)."
+    }
+  ],
   "inherits": [
     "react"
   ],
   "types": [
     "ClassNames",
     "CodeBlockPart",
+    "CodeBlockSlotProps",
     "CodeTheme",
-    "HideValue"
+    "HideValue",
+    "SlotProps"
   ]
 }

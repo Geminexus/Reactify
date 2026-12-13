@@ -1,0 +1,18 @@
+{
+  "id": "AvatarGroupPart",
+  "name": "AvatarGroupPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type AvatarGroupPart = \"more\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "AvatarGroup",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

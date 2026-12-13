@@ -1,0 +1,15 @@
+{
+  "id": "ButtonElementProps",
+  "name": "ButtonElementProps",
+  "kind": "interface",
+  "internal": true,
+  "description": "Sem `href`: as props do `<button>` (do `Button` do Base UI) e o `ref` dele.",
+  "definition": "interface ButtonElementProps\n  extends\n    Omit<\n      ButtonPrimitive.Props,\n      \"className\" | \"color\" | \"disabled\" | \"children\" | keyof WithoutAnchorProps\n    >,\n    WithoutAnchorProps {\n  /** Conteúdo do botão: o rótulo. */\n  children?: ReactNode;\n  href?: undefined;\n  /**\n   * Botão de alternância (favoritar, seguir, silenciar), controlado: marcado\n   * ou não. Com `pressed`, `defaultPressed` ou `onPressedChange`, o botão ganha\n   * `aria-pressed` e `data-pressed` e o clique alterna o estado (o `onClick`\n   * roda antes; `event.preventDefault()` nele não alterna). Marcado, o\n   * `outlined` e o `text` ganham o fundo `tonal` da cor, e o `tonal`, o\n   * `flat`; o `flat` e o `plain` ficam como estão (use o `pressedIcon`). O\n   * rótulo não muda: o estado sai do `aria-pressed`.\n   *\n   * @example\n   * <Button size=\"icon\" variant=\"text\" aria-label=\"Favoritar\" defaultPressed={false} pressedIcon={<HeartIcon fill=\"currentColor\" aria-hidden />}><HeartIcon aria-hidden /></Button>\n   */\n  pressed?: boolean;\n  /** Estado inicial da alternância, sem controlar. Ver `pressed`. */\n  defaultPressed?: boolean;\n  /** Chamado a cada alternância pedida, com o estado novo. */\n  onPressedChange?: (pressed: boolean) => void;\n  /**\n   * O ícone do estado marcado (o coração cheio): toma o lugar do\n   * `prependIcon` (ou, sem ele, do `appendIcon`; no `size=\"icon\"` sem os\n   * dois, do conteúdo). Sem ícone nenhum, entra antes do rótulo.\n   */\n  pressedIcon?: ReactNode;\n}",
+  "types": [
+    "WithoutAnchorProps"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "ButtonProps"
+  ]
+}

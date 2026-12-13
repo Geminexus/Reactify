@@ -31,9 +31,15 @@
     },
     {
       "name": "slots",
-      "type": "Slots<{ separator: { index: number; }; }>",
-      "resolvedType": "{ separator?: Slot<{ index: number; }>; }",
-      "description": "Conteúdo do `separator` entre níveis; recebe `{ index }` (0 no primeiro\nseparador) e o padrão, que é `icons.separator` (o mesmo ícone da seta do\nStepper).",
+      "type": "Slots<{ level: { item: BreadcrumbConfig; index: number; current: boolean; }; separator: { index: number; item?: BreadcrumbConfig; current: boolean; }; }>",
+      "resolvedType": "{ level?: Slot<{ item: BreadcrumbConfig; index: number; current: boolean; }>; separator?: Slot<{ index: number; item?: BreadcrumbConfig | undefined; current: boolean; }>; }",
+      "description": "Conteúdo por parte. `separator`, entre níveis: recebe `{ index }` (0 no\nprimeiro separador) e o padrão, que é `icons.separator` (o mesmo ícone da\nseta do Stepper). `level`, o nível inteiro, com `renderDefault`.",
+      "required": false
+    },
+    {
+      "name": "itemProps",
+      "type": "BreadcrumbItemPropsFn",
+      "description": "Props do elemento de cada nível (o link, a página atual ou o texto sem\nlink) e dos links do menu do `…`: eventos, `data-*`, `aria-*`, `className`.\n@example itemProps={(item) => ({ onPointerEnter: () => prefetch(item.href) })}",
       "required": false
     },
     {
@@ -47,10 +53,12 @@
   ],
   "events": [],
   "slots": [
+    "level",
     "separator"
   ],
   "slotTypes": {
-    "separator": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ index: number; }>"
+    "level": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ item: BreadcrumbConfig; index: number; current: boolean; }>",
+    "separator": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ index: number; item?: BreadcrumbConfig | undefined; current: boolean; }>"
   },
   "parts": [
     "list",
@@ -61,12 +69,19 @@
     "icon",
     "ellipsis"
   ],
-  "states": [],
+  "states": [
+    {
+      "part": "current",
+      "attr": "data-current",
+      "when": "A página atual (o último nível; também `aria-current`)."
+    }
+  ],
   "inherits": [
     "react"
   ],
   "types": [
     "BreadcrumbConfig",
+    "BreadcrumbItemPropsFn",
     "BreadcrumbsPart",
     "ClassNames",
     "HideValue",

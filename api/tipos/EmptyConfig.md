@@ -1,6 +1,8 @@
 # EmptyConfig
 
-O que um estado vazio mostra: o que falta, por quê, e a ação que resolve.
+O vazio de uma busca (`QueryState`, `List`, `DataTable`): o que falta, por
+quê, a ação e a forma (`layout: "inline"` para uma linha apagada no lugar
+do quadro).
 
 ```tsx
 import type { EmptyConfig } from "@geminexus/reactify";
@@ -9,15 +11,13 @@ import type { EmptyConfig } from "@geminexus/reactify";
 ## Definição
 
 ```ts
-interface EmptyConfig {
-  icon?: ReactNode;
-  title: string;
-  description?: string;
-  action?: EmptyAction;
-}
+type EmptyConfig = Pick<
+  EmptyStateProps,
+  "icon" | "title" | "description" | "action" | "layout"
+>;
 ```
 
-Tipos do kit citados: [EmptyAction](https://geminexus.github.io/Reactify/api/tipos/EmptyAction.md).
+Tipos do kit citados: [EmptyStateProps](https://geminexus.github.io/Reactify/api/tipos/EmptyStateProps.md).
 
 ## Usado em
 
@@ -27,6 +27,6 @@ Tipos do kit citados: [EmptyAction](https://geminexus.github.io/Reactify/api/tip
 
 ## Citado pelos tipos
 
-[QueryStateSlots](https://geminexus.github.io/Reactify/api/tipos/QueryStateSlots.md)
+[QueryStateProps](https://geminexus.github.io/Reactify/api/tipos/QueryStateProps.md), [QueryStateSlots](https://geminexus.github.io/Reactify/api/tipos/QueryStateSlots.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/EmptyConfig.json](https://geminexus.github.io/Reactify/api/types/EmptyConfig.json).

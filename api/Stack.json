@@ -6,7 +6,7 @@
     {
       "name": "direction",
       "type": "Responsive<StackDirection>",
-      "resolvedType": "StackDirection | Partial<Record<KitBreakpointName | \"mobile\", StackDirection>>",
+      "resolvedType": "StackDirection | Partial<Record<\"mobile\" | KitBreakpointName, StackDirection>>",
       "default": "\"vertical\"",
       "description": "`vertical` (padrão): pilha. `horizontal`: fileira. Aceita um valor por\nbreakpoint, `{ base: \"vertical\", md: \"horizontal\" }`: pilha no celular, fileira\na partir de 768px (`md`). Sem `base`, abaixo do primeiro breakpoint vale\n`vertical`; com `{ mobile: v }`, acima do celular volta a `vertical`. Para\nsobrescrever pelo `className` uma classe de direção de um breakpoint, use o\nmesmo prefixo (`md:flex-col`; no escopo de contêiner, `@kit-md:flex-col`).",
       "required": false,
@@ -15,7 +15,7 @@
     {
       "name": "gap",
       "type": "Responsive<FlexGap>",
-      "resolvedType": "FlexGap | Partial<Record<KitBreakpointName | \"mobile\", FlexGap>>",
+      "resolvedType": "FlexGap | Partial<Record<\"mobile\" | KitBreakpointName, FlexGap>>",
       "default": "\"md\"",
       "description": "Espaço entre os filhos, na escala do kit (`none` a `xl`). Um token vale\npara os dois eixos; `{ x, y }` dá um por eixo; aceita um valor por breakpoint.\nCom `{ mobile: v }`, acima do celular volta ao padrão (o do `KitDefaults`\nou `md`). Padrão: `md` (16px).\n@example <Stack gap={{ base: \"sm\", md: \"lg\" }} />",
       "required": false,
@@ -24,7 +24,7 @@
     {
       "name": "align",
       "type": "Responsive<FlexAlign>",
-      "resolvedType": "FlexAlign | Partial<Record<KitBreakpointName | \"mobile\", FlexAlign>>",
+      "resolvedType": "FlexAlign | Partial<Record<\"mobile\" | KitBreakpointName, FlexAlign>>",
       "default": "\"stretch\"",
       "description": "Alinhamento no eixo cruzado; aceita um valor por breakpoint\n(`{ mobile: v }` volta a `stretch` acima do celular). Padrão: `stretch`.\n@example <Stack align={{ base: \"start\", md: \"baseline\" }} />",
       "required": false,
@@ -33,7 +33,7 @@
     {
       "name": "justify",
       "type": "Responsive<FlexJustify>",
-      "resolvedType": "FlexJustify | Partial<Record<KitBreakpointName | \"mobile\", FlexJustify>>",
+      "resolvedType": "FlexJustify | Partial<Record<\"mobile\" | KitBreakpointName, FlexJustify>>",
       "default": "\"start\"",
       "description": "Distribuição no eixo principal; aceita um valor por breakpoint\n(`{ mobile: v }` volta a `start` acima do celular). Padrão: `start`.\n@example <Stack justify={{ base: \"start\", md: \"between\" }} />",
       "required": false,

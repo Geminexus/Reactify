@@ -16,6 +16,7 @@ import { Popover } from "@geminexus/reactify";
 | `title` | `ReactNode` | — | Título e nome acessível do painel. Sem título, não há cabeçalho: passe `label`. |
 | `label` | `string` | — | Nome acessível do painel quando não há `title` (uma paleta de cores, um seletor). Sem `title` nem `label`, avisa em desenvolvimento. |
 | `description` | `ReactNode` | — | Frase de apoio sob o título. |
+| `headingLevel` | `HeadingLevel` | — | Nível do título (`h1`…`h6`), para seguir a hierarquia da página. Sem ele, `h2`. |
 | `children` | `ReactNode \| ((controls: PopoverControls) => ReactNode)` | — | Conteúdo do painel, abaixo do cabeçalho. Em função, recebe `{ close }`: `{({ close }) => <Button onClick={close}>Aplicar</Button>}`. |
 | `side` | `"top" \| "right" \| "bottom" \| "left"` | `"bottom"` | Lado do botão em que o painel abre (troca sozinho sem espaço). Padrão: `bottom`. |
 | `align` | `"start" \| "center" \| "end"` | `"start"` | Alinhamento do painel no lado escolhido. Padrão: `start`. |
@@ -25,6 +26,9 @@ import { Popover } from "@geminexus/reactify";
 | `openOnHover` | `boolean` | `false` | Abre também ao passar o mouse no botão, com o atraso do `Tooltip` (a chave `Tooltip.delay` dos padrões, ou 300 ms). O clique continua abrindo, e no toque só ele vale. Padrão: `false`. |
 | `className` | `string` | — | Classes extras no painel (o popup); vencem as do kit no merge. A largura vai aqui: `w-96` troca o `w-72` padrão. |
 | `classNames` | `ClassNames<PopoverPart>` | — | Classes por parte (`popoverParts`): `header`, `title` e `description`. A parte que não aparece (a descrição sem texto) não recebe classe. |
+| `slots` | `Slots<{ header: PopoverHeaderSlot; }>` | — | Conteúdo das partes. `header`: o conteúdo do cabeçalho inteiro (um ícone ao lado do título, um link "Limpar" no canto). Recebe o `title`, a `description`, as peças do kit (`renderTitle`, `renderDescription`) e o padrão (`renderDefault`, os dois juntos). O kit mantém a faixa do cabeçalho e a parte `header` do `classNames`; o slot desenha o cabeçalho mesmo sem `title` (passe `label` para o nome), e `null` o tira. Aceita padrão pelo `KitDefaults` (chave `Popover`). @example slots={{ header: (_, renderDefault) => <div className="flex justify-between">{renderDefault()}<ClearButton /></div> }} |
+
+Repassa também as props nativas do elemento.
 
 ### Eventos
 
@@ -34,7 +38,7 @@ import { Popover } from "@geminexus/reactify";
 
 ### Slots
 
-Sem slots: o conteúdo entra por children e pelas props.
+- `slots.header`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode> \| SlotRender<PopoverHeaderSlot>`
 
 ### Partes
 
@@ -42,7 +46,7 @@ Sem slots: o conteúdo entra por children e pelas props.
 - `classNames.title`
 - `classNames.description`
 
-Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [PopoverControls](https://geminexus.github.io/Reactify/api/tipos/PopoverControls.md), [PopoverPart](https://geminexus.github.io/Reactify/api/tipos/PopoverPart.md).
+Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [HeadingLevel](https://geminexus.github.io/Reactify/api/tipos/HeadingLevel.md), [PopoverControls](https://geminexus.github.io/Reactify/api/tipos/PopoverControls.md), [PopoverHeaderSlot](https://geminexus.github.io/Reactify/api/tipos/PopoverHeaderSlot.md), [PopoverPart](https://geminexus.github.io/Reactify/api/tipos/PopoverPart.md), [SlotRender](https://geminexus.github.io/Reactify/api/tipos/SlotRender.md), [Slots](https://geminexus.github.io/Reactify/api/tipos/Slots.md).
 
 ## Guia
 
@@ -215,6 +219,51 @@ function TagColor() {
 }
 ```
 
+#### Cabeçalho próprio
+
+`slots.header` troca o conteúdo do cabeçalho e recebe `renderTitle`, `renderDescription` e `renderDefault`, para reaproveitar as peças do kit. O slot desenha o cabeçalho mesmo sem `title`; aí o nome vem do `label` (sem os dois, o kit avisa em desenvolvimento).
+
+```tsx title="cabecalho-proprio.tsx"
+import { Button, Popover } from "@geminexus/reactify";
+import { FilterIcon } from "lucide-react";
+
+const status = ["Aguardando", "Em separação", "Enviado", "Entregue"];
+
+function CabecalhoProprio() {
+  return (
+    <Popover
+      // Sem título: o `label` dá o nome, e o slot desenha o cabeçalho.
+      label="Filtrar entregas"
+      description="Mostra só as entregas destes status."
+      trigger={
+        <Button variant="outlined" color="neutral" prependIcon={<FilterIcon aria-hidden />}>
+          Status
+        </Button>
+      }
+      slots={{
+        header: ({ renderDescription }) => (
+          <>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-ui font-medium">2 de 4 status</span>
+              <Button variant="text" size="sm">
+                Limpar
+              </Button>
+            </div>
+            {renderDescription()}
+          </>
+        ),
+      }}
+    >
+      <ul className="flex flex-col gap-1 text-ui font-normal">
+        {status.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </Popover>
+  );
+}
+```
+
 #### Abrir no hover
 
 `openOnHover` abre o resumo do cliente ao passar o mouse no nome, com o atraso do `Tooltip`; o clique continua abrindo, e no toque só ele vale.
@@ -263,7 +312,7 @@ function CustomerContact() {
 
 #### Largura
 
-A largura vai no `className` (`w-96`), para o conteúdo que pede mais espaço; em tela estreita, o painel não passa da largura da tela. Aqui o exemplo abre já aberto (`defaultOpen`).
+A largura vai no `className` (`w-96`), para o conteúdo que pede mais espaço; em tela estreita, o painel não passa da largura da tela. As props nativas (`id`, `data-*`) e a `ref` também vão no painel. Aqui o exemplo abre já aberto (`defaultOpen`).
 
 ```tsx title="entregas-do-pedido.tsx"
 import { Button, Popover } from "@geminexus/reactify";

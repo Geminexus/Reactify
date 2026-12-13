@@ -14,4 +14,8 @@ type StepperLayout = "horizontal" | "compact" | "vertical";
 
 - [Stepper](https://geminexus.github.io/Reactify/api/Stepper.md): `layout`
 
+## Citado pelos tipos
+
+[StepperProps](https://geminexus.github.io/Reactify/api/tipos/StepperProps.md)
+
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/StepperLayout.json](https://geminexus.github.io/Reactify/api/types/StepperLayout.json).

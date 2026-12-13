@@ -19,4 +19,8 @@ type ActionMenuPart =
 
 - [ActionMenu](https://geminexus.github.io/Reactify/api/ActionMenu.md): `classNames`
 
+## Citado pelos tipos
+
+[ActionMenuProps](https://geminexus.github.io/Reactify/api/tipos/ActionMenuProps.md)
+
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/ActionMenuPart.json](https://geminexus.github.io/Reactify/api/types/ActionMenuPart.json).

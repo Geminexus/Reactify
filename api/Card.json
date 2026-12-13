@@ -1,6 +1,6 @@
 {
   "name": "Card",
-  "description": "Superfície de quadro: cartão de resumo, grupo de campos, bloco de detalhe.\nRaio do papel quadro (`xl`), fio de 1px no `outlined` e área de mídia,\ntítulo, conteúdo e ações. Com `headingLevel`, vira a seção da página\n(`region` nomeada pelo título); com `variant=\"plain\"`, é a seção sem quadro.\n\nA mídia de ponta a ponta vai em `media`: a margem negativa e o raio do lado\nda borda ficam no kit, em qualquer densidade. Peça encostada no padding\n(bloco de código, imagem dentro do conteúdo) segue a regra do raio aninhado\ndo DESIGN.md: o raio do quadro menos o padding da densidade, em `calc()`\nsobre os tokens (`--density-block-padding`).\n\n`layout=\"horizontal\"` põe a mídia à esquerda, cabeçalho e corpo no centro e\nas ações à direita, uma embaixo da outra; por breakpoint\n(`{ base: \"vertical\", md: \"horizontal\" }`), o cartão empilha no estreito.\n\nÉ um esqueleto: `slots` troca o conteúdo de uma região (`media`, `header`,\n`title`, `body`, `actions`) e mantém a caixa dela no layout.\n\nCom `href`, o cartão inteiro é um link só, no título; com `loading`, uma\nbarra indeterminada corre no topo.\n\nQuadro dentro de quadro não: a peça do kit que abriria o próprio cartão\n(os filtros da tabela) sabe, pelo contexto (`useInsideCard`), que já está\nnum, e vira faixa separada por fio.\n\nCom `breakpointsOf=\"container\"`, o cartão é contêiner de breakpoint: o\n`layout`, o `hide` do conteúdo e os valores por breakpoint do conteúdo\nseguem a largura dele (só quando a largura vem do pai; ver a prop). Sem a\nprop, seguem o escopo de fora (a tela, ou o painel, drawer ou diálogo em\nvolta).\n\n`variant`, `density`, `layout`, `defaults` e `slots` aceitam padrão pelo\n`KitProvider` e pelo `KitDefaults` (chave `Card`; a `global` alcança a\ndensidade e as variantes `outlined`, `flat`, `tonal` e `plain`). Na mesma\nchave, `className` e `classNames` somam às da instância.",
+  "description": "Superfície de quadro: cartão de resumo, grupo de campos, bloco de detalhe.\nRaio do papel quadro (`xl`), fio de 1px no `outlined` e área de mídia,\ntítulo, conteúdo e ações. Com `headingLevel`, vira a seção da página\n(`region` nomeada pelo título); com `variant=\"plain\"`, é a seção sem quadro.\n\nA mídia de ponta a ponta vai em `media`: a margem negativa e o raio do lado\nda borda ficam no kit, em qualquer densidade. Peça encostada no padding\n(bloco de código, imagem dentro do conteúdo) segue a regra do raio aninhado\ndo DESIGN.md: o raio do quadro menos o padding da densidade, em `calc()`\nsobre os tokens (`--density-block-padding`).\n\n`layout=\"horizontal\"` põe a mídia à esquerda, cabeçalho e corpo no centro e\nas ações à direita, uma embaixo da outra; por breakpoint\n(`{ base: \"vertical\", md: \"horizontal\" }`), o cartão empilha no estreito.\n\nÉ um esqueleto: `slots` troca o conteúdo de uma região (`media`, `header`,\n`title`, `body`, `actions`) e mantém a caixa dela no layout.\n\nCom `href`, o cartão inteiro é um link só, no título; com `loading`, uma\nbarra indeterminada corre no topo.\n\nQuadro dentro de quadro não: a peça do kit que abriria o próprio cartão\n(os filtros da tabela) sabe, pelo contexto (`useInsideCard`), que já está\nnum, e vira faixa separada por fio.\n\nCom `breakpointsOf=\"container\"`, o cartão é contêiner de breakpoint: o\n`layout`, o `hide` do conteúdo e os valores por breakpoint do conteúdo\nseguem a largura dele (só quando a largura vem do pai; ver a prop). Sem a\nprop, seguem o escopo de fora (a tela, ou o painel, drawer ou diálogo em\nvolta).\n\n`variant`, `density`, `layout`, `defaults` e `slots` aceitam padrão pelo\n`KitProvider` e pelo `KitDefaults` (chave `Card`; a `global` alcança a\ndensidade e as variantes `outlined`, `flat`, `tonal`, `solo` e `plain`). Na mesma\nchave, `className` e `classNames` somam às da instância.",
   "import": "@geminexus/reactify",
   "props": [
     {
@@ -12,15 +12,31 @@
     {
       "name": "variant",
       "type": "CardVariant",
-      "resolvedType": "\"outlined\" | \"flat\" | \"tonal\" | \"plain\"",
+      "resolvedType": "\"outlined\" | \"flat\" | \"tonal\" | \"solo\" | \"plain\"",
       "default": "\"outlined\"",
-      "description": "Superfície. `outlined` (padrão): folha com fio. `flat`: folha sem fio,\nsobre fundo que já a destaca. `tonal`: fundo de papel batido, sem fio.\n`plain`: sem superfície, sem fio e sem padding (seção solta na página).",
+      "description": "Superfície. `outlined` (padrão): folha com fio. `flat`: folha sem fio,\nsobre fundo que já a destaca. `tonal`: fundo de papel batido, sem fio;\ndentro dele, o tonal neutro (chip, avatar, selo) sobe um degrau\n(`--secondary-raised`, e o hover no `--accent-raised`) para não sumir\nno fundo. `solo`: fundo da superfície neutra (`muted`), sem fio; com\n`color`, a cor tinge só o texto. `plain`: sem superfície, sem fio e sem padding (seção solta\nna página).",
+      "required": false
+    },
+    {
+      "name": "color",
+      "type": "KitColor",
+      "resolvedType": "KitCssColor | \"progress\" | \"success\" | \"destructive\" | \"primary\" | \"neutral\" | \"info\" | \"warning\" | \"danger\"",
+      "description": "Cor da superfície: um tom do kit ou uma cor CSS livre, como no `Chip` e\nno `Avatar`. No `flat`, o fundo sólido na cor com o texto de contraste\n(preto ou branco); no `tonal`, o fundo tingido; no `outlined`, o fio e o\ntexto na cor; no `plain`, só o texto. Com cor livre, o `tonal` e o\n`outlined` não pintam o texto (fica o do cartão, legível nos dois\ntemas). No `flat` e no `tonal`, o texto de apoio segue o do cartão. Sem\nela, as superfícies neutras do tema. O AA do `flat` e do `plain` com\ncor livre fica com quem a passa.\n@example <Card variant=\"flat\" color=\"hsl(250 38% 24%)\" title=\"Nº 1 da semana\" />",
+      "required": false
+    },
+    {
+      "name": "align",
+      "type": "CardAlign",
+      "resolvedType": "\"start\" | \"center\"",
+      "default": "\"start\"",
+      "description": "Alinhamento do conteúdo: `start` (padrão) ou `center` (cabeçalho em\ncoluna, textos e ações centrados). Sai em `data-align`.",
       "required": false
     },
     {
       "name": "headingLevel",
-      "type": "2 | 3 | 4",
-      "description": "Nível do título (`2`, `3` ou `4`). Com ele, o `title` vai num heading e a\nraiz vira `<section>` nomeada por ele (landmark `region`). Sem ele, a raiz\né um `div` e o título, um `div`.",
+      "type": "HeadingLevel",
+      "resolvedType": "1 | 2 | 3 | 4 | 5 | 6",
+      "description": "Nível do título (`1` a `6`). Com ele, o `title` vai num heading (`h1`–`h6`)\ne a raiz vira `<section>` nomeada por ele (landmark `region`). Sem ele, a\nraiz é um `div` e o título, um `div`. Por isso as props nativas e o `ref`\nsão os de `HTMLElement` (`ComponentProps<\"section\">`), que servem aos dois.",
       "required": false
     },
     {
@@ -32,7 +48,7 @@
     {
       "name": "density",
       "type": "Responsive<KitDensity>",
-      "resolvedType": "KitDensity | Partial<Record<KitBreakpointName | \"mobile\", KitDensity>>",
+      "resolvedType": "KitDensity | Partial<Record<\"mobile\" | KitBreakpointName, KitDensity>>",
       "description": "Espaçamento interno (escala de bloco). Sem a prop nem padrão (`KitDefaults`), segue o `data-density`\ndo ancestral (`default` sem nenhum). Não vale para `variant=\"plain\"`, que\nnão tem padding. Com ela, o bloco de dentro do cartão segue o cartão\n(`--density-block-padding`, que a `media` lê); linha e campo seguem o\nancestral. Aceita valor por breakpoint (`{ base: \"compact\", md: \"default\" }`),\nresolvido por CSS; com `{ mobile: v }`, acima do celular volta ao padrão.",
       "required": false,
       "responsive": true
@@ -58,7 +74,7 @@
     {
       "name": "layout",
       "type": "Responsive<CardLayout>",
-      "resolvedType": "CardLayout | Partial<Record<KitBreakpointName | \"mobile\", CardLayout>>",
+      "resolvedType": "CardLayout | Partial<Record<\"mobile\" | KitBreakpointName, CardLayout>>",
       "default": "\"vertical\"",
       "description": "A forma: `vertical` (padrão: mídia no topo, cabeçalho, corpo e rodapé\nempilhados) ou `horizontal` (mídia à esquerda, com a altura do cartão;\ncabeçalho e corpo no centro; ações à direita, uma embaixo da outra, com a\núltima no topo).\nAceita valor por breakpoint (`{ base: \"vertical\", md: \"horizontal\" }`),\nresolvido por CSS no escopo do cartão: com `breakpointsOf=\"container\"`,\nsegue a largura do próprio cartão. O layout em vigor sai em `data-layout`.\nNo `horizontal`, a largura da mídia vem de `--card-media-width` (padrão\n`min(35%, 14rem)`), que o app troca no `className` ou em `classNames.media`.\nO centro pede ao menos 14rem: sem largura para ele e as ações lado a lado,\nas ações descem para baixo do conteúdo, na largura dele. Num cartão que\nvive em colunas, prefira `breakpointsOf=\"container\"` com o `layout` por\nbreakpoint: a troca segue a largura do cartão, não a da tela.",
       "required": false,
@@ -104,8 +120,15 @@
     {
       "name": "classNames",
       "type": "ClassNames<CardPart>",
-      "resolvedType": "{ body?: string | undefined; header?: string | undefined; title?: string | undefined; prependIcon?: string | undefined; actions?: string | undefined; media?: string | undefined; subtitle?: string | undefined; headerActions?: string | undefined; loader?: string | undefined; }",
+      "resolvedType": "{ title?: string | undefined; media?: string | undefined; body?: string | undefined; header?: string | undefined; prependIcon?: string | undefined; actions?: string | undefined; subtitle?: string | undefined; headerActions?: string | undefined; loader?: string | undefined; }",
       "description": "Classes por parte (`cardParts`): `media`, `header`, `prependIcon`,\n`title`, `subtitle`, `headerActions`, `body`, `actions` e `loader`. Somam\nàs do kit e às dos padrões; no conflito, vence a daqui.",
+      "required": false
+    },
+    {
+      "name": "slotProps",
+      "type": "SlotProps<CardSlotProps>",
+      "resolvedType": "{ progress?: Partial<{ size?: ProgressSize | undefined; color?: KitColor | undefined; className?: string | undefined; classNames?: Partial<Record<\"track\" | \"indicator\" | \"label\" | \"value\", string>> | undefined; }> | undefined; }",
+      "description": "Props da subpeça `progress` (`CardSlotProps`), somadas às do cartão: o\ntamanho, a cor e as classes da barra do `loading`.\n@example <Card loading title=\"Pedido\" slotProps={{ progress: { color: \"success\" } }} />",
       "required": false
     },
     {
@@ -130,7 +153,13 @@
       "responsive": true
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "name": "onClick",
+      "type": "() => void",
+      "description": "Ação do cartão inteiro na mesma tela (abrir o detalhe, escolher): o\ntítulo vira um botão que se estica sobre o cartão, como o do `ListItem`\n(nome acessível é o título, o único elemento focável). As `actions` e o\n`headerActions` ficam acima dele. Exige `title`; com `href` junto, vale o\n`href` (aviso em dev). Por isso o `onClick` não chega à raiz: o clique\nnativo na raiz vai pelo `onClickCapture`.\n@example <Card title=\"Pedido 1042\" subtitle=\"3 itens\" onClick={() => abrir(\"1042\")} />"
+    }
+  ],
   "slots": [
     "media",
     "header",
@@ -159,6 +188,32 @@
   "states": [
     {
       "part": "root",
+      "attr": "data-variant",
+      "values": [
+        "outlined",
+        "flat",
+        "tonal",
+        "solo",
+        "plain"
+      ],
+      "when": "A superfície em vigor (`variant`)."
+    },
+    {
+      "part": "root",
+      "attr": "data-color",
+      "when": "Com `color`: o tom do kit ou a cor livre dada."
+    },
+    {
+      "part": "root",
+      "attr": "data-align",
+      "values": [
+        "start",
+        "center"
+      ],
+      "when": "O alinhamento do conteúdo (`align`)."
+    },
+    {
+      "part": "root",
       "attr": "data-loading",
       "when": "Carregando (`loading`), com a barra no topo e `aria-busy`."
     },
@@ -176,14 +231,19 @@
     "react"
   ],
   "types": [
+    "CardAlign",
     "CardLayout",
     "CardPart",
+    "CardSlotProps",
     "CardVariant",
     "ClassNames",
+    "HeadingLevel",
     "HideValue",
+    "KitColor",
     "KitDefaults",
     "KitDensity",
     "Responsive",
+    "SlotProps",
     "SlotRender",
     "Slots"
   ]

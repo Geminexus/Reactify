@@ -8,7 +8,7 @@ import type { ConfirmOptions } from "@geminexus/reactify";
 
 ```ts
 interface ConfirmOptions extends Partial<
-  Pick<ConfirmationProps, "className" | "classNames" | "slots">
+  Pick<ConfirmationProps, "className" | "classNames" | "slots" | "slotProps">
 > {
   title: string;
   description?: string;

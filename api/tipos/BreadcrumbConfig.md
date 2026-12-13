@@ -8,7 +8,14 @@ import type { BreadcrumbConfig } from "@geminexus/reactify";
 
 ```ts
 interface BreadcrumbConfig {
-  label: string;
+  /**
+   * O texto do nível, ou um nó (ícone, selo, texto com destaque). Com um nó,
+   * passe `textValue`: ele dá o nome acessível, a dica do texto cortado e o
+   * item do menu do `…`.
+   */
+  label: ReactNode;
+  /** O texto do `label` quando ele é um nó (nome acessível e dica do corte). */
+  textValue?: string;
   /**
    * Link pronto. O último item é a página atual e ignora o `href`; um nível do
    * meio sem `href` (seção sem página própria) vira texto, sem link.
@@ -25,6 +32,10 @@ interface BreadcrumbConfig {
 
 ## Usado em
 
-- [Breadcrumbs](https://geminexus.github.io/Reactify/api/Breadcrumbs.md): `items`
+- [Breadcrumbs](https://geminexus.github.io/Reactify/api/Breadcrumbs.md): `items`, `slots`, `slots.level`, `slots.separator`
+
+## Citado pelos tipos
+
+[BreadcrumbItemPropsFn](https://geminexus.github.io/Reactify/api/tipos/BreadcrumbItemPropsFn.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/BreadcrumbConfig.json](https://geminexus.github.io/Reactify/api/types/BreadcrumbConfig.json).

@@ -1,0 +1,22 @@
+{
+  "id": "ChipSlotProps",
+  "name": "ChipSlotProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As subpeças do kit que o Chip desenha, para o `slotProps`.",
+  "definition": "interface ChipSlotProps {\n  /** A dica do motivo do desabilitado (`disabled` em texto). */\n  tooltip: ReasonTooltipProps;\n}",
+  "types": [
+    "ReasonTooltipProps"
+  ],
+  "usedIn": [
+    {
+      "path": "Chip",
+      "members": [
+        "slotProps"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "ChipBaseProps"
+  ]
+}

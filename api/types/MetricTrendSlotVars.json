@@ -1,0 +1,21 @@
+{
+  "id": "MetricTrendSlotVars",
+  "name": "MetricTrendSlotVars",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Variáveis do slot `trend` da Metric.",
+  "definition": "interface MetricTrendSlotVars {\n  delta: MetricDelta;\n  direction: \"up\" | \"down\" | \"flat\";\n  tone: \"good\" | \"bad\" | \"neutral\";\n  /** A diferença formatada, sem sinal. */\n  text: string;\n  /**\n   * O texto que o leitor de tela ouve (\"alta de 12%\"). O padrão o põe num\n   * `sr-only`; sem `renderDefault`, a leitura fica com o app: use este texto.\n   */\n  spoken: string;\n}",
+  "types": [
+    "MetricDelta"
+  ],
+  "usedIn": [
+    {
+      "path": "Metric",
+      "members": [
+        "slots",
+        "slots.trend"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

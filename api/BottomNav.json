@@ -1,6 +1,6 @@
 {
   "name": "BottomNav",
-  "description": "Barra de navegação do celular, uma pílula flutuante com os links\n`mobile: true` da config. Dentro de um `AppShell` com drawer `start`, e\nsobrando item navegável sem `mobile` (link ou grupo), o último botão\n\"Mais\" abre a drawer. Fixa no fim da tela, respeitando a área segura. O\nrótulo segue a escala do breakpoint, mas não cresce com o degrau de tamanho\nda pessoa (`large` e `x-large` não o aumentam; `small` ainda o reduz), e\nquebra em até duas linhas. O espaçamento da barra (margem, respiro lateral,\nvão e distância do fim da tela) segue a mesma regra.\n`className` e `classNames` aceitam padrão pelo `KitDefaults` (chave\n`BottomNav`).",
+  "description": "Barra de navegação do celular, uma pílula flutuante com os itens\n`mobile: true` da config: link, ação (botão) e grupo (botão que abre um\nmenu para cima com os filhos). Dentro de um `AppShell` com drawer `start`,\ne sobrando item sem `mobile` (de qualquer tipo), o último botão \"Mais\" abre\na drawer. Item desabilitado fica focável, com o motivo na dica e na\ndescrição acessível. Fixa no fim da tela, respeitando a área segura. Os\nitens têm a mesma largura (uma coluna igual por item). O rótulo (o\n`shortLabel` do item, quando há) fica numa linha e corta com reticências\nquando não cabe; segue a escala do breakpoint, mas não cresce com o degrau\nde tamanho da pessoa (`large` e `x-large` não o aumentam; `small` ainda o\nreduz). Com `more={false}`, não há o \"Mais\". O espaçamento da barra\n(margem, respiro lateral, vão e distância do fim da tela) segue a mesma\nregra.\n`className` e `classNames` aceitam padrão pelo `KitDefaults`\n(chave `BottomNav`).",
   "import": "@geminexus/reactify",
   "props": [
     {
@@ -8,6 +8,12 @@
       "type": "NavConfig",
       "resolvedType": "readonly NavSection[]",
       "description": "A mesma config da Drawer: entram os links com `mobile: true`. Sem ela, a\n`nav` do `AppShell`; sem nenhuma das duas, a barra não desenha nada (e\navisa no console, em desenvolvimento).",
+      "required": false
+    },
+    {
+      "name": "itemProps",
+      "type": "NavItemPropsFn",
+      "description": "Props do elemento interativo de cada item da barra e do menu dos grupos\n(o link, o botão da ação ou do grupo, o item do menu): pré-carregar a rota\nno hover, marcar para teste. Sem ele, vale o `navItemProps` do `AppShell`\n(quando a `nav` vem dele). Ver `NavItemPropsFn`.\n@example itemProps={(item) => ({ onPointerEnter: () => preload(item.id) })}",
       "required": false
     },
     {
@@ -25,8 +31,22 @@
     {
       "name": "classNames",
       "type": "ClassNames<BottomNavPart>",
-      "resolvedType": "{ item?: string | undefined; more?: string | undefined; }",
+      "resolvedType": "{ item?: string | undefined; more?: string | undefined; submenu?: string | undefined; }",
       "description": "Classes por parte (`bottomNavParts`); somam às do kit.",
+      "required": false
+    },
+    {
+      "name": "more",
+      "type": "boolean",
+      "default": "true",
+      "description": "O botão \"Mais\", que abre a drawer `start` quando sobra item sem `mobile`.\nPadrão: `true`. Com `false`, a barra mostra só os itens `mobile`, para o\napp que dá outro caminho aos que sobram (um botão flutuante, uma tela).",
+      "required": false
+    },
+    {
+      "name": "activeIcon",
+      "type": "boolean",
+      "default": "true",
+      "description": "Troca o ícone no item ativo: `mobileActiveIcon ?? activeIcon ??\nmobileIcon ?? icon` (ver `NavItemIcons`). `false` mantém o ícone do\ninativo (`mobileIcon ?? icon`). Padrão: `true`; sem a prop, vale o da\nchave `BottomNav` dos padrões.\n@example <BottomNav nav={nav} activeIcon={false} />",
       "required": false
     },
     {
@@ -42,13 +62,14 @@
   "slots": [],
   "parts": [
     "item",
-    "more"
+    "more",
+    "submenu"
   ],
   "states": [
     {
       "part": "item",
       "attr": "data-active",
-      "when": "A página aberta (o link também traz `aria-current`)."
+      "when": "A página aberta (o link também traz `aria-current`) ou o grupo que a contém."
     },
     {
       "part": "item",
@@ -63,6 +84,7 @@
     "BottomNavPart",
     "ClassNames",
     "HideValue",
-    "NavConfig"
+    "NavConfig",
+    "NavItemPropsFn"
   ]
 }

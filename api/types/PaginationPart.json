@@ -4,7 +4,7 @@
   "kind": "type",
   "import": "@geminexus/reactify",
   "description": "",
-  "definition": "type PaginationPart =\n  | \"summary\"\n  | \"next\"\n  | \"page\"\n  | \"current\"\n  | \"ellipsis\"\n  | \"first\"\n  | \"prev\"\n  | \"last\";",
+  "definition": "type PaginationPart =\n  | \"summary\"\n  | \"next\"\n  | \"page\"\n  | \"current\"\n  | \"first\"\n  | \"prev\"\n  | \"last\"\n  | \"ellipsis\";",
   "types": [],
   "usedIn": [
     {
@@ -14,5 +14,7 @@
       ]
     }
   ],
-  "usedByTypes": []
+  "usedByTypes": [
+    "PaginationProps"
+  ]
 }

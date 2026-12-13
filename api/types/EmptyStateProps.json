@@ -1,0 +1,23 @@
+{
+  "id": "EmptyStateProps",
+  "name": "EmptyStateProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As props do EmptyState. As nativas de `div` (`id`, `role`, `data-*`,\neventos, `ref`) vão à raiz.",
+  "definition": "interface EmptyStateProps\n  extends Omit<ComponentPropsWithRef<\"div\">, \"title\" | \"children\">, KitCommonProps {\n  /** Ícone ou ilustração acima do título. Decorativo. */\n  icon?: ReactNode;\n  /** O que falta (\"Nenhum pedido hoje\"). `null` não desenha o título. */\n  title: ReactNode;\n  /** Por quê e o que fazer. Vai num `div`: aceita bloco (lista, link). */\n  description?: ReactNode;\n  /** A ação que resolve (uma `ActionConfig` sem `id`): botão, ou link com `href`. */\n  action?: EmptyAction;\n  /**\n   * A forma (`EmptyLayout`): `block` (padrão), o quadro centralizado; `inline`,\n   * uma linha apagada no lugar da lista, com o título e a descrição em\n   * sequência, o ícone pequeno antes e a ação como link de texto. No\n   * `inline`, a moldura e o `headingLevel` não valem.\n   *\n   * @example\n   * <EmptyState layout=\"inline\" title=\"Nenhuma música neste álbum.\" />\n   */\n  layout?: EmptyLayout | undefined;\n  /**\n   * Moldura (`EmptyFrame`). Padrão: `none` dentro de um `Card` (quadro dentro\n   * de quadro não), `solid` fora; `dashed` só quando pedida (área de soltar).\n   */\n  frame?: EmptyFrame;\n  /**\n   * Nível do título (`h1`…`h6`), para ele entrar na navegação por títulos; a\n   * página 404 do app usa `1`. Sem ele, o título é um `div`.\n   */\n  headingLevel?: HeadingLevel;\n  /** Classes por parte (`emptyStateParts`); `content` é a faixa da ação e do conteúdo extra. */\n  classNames?: ClassNames<EmptyStatePart>;\n  /**\n   * Props das subpeças (`EmptyStateSlotProps`), somadas às do kit: o botão da\n   * ação (`action`: `variant`, `color`, `rounded`, `className`, `classNames`).\n   * Numa instância ou em todas, pela chave `EmptyState` do `KitDefaults`.\n   *\n   * @example\n   * <EmptyState title=\"Nenhum pedido\" action={novo} slotProps={{ action: { variant: \"tonal\" } }} />\n   */\n  slotProps?: SlotProps<EmptyStateSlotProps>;\n  /** Conteúdo extra abaixo da ação (um link de ajuda, um segundo botão). */\n  children?: ReactNode;\n}",
+  "types": [
+    "ClassNames",
+    "EmptyAction",
+    "EmptyFrame",
+    "EmptyLayout",
+    "EmptyStatePart",
+    "EmptyStateSlotProps",
+    "HeadingLevel",
+    "KitCommonProps",
+    "SlotProps"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "EmptyConfig"
+  ]
+}

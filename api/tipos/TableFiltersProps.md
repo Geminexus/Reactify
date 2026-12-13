@@ -7,7 +7,10 @@ import type { TableFiltersProps } from "@geminexus/reactify";
 ## Definição
 
 ```ts
-interface TableFiltersProps<V extends FieldValues> extends KitCommonProps {
+interface TableFiltersProps<V extends FieldValues>
+  extends
+    Omit<ComponentProps<"div">, "className" | "children" | "onChange" | "defaultValue">,
+    KitCommonProps {
   /** Os mesmos campos do `FormBuilder`; o `name` é a chave do filtro. */
   fields: readonly FilterFieldConfig<V>[];
   /**
@@ -66,7 +69,17 @@ interface TableFiltersProps<V extends FieldValues> extends KitCommonProps {
    * painel aplicados.
    */
   slots?: TableFiltersPanelSlots;
-  /** Classes da raiz: o cartão, ou a faixa dentro de um `Card` (margem, largura). */
+  /**
+   * Props das subpeças do kit (`TableFiltersSlotProps`): `card` (o cartão
+   * próprio), `dialog` (o painel), `chip` (as pílulas) e `clearButton`. Somam
+   * às da peça e vencem os padrões.
+   */
+  slotProps?: SlotProps<TableFiltersSlotProps>;
+  /**
+   * Classes da raiz: o cartão, ou a faixa dentro de um `Card` (margem,
+   * largura). As props nativas (`ref`, `id`, `data-*`, eventos) também vão
+   * para ela.
+   */
   className?: string;
   /**
    * Classes por parte (`tableFiltersParts`): `field` (a casa de cada campo
@@ -80,10 +93,14 @@ interface TableFiltersProps<V extends FieldValues> extends KitCommonProps {
 }
 ```
 
-Tipos do kit citados: [CardProps](https://geminexus.github.io/Reactify/api/tipos/CardProps.md), [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [FilterFieldConfig](https://geminexus.github.io/Reactify/api/tipos/FilterFieldConfig.md), [KitBreakpoint](https://geminexus.github.io/Reactify/api/tipos/KitBreakpoint.md), [KitCommonProps](https://geminexus.github.io/Reactify/api/tipos/KitCommonProps.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [TableFiltersPanelSlots](https://geminexus.github.io/Reactify/api/tipos/TableFiltersPanelSlots.md), [TableFiltersPart](https://geminexus.github.io/Reactify/api/tipos/TableFiltersPart.md).
+Tipos do kit citados: [CardProps](https://geminexus.github.io/Reactify/api/tipos/CardProps.md), [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [FilterFieldConfig](https://geminexus.github.io/Reactify/api/tipos/FilterFieldConfig.md), [KitBreakpoint](https://geminexus.github.io/Reactify/api/tipos/KitBreakpoint.md), [KitCommonProps](https://geminexus.github.io/Reactify/api/tipos/KitCommonProps.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md), [TableFiltersPanelSlots](https://geminexus.github.io/Reactify/api/tipos/TableFiltersPanelSlots.md), [TableFiltersPart](https://geminexus.github.io/Reactify/api/tipos/TableFiltersPart.md), [TableFiltersSlotProps](https://geminexus.github.io/Reactify/api/tipos/TableFiltersSlotProps.md).
 
 ## Usado em
 
 - [DataTable](https://geminexus.github.io/Reactify/api/DataTable.md): `filterOptions`
+
+## Citado pelos tipos
+
+[DataTableSlotProps](https://geminexus.github.io/Reactify/api/tipos/DataTableSlotProps.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/TableFiltersProps.json](https://geminexus.github.io/Reactify/api/types/TableFiltersProps.json).

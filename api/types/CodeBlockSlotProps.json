@@ -1,0 +1,18 @@
+{
+  "id": "CodeBlockSlotProps",
+  "name": "CodeBlockSlotProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "A subpeça do kit que o bloco desenha, para o `slotProps`.",
+  "definition": "interface CodeBlockSlotProps {\n  /**\n   * O botão de copiar: `variant` e `onClick` (roda antes de copiar, para o app\n   * registrar o uso). O `className` fica em `classNames.copy`.\n   */\n  copy: {\n    variant?: ComponentProps<typeof Button>[\"variant\"];\n    onClick?: ComponentProps<typeof Button>[\"onClick\"];\n  };\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "CodeBlock",
+      "members": [
+        "slotProps"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

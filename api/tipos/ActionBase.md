@@ -8,8 +8,25 @@ Tipo interno: o kit não o exporta. Aparece aqui porque um tipo público é feit
 interface ActionBase {
   /** Chave estável da ação na lista. */
   id: string;
-  /** Verbo do que acontece ("Duplicar", "Exportar"); é o nome acessível. */
-  label: string;
+  /**
+   * Verbo do que acontece ("Duplicar", "Exportar"): o texto do item ou do
+   * botão e o nome acessível. Aceita nó (`<>Exportar <Badge>novo</Badge></>`);
+   * nó que não é texto pede `textValue`, usado onde o kit precisa de texto.
+   */
+  label: ReactNode;
+  /**
+   * O texto do `label` quando ele é nó: o verbo padrão do botão de confirmar
+   * (`confirm` sem `confirmLabel`), a medida do recolher na `ActionBar` e a
+   * busca da `CommandPalette`. Com `label` em nó, é também o nome acessível do
+   * item e do botão: em `<>Exportar <Badge>novo</Badge></>` com `textValue:
+   * "Exportar"`, o leitor de tela diz só "Exportar" (o selo fica fora do
+   * nome). Sem ele, com `label` em nó, o kit avisa em dev onde precisa do
+   * texto e o nome sai do conteúdo. Com `label` em texto, não precisa.
+   *
+   * @example
+   * { id: "export", label: <>Exportar <Badge>novo</Badge></>, textValue: "Exportar", onSelect }
+   */
+  textValue?: string;
   /** Ícone (elemento de qualquer biblioteca). Ação destrutiva sem ícone recebe o de alerta. */
   icon?: ReactNode;
   /** `false` tira a ação da tela (sem permissão, sem sentido no contexto). */
@@ -27,7 +44,7 @@ interface ActionBase {
    * Pede confirmação antes do `onSelect` (o `confirm()` do kit): título,
    * descrição e o verbo do botão (`confirmLabel`, que sem valor é o `label`
    * da ação). O tom destrutivo vem do `destructive` da ação. Cancelar não
-   * roda nada. Só em ação sem `href`.
+   * roda nada. Só em ação sem `href` nem `dialog`.
    */
   confirm?: Omit<ConfirmOptions, "destructive" | "confirmLabel"> & { confirmLabel?: string };
   /**

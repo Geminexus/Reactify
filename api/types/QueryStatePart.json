@@ -4,7 +4,7 @@
   "kind": "type",
   "import": "@geminexus/reactify",
   "description": "",
-  "definition": "type QueryStatePart = \"title\" | \"description\" | \"action\" | \"icon\";",
+  "definition": "type QueryStatePart =\n  | \"title\"\n  | \"content\"\n  | \"action\"\n  | \"description\"\n  | \"icon\"\n  | \"state\"\n  | \"refreshing\";",
   "types": [],
   "usedIn": [
     {
@@ -14,5 +14,7 @@
       ]
     }
   ],
-  "usedByTypes": []
+  "usedByTypes": [
+    "QueryStateProps"
+  ]
 }

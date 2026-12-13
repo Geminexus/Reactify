@@ -19,6 +19,6 @@
     }
   ],
   "usedByTypes": [
-    "ConfirmationProps"
+    "ConfirmationOwnProps"
   ]
 }

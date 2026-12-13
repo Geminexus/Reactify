@@ -10,8 +10,8 @@ import type { KitTone } from "@geminexus/reactify";
 type KitTone =
   | "progress"
   | "success"
-  | "primary"
   | "destructive"
+  | "primary"
   | "neutral"
   | "info"
   | "warning"

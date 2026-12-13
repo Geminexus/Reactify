@@ -1,0 +1,24 @@
+{
+  "id": "PageDivider",
+  "name": "PageDivider",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "O fio sob o cabeçalho `plain` da Page: `line` ou `none` (como o `divider` da `List`).",
+  "definition": "type PageDivider = \"none\" | \"line\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Page",
+      "members": [
+        "divider"
+      ]
+    },
+    {
+      "path": "PageHeader",
+      "members": [
+        "divider"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

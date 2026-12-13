@@ -1,13 +1,19 @@
 {
   "name": "CheckboxField",
-  "description": "Sim ou não com caixa de seleção, fora do `FormBuilder`. O valor é `boolean`; controlado com `value`, não controlado com `defaultValue`. Com `options`, vira um grupo de caixas e o valor é a lista dos `value` marcados (`[]` sem marca).",
+  "description": "Sim ou não com caixa de seleção, fora do `FormBuilder`. O valor é `boolean`; controlado com `value`, não controlado com `defaultValue`. Com `options`, vira um grupo de caixas e o valor é a lista dos `value` marcados (`[]` sem marca), com o tipo das `options` no `onChange`.",
   "import": "@geminexus/reactify",
   "props": [
     {
-      "name": "label",
-      "type": "ReactNode",
-      "description": "Rótulo do campo; aceita componente (ícone, ênfase, link). Continua ligado\nao controle: o nome acessível é o texto que ele renderiza.",
-      "required": true
+      "name": "id",
+      "type": "string",
+      "description": "`id` do controle; sem ele, um gerado (`useId`).",
+      "required": false
+    },
+    {
+      "name": "defaultValue",
+      "type": "V[] | null",
+      "description": "Valor inicial do modo não controlado; `null` e `undefined` valem como vazio.",
+      "required": false
     },
     {
       "name": "className",
@@ -16,57 +22,33 @@
       "required": false
     },
     {
+      "name": "selectAll",
+      "type": "ReactNode",
+      "description": "Em grupo (com `options`), a caixa mestre antes das opções: marca ou\ndesmarca todas as que se escolhem, fica mista (`aria-checked=\"mixed\"`)\ncom parte marcada e mostra a contagem das que se escolhem (\"3/5\"; as\ndesabilitadas não entram). `true` usa o texto do\nkit (`messages.selectAllOptions`); um nó é o rótulo. Sem efeito sem\n`options`.\n@example selectAll: \"Todas as permissões\"",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "Partial<Record<\"prefix\" | \"option\" | \"control\" | \"optionLabel\" | \"optionDescription\" | \"selectAll\" | \"counter\" | \"label\" | \"hint\" | \"box\" | \"suffix\" | \"error\", string>>",
+      "description": "Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões)\ne as próprias do tipo (`selectFieldParts` e afins, com a chave do campo).\nSomam às do kit e às dos padrões; no conflito, vence a da config.",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "description": "Rótulo do campo; aceita componente (ícone, ênfase, link). Continua ligado\nao controle: o nome acessível é o texto que ele renderiza.",
+      "required": true
+    },
+    {
       "name": "ref",
       "type": "Ref<HTMLElement>",
       "description": "Chega ao controle: o foco no primeiro erro (`Controller`) usa.",
       "required": false
     },
     {
-      "name": "defaultValue",
-      "type": "boolean | V[] | null",
-      "description": "Valor inicial do modo não controlado; `null` e `undefined` valem como vazio.",
-      "required": false
-    },
-    {
-      "name": "id",
-      "type": "string",
-      "description": "`id` do controle; sem ele, um gerado (`useId`).",
-      "required": false
-    },
-    {
       "name": "hint",
       "type": "ReactNode",
       "description": "Texto de apoio sob o campo; entra na descrição acessível do controle.",
-      "required": false
-    },
-    {
-      "name": "error",
-      "type": "string | readonly string[]",
-      "description": "Erro à vista; `\"\"` e `[]` contam como sem erro. Com lista, o primeiro aparece e os demais vão ao selo \"+N\".",
-      "required": false
-    },
-    {
-      "name": "inline",
-      "type": "boolean",
-      "description": "Em grupo (com `options`), as opções em linha a partir de `md`; no\ncelular seguem em coluna. Sem efeito sem `options`.",
-      "required": false
-    },
-    {
-      "name": "readonly",
-      "type": "boolean",
-      "description": "",
-      "required": false
-    },
-    {
-      "name": "name",
-      "type": "string",
-      "description": "`name` do controle; sem ele, o `id`.",
-      "required": false
-    },
-    {
-      "name": "classNames",
-      "type": "Partial<Record<\"counter\" | \"option\" | \"control\" | \"label\" | \"prefix\" | \"hint\" | \"box\" | \"suffix\" | \"error\", string>>",
-      "description": "Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões)\ne as próprias do tipo (`selectFieldParts` e afins, com a chave do campo).\nSomam às do kit e às dos padrões; no conflito, vence a da config.",
       "required": false
     },
     {
@@ -78,20 +60,32 @@
       "responsive": true
     },
     {
+      "name": "inline",
+      "type": "boolean",
+      "description": "Em grupo (com `options`), as opções em linha a partir de `md`; no\ncelular seguem em coluna. Sem efeito sem `options`.",
+      "required": false
+    },
+    {
+      "name": "error",
+      "type": "string | readonly string[]",
+      "description": "Erro à vista; `\"\"` e `[]` contam como sem erro. Com lista, o primeiro aparece e os demais vão ao selo \"+N\".",
+      "required": false
+    },
+    {
+      "name": "value",
+      "type": "V[] | null",
+      "description": "Valor controlado. A presença da prop decide o modo; `null` e `undefined` valem como vazio.",
+      "required": false
+    },
+    {
       "name": "disabled",
       "type": "boolean",
       "description": "",
       "required": false
     },
     {
-      "name": "value",
-      "type": "boolean | V[] | null",
-      "description": "Valor controlado. A presença da prop decide o modo; `null` e `undefined` valem como vazio.",
-      "required": false
-    },
-    {
-      "name": "placeholder",
-      "type": "string",
+      "name": "readonly",
+      "type": "boolean",
       "description": "",
       "required": false
     },
@@ -102,8 +96,35 @@
       "required": false
     },
     {
-      "name": "options",
-      "type": "FieldOptions<T>",
+      "name": "name",
+      "type": "string",
+      "description": "`name` do controle; sem ele, o `id`.",
+      "required": false
+    },
+    {
+      "name": "slotProps",
+      "type": "SlotProps<FieldSlotProps>",
+      "resolvedType": "{ popover?: Partial<Pick<PopoverProps, \"className\" | \"classNames\" | \"side\" | \"align\">> | undefined; }",
+      "description": "Props das subpeças do kit que o campo desenha (`FieldSlotProps`; no\n`autocomplete`, `AutocompleteFieldSlotProps`). Somam às do kit; no\nconflito, vence a da config.\n@example slotProps: { popover: { align: \"start\" } }",
+      "required": false
+    },
+    {
+      "name": "width",
+      "type": "Responsive<string>",
+      "resolvedType": "string | Partial<Record<\"mobile\" | KitBreakpointName, string>>",
+      "description": "Largura do campo (rótulo, moldura, ajuda e erro): `\"full\"` (padrão, a\nlinha toda), `\"auto\"` (o tamanho natural do controle, para uma fileira\nou barra), um token de espaço (`\"64\"`, 64 × `--spacing`) ou um valor CSS\n(`\"16rem\"`, `\"40%\"`, `\"var(--busca)\"`). Por breakpoint\n(`{ base: \"full\", md: \"auto\" }`), no escopo em vigor (tela ou\ncontêiner); abaixo do primeiro breakpoint dado, a linha toda. No\n`FormBuilder`, a largura é a do `colSpan`.\n@example <SelectField label=\"Ver como\" labelPlacement=\"inline\" width=\"auto\" options={papeis} />",
+      "required": false
+    },
+    {
+      "name": "labelPlacement",
+      "type": "Responsive<FieldLabelPlacement>",
+      "resolvedType": "FieldLabelPlacement | Partial<Record<\"mobile\" | KitBreakpointName, FieldLabelPlacement>>",
+      "description": "Onde fica o rótulo: `top` (padrão) acima do controle; `hidden` só para o\nleitor de tela (a busca em pílula, o campo de uma barra), e o controle\nsegue com o nome; `inline` ao lado do controle, na mesma linha (barra de\nfiltros). A ajuda e o erro seguem embaixo. Por breakpoint\n(`{ base: \"hidden\", md: \"inline\" }`), resolvido por CSS no escopo em vigor\n(tela ou contêiner); o `data-label-placement` leva o valor do `base`.\nPadrão do app pela chave `Field` do `KitDefaults`.\n@example <SearchField label=\"Buscar músicas\" labelPlacement=\"hidden\" />",
+      "required": false
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
       "description": "",
       "required": false
     },
@@ -118,6 +139,18 @@
       "type": "string | number | symbol | ((item: T) => FieldOptionValue)",
       "description": "",
       "required": false
+    },
+    {
+      "name": "options",
+      "type": "readonly (FieldOption<unknown> & { value: V; })[] | readonly V[] | FieldOptions<T>",
+      "description": "",
+      "required": true
+    },
+    {
+      "name": "renderItem",
+      "type": "FieldOptionRender<T>",
+      "description": "Desenha o texto ao lado da caixa de cada opção; `option.item` é o objeto da API.",
+      "required": false
     }
   ],
   "events": [
@@ -128,7 +161,7 @@
     },
     {
       "name": "onChange",
-      "type": "((value: boolean) => void) | ((value: V[]) => void)",
+      "type": "(value: V[]) => void",
       "description": "Chamado a cada mudança, com o valor novo (nos dois modos). Nos campos\nque podem esvaziar (número, moeda, escolha), limpar entrega `undefined`,\ncomo o `FormBuilder` e o `.optional()` do schema esperam."
     }
   ],
@@ -136,9 +169,12 @@
   "parts": [
     "control",
     "option",
+    "optionLabel",
+    "optionDescription",
+    "selectAll",
+    "prefix",
     "counter",
     "label",
-    "prefix",
     "hint",
     "box",
     "suffix",
@@ -162,12 +198,46 @@
       "part": "box",
       "attr": "data-readonly",
       "when": "Campo somente leitura (`readonly`)."
+    },
+    {
+      "part": "box",
+      "attr": "data-variant",
+      "values": [
+        "outlined",
+        "filled",
+        "tonal",
+        "solo",
+        "underlined"
+      ],
+      "when": "O estilo da moldura em vigor (`variant`, da config ou dos padrões)."
+    },
+    {
+      "part": "root",
+      "attr": "data-label-placement",
+      "values": [
+        "hidden",
+        "inline"
+      ],
+      "when": "O rótulo fora do lugar de sempre no `base` (`labelPlacement`); ausente no `top`."
+    },
+    {
+      "part": "counter",
+      "attr": "data-over",
+      "when": "O texto passou do limite do `counter` (número)."
     }
   ],
-  "inherits": [],
+  "inherits": [
+    "react"
+  ],
   "types": [
+    "FieldLabelPlacement",
+    "FieldOption",
+    "FieldOptionRender",
     "FieldOptionValue",
     "FieldOptions",
-    "HideValue"
+    "FieldSlotProps",
+    "HideValue",
+    "Responsive",
+    "SlotProps"
   ]
 }

@@ -1,0 +1,20 @@
+{
+  "id": "AvatarGroupSlots",
+  "name": "AvatarGroupSlots",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As partes do AvatarGroup que aceitam conteúdo em `slots`.",
+  "definition": "interface AvatarGroupSlots {\n  more: AvatarGroupMoreVars;\n}",
+  "types": [
+    "AvatarGroupMoreVars"
+  ],
+  "usedIn": [
+    {
+      "path": "AvatarGroup",
+      "members": [
+        "slots"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

@@ -1,24 +1,12 @@
 {
   "name": "RadioField",
-  "description": "Uma opção com todas à vista, fora do `FormBuilder`. O valor é o `value` da opção, com o tipo original (`null` sem escolha); controlado com `value`, não controlado com `defaultValue`.",
+  "description": "Uma opção com todas à vista, fora do `FormBuilder`. O valor é o `value` da opção, com o tipo original (`null` sem escolha); controlado com `value`, não controlado com `defaultValue`.\n\nCom `layout=\"cards\"` (também no `KitDefaults`, chave `RadioField`), cada\nopção é um cartão: o rótulo como título, a `description` como linha de\napoio e o botão no fim (`indicatorPlacement=\"start\"` o põe no começo; só\nexiste nos cartões). Teclado e leitor de tela seguem iguais.",
   "import": "@geminexus/reactify",
   "props": [
     {
-      "name": "label",
-      "type": "ReactNode",
-      "description": "Rótulo do campo; aceita componente (ícone, ênfase, link). Continua ligado\nao controle: o nome acessível é o texto que ele renderiza.",
-      "required": true
-    },
-    {
-      "name": "className",
+      "name": "id",
       "type": "string",
-      "description": "Classes da raiz do campo.",
-      "required": false
-    },
-    {
-      "name": "ref",
-      "type": "Ref<HTMLElement>",
-      "description": "Chega ao controle: o foco no primeiro erro (`Controller`) usa.",
+      "description": "`id` do controle; sem ele, um gerado (`useId`).",
       "required": false
     },
     {
@@ -28,45 +16,33 @@
       "required": false
     },
     {
-      "name": "id",
+      "name": "className",
       "type": "string",
-      "description": "`id` do controle; sem ele, um gerado (`useId`).",
+      "description": "Classes da raiz do campo.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "Partial<Record<\"prefix\" | \"option\" | \"control\" | \"optionLabel\" | \"optionDescription\" | \"counter\" | \"label\" | \"hint\" | \"box\" | \"suffix\" | \"error\", string>>",
+      "description": "Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões)\ne as próprias do tipo (`selectFieldParts` e afins, com a chave do campo).\nSomam às do kit e às dos padrões; no conflito, vence a da config.",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "description": "Rótulo do campo; aceita componente (ícone, ênfase, link). Continua ligado\nao controle: o nome acessível é o texto que ele renderiza.",
+      "required": true
+    },
+    {
+      "name": "ref",
+      "type": "Ref<HTMLElement>",
+      "description": "Chega ao controle: o foco no primeiro erro (`Controller`) usa.",
       "required": false
     },
     {
       "name": "hint",
       "type": "ReactNode",
       "description": "Texto de apoio sob o campo; entra na descrição acessível do controle.",
-      "required": false
-    },
-    {
-      "name": "error",
-      "type": "string | readonly string[]",
-      "description": "Erro à vista; `\"\"` e `[]` contam como sem erro. Com lista, o primeiro aparece e os demais vão ao selo \"+N\".",
-      "required": false
-    },
-    {
-      "name": "inline",
-      "type": "boolean",
-      "description": "As opções em linha a partir de `md`; no celular seguem em coluna.",
-      "required": false
-    },
-    {
-      "name": "readonly",
-      "type": "boolean",
-      "description": "",
-      "required": false
-    },
-    {
-      "name": "name",
-      "type": "string",
-      "description": "`name` do controle; sem ele, o `id`.",
-      "required": false
-    },
-    {
-      "name": "classNames",
-      "type": "Partial<Record<\"counter\" | \"option\" | \"control\" | \"label\" | \"prefix\" | \"hint\" | \"box\" | \"suffix\" | \"error\", string>>",
-      "description": "Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões)\ne as próprias do tipo (`selectFieldParts` e afins, com a chave do campo).\nSomam às do kit e às dos padrões; no conflito, vence a da config.",
       "required": false
     },
     {
@@ -78,9 +54,15 @@
       "responsive": true
     },
     {
-      "name": "disabled",
+      "name": "inline",
       "type": "boolean",
-      "description": "",
+      "description": "As opções em linha a partir de `md`; no celular seguem em coluna.",
+      "required": false
+    },
+    {
+      "name": "error",
+      "type": "string | readonly string[]",
+      "description": "Erro à vista; `\"\"` e `[]` contam como sem erro. Com lista, o primeiro aparece e os demais vão ao selo \"+N\".",
       "required": false
     },
     {
@@ -90,8 +72,14 @@
       "required": false
     },
     {
-      "name": "placeholder",
-      "type": "string",
+      "name": "disabled",
+      "type": "boolean",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "readonly",
+      "type": "boolean",
       "description": "",
       "required": false
     },
@@ -99,6 +87,52 @@
       "name": "required",
       "type": "boolean",
       "description": "Liga o `aria-required` e a marca do rótulo; não valida nada sozinho.",
+      "required": false
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "description": "`name` do controle; sem ele, o `id`.",
+      "required": false
+    },
+    {
+      "name": "slotProps",
+      "type": "SlotProps<FieldSlotProps>",
+      "resolvedType": "{ popover?: Partial<Pick<PopoverProps, \"className\" | \"classNames\" | \"side\" | \"align\">> | undefined; }",
+      "description": "Props das subpeças do kit que o campo desenha (`FieldSlotProps`; no\n`autocomplete`, `AutocompleteFieldSlotProps`). Somam às do kit; no\nconflito, vence a da config.\n@example slotProps: { popover: { align: \"start\" } }",
+      "required": false
+    },
+    {
+      "name": "width",
+      "type": "Responsive<string>",
+      "resolvedType": "string | Partial<Record<\"mobile\" | KitBreakpointName, string>>",
+      "description": "Largura do campo (rótulo, moldura, ajuda e erro): `\"full\"` (padrão, a\nlinha toda), `\"auto\"` (o tamanho natural do controle, para uma fileira\nou barra), um token de espaço (`\"64\"`, 64 × `--spacing`) ou um valor CSS\n(`\"16rem\"`, `\"40%\"`, `\"var(--busca)\"`). Por breakpoint\n(`{ base: \"full\", md: \"auto\" }`), no escopo em vigor (tela ou\ncontêiner); abaixo do primeiro breakpoint dado, a linha toda. No\n`FormBuilder`, a largura é a do `colSpan`.\n@example <SelectField label=\"Ver como\" labelPlacement=\"inline\" width=\"auto\" options={papeis} />",
+      "required": false
+    },
+    {
+      "name": "labelPlacement",
+      "type": "Responsive<FieldLabelPlacement>",
+      "resolvedType": "FieldLabelPlacement | Partial<Record<\"mobile\" | KitBreakpointName, FieldLabelPlacement>>",
+      "description": "Onde fica o rótulo: `top` (padrão) acima do controle; `hidden` só para o\nleitor de tela (a busca em pílula, o campo de uma barra), e o controle\nsegue com o nome; `inline` ao lado do controle, na mesma linha (barra de\nfiltros). A ajuda e o erro seguem embaixo. Por breakpoint\n(`{ base: \"hidden\", md: \"inline\" }`), resolvido por CSS no escopo em vigor\n(tela ou contêiner); o `data-label-placement` leva o valor do `base`.\nPadrão do app pela chave `Field` do `KitDefaults`.\n@example <SearchField label=\"Buscar músicas\" labelPlacement=\"hidden\" />",
+      "required": false
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "layout",
+      "type": "\"list\" | \"cards\"",
+      "description": "A linha com o botão antes do texto (padrão).",
+      "required": false
+    },
+    {
+      "name": "indicatorPlacement",
+      "type": "RadioIndicatorPlacement",
+      "resolvedType": "\"start\" | \"end\"",
+      "description": "O lado do botão no cartão: `end` (padrão, no fim) ou `start` (no\ncomeço). Lógicos: no RTL, `end` fica à esquerda. Sai em\n`data-indicator-placement` na raiz.\n@example layout: \"cards\", indicatorPlacement: \"start\"",
       "required": false
     },
     {
@@ -118,6 +152,12 @@
       "type": "FieldOptions<T>",
       "description": "",
       "required": true
+    },
+    {
+      "name": "renderItem",
+      "type": "FieldOptionRender<T>",
+      "description": "Desenha o texto ao lado do botão de cada opção; `option.item` é o objeto da API.",
+      "required": false
     }
   ],
   "events": [
@@ -135,10 +175,12 @@
   "slots": [],
   "parts": [
     "option",
-    "counter",
     "control",
-    "label",
+    "optionLabel",
+    "optionDescription",
     "prefix",
+    "counter",
+    "label",
     "hint",
     "box",
     "suffix",
@@ -147,28 +189,41 @@
   "states": [
     {
       "part": "root",
-      "attr": "data-invalid",
-      "when": "Campo com erro à vista."
-    },
-    {
-      "part": [
-        "root",
-        "box"
+      "attr": "data-layout",
+      "values": [
+        "list",
+        "cards"
       ],
-      "attr": "data-disabled",
-      "when": "Campo desabilitado (`disabled`)."
+      "when": "A forma das opções (`layout`)."
     },
     {
-      "part": "box",
-      "attr": "data-readonly",
-      "when": "Campo somente leitura (`readonly`)."
+      "part": "root",
+      "attr": "data-indicator-placement",
+      "values": [
+        "start",
+        "end"
+      ],
+      "when": "O lado do botão no cartão (`indicatorPlacement`); só com `layout=\"cards\"`."
+    },
+    {
+      "part": "option",
+      "attr": "data-checked",
+      "when": "A opção é a escolhida."
     }
   ],
-  "inherits": [],
+  "inherits": [
+    "react"
+  ],
   "types": [
     "ChangeValue",
+    "FieldLabelPlacement",
+    "FieldOptionRender",
     "FieldOptionValue",
     "FieldOptions",
-    "HideValue"
+    "FieldSlotProps",
+    "HideValue",
+    "RadioIndicatorPlacement",
+    "Responsive",
+    "SlotProps"
   ]
 }

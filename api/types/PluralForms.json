@@ -1,0 +1,18 @@
+{
+  "id": "PluralForms",
+  "name": "PluralForms",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "As formas de uma mensagem com contagem. `#` vira a contagem formatada no\nlocale (`formatCount`). A chave numérica (`0`, `1`) casa a contagem exata\ne vence a categoria do idioma; sem ela, vale a categoria do\n`Intl.PluralRules`, e `other` é o fallback.\nTodo `#` vira a contagem; não há `#` literal.",
+  "definition": "type PluralForms = {\n  other: string;\n  zero?: string;\n  one?: string;\n  two?: string;\n  few?: string;\n  many?: string;\n  [count: number]: string;\n};",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Metric",
+      "members": [
+        "label"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

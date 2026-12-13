@@ -1,0 +1,6 @@
+var e={id:`SearchItemState`,name:`SearchItemState`,kind:`interface`,import:`@geminexus/reactify`,description:"O que o `renderItem` do `search` recebe além do item.",definition:`interface SearchItemState {
+  /** Destacado (seta ou ponteiro): Enter o escolhe. */
+  highlighted: boolean;
+  /** O texto que gerou as sugestões (o último \`onQueryChange\`). */
+  query: string;
+}`,types:[],usedIn:[{path:`SearchField`,members:[`renderItem`]}],usedByTypes:[`FieldConfig`],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`SearchItemState`,light:`#702C00`,dark:`#FFA657`},{text:` {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** Destacado (seta ou ponteiro): Enter o escolhe. */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`highlighted`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:"/** O texto que gerou as sugestões (o último `onQueryChange`). */",light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`query`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`string`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

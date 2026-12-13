@@ -1,0 +1,26 @@
+{
+  "id": "PageHeaderSlotVars",
+  "name": "PageHeaderSlotVars",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O que o slot `header` recebe: as partes do cabeçalho e o padrão.",
+  "definition": "interface PageHeaderSlotVars {\n  /** O cabeçalho padrão do kit, para envolver ou reaproveitar. */\n  renderDefault: () => ReactNode;\n  title?: ReactNode;\n  description?: ReactNode;\n  /** A linha de identificação (`meta`): o código e o carimbo. */\n  meta?: ReactNode;\n  /** O ícone da placa ao lado do título (`icon`). */\n  icon?: ReactNode;\n  /**\n   * A trilha que vai dentro do cabeçalho (`breadcrumbsPlacement=\"bottom\"`).\n   * Com `top`, a trilha fica acima do cabeçalho, fora do slot, e aqui vem\n   * `undefined`.\n   */\n  breadcrumbs?: ReactNode;\n  /** As ações já resolvidas (a barra do kit ou o `slots.actions`); `null` sem ações. */\n  renderActions: () => ReactNode;\n  /** Se o cabeçalho está preso no topo agora (com `stickyHeader`). */\n  stuck: boolean;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Page",
+      "members": [
+        "slots",
+        "slots.header"
+      ]
+    },
+    {
+      "path": "PageHeader",
+      "members": [
+        "slots",
+        "slots.header"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

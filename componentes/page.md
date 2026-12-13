@@ -16,16 +16,19 @@ import { Page, PageHeader } from "@geminexus/reactify";
 | --- | --- | --- | --- |
 | `breadcrumbs` | `ReactNode` | — | Trilha até a página (o `Breadcrumbs` do kit): acima do cabeçalho ou, com `breadcrumbsPlacement="bottom"`, dentro dele. |
 | `title` | `ReactNode` | — | Nome da página ou do recurso aberto; título longo quebra em vez de estourar. Sem título (nem descrição, meta, ícone, ações e trilha embaixo), a página não tem cabeçalho. |
-| `actionsPlacement` | `"title" \| "below"` | `"title"` | Onde ficam as ações: ao lado do título ou abaixo da descrição, à direita. |
+| `actionsPlacement` | `"title" \| "below"` | `"title"` | Onde ficam as ações: ao lado do título ou abaixo da descrição, à direita. Ao lado do título (a partir de `sm`), a barra não recolhe pela largura (`overflowBelow: false`, que o `slotProps.actionBar` troca): a caixa dela mede o conteúdo. Esse `false` vem na instância da barra e vence o `KitDefaults.ActionBar.overflowBelow`; para mudá-lo, use o `slotProps.actionBar` (ou `KitDefaults.Page.slotProps`). No celular, ela ocupa a linha e recolhe como sempre. |
 | `breadcrumbsPlacement` | `"top" \| "bottom"` | `"top"` | Onde fica a trilha: acima do cabeçalho ou dentro dele, depois de um separador. |
 | `headerVariant` | `"plain" \| "surface"` | — | Aparência do cabeçalho: solto com um fio, ou numa superfície de cartão. |
+| `divider` | `PageDivider` | `"line"` | O fio sob o cabeçalho `plain`: `line` (padrão) ou `none`, quando o espaço já separa o cabeçalho do conteúdo. O `surface` tem a borda do cartão e não lê esta prop. Aceita padrão pelo `KitDefaults` (chave `Page`). @example <KitDefaults value={{ Page: { divider: "none" } }}>…</KitDefaults> |
 | `header` | `"plain" \| "surface"` | — | @deprecated use `headerVariant`. |
-| `width` | `ContainerWidth` | `"full"` | Largura do conteúdo: toda, até `max-w-6xl` ou até `max-w-3xl`, centrado. O limite vale para o conteúdo; as calhas da Page (`px-4 md:px-8`) ficam fora dele: a Page inteira fica até 64px mais larga que o limite no desktop. |
-| `stickyHeader` | `boolean` | `false` | Cabeçalho preso ao topo do contêiner que rola (o `main` do `AppShell`). No `headerVariant="plain"`, o fundo preso sangra até as calhas (os mesmos `px-4 md:px-8` da `Page`: um `className` que mude esse `px` muda também o `classNames.header`) e tem respiro no topo. Com a `saveBar` em `placement="top"`, a barra fica por cima do cabeçalho. |
+| `width` | `ContainerWidth` | `"full"` | Largura do conteúdo: toda, até `max-w-6xl` ou até `max-w-3xl`, centrado. O limite vale para o conteúdo; as calhas da Page (`--page-gutter`: 16px, 32px a partir de `md`) ficam fora dele: a Page inteira fica até 64px mais larga que o limite no desktop. |
+| `stickyHeader` | `boolean` | `false` | Cabeçalho preso ao topo do contêiner que rola (o `main` do `AppShell`). No `headerVariant="plain"`, o fundo preso sangra até as calhas (`--page-gutter`, as mesmas da `Page`): um `className` que mude o `px` muda também o `classNames.header`) e tem respiro no topo. Com a `saveBar` em `placement="top"`, a barra fica por cima do cabeçalho. |
 | `classNames` | `ClassNames<PagePart>` | — | Classes por parte (`pageParts`); somam às do kit. |
-| `slots` | `Slots<{ title: { title: ReactNode; }; description: { description: ReactNode; }; actions: { renderActions: () => ReactNode; }; }>` | — | Conteúdo das partes: `title` e `description` recebem o texto e o padrão (`renderDefault`); `actions` recebe `renderActions`. |
+| `slots` | `Slots<{ title: { title: ReactNode; }; description: { description: ReactNode; }; actions: { renderActions: () => ReactNode; }; header: PageHeaderSlotVars; }>` | — | Conteúdo das partes: `title` e `description` recebem o texto e o padrão (`renderDefault`); `actions` recebe `renderActions`. `header` troca o conteúdo do cabeçalho inteiro (`PageHeaderSlotVars`) e o kit mantém o `<header>` em volta: preso com `stickyHeader`, a altura em `--page-header-height`, o lugar da `saveBar`, a sangria até as calhas e a aparência do `headerVariant` (troque-a por `classNames.header`). Vale mesmo sem `title`: um nó ou uma função montam o cabeçalho (a função que devolve `null` deixa o `<header>` vazio, com o fio); `null` ou `false` não montam nada. Os slots `title`, `description` e `actions` seguem valendo dentro do `renderDefault`. @example slots={{ header: ({ title, renderActions, stuck }) => ( <div className="flex items-center gap-3"> <h1 className={stuck ? "text-ui" : "text-heading"}>{title}</h1> {renderActions()} </div> ) }} |
+| `slotProps` | `SlotProps<PageSlotProps>` | — | Props das subpeças do kit (`PageSlotProps`): `actionBar`, a barra de ações do cabeçalho. Aceita padrão pelo `KitDefaults` (chave `Page`); a instância vence. @example <Page title="Pedidos" actions={actions} slotProps={{ actionBar: { overflowBelow: false } }} /> |
 | `meta` | `ReactNode` | — | Linha de identificação ao lado do título: o código curto do registro ("Nº 4F2A9C", em mono tabular) e o carimbo de estado. A tela monta; o kit só reserva o lugar. |
 | `description` | `ReactNode` | — | Uma frase sobre a página, sob o título; quebra linha, sem corte. |
+| `headingLevel` | `HeadingLevel` | — | Nível do título (`h1`…`h6`). Sem ele, `h1`; passe outro quando a página vive dentro de um painel ou de um detalhe, abaixo de outro título. O `h1` usa o papel `display` (o cartaz da tela, acima do `h2` das seções; o tamanho sai do token `--text-display`); os outros níveis, o `heading`. |
 | `icon` | `ReactNode` | — | Ícone numa placa à esquerda do título. Decorativo. |
 | `actions` | `ReadonlyArray<ActionConfig>` | — | Ações da página, na `ActionBar` do cabeçalho. |
 | `primaryAction` | `ActionConfig` | — | A ação principal da página, sempre à vista no fim da barra. |
@@ -47,10 +50,15 @@ Sem eventos próprios.
 - `slots.title`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode> \| SlotRender<{ title: ReactNode; }>`
 - `slots.description`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode> \| SlotRender<{ description: ReactNode; }>`
 - `slots.actions`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode> \| (SlotRender<{ renderActions: () => ReactNode; }>)`
+- `slots.header`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode> \| SlotRender<PageHeaderSlotVars>`
 
 #### Partes
 
+- `className`
+  - `data-width` (`"full" | "contained" | "narrow"`): A largura do conteúdo (`width`).
 - `classNames.header`
+  - `data-header-variant` (`"plain" | "surface"`): A aparência do cabeçalho (`headerVariant`).
+  - `data-stuck`: Com `stickyHeader`, o cabeçalho está preso no topo agora (o conteúdo rolou por baixo dele).
 - `classNames.breadcrumbs`
 - `classNames.icon`
 - `classNames.title`
@@ -61,7 +69,7 @@ Sem eventos próprios.
 - `classNames.tabs`
 - `classNames.content`
 
-Tipos do kit citados: [ActionConfig](https://geminexus.github.io/Reactify/api/tipos/ActionConfig.md), [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [ContainerWidth](https://geminexus.github.io/Reactify/api/tipos/ContainerWidth.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [PageAlert](https://geminexus.github.io/Reactify/api/tipos/PageAlert.md), [PagePart](https://geminexus.github.io/Reactify/api/tipos/PagePart.md), [PageSaveBarProps](https://geminexus.github.io/Reactify/api/tipos/PageSaveBarProps.md), [SlotRender](https://geminexus.github.io/Reactify/api/tipos/SlotRender.md), [Slots](https://geminexus.github.io/Reactify/api/tipos/Slots.md), [TabsProps](https://geminexus.github.io/Reactify/api/tipos/TabsProps.md).
+Tipos do kit citados: [ActionConfig](https://geminexus.github.io/Reactify/api/tipos/ActionConfig.md), [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [ContainerWidth](https://geminexus.github.io/Reactify/api/tipos/ContainerWidth.md), [HeadingLevel](https://geminexus.github.io/Reactify/api/tipos/HeadingLevel.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [PageAlert](https://geminexus.github.io/Reactify/api/tipos/PageAlert.md), [PageDivider](https://geminexus.github.io/Reactify/api/tipos/PageDivider.md), [PageHeaderSlotVars](https://geminexus.github.io/Reactify/api/tipos/PageHeaderSlotVars.md), [PagePart](https://geminexus.github.io/Reactify/api/tipos/PagePart.md), [PageSaveBarProps](https://geminexus.github.io/Reactify/api/tipos/PageSaveBarProps.md), [PageSlotProps](https://geminexus.github.io/Reactify/api/tipos/PageSlotProps.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md), [SlotRender](https://geminexus.github.io/Reactify/api/tipos/SlotRender.md), [Slots](https://geminexus.github.io/Reactify/api/tipos/Slots.md), [TabsProps](https://geminexus.github.io/Reactify/api/tipos/TabsProps.md).
 
 ### PageHeader
 
@@ -69,17 +77,20 @@ Tipos do kit citados: [ActionConfig](https://geminexus.github.io/Reactify/api/ti
 
 | Nome | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
-| `meta` | `ReactNode` | — | Linha de identificação ao lado do título: o código curto do registro ("Nº 4F2A9C", em mono tabular) e o carimbo de estado. A tela monta; o kit só reserva o lugar. |
 | `title` | `ReactNode` | — | Nome da página ou do recurso aberto; título longo quebra em vez de estourar. Sem título (nem descrição, meta, ícone, ações e trilha embaixo), a página não tem cabeçalho. |
-| `slots` | `Slots<{ title: { title: ReactNode; }; description: { description: ReactNode; }; actions: { renderActions: () => ReactNode; }; }>` | — | Conteúdo das partes: `title` e `description` recebem o texto e o padrão (`renderDefault`); `actions` recebe `renderActions`. |
-| `actions` | `ReadonlyArray<ActionConfig>` | — | Ações da página, na `ActionBar` do cabeçalho. |
 | `classNames` | `ClassNames<PagePart>` | — | Classes por parte (`pageParts`); somam às do kit. |
+| `meta` | `ReactNode` | — | Linha de identificação ao lado do título: o código curto do registro ("Nº 4F2A9C", em mono tabular) e o carimbo de estado. A tela monta; o kit só reserva o lugar. |
+| `slots` | `Slots<{ title: { title: ReactNode; }; description: { description: ReactNode; }; actions: { renderActions: () => ReactNode; }; header: PageHeaderSlotVars; }>` | — | Conteúdo das partes: `title` e `description` recebem o texto e o padrão (`renderDefault`); `actions` recebe `renderActions`. `header` troca o conteúdo do cabeçalho inteiro (`PageHeaderSlotVars`) e o kit mantém o `<header>` em volta: preso com `stickyHeader`, a altura em `--page-header-height`, o lugar da `saveBar`, a sangria até as calhas e a aparência do `headerVariant` (troque-a por `classNames.header`). Vale mesmo sem `title`: um nó ou uma função montam o cabeçalho (a função que devolve `null` deixa o `<header>` vazio, com o fio); `null` ou `false` não montam nada. Os slots `title`, `description` e `actions` seguem valendo dentro do `renderDefault`. @example slots={{ header: ({ title, renderActions, stuck }) => ( <div className="flex items-center gap-3"> <h1 className={stuck ? "text-ui" : "text-heading"}>{title}</h1> {renderActions()} </div> ) }} |
+| `actions` | `ReadonlyArray<ActionConfig>` | — | Ações da página, na `ActionBar` do cabeçalho. |
+| `headingLevel` | `HeadingLevel` | — | Nível do título (`h1`…`h6`). Sem ele, `h1`; passe outro quando a página vive dentro de um painel ou de um detalhe, abaixo de outro título. O `h1` usa o papel `display` (o cartaz da tela, acima do `h2` das seções; o tamanho sai do token `--text-display`); os outros níveis, o `heading`. |
+| `slotProps` | `SlotProps<PageSlotProps>` | — | Props das subpeças do kit (`PageSlotProps`): `actionBar`, a barra de ações do cabeçalho. Aceita padrão pelo `KitDefaults` (chave `Page`); a instância vence. @example <Page title="Pedidos" actions={actions} slotProps={{ actionBar: { overflowBelow: false } }} /> |
 | `description` | `ReactNode` | — | Uma frase sobre a página, sob o título; quebra linha, sem corte. |
 | `icon` | `ReactNode` | — | Ícone numa placa à esquerda do título. Decorativo. |
-| `stickyHeader` | `boolean` | `false` | Cabeçalho preso ao topo do contêiner que rola (o `main` do `AppShell`). No `headerVariant="plain"`, o fundo preso sangra até as calhas (os mesmos `px-4 md:px-8` da `Page`: um `className` que mude esse `px` muda também o `classNames.header`) e tem respiro no topo. Com a `saveBar` em `placement="top"`, a barra fica por cima do cabeçalho. |
+| `divider` | `PageDivider` | `"line"` | O fio sob o cabeçalho `plain`: `line` (padrão) ou `none`, quando o espaço já separa o cabeçalho do conteúdo. O `surface` tem a borda do cartão e não lê esta prop. Aceita padrão pelo `KitDefaults` (chave `Page`). @example <KitDefaults value={{ Page: { divider: "none" } }}>…</KitDefaults> |
+| `stickyHeader` | `boolean` | `false` | Cabeçalho preso ao topo do contêiner que rola (o `main` do `AppShell`). No `headerVariant="plain"`, o fundo preso sangra até as calhas (`--page-gutter`, as mesmas da `Page`): um `className` que mude o `px` muda também o `classNames.header`) e tem respiro no topo. Com a `saveBar` em `placement="top"`, a barra fica por cima do cabeçalho. |
 | `breadcrumbs` | `ReactNode` | — | Trilha até a página (o `Breadcrumbs` do kit): acima do cabeçalho ou, com `breadcrumbsPlacement="bottom"`, dentro dele. |
 | `primaryAction` | `ActionConfig` | — | A ação principal da página, sempre à vista no fim da barra. |
-| `actionsPlacement` | `"title" \| "below"` | `"title"` | Onde ficam as ações: ao lado do título ou abaixo da descrição, à direita. |
+| `actionsPlacement` | `"title" \| "below"` | `"title"` | Onde ficam as ações: ao lado do título ou abaixo da descrição, à direita. Ao lado do título (a partir de `sm`), a barra não recolhe pela largura (`overflowBelow: false`, que o `slotProps.actionBar` troca): a caixa dela mede o conteúdo. Esse `false` vem na instância da barra e vence o `KitDefaults.ActionBar.overflowBelow`; para mudá-lo, use o `slotProps.actionBar` (ou `KitDefaults.Page.slotProps`). No celular, ela ocupa a linha e recolhe como sempre. |
 | `breadcrumbsPlacement` | `"top" \| "bottom"` | `"top"` | Onde fica a trilha: acima do cabeçalho ou dentro dele, depois de um separador. |
 | `headerVariant` | `"plain" \| "surface"` | `"plain"` | Aparência do cabeçalho: solto com um fio, ou numa superfície de cartão. |
 
@@ -92,21 +103,22 @@ Sem eventos próprios.
 - `slots.title`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode> \| SlotRender<{ title: ReactNode; }>`
 - `slots.description`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode> \| SlotRender<{ description: ReactNode; }>`
 - `slots.actions`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode> \| (SlotRender<{ renderActions: () => ReactNode; }>)`
+- `slots.header`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode> \| SlotRender<PageHeaderSlotVars>`
 
 #### Partes
 
-- `classNames.header`
-- `classNames.meta`
 - `classNames.title`
 - `classNames.content`
+- `classNames.header`
+- `classNames.meta`
 - `classNames.actions`
 - `classNames.description`
 - `classNames.icon`
+- `classNames.tabs`
 - `classNames.breadcrumbs`
 - `classNames.alerts`
-- `classNames.tabs`
 
-Tipos do kit citados: [ActionConfig](https://geminexus.github.io/Reactify/api/tipos/ActionConfig.md), [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [PagePart](https://geminexus.github.io/Reactify/api/tipos/PagePart.md), [SlotRender](https://geminexus.github.io/Reactify/api/tipos/SlotRender.md), [Slots](https://geminexus.github.io/Reactify/api/tipos/Slots.md).
+Tipos do kit citados: [ActionConfig](https://geminexus.github.io/Reactify/api/tipos/ActionConfig.md), [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [HeadingLevel](https://geminexus.github.io/Reactify/api/tipos/HeadingLevel.md), [PageDivider](https://geminexus.github.io/Reactify/api/tipos/PageDivider.md), [PageHeaderSlotVars](https://geminexus.github.io/Reactify/api/tipos/PageHeaderSlotVars.md), [PagePart](https://geminexus.github.io/Reactify/api/tipos/PagePart.md), [PageSlotProps](https://geminexus.github.io/Reactify/api/tipos/PageSlotProps.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md), [SlotRender](https://geminexus.github.io/Reactify/api/tipos/SlotRender.md), [Slots](https://geminexus.github.io/Reactify/api/tipos/Slots.md).
 
 ## Anatomia
 
@@ -524,7 +536,7 @@ function Largura() {
 
 #### Cabeçalho preso
 
-`stickyHeader` prende o cabeçalho no topo do contêiner que rola (no app, o `main` do `AppShell`) e o fundo cobre o que passa por baixo. Role a lista.
+`stickyHeader` prende o cabeçalho no topo do contêiner que rola (no app, o `main` do `AppShell`) e o fundo cobre o que passa por baixo. Para trocar o cabeçalho inteiro, `slots.header` recebe o título, as ações e o `stuck` e mantém o fixar no topo e a medida da altura. Role a lista.
 
 ```tsx title="cabecalho-preso.tsx"
 import { Chip, Page, useFormat } from "@geminexus/reactify";

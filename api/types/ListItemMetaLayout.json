@@ -1,0 +1,20 @@
+{
+  "id": "ListItemMetaLayout",
+  "name": "ListItemMetaLayout",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Onde o `meta` fica: `inline` na linha do título (a descrição vai de ponta a\nponta embaixo); `column` numa coluna própria que ocupa as linhas do título\ne da descrição (a descrição para antes dela).",
+  "definition": "type ListItemMetaLayout = \"inline\" | \"column\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "ListItem",
+      "members": [
+        "metaLayout"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "ListItemProps"
+  ]
+}

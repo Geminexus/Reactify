@@ -1,0 +1,20 @@
+{
+  "id": "TruncatedTextSlotProps",
+  "name": "TruncatedTextSlotProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "A subpeça do kit que o texto desenha, para o `slotProps`. Soma às props do\ntexto e vence os padrões do `Tooltip`.",
+  "definition": "interface TruncatedTextSlotProps {\n  /** O balão com o texto inteiro: `align` e `className` (some à `classNames.tooltip`). */\n  tooltip: {\n    align?: \"start\" | \"center\" | \"end\";\n    className?: string;\n  };\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "TruncatedText",
+      "members": [
+        "slotProps"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "TruncatedTextProps"
+  ]
+}

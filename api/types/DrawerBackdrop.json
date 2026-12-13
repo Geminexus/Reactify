@@ -1,0 +1,18 @@
+{
+  "id": "DrawerBackdrop",
+  "name": "DrawerBackdrop",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "O fundo da temporária: `screen` escurece e desfoca a tela toda; `content`,\nsó o conteúdo (a `start` permanente ou rail do `AppShell` fica nítida e\nclicável por cima); `none` não desenha fundo.",
+  "definition": "type DrawerBackdrop = \"screen\" | \"content\" | \"none\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Drawer",
+      "members": [
+        "backdrop"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

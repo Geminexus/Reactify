@@ -16,6 +16,11 @@ type Slot<V> = ReactNode | SlotRender<V>;
 
 Tipos do kit citados: [SlotRender](https://geminexus.github.io/Reactify/api/tipos/SlotRender.md).
 
+## Usado em
+
+- [Avatar](https://geminexus.github.io/Reactify/api/Avatar.md): `fallback`
+- [Image](https://geminexus.github.io/Reactify/api/Image.md): `fallback`
+
 ## Citado pelos tipos
 
 [Slots](https://geminexus.github.io/Reactify/api/tipos/Slots.md)

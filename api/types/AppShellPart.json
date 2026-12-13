@@ -4,7 +4,7 @@
   "kind": "type",
   "import": "@geminexus/reactify",
   "description": "",
-  "definition": "type AppShellPart =\n  | \"footer\"\n  | \"main\"\n  | \"start\"\n  | \"end\"\n  | \"appBar\"\n  | \"mobileNav\"\n  | \"skipLink\";",
+  "definition": "type AppShellPart =\n  | \"footer\"\n  | \"main\"\n  | \"banner\"\n  | \"start\"\n  | \"end\"\n  | \"appBar\"\n  | \"mobileNav\"\n  | \"skipLink\";",
   "types": [],
   "usedIn": [
     {

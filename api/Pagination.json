@@ -31,7 +31,7 @@
     {
       "name": "density",
       "type": "Responsive<KitDensity>",
-      "resolvedType": "KitDensity | Partial<Record<KitBreakpointName | \"mobile\", KitDensity>>",
+      "resolvedType": "KitDensity | Partial<Record<\"mobile\" | KitBreakpointName, KitDensity>>",
       "description": "Altura dos botões a partir de `sm` (640px): `compact` 32px, `default`\n36px, `comfortable` 40px. Abaixo de `sm` o alvo de toque fica em 44px.\nSem a prop nem padrão (`KitDefaults`), segue a densidade da subárvore\n(`data-density` num ancestral, `data-kit-density` do `<html>`; `default`\nsem nenhum). Aceita valor por breakpoint (`{ base: \"compact\", lg: \"default\" }`),\nresolvido por CSS; com `{ mobile: v }`, acima do celular volta à da subárvore.",
       "required": false,
       "responsive": true
@@ -46,8 +46,8 @@
     {
       "name": "layout",
       "type": "Responsive<PaginationLayout>",
-      "resolvedType": "PaginationLayout | Partial<Record<KitBreakpointName | \"mobile\", PaginationLayout>>",
-      "description": "O desenho (padrão `numbers`):\n- `numbers`: janela de números com reticências a partir de `sm` (640px)\n  de tela, se ela cabe na largura da peça; abaixo disso, ou numa coluna\n  estreita, só anterior, \"Página X de Y\" e próxima.\n- `arrows`: só anterior e próxima; \"Página X de Y\" fica oculto, mas lido\n  por leitor de tela (`aria-live`).\n- `edges`: primeira, anterior, \"X de Y\", próxima e última.\n- `compact`: anterior, \"Página X de Y\" e próxima.\n\nSozinho, só `numbers` muda com a largura. Aceita valor por breakpoint\n(`{ mobile: \"arrows\" }`: só as setas no celular e, acima, o padrão), pela\ntela ou pelo contêiner em volta (cartão, painel). Resolvido por JS, porque\ntroca os botões que existem: no servidor vale o da `base`, e a troca\nacontece na hidratação. Na DataTable, o rodapé usa a Pagination sem prop\nprópria: o desenho vem dos padrões (`KitDefaults`, chave `Pagination`).",
+      "resolvedType": "PaginationLayout | Partial<Record<\"mobile\" | KitBreakpointName, PaginationLayout>>",
+      "description": "O desenho (padrão `numbers`):\n- `numbers`: janela de números com reticências a partir de `sm` (640px)\n  de tela, se ela cabe na largura da peça; abaixo disso, ou numa coluna\n  estreita, só anterior, \"Página X de Y\" e próxima. Com a janela à vista,\n  \"Página X de Y\" fica oculto, mas lido por leitor de tela.\n- `arrows`: só anterior e próxima; \"Página X de Y\" fica oculto, mas lido\n  por leitor de tela (`aria-live`).\n- `edges`: primeira, anterior, \"X de Y\", próxima e última.\n- `compact`: anterior, \"Página X de Y\" e próxima.\n\nSozinho, só `numbers` muda com a largura. Aceita valor por breakpoint\n(`{ mobile: \"arrows\" }`: só as setas no celular e, acima, o padrão), pela\ntela ou pelo contêiner em volta (cartão, painel). Resolvido por JS, porque\ntroca os botões que existem: no servidor vale o da `base`, e a troca\nacontece na hidratação. Na DataTable, o rodapé usa a Pagination sem prop\nprópria: o desenho vem dos padrões (`KitDefaults`, chave `Pagination`).",
       "required": false,
       "responsive": true
     },
@@ -79,15 +79,15 @@
     {
       "name": "classNames",
       "type": "ClassNames<PaginationPart>",
-      "resolvedType": "{ summary?: string | undefined; next?: string | undefined; page?: string | undefined; current?: string | undefined; ellipsis?: string | undefined; first?: string | undefined; prev?: string | undefined; last?: string | undefined; }",
-      "description": "Classes por parte (`paginationParts`): `first`, `prev`, `next` e `last`\n(os botões de seta), `page` (cada número que não é o atual), `current`\n(só a página atual, no lugar de `page`), `ellipsis` (as reticências) e\n`summary` (o texto \"X de Y\"). Em `numbers`, os números, as reticências e\nas bordas só aparecem a partir de `sm` (640px), quando a janela cabe na\npeça, e o `summary` no caso contrário, por classes responsivas do kit:\npara vencê-las, use a mesma variante (`sm:block`).",
+      "resolvedType": "{ summary?: string | undefined; next?: string | undefined; page?: string | undefined; current?: string | undefined; first?: string | undefined; prev?: string | undefined; last?: string | undefined; ellipsis?: string | undefined; }",
+      "description": "Classes por parte (`paginationParts`): `first`, `prev`, `next` e `last`\n(os botões de seta), `page` (cada número que não é o atual), `current`\n(só a página atual, no lugar de `page`), `ellipsis` (as reticências) e\n`summary` (o texto \"X de Y\"). Em `numbers`, os números, as reticências e\nas bordas só aparecem a partir de `sm` (640px), quando a janela cabe na\npeça, e o `summary` no caso contrário (com a janela à vista, ele segue\nmontado como `sr-only`), por classes responsivas do kit: para vencê-las,\nuse a mesma variante (`sm:block` nas partes da janela, `sm:not-sr-only`\nno `summary`).",
       "required": false
     },
     {
       "name": "slots",
       "type": "Slots<{ summary: { page: number; pageCount: number; }; }>",
       "resolvedType": "{ summary?: Slot<{ page: number; pageCount: number; }>; }",
-      "description": "Conteúdo do `summary`, em todo desenho que o mostra (inclusive o\n`sr-only` de `arrows`); recebe `{ page, pageCount }` e o padrão.",
+      "description": "Conteúdo do `summary`, em todo desenho (inclusive o `sr-only` de `arrows`\ne o de `numbers` com a janela à vista); recebe `{ page, pageCount }` e o\npadrão.",
       "required": false
     },
     {

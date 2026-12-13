@@ -1,0 +1,6 @@
+var e={id:`ButtonToggleItemState`,name:`ButtonToggleItemState`,kind:`interface`,import:`@geminexus/reactify`,description:"O estado de um item que o `itemProps` recebe.",definition:`interface ButtonToggleItemState {
+  /** Escolhido (marcado). */
+  pressed: boolean;
+  /** Bloqueado (\`disabled\` do item, com ou sem motivo, ou do grupo). */
+  disabled: boolean;
+}`,types:[],usedIn:[{path:`ButtonToggle`,members:[`itemProps`]}],usedByTypes:[],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ButtonToggleItemState`,light:`#702C00`,dark:`#FFA657`},{text:` {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** Escolhido (marcado). */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`pressed`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:"/** Bloqueado (`disabled` do item, com ou sem motivo, ou do grupo). */",light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`disabled`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

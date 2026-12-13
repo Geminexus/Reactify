@@ -20,9 +20,14 @@ import { Dialog, Confirmation } from "@geminexus/reactify";
 | `trigger` | `TriggerElement` | — | Elemento que abre o diálogo (um `Button`): o `onClick` dele roda antes e, com `preventDefault`, o diálogo não abre; o foco volta a ele ao fechar. Sem `open`, `defaultOpen` nem `trigger`, o diálogo nunca abre. |
 | `title` (obrigatória) | `ReactNode` | — | Título; o texto dele é o nome acessível do diálogo. Aceita nó (um número em negrito, um link): o nome vem do texto que ele desenha. |
 | `description` | `ReactNode` | — | Frase de apoio sob o título, ligada ao diálogo como descrição acessível. Aceita nó, como o `title`. |
+| `headingLevel` | `HeadingLevel` | — | Nível do título (`h1`…`h6`), para o diálogo seguir a hierarquia da página. Sem ele, o título é `h2`. |
 | `children` | `DialogContent` | — | Corpo do diálogo, entre o cabeçalho e o rodapé; rola por dentro quando não cabe. Em função, recebe `{ close }`. |
 | `actions` | `DialogContent` | — | Ações do rodapé; o botão principal é o último. Em função, recebe `{ close }`: `actions={({ close }) => <Button onClick={close}>Cancelar</Button>}`. |
-| `closable` | `boolean` | `true` | Mostra o X (Fechar) no canto. Padrão `true`. Com `false`, o diálogo fecha pelas `actions`, Esc, clique fora e o gesto (esses, só sem `persistent`). |
+| `closable` (aceita breakpoint) | `Responsive<boolean>` | `true` | Mostra o X (Fechar) no canto. Padrão `true`. Com `false`, o diálogo fecha pelas `actions`, Esc, clique fora e o gesto (esses, só sem `persistent`): o `closable` só controla o X. Aceita valor por breakpoint, resolvido por CSS (o X fica montado e some, e o respiro do cabeçalho some junto), pela tela ou, com `breakpointsOf="container"`, pela caixa; o `mobile` segue a tela. @example <Dialog closable={{ mobile: false }} title="Renomear projeto">…</Dialog> // sem o X no celular |
+| `titleHidden` (aceita breakpoint) | `Responsive<boolean>` | `false` | Deixa o título só para o leitor de tela: continua dando nome ao diálogo, mas não aparece. Aceita valor por breakpoint, resolvido por CSS, como o `closable` (`{ mobile: true }`: escondido só no celular, onde a alça do sheet já basta). Sem descrição nem `slots.header`, o cabeçalho some junto onde o título some, e o corpo sobe até a alça (ou até o topo da caixa); com o X à vista, ele fica no canto, sobre o topo do corpo. Padrão `false`. @example <Dialog title="Detalhes do pedido" titleHidden={{ mobile: true }}>…</Dialog> |
+| `maximized` | `boolean` | — | No sheet do celular, se ele ocupa a tela inteira (o que a alça alterna). Controlado com `onMaximizedChange`; sem ele, estado interno, que volta ao `defaultMaximized` a cada abertura. Na caixa, não vale. O conteúdo lê e muda o mesmo estado por `useDialogControls()` (ou pelo `children` em função). |
+| `defaultMaximized` | `boolean` | `false` | O `maximized` de cada abertura sem controle. Padrão `false` (a altura do conteúdo). |
+| `background` | `ReactNode` | — | Fundo atrás do painel inteiro (alça, cabeçalho, corpo e rodapé), no formato dele: segue o raio da caixa e o do sheet (reto quando maximizado), fica parado enquanto o corpo rola e não recebe toque. Para a capa borrada de um item, um degradê da marca, uma textura. A camada é a parte `background` (`classNames.background`); o conteúdo dela ocupa a camada inteira (posicione dentro dela, como um `absolute` no topo). @example <Dialog title="Pedido 1042" background={<div className="h-full bg-linear-to-b from-primary/30 to-transparent" />}>…</Dialog> |
 | `confirmOnClose` | `boolean \| (() => boolean)` | `false` | Pergunta "Descartar alterações?" antes de fechar por Esc, clique fora, o gesto "voltar" do sistema (`close-watcher`), arrastar o sheet ou a alça para baixo e o X (Fechar). A função é lida na hora de fechar (o estado sujo do formulário, por exemplo). O `close()` do conteúdo, ações que fecham por conta própria e o fechar programático (`open` controlado) não perguntam. |
 | `size` (aceita breakpoint) | `Responsive<DialogSize>` | `"md"` | Largura máxima a partir de `sm`; não vale em tela cheia nem no sheet. Aceita valor por breakpoint (`{ base: "md", lg: "lg" }`), sempre pela tela: a caixa abre sobre a página, fora de qualquer contêiner (o escopo de contêiner do Dialog vale para o conteúdo dela). Resolvido por CSS, sem esperar a hidratação. |
 | `fullscreen` | `boolean \| "mobile"` | `false` | Tela cheia em qualquer tamanho (`true`) ou só no celular (`"mobile"`). |
@@ -31,7 +36,8 @@ import { Dialog, Confirmation } from "@geminexus/reactify";
 | `loading` | `boolean` | `false` | Trabalho em andamento (um envio): nenhuma via fecha nem pergunta. O X fica desabilitado, e Esc, clique fora, o gesto e a alça pulsam como no `persistent`. Só o `close()` e o fechar programático do app fecham. |
 | `role` | `"dialog" \| "alertdialog"` | `"dialog"` | Papel do popup. `"alertdialog"` é das confirmações do próprio kit (o `confirm()` e o "Descartar alterações?"); o padrão é `"dialog"`. |
 | `className` | `string` | — | Classes extras no popup (a caixa ou o sheet); vencem as do kit no merge. A largura da caixa vem com `sm:` (`sm:max-w-md`): para trocá-la, use o mesmo prefixo (`sm:max-w-xl`). |
-| `classNames` | `ClassNames<DialogPart>` | — | Classes por parte (`dialogParts`): `backdrop`, `header`, `title`, `description`, `body`, `footer`, `close` e `handle` (só no sheet). A parte que não aparece não recebe classe. |
+| `classNames` | `ClassNames<DialogPart>` | — | Classes por parte (`dialogParts`): `backdrop`, `background` (com o `background`), `header`, `title`, `description`, `body`, `footer`, `close` e `handle` (só no sheet). A parte que não aparece não recebe classe. Os `data-*` de estado estão em `dialogStates` (`data-fullscreen`, `data-maximized`, `data-refused`…). |
+| `slots` | `Slots<{ header: DialogHeaderSlot; }>` | — | Conteúdo das partes. `header`: o conteúdo do cabeçalho inteiro (um selo ou um ícone ao lado do título, um passo acima dele). Recebe o `title`, a `description` e as peças do kit (`renderTitle`, `renderDescription`) e o padrão (`renderDefault`, os dois juntos). O kit mantém a faixa do cabeçalho (o recuo, o lugar do X) e a parte `header` do `classNames`. Aceita padrão pelo `KitDefaults` (chave `Dialog`). @example slots={{ header: ({ renderTitle, renderDescription }) => ( <> <div className="flex items-center gap-2">{renderTitle()}<Badge>Rascunho</Badge></div> {renderDescription()} </> ) }} |
 
 Repassa também as props nativas do elemento.
 
@@ -42,14 +48,21 @@ Repassa também as props nativas do elemento.
 | `onOpenChange` | `(open: boolean) => void` | Pedido de abrir ou fechar (ativador, X, Esc, clique fora, gesto, arrastar o sheet, `close()`). |
 | `onOpenChangeComplete` | `(open: boolean) => void` | Chamado quando a animação de abrir ou de fechar termina (depois da saída, ao fechar). |
 | `onSubmit` | `(event: FormEvent<HTMLFormElement>, controls: DialogControls) => void` | Torna corpo e rodapé um `<form>`: Enter num campo ou um `type="submit"` nas `actions` envia. O kit chama `event.preventDefault()` antes, então a página não recarrega. O segundo argumento traz `{ close }`, para fechar depois de salvar sem estado no app. Com `loading`, o envio é ignorado (o Enter num campo não reenvia). Não use com outro `<form>` dentro (como o do `FormDialog`): formulário aninhado é inválido. |
+| `onMaximizedChange` | `(maximized: boolean) => void` | Avisa quando a alça ou o conteúdo maximiza ou volta à altura do conteúdo. |
 
 #### Slots
 
-Sem slots: o conteúdo entra por children e pelas props.
+- `slots.header`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode> \| SlotRender<DialogHeaderSlot>`
 
 #### Partes
 
+- `className`
+  - `data-fullscreen`: A caixa ocupa a tela inteira (`fullscreen`, ou `"mobile"` no celular).
+  - `data-maximized`: O sheet do celular está maximizado (pela alça).
+  - `data-sheet-dragging`: A alça do sheet está sendo arrastada (a altura e, abaixo da altura compacta, a posição seguem o ponteiro).
+  - `data-refused`: Uma tentativa de fechar foi recusada (`persistent`, `loading`) e há movimento reduzido no lugar do pulso; sai na próxima entrada de ponteiro ou tecla.
 - `classNames.backdrop`
+- `classNames.background`
 - `classNames.header`
 - `classNames.title`
 - `classNames.description`
@@ -60,7 +73,7 @@ Sem slots: o conteúdo entra por children e pelas props.
 - `classNames.close`
 - `classNames.handle`
 
-Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [DialogContent](https://geminexus.github.io/Reactify/api/tipos/DialogContent.md), [DialogControls](https://geminexus.github.io/Reactify/api/tipos/DialogControls.md), [DialogPart](https://geminexus.github.io/Reactify/api/tipos/DialogPart.md), [DialogSize](https://geminexus.github.io/Reactify/api/tipos/DialogSize.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [TriggerElement](https://geminexus.github.io/Reactify/api/tipos/TriggerElement.md).
+Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [DialogContent](https://geminexus.github.io/Reactify/api/tipos/DialogContent.md), [DialogControls](https://geminexus.github.io/Reactify/api/tipos/DialogControls.md), [DialogHeaderSlot](https://geminexus.github.io/Reactify/api/tipos/DialogHeaderSlot.md), [DialogPart](https://geminexus.github.io/Reactify/api/tipos/DialogPart.md), [DialogSize](https://geminexus.github.io/Reactify/api/tipos/DialogSize.md), [HeadingLevel](https://geminexus.github.io/Reactify/api/tipos/HeadingLevel.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [SlotRender](https://geminexus.github.io/Reactify/api/tipos/SlotRender.md), [Slots](https://geminexus.github.io/Reactify/api/tipos/Slots.md), [TriggerElement](https://geminexus.github.io/Reactify/api/tipos/TriggerElement.md).
 
 ### Confirmation
 
@@ -82,6 +95,9 @@ Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipo
 | `className` | `string` | — | Classes extras no popup (a caixa), como o `className` do `Dialog`. |
 | `classNames` | `ClassNames<ConfirmationPart>` | — | Classes por parte (`confirmationParts`). |
 | `slots` | `ConfirmationSlots` | — | Conteúdo por parte (`confirmationParts`); ver `Confirmation`. |
+| `slotProps` | `SlotProps<ConfirmationSlotProps>` | — | Props das subpeças do kit (`ConfirmationSlotProps`): `dialog`, `confirmButton`, `cancelButton` e `alert`. Aceita padrão pelo `KitDefaults` (chave `Confirmation`). @example <Confirmation title="Arquivar o pedido?" confirmLabel="Arquivar" onConfirm={archive} slotProps={{ confirmButton: { variant: "tonal" } }} /> |
+
+Repassa também as props nativas do elemento.
 
 #### Eventos
 
@@ -101,6 +117,11 @@ Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipo
 
 #### Partes
 
+- `className`
+  - `data-fullscreen`: A caixa ocupa a tela inteira (o `fullscreen` da chave `Dialog` dos padrões).
+  - `data-maximized`: O sheet do celular está maximizado (`slotProps.dialog.mobile` em `"sheet"`).
+  - `data-sheet-dragging`: A alça do sheet está sendo arrastada (a altura segue o ponteiro).
+  - `data-refused`: Uma tentativa de fechar foi recusada (carregando) e há movimento reduzido no lugar do pulso; sai na próxima entrada de ponteiro ou tecla.
 - `classNames.title`
 - `classNames.description`
 - `classNames.cancel`
@@ -108,7 +129,7 @@ Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipo
 - `classNames.confirmIcon`
 - `classNames.error`
 
-Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [ConfirmationKind](https://geminexus.github.io/Reactify/api/tipos/ConfirmationKind.md), [ConfirmationPart](https://geminexus.github.io/Reactify/api/tipos/ConfirmationPart.md), [ConfirmationSlots](https://geminexus.github.io/Reactify/api/tipos/ConfirmationSlots.md), [ConfirmationVars](https://geminexus.github.io/Reactify/api/tipos/ConfirmationVars.md), [SlotRender](https://geminexus.github.io/Reactify/api/tipos/SlotRender.md), [TriggerElement](https://geminexus.github.io/Reactify/api/tipos/TriggerElement.md).
+Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [ConfirmationKind](https://geminexus.github.io/Reactify/api/tipos/ConfirmationKind.md), [ConfirmationPart](https://geminexus.github.io/Reactify/api/tipos/ConfirmationPart.md), [ConfirmationSlotProps](https://geminexus.github.io/Reactify/api/tipos/ConfirmationSlotProps.md), [ConfirmationSlots](https://geminexus.github.io/Reactify/api/tipos/ConfirmationSlots.md), [ConfirmationVars](https://geminexus.github.io/Reactify/api/tipos/ConfirmationVars.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md), [SlotRender](https://geminexus.github.io/Reactify/api/tipos/SlotRender.md), [TriggerElement](https://geminexus.github.io/Reactify/api/tipos/TriggerElement.md).
 
 ## Peças
 
@@ -163,7 +184,7 @@ function ArchiveTasks() {
 
 #### Formulário e fechar por dentro
 
-Com `onSubmit`, corpo e rodapé viram um `<form>`: Enter num campo ou o botão `type="submit"` envia, sem recarregar a página. `actions` e `children` em função recebem `{ close }`, que fecha sem estado no app.
+Com `onSubmit`, corpo e rodapé viram um `<form>`: Enter num campo ou o botão `type="submit"` envia, sem recarregar a página. `actions` e `children` em função recebem `{ close }`, que fecha sem estado no app. `slots.header` troca o conteúdo do cabeçalho (um selo ao lado do título) e recebe `renderTitle`, `renderDescription` e `renderDefault`: desenhe o título do kit, que dá nome ao diálogo.
 
 ```tsx title="nova-tarefa.tsx"
 import { Button, Dialog, TextField, toast } from "@geminexus/reactify";
@@ -363,7 +384,7 @@ function ChooseWarehouse() {
 
 #### Celular
 
-Abaixo de 768px de tela (`md`), o diálogo vira bottom sheet com alça: tocar nela, ou arrastá-la para cima, ocupa a tela; arrastar para baixo fecha. `mobile="dialog"` mantém a caixa centrada, e `fullscreen="mobile"` abre em tela cheia. Aqui o exemplo abre já aberto (`defaultOpen`).
+Abaixo de 768px de tela (`md`), o diálogo vira bottom sheet com alça: tocar nela, ou arrastá-la para cima, ocupa a tela; arrastar para baixo fecha, e a saída segue o ritmo do dedo. Maximizado, a alça descendo encolhe o sheet até a altura do conteúdo (ou da dobra) e, dali, o desliza para fora: soltar abaixo dessa altura, ou num arremesso para baixo, fecha num gesto só; acima dela, volta ao compacto. `mobile="dialog"` mantém a caixa centrada, e `fullscreen="mobile"` abre em tela cheia. O maximizar é estado do app quando ele quiser (`maximized`, `defaultMaximized`, `onMaximizedChange`), e o conteúdo o lê e muda por `useDialogControls()` (um "Ver mais" que abre o sheet inteiro), com o `expanding` enquanto a alça sobe. `<DialogFold />` marca até onde o sheet abre: o resto fica montado embaixo e aparece ao arrastar ou maximizar. Aqui o exemplo abre já aberto (`defaultOpen`).
 
 ```tsx title="celular.tsx"
 import { Button, Dialog, useFormat } from "@geminexus/reactify";
@@ -417,6 +438,43 @@ function ShipmentSheet() {
 }
 ```
 
+#### Fundo e título escondido
+
+`background` desenha atrás do painel inteiro (alça, cabeçalho, corpo e rodapé), no formato dele: segue o raio da caixa e o do sheet, que fica reto quando maximizado, e não rola com o corpo. Serve para a capa borrada de um item ou um degradê. `titleHidden` deixa o título só para o leitor de tela, por breakpoint (`{ mobile: true }`): sem descrição, o cabeçalho some junto e o conteúdo sobe até a alça.
+
+```tsx title="fundo-do-painel.tsx"
+import { Button, Dialog } from "@geminexus/reactify";
+import { PackageIcon } from "lucide-react";
+
+function OrderBackdrop() {
+  return (
+    <Dialog
+      // Abre já aberto, para o quadro mostrar o sheet; no app, quem abre é o botão.
+      defaultOpen
+      trigger={
+        <Button variant="outlined" color="neutral" prependIcon={<PackageIcon aria-hidden />}>
+          Ver pedido
+        </Button>
+      }
+      title="Pedido 1042"
+      // No celular, a alça basta: o título fica só para o leitor de tela.
+      titleHidden={{ mobile: true }}
+      closable={{ mobile: false }}
+      // Atrás do painel inteiro, no formato dele, parado enquanto o corpo rola.
+      background={
+        <div className="h-full bg-linear-to-b from-primary/35 via-primary/10 to-transparent" />
+      }
+    >
+      <div className="flex flex-col gap-2 text-body">
+        <span className="text-title">Pedido 1042</span>
+        <span>Mercado Boa Safra · 3 volumes</span>
+        <span className="text-muted-foreground">Previsão de entrega: 9 de dezembro</span>
+      </div>
+    </Dialog>
+  );
+}
+```
+
 #### Breakpoints da caixa
 
 A caixa abre num portal, fora de qualquer painel. Com `breakpointsOf="container"`, os valores por breakpoint do conteúdo seguem a largura dela: no `size="lg"` (672px), preço e estoque ficam lado a lado a partir de 640px de caixa (`sm`); no sheet do celular, um embaixo do outro.
@@ -458,6 +516,47 @@ function NewProduct() {
         </Stack>
       </Stack>
     </Dialog>
+  );
+}
+```
+
+#### Subpeças da confirmação
+
+`slotProps` troca as props das subpeças da `Confirmation` sem mudar o comportamento: `dialog` (`size`, `mobile`, `className`, `classNames`), `confirmButton` e `cancelButton` (`variant`, `color`, `className`) e `alert` (o erro). O `classNames.confirm` e o `cancel` continuam e somam. As props nativas (`data-*`, `ref`) chegam à caixa, no `Dialog` e na `Confirmation`; os estados (`data-fullscreen`, `data-maximized`, `data-refused`) estão em `dialogStates`.
+
+```tsx title="confirmation-subpecas.tsx"
+import { Button, Confirmation, toast } from "@geminexus/reactify";
+import { useState } from "react";
+
+function CancelOrder() {
+  const [status, setStatus] = useState<"aberto" | "cancelado">("aberto");
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <p className="text-meta text-muted-foreground">Pedido #1093: {status}</p>
+      <Confirmation
+        trigger={
+          <Button
+            variant="outlined"
+            color="destructive"
+            disabled={status === "cancelado" ? "O pedido já foi cancelado." : false}
+          >
+            Cancelar pedido
+          </Button>
+        }
+        title="Cancelar o pedido #1093?"
+        description="O cliente recebe o aviso por e-mail e o estoque dos 3 itens volta para a loja."
+        confirmLabel="Cancelar pedido"
+        cancelLabel="Manter pedido"
+        destructive
+        onConfirm={() => {
+          setStatus("cancelado");
+          toast.success("Pedido #1093 cancelado");
+        }}
+        // As subpeças do kit, sem trocar o comportamento: a caixa média e o
+        // botão de confirmar tonal.
+        slotProps={{ dialog: { size: "md" }, confirmButton: { variant: "tonal" } }}
+      />
+    </div>
   );
 }
 ```

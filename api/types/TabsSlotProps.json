@@ -1,0 +1,23 @@
+{
+  "id": "TabsSlotProps",
+  "name": "TabsSlotProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As subpeças do kit que as Tabs desenham, para o `slotProps`.",
+  "definition": "interface TabsSlotProps {\n  /** Os botões de rolar das pontas (só quando a lista estoura). */\n  scrollButton: Pick<ButtonProps, \"variant\" | \"color\" | \"rounded\" | \"className\" | \"classNames\">;\n  /** A dica do motivo da aba desabilitada. */\n  tooltip: ReasonTooltipProps;\n}",
+  "types": [
+    "ButtonProps",
+    "ReasonTooltipProps"
+  ],
+  "usedIn": [
+    {
+      "path": "Tabs",
+      "members": [
+        "slotProps"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "TabsOwnProps"
+  ]
+}

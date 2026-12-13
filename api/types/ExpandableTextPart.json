@@ -1,0 +1,18 @@
+{
+  "id": "ExpandableTextPart",
+  "name": "ExpandableTextPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type ExpandableTextPart = \"content\" | \"toggle\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "ExpandableText",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

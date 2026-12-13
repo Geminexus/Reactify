@@ -4,7 +4,7 @@
   "kind": "type",
   "import": "@geminexus/reactify",
   "description": "",
-  "definition": "type TabsPart = \"panel\" | \"list\" | \"tab\" | \"count\" | \"scrollButton\";",
+  "definition": "type TabsPart =\n  | \"indicator\"\n  | \"panel\"\n  | \"list\"\n  | \"tab\"\n  | \"end\"\n  | \"count\"\n  | \"scrollButton\"\n  | \"listFrame\";",
   "types": [],
   "usedIn": [
     {
@@ -15,6 +15,6 @@
     }
   ],
   "usedByTypes": [
-    "TabsProps"
+    "TabsOwnProps"
   ]
 }

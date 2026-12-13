@@ -1,0 +1,18 @@
+{
+  "id": "ScrollIndexSection",
+  "name": "ScrollIndexSection",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Onde uma seção do `ScrollIndex` começa: a posição do primeiro item dela.",
+  "definition": "interface ScrollIndexSection {\n  /** O rótulo na faixa e no chip (\"A\", \"2024\", \"Pendentes\"). */\n  label: string;\n  /** A posição do primeiro item da seção (o `data-index-pos` dele). */\n  offset: number;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "ScrollIndex",
+      "members": [
+        "sections"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

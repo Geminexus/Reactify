@@ -27,6 +27,7 @@ import { FormDialog } from "@geminexus/reactify";
 
 | Nome | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
+| `slotProps` | `SlotProps<FormDialogSlotProps>` | — | Props das subpeças do kit (`FormDialogSlotProps`): `dialog`, `stepper`, `cancelButton`, `submitButton` (o Próximo e o envio do rodapé), `card`, `repeatItemCard`, `saveErrorAlert` e `loadErrorAlert`. Aceita padrão pelo `KitDefaults` (chave `FormDialog`). @example <FormDialog title="Novo contato" submitLabel="Salvar" schema={schema} fields={fields} onSubmit={save} slotProps={{ dialog: { size: "md" } }} /> |
 | `breakpointsOf` | `"screen" \| "container"` | — | De onde vêm os breakpoints do formulário (o `colSpan` dos campos), repassado ao `Dialog`. Sem a prop, da tela: a partir de `md` (768px de tela) o `colSpan` vale. `"container"` (opt-in) segue a largura da caixa, que no tamanho `lg` (até 672px) nunca chega ao `md`. |
 | `className` | `string` | — | Classes extras no popup do `Dialog` (repassadas a ele). |
 | `classNames` | `ClassNames<DialogPart>` | — | Classes por parte do `Dialog` (`dialogParts`), repassadas a ele. Somam às da chave `FormDialog` e às da chave `Dialog` dos padrões. |
@@ -44,6 +45,7 @@ import { FormDialog } from "@geminexus/reactify";
 | `steps` | `FormDialogStep[]` | — | Wizard: cada etapa agrupa seções. "Próximo" (ou Enter num campo) valida só os campos visíveis da etapa e avança; o `onSubmit` só roda na última. As etapas citam as seções por `id`: pedem `sections` (não o atalho `fields`). |
 | `confirmOnClose` | `boolean` | `true` | Com alteração não salva, fechar sem o Cancelar (Esc, clique fora, X, arrastar o sheet) pergunta "Descartar alterações?". Padrão `true`; `false` fecha sem perguntar. |
 | `id` | `string` | — | `id` do `<form>`, para um botão de fora enviar com `form={id}`. |
+| `disabled` | `boolean` | — | Formulário todo desabilitado: os campos esmaecem e não recebem edição, o botão de enviar fica desabilitado e o envio é ignorado (também o Enter). Os valores seguem no formulário. Cada campo também aceita o próprio `disabled`, inclusive como função dos valores. |
 | `readonly` | `boolean` | — | Formulário só para ler: os campos viram só leitura (valor visível, selecionável e focável, sem edição), o botão de enviar e a `saveBar` não aparecem e o envio é ignorado. |
 | `schema` (obrigatória) | `ZodObject<$ZodLooseShape, $strip>` | — | Validação inteira: o schema Zod do contrato (gerado a partir da API, quando existe). |
 | `sections` | `FormSection<output<S>>[]` | — | Seções e campos do formulário, na ordem da tela: cada campo diz o `name` (chave do schema), o tipo e o `colSpan` na grade de 12 colunas. Entre os campos cabe conteúdo (`type: "content"`, como o total do pedido). Para uma seção só, sem título, use `fields`. |
@@ -53,7 +55,8 @@ import { FormDialog } from "@geminexus/reactify";
 | `loadDefaults` | `() => Promise<DefaultValues<output<S>>>` | — | Valores iniciais buscados ao montar (no `FormDialog`, ao abrir), por cima do `defaultValues`. Enquanto carrega, mostra o esqueleto; a falha mostra o erro com "Tentar de novo". O que chega não conta como alteração. |
 | `validateOn` | `ValidateOn` | `"submit"` | Quando o campo valida: `"submit"` (padrão) no envio, e depois a cada mudança; `"blur"` ao sair do campo; `"change"` a cada mudança. Campo com erro sempre revalida quando o valor muda. Aceita padrão pelo `KitDefaults` (chave `FormBuilder`). Padrão `"submit"`. |
 | `formRef` | `Ref<FormBuilderHandle<output<S>>>` | — | Acesso de fora ao formulário (`FormBuilderHandle`): `reset`, `validate`, `resetValidation`, `setValues`, `getValues`, `setErrors`, `isDirty` e `submit` (o envio do botão, que devolve se deu certo). Dentro de um `component`, o `useFormContext` do react-hook-form também lê e escreve os campos. |
-| `disabled` | `boolean` | — | Formulário todo desabilitado: os campos esmaecem e não recebem edição, o botão de enviar fica desabilitado e o envio é ignorado (também o Enter). Os valores seguem no formulário. Cada campo também aceita o próprio `disabled`, inclusive como função dos valores. |
+
+Repassa também as props nativas do elemento.
 
 ## Eventos
 
@@ -70,18 +73,24 @@ Sem slots: o conteúdo entra por children e pelas props.
 
 ## Partes
 
+- `className`
+  - `data-fullscreen`: A caixa ocupa a tela inteira (`fullscreen`, ou `"mobile"` no celular).
+  - `data-maximized`: O sheet do celular está maximizado (pela alça).
+  - `data-sheet-dragging`: A alça do sheet está sendo arrastada (a altura e, abaixo da altura compacta, a posição seguem o ponteiro).
+  - `data-refused`: Uma tentativa de fechar foi recusada (`persistent`, `loading`) e há movimento reduzido no lugar do pulso; sai na próxima entrada de ponteiro ou tecla.
+- `classNames.backdrop`
+- `classNames.background`
+- `classNames.header`
+- `classNames.title`
+- `classNames.description`
 - `classNames.body`
   - `data-scroll-start`: O corpo rola e há conteúdo escondido acima da vista.
   - `data-scroll-end`: O corpo rola e há conteúdo escondido abaixo da vista.
 - `classNames.footer`
-- `classNames.header`
-- `classNames.title`
-- `classNames.backdrop`
-- `classNames.description`
 - `classNames.close`
 - `classNames.handle`
 
-Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [DialogPart](https://geminexus.github.io/Reactify/api/tipos/DialogPart.md), [DialogSize](https://geminexus.github.io/Reactify/api/tipos/DialogSize.md), [FormActions](https://geminexus.github.io/Reactify/api/tipos/FormActions.md), [FormBuilderHandle](https://geminexus.github.io/Reactify/api/tipos/FormBuilderHandle.md), [FormBuilderPart](https://geminexus.github.io/Reactify/api/tipos/FormBuilderPart.md), [FormDialogStep](https://geminexus.github.io/Reactify/api/tipos/FormDialogStep.md), [FormEntry](https://geminexus.github.io/Reactify/api/tipos/FormEntry.md), [FormSection](https://geminexus.github.io/Reactify/api/tipos/FormSection.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [TriggerElement](https://geminexus.github.io/Reactify/api/tipos/TriggerElement.md), [ValidateOn](https://geminexus.github.io/Reactify/api/tipos/ValidateOn.md).
+Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [DialogPart](https://geminexus.github.io/Reactify/api/tipos/DialogPart.md), [DialogSize](https://geminexus.github.io/Reactify/api/tipos/DialogSize.md), [FormActions](https://geminexus.github.io/Reactify/api/tipos/FormActions.md), [FormBuilderHandle](https://geminexus.github.io/Reactify/api/tipos/FormBuilderHandle.md), [FormBuilderPart](https://geminexus.github.io/Reactify/api/tipos/FormBuilderPart.md), [FormDialogSlotProps](https://geminexus.github.io/Reactify/api/tipos/FormDialogSlotProps.md), [FormDialogStep](https://geminexus.github.io/Reactify/api/tipos/FormDialogStep.md), [FormEntry](https://geminexus.github.io/Reactify/api/tipos/FormEntry.md), [FormSection](https://geminexus.github.io/Reactify/api/tipos/FormSection.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md), [TriggerElement](https://geminexus.github.io/Reactify/api/tipos/TriggerElement.md), [ValidateOn](https://geminexus.github.io/Reactify/api/tipos/ValidateOn.md).
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/FormDialog.json](https://geminexus.github.io/Reactify/api/FormDialog.json).
 

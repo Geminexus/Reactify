@@ -4,7 +4,7 @@
   "kind": "type",
   "import": "@geminexus/reactify",
   "description": "",
-  "definition": "type CardVariant = \"outlined\" | \"flat\" | \"tonal\" | \"plain\";",
+  "definition": "type CardVariant = \"outlined\" | \"flat\" | \"tonal\" | \"solo\" | \"plain\";",
   "types": [],
   "usedIn": [
     {

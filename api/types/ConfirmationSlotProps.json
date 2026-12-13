@@ -1,0 +1,24 @@
+{
+  "id": "ConfirmationSlotProps",
+  "name": "ConfirmationSlotProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As subpeças do kit que a `Confirmation` desenha, para o `slotProps`. Somam\nao que a peça passa e aos padrões (chave `Confirmation`); a instância vence.",
+  "definition": "interface ConfirmationSlotProps {\n  /**\n   * O `Dialog` da caixa: `size` (padrão `\"sm\"`), `mobile` (padrão\n   * `\"dialog\"`), `className` e `classNames`. O `className` soma ao da\n   * `Confirmation`, e o `classNames` às partes `title` e `description` dela.\n   */\n  dialog: Pick<DialogProps, \"size\" | \"mobile\" | \"className\" | \"classNames\">;\n  /**\n   * O botão de confirmar: `variant` (padrão `\"flat\"`), `color` (padrão\n   * `\"primary\"`, ou `\"destructive\"` com `destructive`) e `className`, que soma\n   * ao `classNames.confirm`.\n   */\n  confirmButton: Pick<ButtonProps, \"variant\" | \"color\" | \"className\">;\n  /**\n   * O botão Cancelar: `variant` (padrão `\"outlined\"`), `color` (padrão\n   * `\"neutral\"`) e `className`, que soma ao `classNames.cancel`.\n   */\n  cancelButton: Pick<ButtonProps, \"variant\" | \"color\" | \"className\">;\n  /**\n   * O `Alert` do erro (`error`): `variant`, `density` (padrão: o da subárvore),\n   * `className` (soma ao `classNames.error`) e `classNames`. O tom é sempre\n   * o de erro.\n   */\n  alert: Pick<AlertProps, \"variant\" | \"density\" | \"className\" | \"classNames\">;\n}",
+  "types": [
+    "AlertProps",
+    "ButtonProps",
+    "DialogProps"
+  ],
+  "usedIn": [
+    {
+      "path": "Confirmation",
+      "members": [
+        "slotProps"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "ConfirmationOwnProps"
+  ]
+}

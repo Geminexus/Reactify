@@ -1,0 +1,12 @@
+{
+  "name": "DialogFold",
+  "description": "A dobra do sheet do celular: o marcador, sem altura, que diz até onde o\nsheet abre. Na altura do conteúdo, o sheet para logo abaixo dele (com o\nrespiro do corpo); o resto fica embaixo, montado (consultas e esqueletos já\ncarregando), e aparece ao arrastar a alça, maximizar ou rolar o corpo. Fora\ndo sheet (caixa, desktop) não faz nada.",
+  "import": "@geminexus/reactify",
+  "props": [],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [],
+  "types": []
+}

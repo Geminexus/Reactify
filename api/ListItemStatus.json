@@ -1,0 +1,21 @@
+{
+  "name": "ListItemStatus",
+  "description": "Situação do item (em geral um `Chip`). De `sm` do contêiner para cima fica\nna ponta, na linha do título; abaixo, passa para uma linha própria, da\ncoluna do texto até a borda. É um elemento só, posicionado por CSS.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "ref",
+      "type": "Ref<HTMLElement>",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": []
+}

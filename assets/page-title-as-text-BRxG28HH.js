@@ -1,0 +1,1 @@
+import{On as e}from"./base-ui-BfAuwm1M.js";var t=e();function n(e=``){return({title:n})=>(0,t.jsx)(`p`,{className:`m-0 text-heading text-balance [overflow-wrap:anywhere] text-foreground ${e}`,children:n})}var r={Page:{slots:{title:n()}}};export{r as n,n as t};

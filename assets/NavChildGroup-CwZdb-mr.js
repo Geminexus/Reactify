@@ -1,0 +1,6 @@
+var e={id:`NavChildGroup`,name:`NavChildGroup`,kind:`interface`,import:`@geminexus/reactify`,description:`Grupo dentro de um grupo (o terceiro nível): sem ícone, com links e ações,
+que não descem mais. Abre como o grupo de cima: painel embaixo no acordeão e
+submenu ao lado no flyout. Não navega; fica ativo quando um filho é a
+página aberta.`,definition:`interface NavChildGroup extends NavItemBase {
+  children: ReadonlyArray<NavChildLink | NavAction>;
+}`,types:[`NavAction`,`NavChildLink`,`NavItemBase`],usedIn:[],usedByTypes:[`NavChildItem`],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`NavChildGroup`,light:`#702C00`,dark:`#FFA657`},{text:` `},{text:`extends`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`NavItemBase`,light:`#023B95`,dark:`#79C0FF`,ref:`NavItemBase`},{text:` {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`children`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ReadonlyArray`,light:`#702C00`,dark:`#FFA657`},{text:`<`,light:`#0E1116`,dark:`#E6EDF3`},{text:`NavChildLink`,light:`#702C00`,dark:`#FFA657`,ref:`NavChildLink`},{text:` `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`NavAction`,light:`#702C00`,dark:`#FFA657`,ref:`NavAction`},{text:`>;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

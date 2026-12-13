@@ -1,0 +1,23 @@
+{
+  "id": "SelectFieldSlotProps",
+  "name": "SelectFieldSlotProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As subpeças do `select`, além das da moldura: o `ListItem` da opção padrão\n(sem `renderItem`).",
+  "definition": "interface SelectFieldSlotProps extends FieldSlotProps {\n  /** O `ListItem` da opção padrão: `density`, `className`, `classNames`. */\n  listItem: Pick<ListItemProps, \"density\" | \"className\" | \"classNames\">;\n}",
+  "types": [
+    "FieldSlotProps",
+    "ListItemProps"
+  ],
+  "usedIn": [
+    {
+      "path": "SelectField",
+      "members": [
+        "slotProps"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

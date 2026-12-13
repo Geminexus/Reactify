@@ -1,0 +1,37 @@
+{
+  "name": "ListItemActions",
+  "description": "Ações do item, na ponta. Com `actions`, desenha o `ActionMenu` do item,\nnomeado por `messages.actionsOf(textValue)`; sem ele, são os `children`.\nDesabilitado, ficam inertes e esmaecidas.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "ref",
+      "type": "Ref<HTMLElement>",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "actions",
+      "type": "ReadonlyArray<ActionConfig>",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "menuProps",
+      "type": "ListItemActionMenuProps",
+      "resolvedType": "{ rounded?: KitRounded | undefined; className?: string | undefined; classNames?: Partial<Record<\"popup\" | \"separator\" | \"icon\" | \"item\" | \"reason\", string>> | undefined; }",
+      "description": "Props do `ActionMenu` das `actions` (raio, classes); vem do `slotProps.actionMenu` da List.",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "ActionConfig",
+    "ListItemActionMenuProps"
+  ]
+}

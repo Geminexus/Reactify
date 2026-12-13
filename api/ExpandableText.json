@@ -1,0 +1,98 @@
+{
+  "name": "ExpandableText",
+  "description": "Texto longo recolhido em `lines` linhas, com \"Ler mais\" para abrir por\ninteiro ali mesmo (uma biografia, uma descrição). O botão só aparece quando\no texto não cabe; aberto, vira \"Ler menos\". O botão leva `aria-expanded` e\naponta o texto (`aria-controls`); o texto inteiro fica sempre no DOM para o\nleitor de tela. Estado controlado (`expanded` + `onExpandedChange`) ou não\n(`defaultExpanded`). Os rótulos vêm das mensagens do kit.\n\nPara cortar sem abrir ali (o texto inteiro em tooltip), use o `TruncatedText`.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "description": "O texto (ou parágrafos, com marcação).",
+      "required": true
+    },
+    {
+      "name": "lines",
+      "type": "number",
+      "default": "3",
+      "description": "Quantas linhas mostrar recolhido. Padrão: 3.",
+      "required": false
+    },
+    {
+      "name": "expanded",
+      "type": "boolean",
+      "description": "Aberto, controlado pelo app. Use com `onExpandedChange`.",
+      "required": false
+    },
+    {
+      "name": "defaultExpanded",
+      "type": "boolean",
+      "default": "false",
+      "description": "Aberto de início, sem controlar. Padrão: `false`.",
+      "required": false
+    },
+    {
+      "name": "moreLabel",
+      "type": "ReactNode",
+      "description": "O rótulo do botão recolhido. Padrão: `messages.readMore`.",
+      "required": false
+    },
+    {
+      "name": "lessLabel",
+      "type": "ReactNode",
+      "description": "O rótulo do botão aberto. Padrão: `messages.readLess`.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes da raiz.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<ExpandableTextPart>",
+      "resolvedType": "{ content?: string | undefined; toggle?: string | undefined; }",
+      "description": "Classes por parte (`expandableTextParts`): `content` (o texto) e `toggle` (o botão).",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [
+    {
+      "name": "onExpandedChange",
+      "type": "(expanded: boolean) => void",
+      "description": "Recebe o novo estado a cada clique em \"Ler mais\"/\"Ler menos\"."
+    }
+  ],
+  "slots": [],
+  "parts": [
+    "content",
+    "toggle"
+  ],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-expanded",
+      "when": "O texto inteiro à vista."
+    },
+    {
+      "part": "root",
+      "attr": "data-clipped",
+      "when": "O texto recolhido não cabe nas `lines` (há o que expandir)."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "ClassNames",
+    "ExpandableTextPart",
+    "HideValue"
+  ]
+}

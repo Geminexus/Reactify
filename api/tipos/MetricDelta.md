@@ -37,4 +37,8 @@ Tipos do kit citados: [NumberFormat](https://geminexus.github.io/Reactify/api/ti
 
 - [Metric](https://geminexus.github.io/Reactify/api/Metric.md): `delta`
 
+## Citado pelos tipos
+
+[MetricTrendSlotVars](https://geminexus.github.io/Reactify/api/tipos/MetricTrendSlotVars.md)
+
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/MetricDelta.json](https://geminexus.github.io/Reactify/api/types/MetricDelta.json).

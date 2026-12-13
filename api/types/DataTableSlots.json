@@ -1,0 +1,23 @@
+{
+  "id": "DataTableSlots",
+  "name": "DataTableSlots",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Os slots da `DataTable`: `summary` e `pageInfo` (os textos do topo e do\nrodapé) e `headerCell`, o desenho de todo cabeçalho de coluna. O\n`headerCell` recebe o conteúdo padrão (`children`, o `header`) e a coluna;\no botão de ordenar, o indicador de ordem e a `hint` seguem do kit em volta.\nAceita padrão pelo `KitDefaults.DataTable`.",
+  "definition": "type DataTableSlots = TableTextSlots &\n  Slots<{\n    headerCell: DataTableHeaderCellVars;\n    /** O fim da rolagem infinita (`onEndReached`), como o `end` da `List`. */\n    end: ListEndSlotVars;\n  }>;",
+  "types": [
+    "DataTableHeaderCellVars",
+    "ListEndSlotVars",
+    "Slots",
+    "TableTextSlots"
+  ],
+  "usedIn": [
+    {
+      "path": "DataTable",
+      "members": [
+        "slots"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

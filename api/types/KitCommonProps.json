@@ -10,12 +10,23 @@
   ],
   "usedIn": [],
   "usedByTypes": [
+    "ActionBarProps",
+    "ActionMenuProps",
     "AlertProps",
+    "ButtonOwnProps",
     "CardProps",
+    "ChipBaseProps",
+    "EmptyStateProps",
+    "ListItemProps",
+    "PaginationProps",
     "PresetBase",
+    "ProgressProps",
+    "QueryStateProps",
     "SaveBarProps",
     "SkeletonProps",
+    "StepperProps",
     "TableFiltersProps",
-    "TabsProps"
+    "TabsOwnProps",
+    "TruncatedTextProps"
   ]
 }

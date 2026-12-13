@@ -1,0 +1,10 @@
+var e={id:`PopupContentConfig`,name:`PopupContentConfig`,kind:`interface`,internal:!0,description:"Cabeçalho e rodapé do painel de sugestões (`autocomplete`, `search`).",definition:`interface PopupContentConfig {
+  /**
+   * Fixo no topo do painel, acima da lista (que rola): um título, uma ação
+   * ("Limpar recentes"). Com Tab, o foco vai do campo às ações dele; Esc ou
+   * Shift+Tab voltam ao campo.
+   */
+  popupHeader?: FieldPopupContent;
+  /** Fixo no pé do painel, abaixo da lista. Mesmo teclado do \`popupHeader\`. */
+  popupFooter?: FieldPopupContent;
+}`,types:[`FieldPopupContent`],usedIn:[],usedByTypes:[`FieldConfig`],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`PopupContentConfig`,light:`#702C00`,dark:`#FFA657`},{text:` {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/**`,light:`#66707B`,dark:`#8B949E`}],[{text:`   * Fixo no topo do painel, acima da lista (que rola): um título, uma ação`,light:`#66707B`,dark:`#8B949E`}],[{text:`   * ("Limpar recentes"). Com Tab, o foco vai do campo às ações dele; Esc ou`,light:`#66707B`,dark:`#8B949E`}],[{text:`   * Shift+Tab voltam ao campo.`,light:`#66707B`,dark:`#8B949E`}],[{text:`   */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`popupHeader`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`FieldPopupContent`,light:`#702C00`,dark:`#FFA657`,ref:`FieldPopupContent`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:"/** Fixo no pé do painel, abaixo da lista. Mesmo teclado do `popupHeader`. */",light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`popupFooter`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`FieldPopupContent`,light:`#702C00`,dark:`#FFA657`,ref:`FieldPopupContent`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

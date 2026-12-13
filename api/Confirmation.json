@@ -1,6 +1,6 @@
 {
   "name": "Confirmation",
-  "description": "A confirmação do kit: um `Dialog` com papel `alertdialog`, caixa centrada\ntambém no celular, Cancelar e o botão de confirmar. É a mesma peça no\n`confirm()` (`kind=\"confirm\"`) e no \"Descartar alterações?\" do\n`confirmOnClose` (`kind=\"discard\"`, destrutiva, com os textos das\n`messages`).\n\nPartes (`confirmationParts`), com classe e slot:\n- `title` e `description`: o slot troca o conteúdo dentro do título e da\n  descrição do `Dialog`; o título continua nomeando o `alertdialog`;\n- `cancel` e `confirm`: o slot troca o conteúdo dentro do botão, que\n  continua com o clique e o foco do kit; a classe vai no botão;\n- `confirmIcon`: o ícone do botão de confirmar. O padrão é `icons.delete`\n  só quando `destructive`; o slot vale também num pedido não destrutivo;\n- `error`: o detalhe dentro do aviso de erro (`error`); `null` deixa só o\n  título.\n\nOs slots em função recebem `{ kind, destructive }` e o `renderDefault`.\n\nPadrões: a chave `Confirmation` do `KitProvider.defaults` e do\n`KitDefaults` vale para as duas. O host do `confirm()` só existe no\n`KitProvider` da raiz: para ele, os padrões precisam estar nesse provider\n(ou ir na própria chamada, em `ConfirmOptions`). O \"Descartar\" é desenhado\ndentro da árvore do `Dialog`: um `KitDefaults` em volta dele o customiza só\nali. Como é um `Dialog`, a chave `Dialog` dos padrões também chega nela.\n\nAbre pelo `trigger` (não controlada) ou por `open`/`onOpenChange`. O\n`onConfirm` em `Promise` deixa a caixa carregando; resolver fecha, e\nrejeitar mostra o erro e deixa tentar de novo.",
+  "description": "A confirmação do kit: um `Dialog` com papel `alertdialog`, caixa centrada\ntambém no celular, Cancelar e o botão de confirmar. É a mesma peça no\n`confirm()` (`kind=\"confirm\"`) e no \"Descartar alterações?\" do\n`confirmOnClose` (`kind=\"discard\"`, destrutiva, com os textos das\n`messages`).\n\nPartes (`confirmationParts`), com classe e slot:\n- `title` e `description`: o slot troca o conteúdo dentro do título e da\n  descrição do `Dialog`; o título continua nomeando o `alertdialog`;\n- `cancel` e `confirm`: o slot troca o conteúdo dentro do botão, que\n  continua com o clique e o foco do kit; a classe vai no botão;\n- `confirmIcon`: o ícone do botão de confirmar. O padrão é `icons.delete`\n  só quando `destructive`; o slot vale também num pedido não destrutivo;\n- `error`: o detalhe dentro do aviso de erro (`error`); `null` deixa só o\n  título.\n\nOs slots em função recebem `{ kind, destructive }` e o `renderDefault`.\n\nSubpeças (`slotProps`): `dialog` (a caixa), `confirmButton`, `cancelButton`\ne `alert` (o erro). O caminho curto `classNames.confirm`, `cancel` e\n`error` continua e soma ao `className` da subpeça. Props nativas e a `ref`\nvão ao popup da caixa.\n\nPadrões: a chave `Confirmation` do `KitProvider.defaults` e do\n`KitDefaults` vale para as duas. O host do `confirm()` só existe no\n`KitProvider` da raiz: para ele, os padrões precisam estar nesse provider\n(ou ir na própria chamada, em `ConfirmOptions`). O \"Descartar\" é desenhado\ndentro da árvore do `Dialog`: um `KitDefaults` em volta dele o customiza só\nali. Como é um `Dialog`, a chave `Dialog` dos padrões também chega nela.\n\nAbre pelo `trigger` (não controlada) ou por `open`/`onOpenChange`. O\n`onConfirm` em `Promise` deixa a caixa carregando; resolver fecha, e\nrejeitar mostra o erro e deixa tentar de novo.",
   "import": "@geminexus/reactify",
   "props": [
     {
@@ -93,6 +93,13 @@
       "resolvedType": "{ title?: Slot<ConfirmationVars>; error?: Slot<ConfirmationVars>; description?: Slot<ConfirmationVars>; confirm?: Slot<ConfirmationVars>; cancel?: Slot<ConfirmationVars>; confirmIcon?: Slot<ConfirmationVars>; }",
       "description": "Conteúdo por parte (`confirmationParts`); ver `Confirmation`.",
       "required": false
+    },
+    {
+      "name": "slotProps",
+      "type": "SlotProps<ConfirmationSlotProps>",
+      "resolvedType": "{ dialog?: Partial<Pick<DialogProps, \"className\" | \"size\" | \"mobile\" | \"classNames\">> | undefined; confirmButton?: Partial<Pick<ButtonProps, \"variant\" | \"className\" | \"color\">> | undefined; cancelButton?: Partial<Pick<ButtonProps, \"variant\" | \"className\" | \"color\">> | undefined; alert?: Partial<Pick<AlertProps, \"variant\" | \"density\" | \"className\" | \"classNames\">> | undefined; }",
+      "description": "Props das subpeças do kit (`ConfirmationSlotProps`): `dialog`,\n`confirmButton`, `cancelButton` e `alert`. Aceita padrão pelo\n`KitDefaults` (chave `Confirmation`).\n@example <Confirmation title=\"Arquivar o pedido?\" confirmLabel=\"Arquivar\" onConfirm={archive}\n  slotProps={{ confirmButton: { variant: \"tonal\" } }} />",
+      "required": false
     }
   ],
   "events": [
@@ -131,14 +138,39 @@
     "confirmIcon",
     "error"
   ],
-  "states": [],
-  "inherits": [],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-fullscreen",
+      "when": "A caixa ocupa a tela inteira (o `fullscreen` da chave `Dialog` dos padrões)."
+    },
+    {
+      "part": "root",
+      "attr": "data-maximized",
+      "when": "O sheet do celular está maximizado (`slotProps.dialog.mobile` em `\"sheet\"`)."
+    },
+    {
+      "part": "root",
+      "attr": "data-sheet-dragging",
+      "when": "A alça do sheet está sendo arrastada (a altura segue o ponteiro)."
+    },
+    {
+      "part": "root",
+      "attr": "data-refused",
+      "when": "Uma tentativa de fechar foi recusada (carregando) e há movimento reduzido no lugar do pulso; sai na próxima entrada de ponteiro ou tecla."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
   "types": [
     "ClassNames",
     "ConfirmationKind",
     "ConfirmationPart",
+    "ConfirmationSlotProps",
     "ConfirmationSlots",
     "ConfirmationVars",
+    "SlotProps",
     "SlotRender",
     "TriggerElement"
   ]

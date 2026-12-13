@@ -21,6 +21,7 @@ import { CodeBlock } from "@geminexus/reactify";
 | `theme` | `CodeTheme` | — | Tema do realce (claro e escuro). Padrão: `defaultCodeTheme`. Configurável nos padrões (`defaults.CodeBlock.theme`), e aí vale também para os blocos do `Markdown`. Os loaders precisam ser estáveis (constante de módulo). |
 | `className` | `string` | — | Classe da raiz. |
 | `classNames` | `ClassNames<CodeBlockPart>` | — | Classes por parte (`codeBlockParts`). |
+| `slotProps` | `SlotProps<CodeBlockSlotProps>` | — | Props da subpeça `copy` (`CodeBlockSlotProps`), somadas às do kit. @example <CodeBlock code={cmd} slotProps={{ copy: { onClick: () => track("copiou") } }} /> |
 | `hide` (aceita breakpoint) | `HideValue` | — | Quando esconder a peça, só por CSS (segura na pré-renderização): `true` sempre; um breakpoint (`"md"`, o mesmo que `{ md: true }`) dele para cima; `"mobile"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto por breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a peça fica com o display dela. Num cartão ou diálogo com `breakpointsOf="container"`, painel ou drawer, os breakpoints são os do contêiner (ver `breakpointsOf`); o `"mobile"` segue sempre a tela. Valor inválido gera `console.error` em dev e não esconde. É só visual: o campo escondido segue validando no formulário; para tirá-lo, não o renderize. |
 
 Repassa também as props nativas do elemento.
@@ -39,10 +40,13 @@ Sem slots: o conteúdo entra por children e pelas props.
 - `classNames.title`
 - `classNames.actions`
 - `classNames.copy`
+  - `data-copied`: O código acabou de ser copiado (volta sozinho depois de `Timing.success`, 2 s).
 - `classNames.content`
+  - `data-wrap`: Quebra de linha ligada (`wrap`).
+  - `data-numbered`: Linhas numeradas (`lineNumbers`).
 - `classNames.line`
 
-Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [CodeBlockPart](https://geminexus.github.io/Reactify/api/tipos/CodeBlockPart.md), [CodeTheme](https://geminexus.github.io/Reactify/api/tipos/CodeTheme.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md).
+Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [CodeBlockPart](https://geminexus.github.io/Reactify/api/tipos/CodeBlockPart.md), [CodeBlockSlotProps](https://geminexus.github.io/Reactify/api/tipos/CodeBlockSlotProps.md), [CodeTheme](https://geminexus.github.io/Reactify/api/tipos/CodeTheme.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md).
 
 ## Anatomia
 

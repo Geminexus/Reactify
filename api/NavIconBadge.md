@@ -1,6 +1,7 @@
 # NavIconBadge
 
-O ícone do item com o selo da contagem por cima, no canto do fim (rail e BottomNav).
+O ícone do item com o selo da contagem por cima, no canto do fim (rail e
+BottomNav). A pendência (`badge`) vence o total (`count`).
 
 ```tsx
 import { NavIconBadge } from "@geminexus/reactify";
@@ -11,8 +12,9 @@ import { NavIconBadge } from "@geminexus/reactify";
 | Nome | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
 | `icon` (obrigatória) | `ReactNode` | — |  |
-| `label` (obrigatória) | `string` | — | Sem `icon`, a inicial do rótulo ocupa o lugar dele. |
+| `label` (obrigatória) | `string` | — | Sem `icon`, a inicial do texto do rótulo ocupa o lugar dele. |
 | `badge` (obrigatória) | `number` | — |  |
+| `count` | `number` | — |  |
 
 ## Eventos
 

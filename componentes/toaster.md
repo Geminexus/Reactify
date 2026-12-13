@@ -12,7 +12,11 @@ import { Toaster } from "@geminexus/reactify";
 
 | Nome | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
-| `position` | `ToastPosition` | `"bottom-right"` | Canto da tela onde os toasts aparecem. Padrão: `bottom-right`. Abaixo de 600px, o toast ocupa a largura da tela (menos a margem) e só o lado de cima ou de baixo vale. |
+| `position` | `Responsive<ToastPosition>` | `"bottom-right"` | Onde os toasts aparecem, ou um valor por breakpoint da tela. Padrão: `bottom-right`. Abaixo de 600px o toast ocupa a largura da tela e só o lado de cima ou de baixo vale. @example position={{ base: "bottom-center", md: "top-center" }} |
+| `offset` | `Offset` | — | Distância da borda livre da tela: o kit soma a casca (`--shell-top`, `--shell-bottom`) e a área segura (`--shell-left`, `--shell-right`), então o toast nunca fica sob a app bar nem sob a `BottomNav`. Número (px), texto CSS ou um valor por lado. Padrão: 24px; abaixo de 600px, o `mobileOffset` (padrão 16px). |
+| `mobileOffset` | `Offset` | — | Como `offset`, para telas abaixo de 600px. Padrão: 16px. |
+| `actionDuration` | `number` | — | Tempo na tela do toast com `action`, em ms: o maior entre este e o `duration`. Padrão 8000. O `duration` da chamada sempre vence. Com mais de um host montado vale o maior `actionDuration` entre eles; um valor menor que o padrão de 8000 só vale se algum host o configurar. @example <KitProvider toaster={{ actionDuration: 10000 }}> |
+| `actionPlacement` | `"start" \| "end"` | — | Onde fica o botão de ação do toast: `"start"` (padrão) no início, ou `"end"` no fim da linha (à direita no LTR), abaixo da descrição. A opção `actionPlacement` do `toast(...)` e a chave `Toast` dos padrões vencem este valor. @example <KitProvider toaster={{ actionPlacement: "end" }}> |
 
 Repassa também as props do sonner.
 
@@ -28,7 +32,7 @@ Sem slots: o conteúdo entra por children e pelas props.
 
 Sem partes em classNames: o className vale na raiz.
 
-Tipos do kit citados: [ToastPosition](https://geminexus.github.io/Reactify/api/tipos/ToastPosition.md).
+Tipos do kit citados: [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [ToastPosition](https://geminexus.github.io/Reactify/api/tipos/ToastPosition.md).
 
 ## Anatomia
 
@@ -357,7 +361,9 @@ export const steps = [
 
 - Cada tom tem ícone e texto (o neutro, só texto): a cor nunca é a única pista.
 - O X fica visível, além do gesto de arrastar para o lado; `dismissible: false` tira os dois.
+- No `toast.custom`, o conteúdo é anunciado inteiro; com `title` (texto), só o título é anunciado e o conteúdo segue alcançável pelo Tab.
 - Abaixo de 600px, o toast ocupa a largura da tela (menos a margem), e só vale o lado de cima ou de baixo de `position`.
+- `position` aceita um valor por breakpoint (`{ base: "bottom-center", md: "top-right" }`). O `offset` conta a partir da borda livre: o kit soma a app bar, a `BottomNav` e a área segura, então o toast nunca fica sob elas.
 
 ## Quando usar e quando não usar
 

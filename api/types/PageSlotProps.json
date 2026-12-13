@@ -1,0 +1,26 @@
+{
+  "id": "PageSlotProps",
+  "name": "PageSlotProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As subpeças do kit que a Page desenha, para o `slotProps`. Somam às do kit e\nvencem os padrões da `ActionBar`.",
+  "definition": "interface PageSlotProps {\n  /**\n   * A barra de ações do cabeçalho (`actions` e `primaryAction`): `variant`,\n   * `overflowBelow`, `className`, `classNames`, `itemProps` e `slotProps`.\n   */\n  actionBar: Pick<\n    ActionBarProps,\n    \"variant\" | \"overflowBelow\" | \"className\" | \"classNames\" | \"itemProps\" | \"slotProps\"\n  >;\n}",
+  "types": [
+    "ActionBarProps"
+  ],
+  "usedIn": [
+    {
+      "path": "Page",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "PageHeader",
+      "members": [
+        "slotProps"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

@@ -10,6 +10,12 @@
   ],
   "usedIn": [
     {
+      "path": "AppBar",
+      "members": [
+        "nav"
+      ]
+    },
+    {
       "path": "AppShell",
       "members": [
         "nav"

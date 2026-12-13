@@ -15,7 +15,7 @@
       "name": "gutters",
       "type": "boolean",
       "default": "true",
-      "description": "Calhas laterais `px-4 md:px-8`. Padrão: `true`.",
+      "description": "Calhas laterais (`--page-gutter`: 16px, 32px a partir de `md`). Padrão: `true`.",
       "required": false
     },
     {
@@ -30,7 +30,18 @@
   "events": [],
   "slots": [],
   "parts": [],
-  "states": [],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-width",
+      "values": [
+        "full",
+        "contained",
+        "narrow"
+      ],
+      "when": "A largura máxima em vigor (`width`)."
+    }
+  ],
   "inherits": [
     "@base-ui/react",
     "react"

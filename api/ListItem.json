@@ -1,8 +1,32 @@
 {
   "name": "ListItem",
-  "description": "Conteúdo de um item de lista: ícone ou mídia, título, descrição, `meta`\ne ações. É só apresentação, sem papel ARIA: a peça que o usa (opção do\nAutocomplete, linha da List, comando da CommandPalette) dá o papel e o\ncomportamento.\n\nDuas linhas numa grade de três colunas (mídia | título | ponta). Na\nprimeira, a mídia, o título e, na ponta, o `meta` e as ações. Na\nsegunda, a descrição e o conteúdo extra, da coluna do título até a borda\ndireita, por baixo da ponta. O ícone e a mídia ficam no topo, na altura da\nprimeira linha do título, em qualquer largura, e a descrição longa quebra\nquantas linhas precisar.\n\nDesabilitado (`disabled`) esmaece a mídia, o título e as ações, que ficam\ninertes; a descrição, onde costuma ir o motivo, fica legível.\n\n`density` aceita padrão pelo `KitProvider` e pelo `KitDefaults` (chave\n`ListItem`, ou a `global`); a prop ou o padrão vencem o `data-density` do\nancestral. Na mesma chave, `className` e `classNames` somam às da\ninstância.\n\nPartes (`listItemParts`): `media` (a casa da mídia ou, sem ela, do ícone),\n`title`, `description`, `meta` e `actions`. A raiz segue no `className`.",
+  "description": "Conteúdo de um item de lista: posição, mídia, título, descrição, detalhes,\n`meta`, `status` e ações, numa grade de seis colunas (posição, mídia, texto,\nmeta, status, ações). Sem papel ARIA próprio: a peça que o usa (opção do\nAutocomplete, linha da List, comando da CommandPalette) dá o papel; dentro da\n`List`, a raiz é o `li` da linha.\n\nDuas formas sobre o mesmo desenho. Por props (com `title`), os `children`\nsão o conteúdo extra sob o texto, e na `List ordered` a posição entra\nsozinha. Composta (sem `title`), os `children` são\nas partes, cada uma posicionada sozinha: `ListItemPosition`, `ListItemCover`, `ListItemMedia`,\n`ListItemTitle`, `ListItemDescription`, `ListItemDetails`, `ListItemMeta`,\n`ListItemStatus` e `ListItemActions`. Props nativas e eventos chegam à raiz.\n\nA mídia ocupa todas as linhas, e a sobra de uma mídia alta vai para a última\nlinha: o título e a descrição ficam colados em qualquer altura de mídia.\n\n`href` ou `onClick` fazem o título virar link ou botão esticado (o item todo\né a área de clique). Desabilitado (`disabled`, com ou sem motivo) tira o link\ne o clique e esmaece a mídia, o título e as ações.\n\n`density` aceita padrão pelo `KitProvider` e pelo `KitDefaults` (chave\n`ListItem`, ou a `global`); a prop ou o padrão vencem o `data-density` do\nancestral. Na mesma chave, `className` e `classNames` somam às da\ninstância. O padrão `KitDefaults.ListItem.density` chega também aos itens da\npaleta de comandos e das opções do `Select` e do `Autocomplete`.",
   "import": "@geminexus/reactify",
   "props": [
+    {
+      "name": "ref",
+      "type": "Ref<HTMLElement>",
+      "description": "A raiz: uma `div` solta, ou o `li` da linha dentro da `List`.",
+      "required": false
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "description": "Título do item, em UI; quebra linha inteiro, sem corte. Com `title`, o\nitem é montado por props (e os `children` são o conteúdo extra sob o\ntexto); sem ele, os `children` são as partes (`ListItemTitle`,\n`ListItemDescription`…) e cada uma se posiciona sozinha na grade.",
+      "required": false
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "description": "Texto de apoio na linha de baixo: começa na coluna do título e vai até a\nborda direita. Quebra inteiro: nunca é cortado.",
+      "required": false
+    },
+    {
+      "name": "details",
+      "type": "ReactNode",
+      "description": "Terceira linha: dados secundários (cliente, data, valor).",
+      "required": false
+    },
     {
       "name": "icon",
       "type": "ReactNode",
@@ -12,25 +36,33 @@
     {
       "name": "media",
       "type": "ReactNode",
-      "description": "Mídia antes do texto (avatar, miniatura, placa com ícone), no topo do\nitem. Não é escondida do leitor de tela: um texto `sr-only` dentro dela é\nlido. Com `media`, o `icon` não aparece.",
+      "description": "Mídia antes do texto (avatar, miniatura, placa com ícone), no topo do\nitem. Não é escondida do leitor de tela: um texto `sr-only` dentro dela é\nlido. Com `media`, o `icon` não aparece. Na forma por props, entra sem\nplaca nem tamanho; para controlá-los, componha com `ListItemMedia`.",
       "required": false
     },
     {
-      "name": "title",
+      "name": "cover",
       "type": "ReactNode",
-      "description": "Título do item, em UI; quebra linha inteiro, sem corte.",
-      "required": true
-    },
-    {
-      "name": "description",
-      "type": "ReactNode",
-      "description": "Texto de apoio na linha de baixo: começa na coluna do título e vai até a\nborda direita, por baixo do `meta` e das ações. Quebra inteiro: nunca\né cortado.",
+      "description": "Capa do item (`ListItemCover`): no cartão da grade da `List`, no topo, de\nponta a ponta; nas linhas e fora da `List`, a miniatura de 56px na casa\nda mídia. Com `media`, a capa só aparece na grade.",
       "required": false
     },
     {
       "name": "meta",
       "type": "ReactNode",
-      "description": "Dado curto à direita do título (data, contagem, indicador), antes das ações.",
+      "description": "Dado curto na ponta (data, contagem, indicador), antes das ações. No\npadrão, na linha do título, e nunca desce; com `metaLayout=\"column\"`, em\ncoluna própria, ao lado do título e da descrição.",
+      "required": false
+    },
+    {
+      "name": "metaLayout",
+      "type": "ListItemMetaLayout",
+      "resolvedType": "\"inline\" | \"column\"",
+      "default": "\"inline\"",
+      "description": "Onde o `meta` fica. `inline` (o padrão): na linha do título, e a\ndescrição usa a linha de baixo inteira. `column`: numa coluna própria que\nocupa as linhas do título e da descrição; cada filho de bloco (`div`) do\n`meta` é uma linha (o código e o pacote embaixo), e a descrição para\nantes dela. Aceita padrão pelo `KitDefaults` (chave `ListItem`).",
+      "required": false
+    },
+    {
+      "name": "status",
+      "type": "ReactNode",
+      "description": "Situação do registro, em geral um `Chip`. De `sm` do contêiner para cima\nfica na ponta, na linha do título; abaixo, em linha própria sob o texto.",
       "required": false
     },
     {
@@ -42,30 +74,42 @@
     {
       "name": "children",
       "type": "ReactNode",
-      "description": "Conteúdo extra sob a descrição, na mesma largura dela (linha de dados, carimbo).",
+      "description": "Com `title`: conteúdo extra sob o texto. Sem `title`: as partes do item.",
       "required": false
     },
     {
-      "name": "density",
-      "type": "Responsive<KitDensity>",
-      "resolvedType": "KitDensity | Partial<Record<KitBreakpointName | \"mobile\", KitDensity>>",
-      "description": "Respiro vertical, na escala de linha. Sem a prop nem padrão (`KitDefaults`), segue o `data-density`\ndo ancestral (`default` sem nenhum). Aceita valor por breakpoint (`{ base:\n\"compact\", md: \"default\" }`), resolvido por CSS; com `{ mobile: v }`,\nacima do celular volta ao padrão.",
-      "required": false,
-      "responsive": true
+      "name": "textValue",
+      "type": "string",
+      "description": "O nome do item quando o título não é texto. Com o título em nó e as\n`actions` em config (`ListItemActions`), é o nome do menu; sem ele, avisa\nem dev e o menu usa `messages.moreActions`.",
+      "required": false
+    },
+    {
+      "name": "href",
+      "type": "string",
+      "description": "Destino ao abrir o item: o título vira o link do `linkRenderer`, e o item\ntodo é a área de clique. Com `onClick` junto, vale o `href` (aviso em dev).",
+      "required": false
     },
     {
       "name": "selected",
       "type": "boolean",
       "default": "false",
-      "description": "Item escolhido: o título vai ao peso 600 e o ícone, à cor do texto. Só\nisso não basta como sinal: o pai soma um segundo (o fundo e o fio da\nlinha da List, o visto à direita da opção do Autocomplete). O item\nsó marca o estado (`data-selected`) para o estilo; quem diz a escolha ao\nleitor de tela é o pai (a opção do Autocomplete, a linha da List), dono\ndo papel.",
+      "description": "Item escolhido: o título vai ao peso 600 e o ícone, à cor do texto. Só\nisso não basta como sinal: o pai soma um segundo (o fundo e o fio da\nlinha da List, o visto à direita da opção do Autocomplete). O item\nsó marca o estado (`data-selected`) para o estilo; na `List`, a linha leva\n`aria-current=\"true\"`.",
       "required": false
     },
     {
       "name": "disabled",
-      "type": "boolean",
+      "type": "boolean | string",
       "default": "false",
-      "description": "Item indisponível: esmaece a mídia, o título e as ações, e as ações ficam\ninertes (fora do Tab e do ponteiro). A descrição, o `meta` e o\nconteúdo extra (onde vai o motivo) ficam com o contraste normal,\nlegíveis. O bloqueio do resto da interação (link, clique, opção) é do pai.",
+      "description": "Item indisponível: sem link nem clique, as ações inertes, e a mídia, o\ntítulo e as ações esmaecem. Com texto, ele é o motivo: aparece como linha\nde apoio depois da descrição e é lido pelo leitor de tela. A descrição e\no `meta` ficam com o contraste normal. Na `List`, sem motivo nem\ndescrição, avisa em dev.",
       "required": false
+    },
+    {
+      "name": "density",
+      "type": "Responsive<KitDensity>",
+      "resolvedType": "KitDensity | Partial<Record<\"mobile\" | KitBreakpointName, KitDensity>>",
+      "description": "Respiro vertical. Solto, na escala de linha (4, 8 e 12px). Dentro de uma\n`List` em linhas, na escala da célula (8, 12 e 16px), a mesma da\n`List.density`, para o item não destoar dos irmãos; sem a prop nem padrão\n(`KitDefaults`), herda a da lista. Fora dela, sem a prop nem padrão, segue\no `data-density` do ancestral (`default` sem nenhum). Aceita valor por\nbreakpoint (`{ base: \"compact\", md: \"default\" }`), resolvido por CSS; com\n`{ mobile: v }`, acima do celular volta ao padrão.",
+      "required": false,
+      "responsive": true
     },
     {
       "name": "className",
@@ -76,8 +120,8 @@
     {
       "name": "classNames",
       "type": "ClassNames<ListItemPart, ListItemClassState>",
-      "resolvedType": "{ meta?: ClassNameValue<ListItemClassState> | undefined; title?: ClassNameValue<ListItemClassState> | undefined; actions?: ClassNameValue<ListItemClassState> | undefined; description?: ClassNameValue<ListItemClassState> | undefined; media?: ClassNameValue<ListItemClassState> | undefined; }",
-      "description": "Classes por parte (`listItemParts`): `media` (a casa da mídia ou do\nícone), `title`, `description`, `meta` e `actions`. A parte que não\naparece não recebe classe. Cada parte aceita texto ou função do estado\n(`ListItemClassState`):\n`{ title: ({ selected }) => (selected ? \"text-primary\" : undefined) }`.",
+      "resolvedType": "{ title?: ClassNameValue<ListItemClassState> | undefined; media?: ClassNameValue<ListItemClassState> | undefined; details?: ClassNameValue<ListItemClassState> | undefined; meta?: ClassNameValue<ListItemClassState> | undefined; status?: ClassNameValue<ListItemClassState> | undefined; actions?: ClassNameValue<ListItemClassState> | undefined; description?: ClassNameValue<ListItemClassState> | undefined; reason?: ClassNameValue<ListItemClassState> | undefined; cover?: ClassNameValue<ListItemClassState> | undefined; position?: ClassNameValue<ListItemClassState> | undefined; }",
+      "description": "Classes por parte (`listItemParts`). A parte que não aparece não recebe\nclasse. Cada parte aceita texto ou função do estado (`ListItemClassState`):\n`{ title: ({ selected }) => (selected ? \"text-primary\" : undefined) }`.",
       "required": false
     },
     {
@@ -89,13 +133,24 @@
       "responsive": true
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "name": "onClick",
+      "type": "() => void",
+      "description": "Abre o item na mesma tela: o título vira um botão esticado (Enter e Espaço\nabrem). Não é o clique nativo da raiz, que pegaria o das ações e dos links\nde dentro."
+    }
+  ],
   "slots": [],
   "parts": [
+    "position",
+    "cover",
     "media",
     "title",
     "description",
+    "reason",
+    "details",
     "meta",
+    "status",
     "actions"
   ],
   "states": [
@@ -108,14 +163,26 @@
       "part": "root",
       "attr": "data-disabled",
       "when": "Item indisponível (`disabled`)."
+    },
+    {
+      "part": "root",
+      "attr": "data-meta-layout",
+      "values": [
+        "inline",
+        "column"
+      ],
+      "when": "Onde o `meta` fica (`metaLayout`)."
     }
   ],
-  "inherits": [],
+  "inherits": [
+    "react"
+  ],
   "types": [
     "ClassNames",
     "HideValue",
     "KitDensity",
     "ListItemClassState",
+    "ListItemMetaLayout",
     "ListItemPart",
     "Responsive"
   ]

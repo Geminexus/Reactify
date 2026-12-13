@@ -1,0 +1,20 @@
+{
+  "id": "SearchItemNativeProps",
+  "name": "SearchItemNativeProps",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Atributos e eventos por sugestão (`itemProps`): os do papel `option` ficam com o kit.",
+  "definition": "type SearchItemNativeProps = Omit<\n  HTMLAttributes<HTMLElement>,\n  \"role\" | \"id\" | \"children\" | \"aria-selected\" | \"aria-disabled\"\n>;",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "SearchField",
+      "members": [
+        "itemProps"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

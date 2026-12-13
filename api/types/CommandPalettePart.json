@@ -4,7 +4,7 @@
   "kind": "type",
   "import": "@geminexus/reactify",
   "description": "",
-  "definition": "type CommandPalettePart =\n  | \"empty\"\n  | \"input\"\n  | \"close\"\n  | \"group\"\n  | \"list\"\n  | \"item\"\n  | \"shortcut\";",
+  "definition": "type CommandPalettePart =\n  | \"group\"\n  | \"empty\"\n  | \"input\"\n  | \"list\"\n  | \"close\"\n  | \"item\"\n  | \"groupHeading\"\n  | \"shortcut\";",
   "types": [],
   "usedIn": [
     {

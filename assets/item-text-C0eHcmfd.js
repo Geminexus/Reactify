@@ -1,0 +1,1 @@
+import"./root-layers-kwY_85kb.js";function e(e,t,n){if(typeof e==`string`)return e;if(typeof e==`number`)return String(e);if(Array.isArray(e)&&e.every(e=>typeof e==`string`||typeof e==`number`))return e.join(``);if(t!==void 0)return t;e!=null&&typeof e!=`boolean`&&n!==void 0&&`${n}`}export{e as t};

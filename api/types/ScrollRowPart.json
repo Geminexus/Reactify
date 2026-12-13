@@ -1,0 +1,18 @@
+{
+  "id": "ScrollRowPart",
+  "name": "ScrollRowPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type ScrollRowPart = \"list\" | \"item\" | \"scrollButton\" | \"viewport\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "ScrollRow",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

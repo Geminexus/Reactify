@@ -1,0 +1,148 @@
+{
+  "name": "Avatar",
+  "description": "Foto de uma pessoa ou marca, com as iniciais do nome (ou o ícone `user`) de\nreserva sem imagem, enquanto ela carrega e se ela falhar. O nome acessível\né o `alt` (padrão: `name`); com `alt=\"\"`, o avatar é decorativo.\n\n`size`, `color`, `variant`, `ring`, `rounded` e `fallback` aceitam padrão\npelo `KitDefaults` (chave `Avatar`), junto de `className`, `classNames` e\n`slotProps`. O `rounded` da `global` não chega ao avatar: o raio de todos\nvai na chave `Avatar`. Num `AvatarGroup` no `xs` ou no `sm`, as iniciais\nficam numa letra só.\n\nA foto carrega preguiçosa: só começa a baixar quando o avatar chega perto\nda área visível (300px antes), e a reserva fica à vista até lá. No avatar\ndo topo da página, passe `slotProps={{ image: { loading: \"eager\",\nfetchPriority: \"high\" } }}`: a foto baixa na hora. Sem\n`IntersectionObserver` (servidor, navegador antigo), carrega na hora.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "name",
+      "type": "string",
+      "description": "Nome da pessoa ou da marca: nome acessível e fonte das iniciais.",
+      "required": false
+    },
+    {
+      "name": "src",
+      "type": "string",
+      "description": "URL da foto. Sem ela (ou enquanto carrega, ou se falhar), aparece a reserva.",
+      "required": false
+    },
+    {
+      "name": "srcSet",
+      "type": "string",
+      "description": "As versões da foto por densidade ou largura, como no `<img>`.",
+      "required": false
+    },
+    {
+      "name": "sizes",
+      "type": "string",
+      "description": "A largura de exibição de cada versão do `srcSet`, como no `<img>`.",
+      "required": false
+    },
+    {
+      "name": "alt",
+      "type": "string",
+      "description": "Texto alternativo. Padrão: `name`. `\"\"` deixa o avatar decorativo (fora\ndo leitor de tela), para quando o nome já está escrito ao lado.",
+      "required": false
+    },
+    {
+      "name": "size",
+      "type": "Responsive<AvatarSize> | number",
+      "default": "\"md\"",
+      "description": "Lado do quadrado (ou do círculo): `xs` 24px, `sm` 32, `md` 40, `lg` 64,\n`xl` 96, `2xl` 128, `3xl` 160 e `4xl` 192. Aceita valor por breakpoint\n(`{ base: \"xl\", md: \"2xl\" }`). Um número é o lado em px, para o caso\nlivre (`56`), seguindo a escala do kit como os nomeados; sem breakpoint.\nDentro de um `AvatarGroup`, o do grupo vale quando o avatar não diz o seu.",
+      "required": false,
+      "responsive": true
+    },
+    {
+      "name": "href",
+      "type": "string",
+      "description": "Destino ao tocar no avatar (o perfil da pessoa): o avatar vira o link,\npelo `linkRenderer` do `KitProvider`, com o nome dele (`alt`/`name`)\ncomo nome do link e o anel de foco no raio do avatar.",
+      "required": false
+    },
+    {
+      "name": "ring",
+      "type": "boolean | KitColor",
+      "description": "Anel em volta, afastado por um fio da cor da superfície. `true`: a cor da\nmarca (`--brand`); um tom do kit usa o sólido dele, e uma cor livre, ela\nmesma.",
+      "required": false
+    },
+    {
+      "name": "color",
+      "type": "KitColor",
+      "resolvedType": "KitCssColor | \"progress\" | \"success\" | \"destructive\" | \"primary\" | \"neutral\" | \"info\" | \"warning\" | \"danger\"",
+      "default": "\"neutral\"",
+      "description": "Tom do fundo das iniciais: um tom do kit ou uma cor livre, na superfície\ndo `variant`. No `tonal` com cor livre, o texto sai na própria cor sobre\nela clareada: o AA desse par fica com o app (o `flat` escolhe preto ou\nbranco pelo contraste).",
+      "required": false
+    },
+    {
+      "name": "variant",
+      "type": "AvatarVariant",
+      "resolvedType": "\"tonal\" | \"flat\" | \"solo\"",
+      "default": "\"tonal\"",
+      "description": "Superfície da reserva: `tonal` (o par apagado do `color`), `flat` (a\ncor cheia, para a amostra de uma cor da marca) ou `solo` (o fundo neutro\n`muted`, com o `color` só nas iniciais).",
+      "required": false
+    },
+    {
+      "name": "rounded",
+      "type": "KitRounded",
+      "resolvedType": "\"none\" | \"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | \"full\"",
+      "default": "\"full\"",
+      "description": "Raio. `md` ou `xl` para o logo de uma marca.",
+      "required": false
+    },
+    {
+      "name": "fallback",
+      "type": "Slot<AvatarFallbackVars>",
+      "resolvedType": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<AvatarFallbackVars> | null",
+      "description": "O que aparece sem imagem, enquanto ela carrega e se ela falhar. Padrão:\nas iniciais de `name`; sem nome, o ícone `user` do `KitProvider`. Em\nfunção, recebe `{ name, initials }` e o `renderDefault` (para somar algo\nàs iniciais). O nome acessível continua o `alt`.",
+      "required": false
+    },
+    {
+      "name": "badge",
+      "type": "ReactNode",
+      "description": "Marca no canto do fim (presença, contagem), num anel da superfície. O\nestado vai em texto, não só na cor (um `sr-only` com \"Online\").\nA posição segue a prop `rounded` (na borda do círculo com `full`, no canto\ncom os outros): com o raio mudado só por `className`, passe também `rounded`.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<AvatarPart, AvatarClassState>",
+      "resolvedType": "{ link?: ClassNameValue<AvatarClassState> | undefined; image?: ClassNameValue<AvatarClassState> | undefined; fallback?: ClassNameValue<AvatarClassState> | undefined; badge?: ClassNameValue<AvatarClassState> | undefined; }",
+      "description": "Classes por parte (`avatarParts`): `image` (a foto), `fallback` (a\nreserva) e `badge` (a casa da marca). Cada parte aceita texto ou função\ndo estado (`AvatarClassState`). A raiz segue no `className`.",
+      "required": false
+    },
+    {
+      "name": "slotProps",
+      "type": "SlotProps<AvatarSlotProps>",
+      "description": "Props das subpeças (`AvatarSlotProps`): o `<img>` em `image`.",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [
+    "image",
+    "fallback",
+    "badge",
+    "link"
+  ],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-fallback",
+      "when": "A reserva está à vista (sem `src`, carregando ou com erro)."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "AvatarClassState",
+    "AvatarFallbackVars",
+    "AvatarPart",
+    "AvatarSize",
+    "AvatarSlotProps",
+    "AvatarVariant",
+    "ClassNames",
+    "HideValue",
+    "KitColor",
+    "KitRounded",
+    "Responsive",
+    "Slot",
+    "SlotProps"
+  ]
+}

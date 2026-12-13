@@ -4,7 +4,7 @@
   "kind": "type",
   "import": "@geminexus/reactify",
   "description": "",
-  "definition": "type PopoverPart = \"header\" | \"title\" | \"description\";",
+  "definition": "type PopoverPart = \"title\" | \"header\" | \"description\";",
   "types": [],
   "usedIn": [
     {
@@ -14,5 +14,7 @@
       ]
     }
   ],
-  "usedByTypes": []
+  "usedByTypes": [
+    "PopoverOwnProps"
+  ]
 }

@@ -12,6 +12,10 @@ import type { ListAccent } from "@geminexus/reactify";
 type ListAccent = "progress" | "warning" | "success" | "danger";
 ```
 
+## Usado em
+
+- [ListItemMedia](https://geminexus.github.io/Reactify/api/ListItemMedia.md): `accent`
+
 ## Citado pelos tipos
 
 [ListItemContent](https://geminexus.github.io/Reactify/api/tipos/ListItemContent.md)

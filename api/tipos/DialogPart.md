@@ -8,11 +8,12 @@ import type { DialogPart } from "@geminexus/reactify";
 
 ```ts
 type DialogPart =
+  | "title"
   | "body"
   | "footer"
   | "header"
-  | "title"
   | "backdrop"
+  | "background"
   | "description"
   | "close"
   | "handle";
@@ -22,5 +23,9 @@ type DialogPart =
 
 - [Dialog](https://geminexus.github.io/Reactify/api/Dialog.md): `classNames`
 - [FormDialog](https://geminexus.github.io/Reactify/api/FormDialog.md): `classNames`
+
+## Citado pelos tipos
+
+[DialogProps](https://geminexus.github.io/Reactify/api/tipos/DialogProps.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/DialogPart.json](https://geminexus.github.io/Reactify/api/types/DialogPart.json).

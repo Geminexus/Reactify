@@ -23,4 +23,8 @@ Tipos do kit citados: [DistributiveOmit](https://geminexus.github.io/Reactify/ap
 
 - [QueryState](https://geminexus.github.io/Reactify/api/QueryState.md): `skeleton`
 
+## Citado pelos tipos
+
+[QueryStateProps](https://geminexus.github.io/Reactify/api/tipos/QueryStateProps.md)
+
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/SkeletonPreset.json](https://geminexus.github.io/Reactify/api/types/SkeletonPreset.json).

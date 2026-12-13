@@ -13,12 +13,17 @@ type DataTablePart =
   | "summary"
   | "table"
   | "row"
+  | "hint"
+  | "end"
+  | "card"
+  | "bottom"
+  | "expanded"
   | "bulkBar"
   | "headerCell"
-  | "card"
-  | "expanded"
   | "totals"
-  | "bottom";
+  | "bulkCount"
+  | "cardSort"
+  | "cardSelectAll";
 ```
 
 ## Usado em

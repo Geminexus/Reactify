@@ -1,0 +1,7 @@
+var e={id:`ButtonPart`,name:`ButtonPart`,kind:`type`,import:`@geminexus/reactify`,description:``,definition:`type ButtonPart =
+  | "prependIcon"
+  | "appendIcon"
+  | "success"
+  | "feedbackContent"
+  | "feedbackEffect"
+  | "spinner";`,types:[],usedIn:[{path:`Button`,members:[`classNames`]},{path:`primitives/AlertDialogAction`,members:[`classNames`]}],usedByTypes:[`ButtonOwnProps`],lines:[[{text:`type`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ButtonPart`,light:`#702C00`,dark:`#FFA657`},{text:` `},{text:`=`,light:`#A0111F`,dark:`#FF7B72`}],[{text:`  `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"prependIcon"`,light:`#032563`,dark:`#A5D6FF`}],[{text:`  `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"appendIcon"`,light:`#032563`,dark:`#A5D6FF`}],[{text:`  `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"success"`,light:`#032563`,dark:`#A5D6FF`}],[{text:`  `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"feedbackContent"`,light:`#032563`,dark:`#A5D6FF`}],[{text:`  `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"feedbackEffect"`,light:`#032563`,dark:`#A5D6FF`}],[{text:`  `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`"spinner"`,light:`#032563`,dark:`#A5D6FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

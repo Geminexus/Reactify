@@ -1,7 +1,7 @@
 # NavChildGroup
 
-Grupo dentro de um grupo (o terceiro nível): sem ícone e só com links, que
-não descem mais. Abre como o grupo de cima: painel embaixo no acordeão e
+Grupo dentro de um grupo (o terceiro nível): sem ícone, com links e ações,
+que não descem mais. Abre como o grupo de cima: painel embaixo no acordeão e
 submenu ao lado no flyout. Não navega; fica ativo quando um filho é a
 página aberta.
 
@@ -12,17 +12,12 @@ import type { NavChildGroup } from "@geminexus/reactify";
 ## Definição
 
 ```ts
-interface NavChildGroup {
-  id: string;
-  label: string;
-  badge?: number;
-  children: ReadonlyArray<NavChildLink>;
-  /** Vai no botão que abre o grupo. */
-  "data-testid"?: string;
+interface NavChildGroup extends NavItemBase {
+  children: ReadonlyArray<NavChildLink | NavAction>;
 }
 ```
 
-Tipos do kit citados: [NavChildLink](https://geminexus.github.io/Reactify/api/tipos/NavChildLink.md).
+Tipos do kit citados: [NavAction](https://geminexus.github.io/Reactify/api/tipos/NavAction.md), [NavChildLink](https://geminexus.github.io/Reactify/api/tipos/NavChildLink.md), [NavItemBase](https://geminexus.github.io/Reactify/api/tipos/NavItemBase.md).
 
 ## Citado pelos tipos
 

@@ -1,0 +1,23 @@
+{
+  "id": "StepperSlotProps",
+  "name": "StepperSlotProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As subpeças do kit que o Stepper desenha, para o `slotProps`.",
+  "definition": "interface StepperSlotProps {\n  /** A dica do motivo da etapa `disabled` com texto: `side`, `align`, `className`, `classNames`. */\n  tooltip: ReasonTooltipProps;\n  /** O botão Voltar do assistente: `variant`, `color`, `rounded`, `className`, `classNames`. */\n  back: StepperButtonSlotProps;\n  /** O botão Continuar do assistente (também o Concluir, na última etapa): as mesmas props do `back`. */\n  next: StepperButtonSlotProps;\n  /** Só o Concluir (o botão da última etapa): soma ao `next` e vence nele. */\n  finish: StepperButtonSlotProps;\n}",
+  "types": [
+    "ReasonTooltipProps",
+    "StepperButtonSlotProps"
+  ],
+  "usedIn": [
+    {
+      "path": "Stepper",
+      "members": [
+        "slotProps"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "StepperProps"
+  ]
+}

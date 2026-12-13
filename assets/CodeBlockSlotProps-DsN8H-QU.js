@@ -1,0 +1,10 @@
+var e={id:`CodeBlockSlotProps`,name:`CodeBlockSlotProps`,kind:`interface`,import:`@geminexus/reactify`,description:"A subpeça do kit que o bloco desenha, para o `slotProps`.",definition:`interface CodeBlockSlotProps {
+  /**
+   * O botão de copiar: \`variant\` e \`onClick\` (roda antes de copiar, para o app
+   * registrar o uso). O \`className\` fica em \`classNames.copy\`.
+   */
+  copy: {
+    variant?: ComponentProps<typeof Button>["variant"];
+    onClick?: ComponentProps<typeof Button>["onClick"];
+  };
+}`,types:[],usedIn:[{path:`CodeBlock`,members:[`slotProps`]}],usedByTypes:[],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`CodeBlockSlotProps`,light:`#702C00`,dark:`#FFA657`},{text:` {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/**`,light:`#66707B`,dark:`#8B949E`}],[{text:"   * O botão de copiar: `variant` e `onClick` (roda antes de copiar, para o app",light:`#66707B`,dark:`#8B949E`}],[{text:"   * registrar o uso). O `className` fica em `classNames.copy`.",light:`#66707B`,dark:`#8B949E`}],[{text:`   */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`copy`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`    `},{text:`variant`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ComponentProps`,light:`#702C00`,dark:`#FFA657`},{text:`<`,light:`#0E1116`,dark:`#E6EDF3`},{text:`typeof`,light:`#A0111F`,dark:`#FF7B72`},{text:` Button>[`,light:`#0E1116`,dark:`#E6EDF3`},{text:`"variant"`,light:`#032563`,dark:`#A5D6FF`},{text:`];`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`    `},{text:`onClick`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ComponentProps`,light:`#702C00`,dark:`#FFA657`},{text:`<`,light:`#0E1116`,dark:`#E6EDF3`},{text:`typeof`,light:`#A0111F`,dark:`#FF7B72`},{text:` Button>[`,light:`#0E1116`,dark:`#E6EDF3`},{text:`"onClick"`,light:`#032563`,dark:`#A5D6FF`},{text:`];`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  };`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

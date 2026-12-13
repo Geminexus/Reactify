@@ -17,6 +17,7 @@ Tipos do kit citados: [NavSection](https://geminexus.github.io/Reactify/api/tipo
 
 ## Usado em
 
+- [AppBar](https://geminexus.github.io/Reactify/api/AppBar.md): `nav`
 - [AppShell](https://geminexus.github.io/Reactify/api/AppShell.md): `nav`
 - [BottomNav](https://geminexus.github.io/Reactify/api/BottomNav.md): `nav`
 - [Drawer](https://geminexus.github.io/Reactify/api/Drawer.md): `nav`

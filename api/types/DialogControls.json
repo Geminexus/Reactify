@@ -4,7 +4,7 @@
   "kind": "interface",
   "import": "@geminexus/reactify",
   "description": "O que o conteúdo em função recebe para agir no diálogo.",
-  "definition": "interface DialogControls {\n  /**\n   * Fecha o diálogo. É um fechar explícito, como o Cancelar: não passa pelo\n   * `confirmOnClose`.\n   */\n  close: () => void;\n}",
+  "definition": "interface DialogControls {\n  /**\n   * Fecha o diálogo. É um fechar explícito, como o Cancelar: não passa pelo\n   * `confirmOnClose`.\n   */\n  close: () => void;\n  /** Se o diálogo está em forma de bottom sheet (celular, com `mobile=\"sheet\"`). */\n  sheet: boolean;\n  /** Se o sheet ocupa a tela inteira; na caixa, sempre `false`. */\n  maximized: boolean;\n  /**\n   * Se a pessoa está puxando a alça para cima (o sheet cresce com o dedo e\n   * ainda não foi solto): para adiantar o que só aparece maximizado, antes do\n   * soltar. Volta a `false` ao soltar ou cancelar; na caixa, sempre `false`.\n   */\n  expanding: boolean;\n  /**\n   * Maximiza (`true`) ou volta à altura do conteúdo (`false`), como a alça.\n   * Na caixa, não faz nada. Com `maximized` controlado, só avisa o app.\n   */\n  setMaximized: (maximized: boolean) => void;\n}",
   "types": [],
   "usedIn": [
     {
@@ -15,6 +15,7 @@
     }
   ],
   "usedByTypes": [
-    "DialogContent"
+    "DialogContent",
+    "DialogProps"
   ]
 }

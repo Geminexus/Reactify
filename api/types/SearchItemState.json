@@ -1,0 +1,20 @@
+{
+  "id": "SearchItemState",
+  "name": "SearchItemState",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O que o `renderItem` do `search` recebe além do item.",
+  "definition": "interface SearchItemState {\n  /** Destacado (seta ou ponteiro): Enter o escolhe. */\n  highlighted: boolean;\n  /** O texto que gerou as sugestões (o último `onQueryChange`). */\n  query: string;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "SearchField",
+      "members": [
+        "renderItem"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

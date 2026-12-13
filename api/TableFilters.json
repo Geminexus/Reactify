@@ -1,6 +1,6 @@
 {
   "name": "TableFilters",
-  "description": "Filtros de uma lista num cartão próprio (o `Card` do kit), com os campos do\nkit e as pílulas (`Chip` com fechar) do que está aplicado. Cada pílula\nremove o seu filtro; \"Limpar filtros\" remove todos. Campo de texto guarda um\nrascunho local e só aplica depois da pausa. A grade dos campos segue o\ncontêiner (`fieldColumns`): uma coluna, duas a partir de 640px e quatro a\npartir de 768px de contêiner.\n\nOs filtros aplicados ficam no app (`values` + `onChange`) ou aqui dentro\n(`defaultValues`, com `onChange` só para saber).\n\nCom menos de 480px de contêiner (`collapse`, medido na área de dentro do\ncartão, não na tela), os campos vão para um\npainel: a barra mostra os campos `inline` e o botão \"Filtros\", com o\ncontador dos filtros do painel aplicados; o botão abre um Dialog (bottom\nsheet no celular) cujos campos editam um rascunho, sem aplicar nada até\n\"Aplicar\" (ver `TableFiltersPanel`). As pílulas continuam sob a barra, e\nremover uma aplica na hora.\n\nDentro de um `Card` (a tabela num cartão) os filtros não abrem outro\nquadro: viram uma faixa separada do que vem abaixo por um fio, sem fundo,\nraio nem sombra próprios.\n\nO cartão dos filtros é um `Card`: sem `variant` e `density`, valem os\npadrões do `Card` (`KitProvider` e `KitDefaults`, chave `Card`; a `global`\nsó alcança a densidade).\n\nPartes (`tableFiltersParts`): `field`, `chips`, `chip`, `clear`, `toolbar`,\n`button`, `counter` e `panel`; a raiz segue no `className`. `collapse`,\n`fieldColumns`, `slots`, `className` e `classNames` aceitam padrão pelo\n`KitProvider` e pelo `KitDefaults` (chave `TableFilters`, que também vale\npara os filtros dentro da `DataTable`); as classes somam às da instância.\n`classNames.chip` vence o `className` dos padrões do `Chip`.",
+  "description": "Filtros de uma lista num cartão próprio (o `Card` do kit), com os campos do\nkit e as pílulas (`Chip` com fechar) do que está aplicado. Cada pílula\nremove o seu filtro; \"Limpar filtros\" remove todos. Campo de texto guarda um\nrascunho local e só aplica depois da pausa. A grade dos campos segue o\ncontêiner (`fieldColumns`): uma coluna, duas a partir de 640px e quatro a\npartir de 768px de contêiner.\n\nOs filtros aplicados ficam no app (`values` + `onChange`) ou aqui dentro\n(`defaultValues`, com `onChange` só para saber).\n\nCom menos de 480px de contêiner (`collapse`, medido na área de dentro do\ncartão, não na tela), os campos vão para um\npainel: a barra mostra os campos `inline` e o botão \"Filtros\", com o\ncontador dos filtros do painel aplicados; o botão abre um Dialog (bottom\nsheet no celular) cujos campos editam um rascunho, sem aplicar nada até\n\"Aplicar\" (ver `TableFiltersPanel`). As pílulas continuam sob a barra, e\nremover uma aplica na hora.\n\nDentro de um `Card` (a tabela num cartão) os filtros não abrem outro\nquadro: viram uma faixa separada do que vem abaixo por um fio, sem fundo,\nraio nem sombra próprios.\n\nO cartão dos filtros é um `Card`: sem `variant` e `density`, valem os\npadrões do `Card` (`KitProvider` e `KitDefaults`, chave `Card`; a `global`\nsó alcança a densidade).\n\nPartes (`tableFiltersParts`): `field`, `chips`, `chip`, `clear`, `toolbar`,\n`button`, `counter` e `panel`; a raiz segue no `className`, e as props\nnativas vão para ela. As subpeças (`card`, `dialog`) se ajustam por\n`slotProps` (`TableFiltersSlotProps`). `collapse`,\n`fieldColumns`, `slots`, `slotProps`, `className` e `classNames` aceitam padrão pelo\n`KitProvider` e pelo `KitDefaults` (chave `TableFilters`, que também vale\npara os filtros dentro da `DataTable`); as classes somam às da instância.\n`classNames.chip` vence o `className` dos padrões do `Chip`.",
   "import": "@geminexus/reactify",
   "props": [
     {
@@ -31,14 +31,14 @@
     {
       "name": "variant",
       "type": "CardVariant",
-      "resolvedType": "\"outlined\" | \"flat\" | \"tonal\" | \"plain\"",
+      "resolvedType": "\"outlined\" | \"flat\" | \"tonal\" | \"solo\" | \"plain\"",
       "description": "Superfície do cartão próprio dos filtros (`outlined`, o padrão, `flat` ou\n`tonal`). Dentro de um `Card` não há cartão próprio: ignorada.",
       "required": false
     },
     {
       "name": "density",
       "type": "Responsive<KitDensity>",
-      "resolvedType": "KitDensity | Partial<Record<KitBreakpointName | \"mobile\", KitDensity>>",
+      "resolvedType": "KitDensity | Partial<Record<\"mobile\" | KitBreakpointName, KitDensity>>",
       "description": "Espaçamento interno do cartão próprio; dentro de um `Card`, ignorado.\nAceita valor por breakpoint, como o do `Card` (`{ base: \"compact\", md:\n\"default\" }`), resolvido por CSS; com `{ mobile: v }`, acima do celular\nvolta ao padrão.",
       "required": false,
       "responsive": true
@@ -53,7 +53,7 @@
     {
       "name": "fieldColumns",
       "type": "Responsive<1 | 2 | 3 | 4>",
-      "resolvedType": "1 | 2 | 3 | 4 | Partial<Record<KitBreakpointName | \"mobile\", 1 | 2 | 4 | 3>>",
+      "resolvedType": "1 | 2 | 3 | 4 | Partial<Record<\"mobile\" | KitBreakpointName, 1 | 4 | 3 | 2>>",
       "default": "{ base: 1, sm: 2, md: 4 }",
       "description": "Colunas da grade por largura do **contêiner** dos filtros, nos breakpoints do\nkit (sm 640px, md 768px, lg 1024px, xl 1280px). Padrão:\n`{ base: 1, sm: 2, md: 4 }` (uma coluna, duas a partir de 640px e quatro\na partir de 768px de contêiner). Sempre da largura dos filtros, em\nqualquer escopo. `{ mobile: v }` é o aparelho: vale com a tela abaixo do\nbreakpoint de celular do provider (`max-md:`); fora dele, o padrão em\nvigor pela largura dos filtros, com os degraus presos à tela\n(`md:@kit-sm:`). Para trocar por `className`, use a mesma variante.",
       "required": false,
@@ -67,15 +67,22 @@
       "required": false
     },
     {
+      "name": "slotProps",
+      "type": "SlotProps<TableFiltersSlotProps>",
+      "resolvedType": "{ card?: Partial<Pick<CardProps, \"variant\" | \"density\" | \"className\" | \"classNames\">> | undefined; dialog?: Partial<TableFiltersDialogProps> | undefined; chip?: Partial<Pick<ChipProps, \"density\" | \"className\" | \"color\" | \"classNames\"> & { variant?: \"text\" | \"outlined\" | \"flat\" | \"tonal\" | \"solo\" | \"stamp\" | undefined; }> | undefined; clearButton?: Partial<Pick<ButtonProps, \"variant\" | \"className\" | \"color\" | \"classNames\">> | undefined; }",
+      "description": "Props das subpeças do kit (`TableFiltersSlotProps`): `card` (o cartão\npróprio), `dialog` (o painel), `chip` (as pílulas) e `clearButton`. Somam\nàs da peça e vencem os padrões.",
+      "required": false
+    },
+    {
       "name": "className",
       "type": "string",
-      "description": "Classes da raiz: o cartão, ou a faixa dentro de um `Card` (margem, largura).",
+      "description": "Classes da raiz: o cartão, ou a faixa dentro de um `Card` (margem,\nlargura). As props nativas (`ref`, `id`, `data-*`, eventos) também vão\npara ela.",
       "required": false
     },
     {
       "name": "classNames",
       "type": "ClassNames<TableFiltersPart>",
-      "resolvedType": "{ button?: string | undefined; counter?: string | undefined; panel?: string | undefined; field?: string | undefined; chips?: string | undefined; chip?: string | undefined; clear?: string | undefined; toolbar?: string | undefined; }",
+      "resolvedType": "{ chip?: string | undefined; field?: string | undefined; chips?: string | undefined; clear?: string | undefined; toolbar?: string | undefined; button?: string | undefined; counter?: string | undefined; panel?: string | undefined; }",
       "description": "Classes por parte (`tableFiltersParts`): `field` (a casa de cada campo\nna grade e na barra), `chips` (a lista das pílulas aplicadas), `chip`\n(cada pílula), `clear` (o botão \"Limpar filtros\") e, no modo painel,\n`toolbar` (a barra com os campos `inline` e o botão), `button` (o botão\n\"Filtros\"), `counter` (o contador no botão) e `panel` (os campos\nempilhados no Dialog). A parte que não aparece não recebe classe.",
       "required": false
     },
@@ -113,8 +120,16 @@
     "counter",
     "panel"
   ],
-  "states": [],
-  "inherits": [],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-collapsed",
+      "when": "Os campos estão no painel (`collapse` em vigor): a barra mostra só os campos `inline` e o botão Filtros. Antes da medida e no servidor, vale a grade."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
   "types": [
     "CardVariant",
     "ClassNames",
@@ -123,9 +138,11 @@
     "KitBreakpoint",
     "KitDensity",
     "Responsive",
+    "SlotProps",
     "SlotRender",
     "Slots",
     "TableFiltersPanelVars",
-    "TableFiltersPart"
+    "TableFiltersPart",
+    "TableFiltersSlotProps"
   ]
 }

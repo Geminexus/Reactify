@@ -1,0 +1,18 @@
+{
+  "id": "SheetContentPart",
+  "name": "SheetContentPart",
+  "kind": "type",
+  "import": "@geminexus/reactify/primitives",
+  "description": "",
+  "definition": "type SheetContentPart = \"backdrop\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "primitives/SheetContent",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

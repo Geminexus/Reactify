@@ -1,0 +1,18 @@
+{
+  "id": "ImagePart",
+  "name": "ImagePart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type ImagePart = \"image\" | \"fallback\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Image",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

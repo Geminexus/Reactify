@@ -1,0 +1,39 @@
+{
+  "name": "Highlight",
+  "description": "O texto com o termo da busca em destaque (`<mark>`), sem diferenciar caixa\nnem acento. O texto inteiro segue no DOM, na ordem, para o leitor de tela.\nPara outro desenho, use `highlightMatch` de `helpers`. `className` e\n`classNames` aceitam padrão pelo `KitDefaults` (chave `Highlight`).",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "text",
+      "type": "string",
+      "description": "O texto a mostrar.",
+      "required": true
+    },
+    {
+      "name": "query",
+      "type": "string",
+      "description": "O termo a destacar, sem diferenciar caixa nem acento. Vazio: o texto sem marca.",
+      "required": true
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<HighlightPart>",
+      "resolvedType": "{ mark?: string | undefined; }",
+      "description": "Classes por parte (`highlightParts`): `mark`, cada trecho destacado.",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [
+    "mark"
+  ],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "ClassNames",
+    "HighlightPart"
+  ]
+}

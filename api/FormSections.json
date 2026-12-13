@@ -48,8 +48,15 @@
     {
       "name": "classNames",
       "type": "ClassNames<FormBuilderPart>",
-      "resolvedType": "{ section?: string | undefined; error?: string | undefined; actions?: string | undefined; submit?: string | undefined; repeatItem?: string | undefined; repeatItemTitle?: string | undefined; repeatAdd?: string | undefined; }",
-      "description": "Classes por parte, as do `FormBuilder` (`formBuilderParts`): aqui valem\n`section`, `repeatItem`, `repeatItemTitle` e `repeatAdd` (sem formulário\nnem botão, `error`, `actions` e `submit` não aparecem). Somam aos padrões\nda chave `FormBuilder`.",
+      "resolvedType": "{ section?: string | undefined; grid?: string | undefined; error?: string | undefined; loading?: string | undefined; sectionToggle?: string | undefined; actions?: string | undefined; submit?: string | undefined; repeatItem?: string | undefined; repeatItemTitle?: string | undefined; repeatAdd?: string | undefined; }",
+      "description": "Classes por parte, as do `FormBuilder` (`formBuilderParts`): aqui valem\n`section`, `sectionToggle`, `grid`, `repeatItem`, `repeatItemTitle` e `repeatAdd` (sem formulário\nnem botão, `error`, `loading`, `actions` e `submit` não aparecem). Somam aos padrões\nda chave `FormBuilder`.",
+      "required": false
+    },
+    {
+      "name": "slotProps",
+      "type": "SlotProps<Pick<FormBuilderSlotProps, \"card\" | \"repeatItemCard\">>",
+      "resolvedType": "{ card?: Partial<Pick<CardProps, \"variant\" | \"density\" | \"className\" | \"classNames\" | \"slots\">> | undefined; repeatItemCard?: Partial<Pick<CardProps, \"variant\" | \"density\" | \"className\" | \"classNames\" | \"slots\">> | undefined; }",
+      "description": "Props das subpeças do kit: `card` e `repeatItemCard`, os `Card` da seção e do\nitem da repetível (como no `FormBuilder`). Somam aos padrões da chave `FormBuilder`.",
       "required": false
     },
     {
@@ -65,7 +72,10 @@
   "slots": [],
   "parts": [
     "section",
+    "grid",
     "error",
+    "loading",
+    "sectionToggle",
     "actions",
     "submit",
     "repeatItem",
@@ -73,12 +83,16 @@
     "repeatAdd"
   ],
   "states": [],
-  "inherits": [],
+  "inherits": [
+    "react"
+  ],
   "types": [
     "ClassNames",
     "FormBuilderPart",
+    "FormBuilderSlotProps",
     "FormEntry",
     "FormSection",
-    "HideValue"
+    "HideValue",
+    "SlotProps"
   ]
 }

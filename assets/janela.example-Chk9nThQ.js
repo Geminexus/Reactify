@@ -1,0 +1,1 @@
+import{t as e}from"./pagination-DEE8ERqo.js";import{On as t}from"./base-ui-BfAuwm1M.js";var n=t();function r(){return(0,n.jsxs)(`div`,{className:`flex w-full flex-col gap-5`,children:[(0,n.jsx)(e,{pageCount:48,defaultPage:20}),(0,n.jsx)(e,{pageCount:48,defaultPage:20,siblings:2,boundaries:2,showEdges:!0})]})}export{r as default};

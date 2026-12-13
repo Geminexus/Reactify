@@ -1,0 +1,29 @@
+{
+  "id": "DataTableSlotProps",
+  "name": "DataTableSlotProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As subpeças do kit que a `DataTable` desenha, para o `slotProps`. Somam ao\nque a tabela passa por dentro e vencem os padrões da chave da subpeça.",
+  "definition": "interface DataTableSlotProps {\n  /** A área do fim da rolagem infinita (a parte `end`), como o `slotProps.end` da `List`. */\n  end: ListSlotProps[\"end\"];\n  /** A paginação do rodapé: `layout`, `siblings`, `boundaries`, `showEdges`, `density`, `rounded`, classes e `slots`. */\n  pagination: Pick<\n    PaginationProps,\n    | \"layout\"\n    | \"siblings\"\n    | \"boundaries\"\n    | \"showEdges\"\n    | \"density\"\n    | \"rounded\"\n    | \"className\"\n    | \"classNames\"\n    | \"slots\"\n  >;\n  /** O menu de ações de cada linha (coluna `actions`): `rounded`, `className`, `classNames`. */\n  actionMenu: Pick<ActionMenuProps, \"rounded\" | \"className\" | \"classNames\">;\n  /** As ações em lote (`ActionBar` da faixa): `variant`, classes e `slotProps`. */\n  bulkBar: Pick<ActionBarProps, \"variant\" | \"className\" | \"classNames\" | \"slotProps\">;\n  /** O selo das colunas `status` (`Chip`): `variant`, `density`, `className`, `classNames`. */\n  statusChip: Pick<ChipProps, \"density\" | \"className\" | \"classNames\"> & {\n    /** O estilo do selo (o padrão é `stamp`); `plain` não vale no chip estático. */\n    variant?: Exclude<ChipVariant, \"plain\">;\n  };\n  /** O texto cortado das colunas de texto (`TruncatedText`): `lines`, `className`, `classNames`. */\n  truncatedText: Pick<TruncatedTextProps, \"lines\" | \"className\" | \"classNames\">;\n  /** Os filtros acima da tabela (`TableFilters`); somam ao `filterOptions`. */\n  tableFilters: Pick<\n    TableFiltersProps<FieldValues>,\n    \"collapse\" | \"fieldColumns\" | \"slots\" | \"slotProps\" | \"className\" | \"classNames\"\n  >;\n  /** A barra de \"atualizando\" sob o cabeçalho (`Progress`): `color`, `className`, `classNames`. */\n  progress: Pick<ProgressProps, \"color\" | \"className\" | \"classNames\">;\n  /** O carregando, vazio e erro (`QueryState`): `skeleton`, `slots`, `error`, `errorMessage` e classes. */\n  queryState: Pick<\n    QueryStateProps<unknown>,\n    \"skeleton\" | \"slots\" | \"error\" | \"errorMessage\" | \"className\" | \"classNames\"\n  >;\n}",
+  "types": [
+    "ActionBarProps",
+    "ActionMenuProps",
+    "ChipProps",
+    "ChipVariant",
+    "ListSlotProps",
+    "PaginationProps",
+    "ProgressProps",
+    "QueryStateProps",
+    "TableFiltersProps",
+    "TruncatedTextProps"
+  ],
+  "usedIn": [
+    {
+      "path": "DataTable",
+      "members": [
+        "slotProps"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

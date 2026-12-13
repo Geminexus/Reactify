@@ -47,6 +47,18 @@
       ]
     },
     {
+      "path": "Avatar",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "AvatarGroup",
+      "members": [
+        "hide"
+      ]
+    },
+    {
       "path": "BottomNav",
       "members": [
         "hide"
@@ -137,7 +149,25 @@
       ]
     },
     {
+      "path": "DescriptionList",
+      "members": [
+        "hide"
+      ]
+    },
+    {
       "path": "Drawer",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "EmptyState",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "ExpandableText",
       "members": [
         "hide"
       ]
@@ -156,6 +186,12 @@
     },
     {
       "path": "FormSections",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "Image",
       "members": [
         "hide"
       ]
@@ -251,6 +287,24 @@
       ]
     },
     {
+      "path": "ScrollIndex",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "ScrollRow",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "SearchField",
+      "members": [
+        "hide"
+      ]
+    },
+    {
       "path": "SecretField",
       "members": [
         "hide"
@@ -330,6 +384,7 @@
     }
   ],
   "usedByTypes": [
+    "AppBarNavProps",
     "KitCommonProps"
   ]
 }

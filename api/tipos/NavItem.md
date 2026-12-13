@@ -14,6 +14,6 @@ Tipos do kit citados: [NavAction](https://geminexus.github.io/Reactify/api/tipos
 
 ## Citado pelos tipos
 
-[NavSection](https://geminexus.github.io/Reactify/api/tipos/NavSection.md)
+[NavItemPropsFn](https://geminexus.github.io/Reactify/api/tipos/NavItemPropsFn.md), [NavSection](https://geminexus.github.io/Reactify/api/tipos/NavSection.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/NavItem.json](https://geminexus.github.io/Reactify/api/types/NavItem.json).

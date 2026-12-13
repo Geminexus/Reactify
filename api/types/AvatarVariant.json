@@ -1,0 +1,18 @@
+{
+  "id": "AvatarVariant",
+  "name": "AvatarVariant",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "A superfície da reserva: `tonal`, o par apagado do tom; `flat`, a cor\ncheia, com o texto preto ou branco pelo contraste (a amostra de uma cor).",
+  "definition": "type AvatarVariant = \"tonal\" | \"flat\" | \"solo\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Avatar",
+      "members": [
+        "variant"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

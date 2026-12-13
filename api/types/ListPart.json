@@ -4,7 +4,7 @@
   "kind": "type",
   "import": "@geminexus/reactify",
   "description": "",
-  "definition": "type ListPart = \"details\" | \"actions\" | \"item\" | \"media\";",
+  "definition": "type ListPart =\n  | \"title\"\n  | \"media\"\n  | \"details\"\n  | \"meta\"\n  | \"list\"\n  | \"status\"\n  | \"end\"\n  | \"actions\"\n  | \"description\"\n  | \"item\"\n  | \"reason\"\n  | \"cover\"\n  | \"position\";",
   "types": [],
   "usedIn": [
     {

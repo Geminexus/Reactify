@@ -1,0 +1,15 @@
+{
+  "id": "DataTableHeaderColumn",
+  "name": "DataTableHeaderColumn",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "A coluna como o slot `headerCell` a recebe: o recorte sem o tipo da linha\n(o mesmo slot serve a toda tabela, inclusive no `KitDefaults`).",
+  "definition": "type DataTableHeaderColumn = Pick<\n  ColumnConfig<unknown>,\n  \"id\" | \"header\" | \"textValue\" | \"hint\" | \"type\" | \"priority\"\n>;",
+  "types": [
+    "ColumnConfig"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "DataTableHeaderCellVars"
+  ]
+}

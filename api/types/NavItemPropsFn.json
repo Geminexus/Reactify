@@ -1,0 +1,47 @@
+{
+  "id": "NavItemPropsFn",
+  "name": "NavItemPropsFn",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Props do elemento interativo de cada item (o link, o botão do grupo ou da\nação, o item do flyout): pré-carregar a rota no hover, marcar para teste.\nO kit vence nos atributos que ele mesmo põe (`aria-current`, `aria-disabled`,\n`role`, `tabIndex`, `data-active`, `data-disabled`; `aria-current`,\n`data-active` e `data-disabled` nunca vêm do app); `className` e `style`\nsomam; os eventos encadeiam (o do kit, o `onSelect` do item, o seu). O seu\n`onClick` roda também no item desabilitado, que não age: confira\n`state.disabled` antes de fazer efeito.",
+  "definition": "type NavItemPropsFn = (\n  item: NavItem | NavChildItem,\n  state: NavItemState,\n) => NavItemDomProps | undefined;",
+  "types": [
+    "NavChildItem",
+    "NavItem",
+    "NavItemDomProps",
+    "NavItemState"
+  ],
+  "usedIn": [
+    {
+      "path": "AppBar",
+      "members": [
+        "navItemProps"
+      ]
+    },
+    {
+      "path": "AppShell",
+      "members": [
+        "navItemProps"
+      ]
+    },
+    {
+      "path": "BottomNav",
+      "members": [
+        "itemProps"
+      ]
+    },
+    {
+      "path": "Drawer",
+      "members": [
+        "itemProps"
+      ]
+    },
+    {
+      "path": "NavList",
+      "members": [
+        "itemProps"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

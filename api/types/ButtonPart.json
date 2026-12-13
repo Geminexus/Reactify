@@ -4,7 +4,7 @@
   "kind": "type",
   "import": "@geminexus/reactify",
   "description": "",
-  "definition": "type ButtonPart = \"prependIcon\" | \"appendIcon\" | \"success\" | \"spinner\";",
+  "definition": "type ButtonPart =\n  | \"prependIcon\"\n  | \"appendIcon\"\n  | \"success\"\n  | \"feedbackContent\"\n  | \"feedbackEffect\"\n  | \"spinner\";",
   "types": [],
   "usedIn": [
     {
@@ -20,5 +20,7 @@
       ]
     }
   ],
-  "usedByTypes": []
+  "usedByTypes": [
+    "ButtonOwnProps"
+  ]
 }

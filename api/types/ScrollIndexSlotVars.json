@@ -1,0 +1,13 @@
+{
+  "id": "ScrollIndexSlotVars",
+  "name": "ScrollIndexSlotVars",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O que os slots do `ScrollIndex` recebem.",
+  "definition": "interface ScrollIndexSlotVars {\n  /** O chip: o rótulo da seção à vista. */\n  chip: { label: string };\n  /** Cada rótulo da faixa. */\n  item: { label: string; present: boolean; active: boolean };\n}",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "ScrollIndexSlots"
+  ]
+}

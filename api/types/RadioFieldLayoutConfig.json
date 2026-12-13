@@ -1,0 +1,15 @@
+{
+  "id": "RadioFieldLayoutConfig",
+  "name": "RadioFieldLayoutConfig",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "A forma das opções do `radio`, em união: o `indicatorPlacement` só existe\ncom `layout: \"cards\"`.",
+  "definition": "type RadioFieldLayoutConfig =\n  | {\n      /** A linha com o botão antes do texto (padrão). */\n      layout?: \"list\";\n      indicatorPlacement?: never;\n    }\n  | {\n      /**\n       * Cada opção é um cartão clicável inteiro, com o rótulo como título, a\n       * `description` como linha de apoio e a borda em destaque quando\n       * marcado. Com `inline`, os cartões ficam lado a lado a partir de `md`.\n       *\n       * @example layout: \"cards\"\n       */\n      layout: \"cards\";\n      /**\n       * O lado do botão no cartão: `end` (padrão, no fim) ou `start` (no\n       * começo). Lógicos: no RTL, `end` fica à esquerda. Sai em\n       * `data-indicator-placement` na raiz.\n       *\n       * @example layout: \"cards\", indicatorPlacement: \"start\"\n       */\n      indicatorPlacement?: RadioIndicatorPlacement;\n    };",
+  "types": [
+    "RadioIndicatorPlacement"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

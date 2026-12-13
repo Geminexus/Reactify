@@ -7,7 +7,7 @@ import type { SelectFieldPart } from "@geminexus/reactify";
 ## Definição
 
 ```ts
-type SelectFieldPart = "popup" | "option";
+type SelectFieldPart = "popup" | "option" | "group" | "groupLabel";
 ```
 
 ## Citado pelos tipos

@@ -1,0 +1,22 @@
+{
+  "id": "StepItemSlotVars",
+  "name": "StepItemSlotVars",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Variáveis do slot `step`: as da etapa e o clique dela.",
+  "definition": "interface StepItemSlotVars extends StepSlotVars {\n  /** Pede a troca para esta etapa (o clique do kit); `undefined` quando a etapa não é clicável. */\n  onSelect?: () => void;\n}",
+  "types": [
+    "StepSlotVars"
+  ],
+  "usedIn": [
+    {
+      "path": "Stepper",
+      "members": [
+        "slots.step"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "StepperSlots"
+  ]
+}

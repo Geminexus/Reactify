@@ -1,6 +1,6 @@
 {
   "name": "KitDefaults",
-  "description": "Padrões de props para uma subárvore: uma seção de botões tonais, um\nformulário todo compacto. Aninha: cada `KitDefaults` vale por cima do de\nfora, prop a prop (`global` com `global`, `Button` com `Button`); o que ele\nnão diz continua vindo de fora. As props de valor e os `slots` do nível\ninterno substituem os de fora; `className` e `classNames` somam às de fora\n(`Card: { classNames: { title: \"…\" } }` aqui e no `KitProvider` dão as\nduas classes ao título), e a instância soma por último.",
+  "description": "Padrões de props para uma subárvore: uma seção de botões tonais, um\nformulário todo compacto. Aninha: cada `KitDefaults` vale por cima do de\nfora, prop a prop (`global` com `global`, `Button` com `Button`); o que ele\nnão diz continua vindo de fora. As props de valor e os `slots` do nível\ninterno substituem os de fora; os `slotProps` somam subpeça a subpeça, pelas\nregras do `mergeSlotProps`; `className` e `classNames` somam às de fora\n(`Card: { classNames: { title: \"…\" } }` aqui e no `KitProvider` dão as\nduas classes ao título), e a instância soma por último.",
   "import": "@geminexus/reactify",
   "props": [
     {

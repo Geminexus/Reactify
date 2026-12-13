@@ -1,0 +1,13 @@
+{
+  "id": "FieldInputProps",
+  "name": "FieldInputProps",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Os atributos nativos do controle de texto que o kit não decide: limite de\ncaracteres, preenchimento automático, teclado e tecla Enter do celular,\ncorreção e `data-*`. Os que o kit controla (valor, `id`, `aria-*`, eventos)\nficam com ele. Num campo com máscara, o `inputMode` daqui vence o do preset.",
+  "definition": "type FieldInputProps = Pick<\n  InputHTMLAttributes<HTMLInputElement>,\n  | \"maxLength\"\n  | \"minLength\"\n  | \"autoComplete\"\n  | \"autoCapitalize\"\n  | \"autoCorrect\"\n  | \"spellCheck\"\n  | \"enterKeyHint\"\n  | \"inputMode\"\n> & { [key: `data-${string}`]: string | undefined };",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "InputSlotProps"
+  ]
+}

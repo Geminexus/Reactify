@@ -6,7 +6,14 @@
   "description": "Via de cor da placa da mídia.",
   "definition": "type ListAccent = \"progress\" | \"warning\" | \"success\" | \"danger\";",
   "types": [],
-  "usedIn": [],
+  "usedIn": [
+    {
+      "path": "ListItemMedia",
+      "members": [
+        "accent"
+      ]
+    }
+  ],
   "usedByTypes": [
     "ListItemContent"
   ]

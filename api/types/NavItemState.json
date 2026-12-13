@@ -1,0 +1,13 @@
+{
+  "id": "NavItemState",
+  "name": "NavItemState",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O estado do item, que o `itemProps` recebe.",
+  "definition": "interface NavItemState {\n  /** A página aberta (o grupo, quando contém a página aberta). */\n  active: boolean;\n  disabled: boolean;\n  /** 1: item da seção; 2: filho de grupo; 3: filho de grupo de dentro de grupo. */\n  level: 1 | 2 | 3;\n}",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "NavItemPropsFn"
+  ]
+}

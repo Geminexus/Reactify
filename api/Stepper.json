@@ -76,7 +76,7 @@
     {
       "name": "layout",
       "type": "Responsive<StepperLayout>",
-      "resolvedType": "StepperLayout | Partial<Record<KitBreakpointName | \"mobile\", StepperLayout>>",
+      "resolvedType": "StepperLayout | Partial<Record<\"mobile\" | KitBreakpointName, StepperLayout>>",
       "default": "\"horizontal\"",
       "description": "`horizontal` (padrão): em linha, com bolinha, título e seta entre as\netapas; quando elas não cabem na largura da peça, vira o desenho do\n`compact` (no servidor e antes da medida, vale o `horizontal`).\n`compact`: etapas lado a lado com um fio no topo, para espaço apertado;\nsem espaço, a faixa rola na horizontal, com a ponta esmaecida, e a etapa\natual fica à vista. `vertical`: coluna com a linha de ligação entre as\nbolinhas, o único que empilha. O desenho em vigor sai em `data-layout`.\n\nAceita valor por breakpoint (`{ base: \"compact\", lg: \"vertical\" }`), pela\ntela ou pelo contêiner em volta (cartão, painel). Resolvido por JS, porque\ntroca a estrutura da lista: no servidor vale o da `base`, e a troca\nacontece na hidratação.",
       "required": false,
@@ -91,15 +91,22 @@
     {
       "name": "classNames",
       "type": "ClassNames<StepperPart>",
-      "resolvedType": "{ panel?: string | undefined; indicator?: string | undefined; label?: string | undefined; step?: string | undefined; actions?: string | undefined; description?: string | undefined; connector?: string | undefined; }",
-      "description": "Classes por parte (`stepperParts`): `step` (cada `li`), `indicator` (a\nbolinha com o número, o ícone, o ✓ ou o perigo), `label` (o título),\n`description` (a descrição) e `connector` (o fio entre etapas, incluindo o\ndo topo no `compact`). O fio é cheio até a etapa atual, qualquer que seja o\nestado das etapas antes dela (também depois de uma com erro): a seta do\n`horizontal`, o fio do topo do `compact` e a linha do `vertical` recebem\na mesma classe. No\nassistente, `panel` é a região do painel e `actions`, a linha de botões.",
+      "resolvedType": "{ content?: string | undefined; indicator?: string | undefined; panel?: string | undefined; head?: string | undefined; header?: string | undefined; label?: string | undefined; step?: string | undefined; optional?: string | undefined; actions?: string | undefined; description?: string | undefined; connector?: string | undefined; }",
+      "description": "Classes por parte (`stepperParts`): `step` (cada `li`), `indicator` (a\nbolinha com o número, o ícone, o ✓ ou o perigo), `label` (o título),\n`description` (a descrição) e `connector` (o fio entre etapas, incluindo o\ndo topo no `compact`), `head` (a área da etapa, que é o botão quando ela é\nclicável), `optional` (o \"Opcional\") e `content` (o `StepConfig.content`). O fio é cheio até a etapa atual, qualquer que seja o\nestado das etapas antes dela (também depois de uma com erro): a seta do\n`horizontal`, o fio do topo do `compact` e a linha do `vertical` recebem\na mesma classe. No\nassistente, `header` é o cabeçalho com a lista de etapas, `panel` é a\nregião do painel e `actions`, a linha de botões. A etapa `disabled` com\nmotivo leva `aria-disabled=\"true\"`: é o gancho de estilo dela.",
       "required": false
     },
     {
       "name": "slots",
       "type": "StepperSlots",
-      "resolvedType": "{ indicator?: Slot<StepSlotVars>; content?: Slot<StepSlotVars>; }",
-      "description": "Conteúdo por parte: `indicator` troca o que vai dentro da bolinha (o kit\nmantém a bolinha) e `content` cobre o bloco de texto inteiro (título,\ndescrição, \"Opcional\" e `content`; o estado lido pelo leitor de tela fica\nfora dele, com o kit); em função, recebe `{ index, status, step }` e\n`renderDefault`.",
+      "resolvedType": "{ indicator?: Slot<StepSlotVars>; content?: Slot<StepSlotVars>; step?: Slot<StepItemSlotVars>; }",
+      "description": "Conteúdo por parte: `indicator` troca o que vai dentro da bolinha (o kit\nmantém a bolinha), `content` cobre o bloco de texto inteiro (título,\ndescrição, \"Opcional\" e `content`; o estado lido pelo leitor de tela fica\nfora dele, com o kit) e `step` cobre a etapa inteira (bolinha, textos e o\nbotão da etapa clicável); o `li`, o fio e o `aria-current` ficam com o\nkit. Recebe também `onSelect` (o clique do kit, `undefined` se a etapa não\né clicável). Chamando o `renderDefault`, o painel do assistente segue\nnomeado pelo título; sem chamá-lo, é nomeado pelo texto que o app\ndesenha. Em função, recebe `{ index, status, step }` e\n`renderDefault`.",
+      "required": false
+    },
+    {
+      "name": "slotProps",
+      "type": "SlotProps<StepperSlotProps>",
+      "resolvedType": "{ tooltip?: Partial<ReasonTooltipProps> | undefined; back?: Partial<StepperButtonSlotProps> | undefined; next?: Partial<StepperButtonSlotProps> | undefined; finish?: Partial<StepperButtonSlotProps> | undefined; }",
+      "description": "Props das subpeças do kit (`StepperSlotProps`): `tooltip`, a dica do motivo\nda etapa `disabled` com texto, e `back`, `next` e `finish`, os botões do assistente.\n@example slotProps={{ tooltip: { side: \"bottom\" } }}",
       "required": false
     },
     {
@@ -125,11 +132,13 @@
   ],
   "slots": [
     "indicator",
-    "content"
+    "content",
+    "step"
   ],
   "slotTypes": {
     "indicator": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<StepSlotVars>",
-    "content": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<StepSlotVars>"
+    "content": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<StepSlotVars>",
+    "step": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<StepItemSlotVars>"
   },
   "parts": [
     "step",
@@ -137,6 +146,10 @@
     "label",
     "description",
     "connector",
+    "head",
+    "optional",
+    "content",
+    "header",
     "panel",
     "actions"
   ],
@@ -180,11 +193,14 @@
     "ClassNames",
     "HideValue",
     "Responsive",
+    "SlotProps",
     "SlotRender",
     "StepConfig",
+    "StepItemSlotVars",
     "StepSlotVars",
     "StepperLayout",
     "StepperPart",
+    "StepperSlotProps",
     "StepperSlots"
   ]
 }

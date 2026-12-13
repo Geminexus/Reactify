@@ -14,4 +14,8 @@ type TruncatedTextPart = "tooltip";
 
 - [TruncatedText](https://geminexus.github.io/Reactify/api/TruncatedText.md): `classNames`
 
+## Citado pelos tipos
+
+[TruncatedTextProps](https://geminexus.github.io/Reactify/api/tipos/TruncatedTextProps.md)
+
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/TruncatedTextPart.json](https://geminexus.github.io/Reactify/api/types/TruncatedTextPart.json).

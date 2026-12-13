@@ -1,0 +1,15 @@
+var e={id:`ListEndSlotVars`,name:`ListEndSlotVars`,kind:`interface`,import:`@geminexus/reactify`,description:"O que o slot `end` da `List` recebe (o fim da rolagem infinita).",definition:`interface ListEndSlotVars {
+  /** Carregando a próxima parte (\`loadingMore\`). */
+  loadingMore: boolean;
+  /** O erro da próxima parte (\`loadMoreError\`); \`undefined\` sem erro. O texto sai do \`errorDetail\`. */
+  error: unknown;
+  /**
+   * Pede a próxima parte (chama o \`onEndReached\`): o "Tentar de novo" e o
+   * "Carregar mais". Chamado com o foco na área do fim, o kit leva o foco,
+   * quando a carga termina, ao primeiro item novo (ou à lista; com erro de
+   * novo, ao primeiro botão da área).
+   */
+  retry: () => void;
+  /** Há mais itens (\`hasMore\`). */
+  hasMore: boolean;
+}`,types:[],usedIn:[{path:`DataTable`,members:[`slots.end`]},{path:`List`,members:[`slots.end`]}],usedByTypes:[`DataTableSlots`,`ListSlots`],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ListEndSlotVars`,light:`#702C00`,dark:`#FFA657`},{text:` {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:"/** Carregando a próxima parte (`loadingMore`). */",light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`loadingMore`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:"/** O erro da próxima parte (`loadMoreError`); `undefined` sem erro. O texto sai do `errorDetail`. */",light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`error`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`unknown`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/**`,light:`#66707B`,dark:`#8B949E`}],[{text:'   * Pede a próxima parte (chama o `onEndReached`): o "Tentar de novo" e o',light:`#66707B`,dark:`#8B949E`}],[{text:`   * "Carregar mais". Chamado com o foco na área do fim, o kit leva o foco,`,light:`#66707B`,dark:`#8B949E`}],[{text:`   * quando a carga termina, ao primeiro item novo (ou à lista; com erro de`,light:`#66707B`,dark:`#8B949E`}],[{text:`   * novo, ao primeiro botão da área).`,light:`#66707B`,dark:`#8B949E`}],[{text:`   */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`retry`,light:`#622CBC`,dark:`#D2A8FF`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` () `,light:`#0E1116`,dark:`#E6EDF3`},{text:`=>`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`void`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:"/** Há mais itens (`hasMore`). */",light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`hasMore`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

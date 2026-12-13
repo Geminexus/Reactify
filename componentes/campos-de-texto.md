@@ -14,13 +14,14 @@ import { TextField, TextareaField, SecretField, OtpField, NumberField, CurrencyF
 
 | Nome | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
-| `counter` | `boolean \| number` | — | Contador de caracteres sob o campo: `true` mostra quantos há; um número mostra "atual/máximo". Só mostra: o limite em si é regra do schema (`max`), e o campo não corta a digitação. Acima do número, o contador fica `text-destructive` e leva `data-over`. |
-| `density` | `KitDensity` | `"default"` | Altura da moldura; `default` é 44px no celular e 36px a partir de `md`. Sem a prop nem padrão (`KitDefaults`, chave `Field`), segue o `data-density` do ancestral (`default` sem nenhum). |
-| `variant` | `FieldVariant` | `"outlined"` | Estilo da moldura: `outlined` tem o fio em volta; `filled`, fundo tingido e o fio só embaixo. |
+| `variant` | `FieldVariant` | `"outlined"` | Estilo da moldura: `outlined` tem o fio em volta; `filled`, fundo tingido e o fio só embaixo; `tonal`, fundo tingido, fio apagado em volta e o raio inteiro (`rounded: "full"` dá a pílula preenchida); `solo`, fundo tingido sem fio (a borda só no foco e no erro); `underlined`, só o fio de baixo (sem fundo, sombra nem raio: o `rounded` é ignorado, com aviso em dev). |
+| `density` | `Responsive<KitDensity>` | — | Altura da moldura; `default` é 44px no celular e 36px a partir de `md`. Sem a prop nem padrão (`KitDefaults`, chave `Field`), segue a densidade da subárvore (`data-density` num ancestral; `default` sem nenhum). Aceita valor por breakpoint (`{ base: "compact", md: "default" }`), resolvido por CSS no escopo em vigor (tela ou contêiner). A altura de cada densidade é token (`--density-<densidade>-field-height`): o tema do app a troca no CSS, sem prop (um campo de toque também na tela larga). @example <TextField name="sku" label="SKU" density={{ base: "compact", md: "default" }} /> |
 | `rounded` | `KitRounded` | — | Raio no lugar do raio do papel do campo (`sm`); no `filled`, só nos cantos de cima. |
+| `prefix` | `ReactNode` | — | Texto fixo antes do valor, dentro da moldura (`R$`, `https://`). Não faz parte do valor; entra na descrição acessível do controle. |
+| `counter` | `boolean \| number` | — | Contador de caracteres sob o campo: `true` mostra quantos há; um número mostra "atual/máximo". Só mostra: o limite em si é regra do schema (`max`), e o campo não corta a digitação. Acima do número, o contador fica `text-destructive` e leva `data-over`. |
+| `classNames` | `Partial<Record<"prefix" \| "control" \| "counter" \| "label" \| "hint" \| "box" \| "suffix" \| "error", string>>` | — | Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões) e as próprias do tipo (`selectFieldParts` e afins, com a chave do campo). Somam às do kit e às dos padrões; no conflito, vence a da config. |
 | `label` (obrigatória) | `ReactNode` | — | Rótulo do campo; aceita componente (ícone, ênfase, link). Continua ligado ao controle: o nome acessível é o texto que ele renderiza. |
 | `mask` | `MaskPattern` | — | Máscara da digitação: um preset (`cpf`, `cnpj`, `phone` com 10 ou 11 dígitos, `cep`), um padrão (`#` dígito, `A` letra, `X` qualquer; o resto é fixo, como em `"AAA-####"`) ou uma função que recebe o texto digitado e devolve o padrão. O `cnpj` aceita letras nas 12 primeiras posições (CNPJ alfanumérico), sempre maiúsculas. O campo sempre mostra o valor mascarado. |
-| `prefix` | `ReactNode` | — | Texto fixo antes do valor, dentro da moldura (`R$`, `https://`). Não faz parte do valor; entra na descrição acessível do controle. |
 | `hint` | `ReactNode` | — | Texto de apoio sob o campo; entra na descrição acessível do controle. |
 | `suffix` | `ReactNode` | — | Texto fixo depois do valor (`kg`, `%`), com as mesmas regras do `prefix`. |
 | `prependIcon` | `ReactNode` | — | Ícone antes do controle, dentro da moldura. Decorativo. |
@@ -30,8 +31,9 @@ import { TextField, TextareaField, SecretField, OtpField, NumberField, CurrencyF
 | `clearable` | `boolean` | — | Botão "Limpar" dentro da moldura, antes do `appendIcon`, só quando há valor (e o campo não é `readonly`). Limpa pelo formulário (validação e estado de alterado acompanham) e devolve o foco ao controle. O padrão do app vem da chave `Field` do `KitDefaults` (`clearable`); a config do campo vence, inclusive com `false`. |
 | `preserveMask` | `boolean` | — | `true` guarda o valor com a máscara ("123.456.789-01"); o padrão guarda só o que foi digitado nos tokens ("12345678901"). |
 | `inputType` | `"text" \| "email" \| "tel" \| "url" \| "search"` | `"text"` | O `type` do input, que decide o teclado do celular e a validação do navegador. Padrão `"text"`. Com `mask`, o teclado numérico ou de telefone já vem do preset. |
-| `autoComplete` | `string` | — | O `autocomplete` nativo do input (`"email"`, `"postal-code"`, `"off"`…). |
-| `classNames` | `Partial<Record<"counter" \| "control" \| "label" \| "prefix" \| "hint" \| "box" \| "suffix" \| "error", string>>` | — | Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões) e as próprias do tipo (`selectFieldParts` e afins, com a chave do campo). Somam às do kit e às dos padrões; no conflito, vence a da config. |
+| `autoComplete` | `string` | — | O `autocomplete` nativo do input (`"email"`, `"postal-code"`, `"off"`…). O `slotProps.input.autoComplete` vence este. |
+| `slotProps` | `SlotProps<InputSlotProps>` | — | Props das subpeças do kit que o campo desenha (`FieldSlotProps`; no `autocomplete`, `AutocompleteFieldSlotProps`). Somam às do kit; no conflito, vence a da config. @example slotProps: { popover: { align: "start" } } |
+| `labelPlacement` | `Responsive<FieldLabelPlacement>` | — | Onde fica o rótulo: `top` (padrão) acima do controle; `hidden` só para o leitor de tela (a busca em pílula, o campo de uma barra), e o controle segue com o nome; `inline` ao lado do controle, na mesma linha (barra de filtros). A ajuda e o erro seguem embaixo. Por breakpoint (`{ base: "hidden", md: "inline" }`), resolvido por CSS no escopo em vigor (tela ou contêiner); o `data-label-placement` leva o valor do `base`. Padrão do app pela chave `Field` do `KitDefaults`. @example <SearchField label="Buscar músicas" labelPlacement="hidden" /> |
 | `placeholder` | `string` | — |  |
 | `hide` (aceita breakpoint) | `HideValue` | — | Quando esconder a peça, só por CSS (segura na pré-renderização): `true` sempre; um breakpoint (`"md"`, o mesmo que `{ md: true }`) dele para cima; `"mobile"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto por breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a peça fica com o display dela. Num cartão ou diálogo com `breakpointsOf="container"`, painel ou drawer, os breakpoints são os do contêiner (ver `breakpointsOf`); o `"mobile"` segue sempre a tela. Valor inválido gera `console.error` em dev e não esconde. É só visual: o campo escondido segue validando no formulário; para tirá-lo, não o renderize. |
 | `id` | `string` | — | `id` do controle; sem ele, um gerado (`useId`). |
@@ -43,7 +45,10 @@ import { TextField, TextareaField, SecretField, OtpField, NumberField, CurrencyF
 | `readonly` | `boolean` | — |  |
 | `required` | `boolean` | — | Liga o `aria-required` e a marca do rótulo; não valida nada sozinho. |
 | `className` | `string` | — | Classes da raiz do campo. |
+| `width` | `Responsive<string>` | — | Largura do campo (rótulo, moldura, ajuda e erro): `"full"` (padrão, a linha toda), `"auto"` (o tamanho natural do controle, para uma fileira ou barra), um token de espaço (`"64"`, 64 × `--spacing`) ou um valor CSS (`"16rem"`, `"40%"`, `"var(--busca)"`). Por breakpoint (`{ base: "full", md: "auto" }`), no escopo em vigor (tela ou contêiner); abaixo do primeiro breakpoint dado, a linha toda. No `FormBuilder`, a largura é a do `colSpan`. @example <SelectField label="Ver como" labelPlacement="inline" width="auto" options={papeis} /> |
 | `ref` | `Ref<HTMLElement>` | — | Chega ao controle: o foco no primeiro erro (`Controller`) usa. |
+
+Repassa também as props nativas do elemento.
 
 #### Eventos
 
@@ -62,18 +67,21 @@ import { TextField, TextareaField, SecretField, OtpField, NumberField, CurrencyF
 - `className`
   - `data-invalid`: Campo com erro à vista.
   - `data-disabled`: Campo desabilitado (`disabled`).
-- `classNames.counter`
-- `classNames.control`
-- `classNames.label`
+  - `data-label-placement` (`"hidden" | "inline"`): O rótulo fora do lugar de sempre no `base` (`labelPlacement`); ausente no `top`.
 - `classNames.prefix`
+- `classNames.control`
+- `classNames.counter`
+  - `data-over`: O texto passou do limite do `counter` (número).
+- `classNames.label`
 - `classNames.hint`
 - `classNames.box`
   - `data-disabled`: Campo desabilitado (`disabled`).
   - `data-readonly`: Campo somente leitura (`readonly`).
+  - `data-variant` (`"outlined" | "filled" | "tonal" | "solo" | "underlined"`): O estilo da moldura em vigor (`variant`, da config ou dos padrões).
 - `classNames.suffix`
 - `classNames.error`
 
-Tipos do kit citados: [FieldVariant](https://geminexus.github.io/Reactify/api/tipos/FieldVariant.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [KitDensity](https://geminexus.github.io/Reactify/api/tipos/KitDensity.md), [KitRounded](https://geminexus.github.io/Reactify/api/tipos/KitRounded.md), [MaskPattern](https://geminexus.github.io/Reactify/api/tipos/MaskPattern.md).
+Tipos do kit citados: [FieldLabelPlacement](https://geminexus.github.io/Reactify/api/tipos/FieldLabelPlacement.md), [FieldVariant](https://geminexus.github.io/Reactify/api/tipos/FieldVariant.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [InputSlotProps](https://geminexus.github.io/Reactify/api/tipos/InputSlotProps.md), [KitDensity](https://geminexus.github.io/Reactify/api/tipos/KitDensity.md), [KitRounded](https://geminexus.github.io/Reactify/api/tipos/KitRounded.md), [MaskPattern](https://geminexus.github.io/Reactify/api/tipos/MaskPattern.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md).
 
 ### TextareaField
 
@@ -81,10 +89,11 @@ Tipos do kit citados: [FieldVariant](https://geminexus.github.io/Reactify/api/ti
 
 | Nome | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
-| `counter` | `boolean \| number` | — | Contador de caracteres sob o campo: `true` mostra quantos há; um número mostra "atual/máximo". Só mostra: o limite em si é regra do schema (`max`), e o campo não corta a digitação. Acima do número, o contador fica `text-destructive` e leva `data-over`. |
-| `density` | `KitDensity` | `"default"` | Altura da moldura; `default` é 44px no celular e 36px a partir de `md`. Sem a prop nem padrão (`KitDefaults`, chave `Field`), segue o `data-density` do ancestral (`default` sem nenhum). |
-| `variant` | `FieldVariant` | `"outlined"` | Estilo da moldura: `outlined` tem o fio em volta; `filled`, fundo tingido e o fio só embaixo. |
+| `variant` | `FieldVariant` | `"outlined"` | Estilo da moldura: `outlined` tem o fio em volta; `filled`, fundo tingido e o fio só embaixo; `tonal`, fundo tingido, fio apagado em volta e o raio inteiro (`rounded: "full"` dá a pílula preenchida); `solo`, fundo tingido sem fio (a borda só no foco e no erro); `underlined`, só o fio de baixo (sem fundo, sombra nem raio: o `rounded` é ignorado, com aviso em dev). |
+| `density` | `Responsive<KitDensity>` | — | Altura da moldura; `default` é 44px no celular e 36px a partir de `md`. Sem a prop nem padrão (`KitDefaults`, chave `Field`), segue a densidade da subárvore (`data-density` num ancestral; `default` sem nenhum). Aceita valor por breakpoint (`{ base: "compact", md: "default" }`), resolvido por CSS no escopo em vigor (tela ou contêiner). A altura de cada densidade é token (`--density-<densidade>-field-height`): o tema do app a troca no CSS, sem prop (um campo de toque também na tela larga). @example <TextField name="sku" label="SKU" density={{ base: "compact", md: "default" }} /> |
 | `rounded` | `KitRounded` | — | Raio no lugar do raio do papel do campo (`sm`); no `filled`, só nos cantos de cima. |
+| `counter` | `boolean \| number` | — | Contador de caracteres sob o campo: `true` mostra quantos há; um número mostra "atual/máximo". Só mostra: o limite em si é regra do schema (`max`), e o campo não corta a digitação. Acima do número, o contador fica `text-destructive` e leva `data-over`. |
+| `classNames` | `Partial<Record<"prefix" \| "control" \| "counter" \| "label" \| "hint" \| "box" \| "suffix" \| "error", string>>` | — | Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões) e as próprias do tipo (`selectFieldParts` e afins, com a chave do campo). Somam às do kit e às dos padrões; no conflito, vence a da config. |
 | `label` (obrigatória) | `ReactNode` | — | Rótulo do campo; aceita componente (ícone, ênfase, link). Continua ligado ao controle: o nome acessível é o texto que ele renderiza. |
 | `hint` | `ReactNode` | — | Texto de apoio sob o campo; entra na descrição acessível do controle. |
 | `prependIcon` | `ReactNode` | — | Ícone antes do controle, dentro da moldura. Decorativo. |
@@ -94,7 +103,8 @@ Tipos do kit citados: [FieldVariant](https://geminexus.github.io/Reactify/api/ti
 | `clearable` | `boolean` | — | Botão "Limpar" dentro da moldura, antes do `appendIcon`, só quando há valor (e o campo não é `readonly`). Limpa pelo formulário (validação e estado de alterado acompanham) e devolve o foco ao controle. O padrão do app vem da chave `Field` do `KitDefaults` (`clearable`); a config do campo vence, inclusive com `false`. |
 | `rows` | `number` | — | Altura mínima, em linhas. Sem `rows`, a área começa com 96px. |
 | `maxRows` | `number` | — | Altura máxima, em linhas; o texto rola depois dela. Sem ela, a área cresce sem limite. |
-| `classNames` | `Partial<Record<"counter" \| "control" \| "label" \| "prefix" \| "hint" \| "box" \| "suffix" \| "error", string>>` | — | Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões) e as próprias do tipo (`selectFieldParts` e afins, com a chave do campo). Somam às do kit e às dos padrões; no conflito, vence a da config. |
+| `slotProps` | `SlotProps<InputSlotProps>` | — | Props das subpeças do kit que o campo desenha (`FieldSlotProps`; no `autocomplete`, `AutocompleteFieldSlotProps`). Somam às do kit; no conflito, vence a da config. @example slotProps: { popover: { align: "start" } } |
+| `labelPlacement` | `Responsive<FieldLabelPlacement>` | — | Onde fica o rótulo: `top` (padrão) acima do controle; `hidden` só para o leitor de tela (a busca em pílula, o campo de uma barra), e o controle segue com o nome; `inline` ao lado do controle, na mesma linha (barra de filtros). A ajuda e o erro seguem embaixo. Por breakpoint (`{ base: "hidden", md: "inline" }`), resolvido por CSS no escopo em vigor (tela ou contêiner); o `data-label-placement` leva o valor do `base`. Padrão do app pela chave `Field` do `KitDefaults`. @example <SearchField label="Buscar músicas" labelPlacement="hidden" /> |
 | `placeholder` | `string` | — |  |
 | `hide` (aceita breakpoint) | `HideValue` | — | Quando esconder a peça, só por CSS (segura na pré-renderização): `true` sempre; um breakpoint (`"md"`, o mesmo que `{ md: true }`) dele para cima; `"mobile"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto por breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a peça fica com o display dela. Num cartão ou diálogo com `breakpointsOf="container"`, painel ou drawer, os breakpoints são os do contêiner (ver `breakpointsOf`); o `"mobile"` segue sempre a tela. Valor inválido gera `console.error` em dev e não esconde. É só visual: o campo escondido segue validando no formulário; para tirá-lo, não o renderize. |
 | `id` | `string` | — | `id` do controle; sem ele, um gerado (`useId`). |
@@ -106,7 +116,10 @@ Tipos do kit citados: [FieldVariant](https://geminexus.github.io/Reactify/api/ti
 | `readonly` | `boolean` | — |  |
 | `required` | `boolean` | — | Liga o `aria-required` e a marca do rótulo; não valida nada sozinho. |
 | `className` | `string` | — | Classes da raiz do campo. |
+| `width` | `Responsive<string>` | — | Largura do campo (rótulo, moldura, ajuda e erro): `"full"` (padrão, a linha toda), `"auto"` (o tamanho natural do controle, para uma fileira ou barra), um token de espaço (`"64"`, 64 × `--spacing`) ou um valor CSS (`"16rem"`, `"40%"`, `"var(--busca)"`). Por breakpoint (`{ base: "full", md: "auto" }`), no escopo em vigor (tela ou contêiner); abaixo do primeiro breakpoint dado, a linha toda. No `FormBuilder`, a largura é a do `colSpan`. @example <SelectField label="Ver como" labelPlacement="inline" width="auto" options={papeis} /> |
 | `ref` | `Ref<HTMLElement>` | — | Chega ao controle: o foco no primeiro erro (`Controller`) usa. |
+
+Repassa também as props nativas do elemento.
 
 #### Eventos
 
@@ -125,18 +138,21 @@ Tipos do kit citados: [FieldVariant](https://geminexus.github.io/Reactify/api/ti
 - `className`
   - `data-invalid`: Campo com erro à vista.
   - `data-disabled`: Campo desabilitado (`disabled`).
-- `classNames.counter`
-- `classNames.control`
-- `classNames.label`
+  - `data-label-placement` (`"hidden" | "inline"`): O rótulo fora do lugar de sempre no `base` (`labelPlacement`); ausente no `top`.
 - `classNames.prefix`
+- `classNames.control`
+- `classNames.counter`
+  - `data-over`: O texto passou do limite do `counter` (número).
+- `classNames.label`
 - `classNames.hint`
 - `classNames.box`
   - `data-disabled`: Campo desabilitado (`disabled`).
   - `data-readonly`: Campo somente leitura (`readonly`).
+  - `data-variant` (`"outlined" | "filled" | "tonal" | "solo" | "underlined"`): O estilo da moldura em vigor (`variant`, da config ou dos padrões).
 - `classNames.suffix`
 - `classNames.error`
 
-Tipos do kit citados: [FieldVariant](https://geminexus.github.io/Reactify/api/tipos/FieldVariant.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [KitDensity](https://geminexus.github.io/Reactify/api/tipos/KitDensity.md), [KitRounded](https://geminexus.github.io/Reactify/api/tipos/KitRounded.md).
+Tipos do kit citados: [FieldLabelPlacement](https://geminexus.github.io/Reactify/api/tipos/FieldLabelPlacement.md), [FieldVariant](https://geminexus.github.io/Reactify/api/tipos/FieldVariant.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [InputSlotProps](https://geminexus.github.io/Reactify/api/tipos/InputSlotProps.md), [KitDensity](https://geminexus.github.io/Reactify/api/tipos/KitDensity.md), [KitRounded](https://geminexus.github.io/Reactify/api/tipos/KitRounded.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md).
 
 ### SecretField
 
@@ -144,18 +160,20 @@ Tipos do kit citados: [FieldVariant](https://geminexus.github.io/Reactify/api/ti
 
 | Nome | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
-| `density` | `KitDensity` | `"default"` | Altura da moldura; `default` é 44px no celular e 36px a partir de `md`. Sem a prop nem padrão (`KitDefaults`, chave `Field`), segue o `data-density` do ancestral (`default` sem nenhum). |
-| `variant` | `FieldVariant` | `"outlined"` | Estilo da moldura: `outlined` tem o fio em volta; `filled`, fundo tingido e o fio só embaixo. |
+| `variant` | `FieldVariant` | `"outlined"` | Estilo da moldura: `outlined` tem o fio em volta; `filled`, fundo tingido e o fio só embaixo; `tonal`, fundo tingido, fio apagado em volta e o raio inteiro (`rounded: "full"` dá a pílula preenchida); `solo`, fundo tingido sem fio (a borda só no foco e no erro); `underlined`, só o fio de baixo (sem fundo, sombra nem raio: o `rounded` é ignorado, com aviso em dev). |
+| `density` | `Responsive<KitDensity>` | — | Altura da moldura; `default` é 44px no celular e 36px a partir de `md`. Sem a prop nem padrão (`KitDefaults`, chave `Field`), segue a densidade da subárvore (`data-density` num ancestral; `default` sem nenhum). Aceita valor por breakpoint (`{ base: "compact", md: "default" }`), resolvido por CSS no escopo em vigor (tela ou contêiner). A altura de cada densidade é token (`--density-<densidade>-field-height`): o tema do app a troca no CSS, sem prop (um campo de toque também na tela larga). @example <TextField name="sku" label="SKU" density={{ base: "compact", md: "default" }} /> |
 | `rounded` | `KitRounded` | — | Raio no lugar do raio do papel do campo (`sm`); no `filled`, só nos cantos de cima. |
+| `classNames` | `Partial<Record<"prefix" \| "control" \| "counter" \| "label" \| "hint" \| "box" \| "suffix" \| "error", string>>` | — | Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões) e as próprias do tipo (`selectFieldParts` e afins, com a chave do campo). Somam às do kit e às dos padrões; no conflito, vence a da config. |
 | `label` (obrigatória) | `ReactNode` | — | Rótulo do campo; aceita componente (ícone, ênfase, link). Continua ligado ao controle: o nome acessível é o texto que ele renderiza. |
 | `hint` | `ReactNode` | — | Texto de apoio sob o campo; entra na descrição acessível do controle. |
 | `prependIcon` | `ReactNode` | — | Ícone antes do controle, dentro da moldura. Decorativo. |
 | `appendIcon` | `ReactNode` | — | Ícone depois do controle, dentro da moldura. Decorativo. |
 | `slots` | `{ prependInner?: ReactNode; appendInner?: ReactNode; }` | — | Conteúdo interativo dentro da moldura (um botão "Copiar" ou "Buscar CEP", um seletor de unidade). `prependInner` fica depois do `prependIcon`, antes do controle; `appendInner` fica depois do controle (e do "Limpar"), antes do `appendIcon`. Clicar num botão ou campo deles não move o foco para o controle. Diferente dos ícones, não é decorativo: dê nome acessível ao que for interativo. |
 | `loading` | `boolean` | — | Carregando (opções, validação no servidor): um traço percorre a borda da moldura e o controle fica `aria-busy`. O campo segue editável. |
-| `autoComplete` | `"new-password" \| "current-password" \| "off"` | `"new-password"` | O `autocomplete` do input. Padrão `"new-password"` (cadastro e troca de senha); use `"current-password"` num login, para o gerenciador de senhas preencher. |
+| `autoComplete` | `"new-password" \| "current-password" \| "off"` | `"new-password"` | O `autocomplete` do input. Padrão `"new-password"` (cadastro e troca de senha); use `"current-password"` num login, para o gerenciador de senhas preencher. O `slotProps.input.autoComplete` vence este. |
 | `revealable` | `boolean` | — | Botão de mostrar e ocultar dentro da moldura: troca o texto entre oculto e à vista. Só muda a exibição; o valor é o mesmo. |
-| `classNames` | `Partial<Record<"counter" \| "control" \| "label" \| "prefix" \| "hint" \| "box" \| "suffix" \| "error", string>>` | — | Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões) e as próprias do tipo (`selectFieldParts` e afins, com a chave do campo). Somam às do kit e às dos padrões; no conflito, vence a da config. |
+| `slotProps` | `SlotProps<InputSlotProps>` | — | Props das subpeças do kit que o campo desenha (`FieldSlotProps`; no `autocomplete`, `AutocompleteFieldSlotProps`). Somam às do kit; no conflito, vence a da config. @example slotProps: { popover: { align: "start" } } |
+| `labelPlacement` | `Responsive<FieldLabelPlacement>` | — | Onde fica o rótulo: `top` (padrão) acima do controle; `hidden` só para o leitor de tela (a busca em pílula, o campo de uma barra), e o controle segue com o nome; `inline` ao lado do controle, na mesma linha (barra de filtros). A ajuda e o erro seguem embaixo. Por breakpoint (`{ base: "hidden", md: "inline" }`), resolvido por CSS no escopo em vigor (tela ou contêiner); o `data-label-placement` leva o valor do `base`. Padrão do app pela chave `Field` do `KitDefaults`. @example <SearchField label="Buscar músicas" labelPlacement="hidden" /> |
 | `placeholder` | `string` | — |  |
 | `hide` (aceita breakpoint) | `HideValue` | — | Quando esconder a peça, só por CSS (segura na pré-renderização): `true` sempre; um breakpoint (`"md"`, o mesmo que `{ md: true }`) dele para cima; `"mobile"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto por breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a peça fica com o display dela. Num cartão ou diálogo com `breakpointsOf="container"`, painel ou drawer, os breakpoints são os do contêiner (ver `breakpointsOf`); o `"mobile"` segue sempre a tela. Valor inválido gera `console.error` em dev e não esconde. É só visual: o campo escondido segue validando no formulário; para tirá-lo, não o renderize. |
 | `id` | `string` | — | `id` do controle; sem ele, um gerado (`useId`). |
@@ -167,7 +185,10 @@ Tipos do kit citados: [FieldVariant](https://geminexus.github.io/Reactify/api/ti
 | `readonly` | `boolean` | — |  |
 | `required` | `boolean` | — | Liga o `aria-required` e a marca do rótulo; não valida nada sozinho. |
 | `className` | `string` | — | Classes da raiz do campo. |
+| `width` | `Responsive<string>` | — | Largura do campo (rótulo, moldura, ajuda e erro): `"full"` (padrão, a linha toda), `"auto"` (o tamanho natural do controle, para uma fileira ou barra), um token de espaço (`"64"`, 64 × `--spacing`) ou um valor CSS (`"16rem"`, `"40%"`, `"var(--busca)"`). Por breakpoint (`{ base: "full", md: "auto" }`), no escopo em vigor (tela ou contêiner); abaixo do primeiro breakpoint dado, a linha toda. No `FormBuilder`, a largura é a do `colSpan`. @example <SelectField label="Ver como" labelPlacement="inline" width="auto" options={papeis} /> |
 | `ref` | `Ref<HTMLElement>` | — | Chega ao controle: o foco no primeiro erro (`Controller`) usa. |
+
+Repassa também as props nativas do elemento.
 
 #### Eventos
 
@@ -186,18 +207,21 @@ Tipos do kit citados: [FieldVariant](https://geminexus.github.io/Reactify/api/ti
 - `className`
   - `data-invalid`: Campo com erro à vista.
   - `data-disabled`: Campo desabilitado (`disabled`).
-- `classNames.counter`
-- `classNames.control`
-- `classNames.label`
+  - `data-label-placement` (`"hidden" | "inline"`): O rótulo fora do lugar de sempre no `base` (`labelPlacement`); ausente no `top`.
 - `classNames.prefix`
+- `classNames.control`
+- `classNames.counter`
+  - `data-over`: O texto passou do limite do `counter` (número).
+- `classNames.label`
 - `classNames.hint`
 - `classNames.box`
   - `data-disabled`: Campo desabilitado (`disabled`).
   - `data-readonly`: Campo somente leitura (`readonly`).
+  - `data-variant` (`"outlined" | "filled" | "tonal" | "solo" | "underlined"`): O estilo da moldura em vigor (`variant`, da config ou dos padrões).
 - `classNames.suffix`
 - `classNames.error`
 
-Tipos do kit citados: [FieldVariant](https://geminexus.github.io/Reactify/api/tipos/FieldVariant.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [KitDensity](https://geminexus.github.io/Reactify/api/tipos/KitDensity.md), [KitRounded](https://geminexus.github.io/Reactify/api/tipos/KitRounded.md).
+Tipos do kit citados: [FieldLabelPlacement](https://geminexus.github.io/Reactify/api/tipos/FieldLabelPlacement.md), [FieldVariant](https://geminexus.github.io/Reactify/api/tipos/FieldVariant.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [InputSlotProps](https://geminexus.github.io/Reactify/api/tipos/InputSlotProps.md), [KitDensity](https://geminexus.github.io/Reactify/api/tipos/KitDensity.md), [KitRounded](https://geminexus.github.io/Reactify/api/tipos/KitRounded.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md).
 
 ### OtpField
 
@@ -205,17 +229,19 @@ Tipos do kit citados: [FieldVariant](https://geminexus.github.io/Reactify/api/ti
 
 | Nome | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
-| `density` | `KitDensity` | `"default"` | Altura da moldura; `default` é 44px no celular e 36px a partir de `md`. Sem a prop nem padrão (`KitDefaults`, chave `Field`), segue o `data-density` do ancestral (`default` sem nenhum). |
-| `variant` | `FieldVariant` | `"outlined"` | Estilo da moldura: `outlined` tem o fio em volta; `filled`, fundo tingido e o fio só embaixo. |
+| `variant` | `FieldVariant` | `"outlined"` | Estilo da moldura: `outlined` tem o fio em volta; `filled`, fundo tingido e o fio só embaixo; `tonal`, fundo tingido, fio apagado em volta e o raio inteiro (`rounded: "full"` dá a pílula preenchida); `solo`, fundo tingido sem fio (a borda só no foco e no erro); `underlined`, só o fio de baixo (sem fundo, sombra nem raio: o `rounded` é ignorado, com aviso em dev). |
+| `density` | `Responsive<KitDensity>` | — | Altura da moldura; `default` é 44px no celular e 36px a partir de `md`. Sem a prop nem padrão (`KitDefaults`, chave `Field`), segue a densidade da subárvore (`data-density` num ancestral; `default` sem nenhum). Aceita valor por breakpoint (`{ base: "compact", md: "default" }`), resolvido por CSS no escopo em vigor (tela ou contêiner). A altura de cada densidade é token (`--density-<densidade>-field-height`): o tema do app a troca no CSS, sem prop (um campo de toque também na tela larga). @example <TextField name="sku" label="SKU" density={{ base: "compact", md: "default" }} /> |
 | `rounded` | `KitRounded` | — | Raio no lugar do raio do papel do campo (`sm`); no `filled`, só nos cantos de cima. |
+| `classNames` | `Partial<Record<"prefix" \| "cell" \| "control" \| "counter" \| "label" \| "hint" \| "box" \| "suffix" \| "error", string>>` | — | Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões) e as próprias do tipo (`selectFieldParts` e afins, com a chave do campo). Somam às do kit e às dos padrões; no conflito, vence a da config. |
 | `label` (obrigatória) | `ReactNode` | — | Rótulo do campo; aceita componente (ícone, ênfase, link). Continua ligado ao controle: o nome acessível é o texto que ele renderiza. |
 | `pattern` | `"numeric" \| "alphanumeric"` | — | O que as casas aceitam: `numeric` (padrão) só dígitos; `alphanumeric` dígitos e letras, que viram maiúsculas. |
-| `length` (obrigatória) | `number` | — | Quantos dígitos o código tem, uma casa para cada. O valor é a string inteira ("123456"); colar o código preenche todas as casas. |
 | `hint` | `ReactNode` | — | Texto de apoio sob o campo; entra na descrição acessível do controle. |
+| `length` (obrigatória) | `number` | — | Quantos dígitos o código tem, uma casa para cada. O valor é a string inteira ("123456"); colar o código preenche todas as casas. |
 | `loading` | `boolean` | — | Verificando o código: traço na borda de cada casa e `aria-busy` no grupo. |
 | `masked` | `boolean` | `false` | Esconde os caracteres (casas `type="password"`). Padrão `false`. |
 | `submitOnComplete` | `boolean` | — | Envia o formulário que contém o campo (`requestSubmit`) quando o código fica completo. Sem efeito fora de um `form`. |
-| `classNames` | `Partial<Record<"counter" \| "cell" \| "control" \| "label" \| "prefix" \| "hint" \| "box" \| "suffix" \| "error", string>>` | — | Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões) e as próprias do tipo (`selectFieldParts` e afins, com a chave do campo). Somam às do kit e às dos padrões; no conflito, vence a da config. |
+| `slotProps` | `SlotProps<FieldSlotProps>` | — | Props das subpeças do kit que o campo desenha (`FieldSlotProps`; no `autocomplete`, `AutocompleteFieldSlotProps`). Somam às do kit; no conflito, vence a da config. @example slotProps: { popover: { align: "start" } } |
+| `labelPlacement` | `Responsive<FieldLabelPlacement>` | — | Onde fica o rótulo: `top` (padrão) acima do controle; `hidden` só para o leitor de tela (a busca em pílula, o campo de uma barra), e o controle segue com o nome; `inline` ao lado do controle, na mesma linha (barra de filtros). A ajuda e o erro seguem embaixo. Por breakpoint (`{ base: "hidden", md: "inline" }`), resolvido por CSS no escopo em vigor (tela ou contêiner); o `data-label-placement` leva o valor do `base`. Padrão do app pela chave `Field` do `KitDefaults`. @example <SearchField label="Buscar músicas" labelPlacement="hidden" /> |
 | `placeholder` | `string` | — |  |
 | `hide` (aceita breakpoint) | `HideValue` | — | Quando esconder a peça, só por CSS (segura na pré-renderização): `true` sempre; um breakpoint (`"md"`, o mesmo que `{ md: true }`) dele para cima; `"mobile"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto por breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a peça fica com o display dela. Num cartão ou diálogo com `breakpointsOf="container"`, painel ou drawer, os breakpoints são os do contêiner (ver `breakpointsOf`); o `"mobile"` segue sempre a tela. Valor inválido gera `console.error` em dev e não esconde. É só visual: o campo escondido segue validando no formulário; para tirá-lo, não o renderize. |
 | `id` | `string` | — | `id` do controle; sem ele, um gerado (`useId`). |
@@ -227,7 +253,10 @@ Tipos do kit citados: [FieldVariant](https://geminexus.github.io/Reactify/api/ti
 | `readonly` | `boolean` | — |  |
 | `required` | `boolean` | — | Liga o `aria-required` e a marca do rótulo; não valida nada sozinho. |
 | `className` | `string` | — | Classes da raiz do campo. |
+| `width` | `Responsive<string>` | — | Largura do campo (rótulo, moldura, ajuda e erro): `"full"` (padrão, a linha toda), `"auto"` (o tamanho natural do controle, para uma fileira ou barra), um token de espaço (`"64"`, 64 × `--spacing`) ou um valor CSS (`"16rem"`, `"40%"`, `"var(--busca)"`). Por breakpoint (`{ base: "full", md: "auto" }`), no escopo em vigor (tela ou contêiner); abaixo do primeiro breakpoint dado, a linha toda. No `FormBuilder`, a largura é a do `colSpan`. @example <SelectField label="Ver como" labelPlacement="inline" width="auto" options={papeis} /> |
 | `ref` | `Ref<HTMLElement>` | — | Chega ao controle: o foco no primeiro erro (`Controller`) usa. |
+
+Repassa também as props nativas do elemento.
 
 #### Eventos
 
@@ -243,22 +272,20 @@ Sem slots: o conteúdo entra por children e pelas props.
 
 #### Partes
 
-- `className`
-  - `data-invalid`: Campo com erro à vista.
-  - `data-disabled`: Campo desabilitado (`disabled`).
 - `classNames.cell`
-- `classNames.counter`
-- `classNames.control`
-- `classNames.label`
-- `classNames.prefix`
-- `classNames.hint`
-- `classNames.box`
   - `data-disabled`: Campo desabilitado (`disabled`).
   - `data-readonly`: Campo somente leitura (`readonly`).
+  - `data-variant` (`"outlined" | "filled" | "tonal" | "solo" | "underlined"`): O estilo da moldura em vigor (`variant`, da config ou dos padrões).
+- `classNames.prefix`
+- `classNames.control`
+- `classNames.counter`
+- `classNames.label`
+- `classNames.hint`
+- `classNames.box`
 - `classNames.suffix`
 - `classNames.error`
 
-Tipos do kit citados: [FieldVariant](https://geminexus.github.io/Reactify/api/tipos/FieldVariant.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [KitDensity](https://geminexus.github.io/Reactify/api/tipos/KitDensity.md), [KitRounded](https://geminexus.github.io/Reactify/api/tipos/KitRounded.md).
+Tipos do kit citados: [FieldLabelPlacement](https://geminexus.github.io/Reactify/api/tipos/FieldLabelPlacement.md), [FieldSlotProps](https://geminexus.github.io/Reactify/api/tipos/FieldSlotProps.md), [FieldVariant](https://geminexus.github.io/Reactify/api/tipos/FieldVariant.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [KitDensity](https://geminexus.github.io/Reactify/api/tipos/KitDensity.md), [KitRounded](https://geminexus.github.io/Reactify/api/tipos/KitRounded.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md).
 
 ### NumberField
 
@@ -266,12 +293,14 @@ Tipos do kit citados: [FieldVariant](https://geminexus.github.io/Reactify/api/ti
 
 | Nome | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
-| `density` | `KitDensity` | `"default"` | Altura da moldura; `default` é 44px no celular e 36px a partir de `md`. Sem a prop nem padrão (`KitDefaults`, chave `Field`), segue o `data-density` do ancestral (`default` sem nenhum). |
-| `variant` | `FieldVariant` | `"outlined"` | Estilo da moldura: `outlined` tem o fio em volta; `filled`, fundo tingido e o fio só embaixo. |
+| `variant` | `FieldVariant` | `"outlined"` | Estilo da moldura: `outlined` tem o fio em volta; `filled`, fundo tingido e o fio só embaixo; `tonal`, fundo tingido, fio apagado em volta e o raio inteiro (`rounded: "full"` dá a pílula preenchida); `solo`, fundo tingido sem fio (a borda só no foco e no erro); `underlined`, só o fio de baixo (sem fundo, sombra nem raio: o `rounded` é ignorado, com aviso em dev). |
+| `density` | `Responsive<KitDensity>` | — | Altura da moldura; `default` é 44px no celular e 36px a partir de `md`. Sem a prop nem padrão (`KitDefaults`, chave `Field`), segue a densidade da subárvore (`data-density` num ancestral; `default` sem nenhum). Aceita valor por breakpoint (`{ base: "compact", md: "default" }`), resolvido por CSS no escopo em vigor (tela ou contêiner). A altura de cada densidade é token (`--density-<densidade>-field-height`): o tema do app a troca no CSS, sem prop (um campo de toque também na tela larga). @example <TextField name="sku" label="SKU" density={{ base: "compact", md: "default" }} /> |
 | `rounded` | `KitRounded` | — | Raio no lugar do raio do papel do campo (`sm`); no `filled`, só nos cantos de cima. |
-| `label` (obrigatória) | `ReactNode` | — | Rótulo do campo; aceita componente (ícone, ênfase, link). Continua ligado ao controle: o nome acessível é o texto que ele renderiza. |
 | `prefix` | `ReactNode` | — | Texto fixo antes do valor, dentro da moldura (`R$`, `https://`). Não faz parte do valor; entra na descrição acessível do controle. |
+| `classNames` | `Partial<Record<"prefix" \| "control" \| "counter" \| "label" \| "hint" \| "box" \| "suffix" \| "error", string>>` | — | Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões) e as próprias do tipo (`selectFieldParts` e afins, com a chave do campo). Somam às do kit e às dos padrões; no conflito, vence a da config. |
+| `label` (obrigatória) | `ReactNode` | — | Rótulo do campo; aceita componente (ícone, ênfase, link). Continua ligado ao controle: o nome acessível é o texto que ele renderiza. |
 | `hint` | `ReactNode` | — | Texto de apoio sob o campo; entra na descrição acessível do controle. |
+| `step` | `number` | — | Quanto as setas (botões e teclado) andam; padrão 1. Param em `min` e `max`. |
 | `suffix` | `ReactNode` | — | Texto fixo depois do valor (`kg`, `%`), com as mesmas regras do `prefix`. |
 | `prependIcon` | `ReactNode` | — | Ícone antes do controle, dentro da moldura. Decorativo. |
 | `appendIcon` | `ReactNode` | — | Ícone depois do controle, dentro da moldura. Decorativo. |
@@ -280,10 +309,10 @@ Tipos do kit citados: [FieldVariant](https://geminexus.github.io/Reactify/api/ti
 | `clearable` | `boolean` | — | Botão "Limpar" dentro da moldura, antes do `appendIcon`, só quando há valor (e o campo não é `readonly`). Limpa pelo formulário (validação e estado de alterado acompanham) e devolve o foco ao controle. O padrão do app vem da chave `Field` do `KitDefaults` (`clearable`); a config do campo vence, inclusive com `false`. |
 | `min` | `number` | — |  |
 | `max` | `number` | — |  |
-| `step` | `number` | — | Quanto as setas (botões e teclado) andam; padrão 1. Param em `min` e `max`. |
 | `controls` | `"split" \| "hidden"` | — | Botões de passo: `split` (padrão) põe − e + nas pontas; `hidden` esconde os dois (peso, preço, código), e as setas do teclado seguem valendo. |
 | `precision` | `number` | — | Casas decimais fixas na exibição, no `locale` do `KitProvider`. |
-| `classNames` | `Partial<Record<"counter" \| "control" \| "label" \| "prefix" \| "hint" \| "box" \| "suffix" \| "error", string>>` | — | Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões) e as próprias do tipo (`selectFieldParts` e afins, com a chave do campo). Somam às do kit e às dos padrões; no conflito, vence a da config. |
+| `slotProps` | `SlotProps<InputSlotProps>` | — | Props das subpeças do kit que o campo desenha (`FieldSlotProps`; no `autocomplete`, `AutocompleteFieldSlotProps`). Somam às do kit; no conflito, vence a da config. @example slotProps: { popover: { align: "start" } } |
+| `labelPlacement` | `Responsive<FieldLabelPlacement>` | — | Onde fica o rótulo: `top` (padrão) acima do controle; `hidden` só para o leitor de tela (a busca em pílula, o campo de uma barra), e o controle segue com o nome; `inline` ao lado do controle, na mesma linha (barra de filtros). A ajuda e o erro seguem embaixo. Por breakpoint (`{ base: "hidden", md: "inline" }`), resolvido por CSS no escopo em vigor (tela ou contêiner); o `data-label-placement` leva o valor do `base`. Padrão do app pela chave `Field` do `KitDefaults`. @example <SearchField label="Buscar músicas" labelPlacement="hidden" /> |
 | `placeholder` | `string` | — |  |
 | `hide` (aceita breakpoint) | `HideValue` | — | Quando esconder a peça, só por CSS (segura na pré-renderização): `true` sempre; um breakpoint (`"md"`, o mesmo que `{ md: true }`) dele para cima; `"mobile"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto por breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a peça fica com o display dela. Num cartão ou diálogo com `breakpointsOf="container"`, painel ou drawer, os breakpoints são os do contêiner (ver `breakpointsOf`); o `"mobile"` segue sempre a tela. Valor inválido gera `console.error` em dev e não esconde. É só visual: o campo escondido segue validando no formulário; para tirá-lo, não o renderize. |
 | `id` | `string` | — | `id` do controle; sem ele, um gerado (`useId`). |
@@ -295,7 +324,10 @@ Tipos do kit citados: [FieldVariant](https://geminexus.github.io/Reactify/api/ti
 | `readonly` | `boolean` | — |  |
 | `required` | `boolean` | — | Liga o `aria-required` e a marca do rótulo; não valida nada sozinho. |
 | `className` | `string` | — | Classes da raiz do campo. |
+| `width` | `Responsive<string>` | — | Largura do campo (rótulo, moldura, ajuda e erro): `"full"` (padrão, a linha toda), `"auto"` (o tamanho natural do controle, para uma fileira ou barra), um token de espaço (`"64"`, 64 × `--spacing`) ou um valor CSS (`"16rem"`, `"40%"`, `"var(--busca)"`). Por breakpoint (`{ base: "full", md: "auto" }`), no escopo em vigor (tela ou contêiner); abaixo do primeiro breakpoint dado, a linha toda. No `FormBuilder`, a largura é a do `colSpan`. @example <SelectField label="Ver como" labelPlacement="inline" width="auto" options={papeis} /> |
 | `ref` | `Ref<HTMLElement>` | — | Chega ao controle: o foco no primeiro erro (`Controller`) usa. |
+
+Repassa também as props nativas do elemento.
 
 #### Eventos
 
@@ -314,18 +346,21 @@ Tipos do kit citados: [FieldVariant](https://geminexus.github.io/Reactify/api/ti
 - `className`
   - `data-invalid`: Campo com erro à vista.
   - `data-disabled`: Campo desabilitado (`disabled`).
-- `classNames.counter`
-- `classNames.control`
-- `classNames.label`
+  - `data-label-placement` (`"hidden" | "inline"`): O rótulo fora do lugar de sempre no `base` (`labelPlacement`); ausente no `top`.
 - `classNames.prefix`
+- `classNames.control`
+- `classNames.counter`
+  - `data-over`: O texto passou do limite do `counter` (número).
+- `classNames.label`
 - `classNames.hint`
 - `classNames.box`
   - `data-disabled`: Campo desabilitado (`disabled`).
   - `data-readonly`: Campo somente leitura (`readonly`).
+  - `data-variant` (`"outlined" | "filled" | "tonal" | "solo" | "underlined"`): O estilo da moldura em vigor (`variant`, da config ou dos padrões).
 - `classNames.suffix`
 - `classNames.error`
 
-Tipos do kit citados: [FieldVariant](https://geminexus.github.io/Reactify/api/tipos/FieldVariant.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [KitDensity](https://geminexus.github.io/Reactify/api/tipos/KitDensity.md), [KitRounded](https://geminexus.github.io/Reactify/api/tipos/KitRounded.md).
+Tipos do kit citados: [FieldLabelPlacement](https://geminexus.github.io/Reactify/api/tipos/FieldLabelPlacement.md), [FieldVariant](https://geminexus.github.io/Reactify/api/tipos/FieldVariant.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [InputSlotProps](https://geminexus.github.io/Reactify/api/tipos/InputSlotProps.md), [KitDensity](https://geminexus.github.io/Reactify/api/tipos/KitDensity.md), [KitRounded](https://geminexus.github.io/Reactify/api/tipos/KitRounded.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md).
 
 ### CurrencyField
 
@@ -333,18 +368,20 @@ Tipos do kit citados: [FieldVariant](https://geminexus.github.io/Reactify/api/ti
 
 | Nome | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
-| `density` | `KitDensity` | `"default"` | Altura da moldura; `default` é 44px no celular e 36px a partir de `md`. Sem a prop nem padrão (`KitDefaults`, chave `Field`), segue o `data-density` do ancestral (`default` sem nenhum). |
-| `variant` | `FieldVariant` | `"outlined"` | Estilo da moldura: `outlined` tem o fio em volta; `filled`, fundo tingido e o fio só embaixo. |
+| `variant` | `FieldVariant` | `"outlined"` | Estilo da moldura: `outlined` tem o fio em volta; `filled`, fundo tingido e o fio só embaixo; `tonal`, fundo tingido, fio apagado em volta e o raio inteiro (`rounded: "full"` dá a pílula preenchida); `solo`, fundo tingido sem fio (a borda só no foco e no erro); `underlined`, só o fio de baixo (sem fundo, sombra nem raio: o `rounded` é ignorado, com aviso em dev). |
+| `density` | `Responsive<KitDensity>` | — | Altura da moldura; `default` é 44px no celular e 36px a partir de `md`. Sem a prop nem padrão (`KitDefaults`, chave `Field`), segue a densidade da subárvore (`data-density` num ancestral; `default` sem nenhum). Aceita valor por breakpoint (`{ base: "compact", md: "default" }`), resolvido por CSS no escopo em vigor (tela ou contêiner). A altura de cada densidade é token (`--density-<densidade>-field-height`): o tema do app a troca no CSS, sem prop (um campo de toque também na tela larga). @example <TextField name="sku" label="SKU" density={{ base: "compact", md: "default" }} /> |
 | `rounded` | `KitRounded` | — | Raio no lugar do raio do papel do campo (`sm`); no `filled`, só nos cantos de cima. |
-| `label` (obrigatória) | `ReactNode` | — | Rótulo do campo; aceita componente (ícone, ênfase, link). Continua ligado ao controle: o nome acessível é o texto que ele renderiza. |
 | `currency` | `string` | — | Código ISO 4217 da moeda; padrão: a `currency` do `KitProvider` (`"BRL"` sem ela). O valor aparece no formato do `locale` do `KitProvider` ("R$ 1.234,50" em pt-BR) e vai ao formulário como número puro (`1234.5`); vazio vai como `undefined`. |
+| `classNames` | `Partial<Record<"prefix" \| "control" \| "counter" \| "label" \| "hint" \| "box" \| "suffix" \| "error", string>>` | — | Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões) e as próprias do tipo (`selectFieldParts` e afins, com a chave do campo). Somam às do kit e às dos padrões; no conflito, vence a da config. |
+| `label` (obrigatória) | `ReactNode` | — | Rótulo do campo; aceita componente (ícone, ênfase, link). Continua ligado ao controle: o nome acessível é o texto que ele renderiza. |
 | `hint` | `ReactNode` | — | Texto de apoio sob o campo; entra na descrição acessível do controle. |
 | `prependIcon` | `ReactNode` | — | Ícone antes do controle, dentro da moldura. Decorativo. |
 | `appendIcon` | `ReactNode` | — | Ícone depois do controle, dentro da moldura. Decorativo. |
 | `slots` | `{ prependInner?: ReactNode; appendInner?: ReactNode; }` | — | Conteúdo interativo dentro da moldura (um botão "Copiar" ou "Buscar CEP", um seletor de unidade). `prependInner` fica depois do `prependIcon`, antes do controle; `appendInner` fica depois do controle (e do "Limpar"), antes do `appendIcon`. Clicar num botão ou campo deles não move o foco para o controle. Diferente dos ícones, não é decorativo: dê nome acessível ao que for interativo. |
 | `loading` | `boolean` | — | Carregando (opções, validação no servidor): um traço percorre a borda da moldura e o controle fica `aria-busy`. O campo segue editável. |
 | `clearable` | `boolean` | — | Botão "Limpar" dentro da moldura, antes do `appendIcon`, só quando há valor (e o campo não é `readonly`). Limpa pelo formulário (validação e estado de alterado acompanham) e devolve o foco ao controle. O padrão do app vem da chave `Field` do `KitDefaults` (`clearable`); a config do campo vence, inclusive com `false`. |
-| `classNames` | `Partial<Record<"counter" \| "control" \| "label" \| "prefix" \| "hint" \| "box" \| "suffix" \| "error", string>>` | — | Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões) e as próprias do tipo (`selectFieldParts` e afins, com a chave do campo). Somam às do kit e às dos padrões; no conflito, vence a da config. |
+| `slotProps` | `SlotProps<InputSlotProps>` | — | Props das subpeças do kit que o campo desenha (`FieldSlotProps`; no `autocomplete`, `AutocompleteFieldSlotProps`). Somam às do kit; no conflito, vence a da config. @example slotProps: { popover: { align: "start" } } |
+| `labelPlacement` | `Responsive<FieldLabelPlacement>` | — | Onde fica o rótulo: `top` (padrão) acima do controle; `hidden` só para o leitor de tela (a busca em pílula, o campo de uma barra), e o controle segue com o nome; `inline` ao lado do controle, na mesma linha (barra de filtros). A ajuda e o erro seguem embaixo. Por breakpoint (`{ base: "hidden", md: "inline" }`), resolvido por CSS no escopo em vigor (tela ou contêiner); o `data-label-placement` leva o valor do `base`. Padrão do app pela chave `Field` do `KitDefaults`. @example <SearchField label="Buscar músicas" labelPlacement="hidden" /> |
 | `placeholder` | `string` | — |  |
 | `hide` (aceita breakpoint) | `HideValue` | — | Quando esconder a peça, só por CSS (segura na pré-renderização): `true` sempre; um breakpoint (`"md"`, o mesmo que `{ md: true }`) dele para cima; `"mobile"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto por breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a peça fica com o display dela. Num cartão ou diálogo com `breakpointsOf="container"`, painel ou drawer, os breakpoints são os do contêiner (ver `breakpointsOf`); o `"mobile"` segue sempre a tela. Valor inválido gera `console.error` em dev e não esconde. É só visual: o campo escondido segue validando no formulário; para tirá-lo, não o renderize. |
 | `id` | `string` | — | `id` do controle; sem ele, um gerado (`useId`). |
@@ -356,7 +393,10 @@ Tipos do kit citados: [FieldVariant](https://geminexus.github.io/Reactify/api/ti
 | `readonly` | `boolean` | — |  |
 | `required` | `boolean` | — | Liga o `aria-required` e a marca do rótulo; não valida nada sozinho. |
 | `className` | `string` | — | Classes da raiz do campo. |
+| `width` | `Responsive<string>` | — | Largura do campo (rótulo, moldura, ajuda e erro): `"full"` (padrão, a linha toda), `"auto"` (o tamanho natural do controle, para uma fileira ou barra), um token de espaço (`"64"`, 64 × `--spacing`) ou um valor CSS (`"16rem"`, `"40%"`, `"var(--busca)"`). Por breakpoint (`{ base: "full", md: "auto" }`), no escopo em vigor (tela ou contêiner); abaixo do primeiro breakpoint dado, a linha toda. No `FormBuilder`, a largura é a do `colSpan`. @example <SelectField label="Ver como" labelPlacement="inline" width="auto" options={papeis} /> |
 | `ref` | `Ref<HTMLElement>` | — | Chega ao controle: o foco no primeiro erro (`Controller`) usa. |
+
+Repassa também as props nativas do elemento.
 
 #### Eventos
 
@@ -375,18 +415,21 @@ Tipos do kit citados: [FieldVariant](https://geminexus.github.io/Reactify/api/ti
 - `className`
   - `data-invalid`: Campo com erro à vista.
   - `data-disabled`: Campo desabilitado (`disabled`).
-- `classNames.counter`
-- `classNames.control`
-- `classNames.label`
+  - `data-label-placement` (`"hidden" | "inline"`): O rótulo fora do lugar de sempre no `base` (`labelPlacement`); ausente no `top`.
 - `classNames.prefix`
+- `classNames.control`
+- `classNames.counter`
+  - `data-over`: O texto passou do limite do `counter` (número).
+- `classNames.label`
 - `classNames.hint`
 - `classNames.box`
   - `data-disabled`: Campo desabilitado (`disabled`).
   - `data-readonly`: Campo somente leitura (`readonly`).
+  - `data-variant` (`"outlined" | "filled" | "tonal" | "solo" | "underlined"`): O estilo da moldura em vigor (`variant`, da config ou dos padrões).
 - `classNames.suffix`
 - `classNames.error`
 
-Tipos do kit citados: [FieldVariant](https://geminexus.github.io/Reactify/api/tipos/FieldVariant.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [KitDensity](https://geminexus.github.io/Reactify/api/tipos/KitDensity.md), [KitRounded](https://geminexus.github.io/Reactify/api/tipos/KitRounded.md).
+Tipos do kit citados: [FieldLabelPlacement](https://geminexus.github.io/Reactify/api/tipos/FieldLabelPlacement.md), [FieldVariant](https://geminexus.github.io/Reactify/api/tipos/FieldVariant.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [InputSlotProps](https://geminexus.github.io/Reactify/api/tipos/InputSlotProps.md), [KitDensity](https://geminexus.github.io/Reactify/api/tipos/KitDensity.md), [KitRounded](https://geminexus.github.io/Reactify/api/tipos/KitRounded.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md).
 
 ## Peças
 
@@ -795,6 +838,86 @@ export default function DeliveryAddressForm() {
         );
       }}
     />
+  );
+}
+```
+
+#### Estilo da moldura
+
+`variant` troca a moldura de todo campo: `outlined` (o padrão, a borda inteira), `filled` (fundo e fio de baixo), `tonal` (fundo, fio apagado em volta e o raio inteiro: com `rounded="full"`, a pílula preenchida) e `underlined` (só o fio de baixo, que engrossa no foco e fica tracejado no `readonly`), para a busca numa barra ou um formulário enxuto. No `underlined`, o `rounded` não vale.
+
+```tsx title="variantes.tsx"
+import { TextField } from "@geminexus/reactify";
+
+// As quatro molduras do mesmo campo: a borda inteira, o fundo com o fio de
+// baixo, o fundo com o raio inteiro (aqui em pílula) e só o fio de baixo, que
+// acende no foco.
+function FieldVariants() {
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-4">
+      <TextField label="Cliente (outlined)" defaultValue="Mercado Bom Preço" />
+      <TextField label="Cliente (filled)" variant="filled" defaultValue="Padaria Central" />
+      <TextField
+        label="Cliente (tonal)"
+        variant="tonal"
+        rounded="full"
+        defaultValue="Empório Santa Luzia"
+      />
+      <TextField
+        label="Cliente (underlined)"
+        variant="underlined"
+        defaultValue="Hortifruti Vila Nova"
+      />
+    </div>
+  );
+}
+```
+
+#### Rótulo, largura e atributos do input
+
+`labelPlacement="hidden"` deixa o rótulo só para o leitor de tela (a busca em pílula); `"inline"` o põe ao lado do controle, numa barra. `width` dá a largura do campo numa fileira: `"auto"` (o tamanho do controle), um token ou um valor CSS, também por breakpoint. `slotProps.input` leva os atributos nativos do input (`maxLength`, `autoComplete`, `enterKeyHint`). O `labelPlacement` e o `slotProps.input` aceitam padrão pela chave `Field` do `KitDefaults`.
+
+```tsx title="barra-de-busca.tsx"
+import { Button, SearchField, SelectField, TextField } from "@geminexus/reactify";
+import { SlidersHorizontalIcon } from "lucide-react";
+
+const views = ["Pedidos abertos", "Entregues", "Todos"];
+
+// Uma barra de filtros: a busca em pílula sem rótulo à vista (o nome segue
+// para o leitor de tela), o seletor com o rótulo ao lado e na largura dele, e
+// o botão na mesma linha. No celular, a busca ocupa a linha toda.
+function SearchBar() {
+  return (
+    <div className="flex w-full flex-col gap-6">
+      <div className="flex flex-wrap items-end gap-3">
+        <SearchField
+          label="Buscar pedidos"
+          labelPlacement="hidden"
+          placeholder="Cliente, número ou produto"
+          variant="tonal"
+          rounded="full"
+          width={{ base: "full", md: "80" }}
+        />
+        <SelectField
+          label="Ver"
+          labelPlacement="inline"
+          width="auto"
+          options={views}
+          defaultValue="Pedidos abertos"
+        />
+        <Button variant="outlined" prependIcon={<SlidersHorizontalIcon aria-hidden />}>
+          Filtros
+        </Button>
+      </div>
+      {/* Atributos nativos do input: o limite corta a digitação, e o Enter do
+          teclado do celular diz "Enviar". */}
+      <TextField
+        className="max-w-sm"
+        label="Apelido da entrega"
+        counter={20}
+        slotProps={{ input: { maxLength: 20, enterKeyHint: "send", autoComplete: "off" } }}
+      />
+    </div>
   );
 }
 ```

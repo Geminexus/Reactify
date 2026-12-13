@@ -1,0 +1,21 @@
+{
+  "name": "ListItemMeta",
+  "description": "Dado curto na ponta (data, contagem, indicador, código). No padrão\n(`metaLayout=\"inline\"` do `ListItem`), fica na linha do título e nunca\ndesce. Com `metaLayout=\"column\"`, numa coluna própria que ocupa as linhas\ndo título e da descrição: o conteúdo corre em linha, alinhado à ponta; cada\nfilho de bloco (`div`) é uma linha, e a segunda (o pacote sob o código)\ndesce ao lado da descrição, sem invadi-la.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "ref",
+      "type": "Ref<HTMLElement>",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": []
+}

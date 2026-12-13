@@ -1,0 +1,28 @@
+{
+  "id": "ButtonSlotProps",
+  "name": "ButtonSlotProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As subpeças do kit que o Button desenha, para o `slotProps`.",
+  "definition": "interface ButtonSlotProps {\n  /**\n   * A dica do motivo do desabilitado (`disabled` em texto): lado, alinhamento\n   * e classes do balão (`side`, `align`, `className`, `classNames`).\n   */\n  tooltip: ReasonTooltipProps;\n}",
+  "types": [
+    "ReasonTooltipProps"
+  ],
+  "usedIn": [
+    {
+      "path": "Button",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "primitives/AlertDialogAction",
+      "members": [
+        "slotProps"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "ButtonOwnProps"
+  ]
+}

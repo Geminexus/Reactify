@@ -4,7 +4,7 @@
   "kind": "type",
   "import": "@geminexus/reactify",
   "description": "",
-  "definition": "type DataTablePart =\n  | \"cell\"\n  | \"footer\"\n  | \"summary\"\n  | \"table\"\n  | \"row\"\n  | \"bulkBar\"\n  | \"headerCell\"\n  | \"card\"\n  | \"expanded\"\n  | \"totals\"\n  | \"bottom\";",
+  "definition": "type DataTablePart =\n  | \"cell\"\n  | \"footer\"\n  | \"summary\"\n  | \"table\"\n  | \"row\"\n  | \"hint\"\n  | \"end\"\n  | \"card\"\n  | \"bottom\"\n  | \"expanded\"\n  | \"bulkBar\"\n  | \"headerCell\"\n  | \"totals\"\n  | \"bulkCount\"\n  | \"cardSort\"\n  | \"cardSelectAll\";",
   "types": [],
   "usedIn": [
     {

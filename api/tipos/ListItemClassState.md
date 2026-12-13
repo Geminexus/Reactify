@@ -20,4 +20,8 @@ interface ListItemClassState {
 
 - [ListItem](https://geminexus.github.io/Reactify/api/ListItem.md): `classNames`
 
+## Citado pelos tipos
+
+[ListItemProps](https://geminexus.github.io/Reactify/api/tipos/ListItemProps.md)
+
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/ListItemClassState.json](https://geminexus.github.io/Reactify/api/types/ListItemClassState.json).

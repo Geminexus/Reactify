@@ -1,0 +1,22 @@
+{
+  "id": "ErrorInfo",
+  "name": "ErrorInfo",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "A falha já lida, para o `error` em função decidir por tipo. A função devolve\num `ErrorStateConfig`: `undefined` num campo fica no padrão do tipo, `null`\ntira a parte (`{ title: null }` some com o título, `{ action: null }` com a\nação), e uma `action` de `show: false` devolve o \"Tentar de novo\".",
+  "definition": "interface ErrorInfo {\n  /** O tipo da falha (`errorKind`). */\n  kind: ErrorKind;\n  /** O erro da `query`, como veio. */\n  error: unknown;\n  /** O status HTTP (`errorStatus`), quando o erro o tem. */\n  status?: number;\n  /** O detalhe do servidor (`errorDetail`), quando o erro o tem. */\n  detail?: string;\n}",
+  "types": [
+    "ErrorKind"
+  ],
+  "usedIn": [
+    {
+      "path": "QueryState",
+      "members": [
+        "error"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "QueryStateProps"
+  ]
+}

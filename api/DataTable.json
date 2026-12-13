@@ -1,6 +1,6 @@
 {
   "name": "DataTable",
-  "description": "Tabela de dados sobre `@tanstack/react-table`, por configuração de colunas.\n\nSem `state`, a tabela guarda página, ordem e filtros (`defaultState` dá o\ninício); com `state` + `onStateChange`, o app controla (para ligar à URL).\n`loading` e `query` (o resultado do TanStack Query serve) dão a carga e o erro.\n\nCobre a primeira carga (a mesma tabela, com o cabeçalho real e a ordenação\nsobre linhas de esqueleto; com `width` em toda coluna, sem salto quando as\nlinhas chegam), o \"atualizando\" (barra sob o cabeçalho, com as linhas à\nvista e sem pular), o vazio, o vazio por filtro, o erro e a página fora do\nintervalo.\nAbaixo de `@2xl` do contêiner (672px), cada linha vira cartão (ver\n`row-card.tsx`), e o esqueleto também.\n\n`density` aceita padrão pelo `KitProvider` e pelo `KitDefaults` (chave\n`DataTable`, ou a `global`). Sem prop nem padrão, segue a densidade da subárvore\n(`data-density` do ancestral, ou o `data-kit-density` do `<html>`; `default` sem\nnenhum). Na mesma chave, `className` e\n`classNames` somam às da instância.\n\nPartes (`dataTableParts`), com a raiz no `className`:\n- `summary`: a faixa do topo, com o resumo (o slot `summary`) à esquerda e o\n  menu \"Colunas\" à direita;\n- `bulkBar`: a faixa das ações em lote (com linhas marcadas), presa\n  embaixo, 12px acima do rodapé fixo;\n- `table`: o `<table>`;\n- `headerCell`: cada célula do cabeçalho, inclusive a da seleção e a do\n  expandir;\n- `row`: cada linha de dados (o `<tr>`), na tabela e no cartão. A linha\n  marcada se customiza com `data-selected:` (que vence a do kit na\n  tabela larga); no cartão, o kit pinta a marcada com\n  `@max-2xl:data-selected:`, e a instância usa a mesma variante\n  (`data-selected:bg-accent",
+  "description": "Tabela de dados sobre `@tanstack/react-table`, por configuração de colunas.\n\nSem `state`, a tabela guarda página, ordem e filtros (`defaultState` dá o\ninício); com `state` + `onStateChange`, o app controla (para ligar à URL).\n`loading` e `query` (o resultado do TanStack Query serve) dão a carga e o erro.\n\nCobre a primeira carga (a mesma tabela, com o cabeçalho real e a ordenação\nsobre linhas de esqueleto; com `width` em toda coluna, sem salto quando as\nlinhas chegam), o \"atualizando\" (barra sob o cabeçalho, com as linhas à\nvista e sem pular), o vazio, o vazio por filtro, o erro e a página fora do\nintervalo.\nAbaixo do `cardBelow` (largura da própria tabela; padrão `md`, 768px), cada linha vira cartão (ver\n`row-card.tsx`), e o esqueleto também.\n\n`density` aceita padrão pelo `KitProvider` e pelo `KitDefaults` (chave\n`DataTable`, ou a `global`). Sem prop nem padrão, segue a densidade da subárvore\n(`data-density` do ancestral, ou o `data-kit-density` do `<html>`; `default` sem\nnenhum). Na mesma chave, `className` e\n`classNames` somam às da instância.\n\nPartes (`dataTableParts`), com a raiz no `className`:\n- `summary`: a faixa do topo, com o resumo (o slot `summary`) à esquerda e o\n  menu \"Colunas\" à direita;\n- `bulkBar`: a faixa das ações em lote (com linhas marcadas), presa\n  embaixo, 12px acima do rodapé fixo;\n- `table`: o `<table>`;\n- `headerCell`: cada célula do cabeçalho, inclusive a da seleção e a do\n  expandir;\n- `row`: cada linha de dados (o `<tr>`), na tabela e no cartão. A linha\n  marcada se customiza com `data-selected:` (que vence a do kit na\n  tabela larga); no cartão, o kit pinta a marcada com\n  `table-card:data-selected:`, e a instância usa a mesma variante\n  (`data-selected:bg-accent table-card:data-selected:bg-accent`);\n- `cell`: cada célula das linhas de dados;\n- `card`: o mesmo `<tr>` de `row`, no modo cartão (abaixo do\n  `cardBelow`). As classes do kit ali têm o prefixo `table-card:`; a classe\n  que deve valer só no cartão leva o mesmo prefixo, e o merge só resolve o\n  conflito dentro da mesma variante (`table-card:bg-muted` vence o\n  `table-card:bg-card` do kit; `bg-muted` sem prefixo, não). Vale também\n  para a linha marcada: `table-card:data-selected:`;\n- `expanded`: o painel da linha expandida;\n- `totals`: a linha de total (o `<tr>` do `<tfoot>`, com o `footer` das\n  colunas) e, abaixo do `cardBelow`, o cartão \"Totais\" que ela vira (as classes\n  do kit no cartão têm o prefixo `table-card:`, como em `card`);\n- `bottom`: o grupo preso à base da tela com a faixa de lote e o rodapé\n  (`sticky`, o vão de 12px entre os dois e o `z-10`). Para não prender o\n  rodapé, `bottom: \"static\"`; no cartão (abaixo do `cardBelow`) o grupo é\n  `contents` e quem prende é a própria faixa;\n- `footer`: o rodapé, numa linha: itens por página, o intervalo (slot\n  `pageInfo`) e a paginação à direita (abaixo do `cardBelow` pode quebrar).\n- `bulkCount`: a contagem dos marcados, na faixa de lote;\n- `hint`: o \"?\" da ajuda da coluna (`hint`), no cabeçalho e no cartão;\n- `cardSort`: o `<thead>`, que no cartão (abaixo do `cardBelow`) vira a barra\n  acima da lista, com o \"marcar a página\" e os botões de ordenar; a classe\n  só do cartão leva o prefixo `table-card:`, como em `card`;\n- `cardSelectAll`: o `<label>` do \"Selecionar todas desta página\" (a caixa\n  do cabeçalho; o texto aparece só no cartão).\n\nO rótulo da coluna no cartão (prioridade 2) não tem nó: é o `::before` da\ncélula, com o texto do `header` (o `textValue`, em nó). Estilo dele por\n`table-card:before:` no `classNames.cell` (todas) ou no `cellClassName` da\ncoluna (uma).\n\nPor coluna, `headerClassName` e `cellClassName` somam a `headerCell` e\n`cell`; o slot `headerCell` troca o desenho de todo cabeçalho (o botão de\nordenar segue do kit). Subpeças por `slotProps` (`DataTableSlotProps`) e\neventos por linha por `rowProps`; as props nativas vão à raiz.\n\nAs linhas de esqueleto da primeira carga não recebem `row` nem `cell`. Os\nfiltros seguem a chave `TableFilters` dos padrões, não uma parte daqui.",
   "import": "@geminexus/reactify",
   "props": [
     {
@@ -24,13 +24,13 @@
     {
       "name": "rowClassName",
       "type": "(item: R) => string",
-      "description": "Classe por linha, a partir do item (destacar a fatura vencida, apagar o\npedido cancelado). Vale no `<tr>` da tabela e no cartão, junto da parte\n`row`; no cartão, o fundo vai com `@max-2xl:` para vencer o do cartão.\n@example rowClassName={(invoice) => (invoice.overdue ? \"bg-state-danger/50\" : undefined)}",
+      "description": "Classe por linha, a partir do item (destacar a fatura vencida, apagar o\npedido cancelado). Vale no `<tr>` da tabela e no cartão, junto da parte\n`row`; no cartão, o fundo vai com `table-card:` para vencer o do cartão.\n@example rowClassName={(invoice) => (invoice.overdue ? \"bg-state-danger/50\" : undefined)}",
       "required": false
     },
     {
       "name": "query",
       "type": "Partial<Omit<DataStateInput<unknown>, \"data\">>",
-      "resolvedType": "{ error?: unknown; status?: DataStatus | undefined; isFetching?: boolean | undefined; refetch?: (() => unknown) | undefined; }",
+      "resolvedType": "{ status?: DataStatus | undefined; error?: unknown; isFetching?: boolean | undefined; isPlaceholderData?: boolean | undefined; refetch?: (() => unknown) | undefined; }",
       "description": "Estado da busca dos itens (`DataStateInput` sem `data`): o resultado do\nTanStack Query serve direto. Padrão: `status` `\"success\"`. O `status`\n`\"error\"` vence o `loading`.",
       "required": false
     },
@@ -73,18 +73,39 @@
     },
     {
       "name": "filterOptions",
-      "type": "Pick<TableFiltersProps<FieldValues>, \"collapse\" | \"fieldColumns\" | \"slots\">",
-      "resolvedType": "{ fieldColumns?: Responsive<1 | 2 | 4 | 3> | undefined; slots?: Slots<{ button: TableFiltersPanelVars; panel: TableFiltersPanelVars; }> | undefined; collapse?: number | false | \"sm\" | \"md\" | \"lg\" | \"xl\" | \"always\" | undefined; }",
-      "description": "Painel e grade dos filtros (`collapse`, `fieldColumns`, `slots` do\n`TableFilters`). As classes dos filtros seguem a chave `TableFilters` dos\npadrões.",
+      "type": "Pick<TableFiltersProps<FieldValues>, \"collapse\" | \"fieldColumns\" | \"slots\" | \"slotProps\">",
+      "resolvedType": "{ fieldColumns?: Responsive<1 | 4 | 3 | 2> | undefined; slots?: Slots<{ button: TableFiltersPanelVars; panel: TableFiltersPanelVars; }> | undefined; slotProps?: SlotProps<TableFiltersSlotProps> | undefined; collapse?: number | false | \"always\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | undefined; }",
+      "description": "Painel e grade dos filtros (`collapse`, `fieldColumns`, `slots` e\n`slotProps` do `TableFilters`: o `card` e o `dialog` do painel). As classes dos filtros seguem a chave `TableFilters` dos\npadrões.",
       "required": false
     },
     {
       "name": "density",
       "type": "Responsive<KitDensity>",
-      "resolvedType": "KitDensity | Partial<Record<KitBreakpointName | \"mobile\", KitDensity>>",
+      "resolvedType": "KitDensity | Partial<Record<\"mobile\" | KitBreakpointName, KitDensity>>",
       "description": "Respiro vertical das linhas na tabela larga. `compact` é o mais justo;\n`default`, o padrão, tem mais ar. No cartão do celular não muda nada.\nAceita valor por breakpoint (`{ base: \"compact\", xl: \"default\" }`),\nresolvido por CSS; com `{ mobile: v }`, acima do celular volta ao padrão.",
       "required": false,
       "responsive": true
+    },
+    {
+      "name": "cardBelow",
+      "type": "KitBreakpoint | false",
+      "resolvedType": "false | \"sm\" | \"md\" | \"lg\" | \"xl\"",
+      "default": "\"md\"",
+      "description": "Abaixo de qual largura da própria tabela (contêiner, `--container-kit-<bp>`)\nas linhas viram cartões; `false` nunca vira (a tabela larga rola na\nhorizontal). Padrão `\"md\"` (48rem). Classe só do cartão: `table-card:`.",
+      "required": false
+    },
+    {
+      "name": "skeletonRows",
+      "type": "number",
+      "description": "Linhas do esqueleto da primeira carga. Padrão: o tamanho da página, até 8.",
+      "required": false
+    },
+    {
+      "name": "divider",
+      "type": "DataTableDivider",
+      "resolvedType": "\"line\" | \"none\"",
+      "description": "Fio entre as linhas na tabela larga: `\"line\"` (padrão) ou `\"none\"` (o\nhover marca a linha). No cartão, cada um tem a própria borda.",
+      "required": false
     },
     {
       "name": "pageSizeOptions",
@@ -93,15 +114,29 @@
       "required": false
     },
     {
+      "name": "pagination",
+      "type": "boolean",
+      "default": "true",
+      "description": "`false`: sem paginação nem rodapé; todas as linhas na tela (a lista que\ncresce por \"Carregar mais\" ou por rolagem). Com `onEndReached` (a rolagem\ninfinita, as mesmas props da `List`), a paginação já sai. Padrão: `true`.",
+      "required": false
+    },
+    {
+      "name": "scrollToTopOnPageChange",
+      "type": "boolean",
+      "default": "false",
+      "description": "Ao trocar de página, leva o topo da tabela de volta à vista, se ele\nficou acima da área visível (a página longa que se lia até o fim).\nPadrão: `false` (a rolagem fica onde está).",
+      "required": false
+    },
+    {
       "name": "stickyHeader",
       "type": "boolean",
-      "description": "Cabeçalho fixo: a tabela rola por dentro até `--data-table-max-height`\n(padrão `70dvh`; troque pelo `className`, como\n`[--data-table-max-height:32rem]`) e o cabeçalho fica no topo, com o\nfundo do contêiner. No cartão do celular não muda nada.",
+      "description": "Cabeçalho fixo: a tabela rola por dentro até `--data-table-max-height`\n(padrão: 70% da área visível do `main` da casca, `70dvh` fora dela e num\n`Dialog`; troque pelo `className`, como `[--data-table-max-height:32rem]`)\ne o cabeçalho fica no topo, com o fundo do contêiner. No cartão do celular não muda nada.",
       "required": false
     },
     {
       "name": "columnVisibility",
       "type": "boolean",
-      "description": "Menu \"Colunas\" para mostrar e esconder colunas de dados (as de ações e a\nseleção ficam sempre). A escolha fica na tabela (`defaultHiddenColumns`\ndá o começo) ou no app (`hiddenColumns` + `onHiddenColumnsChange`, para\nguardar a escolha), fora do `state` e da URL. Coluna escondida sai do seletor de ordenação do cartão, mas a ordenação\nativa por ela continua valendo (e segue no seletor enquanto for a ativa):\nesconder uma coluna muda o que se vê, não a ordem das linhas. O filtro\npor ela também continua. Com `onItemClick` ou `itemHref`, a coluna do\nnome não se esconde: fica marcada e desabilitada, com o motivo.",
+      "description": "Menu \"Colunas\" para mostrar e esconder colunas de dados (as de ações e a\nseleção ficam sempre). A escolha fica na tabela (`defaultHiddenColumns`\ndá o começo) ou no app (`hiddenColumns` + `onHiddenColumnsChange`, para\nguardar a escolha), fora do `state` e da URL. Coluna escondida sai do\ncabeçalho (e da barra do cartão), mas a ordenação ativa por ela continua\nvalendo: esconder uma coluna muda o que se vê, não a ordem das linhas. O filtro\npor ela também continua. Com `onItemClick` ou `itemHref`, a coluna do\nnome não se esconde: fica marcada e desabilitada, com o motivo.",
       "required": false
     },
     {
@@ -137,15 +172,27 @@
     {
       "name": "classNames",
       "type": "ClassNames<DataTablePart>",
-      "resolvedType": "{ cell?: string | undefined; footer?: string | undefined; summary?: string | undefined; table?: string | undefined; row?: string | undefined; bulkBar?: string | undefined; headerCell?: string | undefined; card?: string | undefined; expanded?: string | undefined; totals?: string | undefined; bottom?: string | undefined; }",
+      "resolvedType": "{ cell?: string | undefined; footer?: string | undefined; summary?: string | undefined; table?: string | undefined; row?: string | undefined; hint?: string | undefined; end?: string | undefined; card?: string | undefined; bottom?: string | undefined; expanded?: string | undefined; bulkBar?: string | undefined; headerCell?: string | undefined; totals?: string | undefined; bulkCount?: string | undefined; cardSort?: string | undefined; cardSelectAll?: string | undefined; }",
       "description": "Classes por parte (`dataTableParts`; ver a documentação da `DataTable`).\nA parte que não aparece não recebe classe.",
       "required": false
     },
     {
       "name": "slots",
-      "type": "Slots<{ summary: TableTextVars; pageInfo: TableTextVars; }>",
-      "resolvedType": "{ summary?: Slot<TableTextVars>; pageInfo?: Slot<TableTextVars>; }",
+      "type": "DataTableSlots",
+      "resolvedType": "Slots<{ summary: TableTextVars; pageInfo: TableTextVars; }> & Slots<{ headerCell: DataTableHeaderCellVars; end: ListEndSlotVars; }>",
       "description": "Textos do topo e do rodapé (`TableTextVars`): `summary` troca o resumo do\ntopo (\"40 itens · 2 filtros\") e `pageInfo`, o intervalo do rodapé\n(\"1–10 de 40\"). Nó ou função (`SlotRender`); o slot `summary` é o texto,\ne a parte `summary` de `classNames`, a faixa que o contém com o menu\n\"Colunas\". A variante da paginação do rodapé vem só dos padrões\n(`KitDefaults.Pagination`), não de uma prop da tabela.",
+      "required": false
+    },
+    {
+      "name": "rowProps",
+      "type": "(item: R, state: DataTableRowState) => ItemDomProps",
+      "description": "Eventos e atributos de cada linha (o `<tr>` na tabela e o cartão abaixo\ndo `cardBelow`): preload, `data-*`, `aria-*`. O kit vence nos atributos que\npõe (a base de `ItemDomProps`: `role`, `tabIndex`, `aria-disabled`,\n`aria-describedby`, `data-slot`, `data-variant`, `data-disabled`; e\n`aria-selected`, `data-selected`, `data-expanded`);\n`className` e `style` somam (com o `rowClassName`); os eventos encadeiam,\no do kit primeiro.\n@example rowProps={(order) => ({ onPointerEnter: () => prefetchOrder(order.id) })}",
+      "required": false
+    },
+    {
+      "name": "slotProps",
+      "type": "SlotProps<DataTableSlotProps>",
+      "description": "Props das subpeças do kit que a tabela desenha (`DataTableSlotProps`):\n`pagination`, `actionMenu`, `bulkBar`, `statusChip`, `truncatedText`,\n`tableFilters`, `progress` e `queryState`. Somam ao padrão da tabela (a\ninstância vence) e aceitam padrão pelo `KitDefaults.DataTable`.\n@example slotProps={{ pagination: { layout: \"compact\" }, statusChip: { variant: \"tonal\" } }}",
       "required": false
     },
     {
@@ -155,6 +202,62 @@
       "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
       "required": false,
       "responsive": true
+    },
+    {
+      "name": "scrollRoot",
+      "type": "Element | null",
+      "description": "O rolador da lista quando não é o `main` da casca nem a tela (painel com\nrolagem, corpo de um `Dialog`): com ele, a carga antecipa pelo rolador\ncerto. Sem ele, num rolador próprio a lista carrega quando a borda aparece.\n@example const [panel, setPanel] = useState<HTMLDivElement | null>(null);\n<div ref={setPanel} className=\"overflow-auto\"><List scrollRoot={panel} … /></div>",
+      "required": false
+    },
+    {
+      "name": "hasMore",
+      "type": "boolean",
+      "description": "Há mais itens para carregar no fim (rolagem infinita). Use com `onEndReached`.",
+      "required": false
+    },
+    {
+      "name": "loadingMore",
+      "type": "boolean",
+      "description": "Carregando a próxima parte: esqueleto no fim e `aria-busy` na lista.",
+      "required": false
+    },
+    {
+      "name": "loadMoreError",
+      "type": "unknown",
+      "description": "Falha ao carregar a próxima parte: o aviso no fim, com o texto do\n`errorDetail` e o botão \"Tentar de novo\" (`messages.retry`), que chama\n`onEndReached`. `null` e `undefined` são \"sem erro\".",
+      "required": false
+    },
+    {
+      "name": "endLabel",
+      "type": "ReactNode | false",
+      "description": "O que aparece no fim quando `hasMore` é `false` (só com `onEndReached` e\nalgum item). Padrão: `messages.listEnd`. `false` não mostra nada.",
+      "required": false
+    },
+    {
+      "name": "hasPrevious",
+      "type": "boolean",
+      "description": "Há itens antes do primeiro (a lista começou no meio, depois de um salto\ndo `ScrollIndex`). Use com `onStartReached`.",
+      "required": false
+    },
+    {
+      "name": "loadingPrevious",
+      "type": "boolean",
+      "description": "Carregando a parte de antes: esqueleto no começo e `aria-busy` na lista.",
+      "required": false
+    },
+    {
+      "name": "loadAhead",
+      "type": "number | string",
+      "default": "0.5",
+      "description": "Quanto antes da borda a carga começa. Número: fração da altura do\nrolador (`2` = duas telas antes). Texto: um comprimento do CSS\n(`\"800px\"`). Padrão: `0.5` (meia tela).",
+      "required": false
+    },
+    {
+      "name": "loadMoreSkeleton",
+      "type": "boolean",
+      "default": "true",
+      "description": "O esqueleto na borda enquanto a parte carrega. `false`: a carga fica\ninvisível (o anúncio ao leitor de tela e o `aria-busy` seguem), para quem\ncarrega bem antes da borda com `loadAhead`. Padrão: `true`.",
+      "required": false
     },
     {
       "name": "getItemId",
@@ -201,6 +304,16 @@
       "description": "Clique na linha (no celular, no cartão inteiro). Não dispara em botão,\nlink, caixa de seleção ou outro controle dentro dela, nem quando há\nlinha marcada (o clique marca; ver `DataTableSelection`). Pelo teclado,\nas linhas são uma parada de Tab só (as setas, Home e End andam entre\nelas) e a focada abre com Enter. Para levar a outra página, prefira\n`itemHref`."
     },
     {
+      "name": "onEndReached",
+      "type": "() => void | PromiseLike<unknown>",
+      "description": "Chamada quando o fim da lista chega a `loadAhead` do rolador da área\nvisível, com `hasMore` e sem carga em voo (de nenhuma das bordas) nem\n`loadMoreError`. É chamada no máximo uma vez por estado: de novo só\nquando algo muda (o fim sai e volta à vista, uma carga termina, o erro\nsome, `items` cresce). O \"Tentar de novo\" do erro também a chama.\n\nUma página por vez: devolvendo uma promessa (o `fetchNextPage` do\nTanStack Query, direto), o kit a guarda como carga em voo até ela\nterminar, mesmo sem `loadingMore`, e nenhuma borda pede outra no meio\n(sem rajada na rolagem rápida, sem cancelar a página em voo).\n@example <List label=\"Pedidos\" items={pages.items} render={toItem}\n  hasMore={pages.hasMore} onEndReached={pages.loadMore}\n  loadingMore={pages.loading} loadMoreError={pages.error} />"
+    },
+    {
+      "name": "onStartReached",
+      "type": "() => void | PromiseLike<unknown>",
+      "description": "Chamada quando o começo da lista chega a `loadAhead` acima da área\nvisível, com `hasPrevious` e sem carga em voo. Mesmas regras do\n`onEndReached` (uma vez por estado; promessa = carga em voo). Com ela, o\nitem do topo fica parado quando os anteriores entram acima (âncora de\nrolagem do kit, que também vale no Safari) e a animação padrão passa a\nser só a entrada (`animate=\"enter\"`).\n@example <List label=\"Clientes\" items={items} render={toItem}\n  hasPrevious={query.hasPreviousPage} onStartReached={() => query.fetchPreviousPage()}\n  hasMore={query.hasNextPage} onEndReached={() => query.fetchNextPage()} />"
+    },
+    {
       "name": "onStateChange",
       "type": "(state: TableState) => void",
       "resolvedType": "(state: CollectionState) => void",
@@ -209,11 +322,15 @@
   ],
   "slots": [
     "summary",
-    "pageInfo"
+    "pageInfo",
+    "headerCell",
+    "end"
   ],
   "slotTypes": {
     "summary": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<TableTextVars>",
-    "pageInfo": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<TableTextVars>"
+    "pageInfo": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<TableTextVars>",
+    "headerCell": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<DataTableHeaderCellVars>",
+    "end": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<ListEndSlotVars>"
   },
   "parts": [
     "summary",
@@ -226,9 +343,26 @@
     "expanded",
     "totals",
     "bottom",
-    "footer"
+    "footer",
+    "end",
+    "bulkCount",
+    "hint",
+    "cardSort",
+    "cardSelectAll"
   ],
   "states": [
+    {
+      "part": "root",
+      "attr": "data-card-below",
+      "values": [
+        "sm",
+        "md",
+        "lg",
+        "xl",
+        "none"
+      ],
+      "when": "O corte do modo cartão (`cardBelow`; `none` com `false`), que a variante `table-card:` lê."
+    },
     {
       "part": "row",
       "attr": "data-selected",
@@ -240,21 +374,31 @@
       "when": "Linha com o detalhe aberto (`expanded`)."
     }
   ],
-  "inherits": [],
+  "inherits": [
+    "react"
+  ],
   "types": [
     "ClassNames",
     "ColumnConfig",
     "DataStateInput",
+    "DataTableDivider",
     "DataTableFilterField",
+    "DataTableHeaderCellVars",
     "DataTablePart",
+    "DataTableRowState",
     "DataTableSearch",
     "DataTableSelection",
+    "DataTableSlotProps",
+    "DataTableSlots",
     "EmptyConfig",
     "HideValue",
+    "ItemDomProps",
+    "KitBreakpoint",
     "KitDensity",
+    "ListEndSlotVars",
     "Responsive",
+    "SlotProps",
     "SlotRender",
-    "Slots",
     "TableFiltersProps",
     "TableState",
     "TableTextVars"

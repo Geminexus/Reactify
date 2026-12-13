@@ -43,7 +43,12 @@ import { CommandPalette } from "@geminexus/reactify";
 | `placeholder` | `string` | — | Texto do campo de busca vazio. Padrão: o `commandPalettePlaceholder` das mensagens. |
 | `shortcut` | `boolean` | `true` | Liga o atalho Ctrl+K / ⌘K. |
 | `className` | `string` | — | Classes extras no popup da paleta (o quadro do diálogo). |
-| `classNames` | `ClassNames<CommandPalettePart>` | — | Classes por parte (`commandPaletteParts`): `input` (o campo de busca), `close` (o botão Fechar), `list` (a rolagem dos comandos), `group` (cada grupo, com o título), `item` (cada comando), `empty` (o "nenhuma ação encontrada") e `shortcut` (cada tecla do atalho). O popup muda de posição e de altura do item a partir de `md` (768px) e de largura a partir de `sm` (640px): para vencer, use a mesma variante (`md:top-8`). |
+| `classNames` | `ClassNames<CommandPalettePart>` | — | Classes por parte (`commandPaletteParts`): `input` (o campo de busca), `close` (o botão Fechar), `list` (a rolagem dos comandos), `group` (cada grupo, com o título), `groupHeading` (o texto do título do grupo), `item` (cada comando), `empty` (o "nenhuma ação encontrada") e `shortcut` (cada tecla do atalho). O popup muda de posição e de altura do item a partir de `md` (768px) e de largura a partir de `sm` (640px): para vencer, use a mesma variante (`md:top-8`). |
+| `itemProps` | `ActionItemPropsFn` | — | Props do elemento de cada comando (a opção da lista): eventos, `data-*`, `aria-*`, `className`. O kit vence no estado (`role`, `aria-*`, `data-*` dos `States`); `className` soma; o clique do kit roda antes do seu. Com `href`, vão para a opção, não para o link escondido. @example itemProps={(command) => ({ "data-testid": `comando-${command.id}` })} |
+| `slotProps` | `SlotProps<CommandPaletteSlotProps>` | — | Props das subpeças do kit (`CommandPaletteSlotProps`): `listItem`. Aceita padrão pelo `KitDefaults` (chave `CommandPalette`); a instância vence. @example <CommandPalette groups={groups} slotProps={{ listItem: { density: "default" } }} /> |
+| `slots` | `Slots<CommandPaletteSlotMap>` | — | Conteúdo de partes: `empty` (o texto do "nenhuma ação encontrada"), `footer` (rodapé sob a lista, como uma linha de atalhos) e `item` (o conteúdo de cada comando: um selo ao lado, outro desenho inteiro). O `empty` e o `item` aceitam função com `renderDefault`. No `item`, o kit mantém a opção em volta: o papel, a seleção pelas setas, o `aria-keyshortcuts`, a escolha e o link do `href`; o nome acessível sai do conteúdo do slot (ou do `textValue`, com rótulo em nó). @example slots={{ footer: <p className="p-2 text-meta">Enter executa</p> }} slots={{ item: ({ item }, renderDefault) => item.id === "export" ? <>{renderDefault()}<Badge>novo</Badge></> : renderDefault() }} |
+
+Repassa também as props nativas do elemento.
 
 ## Eventos
 
@@ -54,7 +59,9 @@ import { CommandPalette } from "@geminexus/reactify";
 
 ## Slots
 
-Sem slots: o conteúdo entra por children e pelas props.
+- `slots.empty`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode> \| SlotRender<undefined>`
+- `slots.footer`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode> \| SlotRender<undefined>`
+- `slots.item`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode> \| SlotRender<CommandPaletteItemSlot>`
 
 ## Partes
 
@@ -62,11 +69,15 @@ Sem slots: o conteúdo entra por children e pelas props.
 - `classNames.close`
 - `classNames.list`
 - `classNames.group`
+- `classNames.groupHeading`
 - `classNames.item`
+  - `data-variant` (`"default" | "destructive"`): `destructive`: o comando apaga ou interrompe (`destructive`); `default`: os demais.
+  - `data-selected`: Comando ativo (a seta ou o ponteiro o marcou).
+  - `data-disabled`: Comando desabilitado ou em andamento.
 - `classNames.empty`
 - `classNames.shortcut`
 
-Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [CommandGroupConfig](https://geminexus.github.io/Reactify/api/tipos/CommandGroupConfig.md), [CommandItemConfig](https://geminexus.github.io/Reactify/api/tipos/CommandItemConfig.md), [CommandPalettePart](https://geminexus.github.io/Reactify/api/tipos/CommandPalettePart.md), [TriggerElement](https://geminexus.github.io/Reactify/api/tipos/TriggerElement.md).
+Tipos do kit citados: [ActionItemPropsFn](https://geminexus.github.io/Reactify/api/tipos/ActionItemPropsFn.md), [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [CommandGroupConfig](https://geminexus.github.io/Reactify/api/tipos/CommandGroupConfig.md), [CommandItemConfig](https://geminexus.github.io/Reactify/api/tipos/CommandItemConfig.md), [CommandPaletteItemSlot](https://geminexus.github.io/Reactify/api/tipos/CommandPaletteItemSlot.md), [CommandPalettePart](https://geminexus.github.io/Reactify/api/tipos/CommandPalettePart.md), [CommandPaletteSlotMap](https://geminexus.github.io/Reactify/api/tipos/CommandPaletteSlotMap.md), [CommandPaletteSlotProps](https://geminexus.github.io/Reactify/api/tipos/CommandPaletteSlotProps.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md), [SlotRender](https://geminexus.github.io/Reactify/api/tipos/SlotRender.md), [Slots](https://geminexus.github.io/Reactify/api/tipos/Slots.md), [TriggerElement](https://geminexus.github.io/Reactify/api/tipos/TriggerElement.md).
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/CommandPalette.json](https://geminexus.github.io/Reactify/api/CommandPalette.json).
 

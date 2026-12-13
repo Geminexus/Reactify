@@ -1,0 +1,23 @@
+{
+  "id": "ActionBarProps",
+  "name": "ActionBarProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "interface ActionBarProps\n  extends Omit<ComponentPropsWithRef<\"div\">, \"children\">, KitCommonProps {\n  /**\n   * Conteúdo do início da barra, à esquerda (\"3 selecionados\", um filtro).\n   * Encolhe antes das ações. Texto solto (string ou número) corta com o texto\n   * inteiro em tooltip. A largura do início vem do conteúdo e entra na medida\n   * do recolher: texto longo dentro de um elemento vai num `TruncatedText`,\n   * senão ele é medido já encolhido.\n   */\n  children?: ReactNode;\n  /** Superfície da barra. Padrão: `plain`. */\n  variant?: ActionBarVariant;\n  /** Classes por parte (`actionBarParts`); somam às do kit e às dos padrões. */\n  classNames?: ClassNames<ActionBarPart>;\n  /** A ação principal da área; sempre à vista, no fim da barra (recolhida, logo antes de \"Mais ações\"). */\n  primaryAction?: ActionConfig;\n  /** As demais ações, na ordem em que aparecem. Padrão: nenhuma. */\n  actions?: ReadonlyArray<ActionConfig>;\n  /**\n   * Largura, em px, que sobra para as ações (a barra menos o início) abaixo\n   * da qual só a primária e as ações `overflow: \"never\"` ficam à vista e as\n   * demais vão para \"Mais ações\". Acima dela, a barra recolhe ação por ação o\n   * que não cabe, pela `priority` de cada uma (sem ela, de trás para frente).\n   * A barra ocupa a largura do contêiner, então recolhe igual num painel\n   * estreito, num diálogo ou no celular. Padrão: 360. `false` nunca recolhe\n   * pela largura (as `always` e as destrutivas seguem no menu).\n   * A barra mede a própria largura; num contêiner do tamanho do conteúdo\n   * (ações num cabeçalho em linha), passe `false`. No `headerActions` do\n   * `Card`, o `false` já vem por padrão.\n   */\n  overflowBelow?: number | false;\n  /**\n   * Props do elemento de cada ação (`ActionItemPropsFn`): o botão à vista, a\n   * primária e o item de \"Mais ações\". O kit vence no estado; classes somam;\n   * o clique do kit (o `onSelect`, a confirmação) roda antes do seu.\n   *\n   * @example\n   * itemProps={(action) => ({ \"data-testid\": `acao-${action.id}` })}\n   */\n  itemProps?: ActionItemPropsFn;\n  /**\n   * Props das subpeças do kit (`ActionBarSlotProps`): `primaryButton`,\n   * `button` e `overflowMenu`. Aceita padrão pelo `KitDefaults` (chave\n   * `ActionBar`); a instância vence.\n   *\n   * @example\n   * <ActionBar primaryAction={send} slotProps={{ primaryButton: { variant: \"tonal\" } }} />\n   */\n  slotProps?: SlotProps<ActionBarSlotProps>;\n}",
+  "types": [
+    "ActionBarPart",
+    "ActionBarSlotProps",
+    "ActionBarVariant",
+    "ActionConfig",
+    "ActionItemPropsFn",
+    "ClassNames",
+    "KitCommonProps",
+    "SlotProps"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "DataTableSlotProps",
+    "PageSlotProps"
+  ]
+}

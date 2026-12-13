@@ -1,0 +1,18 @@
+{
+  "id": "ScrollIndexLayout",
+  "name": "ScrollIndexLayout",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "A forma da faixa. `column`: todos os rótulos numa coluna clicável ao lado\nda lista, fixa no topo (o mouse). `strip`: uma faixa fina presa à borda\ndireita da tela, de cima a baixo, para segurar e arrastar o dedo (o toque).",
+  "definition": "type ScrollIndexLayout = \"column\" | \"strip\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "ScrollIndex",
+      "members": [
+        "layout"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

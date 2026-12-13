@@ -1,0 +1,13 @@
+{
+  "id": "BreadcrumbItemState",
+  "name": "BreadcrumbItemState",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O estado de um nível para o `itemProps`.",
+  "definition": "interface BreadcrumbItemState {\n  /** Posição do nível na lista `items` (0 na raiz). */\n  index: number;\n  /** É a página atual (o último nível). */\n  current: boolean;\n}",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "BreadcrumbItemPropsFn"
+  ]
+}

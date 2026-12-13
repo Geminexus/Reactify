@@ -35,6 +35,8 @@ Tipos do kit citados: [ClassNameValue](https://geminexus.github.io/Reactify/api/
 - [Alert](https://geminexus.github.io/Reactify/api/Alert.md): `classNames`
 - [AppBar](https://geminexus.github.io/Reactify/api/AppBar.md): `classNames`
 - [AppShell](https://geminexus.github.io/Reactify/api/AppShell.md): `classNames`
+- [Avatar](https://geminexus.github.io/Reactify/api/Avatar.md): `classNames`
+- [AvatarGroup](https://geminexus.github.io/Reactify/api/AvatarGroup.md): `classNames`
 - [BottomNav](https://geminexus.github.io/Reactify/api/BottomNav.md): `classNames`
 - [Breadcrumbs](https://geminexus.github.io/Reactify/api/Breadcrumbs.md): `classNames`
 - [Button](https://geminexus.github.io/Reactify/api/Button.md): `classNames`
@@ -47,10 +49,15 @@ Tipos do kit citados: [ClassNameValue](https://geminexus.github.io/Reactify/api/
 - [Confirmation](https://geminexus.github.io/Reactify/api/Confirmation.md): `classNames`
 - [ContextMenu](https://geminexus.github.io/Reactify/api/ContextMenu.md): `classNames`
 - [DataTable](https://geminexus.github.io/Reactify/api/DataTable.md): `classNames`
+- [DescriptionList](https://geminexus.github.io/Reactify/api/DescriptionList.md): `classNames`
 - [Dialog](https://geminexus.github.io/Reactify/api/Dialog.md): `classNames`
+- [EmptyState](https://geminexus.github.io/Reactify/api/EmptyState.md): `classNames`
+- [ExpandableText](https://geminexus.github.io/Reactify/api/ExpandableText.md): `classNames`
 - [FormBuilder](https://geminexus.github.io/Reactify/api/FormBuilder.md): `classNames`
 - [FormDialog](https://geminexus.github.io/Reactify/api/FormDialog.md): `classNames`, `formClassNames`
 - [FormSections](https://geminexus.github.io/Reactify/api/FormSections.md): `classNames`
+- [Highlight](https://geminexus.github.io/Reactify/api/Highlight.md): `classNames`
+- [Image](https://geminexus.github.io/Reactify/api/Image.md): `classNames`
 - [List](https://geminexus.github.io/Reactify/api/List.md): `classNames`
 - [ListItem](https://geminexus.github.io/Reactify/api/ListItem.md): `classNames`
 - [Markdown](https://geminexus.github.io/Reactify/api/Markdown.md): `classNames`
@@ -63,11 +70,14 @@ Tipos do kit citados: [ClassNameValue](https://geminexus.github.io/Reactify/api/
 - [AlertDialogAction (primitivo)](https://geminexus.github.io/Reactify/primitivos/sobreposicao.md): `classNames`
 - [DialogContent (primitivo)](https://geminexus.github.io/Reactify/primitivos/sobreposicao.md): `classNames`
 - [DrawerContent (primitivo)](https://geminexus.github.io/Reactify/primitivos/sobreposicao.md): `classNames`
+- [SheetContent (primitivo)](https://geminexus.github.io/Reactify/primitivos/sobreposicao.md): `classNames`
 - [Slider (primitivo)](https://geminexus.github.io/Reactify/primitivos/entradas.md): `classNames`
 - [TooltipContent (primitivo)](https://geminexus.github.io/Reactify/primitivos/sobreposicao.md): `classNames`
 - [Progress](https://geminexus.github.io/Reactify/api/Progress.md): `classNames`
 - [QueryState](https://geminexus.github.io/Reactify/api/QueryState.md): `classNames`
 - [SaveBar](https://geminexus.github.io/Reactify/api/SaveBar.md): `classNames`
+- [ScrollIndex](https://geminexus.github.io/Reactify/api/ScrollIndex.md): `classNames`
+- [ScrollRow](https://geminexus.github.io/Reactify/api/ScrollRow.md): `classNames`
 - [Skeleton](https://geminexus.github.io/Reactify/api/Skeleton.md): `classNames`
 - [SplitLayout](https://geminexus.github.io/Reactify/api/SplitLayout.md): `classNames`
 - [Stepper](https://geminexus.github.io/Reactify/api/Stepper.md): `classNames`
@@ -78,6 +88,6 @@ Tipos do kit citados: [ClassNameValue](https://geminexus.github.io/Reactify/api/
 
 ## Citado pelos tipos
 
-[AlertProps](https://geminexus.github.io/Reactify/api/tipos/AlertProps.md), [CardProps](https://geminexus.github.io/Reactify/api/tipos/CardProps.md), [ConfirmationProps](https://geminexus.github.io/Reactify/api/tipos/ConfirmationProps.md), [DrawerClassNames](https://geminexus.github.io/Reactify/api/tipos/DrawerClassNames.md), [FieldBase](https://geminexus.github.io/Reactify/api/tipos/FieldBase.md), [PresetBase](https://geminexus.github.io/Reactify/api/tipos/PresetBase.md), [SaveBarProps](https://geminexus.github.io/Reactify/api/tipos/SaveBarProps.md), [SkeletonProps](https://geminexus.github.io/Reactify/api/tipos/SkeletonProps.md), [TableFiltersProps](https://geminexus.github.io/Reactify/api/tipos/TableFiltersProps.md), [TabsProps](https://geminexus.github.io/Reactify/api/tipos/TabsProps.md)
+[ActionBarProps](https://geminexus.github.io/Reactify/api/tipos/ActionBarProps.md), [ActionMenuProps](https://geminexus.github.io/Reactify/api/tipos/ActionMenuProps.md), [AlertProps](https://geminexus.github.io/Reactify/api/tipos/AlertProps.md), [ButtonOwnProps](https://geminexus.github.io/Reactify/api/tipos/ButtonOwnProps.md), [CardProps](https://geminexus.github.io/Reactify/api/tipos/CardProps.md), [CardSlotProps](https://geminexus.github.io/Reactify/api/tipos/CardSlotProps.md), [ChipBaseProps](https://geminexus.github.io/Reactify/api/tipos/ChipBaseProps.md), [ChipGroupSlotProps](https://geminexus.github.io/Reactify/api/tipos/ChipGroupSlotProps.md), [ConfirmationOwnProps](https://geminexus.github.io/Reactify/api/tipos/ConfirmationOwnProps.md), [DialogProps](https://geminexus.github.io/Reactify/api/tipos/DialogProps.md), [DrawerClassNames](https://geminexus.github.io/Reactify/api/tipos/DrawerClassNames.md), [EmptyStateProps](https://geminexus.github.io/Reactify/api/tipos/EmptyStateProps.md), [FieldBase](https://geminexus.github.io/Reactify/api/tipos/FieldBase.md), [ListItemProps](https://geminexus.github.io/Reactify/api/tipos/ListItemProps.md), [MarkdownSlotProps](https://geminexus.github.io/Reactify/api/tipos/MarkdownSlotProps.md), [PaginationProps](https://geminexus.github.io/Reactify/api/tipos/PaginationProps.md), [PopoverOwnProps](https://geminexus.github.io/Reactify/api/tipos/PopoverOwnProps.md), [PresetBase](https://geminexus.github.io/Reactify/api/tipos/PresetBase.md), [ProgressProps](https://geminexus.github.io/Reactify/api/tipos/ProgressProps.md), [QueryStateProps](https://geminexus.github.io/Reactify/api/tipos/QueryStateProps.md), [SaveBarProps](https://geminexus.github.io/Reactify/api/tipos/SaveBarProps.md), [SkeletonProps](https://geminexus.github.io/Reactify/api/tipos/SkeletonProps.md), [StepperProps](https://geminexus.github.io/Reactify/api/tipos/StepperProps.md), [TableFiltersProps](https://geminexus.github.io/Reactify/api/tipos/TableFiltersProps.md), [TabsOwnProps](https://geminexus.github.io/Reactify/api/tipos/TabsOwnProps.md), [TooltipOwnProps](https://geminexus.github.io/Reactify/api/tipos/TooltipOwnProps.md), [TruncatedTextProps](https://geminexus.github.io/Reactify/api/tipos/TruncatedTextProps.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/ClassNames.json](https://geminexus.github.io/Reactify/api/types/ClassNames.json).

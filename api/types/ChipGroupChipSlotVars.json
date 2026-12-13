@@ -1,0 +1,21 @@
+{
+  "id": "ChipGroupChipSlotVars",
+  "name": "ChipGroupChipSlotVars",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As variáveis do slot `chip` (o chip inteiro).",
+  "definition": "interface ChipGroupChipSlotVars {\n  item: ChipGroupItem;\n  /** Escolhido (marcado). */\n  pressed: boolean;\n  /** Bloqueado (`disabled` do item, com ou sem motivo, ou do grupo). */\n  disabled: boolean;\n  /**\n   * As props do botão do chip (papel, `aria-pressed`, foco das setas, clique,\n   * nome, `itemProps`): o desenho próprio as espalha no seu `<button>` para\n   * seguir marcando e navegando como o do kit.\n   */\n  props: ComponentProps<\"button\">;\n}",
+  "types": [
+    "ChipGroupItem"
+  ],
+  "usedIn": [
+    {
+      "path": "ChipGroup",
+      "members": [
+        "slots",
+        "slots.chip"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

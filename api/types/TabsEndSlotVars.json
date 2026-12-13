@@ -1,0 +1,21 @@
+{
+  "id": "TabsEndSlotVars",
+  "name": "TabsEndSlotVars",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O que o slot `end` das `Tabs` recebe.",
+  "definition": "interface TabsEndSlotVars {\n  /** O `value` da aba ativa (`undefined` sem aba habilitada). */\n  value: string | undefined;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Tabs",
+      "members": [
+        "slots",
+        "slots.end"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "TabsOwnProps"
+  ]
+}

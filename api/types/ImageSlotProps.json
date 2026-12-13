@@ -1,0 +1,20 @@
+{
+  "id": "ImageSlotProps",
+  "name": "ImageSlotProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As subpeças da Image, para o `slotProps`.",
+  "definition": "interface ImageSlotProps {\n  /** O `<img>` (`ref`, `draggable`, `useMap`…). */\n  image: ImgProps;\n}",
+  "types": [
+    "ImgProps"
+  ],
+  "usedIn": [
+    {
+      "path": "Image",
+      "members": [
+        "slotProps"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

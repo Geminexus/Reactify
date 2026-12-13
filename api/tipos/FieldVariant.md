@@ -7,7 +7,12 @@ import type { FieldVariant } from "@geminexus/reactify";
 ## Definição
 
 ```ts
-type FieldVariant = "outlined" | "filled";
+type FieldVariant =
+  | "outlined"
+  | "tonal"
+  | "solo"
+  | "filled"
+  | "underlined";
 ```
 
 ## Usado em
@@ -17,6 +22,7 @@ type FieldVariant = "outlined" | "filled";
 - [DateField](https://geminexus.github.io/Reactify/api/DateField.md): `variant`
 - [NumberField](https://geminexus.github.io/Reactify/api/NumberField.md): `variant`
 - [OtpField](https://geminexus.github.io/Reactify/api/OtpField.md): `variant`
+- [SearchField](https://geminexus.github.io/Reactify/api/SearchField.md): `variant`
 - [SecretField](https://geminexus.github.io/Reactify/api/SecretField.md): `variant`
 - [SelectField](https://geminexus.github.io/Reactify/api/SelectField.md): `variant`
 - [TextareaField](https://geminexus.github.io/Reactify/api/TextareaField.md): `variant`

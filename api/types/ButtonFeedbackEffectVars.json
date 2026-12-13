@@ -1,0 +1,26 @@
+{
+  "id": "ButtonFeedbackEffectVars",
+  "name": "ButtonFeedbackEffectVars",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O que o `slots.feedbackEffect` recebe a cada disparo.",
+  "definition": "interface ButtonFeedbackEffectVars {\n  /** O número do disparo, a partir de 1; muda a cada disparo (o efeito remonta). */\n  activation: number;\n  /** O estado da alternância depois do disparo; `false` fora dela. */\n  pressed: boolean;\n  /**\n   * A pessoa pediu movimento reduzido (`prefers-reduced-motion: reduce`),\n   * lido no disparo. O efeito decide: um estado final parado, ou nada.\n   */\n  reducedMotion: boolean;\n  /** Tira o efeito deste disparo (no fim da animação dele). Sem chamar, fica até o próximo. */\n  done: () => void;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Button",
+      "members": [
+        "slots.feedbackEffect"
+      ]
+    },
+    {
+      "path": "primitives/AlertDialogAction",
+      "members": [
+        "slots.feedbackEffect"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "ButtonSlotVars"
+  ]
+}

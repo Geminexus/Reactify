@@ -42,6 +42,13 @@
       "required": false
     },
     {
+      "name": "slotProps",
+      "type": "SlotProps<TruncatedTextSlotProps>",
+      "resolvedType": "{ tooltip?: Partial<{ align?: \"center\" | \"start\" | \"end\" | undefined; className?: string | undefined; }> | undefined; }",
+      "description": "Props da subpeça `tooltip` (`TruncatedTextSlotProps`), somadas às do\ntexto: o alinhamento do balão e a classe dele.\n@example <TruncatedText text={nome} slotProps={{ tooltip: { align: \"start\" } }} />",
+      "required": false
+    },
+    {
       "name": "hide",
       "type": "HideValue",
       "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
@@ -62,6 +69,8 @@
   "types": [
     "ClassNames",
     "HideValue",
-    "TruncatedTextPart"
+    "SlotProps",
+    "TruncatedTextPart",
+    "TruncatedTextSlotProps"
   ]
 }

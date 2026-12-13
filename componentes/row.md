@@ -74,7 +74,7 @@ Tipos do kit citados: [ColOffset](https://geminexus.github.io/Reactify/api/tipos
 | Nome | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
 | `width` | `ContainerWidth` | `"contained"` | Largura máxima: toda, até `max-w-6xl` ou até `max-w-3xl`. Padrão: `contained`. |
-| `gutters` | `boolean` | `true` | Calhas laterais `px-4 md:px-8`. Padrão: `true`. |
+| `gutters` | `boolean` | `true` | Calhas laterais (`--page-gutter`: 16px, 32px a partir de `md`). Padrão: `true`. |
 | `hide` (aceita breakpoint) | `HideValue` | — | Quando esconder a peça, só por CSS (segura na pré-renderização): `true` sempre; um breakpoint (`"md"`, o mesmo que `{ md: true }`) dele para cima; `"mobile"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto por breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a peça fica com o display dela. Num cartão ou diálogo com `breakpointsOf="container"`, painel ou drawer, os breakpoints são os do contêiner (ver `breakpointsOf`); o `"mobile"` segue sempre a tela. Valor inválido gera `console.error` em dev e não esconde. É só visual: o campo escondido segue validando no formulário; para tirá-lo, não o renderize. |
 
 Repassa também as props do @base-ui/react e as props nativas do elemento.
@@ -89,7 +89,8 @@ Sem slots: o conteúdo entra por children e pelas props.
 
 #### Partes
 
-Sem partes em classNames: o className vale na raiz.
+- `className`
+  - `data-width` (`"full" | "contained" | "narrow"`): A largura máxima em vigor (`width`).
 
 Tipos do kit citados: [ContainerWidth](https://geminexus.github.io/Reactify/api/tipos/ContainerWidth.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md).
 

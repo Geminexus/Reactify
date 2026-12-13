@@ -16,7 +16,8 @@ import { Breadcrumbs } from "@geminexus/reactify";
 | `maxItems` | `number` | — | Máximo de níveis à vista (mínimo 2; sem ele, todos). Passando disso, ficam o primeiro nível, um botão `…` e os últimos `maxItems - 1`; os do meio abrem num menu de links. |
 | `className` | `string` | — | Classes extras na raiz da trilha (o `nav`). |
 | `classNames` | `ClassNames<BreadcrumbsPart>` | — | Classes por parte (`breadcrumbsParts`): `list` (a lista), `item` (cada `li` de nível), `link` (os níveis com link), `current` (a página atual), `separator` (o separador entre níveis), `icon` (a casa do ícone do nível) e `ellipsis` (o botão `…` da trilha recolhida). O `list` troca o espaçamento a partir de `sm` (640px): para vencer, use a mesma variante (`sm:gap-4`). O nível do meio sem `href` não é link nem página atual: não recebe `link` nem `current`, só o `item` do `li` dele. |
-| `slots` | `Slots<{ separator: { index: number; }; }>` | — | Conteúdo do `separator` entre níveis; recebe `{ index }` (0 no primeiro separador) e o padrão, que é `icons.separator` (o mesmo ícone da seta do Stepper). |
+| `slots` | `Slots<{ level: { item: BreadcrumbConfig; index: number; current: boolean; }; separator: { index: number; item?: BreadcrumbConfig; current: boolean; }; }>` | — | Conteúdo por parte. `separator`, entre níveis: recebe `{ index }` (0 no primeiro separador) e o padrão, que é `icons.separator` (o mesmo ícone da seta do Stepper). `level`, o nível inteiro, com `renderDefault`. |
+| `itemProps` | `BreadcrumbItemPropsFn` | — | Props do elemento de cada nível (o link, a página atual ou o texto sem link) e dos links do menu do `…`: eventos, `data-*`, `aria-*`, `className`. @example itemProps={(item) => ({ onPointerEnter: () => prefetch(item.href) })} |
 | `hide` (aceita breakpoint) | `HideValue` | — | Quando esconder a peça, só por CSS (segura na pré-renderização): `true` sempre; um breakpoint (`"md"`, o mesmo que `{ md: true }`) dele para cima; `"mobile"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto por breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a peça fica com o display dela. Num cartão ou diálogo com `breakpointsOf="container"`, painel ou drawer, os breakpoints são os do contêiner (ver `breakpointsOf`); o `"mobile"` segue sempre a tela. Valor inválido gera `console.error` em dev e não esconde. É só visual: o campo escondido segue validando no formulário; para tirá-lo, não o renderize. |
 
 Repassa também as props nativas do elemento.
@@ -27,7 +28,8 @@ Sem eventos próprios.
 
 ### Slots
 
-- `slots.separator`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode> \| SlotRender<{ index: number; }>`
+- `slots.level`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode> \| SlotRender<{ item: BreadcrumbConfig; index: number; current: boolean; }>`
+- `slots.separator`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode> \| SlotRender<{ index: number; item?: BreadcrumbConfig \| undefined; current: boolean; }>`
 
 ### Partes
 
@@ -35,11 +37,12 @@ Sem eventos próprios.
 - `classNames.item`
 - `classNames.link`
 - `classNames.current`
+  - `data-current`: A página atual (o último nível; também `aria-current`).
 - `classNames.separator`
 - `classNames.icon`
 - `classNames.ellipsis`
 
-Tipos do kit citados: [BreadcrumbConfig](https://geminexus.github.io/Reactify/api/tipos/BreadcrumbConfig.md), [BreadcrumbsPart](https://geminexus.github.io/Reactify/api/tipos/BreadcrumbsPart.md), [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [SlotRender](https://geminexus.github.io/Reactify/api/tipos/SlotRender.md), [Slots](https://geminexus.github.io/Reactify/api/tipos/Slots.md).
+Tipos do kit citados: [BreadcrumbConfig](https://geminexus.github.io/Reactify/api/tipos/BreadcrumbConfig.md), [BreadcrumbItemPropsFn](https://geminexus.github.io/Reactify/api/tipos/BreadcrumbItemPropsFn.md), [BreadcrumbsPart](https://geminexus.github.io/Reactify/api/tipos/BreadcrumbsPart.md), [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [SlotRender](https://geminexus.github.io/Reactify/api/tipos/SlotRender.md), [Slots](https://geminexus.github.io/Reactify/api/tipos/Slots.md).
 
 ## Anatomia
 
@@ -153,11 +156,41 @@ function LongTexts() {
 }
 ```
 
+#### Rótulo em nó e props por nível
+
+`label` aceita um nó (ícone, selo); passe `textValue` para o nome acessível e a dica do corte. `itemProps(item, { index, current })` põe eventos, `data-*` e classe no elemento de cada nível (pré-carregar a rota no hover); o `aria-current` continua do kit.
+
+```tsx title="props-por-nivel.tsx"
+import { Breadcrumbs, Chip } from "@geminexus/reactify";
+
+function PropsPerLevel() {
+  return (
+    <Breadcrumbs
+      items={[
+        { label: "Pedidos", href: "/pedidos" },
+        {
+          label: (
+            <span className="inline-flex items-center gap-2">
+              Mercado Central <Chip density="compact">VIP</Chip>
+            </span>
+          ),
+          textValue: "Mercado Central",
+          href: "/pedidos/mercado-central",
+        },
+        { label: "Pedido PED-1042" },
+      ]}
+      // O `data-level` marca cada nível; no seu app, `onPointerEnter` pré-carrega a rota.
+      itemProps={(_item, { index }) => ({ "data-level": String(index) })}
+    />
+  );
+}
+```
+
 ### Slots
 
 #### Separador
 
-O slot `separator` troca o separador entre os níveis; em função, recebe `{ index }` e o padrão. Para trocar em todo o kit, use `icons.separator` no `KitProvider`.
+O slot `separator` troca o separador entre os níveis; em função, recebe `{ index }` e o padrão. Para trocar em todo o kit, use `icons.separator` no `KitProvider`. O slot `level` troca o nível inteiro (link, página atual ou texto), recebe `{ item, index, current }` e `renderDefault` para embrulhar o do kit; os níveis do menu do `…` ficam fora.
 
 ```tsx title="separador.tsx"
 import { Breadcrumbs } from "@geminexus/reactify";

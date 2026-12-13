@@ -3,8 +3,8 @@
   "name": "AlertVariant",
   "kind": "type",
   "import": "@geminexus/reactify",
-  "description": "Superfície do aviso (vocabulário do kit, sem tinta de hover: o aviso não é\nclicável). `tonal` (padrão): fundo suave do tom com o fio de estrutura.\n`outlined`: sem fundo, contorno e texto no tom. `flat`: fundo sólido do tom.",
-  "definition": "type AlertVariant = \"tonal\" | \"outlined\" | \"flat\";",
+  "description": "Superfície do aviso (vocabulário do kit, sem tinta de hover: o aviso não é\nclicável). `tonal` (padrão): fundo suave do tom com o fio de estrutura.\n`outlined`: sem fundo, contorno e texto no tom. `flat`: fundo sólido do tom.\n`solo`: fundo da superfície neutra (`muted`), sem fio, texto no tom.",
+  "definition": "type AlertVariant = \"tonal\" | \"outlined\" | \"flat\" | \"solo\";",
   "types": [],
   "usedIn": [
     {

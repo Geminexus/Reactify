@@ -17,6 +17,7 @@
     }
   ],
   "usedByTypes": [
-    "CommandGroupConfig"
+    "CommandGroupConfig",
+    "CommandPaletteItemSlot"
   ]
 }

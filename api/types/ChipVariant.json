@@ -22,5 +22,12 @@
       ]
     }
   ],
-  "usedByTypes": []
+  "usedByTypes": [
+    "AutocompleteFieldSlotProps",
+    "ChipClickableBase",
+    "ChipGroupSlotProps",
+    "ChipStatic",
+    "DataTableSlotProps",
+    "TableFiltersSlotProps"
+  ]
 }

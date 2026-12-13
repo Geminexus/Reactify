@@ -7,7 +7,20 @@ import type { ListPart } from "@geminexus/reactify";
 ## Definição
 
 ```ts
-type ListPart = "details" | "actions" | "item" | "media";
+type ListPart =
+  | "title"
+  | "media"
+  | "details"
+  | "meta"
+  | "list"
+  | "status"
+  | "end"
+  | "actions"
+  | "description"
+  | "item"
+  | "reason"
+  | "cover"
+  | "position";
 ```
 
 ## Usado em

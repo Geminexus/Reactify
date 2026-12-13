@@ -1,0 +1,20 @@
+{
+  "id": "EmptyStatePart",
+  "name": "EmptyStatePart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type EmptyStatePart =\n  | \"title\"\n  | \"content\"\n  | \"action\"\n  | \"description\"\n  | \"icon\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "EmptyState",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "EmptyStateProps"
+  ]
+}

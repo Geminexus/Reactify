@@ -27,6 +27,10 @@ interface TableTextVars {
 
 ## Usado em
 
-- [DataTable](https://geminexus.github.io/Reactify/api/DataTable.md): `slots`, `slots.summary`, `slots.pageInfo`
+- [DataTable](https://geminexus.github.io/Reactify/api/DataTable.md): `slots.summary`, `slots.pageInfo`
+
+## Citado pelos tipos
+
+[TableTextSlots](https://geminexus.github.io/Reactify/api/tipos/TableTextSlots.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/TableTextVars.json](https://geminexus.github.io/Reactify/api/types/TableTextVars.json).

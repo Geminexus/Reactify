@@ -1,0 +1,289 @@
+{
+  "id": "SlotProps",
+  "name": "SlotProps",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "As props que uma peça repassa a cada subpeça do kit que ela desenha, par do\n`slots`: `M` mapeia o nome da subpeça às props que a peça deixa trocar (um\n`Pick` das props da subpeça). Subpeça ou prop fora do mapa não compila.",
+  "definition": "type SlotProps<M> = { [K in keyof M]?: Partial<M[K]> | undefined; };",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "ActionBar",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "ActionMenu",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "AppBar",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "AutocompleteField",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "Avatar",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "Button",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "ButtonToggle",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "Card",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "CheckboxField",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "Chip",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "ChipGroup",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "CodeBlock",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "CommandPalette",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "Confirmation",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "CurrencyField",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "DataTable",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "DateField",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "EmptyState",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "FileField",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "FormBuilder",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "FormDialog",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "FormSections",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "Image",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "List",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "Markdown",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "Metric",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "NumberField",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "OtpField",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "Page",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "PageHeader",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "primitives/AlertDialogAction",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "RadioField",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "ScrollRow",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "SearchField",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "SecretField",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "SelectField",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "SliderField",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "Stepper",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "SwitchField",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "TableFilters",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "Tabs",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "TextareaField",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "TextField",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "TruncatedText",
+      "members": [
+        "slotProps"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "ActionBarProps",
+    "ActionMenuProps",
+    "ButtonOwnProps",
+    "CardProps",
+    "ChipBaseProps",
+    "ConfirmationOwnProps",
+    "EmptyStateProps",
+    "FieldBase",
+    "StepperProps",
+    "TableFiltersProps",
+    "TabsOwnProps",
+    "TruncatedTextProps"
+  ]
+}

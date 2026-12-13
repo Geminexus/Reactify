@@ -1,0 +1,332 @@
+{
+  "name": "SearchField",
+  "description": "Campo de busca com sugestões fora do `FormBuilder`: o texto digitado é a\nbusca (Enter chama `onSubmit`) e as sugestões são atalhos. Com o painel,\n`loading`, Limpar e a lupa de padrão; o conteúdo das sugestões e de onde\nelas vêm ficam com o app (`items`, `onQueryChange`, `loading`).",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "description": "Rótulo visível. Sem ele, o nome acessível é `messages.search` (\"Buscar\").",
+      "required": false
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "description": "Painel aberto (controlado); abre de fato só com algo a mostrar.",
+      "required": false
+    },
+    {
+      "name": "openOnFocus",
+      "type": "boolean",
+      "description": "Abre ao receber foco (pelo Tab também). Padrão `false`: abre no toque, na digitação e na ↓.",
+      "required": false
+    },
+    {
+      "name": "variant",
+      "type": "FieldVariant",
+      "resolvedType": "\"outlined\" | \"tonal\" | \"solo\" | \"filled\" | \"underlined\"",
+      "default": "\"outlined\"",
+      "description": "Estilo da moldura: `outlined` tem o fio em volta; `filled`, fundo tingido\ne o fio só embaixo; `tonal`, fundo tingido, fio apagado em volta e o raio\ninteiro (`rounded: \"full\"` dá a pílula preenchida); `solo`, fundo tingido\nsem fio (a borda só no foco e no erro); `underlined`, só o\nfio de baixo (sem fundo, sombra nem raio: o `rounded` é ignorado, com\naviso em dev).",
+      "required": false
+    },
+    {
+      "name": "density",
+      "type": "Responsive<KitDensity>",
+      "resolvedType": "KitDensity | Partial<Record<\"mobile\" | KitBreakpointName, KitDensity>>",
+      "description": "Altura da moldura; `default` é 44px no celular e 36px a partir de `md`. Sem\na prop nem padrão (`KitDefaults`, chave `Field`), segue a densidade da\nsubárvore (`data-density` num ancestral; `default` sem nenhum). Aceita\nvalor por breakpoint (`{ base: \"compact\", md: \"default\" }`), resolvido por\nCSS no escopo em vigor (tela ou contêiner). A altura de cada densidade é\ntoken (`--density-<densidade>-field-height`): o tema do app a troca no\nCSS, sem prop (um campo de toque também na tela larga).\n@example <TextField name=\"sku\" label=\"SKU\" density={{ base: \"compact\", md: \"default\" }} />",
+      "required": false
+    },
+    {
+      "name": "rounded",
+      "type": "KitRounded",
+      "resolvedType": "\"none\" | \"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | \"full\"",
+      "description": "Raio no lugar do raio do papel do campo (`sm`); no `filled`, só nos cantos de cima.",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "description": "`id` do controle; sem ele, um gerado (`useId`).",
+      "required": false
+    },
+    {
+      "name": "defaultValue",
+      "type": "string | null",
+      "description": "Valor inicial do modo não controlado; `null` e `undefined` valem como vazio.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes da raiz do campo.",
+      "required": false
+    },
+    {
+      "name": "popupHeader",
+      "type": "FieldPopupContent",
+      "resolvedType": "((controls: FieldPopupControls) => ReactNode) | string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | null",
+      "description": "Fixo no topo do painel, acima da lista (que rola): um título, uma ação\n(\"Limpar recentes\"). Com Tab, o foco vai do campo às ações dele; Esc ou\nShift+Tab voltam ao campo.",
+      "required": false
+    },
+    {
+      "name": "popupFooter",
+      "type": "FieldPopupContent",
+      "resolvedType": "((controls: FieldPopupControls) => ReactNode) | string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | null",
+      "description": "Fixo no pé do painel, abaixo da lista. Mesmo teclado do `popupHeader`.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "Partial<Record<\"prefix\" | \"popup\" | \"option\" | \"group\" | \"popupHeader\" | \"popupFooter\" | \"empty\" | \"media\" | \"control\" | \"counter\" | \"label\" | \"hint\" | \"box\" | \"suffix\" | \"error\", string>>",
+      "description": "Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões)\ne as próprias do tipo (`selectFieldParts` e afins, com a chave do campo).\nSomam às do kit e às dos padrões; no conflito, vence a da config.",
+      "required": false
+    },
+    {
+      "name": "ref",
+      "type": "Ref<HTMLElement>",
+      "description": "Chega ao controle: o foco no primeiro erro (`Controller`) usa.",
+      "required": false
+    },
+    {
+      "name": "hint",
+      "type": "ReactNode",
+      "description": "Texto de apoio sob o campo; entra na descrição acessível do controle.",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    },
+    {
+      "name": "error",
+      "type": "string | readonly string[]",
+      "description": "Erro à vista; `\"\"` e `[]` contam como sem erro. Com lista, o primeiro aparece e os demais vão ao selo \"+N\".",
+      "required": false
+    },
+    {
+      "name": "prependIcon",
+      "type": "ReactNode",
+      "description": "Ícone antes do controle, dentro da moldura. Decorativo.",
+      "required": false
+    },
+    {
+      "name": "appendIcon",
+      "type": "ReactNode",
+      "description": "Ícone depois do controle, dentro da moldura. Decorativo.",
+      "required": false
+    },
+    {
+      "name": "slots",
+      "type": "{ prependInner?: ReactNode; appendInner?: ReactNode; }",
+      "description": "Conteúdo interativo dentro da moldura (um botão \"Copiar\" ou \"Buscar CEP\",\num seletor de unidade). `prependInner` fica depois do `prependIcon`, antes\ndo controle; `appendInner` fica depois do controle (e do \"Limpar\"), antes\ndo `appendIcon`. Clicar num botão ou campo deles não move o foco para o\ncontrole. Diferente dos ícones, não é decorativo: dê nome acessível ao que\nfor interativo.",
+      "required": false
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "description": "Carregando (opções, validação no servidor): um traço percorre a borda da\nmoldura e o controle fica `aria-busy`. O campo segue editável.",
+      "required": false
+    },
+    {
+      "name": "clearable",
+      "type": "boolean",
+      "description": "Botão \"Limpar\" dentro da moldura, antes do `appendIcon`, só quando há\nvalor (e o campo não é `readonly`). Limpa pelo formulário (validação e\nestado de alterado acompanham) e devolve o foco ao controle. O padrão do\napp vem da chave `Field` do `KitDefaults` (`clearable`); a config do\ncampo vence, inclusive com `false`.",
+      "required": false
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "default": "false",
+      "description": "A lista (no `date`, o calendário) começa aberta ao montar; depois, abre e\nfecha como sempre. Não abre com `readonly` nem `disabled`. Padrão `false`.",
+      "required": false
+    },
+    {
+      "name": "debounce",
+      "type": "number",
+      "description": "Pausa, em ms, antes do `onQueryChange`. Padrão: `KitDefaults.SearchField.debounce` (250).",
+      "required": false
+    },
+    {
+      "name": "value",
+      "type": "string | null",
+      "description": "Valor controlado. A presença da prop decide o modo; `null` e `undefined` valem como vazio.",
+      "required": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "readonly",
+      "type": "boolean",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "required",
+      "type": "boolean",
+      "description": "Liga o `aria-required` e a marca do rótulo; não valida nada sozinho.",
+      "required": false
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "description": "`name` do controle; sem ele, o `id`.",
+      "required": false
+    },
+    {
+      "name": "slotProps",
+      "type": "SlotProps<SearchFieldSlotProps>",
+      "resolvedType": "{ listItem?: Partial<Pick<ListItemProps, \"density\" | \"className\" | \"classNames\">> | undefined; input?: Partial<FieldInputProps> | undefined; popover?: Partial<Pick<PopoverProps, \"className\" | \"classNames\" | \"side\" | \"align\">> | undefined; }",
+      "description": "Props das subpeças do kit que o campo desenha (`FieldSlotProps`; no\n`autocomplete`, `AutocompleteFieldSlotProps`). Somam às do kit; no\nconflito, vence a da config.\n@example slotProps: { popover: { align: \"start\" } }",
+      "required": false
+    },
+    {
+      "name": "width",
+      "type": "Responsive<string>",
+      "resolvedType": "string | Partial<Record<\"mobile\" | KitBreakpointName, string>>",
+      "description": "Largura do campo (rótulo, moldura, ajuda e erro): `\"full\"` (padrão, a\nlinha toda), `\"auto\"` (o tamanho natural do controle, para uma fileira\nou barra), um token de espaço (`\"64\"`, 64 × `--spacing`) ou um valor CSS\n(`\"16rem\"`, `\"40%\"`, `\"var(--busca)\"`). Por breakpoint\n(`{ base: \"full\", md: \"auto\" }`), no escopo em vigor (tela ou\ncontêiner); abaixo do primeiro breakpoint dado, a linha toda. No\n`FormBuilder`, a largura é a do `colSpan`.\n@example <SelectField label=\"Ver como\" labelPlacement=\"inline\" width=\"auto\" options={papeis} />",
+      "required": false
+    },
+    {
+      "name": "labelPlacement",
+      "type": "Responsive<FieldLabelPlacement>",
+      "resolvedType": "FieldLabelPlacement | Partial<Record<\"mobile\" | KitBreakpointName, FieldLabelPlacement>>",
+      "description": "Onde fica o rótulo: `top` (padrão) acima do controle; `hidden` só para o\nleitor de tela (a busca em pílula, o campo de uma barra), e o controle\nsegue com o nome; `inline` ao lado do controle, na mesma linha (barra de\nfiltros). A ajuda e o erro seguem embaixo. Por breakpoint\n(`{ base: \"hidden\", md: \"inline\" }`), resolvido por CSS no escopo em vigor\n(tela ou contêiner); o `data-label-placement` leva o valor do `base`.\nPadrão do app pela chave `Field` do `KitDefaults`.\n@example <SearchField label=\"Buscar músicas\" labelPlacement=\"hidden\" />",
+      "required": false
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "items",
+      "type": "readonly T[]",
+      "description": "Sugestões. Texto puro serve como sugestão de busca.",
+      "required": false
+    },
+    {
+      "name": "renderItem",
+      "type": "(item: T, state: SearchItemState) => ReactNode",
+      "description": "Desenha o conteúdo de cada sugestão; o papel de opção e o teclado seguem do campo.",
+      "required": false
+    },
+    {
+      "name": "itemProps",
+      "type": "(item: T) => SearchItemNativeProps",
+      "description": "Atributos e eventos de cada sugestão.",
+      "required": false
+    },
+    {
+      "name": "filter",
+      "type": "boolean | ((item: T, query: string) => boolean)",
+      "description": "`false` (padrão): os itens como vieram. `true`: o kit filtra pelo texto, sem caixa nem acento.",
+      "required": false
+    },
+    {
+      "name": "render",
+      "type": "(item: T) => SearchItem",
+      "description": "Converte o registro do app na sugestão (o mesmo conversor da `List`).",
+      "required": false
+    }
+  ],
+  "events": [
+    {
+      "name": "onSubmit",
+      "type": "(text: string) => void",
+      "description": "Enter sem sugestão destacada, com o texto aparado e não vazio. Com ele, o\nEnter não envia o `<form>` em volta."
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "description": "Chamado a cada pedido de abrir ou fechar (digitação, ↓, Esc, clique fora).\nRelata o pedido, não o aberto de fato (que sai em `data-open` na moldura):\no painel sem nada a mostrar fica fechado mesmo com o pedido de abrir. O\nLimpar pede abrir (mostra o painel do campo vazio, como as buscas\nrecentes), mesmo depois de um Esc; o clique nele pode emitir `false` (o\nfoco que sai do input) e logo `true`."
+    },
+    {
+      "name": "onBlur",
+      "type": "() => void",
+      "description": ""
+    },
+    {
+      "name": "onChange",
+      "type": "(value: string) => void",
+      "description": "Chamado a cada mudança, com o valor novo (nos dois modos). Nos campos\nque podem esvaziar (número, moeda, escolha), limpar entrega `undefined`,\ncomo o `FormBuilder` e o `.optional()` do schema esperam."
+    },
+    {
+      "name": "onQueryChange",
+      "type": "(query: string) => void",
+      "description": "O texto para buscar sugestões, depois da pausa na digitação. Texto\nvazio (e o Limpar) sai na hora; Enter cancela o pendente."
+    },
+    {
+      "name": "onSelect",
+      "type": "(item: T) => void",
+      "description": "Escolha de uma sugestão sem `href`. Sem ele, a sugestão preenche o campo e vai ao `onSubmit`."
+    }
+  ],
+  "slots": [
+    "prependInner",
+    "appendInner"
+  ],
+  "slotTypes": {
+    "prependInner": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode>",
+    "appendInner": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode>"
+  },
+  "parts": [
+    "popup",
+    "popupHeader",
+    "popupFooter",
+    "group",
+    "option",
+    "media",
+    "empty",
+    "prefix",
+    "control",
+    "counter",
+    "label",
+    "hint",
+    "box",
+    "suffix",
+    "error"
+  ],
+  "states": [
+    {
+      "part": "box",
+      "attr": "data-open",
+      "when": "O painel de sugestões está aberto."
+    },
+    {
+      "part": "popup",
+      "attr": "data-empty",
+      "when": "O painel está sem sugestões (o vazio, o “Buscando…” ou só o cabeçalho e o rodapé)."
+    },
+    {
+      "part": "option",
+      "attr": "data-disabled",
+      "when": "A sugestão não se escolhe (`disabled`)."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "FieldLabelPlacement",
+    "FieldPopupContent",
+    "FieldVariant",
+    "HideValue",
+    "KitDensity",
+    "KitRounded",
+    "Responsive",
+    "SearchFieldSlotProps",
+    "SearchItem",
+    "SearchItemNativeProps",
+    "SearchItemState",
+    "SlotProps"
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "id": "HeadingLevel",
+  "name": "HeadingLevel",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Nível de um título: o `h1`…`h6` que a peça desenha.",
+  "definition": "type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Alert",
+      "members": [
+        "headingLevel"
+      ]
+    },
+    {
+      "path": "Card",
+      "members": [
+        "headingLevel"
+      ]
+    },
+    {
+      "path": "Dialog",
+      "members": [
+        "headingLevel"
+      ]
+    },
+    {
+      "path": "EmptyState",
+      "members": [
+        "headingLevel"
+      ]
+    },
+    {
+      "path": "Page",
+      "members": [
+        "headingLevel"
+      ]
+    },
+    {
+      "path": "PageHeader",
+      "members": [
+        "headingLevel"
+      ]
+    },
+    {
+      "path": "Popover",
+      "members": [
+        "headingLevel"
+      ]
+    },
+    {
+      "path": "QueryState",
+      "members": [
+        "headingLevel"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "AlertProps",
+    "CardProps",
+    "DialogProps",
+    "EmptyStateProps",
+    "PopoverOwnProps",
+    "QueryStateProps"
+  ]
+}

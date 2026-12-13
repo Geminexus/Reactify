@@ -1,0 +1,22 @@
+{
+  "id": "BreadcrumbItemPropsFn",
+  "name": "BreadcrumbItemPropsFn",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Props do elemento do nível (o link, a página atual ou o texto do meio):\npré-carregar a rota no hover, marcar para teste. O kit vence nos atributos\nque ele põe (`aria-current`, `aria-label`, `data-current`); `className` e\n`style` somam e os eventos encadeiam, o do kit primeiro. Nos níveis\ncom link, as props chegam ao `linkRenderer`.",
+  "definition": "type BreadcrumbItemPropsFn = (\n  item: BreadcrumbConfig,\n  state: BreadcrumbItemState,\n) => ItemDomProps | undefined;",
+  "types": [
+    "BreadcrumbConfig",
+    "BreadcrumbItemState",
+    "ItemDomProps"
+  ],
+  "usedIn": [
+    {
+      "path": "Breadcrumbs",
+      "members": [
+        "itemProps"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

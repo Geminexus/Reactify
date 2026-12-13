@@ -1,0 +1,7 @@
+var e={id:`RenderItemConfig`,name:`RenderItemConfig`,kind:`interface`,internal:!0,description:``,definition:`interface RenderItemConfig {
+  /**
+   * Desenha o conteúdo de cada opção (ver \`FieldOptionRender\`). O padrão é o
+   * desenho do kit: o rótulo e, sob ele, a descrição ou o motivo.
+   */
+  renderItem?: FieldOptionRender;
+}`,types:[`FieldOptionRender`],usedIn:[],usedByTypes:[`FieldConfig`],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`RenderItemConfig`,light:`#702C00`,dark:`#FFA657`},{text:` {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/**`,light:`#66707B`,dark:`#8B949E`}],[{text:"   * Desenha o conteúdo de cada opção (ver `FieldOptionRender`). O padrão é o",light:`#66707B`,dark:`#8B949E`}],[{text:`   * desenho do kit: o rótulo e, sob ele, a descrição ou o motivo.`,light:`#66707B`,dark:`#8B949E`}],[{text:`   */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`renderItem`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`FieldOptionRender`,light:`#702C00`,dark:`#FFA657`,ref:`FieldOptionRender`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

@@ -4,7 +4,7 @@
   "kind": "type",
   "import": "@geminexus/reactify",
   "description": "",
-  "definition": "type PagePart =\n  | \"header\"\n  | \"meta\"\n  | \"title\"\n  | \"content\"\n  | \"actions\"\n  | \"description\"\n  | \"icon\"\n  | \"breadcrumbs\"\n  | \"alerts\"\n  | \"tabs\";",
+  "definition": "type PagePart =\n  | \"title\"\n  | \"content\"\n  | \"header\"\n  | \"meta\"\n  | \"actions\"\n  | \"description\"\n  | \"icon\"\n  | \"tabs\"\n  | \"breadcrumbs\"\n  | \"alerts\";",
   "types": [],
   "usedIn": [
     {

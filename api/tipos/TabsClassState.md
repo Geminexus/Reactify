@@ -3,8 +3,8 @@
 O estado que a função de cada parte em `classNames` recebe, com os mesmos
 nomes dos `data-*` do Base UI (`tabsStates`): a orientação em uso (a
 vertical cai para a horizontal num contêiner estreito) e, na `tab`, na
-`count` e no `panel`, se a aba é a ativa e se está desabilitada. Na `list`
-e no `scrollButton`, `active` e `disabled` são sempre `false`.
+`count` e no `panel`, se a aba é a ativa e se está desabilitada. Na `list`,
+no `indicator` e no `scrollButton`, `active` e `disabled` são sempre `false`.
 
 ```tsx
 import type { TabsClassState } from "@geminexus/reactify";
@@ -26,6 +26,6 @@ interface TabsClassState {
 
 ## Citado pelos tipos
 
-[TabsProps](https://geminexus.github.io/Reactify/api/tipos/TabsProps.md)
+[TabsOwnProps](https://geminexus.github.io/Reactify/api/tipos/TabsOwnProps.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/TabsClassState.json](https://geminexus.github.io/Reactify/api/types/TabsClassState.json).

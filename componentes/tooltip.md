@@ -24,6 +24,8 @@ import { Tooltip } from "@geminexus/reactify";
 | `className` | `string` | — | Classes extras no balão; vencem as do kit no merge. Cor e estilo vão aqui, com tokens: `bg-primary text-primary-foreground`. |
 | `classNames` | `ClassNames<TooltipPart>` | — | Classes por parte (`tooltipParts`): `arrow`, a seta. Acompanhe a cor do balão: `bg-primary fill-primary`. |
 
+Repassa também as props nativas do elemento.
+
 ### Eventos
 
 | Nome | Tipo | Descrição |
@@ -105,7 +107,7 @@ function DisabledReason() {
 
 #### Atalho de teclado
 
-`content` aceita qualquer nó: aqui, o rótulo e o atalho da ação, com o `Kbd` dos primitivos.
+`content` aceita qualquer nó: aqui, o rótulo e o atalho da ação, com o `Kbd` dos primitivos. As props nativas (`id`, `data-*`) e a `ref` vão ao balão.
 
 ```tsx title="atalho.tsx"
 import { Button, Tooltip } from "@geminexus/reactify";

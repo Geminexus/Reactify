@@ -12,11 +12,29 @@ import type { ListItemContent } from "@geminexus/reactify";
 interface ListItemContent {
   /** Chave estável do item. */
   id: string;
-  title: string;
+  /**
+   * Título do item; quebra inteiro, sem corte. Aceita nó (selo, ícone): com
+   * `actions`, passe também `textValue`, o nome do menu de ações.
+   */
+  title: ReactNode;
+  /** O nome do item quando o `title` não é texto (o menu de ações, o aviso do desabilitado). */
+  textValue?: string;
   /** Texto de apoio na linha de baixo, da coluna do título até a borda direita. */
-  description?: string;
+  description?: ReactNode;
   /** Ícone, avatar ou miniatura (formas `media` e `grid`). */
   media?: ReactNode;
+  /**
+   * Capa do cartão na grade: no topo, de ponta a ponta, com o raio do cartão
+   * menos o fio. Nas linhas (`simple`, `media`), sem `media`, vira a
+   * miniatura na casa da mídia, no `mediaSize` (padrão `lg`, 56px). Com
+   * `layout` por breakpoint (`{ base: "media", md: "grid" }`), o mesmo item
+   * serve às duas formas. Em geral uma `Image` com `aspect` e `alt=""` (o
+   * título já nomeia o item).
+   *
+   * @example
+   * cover: <Image src={product.photo} alt="" aspect="square" />
+   */
+  cover?: ReactNode;
   /**
    * Tinge a placa da mídia com a via de um estado, para marcar um tipo de
    * registro (pedido, fatura…). É reforço: o ícone e o texto dizem o tipo;
@@ -33,13 +51,13 @@ interface ListItemContent {
   status?: ReactNode;
   actions?: ReadonlyArray<ActionConfig>;
   /** Destino ao abrir o item; o título vira o link (o item todo é a área de clique). */
-  href?: string;
+  href?: string | undefined;
   /**
    * Abre o item na mesma tela: o título vira um botão esticado, como o link
    * (o item todo é a área de clique; Enter e Espaço no título abrem). Vence o
    * `onItemClick` da lista. Com `href` junto, vale o `href` (aviso em dev).
    */
-  onClick?: () => void;
+  onClick?: (() => void) | undefined;
   /**
    * Item atual (o aberto ao lado, o escolhido): o fundo de destaque neutro
    * (`accent`), fio interno no raio do item, título no peso 600 e
@@ -51,10 +69,11 @@ interface ListItemContent {
   /**
    * Item indisponível: sem link nem clique, e o menu de ações fica inerte
    * (desabilitado, fora do Tab). A mídia, o título e o menu esmaecem; o
-   * carimbo (`status`) e a `description` ficam com o contraste normal. Diga
-   * o motivo na `description` (sem ela, aviso em dev).
+   * carimbo (`status`) e a `description` ficam com o contraste normal. Com
+   * texto (`disabled="Sem estoque"`), ele é o motivo, mostrado e lido; sem
+   * texto, diga o motivo na `description` (sem ela, aviso em dev).
    */
-  disabled?: boolean;
+  disabled?: boolean | string;
 }
 ```
 

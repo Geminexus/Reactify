@@ -1,0 +1,15 @@
+{
+  "id": "PopupContentConfig",
+  "name": "PopupContentConfig",
+  "kind": "interface",
+  "internal": true,
+  "description": "Cabeçalho e rodapé do painel de sugestões (`autocomplete`, `search`).",
+  "definition": "interface PopupContentConfig {\n  /**\n   * Fixo no topo do painel, acima da lista (que rola): um título, uma ação\n   * (\"Limpar recentes\"). Com Tab, o foco vai do campo às ações dele; Esc ou\n   * Shift+Tab voltam ao campo.\n   */\n  popupHeader?: FieldPopupContent;\n  /** Fixo no pé do painel, abaixo da lista. Mesmo teclado do `popupHeader`. */\n  popupFooter?: FieldPopupContent;\n}",
+  "types": [
+    "FieldPopupContent"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

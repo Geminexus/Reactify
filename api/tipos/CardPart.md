@@ -8,12 +8,12 @@ import type { CardPart } from "@geminexus/reactify";
 
 ```ts
 type CardPart =
+  | "title"
+  | "media"
   | "body"
   | "header"
-  | "title"
   | "prependIcon"
   | "actions"
-  | "media"
   | "subtitle"
   | "headerActions"
   | "loader";

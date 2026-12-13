@@ -1,0 +1,21 @@
+{
+  "id": "ListSlots",
+  "name": "ListSlots",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Os slots da `List`. `end` troca o fim da rolagem infinita inteiro; o padrão\n(`renderDefault`) traz a sentinela da carga automática e o esqueleto, o erro\nou o `endLabel`. Sem chamar o `renderDefault`, não há carga automática: o\nslot desenha o próprio \"Carregar mais\" com o `retry`. O anúncio ao leitor de\ntela e a devolução do foco seguem do kit.",
+  "definition": "type ListSlots = Slots<{ end: ListEndSlotVars }>;",
+  "types": [
+    "ListEndSlotVars",
+    "Slots"
+  ],
+  "usedIn": [
+    {
+      "path": "List",
+      "members": [
+        "slots"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

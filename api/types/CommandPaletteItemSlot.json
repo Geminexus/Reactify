@@ -1,0 +1,22 @@
+{
+  "id": "CommandPaletteItemSlot",
+  "name": "CommandPaletteItemSlot",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O que o `slots.item` recebe: o comando e se ele está desabilitado (ou em andamento).",
+  "definition": "interface CommandPaletteItemSlot {\n  item: CommandItemConfig;\n  disabled: boolean;\n}",
+  "types": [
+    "CommandItemConfig"
+  ],
+  "usedIn": [
+    {
+      "path": "CommandPalette",
+      "members": [
+        "slots.item"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "CommandPaletteSlotMap"
+  ]
+}

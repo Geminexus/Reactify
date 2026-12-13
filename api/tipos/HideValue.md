@@ -25,6 +25,8 @@ Tipos do kit citados: [KitBreakpointName](https://geminexus.github.io/Reactify/a
 - [AppBar](https://geminexus.github.io/Reactify/api/AppBar.md): `hide`
 - [AppShell](https://geminexus.github.io/Reactify/api/AppShell.md): `hide`
 - [AutocompleteField](https://geminexus.github.io/Reactify/api/AutocompleteField.md): `hide`
+- [Avatar](https://geminexus.github.io/Reactify/api/Avatar.md): `hide`
+- [AvatarGroup](https://geminexus.github.io/Reactify/api/AvatarGroup.md): `hide`
 - [BottomNav](https://geminexus.github.io/Reactify/api/BottomNav.md): `hide`
 - [Breadcrumbs](https://geminexus.github.io/Reactify/api/Breadcrumbs.md): `hide`
 - [Button](https://geminexus.github.io/Reactify/api/Button.md): `hide`
@@ -40,10 +42,14 @@ Tipos do kit citados: [KitBreakpointName](https://geminexus.github.io/Reactify/a
 - [CurrencyField](https://geminexus.github.io/Reactify/api/CurrencyField.md): `hide`
 - [DataTable](https://geminexus.github.io/Reactify/api/DataTable.md): `hide`
 - [DateField](https://geminexus.github.io/Reactify/api/DateField.md): `hide`
+- [DescriptionList](https://geminexus.github.io/Reactify/api/DescriptionList.md): `hide`
 - [Drawer](https://geminexus.github.io/Reactify/api/Drawer.md): `hide`
+- [EmptyState](https://geminexus.github.io/Reactify/api/EmptyState.md): `hide`
+- [ExpandableText](https://geminexus.github.io/Reactify/api/ExpandableText.md): `hide`
 - [FileField](https://geminexus.github.io/Reactify/api/FileField.md): `hide`
 - [FormBuilder](https://geminexus.github.io/Reactify/api/FormBuilder.md): `hide`
 - [FormSections](https://geminexus.github.io/Reactify/api/FormSections.md): `hide`
+- [Image](https://geminexus.github.io/Reactify/api/Image.md): `hide`
 - [List](https://geminexus.github.io/Reactify/api/List.md): `hide`
 - [ListItem](https://geminexus.github.io/Reactify/api/ListItem.md): `hide`
 - [Markdown](https://geminexus.github.io/Reactify/api/Markdown.md): `hide`
@@ -59,6 +65,9 @@ Tipos do kit citados: [KitBreakpointName](https://geminexus.github.io/Reactify/a
 - [RadioField](https://geminexus.github.io/Reactify/api/RadioField.md): `hide`
 - [Row](https://geminexus.github.io/Reactify/api/Row.md): `hide`
 - [SaveBar](https://geminexus.github.io/Reactify/api/SaveBar.md): `hide`
+- [ScrollIndex](https://geminexus.github.io/Reactify/api/ScrollIndex.md): `hide`
+- [ScrollRow](https://geminexus.github.io/Reactify/api/ScrollRow.md): `hide`
+- [SearchField](https://geminexus.github.io/Reactify/api/SearchField.md): `hide`
 - [SecretField](https://geminexus.github.io/Reactify/api/SecretField.md): `hide`
 - [SelectField](https://geminexus.github.io/Reactify/api/SelectField.md): `hide`
 - [Skeleton](https://geminexus.github.io/Reactify/api/Skeleton.md): `hide`
@@ -75,6 +84,6 @@ Tipos do kit citados: [KitBreakpointName](https://geminexus.github.io/Reactify/a
 
 ## Citado pelos tipos
 
-[KitCommonProps](https://geminexus.github.io/Reactify/api/tipos/KitCommonProps.md)
+[AppBarNavProps](https://geminexus.github.io/Reactify/api/tipos/AppBarNavProps.md), [KitCommonProps](https://geminexus.github.io/Reactify/api/tipos/KitCommonProps.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/HideValue.json](https://geminexus.github.io/Reactify/api/types/HideValue.json).

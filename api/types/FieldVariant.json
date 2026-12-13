@@ -4,7 +4,7 @@
   "kind": "type",
   "import": "@geminexus/reactify",
   "description": "",
-  "definition": "type FieldVariant = \"outlined\" | \"filled\";",
+  "definition": "type FieldVariant =\n  | \"outlined\"\n  | \"tonal\"\n  | \"solo\"\n  | \"filled\"\n  | \"underlined\";",
   "types": [],
   "usedIn": [
     {
@@ -33,6 +33,12 @@
     },
     {
       "path": "OtpField",
+      "members": [
+        "variant"
+      ]
+    },
+    {
+      "path": "SearchField",
       "members": [
         "variant"
       ]

@@ -4,19 +4,18 @@
   "import": "@geminexus/reactify",
   "props": [
     {
-      "name": "density",
-      "type": "KitDensity",
-      "resolvedType": "\"default\" | \"comfortable\" | \"compact\"",
-      "default": "\"default\"",
-      "description": "Altura da moldura; `default` é 44px no celular e 36px a partir de `md`. Sem\na prop nem padrão (`KitDefaults`, chave `Field`), segue o `data-density`\ndo ancestral (`default` sem nenhum).",
+      "name": "variant",
+      "type": "FieldVariant",
+      "resolvedType": "\"outlined\" | \"tonal\" | \"solo\" | \"filled\" | \"underlined\"",
+      "default": "\"outlined\"",
+      "description": "Estilo da moldura: `outlined` tem o fio em volta; `filled`, fundo tingido\ne o fio só embaixo; `tonal`, fundo tingido, fio apagado em volta e o raio\ninteiro (`rounded: \"full\"` dá a pílula preenchida); `solo`, fundo tingido\nsem fio (a borda só no foco e no erro); `underlined`, só o\nfio de baixo (sem fundo, sombra nem raio: o `rounded` é ignorado, com\naviso em dev).",
       "required": false
     },
     {
-      "name": "variant",
-      "type": "FieldVariant",
-      "resolvedType": "\"outlined\" | \"filled\"",
-      "default": "\"outlined\"",
-      "description": "Estilo da moldura: `outlined` tem o fio em volta; `filled`, fundo tingido\ne o fio só embaixo.",
+      "name": "density",
+      "type": "Responsive<KitDensity>",
+      "resolvedType": "KitDensity | Partial<Record<\"mobile\" | KitBreakpointName, KitDensity>>",
+      "description": "Altura da moldura; `default` é 44px no celular e 36px a partir de `md`. Sem\na prop nem padrão (`KitDefaults`, chave `Field`), segue a densidade da\nsubárvore (`data-density` num ancestral; `default` sem nenhum). Aceita\nvalor por breakpoint (`{ base: \"compact\", md: \"default\" }`), resolvido por\nCSS no escopo em vigor (tela ou contêiner). A altura de cada densidade é\ntoken (`--density-<densidade>-field-height`): o tema do app a troca no\nCSS, sem prop (um campo de toque também na tela larga).",
       "required": false
     },
     {
@@ -24,6 +23,44 @@
       "type": "KitRounded",
       "resolvedType": "\"none\" | \"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | \"full\"",
       "description": "Raio no lugar do raio do papel do campo (`sm`); no `filled`, só nos cantos de cima.",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "description": "`id` do controle; sem ele, um gerado (`useId`).",
+      "required": false
+    },
+    {
+      "name": "defaultValue",
+      "type": "FieldOptionValue | V[] | null",
+      "description": "Valor inicial do modo não controlado; `null` e `undefined` valem como vazio.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes da raiz do campo.",
+      "required": false
+    },
+    {
+      "name": "popupHeader",
+      "type": "FieldPopupContent",
+      "resolvedType": "((controls: FieldPopupControls) => ReactNode) | string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | null",
+      "description": "Fixo no topo do painel, acima da lista (que rola): um título, uma ação\n(\"Limpar recentes\"). Com Tab, o foco vai do campo às ações dele; Esc ou\nShift+Tab voltam ao campo.",
+      "required": false
+    },
+    {
+      "name": "popupFooter",
+      "type": "FieldPopupContent",
+      "resolvedType": "((controls: FieldPopupControls) => ReactNode) | string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | null",
+      "description": "Fixo no pé do painel, abaixo da lista. Mesmo teclado do `popupHeader`.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "Partial<Record<\"prefix\" | \"popup\" | \"option\" | \"popupHeader\" | \"popupFooter\" | \"chip\" | \"empty\" | \"control\" | \"counter\" | \"label\" | \"hint\" | \"box\" | \"suffix\" | \"error\", string>>",
+      "description": "Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões)\ne as próprias do tipo (`selectFieldParts` e afins, com a chave do campo).\nSomam às do kit e às dos padrões; no conflito, vence a da config.",
       "required": false
     },
     {
@@ -35,13 +72,8 @@
     {
       "name": "filter",
       "type": "(option: FieldOption, query: string) => boolean",
+      "resolvedType": "(option: FieldOption<unknown>, query: string) => boolean",
       "description": "Decide se a opção aparece para o texto digitado. Recebe a opção já\nnormalizada, com `description`. Padrão: o rótulo contém o texto, sem\ncaixa nem acento.",
-      "required": false
-    },
-    {
-      "name": "className",
-      "type": "string",
-      "description": "Classes da raiz do campo.",
       "required": false
     },
     {
@@ -51,22 +83,18 @@
       "required": false
     },
     {
-      "name": "defaultValue",
-      "type": "FieldOptionValue | V[] | null",
-      "description": "Valor inicial do modo não controlado; `null` e `undefined` valem como vazio.",
-      "required": false
-    },
-    {
-      "name": "id",
-      "type": "string",
-      "description": "`id` do controle; sem ele, um gerado (`useId`).",
-      "required": false
-    },
-    {
       "name": "hint",
       "type": "ReactNode",
       "description": "Texto de apoio sob o campo; entra na descrição acessível do controle.",
       "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
     },
     {
       "name": "error",
@@ -105,14 +133,22 @@
       "required": false
     },
     {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "default": "false",
+      "description": "A lista (no `date`, o calendário) começa aberta ao montar; depois, abre e\nfecha como sempre. Não abre com `readonly` nem `disabled`. Padrão `false`.",
+      "required": false
+    },
+    {
       "name": "loadOptions",
       "type": "(query: string) => Promise<FieldOption[]>",
+      "resolvedType": "(query: string) => Promise<FieldOption<unknown>[]>",
       "description": "Busca as opções no servidor: ao abrir a lista (com o texto digitado\naté ali, vazio na primeira vez) e a cada tecla com ela aberta. Vale a\nresposta da busca mais recente; o campo fica `loading` enquanto ela\nnão chega, e o erro aparece na lista.",
       "required": false
     },
     {
       "name": "loadOption",
-      "type": "(value: FieldOptionValue) => Promise<FieldOption | null>",
+      "type": "(value: FieldOptionValue) => Promise<FieldOption<unknown> | null>",
       "description": "Rótulo de um valor que nenhuma busca trouxe (valor inicial na edição).\nSem ela, o campo mostra o próprio valor. Recebe o valor com o tipo\nguardado; uma função que só aceita texto (`(id: string) => …`) também\nserve, para os valores que são sempre texto.",
       "required": false
     },
@@ -129,47 +165,9 @@
       "required": false
     },
     {
-      "name": "renderItem",
-      "type": "(option: FieldOption, state: AutocompleteItemState) => ReactNode",
-      "description": "Desenha a opção da lista (ícone, checkbox, componente próprio). O\npadrão é um `ListItem` com o rótulo, a descrição e um ✓ na escolhida.\nO papel de opção e a escolha pelo teclado continuam do campo.",
-      "required": false
-    },
-    {
       "name": "allowCreate",
       "type": "boolean",
       "description": "Aceita valor novo (tags): com um texto que não é rótulo de nenhuma\nopção (sem caixa nem acento), a lista mostra por último o item\n\"Criar “texto”\", que se escolhe por seta, clique ou Enter (Enter sem\ndestaque também cria). A opção criada guarda o próprio texto como\n`value` e fica na lista, marcada, nas aberturas seguintes e nas\nbuscas de `loadOptions`.",
-      "required": false
-    },
-    {
-      "name": "readonly",
-      "type": "boolean",
-      "description": "",
-      "required": false
-    },
-    {
-      "name": "name",
-      "type": "string",
-      "description": "`name` do controle; sem ele, o `id`.",
-      "required": false
-    },
-    {
-      "name": "classNames",
-      "type": "Partial<Record<\"counter\" | \"chip\" | \"popup\" | \"option\" | \"empty\" | \"control\" | \"label\" | \"prefix\" | \"hint\" | \"box\" | \"suffix\" | \"error\", string>>",
-      "description": "Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões)\ne as próprias do tipo (`selectFieldParts` e afins, com a chave do campo).\nSomam às do kit e às dos padrões; no conflito, vence a da config.",
-      "required": false
-    },
-    {
-      "name": "hide",
-      "type": "HideValue",
-      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
-      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
-      "required": false,
-      "responsive": true
-    },
-    {
-      "name": "disabled",
-      "type": "boolean",
-      "description": "",
       "required": false
     },
     {
@@ -179,8 +177,14 @@
       "required": false
     },
     {
-      "name": "placeholder",
-      "type": "string",
+      "name": "disabled",
+      "type": "boolean",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "readonly",
+      "type": "boolean",
       "description": "",
       "required": false
     },
@@ -188,6 +192,39 @@
       "name": "required",
       "type": "boolean",
       "description": "Liga o `aria-required` e a marca do rótulo; não valida nada sozinho.",
+      "required": false
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "description": "`name` do controle; sem ele, o `id`.",
+      "required": false
+    },
+    {
+      "name": "slotProps",
+      "type": "SlotProps<AutocompleteFieldSlotProps>",
+      "resolvedType": "{ listItem?: Partial<Pick<ListItemProps, \"density\" | \"className\" | \"classNames\">> | undefined; chip?: Partial<Pick<ChipProps, \"density\" | \"className\" | \"color\" | \"classNames\"> & { variant?: \"text\" | \"outlined\" | \"flat\" | \"tonal\" | \"solo\" | \"stamp\" | undefined; }> | undefined; input?: Partial<FieldInputProps> | undefined; popover?: Partial<Pick<PopoverProps, \"className\" | \"classNames\" | \"side\" | \"align\">> | undefined; }",
+      "description": "Props das subpeças do kit que o campo desenha (`FieldSlotProps`; no\n`autocomplete`, `AutocompleteFieldSlotProps`). Somam às do kit; no\nconflito, vence a da config.",
+      "required": false
+    },
+    {
+      "name": "width",
+      "type": "Responsive<string>",
+      "resolvedType": "string | Partial<Record<\"mobile\" | KitBreakpointName, string>>",
+      "description": "Largura do campo (rótulo, moldura, ajuda e erro): `\"full\"` (padrão, a\nlinha toda), `\"auto\"` (o tamanho natural do controle, para uma fileira\nou barra), um token de espaço (`\"64\"`, 64 × `--spacing`) ou um valor CSS\n(`\"16rem\"`, `\"40%\"`, `\"var(--busca)\"`). Por breakpoint\n(`{ base: \"full\", md: \"auto\" }`), no escopo em vigor (tela ou\ncontêiner); abaixo do primeiro breakpoint dado, a linha toda. No\n`FormBuilder`, a largura é a do `colSpan`.",
+      "required": false
+    },
+    {
+      "name": "labelPlacement",
+      "type": "Responsive<FieldLabelPlacement>",
+      "resolvedType": "FieldLabelPlacement | Partial<Record<\"mobile\" | KitBreakpointName, FieldLabelPlacement>>",
+      "description": "Onde fica o rótulo: `top` (padrão) acima do controle; `hidden` só para o\nleitor de tela (a busca em pílula, o campo de uma barra), e o controle\nsegue com o nome; `inline` ao lado do controle, na mesma linha (barra de\nfiltros). A ajuda e o erro seguem embaixo. Por breakpoint\n(`{ base: \"hidden\", md: \"inline\" }`), resolvido por CSS no escopo em vigor\n(tela ou contêiner); o `data-label-placement` leva o valor do `base`.\nPadrão do app pela chave `Field` do `KitDefaults`.",
+      "required": false
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "description": "",
       "required": false
     },
     {
@@ -206,6 +243,12 @@
       "name": "options",
       "type": "FieldOptions<T>",
       "description": "",
+      "required": false
+    },
+    {
+      "name": "renderItem",
+      "type": "FieldOptionRender<T>",
+      "description": "Desenha cada opção da lista; `option.item` é o objeto da API. Ver `FieldOptionRender`.",
       "required": false
     },
     {
@@ -237,13 +280,15 @@
   },
   "parts": [
     "popup",
+    "popupHeader",
+    "popupFooter",
     "option",
     "chip",
     "empty",
-    "counter",
-    "control",
-    "label",
     "prefix",
+    "control",
+    "counter",
+    "label",
     "hint",
     "box",
     "suffix",
@@ -251,34 +296,38 @@
   ],
   "states": [
     {
-      "part": "root",
-      "attr": "data-invalid",
-      "when": "Campo com erro à vista."
-    },
-    {
-      "part": [
-        "root",
-        "box"
-      ],
-      "attr": "data-disabled",
-      "when": "Campo desabilitado (`disabled`)."
-    },
-    {
       "part": "box",
-      "attr": "data-readonly",
-      "when": "Campo somente leitura (`readonly`)."
+      "attr": "data-open",
+      "when": "O painel de sugestões está aberto."
+    },
+    {
+      "part": "option",
+      "attr": "data-selected",
+      "when": "A opção está no valor do campo."
+    },
+    {
+      "part": "option",
+      "attr": "data-disabled",
+      "when": "A opção não se escolhe (`disabled`)."
     }
   ],
-  "inherits": [],
+  "inherits": [
+    "react"
+  ],
   "types": [
-    "AutocompleteItemState",
+    "AutocompleteFieldSlotProps",
     "ChangeValue",
+    "FieldLabelPlacement",
     "FieldOption",
+    "FieldOptionRender",
     "FieldOptionValue",
     "FieldOptions",
+    "FieldPopupContent",
     "FieldVariant",
     "HideValue",
     "KitDensity",
-    "KitRounded"
+    "KitRounded",
+    "Responsive",
+    "SlotProps"
   ]
 }

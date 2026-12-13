@@ -9,7 +9,10 @@ import type { FormBuilderPart } from "@geminexus/reactify";
 ```ts
 type FormBuilderPart =
   | "section"
+  | "grid"
   | "error"
+  | "loading"
+  | "sectionToggle"
   | "actions"
   | "submit"
   | "repeatItem"

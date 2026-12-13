@@ -1,0 +1,31 @@
+{
+  "name": "ListItemCover",
+  "description": "Capa do item. No cartão da grade (`layout=\"grid\"`), fica no topo, de ponta\na ponta, com o raio do cartão; nas linhas (e fora da `List`), vira a\nminiatura na casa da mídia, no tamanho de `size` (padrão `lg`, 56px). Em\ngeral uma `Image` com `aspect` e `alt=\"\"` (o título já nomeia o item). O\nlink esticado do título a cobre: o clique nela abre o item. Desabilitado, a\ncapa esmaece como a mídia.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "ref",
+      "type": "Ref<HTMLElement>",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "size",
+      "type": "ListCoverSize",
+      "resolvedType": "\"sm\" | \"md\" | \"lg\" | \"xl\"",
+      "default": "\"lg\"",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "ListCoverSize"
+  ]
+}

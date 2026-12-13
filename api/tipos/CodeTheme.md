@@ -32,4 +32,8 @@ Tipos do kit citados: [CodeThemeLoader](https://geminexus.github.io/Reactify/api
 
 - [CodeBlock](https://geminexus.github.io/Reactify/api/CodeBlock.md): `theme`
 
+## Citado pelos tipos
+
+[MarkdownSlotProps](https://geminexus.github.io/Reactify/api/tipos/MarkdownSlotProps.md)
+
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/CodeTheme.json](https://geminexus.github.io/Reactify/api/types/CodeTheme.json).

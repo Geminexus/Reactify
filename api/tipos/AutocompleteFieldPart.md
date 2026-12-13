@@ -7,7 +7,13 @@ import type { AutocompleteFieldPart } from "@geminexus/reactify";
 ## Definição
 
 ```ts
-type AutocompleteFieldPart = "chip" | "popup" | "option" | "empty";
+type AutocompleteFieldPart =
+  | "popup"
+  | "option"
+  | "popupHeader"
+  | "popupFooter"
+  | "chip"
+  | "empty";
 ```
 
 ## Citado pelos tipos

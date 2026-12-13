@@ -1,0 +1,30 @@
+{
+  "id": "FieldPopupContent",
+  "name": "FieldPopupContent",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Conteúdo do cabeçalho ou do rodapé do painel de sugestões: um nó ou uma\nfunção que recebe os `FieldPopupControls`. Fica fora da lista (não é lido\nao andar pelas setas) e é alcançável pelo Tab a partir do campo.",
+  "definition": "type FieldPopupContent = ReactNode | ((controls: FieldPopupControls) => ReactNode);",
+  "types": [
+    "FieldPopupControls"
+  ],
+  "usedIn": [
+    {
+      "path": "AutocompleteField",
+      "members": [
+        "popupHeader",
+        "popupFooter"
+      ]
+    },
+    {
+      "path": "SearchField",
+      "members": [
+        "popupHeader",
+        "popupFooter"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "PopupContentConfig"
+  ]
+}

@@ -18,6 +18,11 @@ Partes (`confirmationParts`), com classe e slot:
 
 Os slots em função recebem `{ kind, destructive }` e o `renderDefault`.
 
+Subpeças (`slotProps`): `dialog` (a caixa), `confirmButton`, `cancelButton`
+e `alert` (o erro). O caminho curto `classNames.confirm`, `cancel` e
+`error` continua e soma ao `className` da subpeça. Props nativas e a `ref`
+vão ao popup da caixa.
+
 Padrões: a chave `Confirmation` do `KitProvider.defaults` e do
 `KitDefaults` vale para as duas. O host do `confirm()` só existe no
 `KitProvider` da raiz: para ele, os padrões precisam estar nesse provider
@@ -51,6 +56,9 @@ import { Confirmation } from "@geminexus/reactify";
 | `className` | `string` | — | Classes extras no popup (a caixa), como o `className` do `Dialog`. |
 | `classNames` | `ClassNames<ConfirmationPart>` | — | Classes por parte (`confirmationParts`). |
 | `slots` | `ConfirmationSlots` | — | Conteúdo por parte (`confirmationParts`); ver `Confirmation`. |
+| `slotProps` | `SlotProps<ConfirmationSlotProps>` | — | Props das subpeças do kit (`ConfirmationSlotProps`): `dialog`, `confirmButton`, `cancelButton` e `alert`. Aceita padrão pelo `KitDefaults` (chave `Confirmation`). @example <Confirmation title="Arquivar o pedido?" confirmLabel="Arquivar" onConfirm={archive} slotProps={{ confirmButton: { variant: "tonal" } }} /> |
+
+Repassa também as props nativas do elemento.
 
 ## Eventos
 
@@ -70,6 +78,11 @@ import { Confirmation } from "@geminexus/reactify";
 
 ## Partes
 
+- `className`
+  - `data-fullscreen`: A caixa ocupa a tela inteira (o `fullscreen` da chave `Dialog` dos padrões).
+  - `data-maximized`: O sheet do celular está maximizado (`slotProps.dialog.mobile` em `"sheet"`).
+  - `data-sheet-dragging`: A alça do sheet está sendo arrastada (a altura segue o ponteiro).
+  - `data-refused`: Uma tentativa de fechar foi recusada (carregando) e há movimento reduzido no lugar do pulso; sai na próxima entrada de ponteiro ou tecla.
 - `classNames.title`
 - `classNames.description`
 - `classNames.cancel`
@@ -77,7 +90,7 @@ import { Confirmation } from "@geminexus/reactify";
 - `classNames.confirmIcon`
 - `classNames.error`
 
-Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [ConfirmationKind](https://geminexus.github.io/Reactify/api/tipos/ConfirmationKind.md), [ConfirmationPart](https://geminexus.github.io/Reactify/api/tipos/ConfirmationPart.md), [ConfirmationSlots](https://geminexus.github.io/Reactify/api/tipos/ConfirmationSlots.md), [ConfirmationVars](https://geminexus.github.io/Reactify/api/tipos/ConfirmationVars.md), [SlotRender](https://geminexus.github.io/Reactify/api/tipos/SlotRender.md), [TriggerElement](https://geminexus.github.io/Reactify/api/tipos/TriggerElement.md).
+Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [ConfirmationKind](https://geminexus.github.io/Reactify/api/tipos/ConfirmationKind.md), [ConfirmationPart](https://geminexus.github.io/Reactify/api/tipos/ConfirmationPart.md), [ConfirmationSlotProps](https://geminexus.github.io/Reactify/api/tipos/ConfirmationSlotProps.md), [ConfirmationSlots](https://geminexus.github.io/Reactify/api/tipos/ConfirmationSlots.md), [ConfirmationVars](https://geminexus.github.io/Reactify/api/tipos/ConfirmationVars.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md), [SlotRender](https://geminexus.github.io/Reactify/api/tipos/SlotRender.md), [TriggerElement](https://geminexus.github.io/Reactify/api/tipos/TriggerElement.md).
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/Confirmation.json](https://geminexus.github.io/Reactify/api/Confirmation.json).
 

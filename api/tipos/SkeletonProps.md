@@ -33,12 +33,18 @@ type SkeletonProps =
   | (PresetBase & {
       /**
        * Tabela: cabeçalho e `rows` linhas. `columns` é a quantidade ou a
-       * descrição das colunas reais (cabeçalho e largura). Abaixo de `@2xl`
-       * (672px do contêiner) vira cartões, como a `DataTable`. É contêiner de
-       * consulta: a largura vem do pai (num pai que encolhe ao conteúdo, dê
-       * largura a ele).
+       * descrição das colunas reais (cabeçalho e largura). Abaixo do
+       * `cardBelow` (padrão `md`, 48rem do contêiner) vira cartões, como a
+       * `DataTable`. É contêiner de consulta: a largura vem do pai (num pai
+       * que encolhe ao conteúdo, dê largura a ele).
        */
       preset: "table";
+      /**
+       * O mesmo `cardBelow` da `DataTable` que o esqueleto imita: abaixo dessa
+       * largura do contêiner, cartões; `false`, sempre tabela. Padrão `"md"`;
+       * aceita padrão pelo `KitDefaults` (chave `Skeleton`).
+       */
+      cardBelow?: KitBreakpoint | false;
       /** Linhas abaixo do cabeçalho. Padrão: 5. */
       rows?: number;
       /**
@@ -48,9 +54,10 @@ type SkeletonProps =
       columns?: number | readonly SkeletonColumn[];
       /**
        * Respiro das linhas, o mesmo da `DataTable`: a linha do esqueleto tem a
-       * altura da linha real. Não pesa nos cartões do contêiner estreito.
+       * altura da linha real; os cartões do contêiner estreito usam o mesmo
+       * degrau na escala de bloco. Aceita valor por breakpoint, resolvido por CSS.
        */
-      density?: KitDensity;
+      density?: Responsive<KitDensity>;
     })
   | (PresetBase & {
       /** Lista: `rows` itens de título e descrição, com ou sem avatar à esquerda. */
@@ -59,8 +66,11 @@ type SkeletonProps =
       rows?: number;
       /** Círculo de avatar à esquerda de cada item. Padrão: `false`. */
       avatar?: boolean;
-      /** Respiro de cada item, o do `ListItem` real. Padrão: `default`. */
-      density?: KitDensity;
+      /**
+       * Respiro de cada item, o do `ListItem` real. Padrão: o da subárvore.
+       * Aceita valor por breakpoint, resolvido por CSS.
+       */
+      density?: Responsive<KitDensity>;
     })
   | (PresetBase & {
       /** Cartão: título (com avatar, se pedido) e `lines` linhas de texto. */
@@ -69,8 +79,11 @@ type SkeletonProps =
       lines?: number;
       /** Círculo de avatar ao lado do título. Padrão: `false`. */
       avatar?: boolean;
-      /** Respiro interno do cartão, o do `Card` real. Padrão: `default`. */
-      density?: KitDensity;
+      /**
+       * Respiro interno do cartão, o do `Card` real. Padrão: o da subárvore.
+       * Aceita valor por breakpoint, resolvido por CSS.
+       */
+      density?: Responsive<KitDensity>;
     })
   | (PresetBase & {
       /** Avatar: o círculo de 40px. */
@@ -78,7 +91,7 @@ type SkeletonProps =
     });
 ```
 
-Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [KitCommonProps](https://geminexus.github.io/Reactify/api/tipos/KitCommonProps.md), [KitDensity](https://geminexus.github.io/Reactify/api/tipos/KitDensity.md), [PresetBase](https://geminexus.github.io/Reactify/api/tipos/PresetBase.md), [SkeletonColumn](https://geminexus.github.io/Reactify/api/tipos/SkeletonColumn.md), [SkeletonPart](https://geminexus.github.io/Reactify/api/tipos/SkeletonPart.md).
+Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [KitBreakpoint](https://geminexus.github.io/Reactify/api/tipos/KitBreakpoint.md), [KitCommonProps](https://geminexus.github.io/Reactify/api/tipos/KitCommonProps.md), [KitDensity](https://geminexus.github.io/Reactify/api/tipos/KitDensity.md), [PresetBase](https://geminexus.github.io/Reactify/api/tipos/PresetBase.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [SkeletonColumn](https://geminexus.github.io/Reactify/api/tipos/SkeletonColumn.md), [SkeletonPart](https://geminexus.github.io/Reactify/api/tipos/SkeletonPart.md).
 
 ## Citado pelos tipos
 

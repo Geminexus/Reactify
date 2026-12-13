@@ -18,4 +18,8 @@ type ActionBarVariant = "plain" | "bar";
 
 - [ActionBar](https://geminexus.github.io/Reactify/api/ActionBar.md): `variant`
 
+## Citado pelos tipos
+
+[ActionBarProps](https://geminexus.github.io/Reactify/api/tipos/ActionBarProps.md)
+
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/ActionBarVariant.json](https://geminexus.github.io/Reactify/api/types/ActionBarVariant.json).

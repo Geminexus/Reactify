@@ -1,0 +1,16 @@
+{
+  "id": "TableTextSlots",
+  "name": "TableTextSlots",
+  "kind": "type",
+  "internal": true,
+  "description": "Os slots de texto da `DataTable`: o resumo do topo e o intervalo do rodapé.",
+  "definition": "type TableTextSlots = Slots<{ summary: TableTextVars; pageInfo: TableTextVars }>;",
+  "types": [
+    "Slots",
+    "TableTextVars"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "DataTableSlots"
+  ]
+}

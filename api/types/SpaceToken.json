@@ -6,7 +6,14 @@
   "description": "Token da escala de espaço do kit: `none`, `xs`, `sm`, `md`, `lg` ou `xl`.",
   "definition": "type SpaceToken = \"sm\" | \"md\" | \"lg\" | \"xl\" | \"none\" | \"xs\";",
   "types": [],
-  "usedIn": [],
+  "usedIn": [
+    {
+      "path": "ScrollRow",
+      "members": [
+        "gap"
+      ]
+    }
+  ],
   "usedByTypes": [
     "FlexGap"
   ]

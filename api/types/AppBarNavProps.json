@@ -1,0 +1,15 @@
+{
+  "id": "AppBarNavProps",
+  "name": "AppBarNavProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As props do `<nav>` da fila (`slotProps.nav`), com o `hide` por breakpoint.",
+  "definition": "interface AppBarNavProps extends Omit<ComponentProps<\"nav\">, \"children\"> {\n  /**\n   * Quando a fila some, por CSS. Padrão: `\"mobile\"` (abaixo do breakpoint de\n   * celular, onde a `BottomNav` e a drawer cuidam). Ex.: `{ base: true, lg: false }`.\n   */\n  hide?: HideValue;\n}",
+  "types": [
+    "HideValue"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "AppBarSlotProps"
+  ]
+}

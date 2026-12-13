@@ -11,18 +11,16 @@ import type { NavGroup } from "@geminexus/reactify";
 ## Definição
 
 ```ts
-interface NavGroup {
-  id: string;
-  label: string;
-  icon?: ReactNode;
-  badge?: number;
+interface NavGroup extends NavItemBase, NavItemIcons {
+  /** `true` põe o grupo na barra inferior do celular, abrindo um menu com os filhos. */
+  mobile?: boolean;
+  /** Rótulo curto na `BottomNav` e inicial no rail (ver `NavLink.shortLabel`). */
+  shortLabel?: string;
   children: ReadonlyArray<NavChildItem>;
-  /** Vai no botão que abre o grupo. */
-  "data-testid"?: string;
 }
 ```
 
-Tipos do kit citados: [NavChildItem](https://geminexus.github.io/Reactify/api/tipos/NavChildItem.md).
+Tipos do kit citados: [NavChildItem](https://geminexus.github.io/Reactify/api/tipos/NavChildItem.md), [NavItemBase](https://geminexus.github.io/Reactify/api/tipos/NavItemBase.md), [NavItemIcons](https://geminexus.github.io/Reactify/api/tipos/NavItemIcons.md).
 
 ## Citado pelos tipos
 

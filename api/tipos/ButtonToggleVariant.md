@@ -1,6 +1,6 @@
 # ButtonToggleVariant
 
-Estilo do grupo: fio em volta, fundo tonal ou só os botões.
+Estilo do grupo: fio em volta, trilho tonal, trilho neutro sem fio (`solo`, no `muted`) ou só os botões.
 
 ```tsx
 import type { ButtonToggleVariant } from "@geminexus/reactify";
@@ -9,7 +9,7 @@ import type { ButtonToggleVariant } from "@geminexus/reactify";
 ## Definição
 
 ```ts
-type ButtonToggleVariant = "outlined" | "tonal" | "text";
+type ButtonToggleVariant = "outlined" | "tonal" | "solo" | "text";
 ```
 
 ## Usado em

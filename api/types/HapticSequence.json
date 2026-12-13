@@ -1,0 +1,13 @@
+{
+  "id": "HapticSequence",
+  "name": "HapticSequence",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Uma vibração no formato da Vibration API: milissegundos de uma vibração só\n(`20`) ou uma série que alterna vibração e pausa (`[30, 40, 30]`: vibra 30,\npara 40, vibra 30).",
+  "definition": "type HapticSequence = number | readonly number[];",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "HapticPattern"
+  ]
+}

@@ -7,7 +7,12 @@ import type { CheckboxFieldPart } from "@geminexus/reactify";
 ## Definição
 
 ```ts
-type CheckboxFieldPart = "option" | "control";
+type CheckboxFieldPart =
+  | "option"
+  | "control"
+  | "optionLabel"
+  | "optionDescription"
+  | "selectAll";
 ```
 
 ## Citado pelos tipos

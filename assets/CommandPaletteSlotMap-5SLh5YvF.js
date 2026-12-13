@@ -1,0 +1,11 @@
+var e={id:`CommandPaletteSlotMap`,name:`CommandPaletteSlotMap`,kind:`interface`,import:`@geminexus/reactify`,description:"As partes da paleta que aceitam conteúdo (`slots`), com o que cada uma recebe.",definition:`interface CommandPaletteSlotMap {
+  /** O "nenhuma ação encontrada": o nó (dica, ação) ou a função com \`renderDefault\`. */
+  empty: undefined;
+  /** Rodapé sob a lista (atalhos, dica); sem padrão. */
+  footer: undefined;
+  /**
+   * O conteúdo de cada comando (o \`ListItem\` do kit, com ícone, rótulo,
+   * segunda linha e atalho), dentro da opção do kit.
+   */
+  item: CommandPaletteItemSlot;
+}`,types:[`CommandPaletteItemSlot`],usedIn:[{path:`CommandPalette`,members:[`slots`]}],usedByTypes:[],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`CommandPaletteSlotMap`,light:`#702C00`,dark:`#FFA657`},{text:` {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:'/** O "nenhuma ação encontrada": o nó (dica, ação) ou a função com `renderDefault`. */',light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`empty`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`undefined`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** Rodapé sob a lista (atalhos, dica); sem padrão. */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`footer`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`undefined`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/**`,light:`#66707B`,dark:`#8B949E`}],[{text:"   * O conteúdo de cada comando (o `ListItem` do kit, com ícone, rótulo,",light:`#66707B`,dark:`#8B949E`}],[{text:`   * segunda linha e atalho), dentro da opção do kit.`,light:`#66707B`,dark:`#8B949E`}],[{text:`   */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`item`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`CommandPaletteItemSlot`,light:`#702C00`,dark:`#FFA657`,ref:`CommandPaletteItemSlot`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

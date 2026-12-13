@@ -23,6 +23,6 @@ Tipos do kit citados: [ConfirmationPart](https://geminexus.github.io/Reactify/ap
 
 ## Citado pelos tipos
 
-[ConfirmationProps](https://geminexus.github.io/Reactify/api/tipos/ConfirmationProps.md)
+[ConfirmationOwnProps](https://geminexus.github.io/Reactify/api/tipos/ConfirmationOwnProps.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/ConfirmationSlots.json](https://geminexus.github.io/Reactify/api/types/ConfirmationSlots.json).

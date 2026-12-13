@@ -14,33 +14,41 @@ import { SelectField, AutocompleteField, RadioField, CheckboxField, SwitchField,
 
 | Nome | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
-| `density` | `KitDensity` | `"default"` | Altura da moldura; `default` é 44px no celular e 36px a partir de `md`. Sem a prop nem padrão (`KitDefaults`, chave `Field`), segue o `data-density` do ancestral (`default` sem nenhum). |
-| `variant` | `FieldVariant` | `"outlined"` | Estilo da moldura: `outlined` tem o fio em volta; `filled`, fundo tingido e o fio só embaixo. |
+| `variant` | `FieldVariant` | `"outlined"` | Estilo da moldura: `outlined` tem o fio em volta; `filled`, fundo tingido e o fio só embaixo; `tonal`, fundo tingido, fio apagado em volta e o raio inteiro (`rounded: "full"` dá a pílula preenchida); `solo`, fundo tingido sem fio (a borda só no foco e no erro); `underlined`, só o fio de baixo (sem fundo, sombra nem raio: o `rounded` é ignorado, com aviso em dev). |
+| `density` | `Responsive<KitDensity>` | — | Altura da moldura; `default` é 44px no celular e 36px a partir de `md`. Sem a prop nem padrão (`KitDefaults`, chave `Field`), segue a densidade da subárvore (`data-density` num ancestral; `default` sem nenhum). Aceita valor por breakpoint (`{ base: "compact", md: "default" }`), resolvido por CSS no escopo em vigor (tela ou contêiner). A altura de cada densidade é token (`--density-<densidade>-field-height`): o tema do app a troca no CSS, sem prop (um campo de toque também na tela larga). |
 | `rounded` | `KitRounded` | — | Raio no lugar do raio do papel do campo (`sm`); no `filled`, só nos cantos de cima. |
-| `label` (obrigatória) | `ReactNode` | — | Rótulo do campo; aceita componente (ícone, ênfase, link). Continua ligado ao controle: o nome acessível é o texto que ele renderiza. |
-| `className` | `string` | — | Classes da raiz do campo. |
-| `ref` | `Ref<HTMLElement>` | — | Chega ao controle: o foco no primeiro erro (`Controller`) usa. |
-| `defaultValue` | `FieldOptionValue \| V[] \| null` | — | Valor inicial do modo não controlado; `null` e `undefined` valem como vazio. |
 | `id` | `string` | — | `id` do controle; sem ele, um gerado (`useId`). |
+| `defaultValue` | `FieldOptionValue \| V[] \| null` | — | Valor inicial do modo não controlado; `null` e `undefined` valem como vazio. |
+| `className` | `string` | — | Classes da raiz do campo. |
+| `classNames` | `Partial<Record<"prefix" \| "popup" \| "option" \| "group" \| "groupLabel" \| "control" \| "counter" \| "label" \| "hint" \| "box" \| "suffix" \| "error", string>>` | — | Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões) e as próprias do tipo (`selectFieldParts` e afins, com a chave do campo). Somam às do kit e às dos padrões; no conflito, vence a da config. |
+| `label` (obrigatória) | `ReactNode` | — | Rótulo do campo; aceita componente (ícone, ênfase, link). Continua ligado ao controle: o nome acessível é o texto que ele renderiza. |
+| `ref` | `Ref<HTMLElement>` | — | Chega ao controle: o foco no primeiro erro (`Controller`) usa. |
 | `hint` | `ReactNode` | — | Texto de apoio sob o campo; entra na descrição acessível do controle. |
+| `hide` (aceita breakpoint) | `HideValue` | — | Quando esconder a peça, só por CSS (segura na pré-renderização): `true` sempre; um breakpoint (`"md"`, o mesmo que `{ md: true }`) dele para cima; `"mobile"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto por breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a peça fica com o display dela. Num cartão ou diálogo com `breakpointsOf="container"`, painel ou drawer, os breakpoints são os do contêiner (ver `breakpointsOf`); o `"mobile"` segue sempre a tela. Valor inválido gera `console.error` em dev e não esconde. É só visual: o campo escondido segue validando no formulário; para tirá-lo, não o renderize. |
 | `error` | `string \| readonly string[]` | — | Erro à vista; `""` e `[]` contam como sem erro. Com lista, o primeiro aparece e os demais vão ao selo "+N". |
 | `prependIcon` | `ReactNode` | — | Ícone antes do controle, dentro da moldura. Decorativo. |
 | `appendIcon` | `ReactNode` | — | Ícone depois do controle, dentro da moldura. Decorativo. |
 | `slots` | `{ prependInner?: ReactNode; appendInner?: ReactNode; }` | — | Conteúdo interativo dentro da moldura (um botão "Copiar" ou "Buscar CEP", um seletor de unidade). `prependInner` fica depois do `prependIcon`, antes do controle; `appendInner` fica depois do controle (e do "Limpar"), antes do `appendIcon`. Clicar num botão ou campo deles não move o foco para o controle. Diferente dos ícones, não é decorativo: dê nome acessível ao que for interativo. |
 | `loading` | `boolean` | — | Carregando (opções, validação no servidor): um traço percorre a borda da moldura e o controle fica `aria-busy`. O campo segue editável. |
 | `clearable` | `boolean` | — | Botão "Limpar" dentro da moldura, antes do `appendIcon`, só quando há valor (e o campo não é `readonly`). Limpa pelo formulário (validação e estado de alterado acompanham) e devolve o foco ao controle. O padrão do app vem da chave `Field` do `KitDefaults` (`clearable`); a config do campo vence, inclusive com `false`. |
-| `readonly` | `boolean` | — |  |
-| `name` | `string` | — | `name` do controle; sem ele, o `id`. |
-| `classNames` | `Partial<Record<"counter" \| "popup" \| "option" \| "control" \| "label" \| "prefix" \| "hint" \| "box" \| "suffix" \| "error", string>>` | — | Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões) e as próprias do tipo (`selectFieldParts` e afins, com a chave do campo). Somam às do kit e às dos padrões; no conflito, vence a da config. |
-| `hide` (aceita breakpoint) | `HideValue` | — | Quando esconder a peça, só por CSS (segura na pré-renderização): `true` sempre; um breakpoint (`"md"`, o mesmo que `{ md: true }`) dele para cima; `"mobile"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto por breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a peça fica com o display dela. Num cartão ou diálogo com `breakpointsOf="container"`, painel ou drawer, os breakpoints são os do contêiner (ver `breakpointsOf`); o `"mobile"` segue sempre a tela. Valor inválido gera `console.error` em dev e não esconde. É só visual: o campo escondido segue validando no formulário; para tirá-lo, não o renderize. |
-| `disabled` | `boolean` | — |  |
+| `defaultOpen` | `boolean` | `false` | A lista (no `date`, o calendário) começa aberta ao montar; depois, abre e fecha como sempre. Não abre com `readonly` nem `disabled`. Padrão `false`. |
+| `maxLabels` | `number` | — | Com `multiple`, quantos rótulos o gatilho mostra antes do "+N" (inteiro, 1 ou mais). O padrão do app vem da chave `SelectField` do `KitDefaults`. Padrão 2. |
 | `value` | `FieldOptionValue \| V[] \| null` | — | Valor controlado. A presença da prop decide o modo; `null` e `undefined` valem como vazio. |
-| `placeholder` | `string` | — |  |
+| `disabled` | `boolean` | — |  |
+| `readonly` | `boolean` | — |  |
 | `required` | `boolean` | — | Liga o `aria-required` e a marca do rótulo; não valida nada sozinho. |
+| `name` | `string` | — | `name` do controle; sem ele, o `id`. |
+| `slotProps` | `SlotProps<SelectFieldSlotProps>` | — | Props das subpeças do kit que o campo desenha (`FieldSlotProps`; no `autocomplete`, `AutocompleteFieldSlotProps`). Somam às do kit; no conflito, vence a da config. |
+| `width` | `Responsive<string>` | — | Largura do campo (rótulo, moldura, ajuda e erro): `"full"` (padrão, a linha toda), `"auto"` (o tamanho natural do controle, para uma fileira ou barra), um token de espaço (`"64"`, 64 × `--spacing`) ou um valor CSS (`"16rem"`, `"40%"`, `"var(--busca)"`). Por breakpoint (`{ base: "full", md: "auto" }`), no escopo em vigor (tela ou contêiner); abaixo do primeiro breakpoint dado, a linha toda. No `FormBuilder`, a largura é a do `colSpan`. |
+| `labelPlacement` | `Responsive<FieldLabelPlacement>` | — | Onde fica o rótulo: `top` (padrão) acima do controle; `hidden` só para o leitor de tela (a busca em pílula, o campo de uma barra), e o controle segue com o nome; `inline` ao lado do controle, na mesma linha (barra de filtros). A ajuda e o erro seguem embaixo. Por breakpoint (`{ base: "hidden", md: "inline" }`), resolvido por CSS no escopo em vigor (tela ou contêiner); o `data-label-placement` leva o valor do `base`. Padrão do app pela chave `Field` do `KitDefaults`. |
+| `placeholder` | `string` | — |  |
 | `optionLabel` | `string \| number \| symbol \| ((item: T) => string)` | — |  |
 | `optionValue` | `string \| number \| symbol \| ((item: T) => FieldOptionValue)` | — |  |
 | `options` (obrigatória) | `FieldOptions<T>` | — |  |
+| `renderItem` | `FieldOptionRender<T>` | — | Desenha o conteúdo de cada opção; `option.item` é o objeto da API (com `optionLabel`/`optionValue`). Ver `FieldOptionRender`. @example renderItem={(option, { selected }) => ( <ListItem density="compact" media={<Avatar name={String(option.label)} size="sm" />} title={option.label} description={option.item?.cidade} selected={selected} /> )} |
 | `multiple` | `boolean` | — |  |
+
+Repassa também as props nativas do elemento.
 
 #### Eventos
 
@@ -56,23 +64,22 @@ import { SelectField, AutocompleteField, RadioField, CheckboxField, SwitchField,
 
 #### Partes
 
-- `className`
-  - `data-invalid`: Campo com erro à vista.
-  - `data-disabled`: Campo desabilitado (`disabled`).
 - `classNames.popup`
 - `classNames.option`
-- `classNames.counter`
-- `classNames.control`
-- `classNames.label`
+  - `data-selected`: A opção está no valor do campo.
+  - `data-disabled`: A opção não se escolhe (`disabled`).
+- `classNames.group`
+- `classNames.groupLabel`
 - `classNames.prefix`
+- `classNames.control`
+- `classNames.counter`
+- `classNames.label`
 - `classNames.hint`
 - `classNames.box`
-  - `data-disabled`: Campo desabilitado (`disabled`).
-  - `data-readonly`: Campo somente leitura (`readonly`).
 - `classNames.suffix`
 - `classNames.error`
 
-Tipos do kit citados: [ChangeValue](https://geminexus.github.io/Reactify/api/tipos/ChangeValue.md), [FieldOptionValue](https://geminexus.github.io/Reactify/api/tipos/FieldOptionValue.md), [FieldOptions](https://geminexus.github.io/Reactify/api/tipos/FieldOptions.md), [FieldVariant](https://geminexus.github.io/Reactify/api/tipos/FieldVariant.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [KitDensity](https://geminexus.github.io/Reactify/api/tipos/KitDensity.md), [KitRounded](https://geminexus.github.io/Reactify/api/tipos/KitRounded.md).
+Tipos do kit citados: [ChangeValue](https://geminexus.github.io/Reactify/api/tipos/ChangeValue.md), [FieldLabelPlacement](https://geminexus.github.io/Reactify/api/tipos/FieldLabelPlacement.md), [FieldOptionRender](https://geminexus.github.io/Reactify/api/tipos/FieldOptionRender.md), [FieldOptionValue](https://geminexus.github.io/Reactify/api/tipos/FieldOptionValue.md), [FieldOptions](https://geminexus.github.io/Reactify/api/tipos/FieldOptions.md), [FieldVariant](https://geminexus.github.io/Reactify/api/tipos/FieldVariant.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [KitDensity](https://geminexus.github.io/Reactify/api/tipos/KitDensity.md), [KitRounded](https://geminexus.github.io/Reactify/api/tipos/KitRounded.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [SelectFieldSlotProps](https://geminexus.github.io/Reactify/api/tipos/SelectFieldSlotProps.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md).
 
 ### AutocompleteField
 
@@ -80,40 +87,48 @@ Tipos do kit citados: [ChangeValue](https://geminexus.github.io/Reactify/api/tip
 
 | Nome | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
-| `density` | `KitDensity` | `"default"` | Altura da moldura; `default` é 44px no celular e 36px a partir de `md`. Sem a prop nem padrão (`KitDefaults`, chave `Field`), segue o `data-density` do ancestral (`default` sem nenhum). |
-| `variant` | `FieldVariant` | `"outlined"` | Estilo da moldura: `outlined` tem o fio em volta; `filled`, fundo tingido e o fio só embaixo. |
+| `variant` | `FieldVariant` | `"outlined"` | Estilo da moldura: `outlined` tem o fio em volta; `filled`, fundo tingido e o fio só embaixo; `tonal`, fundo tingido, fio apagado em volta e o raio inteiro (`rounded: "full"` dá a pílula preenchida); `solo`, fundo tingido sem fio (a borda só no foco e no erro); `underlined`, só o fio de baixo (sem fundo, sombra nem raio: o `rounded` é ignorado, com aviso em dev). |
+| `density` | `Responsive<KitDensity>` | — | Altura da moldura; `default` é 44px no celular e 36px a partir de `md`. Sem a prop nem padrão (`KitDefaults`, chave `Field`), segue a densidade da subárvore (`data-density` num ancestral; `default` sem nenhum). Aceita valor por breakpoint (`{ base: "compact", md: "default" }`), resolvido por CSS no escopo em vigor (tela ou contêiner). A altura de cada densidade é token (`--density-<densidade>-field-height`): o tema do app a troca no CSS, sem prop (um campo de toque também na tela larga). |
 | `rounded` | `KitRounded` | — | Raio no lugar do raio do papel do campo (`sm`); no `filled`, só nos cantos de cima. |
+| `id` | `string` | — | `id` do controle; sem ele, um gerado (`useId`). |
+| `defaultValue` | `FieldOptionValue \| V[] \| null` | — | Valor inicial do modo não controlado; `null` e `undefined` valem como vazio. |
+| `className` | `string` | — | Classes da raiz do campo. |
+| `popupHeader` | `FieldPopupContent` | — | Fixo no topo do painel, acima da lista (que rola): um título, uma ação ("Limpar recentes"). Com Tab, o foco vai do campo às ações dele; Esc ou Shift+Tab voltam ao campo. |
+| `popupFooter` | `FieldPopupContent` | — | Fixo no pé do painel, abaixo da lista. Mesmo teclado do `popupHeader`. |
+| `classNames` | `Partial<Record<"prefix" \| "popup" \| "option" \| "popupHeader" \| "popupFooter" \| "chip" \| "empty" \| "control" \| "counter" \| "label" \| "hint" \| "box" \| "suffix" \| "error", string>>` | — | Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões) e as próprias do tipo (`selectFieldParts` e afins, com a chave do campo). Somam às do kit e às dos padrões; no conflito, vence a da config. |
 | `label` (obrigatória) | `ReactNode` | — | Rótulo do campo; aceita componente (ícone, ênfase, link). Continua ligado ao controle: o nome acessível é o texto que ele renderiza. |
 | `filter` | `(option: FieldOption, query: string) => boolean` | — | Decide se a opção aparece para o texto digitado. Recebe a opção já normalizada, com `description`. Padrão: o rótulo contém o texto, sem caixa nem acento. |
-| `className` | `string` | — | Classes da raiz do campo. |
 | `ref` | `Ref<HTMLElement>` | — | Chega ao controle: o foco no primeiro erro (`Controller`) usa. |
-| `defaultValue` | `FieldOptionValue \| V[] \| null` | — | Valor inicial do modo não controlado; `null` e `undefined` valem como vazio. |
-| `id` | `string` | — | `id` do controle; sem ele, um gerado (`useId`). |
 | `hint` | `ReactNode` | — | Texto de apoio sob o campo; entra na descrição acessível do controle. |
+| `hide` (aceita breakpoint) | `HideValue` | — | Quando esconder a peça, só por CSS (segura na pré-renderização): `true` sempre; um breakpoint (`"md"`, o mesmo que `{ md: true }`) dele para cima; `"mobile"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto por breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a peça fica com o display dela. Num cartão ou diálogo com `breakpointsOf="container"`, painel ou drawer, os breakpoints são os do contêiner (ver `breakpointsOf`); o `"mobile"` segue sempre a tela. Valor inválido gera `console.error` em dev e não esconde. É só visual: o campo escondido segue validando no formulário; para tirá-lo, não o renderize. |
 | `error` | `string \| readonly string[]` | — | Erro à vista; `""` e `[]` contam como sem erro. Com lista, o primeiro aparece e os demais vão ao selo "+N". |
 | `prependIcon` | `ReactNode` | — | Ícone antes do controle, dentro da moldura. Decorativo. |
 | `appendIcon` | `ReactNode` | — | Ícone depois do controle, dentro da moldura. Decorativo. |
 | `slots` | `{ prependInner?: ReactNode; appendInner?: ReactNode; }` | — | Conteúdo interativo dentro da moldura (um botão "Copiar" ou "Buscar CEP", um seletor de unidade). `prependInner` fica depois do `prependIcon`, antes do controle; `appendInner` fica depois do controle (e do "Limpar"), antes do `appendIcon`. Clicar num botão ou campo deles não move o foco para o controle. Diferente dos ícones, não é decorativo: dê nome acessível ao que for interativo. |
 | `loading` | `boolean` | — | Carregando (opções, validação no servidor): um traço percorre a borda da moldura e o controle fica `aria-busy`. O campo segue editável. |
 | `clearable` | `boolean` | — | Botão "Limpar" dentro da moldura, antes do `appendIcon`, só quando há valor (e o campo não é `readonly`). Limpa pelo formulário (validação e estado de alterado acompanham) e devolve o foco ao controle. O padrão do app vem da chave `Field` do `KitDefaults` (`clearable`); a config do campo vence, inclusive com `false`. |
+| `defaultOpen` | `boolean` | `false` | A lista (no `date`, o calendário) começa aberta ao montar; depois, abre e fecha como sempre. Não abre com `readonly` nem `disabled`. Padrão `false`. |
 | `loadOptions` | `(query: string) => Promise<FieldOption[]>` | — | Busca as opções no servidor: ao abrir a lista (com o texto digitado até ali, vazio na primeira vez) e a cada tecla com ela aberta. Vale a resposta da busca mais recente; o campo fica `loading` enquanto ela não chega, e o erro aparece na lista. |
-| `loadOption` | `(value: FieldOptionValue) => Promise<FieldOption \| null>` | — | Rótulo de um valor que nenhuma busca trouxe (valor inicial na edição). Sem ela, o campo mostra o próprio valor. Recebe o valor com o tipo guardado; uma função que só aceita texto (`(id: string) => …`) também serve, para os valores que são sempre texto. |
+| `loadOption` | `(value: FieldOptionValue) => Promise<FieldOption<unknown> \| null>` | — | Rótulo de um valor que nenhuma busca trouxe (valor inicial na edição). Sem ela, o campo mostra o próprio valor. Recebe o valor com o tipo guardado; uma função que só aceita texto (`(id: string) => …`) também serve, para os valores que são sempre texto. |
 | `minQueryLength` | `number` | — | Quantas letras o texto precisa ter para `loadOptions` buscar. Abaixo disso a lista mostra o estado vazio, sem buscar. Padrão 0 (busca ao abrir). |
 | `maxChips` | `number` | — | Com `multiple`, quantas escolhas aparecem como Chip; as demais viram um botão "+N" que abre a lista. Sem ele, todas aparecem. |
-| `renderItem` | `(option: FieldOption, state: AutocompleteItemState) => ReactNode` | — | Desenha a opção da lista (ícone, checkbox, componente próprio). O padrão é um `ListItem` com o rótulo, a descrição e um ✓ na escolhida. O papel de opção e a escolha pelo teclado continuam do campo. |
 | `allowCreate` | `boolean` | — | Aceita valor novo (tags): com um texto que não é rótulo de nenhuma opção (sem caixa nem acento), a lista mostra por último o item "Criar “texto”", que se escolhe por seta, clique ou Enter (Enter sem destaque também cria). A opção criada guarda o próprio texto como `value` e fica na lista, marcada, nas aberturas seguintes e nas buscas de `loadOptions`. |
-| `readonly` | `boolean` | — |  |
-| `name` | `string` | — | `name` do controle; sem ele, o `id`. |
-| `classNames` | `Partial<Record<"counter" \| "chip" \| "popup" \| "option" \| "empty" \| "control" \| "label" \| "prefix" \| "hint" \| "box" \| "suffix" \| "error", string>>` | — | Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões) e as próprias do tipo (`selectFieldParts` e afins, com a chave do campo). Somam às do kit e às dos padrões; no conflito, vence a da config. |
-| `hide` (aceita breakpoint) | `HideValue` | — | Quando esconder a peça, só por CSS (segura na pré-renderização): `true` sempre; um breakpoint (`"md"`, o mesmo que `{ md: true }`) dele para cima; `"mobile"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto por breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a peça fica com o display dela. Num cartão ou diálogo com `breakpointsOf="container"`, painel ou drawer, os breakpoints são os do contêiner (ver `breakpointsOf`); o `"mobile"` segue sempre a tela. Valor inválido gera `console.error` em dev e não esconde. É só visual: o campo escondido segue validando no formulário; para tirá-lo, não o renderize. |
-| `disabled` | `boolean` | — |  |
 | `value` | `FieldOptionValue \| V[] \| null` | — | Valor controlado. A presença da prop decide o modo; `null` e `undefined` valem como vazio. |
-| `placeholder` | `string` | — |  |
+| `disabled` | `boolean` | — |  |
+| `readonly` | `boolean` | — |  |
 | `required` | `boolean` | — | Liga o `aria-required` e a marca do rótulo; não valida nada sozinho. |
+| `name` | `string` | — | `name` do controle; sem ele, o `id`. |
+| `slotProps` | `SlotProps<AutocompleteFieldSlotProps>` | — | Props das subpeças do kit que o campo desenha (`FieldSlotProps`; no `autocomplete`, `AutocompleteFieldSlotProps`). Somam às do kit; no conflito, vence a da config. |
+| `width` | `Responsive<string>` | — | Largura do campo (rótulo, moldura, ajuda e erro): `"full"` (padrão, a linha toda), `"auto"` (o tamanho natural do controle, para uma fileira ou barra), um token de espaço (`"64"`, 64 × `--spacing`) ou um valor CSS (`"16rem"`, `"40%"`, `"var(--busca)"`). Por breakpoint (`{ base: "full", md: "auto" }`), no escopo em vigor (tela ou contêiner); abaixo do primeiro breakpoint dado, a linha toda. No `FormBuilder`, a largura é a do `colSpan`. |
+| `labelPlacement` | `Responsive<FieldLabelPlacement>` | — | Onde fica o rótulo: `top` (padrão) acima do controle; `hidden` só para o leitor de tela (a busca em pílula, o campo de uma barra), e o controle segue com o nome; `inline` ao lado do controle, na mesma linha (barra de filtros). A ajuda e o erro seguem embaixo. Por breakpoint (`{ base: "hidden", md: "inline" }`), resolvido por CSS no escopo em vigor (tela ou contêiner); o `data-label-placement` leva o valor do `base`. Padrão do app pela chave `Field` do `KitDefaults`. |
+| `placeholder` | `string` | — |  |
 | `optionLabel` | `string \| number \| symbol \| ((item: T) => string)` | — |  |
 | `optionValue` | `string \| number \| symbol \| ((item: T) => FieldOptionValue)` | — |  |
 | `options` | `FieldOptions<T>` | — |  |
+| `renderItem` | `FieldOptionRender<T>` | — | Desenha cada opção da lista; `option.item` é o objeto da API. Ver `FieldOptionRender`. |
 | `multiple` | `boolean` | — |  |
+
+Repassa também as props nativas do elemento.
 
 #### Eventos
 
@@ -129,25 +144,25 @@ Tipos do kit citados: [ChangeValue](https://geminexus.github.io/Reactify/api/tip
 
 #### Partes
 
-- `className`
-  - `data-invalid`: Campo com erro à vista.
-  - `data-disabled`: Campo desabilitado (`disabled`).
 - `classNames.popup`
+- `classNames.popupHeader`
+- `classNames.popupFooter`
 - `classNames.option`
+  - `data-selected`: A opção está no valor do campo.
+  - `data-disabled`: A opção não se escolhe (`disabled`).
 - `classNames.chip`
 - `classNames.empty`
-- `classNames.counter`
-- `classNames.control`
-- `classNames.label`
 - `classNames.prefix`
+- `classNames.control`
+- `classNames.counter`
+- `classNames.label`
 - `classNames.hint`
 - `classNames.box`
-  - `data-disabled`: Campo desabilitado (`disabled`).
-  - `data-readonly`: Campo somente leitura (`readonly`).
+  - `data-open`: O painel de sugestões está aberto.
 - `classNames.suffix`
 - `classNames.error`
 
-Tipos do kit citados: [AutocompleteItemState](https://geminexus.github.io/Reactify/api/tipos/AutocompleteItemState.md), [ChangeValue](https://geminexus.github.io/Reactify/api/tipos/ChangeValue.md), [FieldOption](https://geminexus.github.io/Reactify/api/tipos/FieldOption.md), [FieldOptionValue](https://geminexus.github.io/Reactify/api/tipos/FieldOptionValue.md), [FieldOptions](https://geminexus.github.io/Reactify/api/tipos/FieldOptions.md), [FieldVariant](https://geminexus.github.io/Reactify/api/tipos/FieldVariant.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [KitDensity](https://geminexus.github.io/Reactify/api/tipos/KitDensity.md), [KitRounded](https://geminexus.github.io/Reactify/api/tipos/KitRounded.md).
+Tipos do kit citados: [AutocompleteFieldSlotProps](https://geminexus.github.io/Reactify/api/tipos/AutocompleteFieldSlotProps.md), [ChangeValue](https://geminexus.github.io/Reactify/api/tipos/ChangeValue.md), [FieldLabelPlacement](https://geminexus.github.io/Reactify/api/tipos/FieldLabelPlacement.md), [FieldOption](https://geminexus.github.io/Reactify/api/tipos/FieldOption.md), [FieldOptionRender](https://geminexus.github.io/Reactify/api/tipos/FieldOptionRender.md), [FieldOptionValue](https://geminexus.github.io/Reactify/api/tipos/FieldOptionValue.md), [FieldOptions](https://geminexus.github.io/Reactify/api/tipos/FieldOptions.md), [FieldPopupContent](https://geminexus.github.io/Reactify/api/tipos/FieldPopupContent.md), [FieldVariant](https://geminexus.github.io/Reactify/api/tipos/FieldVariant.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [KitDensity](https://geminexus.github.io/Reactify/api/tipos/KitDensity.md), [KitRounded](https://geminexus.github.io/Reactify/api/tipos/KitRounded.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md).
 
 ### RadioField
 
@@ -155,25 +170,33 @@ Tipos do kit citados: [AutocompleteItemState](https://geminexus.github.io/Reacti
 
 | Nome | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
-| `label` (obrigatória) | `ReactNode` | — | Rótulo do campo; aceita componente (ícone, ênfase, link). Continua ligado ao controle: o nome acessível é o texto que ele renderiza. |
-| `className` | `string` | — | Classes da raiz do campo. |
-| `ref` | `Ref<HTMLElement>` | — | Chega ao controle: o foco no primeiro erro (`Controller`) usa. |
-| `defaultValue` | `FieldOptionValue \| null` | — | Valor inicial do modo não controlado; `null` e `undefined` valem como vazio. |
 | `id` | `string` | — | `id` do controle; sem ele, um gerado (`useId`). |
+| `defaultValue` | `FieldOptionValue \| null` | — | Valor inicial do modo não controlado; `null` e `undefined` valem como vazio. |
+| `className` | `string` | — | Classes da raiz do campo. |
+| `classNames` | `Partial<Record<"prefix" \| "option" \| "control" \| "optionLabel" \| "optionDescription" \| "counter" \| "label" \| "hint" \| "box" \| "suffix" \| "error", string>>` | — | Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões) e as próprias do tipo (`selectFieldParts` e afins, com a chave do campo). Somam às do kit e às dos padrões; no conflito, vence a da config. |
+| `label` (obrigatória) | `ReactNode` | — | Rótulo do campo; aceita componente (ícone, ênfase, link). Continua ligado ao controle: o nome acessível é o texto que ele renderiza. |
+| `ref` | `Ref<HTMLElement>` | — | Chega ao controle: o foco no primeiro erro (`Controller`) usa. |
 | `hint` | `ReactNode` | — | Texto de apoio sob o campo; entra na descrição acessível do controle. |
-| `error` | `string \| readonly string[]` | — | Erro à vista; `""` e `[]` contam como sem erro. Com lista, o primeiro aparece e os demais vão ao selo "+N". |
-| `inline` | `boolean` | — | As opções em linha a partir de `md`; no celular seguem em coluna. |
-| `readonly` | `boolean` | — |  |
-| `name` | `string` | — | `name` do controle; sem ele, o `id`. |
-| `classNames` | `Partial<Record<"counter" \| "option" \| "control" \| "label" \| "prefix" \| "hint" \| "box" \| "suffix" \| "error", string>>` | — | Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões) e as próprias do tipo (`selectFieldParts` e afins, com a chave do campo). Somam às do kit e às dos padrões; no conflito, vence a da config. |
 | `hide` (aceita breakpoint) | `HideValue` | — | Quando esconder a peça, só por CSS (segura na pré-renderização): `true` sempre; um breakpoint (`"md"`, o mesmo que `{ md: true }`) dele para cima; `"mobile"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto por breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a peça fica com o display dela. Num cartão ou diálogo com `breakpointsOf="container"`, painel ou drawer, os breakpoints são os do contêiner (ver `breakpointsOf`); o `"mobile"` segue sempre a tela. Valor inválido gera `console.error` em dev e não esconde. É só visual: o campo escondido segue validando no formulário; para tirá-lo, não o renderize. |
-| `disabled` | `boolean` | — |  |
+| `inline` | `boolean` | — | As opções em linha a partir de `md`; no celular seguem em coluna. |
+| `error` | `string \| readonly string[]` | — | Erro à vista; `""` e `[]` contam como sem erro. Com lista, o primeiro aparece e os demais vão ao selo "+N". |
 | `value` | `FieldOptionValue \| null` | — | Valor controlado. A presença da prop decide o modo; `null` e `undefined` valem como vazio. |
-| `placeholder` | `string` | — |  |
+| `disabled` | `boolean` | — |  |
+| `readonly` | `boolean` | — |  |
 | `required` | `boolean` | — | Liga o `aria-required` e a marca do rótulo; não valida nada sozinho. |
+| `name` | `string` | — | `name` do controle; sem ele, o `id`. |
+| `slotProps` | `SlotProps<FieldSlotProps>` | — | Props das subpeças do kit que o campo desenha (`FieldSlotProps`; no `autocomplete`, `AutocompleteFieldSlotProps`). Somam às do kit; no conflito, vence a da config. @example slotProps: { popover: { align: "start" } } |
+| `width` | `Responsive<string>` | — | Largura do campo (rótulo, moldura, ajuda e erro): `"full"` (padrão, a linha toda), `"auto"` (o tamanho natural do controle, para uma fileira ou barra), um token de espaço (`"64"`, 64 × `--spacing`) ou um valor CSS (`"16rem"`, `"40%"`, `"var(--busca)"`). Por breakpoint (`{ base: "full", md: "auto" }`), no escopo em vigor (tela ou contêiner); abaixo do primeiro breakpoint dado, a linha toda. No `FormBuilder`, a largura é a do `colSpan`. @example <SelectField label="Ver como" labelPlacement="inline" width="auto" options={papeis} /> |
+| `labelPlacement` | `Responsive<FieldLabelPlacement>` | — | Onde fica o rótulo: `top` (padrão) acima do controle; `hidden` só para o leitor de tela (a busca em pílula, o campo de uma barra), e o controle segue com o nome; `inline` ao lado do controle, na mesma linha (barra de filtros). A ajuda e o erro seguem embaixo. Por breakpoint (`{ base: "hidden", md: "inline" }`), resolvido por CSS no escopo em vigor (tela ou contêiner); o `data-label-placement` leva o valor do `base`. Padrão do app pela chave `Field` do `KitDefaults`. @example <SearchField label="Buscar músicas" labelPlacement="hidden" /> |
+| `placeholder` | `string` | — |  |
+| `layout` | `"list" \| "cards"` | — | A linha com o botão antes do texto (padrão). |
+| `indicatorPlacement` | `RadioIndicatorPlacement` | — | O lado do botão no cartão: `end` (padrão, no fim) ou `start` (no começo). Lógicos: no RTL, `end` fica à esquerda. Sai em `data-indicator-placement` na raiz. @example layout: "cards", indicatorPlacement: "start" |
 | `optionLabel` | `string \| number \| symbol \| ((item: T) => string)` | — |  |
 | `optionValue` | `string \| number \| symbol \| ((item: T) => FieldOptionValue)` | — |  |
 | `options` (obrigatória) | `FieldOptions<T>` | — |  |
+| `renderItem` | `FieldOptionRender<T>` | — | Desenha o texto ao lado do botão de cada opção; `option.item` é o objeto da API. |
+
+Repassa também as props nativas do elemento.
 
 #### Eventos
 
@@ -189,21 +212,22 @@ Sem slots: o conteúdo entra por children e pelas props.
 #### Partes
 
 - `className`
-  - `data-invalid`: Campo com erro à vista.
-  - `data-disabled`: Campo desabilitado (`disabled`).
+  - `data-layout` (`"list" | "cards"`): A forma das opções (`layout`).
+  - `data-indicator-placement` (`"start" | "end"`): O lado do botão no cartão (`indicatorPlacement`); só com `layout="cards"`.
 - `classNames.option`
-- `classNames.counter`
+  - `data-checked`: A opção é a escolhida.
 - `classNames.control`
-- `classNames.label`
+- `classNames.optionLabel`
+- `classNames.optionDescription`
 - `classNames.prefix`
+- `classNames.counter`
+- `classNames.label`
 - `classNames.hint`
 - `classNames.box`
-  - `data-disabled`: Campo desabilitado (`disabled`).
-  - `data-readonly`: Campo somente leitura (`readonly`).
 - `classNames.suffix`
 - `classNames.error`
 
-Tipos do kit citados: [ChangeValue](https://geminexus.github.io/Reactify/api/tipos/ChangeValue.md), [FieldOptionValue](https://geminexus.github.io/Reactify/api/tipos/FieldOptionValue.md), [FieldOptions](https://geminexus.github.io/Reactify/api/tipos/FieldOptions.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md).
+Tipos do kit citados: [ChangeValue](https://geminexus.github.io/Reactify/api/tipos/ChangeValue.md), [FieldLabelPlacement](https://geminexus.github.io/Reactify/api/tipos/FieldLabelPlacement.md), [FieldOptionRender](https://geminexus.github.io/Reactify/api/tipos/FieldOptionRender.md), [FieldOptionValue](https://geminexus.github.io/Reactify/api/tipos/FieldOptionValue.md), [FieldOptions](https://geminexus.github.io/Reactify/api/tipos/FieldOptions.md), [FieldSlotProps](https://geminexus.github.io/Reactify/api/tipos/FieldSlotProps.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [RadioIndicatorPlacement](https://geminexus.github.io/Reactify/api/tipos/RadioIndicatorPlacement.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md).
 
 ### CheckboxField
 
@@ -211,32 +235,39 @@ Tipos do kit citados: [ChangeValue](https://geminexus.github.io/Reactify/api/tip
 
 | Nome | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
-| `label` (obrigatória) | `ReactNode` | — | Rótulo do campo; aceita componente (ícone, ênfase, link). Continua ligado ao controle: o nome acessível é o texto que ele renderiza. |
-| `className` | `string` | — | Classes da raiz do campo. |
-| `ref` | `Ref<HTMLElement>` | — | Chega ao controle: o foco no primeiro erro (`Controller`) usa. |
-| `defaultValue` | `boolean \| V[] \| null` | — | Valor inicial do modo não controlado; `null` e `undefined` valem como vazio. |
 | `id` | `string` | — | `id` do controle; sem ele, um gerado (`useId`). |
+| `defaultValue` | `V[] \| null` | — | Valor inicial do modo não controlado; `null` e `undefined` valem como vazio. |
+| `className` | `string` | — | Classes da raiz do campo. |
+| `selectAll` | `ReactNode` | — | Em grupo (com `options`), a caixa mestre antes das opções: marca ou desmarca todas as que se escolhem, fica mista (`aria-checked="mixed"`) com parte marcada e mostra a contagem das que se escolhem ("3/5"; as desabilitadas não entram). `true` usa o texto do kit (`messages.selectAllOptions`); um nó é o rótulo. Sem efeito sem `options`. @example selectAll: "Todas as permissões" |
+| `classNames` | `Partial<Record<"prefix" \| "option" \| "control" \| "optionLabel" \| "optionDescription" \| "selectAll" \| "counter" \| "label" \| "hint" \| "box" \| "suffix" \| "error", string>>` | — | Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões) e as próprias do tipo (`selectFieldParts` e afins, com a chave do campo). Somam às do kit e às dos padrões; no conflito, vence a da config. |
+| `label` (obrigatória) | `ReactNode` | — | Rótulo do campo; aceita componente (ícone, ênfase, link). Continua ligado ao controle: o nome acessível é o texto que ele renderiza. |
+| `ref` | `Ref<HTMLElement>` | — | Chega ao controle: o foco no primeiro erro (`Controller`) usa. |
 | `hint` | `ReactNode` | — | Texto de apoio sob o campo; entra na descrição acessível do controle. |
-| `error` | `string \| readonly string[]` | — | Erro à vista; `""` e `[]` contam como sem erro. Com lista, o primeiro aparece e os demais vão ao selo "+N". |
-| `inline` | `boolean` | — | Em grupo (com `options`), as opções em linha a partir de `md`; no celular seguem em coluna. Sem efeito sem `options`. |
-| `readonly` | `boolean` | — |  |
-| `name` | `string` | — | `name` do controle; sem ele, o `id`. |
-| `classNames` | `Partial<Record<"counter" \| "option" \| "control" \| "label" \| "prefix" \| "hint" \| "box" \| "suffix" \| "error", string>>` | — | Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões) e as próprias do tipo (`selectFieldParts` e afins, com a chave do campo). Somam às do kit e às dos padrões; no conflito, vence a da config. |
 | `hide` (aceita breakpoint) | `HideValue` | — | Quando esconder a peça, só por CSS (segura na pré-renderização): `true` sempre; um breakpoint (`"md"`, o mesmo que `{ md: true }`) dele para cima; `"mobile"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto por breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a peça fica com o display dela. Num cartão ou diálogo com `breakpointsOf="container"`, painel ou drawer, os breakpoints são os do contêiner (ver `breakpointsOf`); o `"mobile"` segue sempre a tela. Valor inválido gera `console.error` em dev e não esconde. É só visual: o campo escondido segue validando no formulário; para tirá-lo, não o renderize. |
+| `inline` | `boolean` | — | Em grupo (com `options`), as opções em linha a partir de `md`; no celular seguem em coluna. Sem efeito sem `options`. |
+| `error` | `string \| readonly string[]` | — | Erro à vista; `""` e `[]` contam como sem erro. Com lista, o primeiro aparece e os demais vão ao selo "+N". |
+| `value` | `V[] \| null` | — | Valor controlado. A presença da prop decide o modo; `null` e `undefined` valem como vazio. |
 | `disabled` | `boolean` | — |  |
-| `value` | `boolean \| V[] \| null` | — | Valor controlado. A presença da prop decide o modo; `null` e `undefined` valem como vazio. |
-| `placeholder` | `string` | — |  |
+| `readonly` | `boolean` | — |  |
 | `required` | `boolean` | — | Liga o `aria-required` e a marca do rótulo; não valida nada sozinho. |
-| `options` | `FieldOptions<T>` | — |  |
+| `name` | `string` | — | `name` do controle; sem ele, o `id`. |
+| `slotProps` | `SlotProps<FieldSlotProps>` | — | Props das subpeças do kit que o campo desenha (`FieldSlotProps`; no `autocomplete`, `AutocompleteFieldSlotProps`). Somam às do kit; no conflito, vence a da config. @example slotProps: { popover: { align: "start" } } |
+| `width` | `Responsive<string>` | — | Largura do campo (rótulo, moldura, ajuda e erro): `"full"` (padrão, a linha toda), `"auto"` (o tamanho natural do controle, para uma fileira ou barra), um token de espaço (`"64"`, 64 × `--spacing`) ou um valor CSS (`"16rem"`, `"40%"`, `"var(--busca)"`). Por breakpoint (`{ base: "full", md: "auto" }`), no escopo em vigor (tela ou contêiner); abaixo do primeiro breakpoint dado, a linha toda. No `FormBuilder`, a largura é a do `colSpan`. @example <SelectField label="Ver como" labelPlacement="inline" width="auto" options={papeis} /> |
+| `labelPlacement` | `Responsive<FieldLabelPlacement>` | — | Onde fica o rótulo: `top` (padrão) acima do controle; `hidden` só para o leitor de tela (a busca em pílula, o campo de uma barra), e o controle segue com o nome; `inline` ao lado do controle, na mesma linha (barra de filtros). A ajuda e o erro seguem embaixo. Por breakpoint (`{ base: "hidden", md: "inline" }`), resolvido por CSS no escopo em vigor (tela ou contêiner); o `data-label-placement` leva o valor do `base`. Padrão do app pela chave `Field` do `KitDefaults`. @example <SearchField label="Buscar músicas" labelPlacement="hidden" /> |
+| `placeholder` | `string` | — |  |
 | `optionLabel` | `string \| number \| symbol \| ((item: T) => string)` | — |  |
 | `optionValue` | `string \| number \| symbol \| ((item: T) => FieldOptionValue)` | — |  |
+| `options` (obrigatória) | `readonly (FieldOption<unknown> & { value: V; })[] \| readonly V[] \| FieldOptions<T>` | — |  |
+| `renderItem` | `FieldOptionRender<T>` | — | Desenha o texto ao lado da caixa de cada opção; `option.item` é o objeto da API. |
+
+Repassa também as props nativas do elemento.
 
 #### Eventos
 
 | Nome | Tipo | Descrição |
 | --- | --- | --- |
 | `onBlur` | `() => void` |  |
-| `onChange` | `((value: boolean) => void) \| ((value: V[]) => void)` | Chamado a cada mudança, com o valor novo (nos dois modos). Nos campos que podem esvaziar (número, moeda, escolha), limpar entrega `undefined`, como o `FormBuilder` e o `.optional()` do schema esperam. |
+| `onChange` | `(value: V[]) => void` | Chamado a cada mudança, com o valor novo (nos dois modos). Nos campos que podem esvaziar (número, moeda, escolha), limpar entrega `undefined`, como o `FormBuilder` e o `.optional()` do schema esperam. |
 
 #### Slots
 
@@ -247,19 +278,25 @@ Sem slots: o conteúdo entra por children e pelas props.
 - `className`
   - `data-invalid`: Campo com erro à vista.
   - `data-disabled`: Campo desabilitado (`disabled`).
+  - `data-label-placement` (`"hidden" | "inline"`): O rótulo fora do lugar de sempre no `base` (`labelPlacement`); ausente no `top`.
 - `classNames.control`
 - `classNames.option`
-- `classNames.counter`
-- `classNames.label`
+- `classNames.optionLabel`
+- `classNames.optionDescription`
+- `classNames.selectAll`
 - `classNames.prefix`
+- `classNames.counter`
+  - `data-over`: O texto passou do limite do `counter` (número).
+- `classNames.label`
 - `classNames.hint`
 - `classNames.box`
   - `data-disabled`: Campo desabilitado (`disabled`).
   - `data-readonly`: Campo somente leitura (`readonly`).
+  - `data-variant` (`"outlined" | "filled" | "tonal" | "solo" | "underlined"`): O estilo da moldura em vigor (`variant`, da config ou dos padrões).
 - `classNames.suffix`
 - `classNames.error`
 
-Tipos do kit citados: [FieldOptionValue](https://geminexus.github.io/Reactify/api/tipos/FieldOptionValue.md), [FieldOptions](https://geminexus.github.io/Reactify/api/tipos/FieldOptions.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md).
+Tipos do kit citados: [FieldLabelPlacement](https://geminexus.github.io/Reactify/api/tipos/FieldLabelPlacement.md), [FieldOption](https://geminexus.github.io/Reactify/api/tipos/FieldOption.md), [FieldOptionRender](https://geminexus.github.io/Reactify/api/tipos/FieldOptionRender.md), [FieldOptionValue](https://geminexus.github.io/Reactify/api/tipos/FieldOptionValue.md), [FieldOptions](https://geminexus.github.io/Reactify/api/tipos/FieldOptions.md), [FieldSlotProps](https://geminexus.github.io/Reactify/api/tipos/FieldSlotProps.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md).
 
 ### SwitchField
 
@@ -267,9 +304,11 @@ Tipos do kit citados: [FieldOptionValue](https://geminexus.github.io/Reactify/ap
 
 | Nome | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
+| `classNames` | `Partial<Record<"prefix" \| "control" \| "counter" \| "label" \| "hint" \| "box" \| "suffix" \| "error", string>>` | — | Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões) e as próprias do tipo (`selectFieldParts` e afins, com a chave do campo). Somam às do kit e às dos padrões; no conflito, vence a da config. |
 | `label` (obrigatória) | `ReactNode` | — | Rótulo do campo; aceita componente (ícone, ênfase, link). Continua ligado ao controle: o nome acessível é o texto que ele renderiza. |
 | `hint` | `ReactNode` | — | Texto de apoio sob o campo; entra na descrição acessível do controle. |
-| `classNames` | `Partial<Record<"counter" \| "control" \| "label" \| "prefix" \| "hint" \| "box" \| "suffix" \| "error", string>>` | — | Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões) e as próprias do tipo (`selectFieldParts` e afins, com a chave do campo). Somam às do kit e às dos padrões; no conflito, vence a da config. |
+| `slotProps` | `SlotProps<FieldSlotProps>` | — | Props das subpeças do kit que o campo desenha (`FieldSlotProps`; no `autocomplete`, `AutocompleteFieldSlotProps`). Somam às do kit; no conflito, vence a da config. @example slotProps: { popover: { align: "start" } } |
+| `labelPlacement` | `Responsive<FieldLabelPlacement>` | — | Onde fica o rótulo: `top` (padrão) acima do controle; `hidden` só para o leitor de tela (a busca em pílula, o campo de uma barra), e o controle segue com o nome; `inline` ao lado do controle, na mesma linha (barra de filtros). A ajuda e o erro seguem embaixo. Por breakpoint (`{ base: "hidden", md: "inline" }`), resolvido por CSS no escopo em vigor (tela ou contêiner); o `data-label-placement` leva o valor do `base`. Padrão do app pela chave `Field` do `KitDefaults`. @example <SearchField label="Buscar músicas" labelPlacement="hidden" /> |
 | `placeholder` | `string` | — |  |
 | `hide` (aceita breakpoint) | `HideValue` | — | Quando esconder a peça, só por CSS (segura na pré-renderização): `true` sempre; um breakpoint (`"md"`, o mesmo que `{ md: true }`) dele para cima; `"mobile"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto por breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a peça fica com o display dela. Num cartão ou diálogo com `breakpointsOf="container"`, painel ou drawer, os breakpoints são os do contêiner (ver `breakpointsOf`); o `"mobile"` segue sempre a tela. Valor inválido gera `console.error` em dev e não esconde. É só visual: o campo escondido segue validando no formulário; para tirá-lo, não o renderize. |
 | `id` | `string` | — | `id` do controle; sem ele, um gerado (`useId`). |
@@ -281,7 +320,10 @@ Tipos do kit citados: [FieldOptionValue](https://geminexus.github.io/Reactify/ap
 | `readonly` | `boolean` | — |  |
 | `required` | `boolean` | — | Liga o `aria-required` e a marca do rótulo; não valida nada sozinho. |
 | `className` | `string` | — | Classes da raiz do campo. |
+| `width` | `Responsive<string>` | — | Largura do campo (rótulo, moldura, ajuda e erro): `"full"` (padrão, a linha toda), `"auto"` (o tamanho natural do controle, para uma fileira ou barra), um token de espaço (`"64"`, 64 × `--spacing`) ou um valor CSS (`"16rem"`, `"40%"`, `"var(--busca)"`). Por breakpoint (`{ base: "full", md: "auto" }`), no escopo em vigor (tela ou contêiner); abaixo do primeiro breakpoint dado, a linha toda. No `FormBuilder`, a largura é a do `colSpan`. @example <SelectField label="Ver como" labelPlacement="inline" width="auto" options={papeis} /> |
 | `ref` | `Ref<HTMLElement>` | — | Chega ao controle: o foco no primeiro erro (`Controller`) usa. |
+
+Repassa também as props nativas do elemento.
 
 #### Eventos
 
@@ -299,18 +341,21 @@ Sem slots: o conteúdo entra por children e pelas props.
 - `className`
   - `data-invalid`: Campo com erro à vista.
   - `data-disabled`: Campo desabilitado (`disabled`).
+  - `data-label-placement` (`"hidden" | "inline"`): O rótulo fora do lugar de sempre no `base` (`labelPlacement`); ausente no `top`.
 - `classNames.control`
-- `classNames.counter`
-- `classNames.label`
 - `classNames.prefix`
+- `classNames.counter`
+  - `data-over`: O texto passou do limite do `counter` (número).
+- `classNames.label`
 - `classNames.hint`
 - `classNames.box`
   - `data-disabled`: Campo desabilitado (`disabled`).
   - `data-readonly`: Campo somente leitura (`readonly`).
+  - `data-variant` (`"outlined" | "filled" | "tonal" | "solo" | "underlined"`): O estilo da moldura em vigor (`variant`, da config ou dos padrões).
 - `classNames.suffix`
 - `classNames.error`
 
-Tipos do kit citados: [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md).
+Tipos do kit citados: [FieldLabelPlacement](https://geminexus.github.io/Reactify/api/tipos/FieldLabelPlacement.md), [FieldSlotProps](https://geminexus.github.io/Reactify/api/tipos/FieldSlotProps.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md).
 
 ### SliderField
 
@@ -318,17 +363,19 @@ Tipos do kit citados: [HideValue](https://geminexus.github.io/Reactify/api/tipos
 
 | Nome | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
+| `classNames` | `Partial<Record<"prefix" \| "control" \| "track" \| "indicator" \| "thumb" \| "counter" \| "label" \| "hint" \| "box" \| "suffix" \| "error", string>>` | — | Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões) e as próprias do tipo (`selectFieldParts` e afins, com a chave do campo). Somam às do kit e às dos padrões; no conflito, vence a da config. |
 | `label` (obrigatória) | `ReactNode` | — | Rótulo do campo; aceita componente (ícone, ênfase, link). Continua ligado ao controle: o nome acessível é o texto que ele renderiza. |
 | `hint` | `ReactNode` | — | Texto de apoio sob o campo; entra na descrição acessível do controle. |
+| `step` | `number` | — | Quanto as setas (botões e teclado) andam; padrão 1. Param em `min` e `max`. |
 | `min` | `number` | — |  |
 | `max` | `number` | — |  |
-| `step` | `number` | — | Quanto as setas (botões e teclado) andam; padrão 1. Param em `min` e `max`. |
 | `marks` | `readonly { value: number; label?: ReactNode; }[]` | — | Marcas sob a régua, com rótulo opcional. Em telas estreitas, com mais de 3 rótulos, só o primeiro e o último aparecem. |
 | `snap` | `boolean` | — | Prende o valor às `marks` (teclado e ponteiro). Sem marcas, não faz nada. |
 | `range` | `boolean` | — | Dois polegares: o valor é um par `[de, até]`, com "Mínimo" e "Máximo" como nomes acessíveis. O schema do formulário valida o par (`de ≤ até`). |
 | `showValue` | `"always" \| "drag"` | — | Balão com o valor sobre o polegar. `drag` (padrão) mostra ao arrastar, passar o mouse e focar pelo teclado; `always` fica sempre à vista. |
 | `formatValue` | `(value: number) => string` | — | Texto do balão do valor (`30%`, `R$ 30`). Padrão: `formatCount`, do `locale`. |
-| `classNames` | `Partial<Record<"counter" \| "control" \| "track" \| "indicator" \| "thumb" \| "label" \| "prefix" \| "hint" \| "box" \| "suffix" \| "error", string>>` | — | Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões) e as próprias do tipo (`selectFieldParts` e afins, com a chave do campo). Somam às do kit e às dos padrões; no conflito, vence a da config. |
+| `slotProps` | `SlotProps<FieldSlotProps>` | — | Props das subpeças do kit que o campo desenha (`FieldSlotProps`; no `autocomplete`, `AutocompleteFieldSlotProps`). Somam às do kit; no conflito, vence a da config. @example slotProps: { popover: { align: "start" } } |
+| `labelPlacement` | `Responsive<FieldLabelPlacement>` | — | Onde fica o rótulo: `top` (padrão) acima do controle; `hidden` só para o leitor de tela (a busca em pílula, o campo de uma barra), e o controle segue com o nome; `inline` ao lado do controle, na mesma linha (barra de filtros). A ajuda e o erro seguem embaixo. Por breakpoint (`{ base: "hidden", md: "inline" }`), resolvido por CSS no escopo em vigor (tela ou contêiner); o `data-label-placement` leva o valor do `base`. Padrão do app pela chave `Field` do `KitDefaults`. @example <SearchField label="Buscar músicas" labelPlacement="hidden" /> |
 | `placeholder` | `string` | — |  |
 | `hide` (aceita breakpoint) | `HideValue` | — | Quando esconder a peça, só por CSS (segura na pré-renderização): `true` sempre; um breakpoint (`"md"`, o mesmo que `{ md: true }`) dele para cima; `"mobile"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto por breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a peça fica com o display dela. Num cartão ou diálogo com `breakpointsOf="container"`, painel ou drawer, os breakpoints são os do contêiner (ver `breakpointsOf`); o `"mobile"` segue sempre a tela. Valor inválido gera `console.error` em dev e não esconde. É só visual: o campo escondido segue validando no formulário; para tirá-lo, não o renderize. |
 | `id` | `string` | — | `id` do controle; sem ele, um gerado (`useId`). |
@@ -340,7 +387,10 @@ Tipos do kit citados: [HideValue](https://geminexus.github.io/Reactify/api/tipos
 | `readonly` | `boolean` | — |  |
 | `required` | `boolean` | — | Liga o `aria-required` e a marca do rótulo; não valida nada sozinho. |
 | `className` | `string` | — | Classes da raiz do campo. |
+| `width` | `Responsive<string>` | — | Largura do campo (rótulo, moldura, ajuda e erro): `"full"` (padrão, a linha toda), `"auto"` (o tamanho natural do controle, para uma fileira ou barra), um token de espaço (`"64"`, 64 × `--spacing`) ou um valor CSS (`"16rem"`, `"40%"`, `"var(--busca)"`). Por breakpoint (`{ base: "full", md: "auto" }`), no escopo em vigor (tela ou contêiner); abaixo do primeiro breakpoint dado, a linha toda. No `FormBuilder`, a largura é a do `colSpan`. @example <SelectField label="Ver como" labelPlacement="inline" width="auto" options={papeis} /> |
 | `ref` | `Ref<HTMLElement>` | — | Chega ao controle: o foco no primeiro erro (`Controller`) usa. |
+
+Repassa também as props nativas do elemento.
 
 #### Eventos
 
@@ -358,21 +408,24 @@ Sem slots: o conteúdo entra por children e pelas props.
 - `className`
   - `data-invalid`: Campo com erro à vista.
   - `data-disabled`: Campo desabilitado (`disabled`).
+  - `data-label-placement` (`"hidden" | "inline"`): O rótulo fora do lugar de sempre no `base` (`labelPlacement`); ausente no `top`.
 - `classNames.track`
 - `classNames.indicator`
 - `classNames.thumb`
-- `classNames.counter`
-- `classNames.control`
-- `classNames.label`
 - `classNames.prefix`
+- `classNames.control`
+- `classNames.counter`
+  - `data-over`: O texto passou do limite do `counter` (número).
+- `classNames.label`
 - `classNames.hint`
 - `classNames.box`
   - `data-disabled`: Campo desabilitado (`disabled`).
   - `data-readonly`: Campo somente leitura (`readonly`).
+  - `data-variant` (`"outlined" | "filled" | "tonal" | "solo" | "underlined"`): O estilo da moldura em vigor (`variant`, da config ou dos padrões).
 - `classNames.suffix`
 - `classNames.error`
 
-Tipos do kit citados: [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md).
+Tipos do kit citados: [FieldLabelPlacement](https://geminexus.github.io/Reactify/api/tipos/FieldLabelPlacement.md), [FieldSlotProps](https://geminexus.github.io/Reactify/api/tipos/FieldSlotProps.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md).
 
 ## Peças
 
@@ -829,12 +882,37 @@ export const products: FieldOption[] = [
 
 #### Várias escolhas e grupos
 
-Com `multiple`, o valor é a lista dos `value` e a lista segue aberta a cada escolha; o gatilho mostra dois rótulos e “+N”. A opção com `group` vai para o grupo dela; com `disabled`, aparece sem poder ser escolhida.
+Com `multiple`, o valor é a lista dos `value` e a lista segue aberta a cada escolha; o gatilho mostra dois rótulos e “+N”. A opção com `group` vai para o grupo dela: texto, ou `{ label, textValue }` para um cabeçalho com ícone (o `textValue` junta as opções e nomeia o grupo). Com `disabled`, a opção aparece sem poder ser escolhida.
 
 ```tsx title="produtos-do-kit.tsx"
-import { SelectField } from "@geminexus/reactify";
+import type { ReactNode } from "react";
+import { SelectField, type FieldOption } from "@geminexus/reactify";
+import { SprayCanIcon, WheatIcon } from "lucide-react";
 
 import { products } from "./pedidos";
+
+const groupIcons: Record<string, ReactNode> = {
+  Mercearia: <WheatIcon aria-hidden className="size-3.5" />,
+  Limpeza: <SprayCanIcon aria-hidden className="size-3.5" />,
+};
+
+// O cabeçalho do grupo em nó: o ícone à vista e o `textValue`, que junta as
+// opções e é o nome do grupo para o leitor de tela.
+const options: FieldOption[] = products.map((product) => {
+  const name = typeof product.group === "string" ? product.group : "";
+  return {
+    ...product,
+    group: {
+      label: (
+        <span className="inline-flex items-center gap-1.5">
+          {groupIcons[name]}
+          {name}
+        </span>
+      ),
+      textValue: name,
+    },
+  };
+});
 
 function KitProducts() {
   return (
@@ -843,7 +921,7 @@ function KitProducts() {
       label="Produtos do kit"
       multiple
       clearable
-      options={products}
+      options={options}
       defaultValue={["cafe-500", "acucar-1k", "detergente"]}
       hint="Sabão em pó está sem estoque."
     />
@@ -879,9 +957,48 @@ export const products: FieldOption[] = [
 ];
 ```
 
+#### Marcar todas
+
+No `CheckboxField` em grupo, `selectAll` põe a caixa mestre antes das opções: marca ou desmarca as que se escolhem, fica mista com parte marcada e mostra a contagem. `true` usa o texto do kit; um texto ou nó é o rótulo. O `onChange` recebe a lista com o tipo das `options`.
+
+```tsx title="permissoes.tsx"
+import { useState } from "react";
+import { CheckboxField } from "@geminexus/reactify";
+
+const orderPermissions = [
+  { value: "view", label: "Ver pedidos" },
+  { value: "create", label: "Criar pedidos" },
+  { value: "edit", label: "Editar pedidos" },
+  { value: "cancel", label: "Cancelar pedidos", description: "Devolve o estoque reservado." },
+  { value: "refund", label: "Estornar pagamento", disabled: "Só o financeiro estorna." },
+];
+
+// A caixa mestre marca as opções que se escolhem (o estorno, desabilitado,
+// fica como está), fica mista com parte marcada e mostra a contagem.
+function Permissions() {
+  // O tipo do valor sai das `options`: `string[]`, sem anotar o `onChange`.
+  const [granted, setGranted] = useState(["view", "create"]);
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-3">
+      <CheckboxField
+        label="Pedidos"
+        options={orderPermissions}
+        selectAll="Todas de pedidos"
+        value={granted}
+        onChange={setGranted}
+      />
+      <p className="m-0 text-meta text-muted-foreground">
+        O <code className="font-mono">onChange</code> recebeu{" "}
+        <code className="font-mono">{JSON.stringify(granted)}</code>
+      </p>
+    </div>
+  );
+}
+```
+
 #### Opção desenhada
 
-`renderItem(option, { selected, active })` desenha cada opção da lista: aqui, um `ListItem` com o ícone do canal e a descrição; `selected` marca a escolhida. O papel de opção, o teclado e a escolha continuam do campo.
+`renderItem(option, { selected, active, disabled })` desenha cada opção da lista: aqui, um `ListItem` com o ícone do canal e a descrição; `selected` marca a escolhida. O papel de opção, o teclado e a escolha continuam do campo. Vale no `AutocompleteField`, no `SelectField`, no `RadioField` e no `CheckboxField` (nos dois últimos, o texto ao lado do controle).
 
 ```tsx title="canais-de-venda.tsx"
 import type { ReactNode } from "react";
@@ -923,6 +1040,61 @@ function SalesChannels() {
         />
       )}
     />
+  );
+}
+```
+
+#### Objeto da API e motivo da opção
+
+Com `optionLabel` e `optionValue`, o objeto da API vai em `option.item`, e o `renderItem` chega aos dados dele. A opção com `disabled` em texto mostra o motivo, legível, sob o rótulo. O `label` da opção aceita nó (ícone, selo): dê o `textValue`, que vira o nome acessível e o texto do gatilho e da busca.
+
+```tsx title="fornecedor.tsx"
+import { ListItem, RadioField, SelectField } from "@geminexus/reactify";
+import { TruckIcon } from "lucide-react";
+
+interface Supplier {
+  id: number;
+  nome: string;
+  cidade: string;
+  prazo: number;
+}
+
+const suppliers: Supplier[] = [
+  { id: 11, nome: "Embalagens Serra Azul", cidade: "Contagem", prazo: 2 },
+  { id: 12, nome: "Papelaria Central", cidade: "Belo Horizonte", prazo: 1 },
+  { id: 13, nome: "Distribuidora Vale Verde", cidade: "Betim", prazo: 4 },
+];
+
+// `option.item` é o fornecedor da API: o `renderItem` chega à cidade e ao prazo.
+function SupplierPicker() {
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-6">
+      <SelectField
+        label="Fornecedor"
+        options={suppliers}
+        optionLabel="nome"
+        optionValue="id"
+        defaultValue={12}
+        renderItem={(option, { selected }) => (
+          <ListItem
+            density="compact"
+            icon={<TruckIcon aria-hidden />}
+            title={option.label}
+            description={`${option.item?.cidade} · entrega em ${option.item?.prazo} dia(s)`}
+            selected={selected}
+          />
+        )}
+      />
+      <RadioField
+        label="Frete"
+        defaultValue="normal"
+        options={[
+          { value: "normal", label: "Normal", description: "Até 5 dias úteis" },
+          { value: "expressa", label: "Expressa", description: "No dia seguinte" },
+          { value: "agendada", label: "Agendada", disabled: "Só para pedidos acima de R$ 500" },
+        ]}
+      />
+    </div>
   );
 }
 ```
@@ -1277,6 +1449,7 @@ export const products: FieldOption[] = [
 | `Enter` | Escolhe a opção em destaque e fecha a lista. |
 | `Espaço` | Marca a caixa ou vira a chave. |
 | `Esc` | Fecha a lista sem trocar o valor. |
+| `Tab` | No `AutocompleteField` com `popupHeader` ou `popupFooter`, vai do campo às ações do painel aberto; Shift+Tab na primeira volta ao campo. |
 | `←` `→` | Na faixa, move o polegar um passo. |
 
 - Cada campo liga o rótulo, a ajuda e o erro ao controle; o erro entra na descrição acessível.

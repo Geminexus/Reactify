@@ -19,7 +19,7 @@
       "name": "actionsPlacement",
       "type": "\"title\" | \"below\"",
       "default": "\"title\"",
-      "description": "Onde ficam as ações: ao lado do título ou abaixo da descrição, à direita.",
+      "description": "Onde ficam as ações: ao lado do título ou abaixo da descrição, à direita.\nAo lado do título (a partir de `sm`), a barra não recolhe pela largura\n(`overflowBelow: false`, que o `slotProps.actionBar` troca): a caixa dela\nmede o conteúdo. Esse `false` vem na instância da barra e vence o\n`KitDefaults.ActionBar.overflowBelow`; para mudá-lo, use o\n`slotProps.actionBar` (ou `KitDefaults.Page.slotProps`). No celular, ela\nocupa a linha e recolhe como sempre.",
       "required": false
     },
     {
@@ -36,6 +36,14 @@
       "required": false
     },
     {
+      "name": "divider",
+      "type": "PageDivider",
+      "resolvedType": "\"none\" | \"line\"",
+      "default": "\"line\"",
+      "description": "O fio sob o cabeçalho `plain`: `line` (padrão) ou `none`, quando o espaço\njá separa o cabeçalho do conteúdo. O `surface` tem a borda do cartão e não\nlê esta prop. Aceita padrão pelo `KitDefaults` (chave `Page`).\n@example <KitDefaults value={{ Page: { divider: \"none\" } }}>…</KitDefaults>",
+      "required": false
+    },
+    {
       "name": "header",
       "type": "\"plain\" | \"surface\"",
       "description": "@deprecated use `headerVariant`.",
@@ -46,28 +54,34 @@
       "type": "ContainerWidth",
       "resolvedType": "\"full\" | \"contained\" | \"narrow\"",
       "default": "\"full\"",
-      "description": "Largura do conteúdo: toda, até `max-w-6xl` ou até `max-w-3xl`, centrado.\nO limite vale para o conteúdo; as calhas da Page (`px-4 md:px-8`) ficam\nfora dele: a Page inteira fica até 64px mais larga que o limite no desktop.",
+      "description": "Largura do conteúdo: toda, até `max-w-6xl` ou até `max-w-3xl`, centrado.\nO limite vale para o conteúdo; as calhas da Page (`--page-gutter`: 16px, 32px a partir de `md`) ficam\nfora dele: a Page inteira fica até 64px mais larga que o limite no desktop.",
       "required": false
     },
     {
       "name": "stickyHeader",
       "type": "boolean",
       "default": "false",
-      "description": "Cabeçalho preso ao topo do contêiner que rola (o `main` do `AppShell`).\nNo `headerVariant=\"plain\"`, o fundo preso sangra até as calhas (os mesmos\n`px-4 md:px-8` da `Page`: um `className` que mude esse `px` muda também\no `classNames.header`) e tem respiro no topo. Com a `saveBar` em\n`placement=\"top\"`, a barra fica por cima do cabeçalho.",
+      "description": "Cabeçalho preso ao topo do contêiner que rola (o `main` do `AppShell`).\nNo `headerVariant=\"plain\"`, o fundo preso sangra até as calhas (`--page-gutter`, as mesmas\nda `Page`): um `className` que mude o `px` muda também\no `classNames.header`) e tem respiro no topo. Com a `saveBar` em\n`placement=\"top\"`, a barra fica por cima do cabeçalho.",
       "required": false
     },
     {
       "name": "classNames",
       "type": "ClassNames<PagePart>",
-      "resolvedType": "{ header?: string | undefined; meta?: string | undefined; title?: string | undefined; content?: string | undefined; actions?: string | undefined; description?: string | undefined; icon?: string | undefined; breadcrumbs?: string | undefined; alerts?: string | undefined; tabs?: string | undefined; }",
+      "resolvedType": "{ title?: string | undefined; content?: string | undefined; header?: string | undefined; meta?: string | undefined; actions?: string | undefined; description?: string | undefined; icon?: string | undefined; tabs?: string | undefined; breadcrumbs?: string | undefined; alerts?: string | undefined; }",
       "description": "Classes por parte (`pageParts`); somam às do kit.",
       "required": false
     },
     {
       "name": "slots",
-      "type": "Slots<{ title: { title: ReactNode; }; description: { description: ReactNode; }; actions: { renderActions: () => ReactNode; }; }>",
-      "resolvedType": "{ title?: Slot<{ title: ReactNode; }>; description?: Slot<{ description: ReactNode; }>; actions?: Slot<{ renderActions: () => ReactNode; }>; }",
-      "description": "Conteúdo das partes: `title` e `description` recebem o texto e o padrão\n(`renderDefault`); `actions` recebe `renderActions`.",
+      "type": "Slots<{ title: { title: ReactNode; }; description: { description: ReactNode; }; actions: { renderActions: () => ReactNode; }; header: PageHeaderSlotVars; }>",
+      "resolvedType": "{ title?: Slot<{ title: ReactNode; }>; description?: Slot<{ description: ReactNode; }>; actions?: Slot<{ renderActions: () => ReactNode; }>; header?: Slot<PageHeaderSlotVars>; }",
+      "description": "Conteúdo das partes: `title` e `description` recebem o texto e o padrão\n(`renderDefault`); `actions` recebe `renderActions`. `header` troca o\nconteúdo do cabeçalho inteiro (`PageHeaderSlotVars`) e o kit mantém o\n`<header>` em volta: preso com `stickyHeader`, a altura em\n`--page-header-height`, o lugar da `saveBar`, a sangria até as calhas e\na aparência do `headerVariant` (troque-a por `classNames.header`). Vale\nmesmo sem `title`: um nó ou uma função montam o cabeçalho (a função que\ndevolve `null` deixa o `<header>` vazio, com o fio); `null` ou `false`\nnão montam nada. Os slots `title`, `description` e `actions` seguem\nvalendo dentro do `renderDefault`.\n@example slots={{ header: ({ title, renderActions, stuck }) => (\n  <div className=\"flex items-center gap-3\">\n    <h1 className={stuck ? \"text-ui\" : \"text-heading\"}>{title}</h1>\n    {renderActions()}\n  </div>\n) }}",
+      "required": false
+    },
+    {
+      "name": "slotProps",
+      "type": "SlotProps<PageSlotProps>",
+      "description": "Props das subpeças do kit (`PageSlotProps`): `actionBar`, a barra de\nações do cabeçalho. Aceita padrão pelo `KitDefaults` (chave `Page`); a\ninstância vence.\n@example <Page title=\"Pedidos\" actions={actions} slotProps={{ actionBar: { overflowBelow: false } }} />",
       "required": false
     },
     {
@@ -83,6 +97,13 @@
       "required": false
     },
     {
+      "name": "headingLevel",
+      "type": "HeadingLevel",
+      "resolvedType": "1 | 2 | 3 | 4 | 5 | 6",
+      "description": "Nível do título (`h1`…`h6`). Sem ele, `h1`; passe outro quando a página\nvive dentro de um painel ou de um detalhe, abaixo de outro título. O `h1`\nusa o papel `display` (o cartaz da tela, acima do `h2` das seções; o\ntamanho sai do token `--text-display`); os outros níveis, o `heading`.",
+      "required": false
+    },
+    {
       "name": "icon",
       "type": "ReactNode",
       "description": "Ícone numa placa à esquerda do título. Decorativo.",
@@ -91,14 +112,12 @@
     {
       "name": "actions",
       "type": "ReadonlyArray<ActionConfig>",
-      "resolvedType": "readonly ActionConfig[]",
       "description": "Ações da página, na `ActionBar` do cabeçalho.",
       "required": false
     },
     {
       "name": "primaryAction",
       "type": "ActionConfig",
-      "resolvedType": "ActionBase & ({ onSelect: () => void; href?: undefined; } | { href: string; onSelect?: (() => void) | undefined; confirm?: undefined; })",
       "description": "A ação principal da página, sempre à vista no fim da barra.",
       "required": false
     },
@@ -148,12 +167,14 @@
   "slots": [
     "title",
     "description",
-    "actions"
+    "actions",
+    "header"
   ],
   "slotTypes": {
     "title": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ title: ReactNode; }>",
     "description": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ description: ReactNode; }>",
-    "actions": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | (SlotRender<{ renderActions: () => ReactNode; }>)"
+    "actions": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | (SlotRender<{ renderActions: () => ReactNode; }>)",
+    "header": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<PageHeaderSlotVars>"
   },
   "parts": [
     "header",
@@ -167,7 +188,32 @@
     "tabs",
     "content"
   ],
-  "states": [],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-width",
+      "values": [
+        "full",
+        "contained",
+        "narrow"
+      ],
+      "when": "A largura do conteúdo (`width`)."
+    },
+    {
+      "part": "header",
+      "attr": "data-header-variant",
+      "values": [
+        "plain",
+        "surface"
+      ],
+      "when": "A aparência do cabeçalho (`headerVariant`)."
+    },
+    {
+      "part": "header",
+      "attr": "data-stuck",
+      "when": "Com `stickyHeader`, o cabeçalho está preso no topo agora (o conteúdo rolou por baixo dele)."
+    }
+  ],
   "inherits": [
     "react"
   ],
@@ -175,10 +221,15 @@
     "ActionConfig",
     "ClassNames",
     "ContainerWidth",
+    "HeadingLevel",
     "HideValue",
     "PageAlert",
+    "PageDivider",
+    "PageHeaderSlotVars",
     "PagePart",
     "PageSaveBarProps",
+    "PageSlotProps",
+    "SlotProps",
     "SlotRender",
     "Slots",
     "TabsProps"

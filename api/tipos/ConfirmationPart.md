@@ -22,6 +22,6 @@ type ConfirmationPart =
 
 ## Citado pelos tipos
 
-[ConfirmationProps](https://geminexus.github.io/Reactify/api/tipos/ConfirmationProps.md), [ConfirmationSlots](https://geminexus.github.io/Reactify/api/tipos/ConfirmationSlots.md)
+[ConfirmationOwnProps](https://geminexus.github.io/Reactify/api/tipos/ConfirmationOwnProps.md), [ConfirmationSlots](https://geminexus.github.io/Reactify/api/tipos/ConfirmationSlots.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/ConfirmationPart.json](https://geminexus.github.io/Reactify/api/types/ConfirmationPart.json).

@@ -1,0 +1,19 @@
+{
+  "id": "TruncatedTextProps",
+  "name": "TruncatedTextProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "interface TruncatedTextProps\n  extends Omit<ComponentProps<\"span\">, \"children\">, KitCommonProps {\n  /**\n   * O texto inteiro: é o que aparece no tooltip e, sem `children`, o que se\n   * desenha e se mede.\n   */\n  text: string;\n  /**\n   * Conteúdo desenhado no lugar do texto (o termo da busca em destaque, um\n   * trecho em negrito). É ele que o leitor de tela lê (o elemento não tem nome\n   * próprio), e o `text` segue no tooltip e na medida: precisa dizer o mesmo\n   * que `text`, só com formatação (como `<mark>`). Trocar `children` exige\n   * trocar `text` junto.\n   */\n  children?: ReactNode;\n  /**\n   * Quantas linhas mostrar antes de cortar com reticências. Padrão `1`; com\n   * mais, o texto quebra e o corte é na altura (descrição num cartão).\n   */\n  lines?: number;\n  /** Classes extras no elemento que trunca (largura máxima, tipografia). */\n  className?: string;\n  /**\n   * Elemento a desenhar no lugar do `<span>` (um link, o título de uma peça):\n   * ele é que trunca, recebe o foco quando cortado e abre o tooltip.\n   */\n  render?: ReactElement;\n  /** Classes por parte (`truncatedTextParts`): `tooltip`, o balão com o texto inteiro. */\n  classNames?: ClassNames<TruncatedTextPart>;\n  /**\n   * Props da subpeça `tooltip` (`TruncatedTextSlotProps`), somadas às do\n   * texto: o alinhamento do balão e a classe dele.\n   *\n   * @example\n   * <TruncatedText text={nome} slotProps={{ tooltip: { align: \"start\" } }} />\n   */\n  slotProps?: SlotProps<TruncatedTextSlotProps>;\n}",
+  "types": [
+    "ClassNames",
+    "KitCommonProps",
+    "SlotProps",
+    "TruncatedTextPart",
+    "TruncatedTextSlotProps"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "DataTableSlotProps"
+  ]
+}

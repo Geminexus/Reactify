@@ -4,7 +4,7 @@
   "kind": "type",
   "import": "@geminexus/reactify",
   "description": "",
-  "definition": "type FormBuilderPart =\n  | \"section\"\n  | \"error\"\n  | \"actions\"\n  | \"submit\"\n  | \"repeatItem\"\n  | \"repeatItemTitle\"\n  | \"repeatAdd\";",
+  "definition": "type FormBuilderPart =\n  | \"section\"\n  | \"grid\"\n  | \"error\"\n  | \"loading\"\n  | \"sectionToggle\"\n  | \"actions\"\n  | \"submit\"\n  | \"repeatItem\"\n  | \"repeatItemTitle\"\n  | \"repeatAdd\";",
   "types": [],
   "usedIn": [
     {

@@ -8,12 +8,13 @@ import type { CommandPalettePart } from "@geminexus/reactify";
 
 ```ts
 type CommandPalettePart =
+  | "group"
   | "empty"
   | "input"
-  | "close"
-  | "group"
   | "list"
+  | "close"
   | "item"
+  | "groupHeading"
   | "shortcut";
 ```
 

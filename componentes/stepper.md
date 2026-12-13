@@ -25,8 +25,9 @@ import { Stepper } from "@geminexus/reactify";
 | `label` | `string` | — | Nome acessível da lista de etapas. |
 | `layout` (aceita breakpoint) | `Responsive<StepperLayout>` | `"horizontal"` | `horizontal` (padrão): em linha, com bolinha, título e seta entre as etapas; quando elas não cabem na largura da peça, vira o desenho do `compact` (no servidor e antes da medida, vale o `horizontal`). `compact`: etapas lado a lado com um fio no topo, para espaço apertado; sem espaço, a faixa rola na horizontal, com a ponta esmaecida, e a etapa atual fica à vista. `vertical`: coluna com a linha de ligação entre as bolinhas, o único que empilha. O desenho em vigor sai em `data-layout`. Aceita valor por breakpoint (`{ base: "compact", lg: "vertical" }`), pela tela ou pelo contêiner em volta (cartão, painel). Resolvido por JS, porque troca a estrutura da lista: no servidor vale o da `base`, e a troca acontece na hidratação. |
 | `className` | `string` | — | Classes da raiz (margem, padding, largura); a rolagem fica num contêiner interno. |
-| `classNames` | `ClassNames<StepperPart>` | — | Classes por parte (`stepperParts`): `step` (cada `li`), `indicator` (a bolinha com o número, o ícone, o ✓ ou o perigo), `label` (o título), `description` (a descrição) e `connector` (o fio entre etapas, incluindo o do topo no `compact`). O fio é cheio até a etapa atual, qualquer que seja o estado das etapas antes dela (também depois de uma com erro): a seta do `horizontal`, o fio do topo do `compact` e a linha do `vertical` recebem a mesma classe. No assistente, `panel` é a região do painel e `actions`, a linha de botões. |
-| `slots` | `StepperSlots` | — | Conteúdo por parte: `indicator` troca o que vai dentro da bolinha (o kit mantém a bolinha) e `content` cobre o bloco de texto inteiro (título, descrição, "Opcional" e `content`; o estado lido pelo leitor de tela fica fora dele, com o kit); em função, recebe `{ index, status, step }` e `renderDefault`. |
+| `classNames` | `ClassNames<StepperPart>` | — | Classes por parte (`stepperParts`): `step` (cada `li`), `indicator` (a bolinha com o número, o ícone, o ✓ ou o perigo), `label` (o título), `description` (a descrição) e `connector` (o fio entre etapas, incluindo o do topo no `compact`), `head` (a área da etapa, que é o botão quando ela é clicável), `optional` (o "Opcional") e `content` (o `StepConfig.content`). O fio é cheio até a etapa atual, qualquer que seja o estado das etapas antes dela (também depois de uma com erro): a seta do `horizontal`, o fio do topo do `compact` e a linha do `vertical` recebem a mesma classe. No assistente, `header` é o cabeçalho com a lista de etapas, `panel` é a região do painel e `actions`, a linha de botões. A etapa `disabled` com motivo leva `aria-disabled="true"`: é o gancho de estilo dela. |
+| `slots` | `StepperSlots` | — | Conteúdo por parte: `indicator` troca o que vai dentro da bolinha (o kit mantém a bolinha), `content` cobre o bloco de texto inteiro (título, descrição, "Opcional" e `content`; o estado lido pelo leitor de tela fica fora dele, com o kit) e `step` cobre a etapa inteira (bolinha, textos e o botão da etapa clicável); o `li`, o fio e o `aria-current` ficam com o kit. Recebe também `onSelect` (o clique do kit, `undefined` se a etapa não é clicável). Chamando o `renderDefault`, o painel do assistente segue nomeado pelo título; sem chamá-lo, é nomeado pelo texto que o app desenha. Em função, recebe `{ index, status, step }` e `renderDefault`. |
+| `slotProps` | `SlotProps<StepperSlotProps>` | — | Props das subpeças do kit (`StepperSlotProps`): `tooltip`, a dica do motivo da etapa `disabled` com texto, e `back`, `next` e `finish`, os botões do assistente. @example slotProps={{ tooltip: { side: "bottom" } }} |
 | `hide` (aceita breakpoint) | `HideValue` | — | Quando esconder a peça, só por CSS (segura na pré-renderização): `true` sempre; um breakpoint (`"md"`, o mesmo que `{ md: true }`) dele para cima; `"mobile"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto por breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a peça fica com o display dela. Num cartão ou diálogo com `breakpointsOf="container"`, painel ou drawer, os breakpoints são os do contêiner (ver `breakpointsOf`); o `"mobile"` segue sempre a tela. Valor inválido gera `console.error` em dev e não esconde. É só visual: o campo escondido segue validando no formulário; para tirá-lo, não o renderize. |
 
 Repassa também as props nativas do elemento.
@@ -42,6 +43,7 @@ Repassa também as props nativas do elemento.
 
 - `slots.indicator`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode> \| SlotRender<StepSlotVars>`
 - `slots.content`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode> \| SlotRender<StepSlotVars>`
+- `slots.step`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode> \| SlotRender<StepItemSlotVars>`
 
 ### Partes
 
@@ -54,10 +56,14 @@ Repassa também as props nativas do elemento.
 - `classNames.label`
 - `classNames.description`
 - `classNames.connector`
+- `classNames.head`
+- `classNames.optional`
+- `classNames.content`
+- `classNames.header`
 - `classNames.panel`
 - `classNames.actions`
 
-Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [SlotRender](https://geminexus.github.io/Reactify/api/tipos/SlotRender.md), [StepConfig](https://geminexus.github.io/Reactify/api/tipos/StepConfig.md), [StepSlotVars](https://geminexus.github.io/Reactify/api/tipos/StepSlotVars.md), [StepperLayout](https://geminexus.github.io/Reactify/api/tipos/StepperLayout.md), [StepperPart](https://geminexus.github.io/Reactify/api/tipos/StepperPart.md), [StepperSlots](https://geminexus.github.io/Reactify/api/tipos/StepperSlots.md).
+Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md), [SlotRender](https://geminexus.github.io/Reactify/api/tipos/SlotRender.md), [StepConfig](https://geminexus.github.io/Reactify/api/tipos/StepConfig.md), [StepItemSlotVars](https://geminexus.github.io/Reactify/api/tipos/StepItemSlotVars.md), [StepSlotVars](https://geminexus.github.io/Reactify/api/tipos/StepSlotVars.md), [StepperLayout](https://geminexus.github.io/Reactify/api/tipos/StepperLayout.md), [StepperPart](https://geminexus.github.io/Reactify/api/tipos/StepperPart.md), [StepperSlotProps](https://geminexus.github.io/Reactify/api/tipos/StepperSlotProps.md), [StepperSlots](https://geminexus.github.io/Reactify/api/tipos/StepperSlots.md).
 
 ## Anatomia
 
@@ -67,6 +73,10 @@ Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipo
 - `classNames.label`: Título
 - `classNames.description`: Descrição
 - `classNames.connector`: Fio entre etapas
+- `classNames.head`
+- `classNames.optional`
+- `classNames.content`
+- `classNames.header`
 - `classNames.panel`: Painel do assistente
 - `classNames.actions`: Ações do assistente
 
@@ -168,7 +178,7 @@ export const orderSteps: StepConfig[] = [
 
 #### Erro, indisponível e opcional
 
-`error` troca a bolinha pelo ícone de perigo; `disabled` deixa a bolinha tracejada e o título riscado (não depende só da cor), e a etapa não é clicável nem pode ser a atual; `optional` escreve Opcional sob o título. O fio fica cheio até a etapa atual.
+`error` troca a bolinha pelo ícone de perigo; `disabled` deixa a bolinha tracejada e o título riscado (não depende só da cor), e a etapa não pode ser a atual nem trocar no clique; com um texto no lugar de `true`, o motivo, a etapa clicável segue focável, mostra o motivo numa dica e é lida como 'Indisponível: <motivo>' (a dica aceita `slotProps.tooltip`; com `clickable` `visited`, a desabilitada anterior à atual também vira botão inerte); `optional` escreve Opcional sob o título. O fio fica cheio até a etapa atual.
 
 ```tsx title="estados.tsx"
 import { Stepper } from "@geminexus/reactify";
@@ -576,7 +586,7 @@ export function ShippingPanel({
 
 #### Bolinha
 
-O slot `indicator` troca o que vai dentro da bolinha e recebe `{ index, status, step }` e o padrão; o kit mantém a bolinha. O slot `content` cobre o bloco de texto inteiro da etapa.
+O slot `indicator` troca o que vai dentro da bolinha e recebe `{ index, status, step }` e o padrão; o kit mantém a bolinha. O slot `content` cobre o bloco de texto inteiro da etapa, e o `step`, a etapa inteira (com `onSelect` quando ela é clicável; `renderDefault` mantém o nome do painel). Os botões do assistente aceitam `slotProps.back`, `next` e `finish` (só o Concluir).
 
 ```tsx title="indicador.tsx"
 import { Stepper } from "@geminexus/reactify";

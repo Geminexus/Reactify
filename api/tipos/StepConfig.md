@@ -15,8 +15,16 @@ interface StepConfig {
   icon?: ReactNode;
   /** A etapa tem um problema a resolver; a bolinha vira o ícone de perigo. */
   error?: boolean;
-  /** A etapa não está disponível: não é clicável e não pode ser a atual. */
-  disabled?: boolean;
+  /**
+   * A etapa não está disponível: não pode ser a atual nem trocar no clique.
+   * `true` a tira do alcance (botão nativo desabilitado, quando clicável); um
+   * texto é o motivo: a etapa clicável segue focável, mostra o motivo numa
+   * dica (mouse, foco e toque), é lida com "Indisponível: <motivo>" e o clique
+   * não troca nada. Com `clickable="visited"` (ou `true`), a etapa `disabled`
+   * anterior à atual também vira botão, sempre inerte: com motivo, segue a
+   * regra acima; com `true`, é o botão nativo desabilitado.
+   */
+  disabled?: boolean | string;
   /** Mostra "Opcional" sob o título; não é um estado, convive com os demais. */
   optional?: boolean;
   /**
@@ -51,6 +59,6 @@ Tipos do kit citados: [StepperControls](https://geminexus.github.io/Reactify/api
 
 ## Citado pelos tipos
 
-[StepSlotVars](https://geminexus.github.io/Reactify/api/tipos/StepSlotVars.md)
+[StepSlotVars](https://geminexus.github.io/Reactify/api/tipos/StepSlotVars.md), [StepperProps](https://geminexus.github.io/Reactify/api/tipos/StepperProps.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/StepConfig.json](https://geminexus.github.io/Reactify/api/types/StepConfig.json).

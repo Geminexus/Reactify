@@ -26,6 +26,12 @@
       ]
     },
     {
+      "path": "Avatar",
+      "members": [
+        "rounded"
+      ]
+    },
+    {
       "path": "Button",
       "members": [
         "rounded"
@@ -50,6 +56,24 @@
       ]
     },
     {
+      "path": "Drawer",
+      "members": [
+        "itemRounded"
+      ]
+    },
+    {
+      "path": "Image",
+      "members": [
+        "rounded"
+      ]
+    },
+    {
+      "path": "NavList",
+      "members": [
+        "itemRounded"
+      ]
+    },
+    {
       "path": "NumberField",
       "members": [
         "rounded"
@@ -69,6 +93,12 @@
     },
     {
       "path": "primitives/AlertDialogAction",
+      "members": [
+        "rounded"
+      ]
+    },
+    {
+      "path": "SearchField",
       "members": [
         "rounded"
       ]
@@ -99,7 +129,10 @@
     }
   ],
   "usedByTypes": [
+    "ActionMenuProps",
     "AlertProps",
-    "FieldBoxStyle"
+    "ButtonOwnProps",
+    "FieldBoxStyle",
+    "PaginationProps"
   ]
 }

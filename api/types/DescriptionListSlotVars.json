@@ -1,0 +1,22 @@
+{
+  "id": "DescriptionListSlotVars",
+  "name": "DescriptionListSlotVars",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Variáveis dos slots `label` e `value` da DescriptionList.",
+  "definition": "interface DescriptionListSlotVars {\n  /** O par desenhado. */\n  item: DescriptionListItem;\n  /** A posição do par na lista, a partir de 0. */\n  index: number;\n}",
+  "types": [
+    "DescriptionListItem"
+  ],
+  "usedIn": [
+    {
+      "path": "DescriptionList",
+      "members": [
+        "slots",
+        "slots.label",
+        "slots.value"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

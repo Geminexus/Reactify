@@ -24,6 +24,6 @@ Tipos do kit citados: [StepConfig](https://geminexus.github.io/Reactify/api/tipo
 
 ## Citado pelos tipos
 
-[StepperSlots](https://geminexus.github.io/Reactify/api/tipos/StepperSlots.md)
+[StepItemSlotVars](https://geminexus.github.io/Reactify/api/tipos/StepItemSlotVars.md), [StepperSlots](https://geminexus.github.io/Reactify/api/tipos/StepperSlots.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/StepSlotVars.json](https://geminexus.github.io/Reactify/api/types/StepSlotVars.json).

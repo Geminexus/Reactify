@@ -18,6 +18,8 @@ import { ActionBar } from "@geminexus/reactify";
 | `primaryAction` | `ActionConfig` | — | A ação principal da área; sempre à vista, no fim da barra (recolhida, logo antes de "Mais ações"). |
 | `actions` | `ReadonlyArray<ActionConfig>` | `[]` | As demais ações, na ordem em que aparecem. Padrão: nenhuma. |
 | `overflowBelow` | `number \| false` | — | Largura, em px, que sobra para as ações (a barra menos o início) abaixo da qual só a primária e as ações `overflow: "never"` ficam à vista e as demais vão para "Mais ações". Acima dela, a barra recolhe ação por ação o que não cabe, pela `priority` de cada uma (sem ela, de trás para frente). A barra ocupa a largura do contêiner, então recolhe igual num painel estreito, num diálogo ou no celular. Padrão: 360. `false` nunca recolhe pela largura (as `always` e as destrutivas seguem no menu). A barra mede a própria largura; num contêiner do tamanho do conteúdo (ações num cabeçalho em linha), passe `false`. No `headerActions` do `Card`, o `false` já vem por padrão. |
+| `itemProps` | `ActionItemPropsFn` | — | Props do elemento de cada ação (`ActionItemPropsFn`): o botão à vista, a primária e o item de "Mais ações". O kit vence no estado; classes somam; o clique do kit (o `onSelect`, a confirmação) roda antes do seu. @example itemProps={(action) => ({ "data-testid": `acao-${action.id}` })} |
+| `slotProps` | `SlotProps<ActionBarSlotProps>` | — | Props das subpeças do kit (`ActionBarSlotProps`): `primaryButton`, `button` e `overflowMenu`. Aceita padrão pelo `KitDefaults` (chave `ActionBar`); a instância vence. @example <ActionBar primaryAction={send} slotProps={{ primaryButton: { variant: "tonal" } }} /> |
 | `hide` (aceita breakpoint) | `HideValue` | — | Quando esconder a peça, só por CSS (segura na pré-renderização): `true` sempre; um breakpoint (`"md"`, o mesmo que `{ md: true }`) dele para cima; `"mobile"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto por breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a peça fica com o display dela. Num cartão ou diálogo com `breakpointsOf="container"`, painel ou drawer, os breakpoints são os do contêiner (ver `breakpointsOf`); o `"mobile"` segue sempre a tela. Valor inválido gera `console.error` em dev e não esconde. É só visual: o campo escondido segue validando no formulário; para tirá-lo, não o renderize. |
 
 Repassa também as props nativas do elemento.
@@ -33,12 +35,13 @@ Sem slots: o conteúdo entra por children e pelas props.
 ### Partes
 
 - `className`
+  - `data-variant` (`"plain" | "bar"`): A superfície em vigor (`variant`).
   - `data-overflow` (`"none" | "partial" | "collapsed"`): `none`: toda ação `auto` à vista (também no servidor e antes de medir); `partial`: parte delas foi para “Mais ações” por falta de largura; `collapsed`: abaixo de `overflowBelow`, só a primária e as `never` à vista.
 - `classNames.start`
 - `classNames.action`
 - `classNames.primary`
 
-Tipos do kit citados: [ActionBarPart](https://geminexus.github.io/Reactify/api/tipos/ActionBarPart.md), [ActionBarVariant](https://geminexus.github.io/Reactify/api/tipos/ActionBarVariant.md), [ActionConfig](https://geminexus.github.io/Reactify/api/tipos/ActionConfig.md), [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md).
+Tipos do kit citados: [ActionBarPart](https://geminexus.github.io/Reactify/api/tipos/ActionBarPart.md), [ActionBarSlotProps](https://geminexus.github.io/Reactify/api/tipos/ActionBarSlotProps.md), [ActionBarVariant](https://geminexus.github.io/Reactify/api/tipos/ActionBarVariant.md), [ActionConfig](https://geminexus.github.io/Reactify/api/tipos/ActionConfig.md), [ActionItemPropsFn](https://geminexus.github.io/Reactify/api/tipos/ActionItemPropsFn.md), [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md).
 
 ## Anatomia
 
@@ -307,7 +310,7 @@ export const acoesDoPedido: ActionConfig[] = [
 
 #### Motivo e carregando
 
-Toda ação é uma `ActionConfig`: com texto em `disabled`, a primária diz por que está bloqueada; com `loading`, fica desabilitada com o indicador. Num contêiner do tamanho do conteúdo, `overflowBelow={false}` desliga o recolher.
+Toda ação é uma `ActionConfig`: com texto em `disabled`, a primária diz por que está bloqueada; com `loading`, fica desabilitada com o indicador. Num contêiner do tamanho do conteúdo, `overflowBelow={false}` desliga o recolher. `slotProps` troca o estilo dos botões (`primaryButton`, `button`) e do “Mais ações” (`overflowMenu`); `itemProps` põe eventos e `data-*` no elemento de cada ação.
 
 ```tsx title="primaria-com-estado.tsx"
 import { ActionBar, toast } from "@geminexus/reactify";
@@ -359,6 +362,82 @@ function EmitirNotas() {
         Pedido PED-1042
       </ActionBar>
     </div>
+  );
+}
+```
+
+#### Abrir um diálogo
+
+Com `dialog` (as props do `Dialog`), a ação abre o diálogo do kit, sem `open` nem `useState` de aberto no app. O diálogo fica na barra: lê as props atuais da ação (o `loading` do envio) e o contexto do app. O corpo e as `actions` em função recebem `{ close }`. Crie um cliente.
+
+```tsx title="novo-cliente-no-dialogo.tsx"
+import { ActionBar, Button, TextField, toast } from "@geminexus/reactify";
+import { PlusIcon, UploadIcon } from "lucide-react";
+import { useState } from "react";
+
+function NovoClienteNoDialogo() {
+  const [salvando, setSalvando] = useState(false);
+  return (
+    <ActionBar
+      primaryAction={{
+        id: "novo",
+        label: "Novo cliente",
+        icon: <PlusIcon aria-hidden />,
+        // A ação abre o diálogo do kit: sem `open` nem `useState` de aberto no app.
+        // As props seguem o estado do app depois de aberto (o `loading` do envio).
+        dialog: {
+          title: "Novo cliente",
+          description: "O cliente entra na carteira da loja Centro.",
+          loading: salvando,
+          onSubmit: (_event, { close }) => {
+            setSalvando(true);
+            setTimeout(() => {
+              setSalvando(false);
+              close();
+              toast.success("Cliente criado");
+            }, 1200);
+          },
+          children: (
+            <div className="flex flex-col gap-4">
+              <TextField label="Nome" name="nome" required />
+              <TextField label="E-mail" name="email" />
+            </div>
+          ),
+          actions: ({ close }) => (
+            <>
+              <Button variant="text" color="neutral" onClick={close} disabled={salvando}>
+                Cancelar
+              </Button>
+              <Button type="submit" variant="flat" color="primary" loading={salvando}>
+                Criar cliente
+              </Button>
+            </>
+          ),
+        },
+      }}
+      actions={[
+        {
+          id: "importar",
+          label: "Importar planilha",
+          icon: <UploadIcon aria-hidden />,
+          // No menu "Mais ações", o diálogo abre depois de o menu fechar.
+          overflow: "always",
+          dialog: {
+            title: "Importar planilha",
+            description: "Envie um CSV com nome e e-mail, um cliente por linha.",
+            children: <p className="text-ui">Até 500 clientes por arquivo.</p>,
+            actions: ({ close }) => (
+              <Button variant="flat" color="primary" onClick={close}>
+                Entendi
+              </Button>
+            ),
+          },
+        },
+      ]}
+      overflowBelow={false}
+    >
+      Clientes
+    </ActionBar>
   );
 }
 ```

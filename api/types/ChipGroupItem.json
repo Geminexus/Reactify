@@ -4,15 +4,20 @@
   "kind": "interface",
   "import": "@geminexus/reactify",
   "description": "Um chip do `ChipGroup`: o valor, o rótulo, o ícone e o bloqueio.",
-  "definition": "interface ChipGroupItem {\n  /** Valor que entra na lista do grupo quando o chip está marcado. Único no grupo. */\n  value: string;\n  /** Rótulo do chip; é o nome acessível. */\n  label: string;\n  /** Ícone antes do rótulo (decorativo). */\n  icon?: ReactNode;\n  /**\n   * Bloqueia o chip. `true` o tira das setas. Texto não vazio é o motivo: o\n   * chip segue nas setas e não tem `aria-disabled` (o grupo o pularia); o\n   * motivo abre num tooltip (mouse, foco e toque) e a descrição acessível\n   * anuncia \"Indisponível: <motivo>\" (`unavailableReason` das mensagens).\n   */\n  disabled?: boolean | string;\n}",
-  "types": [],
+  "definition": "interface ChipGroupItem {\n  /** Valor que entra na lista do grupo quando o chip está marcado. Único no grupo. */\n  value: string;\n  /**\n   * Rótulo do chip: texto ou nó (um selo ao lado do nome). Com nó, passe o\n   * `textValue`, que vira o nome acessível.\n   */\n  label: ReactNode;\n  /**\n   * O texto do `label` quando ele é um nó: o nome acessível do chip. Sem ele,\n   * o nome sai do conteúdo do nó e não há aviso em dev: o chip sempre mostra o\n   * rótulo (ao contrário do `ButtonToggle` só ícone, onde o nome depende do texto).\n   */\n  textValue?: string;\n  /** Ícone antes do rótulo (decorativo). */\n  icon?: ReactNode;\n  /**\n   * Amostra de cor: um ponto na cor exata antes do rótulo (o sólido do tom,\n   * ou a cor livre como veio), também no chip marcado. Decorativo: o rótulo\n   * diz a cor.\n   */\n  color?: KitColor;\n  /**\n   * Bloqueia o chip. `true` o tira das setas. Texto não vazio é o motivo: o\n   * chip segue nas setas e não tem `aria-disabled` (o grupo o pularia); o\n   * motivo abre num tooltip (mouse, foco e toque) e a descrição acessível\n   * anuncia \"Indisponível: <motivo>\" (`unavailableReason` das mensagens).\n   */\n  disabled?: boolean | string;\n}",
+  "types": [
+    "KitColor"
+  ],
   "usedIn": [
     {
       "path": "ChipGroup",
       "members": [
-        "items"
+        "items",
+        "itemProps"
       ]
     }
   ],
-  "usedByTypes": []
+  "usedByTypes": [
+    "ChipGroupChipSlotVars"
+  ]
 }

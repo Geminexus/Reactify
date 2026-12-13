@@ -1,0 +1,21 @@
+{
+  "name": "ListItemDescription",
+  "description": "Texto de apoio sob o título; quebra inteiro, sem corte.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "ref",
+      "type": "Ref<HTMLElement>",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": []
+}

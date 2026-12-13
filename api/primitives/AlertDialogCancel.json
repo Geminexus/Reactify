@@ -6,15 +6,15 @@
     {
       "name": "variant",
       "type": "KitVariant",
-      "resolvedType": "\"flat\" | \"tonal\" | \"outlined\" | \"text\" | \"plain\"",
+      "resolvedType": "\"flat\" | \"tonal\" | \"outlined\" | \"text\" | \"plain\" | \"solo\"",
       "default": "\"outlined\"",
-      "description": "Estilo da superfície (vocabulário do kit). `outlined`: as ações\ncomuns. `flat`: a ação principal da área, uma por vez. `text`: ação\ndiscreta em barra ou linha. `tonal`: destaque suave. `plain`: navegação\ndentro do texto, com o sublinhado da marca. Padrão: `outlined`.",
+      "description": "Estilo da superfície (vocabulário do kit). `outlined`: as ações\ncomuns. `flat`: a ação principal da área, uma por vez. `text`: ação\ndiscreta em barra ou linha. `tonal`: destaque suave. `plain`: navegação\ndentro do texto, com o sublinhado da marca. `solo`: fundo neutro sem\nborda, com o `color` só no texto e no ícone. Padrão: `outlined`.",
       "required": false
     },
     {
       "name": "color",
       "type": "KitColor",
-      "resolvedType": "KitCssColor | \"progress\" | \"success\" | \"primary\" | \"destructive\" | \"neutral\" | \"info\" | \"warning\" | \"danger\"",
+      "resolvedType": "KitCssColor | \"progress\" | \"success\" | \"destructive\" | \"primary\" | \"neutral\" | \"info\" | \"warning\" | \"danger\"",
       "default": "\"neutral\"",
       "description": "Papel da ação: um tom do kit ou uma cor livre. `primary` para a ação\nprincipal; `destructive` apaga ou interrompe (sempre com ícone e texto).\nPadrão: `neutral`.",
       "required": false

@@ -1,0 +1,6 @@
+var e={id:`DescriptionListSlotVars`,name:`DescriptionListSlotVars`,kind:`interface`,import:`@geminexus/reactify`,description:"Variáveis dos slots `label` e `value` da DescriptionList.",definition:`interface DescriptionListSlotVars {
+  /** O par desenhado. */
+  item: DescriptionListItem;
+  /** A posição do par na lista, a partir de 0. */
+  index: number;
+}`,types:[`DescriptionListItem`],usedIn:[{path:`DescriptionList`,members:[`slots`,`slots.label`,`slots.value`]}],usedByTypes:[],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`DescriptionListSlotVars`,light:`#702C00`,dark:`#FFA657`},{text:` {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** O par desenhado. */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`item`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`DescriptionListItem`,light:`#702C00`,dark:`#FFA657`,ref:`DescriptionListItem`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** A posição do par na lista, a partir de 0. */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`index`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`number`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

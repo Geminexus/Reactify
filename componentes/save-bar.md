@@ -37,6 +37,9 @@ Repassa também as props nativas do elemento.
 
 ### Partes
 
+- `className`
+  - `data-placement` (`"bottom" | "bottom-start" | "bottom-end" | "top"`): A posição em vigor (`placement`).
+  - `data-saving`: Gravando (`saving` ou a `Promise` do `onSave`).
 - `classNames.indicator`
 - `classNames.text`
 - `classNames.actions`

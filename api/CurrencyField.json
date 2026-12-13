@@ -4,19 +4,18 @@
   "import": "@geminexus/reactify",
   "props": [
     {
-      "name": "density",
-      "type": "KitDensity",
-      "resolvedType": "\"default\" | \"comfortable\" | \"compact\"",
-      "default": "\"default\"",
-      "description": "Altura da moldura; `default` é 44px no celular e 36px a partir de `md`. Sem\na prop nem padrão (`KitDefaults`, chave `Field`), segue o `data-density`\ndo ancestral (`default` sem nenhum).",
+      "name": "variant",
+      "type": "FieldVariant",
+      "resolvedType": "\"outlined\" | \"tonal\" | \"solo\" | \"filled\" | \"underlined\"",
+      "default": "\"outlined\"",
+      "description": "Estilo da moldura: `outlined` tem o fio em volta; `filled`, fundo tingido\ne o fio só embaixo; `tonal`, fundo tingido, fio apagado em volta e o raio\ninteiro (`rounded: \"full\"` dá a pílula preenchida); `solo`, fundo tingido\nsem fio (a borda só no foco e no erro); `underlined`, só o\nfio de baixo (sem fundo, sombra nem raio: o `rounded` é ignorado, com\naviso em dev).",
       "required": false
     },
     {
-      "name": "variant",
-      "type": "FieldVariant",
-      "resolvedType": "\"outlined\" | \"filled\"",
-      "default": "\"outlined\"",
-      "description": "Estilo da moldura: `outlined` tem o fio em volta; `filled`, fundo tingido\ne o fio só embaixo.",
+      "name": "density",
+      "type": "Responsive<KitDensity>",
+      "resolvedType": "KitDensity | Partial<Record<\"mobile\" | KitBreakpointName, KitDensity>>",
+      "description": "Altura da moldura; `default` é 44px no celular e 36px a partir de `md`. Sem\na prop nem padrão (`KitDefaults`, chave `Field`), segue a densidade da\nsubárvore (`data-density` num ancestral; `default` sem nenhum). Aceita\nvalor por breakpoint (`{ base: \"compact\", md: \"default\" }`), resolvido por\nCSS no escopo em vigor (tela ou contêiner). A altura de cada densidade é\ntoken (`--density-<densidade>-field-height`): o tema do app a troca no\nCSS, sem prop (um campo de toque também na tela larga).\n@example <TextField name=\"sku\" label=\"SKU\" density={{ base: \"compact\", md: \"default\" }} />",
       "required": false
     },
     {
@@ -27,16 +26,22 @@
       "required": false
     },
     {
-      "name": "label",
-      "type": "ReactNode",
-      "description": "Rótulo do campo; aceita componente (ícone, ênfase, link). Continua ligado\nao controle: o nome acessível é o texto que ele renderiza.",
-      "required": true
-    },
-    {
       "name": "currency",
       "type": "string",
       "description": "Código ISO 4217 da moeda; padrão: a `currency` do `KitProvider`\n(`\"BRL\"` sem ela). O valor aparece no formato\ndo `locale` do `KitProvider` (\"R$ 1.234,50\" em pt-BR) e vai ao\nformulário como número puro (`1234.5`); vazio vai como `undefined`.",
       "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "Partial<Record<\"prefix\" | \"control\" | \"counter\" | \"label\" | \"hint\" | \"box\" | \"suffix\" | \"error\", string>>",
+      "description": "Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões)\ne as próprias do tipo (`selectFieldParts` e afins, com a chave do campo).\nSomam às do kit e às dos padrões; no conflito, vence a da config.",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "description": "Rótulo do campo; aceita componente (ícone, ênfase, link). Continua ligado\nao controle: o nome acessível é o texto que ele renderiza.",
+      "required": true
     },
     {
       "name": "hint",
@@ -75,9 +80,17 @@
       "required": false
     },
     {
-      "name": "classNames",
-      "type": "Partial<Record<\"counter\" | \"control\" | \"label\" | \"prefix\" | \"hint\" | \"box\" | \"suffix\" | \"error\", string>>",
-      "description": "Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões)\ne as próprias do tipo (`selectFieldParts` e afins, com a chave do campo).\nSomam às do kit e às dos padrões; no conflito, vence a da config.",
+      "name": "slotProps",
+      "type": "SlotProps<InputSlotProps>",
+      "resolvedType": "{ input?: Partial<FieldInputProps> | undefined; popover?: Partial<Pick<PopoverProps, \"className\" | \"classNames\" | \"side\" | \"align\">> | undefined; }",
+      "description": "Props das subpeças do kit que o campo desenha (`FieldSlotProps`; no\n`autocomplete`, `AutocompleteFieldSlotProps`). Somam às do kit; no\nconflito, vence a da config.\n@example slotProps: { popover: { align: \"start\" } }",
+      "required": false
+    },
+    {
+      "name": "labelPlacement",
+      "type": "Responsive<FieldLabelPlacement>",
+      "resolvedType": "FieldLabelPlacement | Partial<Record<\"mobile\" | KitBreakpointName, FieldLabelPlacement>>",
+      "description": "Onde fica o rótulo: `top` (padrão) acima do controle; `hidden` só para o\nleitor de tela (a busca em pílula, o campo de uma barra), e o controle\nsegue com o nome; `inline` ao lado do controle, na mesma linha (barra de\nfiltros). A ajuda e o erro seguem embaixo. Por breakpoint\n(`{ base: \"hidden\", md: \"inline\" }`), resolvido por CSS no escopo em vigor\n(tela ou contêiner); o `data-label-placement` leva o valor do `base`.\nPadrão do app pela chave `Field` do `KitDefaults`.\n@example <SearchField label=\"Buscar músicas\" labelPlacement=\"hidden\" />",
       "required": false
     },
     {
@@ -149,6 +162,13 @@
       "required": false
     },
     {
+      "name": "width",
+      "type": "Responsive<string>",
+      "resolvedType": "string | Partial<Record<\"mobile\" | KitBreakpointName, string>>",
+      "description": "Largura do campo (rótulo, moldura, ajuda e erro): `\"full\"` (padrão, a\nlinha toda), `\"auto\"` (o tamanho natural do controle, para uma fileira\nou barra), um token de espaço (`\"64\"`, 64 × `--spacing`) ou um valor CSS\n(`\"16rem\"`, `\"40%\"`, `\"var(--busca)\"`). Por breakpoint\n(`{ base: \"full\", md: \"auto\" }`), no escopo em vigor (tela ou\ncontêiner); abaixo do primeiro breakpoint dado, a linha toda. No\n`FormBuilder`, a largura é a do `colSpan`.\n@example <SelectField label=\"Ver como\" labelPlacement=\"inline\" width=\"auto\" options={papeis} />",
+      "required": false
+    },
+    {
       "name": "ref",
       "type": "Ref<HTMLElement>",
       "description": "Chega ao controle: o foco no primeiro erro (`Controller`) usa.",
@@ -176,10 +196,10 @@
     "appendInner": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode>"
   },
   "parts": [
-    "counter",
-    "control",
-    "label",
     "prefix",
+    "control",
+    "counter",
+    "label",
     "hint",
     "box",
     "suffix",
@@ -203,13 +223,45 @@
       "part": "box",
       "attr": "data-readonly",
       "when": "Campo somente leitura (`readonly`)."
+    },
+    {
+      "part": "box",
+      "attr": "data-variant",
+      "values": [
+        "outlined",
+        "filled",
+        "tonal",
+        "solo",
+        "underlined"
+      ],
+      "when": "O estilo da moldura em vigor (`variant`, da config ou dos padrões)."
+    },
+    {
+      "part": "root",
+      "attr": "data-label-placement",
+      "values": [
+        "hidden",
+        "inline"
+      ],
+      "when": "O rótulo fora do lugar de sempre no `base` (`labelPlacement`); ausente no `top`."
+    },
+    {
+      "part": "counter",
+      "attr": "data-over",
+      "when": "O texto passou do limite do `counter` (número)."
     }
   ],
-  "inherits": [],
+  "inherits": [
+    "react"
+  ],
   "types": [
+    "FieldLabelPlacement",
     "FieldVariant",
     "HideValue",
+    "InputSlotProps",
     "KitDensity",
-    "KitRounded"
+    "KitRounded",
+    "Responsive",
+    "SlotProps"
   ]
 }

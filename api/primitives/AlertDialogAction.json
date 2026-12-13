@@ -6,9 +6,9 @@
     {
       "name": "variant",
       "type": "KitVariant",
-      "resolvedType": "\"flat\" | \"tonal\" | \"outlined\" | \"text\" | \"plain\"",
+      "resolvedType": "\"flat\" | \"tonal\" | \"outlined\" | \"text\" | \"plain\" | \"solo\"",
       "default": "\"outlined\"",
-      "description": "Estilo da superfície (vocabulário do kit). `outlined`: as ações\ncomuns. `flat`: a ação principal da área, uma por vez. `text`: ação\ndiscreta em barra ou linha. `tonal`: destaque suave. `plain`: navegação\ndentro do texto, com o sublinhado da marca. Padrão: `outlined`.",
+      "description": "Estilo da superfície (vocabulário do kit). `outlined`: as ações\ncomuns. `flat`: a ação principal da área, uma por vez. `text`: ação\ndiscreta em barra ou linha. `tonal`: destaque suave. `plain`: navegação\ndentro do texto, com o sublinhado da marca. `solo`: fundo neutro sem\nborda, com o `color` só no texto e no ícone. Padrão: `outlined`.",
       "required": false
     },
     {
@@ -16,6 +16,12 @@
       "type": "KitRounded",
       "resolvedType": "\"none\" | \"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | \"full\"",
       "description": "Raio no lugar do raio do papel do botão.",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "description": "Conteúdo do botão: o rótulo.",
       "required": false
     },
     {
@@ -27,10 +33,25 @@
     {
       "name": "color",
       "type": "KitColor",
-      "resolvedType": "KitCssColor | \"progress\" | \"success\" | \"primary\" | \"destructive\" | \"neutral\" | \"info\" | \"warning\" | \"danger\"",
+      "resolvedType": "KitCssColor | \"progress\" | \"success\" | \"destructive\" | \"primary\" | \"neutral\" | \"info\" | \"warning\" | \"danger\"",
       "default": "\"neutral\"",
       "description": "Papel da ação: um tom do kit ou uma cor livre. `primary` para a ação\nprincipal; `destructive` apaga ou interrompe (sempre com ícone e texto).\nPadrão: `neutral`.",
       "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<ButtonPart, ButtonClassState>",
+      "resolvedType": "{ prependIcon?: ClassNameValue<ButtonClassState> | undefined; appendIcon?: ClassNameValue<ButtonClassState> | undefined; success?: ClassNameValue<ButtonClassState> | undefined; feedbackContent?: ClassNameValue<ButtonClassState> | undefined; feedbackEffect?: ClassNameValue<ButtonClassState> | undefined; spinner?: ClassNameValue<ButtonClassState> | undefined; }",
+      "description": "Classes por parte (`buttonParts`); somam às do kit e às dos padrões. Cada\nparte aceita texto ou função do estado (`ButtonClassState`):\n`{ spinner: ({ loading }) => (loading ? \"text-primary\" : undefined) }`.",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
     },
     {
       "name": "prependIcon",
@@ -45,31 +66,17 @@
       "required": false
     },
     {
+      "name": "slots",
+      "type": "Slots<ButtonSlotVars>",
+      "resolvedType": "{ feedbackEffect?: Slot<ButtonFeedbackEffectVars>; }",
+      "description": "Conteúdo trocável por parte (`ButtonSlotVars`): `feedbackEffect`, a\ncamada de efeito de cada disparo do `feedback`.\n@example slots={{ feedbackEffect: ({ reducedMotion, done }) => (reducedMotion ? null : <Burst onEnd={done} />) }}",
+      "required": false
+    },
+    {
       "name": "loading",
       "type": "boolean",
       "description": "Em andamento: bloqueia novos cliques sem tirar o foco do botão. Só o\n`prependIcon` (ou um `<svg>` que seja filho direto) cede o lugar ao\nindicador; sem ele, o indicador cobre o conteúdo, que fica transparente no\nlugar, e a largura e o nome acessível não mudam. Em `text` e `plain` sem\nícone, que não têm caixa, o indicador entra antes do rótulo, que continua\nvisível.\n\nO rótulo fica o mesmo enquanto carrega: trocar o texto (\"Salvar\" →\n\"Salvando\") muda a largura do botão. O indicador e o `aria-busy` dizem que\na ação está em andamento; o resultado se anuncia depois (`success` ou o\nerro da tela).",
       "required": false
-    },
-    {
-      "name": "success",
-      "type": "boolean",
-      "description": "A ação terminou bem: o conteúdo dá lugar ao ✓ e ao `successLabel` (no\n`size=\"icon\"`, só o ✓; o `aria-label` continua sendo o nome), e o rótulo é\nanunciado ao leitor de tela. O sucesso volta sozinho ao normal depois de\n`SUCCESS_VISIBLE_MS` e chama o `onSuccessEnd`. Para um novo sucesso, o app\npassa `success` a `false` e depois a `true`: um novo ciclo de `loading`\ncom `success` parado em `true` não o mostra de novo. Montar já com `true`\nfunciona. `loading` vence se os dois vierem, e o tempo só conta depois.\n\nPasse `success={false}` desde a montagem, nunca `undefined` até o\nsucesso: a prop presente liga o estado, com as camadas normal e de sucesso\nsempre montadas na mesma célula (a maior define a largura, que não muda\nna troca nem na volta) e a região de anúncio montada vazia, condição para\no leitor de tela perceber a mudança. Ir de `undefined` para `true`\nremonta o conteúdo e a largura salta.\n\nCom `success` definido, o Button renderiza um irmão `sr-only` (a região de\nanúncio) ao lado do `<button>`. Evite pais sensíveis à posição dos filhos\n(`ButtonGroup`, `last:`, `space-x-*`): o irmão conta como filho.",
-      "required": false
-    },
-    {
-      "name": "classNames",
-      "type": "ClassNames<ButtonPart, ButtonClassState>",
-      "resolvedType": "{ prependIcon?: ClassNameValue<ButtonClassState> | undefined; appendIcon?: ClassNameValue<ButtonClassState> | undefined; success?: ClassNameValue<ButtonClassState> | undefined; spinner?: ClassNameValue<ButtonClassState> | undefined; }",
-      "description": "Classes por parte (`buttonParts`); somam às do kit e às dos padrões. Cada\nparte aceita texto ou função do estado (`ButtonClassState`):\n`{ spinner: ({ loading }) => (loading ? \"text-primary\" : undefined) }`.",
-      "required": false
-    },
-    {
-      "name": "hide",
-      "type": "HideValue",
-      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
-      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
-      "required": false,
-      "responsive": true
     },
     {
       "name": "disabled",
@@ -78,15 +85,40 @@
       "required": false
     },
     {
+      "name": "success",
+      "type": "boolean",
+      "description": "A ação terminou bem: o conteúdo dá lugar ao ✓ e ao `successLabel` (no\n`size=\"icon\"`, só o ✓; o `aria-label` continua sendo o nome), e o rótulo é\nanunciado ao leitor de tela. O sucesso volta sozinho ao normal depois de\n`Timing.success` (padrão 2000 ms) e chama o `onSuccessEnd`. Para um novo sucesso, o app\npassa `success` a `false` e depois a `true`: um novo ciclo de `loading`\ncom `success` parado em `true` não o mostra de novo. Montar já com `true`\nmostra o sucesso, mas não anuncia (o sucesso veio antes do botão existir).\n`loading` vence se os dois vierem, e o tempo só conta depois.\n\nO anúncio sai pela região viva única do kit (`useAnnounce`), sem nó extra\nao lado do `<button>`.\n\nPasse `success={false}` desde a montagem, nunca `undefined` até o\nsucesso: a prop presente liga o estado, com as camadas normal e de sucesso\nsempre montadas na mesma célula (a maior define a largura, que não muda\nna troca nem na volta). Ir de `undefined` para `true` remonta o conteúdo e\na largura salta (o anúncio sai igual).",
+      "required": false
+    },
+    {
+      "name": "slotProps",
+      "type": "SlotProps<ButtonSlotProps>",
+      "resolvedType": "{ tooltip?: Partial<ReasonTooltipProps> | undefined; }",
+      "description": "Props das subpeças do kit (`ButtonSlotProps`): `tooltip`, a dica do\nmotivo do desabilitado. Somam às do kit e às dos padrões (`KitDefaults`,\nchave `Button`); a instância vence.\n@example <Button disabled=\"Sem estoque\" slotProps={{ tooltip: { side: \"bottom\" } }}>Vender</Button>",
+      "required": false
+    },
+    {
       "name": "href",
-      "type": "string",
-      "description": "Destino: o botão vira o link do app (`linkRenderer` do kit), com a cara de\nbotão e o papel de link. Desabilitado ou carregando, volta a ser um\n`<button>` desabilitado, que não navega. Com `render`, vale o `render`.",
+      "type": "",
+      "description": "",
+      "required": false
+    },
+    {
+      "name": "pressed",
+      "type": "boolean",
+      "description": "Botão de alternância (favoritar, seguir, silenciar), controlado: marcado\nou não. Com `pressed`, `defaultPressed` ou `onPressedChange`, o botão ganha\n`aria-pressed` e `data-pressed` e o clique alterna o estado (o `onClick`\nroda antes; `event.preventDefault()` nele não alterna). Marcado, o\n`outlined` e o `text` ganham o fundo `tonal` da cor, e o `tonal`, o\n`flat`; o `flat` e o `plain` ficam como estão (use o `pressedIcon`). O\nrótulo não muda: o estado sai do `aria-pressed`.\n@example <Button size=\"icon\" variant=\"text\" aria-label=\"Favoritar\" defaultPressed={false} pressedIcon={<HeartIcon fill=\"currentColor\" aria-hidden />}><HeartIcon aria-hidden /></Button>",
+      "required": false
+    },
+    {
+      "name": "feedback",
+      "type": "ButtonFeedback",
+      "description": "Retorno a cada disparo (`ButtonFeedback`): a vibração (`haptic`), a\nanimação `pop` do kit e as portas da animação do app: o `data-feedback`\nda raiz (`odd`/`even`, alternado), a parte `feedbackContent` (remonta a\ncada disparo) e o `slots.feedbackEffect`. Nunca dispara na montagem. Roda\ndepois do `onClick`; o `event.preventDefault()` nele cancela o disparo.\n@example <Button size=\"icon\" variant=\"text\" aria-label=\"Favoritar\" defaultPressed={false} pressedIcon={<HeartIcon fill=\"currentColor\" aria-hidden />} feedback={{ haptic: \"tap\", animation: \"pop\" }}><HeartIcon aria-hidden /></Button>",
       "required": false
     },
     {
       "name": "block",
       "type": "Responsive<boolean>",
-      "resolvedType": "boolean | Partial<Record<KitBreakpointName | \"mobile\", boolean>>",
+      "resolvedType": "boolean | Partial<Record<\"mobile\" | KitBreakpointName, boolean>>",
       "description": "Ocupa a largura toda do contêiner (`w-full`). Aceita valor por breakpoint,\nresolvido por CSS (sem esperar a hidratação): `block={{ mobile: true }}` é a\nlargura toda só no celular, como no rodapé de um formulário.",
       "required": false
     },
@@ -104,9 +136,15 @@
       "required": false
     },
     {
-      "name": "target",
-      "type": "string",
-      "description": "Alvo do link (`href`). Em `_blank`, o link leva `rel=\"noopener noreferrer\"`.",
+      "name": "defaultPressed",
+      "type": "boolean",
+      "description": "Estado inicial da alternância, sem controlar. Ver `pressed`.",
+      "required": false
+    },
+    {
+      "name": "pressedIcon",
+      "type": "ReactNode",
+      "description": "O ícone do estado marcado (o coração cheio): toma o lugar do\n`prependIcon` (ou, sem ele, do `appendIcon`; no `size=\"icon\"` sem os\ndois, do conteúdo). Sem ícone nenhum, entra antes do rótulo.",
       "required": false
     },
     {
@@ -120,14 +158,26 @@
     {
       "name": "onSuccessEnd",
       "type": "() => void",
-      "description": "Chamado quando o sucesso some, `SUCCESS_VISIBLE_MS` depois de o sucesso\naparecer (`success` em `true` e sem `loading`)."
+      "description": "Chamado quando o sucesso some, `Timing.success` (padrão 2000 ms) depois de o sucesso\naparecer (`success` em `true` e sem `loading`)."
+    },
+    {
+      "name": "onPressedChange",
+      "type": "(pressed: boolean) => void",
+      "description": "Chamado a cada alternância pedida, com o estado novo."
     }
   ],
-  "slots": [],
+  "slots": [
+    "feedbackEffect"
+  ],
+  "slotTypes": {
+    "feedbackEffect": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<ButtonFeedbackEffectVars>"
+  },
   "parts": [
     "prependIcon",
     "appendIcon",
     "success",
+    "feedbackContent",
+    "feedbackEffect",
     "spinner"
   ],
   "states": [],
@@ -137,12 +187,19 @@
   ],
   "types": [
     "ButtonClassState",
+    "ButtonFeedback",
+    "ButtonFeedbackEffectVars",
     "ButtonPart",
+    "ButtonSlotProps",
+    "ButtonSlotVars",
     "ClassNames",
     "HideValue",
     "KitColor",
     "KitRounded",
     "KitVariant",
-    "Responsive"
+    "Responsive",
+    "SlotProps",
+    "SlotRender",
+    "Slots"
   ]
 }

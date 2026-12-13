@@ -3,9 +3,10 @@
   "name": "FieldOption",
   "kind": "interface",
   "import": "@geminexus/reactify",
-  "description": "Opção de select, radio e autocomplete. O `value` é o que vai no formulário.",
-  "definition": "interface FieldOption {\n  value: FieldOptionValue;\n  label: string;\n  /** Texto de apoio sob o rótulo da opção, em `text-meta`. */\n  description?: string;\n  /** Não se escolhe: a opção aparece esmaecida, com `aria-disabled`. */\n  disabled?: boolean;\n  /**\n   * Cabeçalho do grupo na lista do `select`: as opções do mesmo grupo ficam\n   * juntas num `role=\"group\"` com esse nome, na ordem da primeira aparição.\n   * O radio e o autocomplete não agrupam.\n   */\n  group?: string;\n}",
+  "description": "Opção de select, radio, checkbox e autocomplete. O `value` é o que vai no\nformulário. `T` é o objeto da API de onde a opção saiu (`item`).",
+  "definition": "interface FieldOption<T = unknown> {\n  value: FieldOptionValue;\n  /**\n   * Rótulo da opção; aceita nó (ícone, selo, ênfase). Quando não é texto, dê\n   * o `textValue`: o select o usa no gatilho e na busca por letra, e o\n   * autocomplete, no texto do campo e no filtro.\n   */\n  label: ReactNode;\n  /**\n   * O texto da opção quando o `label` é nó. Vira também o nome acessível da\n   * opção: o que mais o nó desenha (um selo \"novo\") não entra no nome.\n   */\n  textValue?: string;\n  /** Texto de apoio sob o rótulo da opção, em `text-meta`. */\n  description?: ReactNode;\n  /**\n   * Ícone antes do rótulo, no desenho padrão dos quatro campos (decorativo:\n   * `aria-hidden`). Com `renderItem`, quem desenha decide.\n   */\n  icon?: ReactNode;\n  /**\n   * Não se escolhe: a opção aparece esmaecida, com `aria-disabled`. Um texto\n   * é o motivo, que aparece legível como a linha de apoio da opção (no lugar\n   * da `description`) e é lido junto com o nome.\n   */\n  disabled?: boolean | string;\n  /**\n   * Cabeçalho do grupo na lista do `select`: as opções do mesmo grupo ficam\n   * juntas num `role=\"group\"` com esse nome, na ordem da primeira aparição.\n   * Texto, ou nó com o texto (`FieldOptionGroup`). O radio e o autocomplete\n   * não agrupam.\n   */\n  group?: string | FieldOptionGroup;\n  /**\n   * O objeto original da API, quando as `options` são lidas por\n   * `optionLabel`/`optionValue`: o `renderItem` chega ao avatar e aos dados\n   * dele. Vazio nas opções no formato do kit e nos textos.\n   */\n  item?: T;\n}",
   "types": [
+    "FieldOptionGroup",
     "FieldOptionValue"
   ],
   "usedIn": [
@@ -14,14 +15,19 @@
       "members": [
         "filter",
         "loadOptions",
-        "loadOption",
-        "renderItem"
+        "loadOption"
+      ]
+    },
+    {
+      "path": "CheckboxField",
+      "members": [
+        "options"
       ]
     }
   ],
   "usedByTypes": [
     "AutocompleteSource",
-    "FieldConfig",
+    "FieldOptionRender",
     "FieldOptions"
   ]
 }

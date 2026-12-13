@@ -1,6 +1,6 @@
 {
   "name": "ButtonToggle",
-  "description": "Grupo de botões de alternância: a exibição em lista ou grade, o período de\num relatório, a formatação do texto. Uma parada de Tab no grupo e as setas\nentre os itens; o marcado tem `aria-pressed`. Sem `multiple`, marcar um\ndesmarca o outro; com `mandatory`, o último marcado não desmarca.\n\nCada item é desenhado pelo `buttonStyle` do kit (o mesmo do `Button`): 44px\nde altura no celular. O item com `disabled` em texto mostra o motivo como o\n`Button`. `iconOnly` mostra só os ícones, com o `label` de cada item como\nnome e dica.\n\nQuando os itens não cabem na largura, o trilho de dentro rola na horizontal\ne esmaece a ponta que esconde itens (`data-scroll-start`, `data-scroll-end`,\nna raiz), sem apagar a borda da moldura; o\nitem marcado entra à vista ao montar e a cada troca.\n\n`variant`, `color`, `rounded` e `density` aceitam padrão pelo `KitProvider`\ne pelo `KitDefaults` (chave `ButtonToggle`); `className` e `classNames`\nsomam às da instância. `density` e `iconOnly` aceitam valor por breakpoint\n(`buttonToggleResponsiveProps`).",
+  "description": "Grupo de botões de alternância: a exibição em lista ou grade, o período de\num relatório, a formatação do texto. Uma parada de Tab no grupo e as setas\nentre os itens; o marcado tem `aria-pressed`. Sem `multiple`, marcar um\ndesmarca o outro; com `mandatory`, o último marcado não desmarca.\n\nCada item é desenhado pelo `buttonStyle` do kit (o mesmo do `Button`): 44px\nde altura no celular. O item com `disabled` em texto mostra o motivo como o\n`Button`. `iconOnly` mostra só os ícones, com o `label` de cada item como\nnome e dica.\n\nQuando os itens não cabem na largura, o trilho de dentro rola na horizontal\ne esmaece a ponta que esconde itens (`data-scroll-start`, `data-scroll-end`,\nna raiz e no trilho), sem apagar a borda da moldura; o\nitem marcado entra à vista ao montar e a cada troca.\n\n`variant`, `color`, `rounded` e `density` aceitam padrão pelo `KitProvider`\ne pelo `KitDefaults` (chave `ButtonToggle`); `className` e `classNames`\nsomam às da instância. `density` e `iconOnly` aceitam valor por breakpoint\n(`buttonToggleResponsiveProps`).",
   "import": "@geminexus/reactify",
   "props": [
     {
@@ -45,7 +45,7 @@
     {
       "name": "iconOnly",
       "type": "Responsive<boolean>",
-      "resolvedType": "boolean | Partial<Record<KitBreakpointName | \"mobile\", boolean>>",
+      "resolvedType": "boolean | Partial<Record<\"mobile\" | KitBreakpointName, boolean>>",
       "default": "false",
       "description": "Só o ícone de cada item; o `label` vira o nome acessível e a dica. Aceita\nvalor por breakpoint (`{ mobile: true }`: só ícones no celular), resolvido\npor JS: no servidor vale o da `base`, e a troca acontece na hidratação.",
       "required": false,
@@ -60,15 +60,24 @@
     {
       "name": "variant",
       "type": "ButtonToggleVariant",
-      "resolvedType": "\"outlined\" | \"tonal\" | \"text\"",
+      "resolvedType": "\"outlined\" | \"tonal\" | \"solo\" | \"text\"",
       "default": "\"outlined\"",
       "description": "Estilo do grupo. Padrão: `outlined`.",
       "required": false
     },
     {
+      "name": "block",
+      "type": "Responsive<boolean>",
+      "resolvedType": "boolean | Partial<Record<\"mobile\" | KitBreakpointName, boolean>>",
+      "default": "false",
+      "description": "Largura toda, com os itens iguais (`flex-1`). Aceita valor por breakpoint\n(`block={{ mobile: true }}`), resolvido por CSS. Padrão: `false` (a largura\ndo conteúdo).",
+      "required": false,
+      "responsive": true
+    },
+    {
       "name": "color",
       "type": "KitColor",
-      "resolvedType": "KitCssColor | \"progress\" | \"success\" | \"primary\" | \"destructive\" | \"neutral\" | \"info\" | \"warning\" | \"danger\"",
+      "resolvedType": "KitCssColor | \"progress\" | \"success\" | \"destructive\" | \"primary\" | \"neutral\" | \"info\" | \"warning\" | \"danger\"",
       "default": "\"primary\"",
       "description": "Papel da cor do item marcado: um tom do kit ou uma cor livre. Padrão: `primary`.",
       "required": false
@@ -83,7 +92,7 @@
     {
       "name": "density",
       "type": "Responsive<KitDensity>",
-      "resolvedType": "KitDensity | Partial<Record<KitBreakpointName | \"mobile\", KitDensity>>",
+      "resolvedType": "KitDensity | Partial<Record<\"mobile\" | KitBreakpointName, KitDensity>>",
       "description": "Altura: `compact` (32px), `default` (44px no celular, 36px na mesa) ou\n`comfortable`. Sem a prop nem padrão (`KitDefaults`), segue a densidade da\nsubárvore (`data-density` num ancestral, `data-kit-density` do `<html>`;\n`default` sem nenhum). Aceita valor por breakpoint (`{ base: \"compact\", md:\n\"default\" }`), resolvido por CSS.",
       "required": false,
       "responsive": true
@@ -95,6 +104,19 @@
       "required": false
     },
     {
+      "name": "itemProps",
+      "type": "(item: ButtonToggleItem, state: ButtonToggleItemState) => ItemDomProps | undefined",
+      "description": "Props do botão de cada item: marcar para teste, medir, pré-carregar. O\nkit vence nos atributos que ele põe (`aria-pressed`, `aria-describedby`,\n`data-*` dos `States`); `className` e `style` somam; os eventos\nencadeiam, o do kit primeiro.\n@example itemProps={(item) => ({ \"data-testid\": `periodo-${item.value}` })}",
+      "required": false
+    },
+    {
+      "name": "slotProps",
+      "type": "SlotProps<ButtonToggleSlotProps>",
+      "resolvedType": "{ tooltip?: Partial<ReasonTooltipProps> | undefined; }",
+      "description": "Props da subpeça `tooltip` (`ButtonToggleSlotProps`).",
+      "required": false
+    },
+    {
       "name": "className",
       "type": "string",
       "description": "Classes do grupo (a raiz).",
@@ -103,8 +125,8 @@
     {
       "name": "classNames",
       "type": "ClassNames<ButtonTogglePart>",
-      "resolvedType": "{ track?: string | undefined; icon?: string | undefined; item?: string | undefined; }",
-      "description": "Classes por parte (`buttonToggleParts`): `item` (cada botão) e `icon` (a casa do ícone).",
+      "resolvedType": "{ track?: string | undefined; icon?: string | undefined; item?: string | undefined; pressed?: string | undefined; }",
+      "description": "Classes por parte (`buttonToggleParts`): `item` (cada botão), `pressed`\n(só o item marcado) e `icon` (a casa do ícone).",
       "required": false
     },
     {
@@ -132,9 +154,26 @@
   "parts": [
     "track",
     "item",
+    "pressed",
     "icon"
   ],
   "states": [
+    {
+      "part": "root",
+      "attr": "data-variant",
+      "values": [
+        "outlined",
+        "tonal",
+        "solo",
+        "text"
+      ],
+      "when": "O estilo do grupo em vigor (`variant`)."
+    },
+    {
+      "part": "root",
+      "attr": "data-color",
+      "when": "O papel em vigor (`color`): o tom do item escolhido."
+    },
     {
       "part": "item",
       "attr": "data-pressed",
@@ -146,12 +185,18 @@
       "when": "Item bloqueado (`disabled` do item ou do grupo)."
     },
     {
-      "part": "root",
+      "part": [
+        "root",
+        "track"
+      ],
       "attr": "data-scroll-start",
       "when": "Os itens não cabem e há item escondido antes da vista (o trilho rola)."
     },
     {
-      "part": "root",
+      "part": [
+        "root",
+        "track"
+      ],
       "attr": "data-scroll-end",
       "when": "Os itens não cabem e há item escondido depois da vista (o trilho rola)."
     }
@@ -161,13 +206,17 @@
   ],
   "types": [
     "ButtonToggleItem",
+    "ButtonToggleItemState",
     "ButtonTogglePart",
+    "ButtonToggleSlotProps",
     "ButtonToggleVariant",
     "ClassNames",
     "HideValue",
+    "ItemDomProps",
     "KitColor",
     "KitDensity",
     "KitRounded",
-    "Responsive"
+    "Responsive",
+    "SlotProps"
   ]
 }

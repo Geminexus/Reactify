@@ -1,0 +1,13 @@
+{
+  "id": "NavItemDomProps",
+  "name": "NavItemDomProps",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Props do elemento interativo do item (o link ou o botão).",
+  "definition": "type NavItemDomProps = Omit<HTMLAttributes<HTMLElement>, \"children\"> & {\n  [key: `data-${string}`]: string | undefined;\n};",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "NavItemPropsFn"
+  ]
+}

@@ -5,9 +5,16 @@
   "props": [
     {
       "name": "label",
-      "type": "string",
-      "description": "O que o número mede (\"Receita no mês\", \"Pedidos em aberto\").",
+      "type": "ReactNode | PluralForms",
+      "resolvedType": "PluralForms | string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | null",
+      "description": "O que o número mede (\"Receita no mês\", \"Pedidos em aberto\"). Aceita um nó\n(com selo, ênfase); então passe `textValue`, que dá o nome do link e do\ncarregando. Aceita também as formas do plural (`PluralForms`), escolhidas\npelo `value`: `{ one: \"pedido em aberto\", other: \"pedidos em aberto\" }`.\nNas formas, sem `#` (o número já é o valor); sem valor ou carregando,\nvale `other`. Em pt-BR, passe a chave `0` se o zero pode aparecer.",
       "required": true
+    },
+    {
+      "name": "textValue",
+      "type": "string",
+      "description": "O texto do `label` quando ele não é texto; o nome acessível do link e do carregando.",
+      "required": false
     },
     {
       "name": "value",
@@ -54,6 +61,21 @@
       "required": false
     },
     {
+      "name": "chevron",
+      "type": "boolean",
+      "default": "true",
+      "description": "A seta depois do rótulo, na métrica com `href` ou `onClick`. `false` a\ntira (a métrica estreita, em que ela quebraria o rótulo). Padrão: `true`.",
+      "required": false
+    },
+    {
+      "name": "layout",
+      "type": "MetricLayout",
+      "resolvedType": "\"label-first\" | \"value-first\"",
+      "default": "\"label-first\"",
+      "description": "A ordem visual: `label-first` (o rótulo em cima, o padrão) ou\n`value-first` (o número grande em cima e o rótulo embaixo, os números de\num perfil). O leitor de tela lê o rótulo primeiro nas duas.",
+      "required": false
+    },
+    {
       "name": "className",
       "type": "string",
       "description": "Classes extras na raiz da métrica (o `dl`); num cartão, a borda e o espaço.",
@@ -62,8 +84,21 @@
     {
       "name": "classNames",
       "type": "ClassNames<MetricPart>",
-      "resolvedType": "{ label?: string | undefined; icon?: string | undefined; value?: string | undefined; trend?: string | undefined; }",
+      "resolvedType": "{ label?: string | undefined; value?: string | undefined; icon?: string | undefined; trend?: string | undefined; chevron?: string | undefined; }",
       "description": "Classes por parte (`metricParts`): `label` (o nome), `value` (o número),\n`trend` (o selo da variação, com a seta) e `icon` (o `prependIcon`). Sem\n`delta`, `trend` não aparece.",
+      "required": false
+    },
+    {
+      "name": "slots",
+      "type": "Slots<{ value: MetricValueSlotVars; trend: MetricTrendSlotVars; }>",
+      "resolvedType": "{ value?: Slot<MetricValueSlotVars>; trend?: Slot<MetricTrendSlotVars>; }",
+      "description": "Conteúdo por parte, em nó ou em função com `renderDefault`. `value`: o\nque vai dentro do número (soma uma unidade, troca o texto); recebe o\n`value` e o `text` já formatado e não roda com `loading`. `trend`: o que\nvai dentro do selo da variação (a seta, o texto lido e o número); recebe\n`delta`, `direction`, `tone` e o `text` da diferença formatada, e o selo\nmantém `data-direction`, `data-tone` e a cor. Sem\n`renderDefault`, a leitura da variação fica com o app (`spoken`).\n@example slots={{ value: (_, renderDefault) => <>{renderDefault()} <small>un.</small></> }}",
+      "required": false
+    },
+    {
+      "name": "slotProps",
+      "type": "SlotProps<{ link: LinkRenderProps; }>",
+      "description": "Props da subpeça: `link`, o link do `href` (`className`, `target`, `rel`,\n`onClick`…), somadas às do kit e ao padrão do `KitDefaults`.",
       "required": false
     },
     {
@@ -75,21 +110,80 @@
       "responsive": true
     }
   ],
-  "events": [],
-  "slots": [],
+  "events": [
+    {
+      "name": "onClick",
+      "type": "(event: MouseEvent<HTMLButtonElement>) => void",
+      "description": "Ação na mesma tela (trocar de aba, abrir um painel): a métrica inteira\nvira um botão, como o link do `href`, com o rótulo como nome. Com `href`\njunto, vale o `href` (aviso em dev)."
+    }
+  ],
+  "slots": [
+    "value",
+    "trend"
+  ],
+  "slotTypes": {
+    "value": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<MetricValueSlotVars>",
+    "trend": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<MetricTrendSlotVars>"
+  },
   "parts": [
     "label",
     "value",
     "trend",
-    "icon"
+    "icon",
+    "chevron"
   ],
-  "states": [],
-  "inherits": [],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-loading",
+      "when": "Carregando (`loading`)."
+    },
+    {
+      "part": "root",
+      "attr": "data-layout",
+      "values": [
+        "label-first",
+        "value-first"
+      ],
+      "when": "A ordem visual (`layout`)."
+    },
+    {
+      "part": "trend",
+      "attr": "data-direction",
+      "values": [
+        "up",
+        "down",
+        "flat"
+      ],
+      "when": "A direção da variação (`delta`)."
+    },
+    {
+      "part": "trend",
+      "attr": "data-tone",
+      "values": [
+        "good",
+        "bad",
+        "neutral"
+      ],
+      "when": "Se a direção é boa, ruim ou neutra (`delta.goodWhen`)."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
   "types": [
     "ClassNames",
     "HideValue",
+    "LinkRenderProps",
     "MetricDelta",
+    "MetricLayout",
     "MetricPart",
-    "NumberFormat"
+    "MetricTrendSlotVars",
+    "MetricValueSlotVars",
+    "NumberFormat",
+    "PluralForms",
+    "SlotProps",
+    "SlotRender",
+    "Slots"
   ]
 }

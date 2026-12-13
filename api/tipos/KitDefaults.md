@@ -4,7 +4,8 @@ Padrões de props para uma subárvore: uma seção de botões tonais, um
 formulário todo compacto. Aninha: cada `KitDefaults` vale por cima do de
 fora, prop a prop (`global` com `global`, `Button` com `Button`); o que ele
 não diz continua vindo de fora. As props de valor e os `slots` do nível
-interno substituem os de fora; `className` e `classNames` somam às de fora
+interno substituem os de fora; os `slotProps` somam subpeça a subpeça, pelas
+regras do `mergeSlotProps`; `className` e `classNames` somam às de fora
 (`Card: { classNames: { title: "…" } }` aqui e no `KitProvider` dão as
 duas classes ao título), e a instância soma por último.
 Padrões de props do kit: `global` para o vocabulário comum e uma chave por
@@ -27,7 +28,8 @@ gap: { base: "sm", md: "lg" } }`), e a peça o resolve; na `global`, a prop que 
 peça só aceita em parte recebe o objeto só se todo valor dele couber. Os
 `slots` substituem parte a parte, como as props de valor: vence o nível mais
 específico que define a parte (`undefined` conta como não passado; `null`
-é "sem conteúdo" e vence). A `global` não leva classes nem slots.
+é "sem conteúdo" e vence). Os `slotProps` somam subpeça a subpeça, pelas
+regras do `mergeSlotProps` (a instância por último). A `global` não leva classes, slots nem `slotProps`.
 
 ```tsx
 import type { KitDefaults } from "@geminexus/reactify";

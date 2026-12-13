@@ -1,0 +1,21 @@
+{
+  "id": "DialogHeaderSlot",
+  "name": "DialogHeaderSlot",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O que o `slots.header` recebe: o `title` e a `description` dados e as peças\ndo kit prontas, para reaproveitar uma delas no desenho próprio.",
+  "definition": "interface DialogHeaderSlot {\n  title: ReactNode;\n  description: ReactNode;\n  /**\n   * O título do kit: o elemento do `headingLevel`, com o id que dá nome ao\n   * diálogo (e à região do corpo que rola). Desenhe-o no slot, ou o diálogo\n   * fica sem nome acessível (avisa em dev).\n   */\n  renderTitle: () => ReactNode;\n  /** A descrição do kit, ligada como descrição acessível; nada sem `description`. */\n  renderDescription: () => ReactNode;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Dialog",
+      "members": [
+        "slots",
+        "slots.header"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "DialogProps"
+  ]
+}

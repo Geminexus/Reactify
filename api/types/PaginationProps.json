@@ -1,0 +1,22 @@
+{
+  "id": "PaginationProps",
+  "name": "PaginationProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "interface PaginationProps extends Omit<ComponentProps<\"nav\">, \"children\">, KitCommonProps {\n  /**\n   * Página atual, a partir de 1 (controlado: quem passa `page` a troca no\n   * `onPageChange`). Sem ela, a paginação guarda a página sozinha. Acima de\n   * `pageCount`, desenha a última página, sem chamar o `onPageChange`: quem\n   * controla corrige o próprio estado quando o total diminui.\n   */\n  page?: number;\n  /** Página inicial sem controlar (padrão 1). */\n  defaultPage?: number;\n  /** Total de páginas. */\n  pageCount: number;\n  /** Recebe a página escolhida (a partir de 1), nos dois modos. */\n  onPageChange?: (page: number) => void;\n  /**\n   * Desabilita todos os botões (enquanto a página nova carrega, por exemplo);\n   * a página atual segue marcada e anunciada.\n   */\n  disabled?: boolean;\n  /**\n   * Altura dos botões a partir de `sm` (640px): `compact` 32px, `default`\n   * 36px, `comfortable` 40px. Abaixo de `sm` o alvo de toque fica em 44px.\n   * Sem a prop nem padrão (`KitDefaults`), segue a densidade da subárvore\n   * (`data-density` num ancestral, `data-kit-density` do `<html>`; `default`\n   * sem nenhum). Aceita valor por breakpoint (`{ base: \"compact\", lg: \"default\" }`),\n   * resolvido por CSS; com `{ mobile: v }`, acima do celular volta à da subárvore.\n   */\n  density?: Responsive<KitDensity>;\n  /** Raio dos botões, no lugar do raio padrão do botão. */\n  rounded?: KitRounded;\n  /**\n   * O desenho (padrão `numbers`):\n   * - `numbers`: janela de números com reticências a partir de `sm` (640px)\n   *   de tela, se ela cabe na largura da peça; abaixo disso, ou numa coluna\n   *   estreita, só anterior, \"Página X de Y\" e próxima. Com a janela à vista,\n   *   \"Página X de Y\" fica oculto, mas lido por leitor de tela.\n   * - `arrows`: só anterior e próxima; \"Página X de Y\" fica oculto, mas lido\n   *   por leitor de tela (`aria-live`).\n   * - `edges`: primeira, anterior, \"X de Y\", próxima e última.\n   * - `compact`: anterior, \"Página X de Y\" e próxima.\n   *\n   * Sozinho, só `numbers` muda com a largura. Aceita valor por breakpoint\n   * (`{ mobile: \"arrows\" }`: só as setas no celular e, acima, o padrão), pela\n   * tela ou pelo contêiner em volta (cartão, painel). Resolvido por JS, porque\n   * troca os botões que existem: no servidor vale o da `base`, e a troca\n   * acontece na hidratação. Na DataTable, o rodapé usa a Pagination sem prop\n   * própria: o desenho vem dos padrões (`KitDefaults`, chave `Pagination`).\n   */\n  layout?: Responsive<PaginationLayout>;\n  /**\n   * Só em `numbers`: primeira e última página (« e ») nas pontas. Seguem a\n   * visibilidade dos números: abaixo de `sm` somem com eles.\n   */\n  showEdges?: boolean;\n  /** Páginas de cada lado da atual na janela de `numbers` (padrão 1). */\n  siblings?: number;\n  /** Páginas coladas em cada ponta da janela de `numbers` (padrão 1). */\n  boundaries?: number;\n  /** Classes extras na raiz da paginação (o `nav`). */\n  className?: string;\n  /**\n   * Classes por parte (`paginationParts`): `first`, `prev`, `next` e `last`\n   * (os botões de seta), `page` (cada número que não é o atual), `current`\n   * (só a página atual, no lugar de `page`), `ellipsis` (as reticências) e\n   * `summary` (o texto \"X de Y\"). Em `numbers`, os números, as reticências e\n   * as bordas só aparecem a partir de `sm` (640px), quando a janela cabe na\n   * peça, e o `summary` no caso contrário (com a janela à vista, ele segue\n   * montado como `sr-only`), por classes responsivas do kit: para vencê-las,\n   * use a mesma variante (`sm:block` nas partes da janela, `sm:not-sr-only`\n   * no `summary`).\n   */\n  classNames?: ClassNames<PaginationPart>;\n  /**\n   * Conteúdo do `summary`, em todo desenho (inclusive o `sr-only` de `arrows`\n   * e o de `numbers` com a janela à vista); recebe `{ page, pageCount }` e o\n   * padrão.\n   */\n  slots?: Slots<{ summary: { page: number; pageCount: number } }>;\n}",
+  "types": [
+    "ClassNames",
+    "KitCommonProps",
+    "KitDensity",
+    "KitRounded",
+    "PaginationLayout",
+    "PaginationPart",
+    "Responsive",
+    "Slots"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "DataTableSlotProps"
+  ]
+}

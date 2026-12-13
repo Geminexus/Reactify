@@ -1,0 +1,15 @@
+{
+  "id": "StepperButtonSlotProps",
+  "name": "StepperButtonSlotProps",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "As props do botão do assistente que a instância troca (`slotProps.back` e `next`).",
+  "definition": "type StepperButtonSlotProps = Pick<\n  ButtonProps,\n  \"variant\" | \"color\" | \"rounded\" | \"className\" | \"classNames\" | \"prependIcon\" | \"appendIcon\"\n>;",
+  "types": [
+    "ButtonProps"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "StepperSlotProps"
+  ]
+}

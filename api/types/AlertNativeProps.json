@@ -1,0 +1,13 @@
+{
+  "id": "AlertNativeProps",
+  "name": "AlertNativeProps",
+  "kind": "type",
+  "internal": true,
+  "description": "",
+  "definition": "type AlertNativeProps = Omit<\n  ComponentPropsWithRef<\"div\">,\n  | \"title\"\n  | \"color\"\n  | \"children\"\n  | \"className\"\n  | \"onDrag\"\n  | \"onDragStart\"\n  | \"onDragEnd\"\n  | \"onAnimationStart\"\n  | \"onAnimationEnd\"\n  | \"onAnimationIteration\"\n>;",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "AlertProps"
+  ]
+}

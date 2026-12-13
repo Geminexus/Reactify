@@ -3,14 +3,16 @@
   "name": "NavChildItem",
   "kind": "type",
   "import": "@geminexus/reactify",
-  "description": "O que vai dentro de um grupo: um link ou um grupo de links (o terceiro nível).",
-  "definition": "type NavChildItem = NavChildLink | NavChildGroup;",
+  "description": "O que vai dentro de um grupo: um link, uma ação ou um grupo (o terceiro nível).",
+  "definition": "type NavChildItem = NavChildLink | NavChildGroup | NavAction;",
   "types": [
+    "NavAction",
     "NavChildGroup",
     "NavChildLink"
   ],
   "usedIn": [],
   "usedByTypes": [
-    "NavGroup"
+    "NavGroup",
+    "NavItemPropsFn"
   ]
 }

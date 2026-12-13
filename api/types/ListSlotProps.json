@@ -1,0 +1,23 @@
+{
+  "id": "ListSlotProps",
+  "name": "ListSlotProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As subpeças do kit que a List desenha, para o `slotProps`.",
+  "definition": "interface ListSlotProps {\n  /** O estado de carregando, vazio e erro: esqueleto próprio e conteúdo de cada estado. */\n  queryState: Pick<\n    QueryStateProps<unknown>,\n    \"skeleton\" | \"slots\" | \"error\" | \"errorMessage\" | \"className\" | \"classNames\"\n  >;\n  /** O menu de ações de cada item (a config `actions`). */\n  actionMenu: ListItemActionMenuProps;\n  /**\n   * A área do fim da rolagem infinita (a parte `end`): atributos, eventos,\n   * `className` e `style`. O kit vence no `data-slot` e nos `data-*` de estado.\n   */\n  end: Omit<ComponentPropsWithoutRef<\"div\">, \"children\">;\n}",
+  "types": [
+    "ListItemActionMenuProps",
+    "QueryStateProps"
+  ],
+  "usedIn": [
+    {
+      "path": "List",
+      "members": [
+        "slotProps"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "DataTableSlotProps"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "ListItemTitle",
+  "description": "O título do item. Leva o link (`href`) ou o botão esticado (`onClick`) do\nitem: o item todo vira a área de clique, e o único elemento focável é o\ntítulo. Desabilitado, é só texto.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "ref",
+      "type": "Ref<HTMLElement>",
+      "description": "",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": []
+}

@@ -20,4 +20,8 @@ Tipos do kit citados: [KitVariant](https://geminexus.github.io/Reactify/api/tipo
 - [Chip](https://geminexus.github.io/Reactify/api/Chip.md): `variant`
 - [ChipGroup](https://geminexus.github.io/Reactify/api/ChipGroup.md): `variant`
 
+## Citado pelos tipos
+
+[AutocompleteFieldSlotProps](https://geminexus.github.io/Reactify/api/tipos/AutocompleteFieldSlotProps.md), [ChipClickableBase](https://geminexus.github.io/Reactify/api/tipos/ChipClickableBase.md), [ChipGroupSlotProps](https://geminexus.github.io/Reactify/api/tipos/ChipGroupSlotProps.md), [ChipStatic](https://geminexus.github.io/Reactify/api/tipos/ChipStatic.md), [DataTableSlotProps](https://geminexus.github.io/Reactify/api/tipos/DataTableSlotProps.md), [TableFiltersSlotProps](https://geminexus.github.io/Reactify/api/tipos/TableFiltersSlotProps.md)
+
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/ChipVariant.json](https://geminexus.github.io/Reactify/api/types/ChipVariant.json).

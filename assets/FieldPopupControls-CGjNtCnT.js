@@ -1,0 +1,14 @@
+var e={id:`FieldPopupControls`,name:`FieldPopupControls`,kind:`interface`,import:`@geminexus/reactify`,description:"O que o conteúdo em função do painel de sugestões (`popupHeader`,\n`popupFooter`) recebe para agir no campo, sem estado no app.",definition:`interface FieldPopupControls {
+  /** O texto no campo. */
+  value: string;
+  /** Fecha o painel; o foco volta ao campo. */
+  close: () => void;
+  /**
+   * Apaga o texto digitado; o foco volta ao campo. No \`autocomplete\`, a
+   * escolha feita (o valor) fica: sem texto digitado por cima dela, o campo
+   * segue mostrando o rótulo da escolha.
+   */
+  clear: () => void;
+  /** Põe o foco no campo. */
+  focusInput: () => void;
+}`,types:[],usedIn:[],usedByTypes:[`FieldPopupContent`],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`FieldPopupControls`,light:`#702C00`,dark:`#FFA657`},{text:` {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** O texto no campo. */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`value`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`string`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** Fecha o painel; o foco volta ao campo. */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`close`,light:`#622CBC`,dark:`#D2A8FF`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` () `,light:`#0E1116`,dark:`#E6EDF3`},{text:`=>`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`void`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/**`,light:`#66707B`,dark:`#8B949E`}],[{text:"   * Apaga o texto digitado; o foco volta ao campo. No `autocomplete`, a",light:`#66707B`,dark:`#8B949E`}],[{text:`   * escolha feita (o valor) fica: sem texto digitado por cima dela, o campo`,light:`#66707B`,dark:`#8B949E`}],[{text:`   * segue mostrando o rótulo da escolha.`,light:`#66707B`,dark:`#8B949E`}],[{text:`   */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`clear`,light:`#622CBC`,dark:`#D2A8FF`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` () `,light:`#0E1116`,dark:`#E6EDF3`},{text:`=>`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`void`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** Põe o foco no campo. */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`focusInput`,light:`#622CBC`,dark:`#D2A8FF`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` () `,light:`#0E1116`,dark:`#E6EDF3`},{text:`=>`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`void`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

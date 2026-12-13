@@ -12,6 +12,10 @@ import type { SpaceToken } from "@geminexus/reactify";
 type SpaceToken = "sm" | "md" | "lg" | "xl" | "none" | "xs";
 ```
 
+## Usado em
+
+- [ScrollRow](https://geminexus.github.io/Reactify/api/ScrollRow.md): `gap`
+
 ## Citado pelos tipos
 
 [FlexGap](https://geminexus.github.io/Reactify/api/tipos/FlexGap.md)

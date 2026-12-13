@@ -1,0 +1,20 @@
+{
+  "id": "ScrollRowSlotProps",
+  "name": "ScrollRowSlotProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As subpeças do kit que a fileira desenha, para o `slotProps`.",
+  "definition": "interface ScrollRowSlotProps {\n  /** As duas setas (`variant`, `color`, `rounded`, `className`…). */\n  scrollButton: ScrollRowButtonProps;\n}",
+  "types": [
+    "ScrollRowButtonProps"
+  ],
+  "usedIn": [
+    {
+      "path": "ScrollRow",
+      "members": [
+        "slotProps"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

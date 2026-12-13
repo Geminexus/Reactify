@@ -6,7 +6,6 @@
     {
       "name": "actions",
       "type": "ReadonlyArray<ActionConfig>",
-      "resolvedType": "readonly ActionConfig[]",
       "description": "Ações do menu, no mesmo formato do `ActionMenu` (`ActionConfig`): `show`,\n`disabled` com motivo, `destructive` (no fim, separada), `loading`,\n`confirm` e `href`.",
       "required": true
     },
@@ -15,6 +14,25 @@
       "type": "ReactElement",
       "description": "A área que abre o menu pelo clique direito ou pelo toque longo (a linha\ndo pedido, o cartão do arquivo). Deve ser um elemento DOM (`<div>`,\n`<li>`), ou um componente que repasse props e ref ao elemento: é nele que\no menu liga os eventos.\n\nDeixe a área focável (`tabIndex={0}`) para Shift+F10 e a tecla de menu\nabrirem o menu no Windows e no Linux. No macOS e no leitor de tela, o\ncaminho é um `ActionMenu` à vista com as mesmas ações; com ele na área,\ntire o `tabIndex` dela, para não somar duas paradas de Tab por linha.",
       "required": true
+    },
+    {
+      "name": "itemProps",
+      "type": "ActionItemPropsFn",
+      "description": "Props do elemento de cada item (`ActionItemPropsFn`), como no\n`ActionMenu`: o kit vence no estado do item; classes somam; o clique do\nkit roda antes do seu.\n@example itemProps={(action) => ({ \"data-testid\": `acao-${action.id}` })}",
+      "required": false
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "description": "Menu aberto (controlado). Sem ele, o menu guarda o próprio estado.",
+      "required": false
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "default": "false",
+      "description": "Começa aberto (não controlado). Padrão: `false`.",
+      "required": false
     },
     {
       "name": "disabled",
@@ -44,7 +62,13 @@
       "responsive": true
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "description": "Pedido de abrir ou fechar (o ativador, um item escolhido, Esc, clique fora)."
+    }
+  ],
   "slots": [],
   "parts": [
     "popup",
@@ -53,10 +77,28 @@
     "reason",
     "separator"
   ],
-  "states": [],
-  "inherits": [],
+  "states": [
+    {
+      "part": "item",
+      "attr": "data-variant",
+      "values": [
+        "default",
+        "destructive"
+      ],
+      "when": "`destructive`: a ação apaga ou interrompe (`destructive`); `default`: as demais."
+    },
+    {
+      "part": "item",
+      "attr": "data-disabled",
+      "when": "A ação não roda: `disabled` (com ou sem motivo) ou `loading`."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
   "types": [
     "ActionConfig",
+    "ActionItemPropsFn",
     "ClassNames",
     "ContextMenuPart",
     "HideValue"

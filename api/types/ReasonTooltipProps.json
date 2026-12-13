@@ -1,0 +1,19 @@
+{
+  "id": "ReasonTooltipProps",
+  "name": "ReasonTooltipProps",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "As props do tooltip do motivo que quem desenha o item deixa trocar (`slotProps.tooltip`).",
+  "definition": "type ReasonTooltipProps = Pick<TooltipProps, \"side\" | \"align\" | \"className\" | \"classNames\">;",
+  "types": [
+    "TooltipProps"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "ButtonSlotProps",
+    "ButtonToggleSlotProps",
+    "ChipSlotProps",
+    "StepperSlotProps",
+    "TabsSlotProps"
+  ]
+}

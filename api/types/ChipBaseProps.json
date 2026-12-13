@@ -1,0 +1,24 @@
+{
+  "id": "ChipBaseProps",
+  "name": "ChipBaseProps",
+  "kind": "interface",
+  "internal": true,
+  "description": "",
+  "definition": "interface ChipBaseProps extends KitCommonProps {\n  /** Papel: um tom do kit ou uma cor livre. Padrão: `neutral`. */\n  color?: KitColor;\n  /**\n   * Altura e espaçamento. Aceita valor por breakpoint (`{ base: \"compact\", md:\n   * \"default\" }`), resolvido por CSS; com `{ mobile: v }`, acima do celular\n   * volta ao padrão.\n   */\n  density?: Responsive<KitDensity>;\n  /**\n   * Alvo e escala do chip. `md`: o de hoje (a altura sai da densidade). `lg`:\n   * a altura do `Button` `lg` (48px no celular, 40px de `sm:` em diante), com o\n   * conteúdo centrado na linha; para chip tocado no celular. Aceita valor por\n   * breakpoint (`{ base: \"lg\", md: \"md\" }`). Padrão: `md`.\n   */\n  size?: Responsive<ChipSize>;\n  /** Ícone antes do rótulo. Decorativo: fica fora do nome acessível. */\n  prependIcon?: ReactNode;\n  /** Ícone depois do rótulo. Decorativo: fica fora do nome acessível. */\n  appendIcon?: ReactNode;\n  /**\n   * Em andamento: o `prependIcon` gira; sem ele, gira o ícone `loading` do\n   * `KitProvider`. Parado com movimento reduzido.\n   */\n  loading?: boolean;\n  /** Rótulo do chip: texto curto, quebra em qualquer ponto sem corte. */\n  children: ReactNode;\n  /**\n   * Classes por parte (`chipParts`): `prependIcon`, `appendIcon`, `label` e\n   * `close`. A parte que não aparece não recebe classe. Cada parte aceita\n   * texto ou função do estado (`ChipClassState`):\n   * `{ label: ({ selected }) => (selected ? \"font-semibold\" : undefined) }`.\n   */\n  classNames?: ClassNames<ChipPart, ChipClassState>;\n  /**\n   * Props das subpeças do kit (`ChipSlotProps`): `tooltip`, a dica do motivo do\n   * `disabled` em texto (lado, alinhamento e classes do balão).\n   *\n   * @example\n   * <Chip onClick={filtrar} disabled=\"Sem estoque\" slotProps={{ tooltip: { side: \"bottom\" } }}>Brinquedos</Chip>\n   */\n  slotProps?: SlotProps<ChipSlotProps>;\n}",
+  "types": [
+    "ChipClassState",
+    "ChipPart",
+    "ChipSize",
+    "ChipSlotProps",
+    "ClassNames",
+    "KitColor",
+    "KitCommonProps",
+    "KitDensity",
+    "Responsive",
+    "SlotProps"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "ChipProps"
+  ]
+}

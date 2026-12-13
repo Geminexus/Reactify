@@ -1,0 +1,18 @@
+{
+  "id": "AvatarFallbackVars",
+  "name": "AvatarFallbackVars",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As variáveis do `fallback` em forma de função.",
+  "definition": "interface AvatarFallbackVars {\n  /** O `name` do avatar. */\n  name?: string;\n  /** As iniciais de `name` (`\"\"` sem nome). */\n  initials: string;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Avatar",
+      "members": [
+        "fallback"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

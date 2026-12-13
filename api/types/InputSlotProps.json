@@ -1,0 +1,49 @@
+{
+  "id": "InputSlotProps",
+  "name": "InputSlotProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As subpeças dos campos de texto (texto, área de texto, número, moeda,\nsegredo, busca e autocomplete), além das da moldura: o `input` (ou o\n`textarea`), com os atributos nativos de `FieldInputProps`.",
+  "definition": "interface InputSlotProps extends FieldSlotProps {\n  /** Atributos nativos do controle (`maxLength`, `autoComplete`, `enterKeyHint`…). */\n  input: FieldInputProps;\n}",
+  "types": [
+    "FieldInputProps",
+    "FieldSlotProps"
+  ],
+  "usedIn": [
+    {
+      "path": "CurrencyField",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "NumberField",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "SecretField",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "TextareaField",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "TextField",
+      "members": [
+        "slotProps"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "AutocompleteFieldSlotProps",
+    "FieldConfig",
+    "SearchFieldSlotProps"
+  ]
+}

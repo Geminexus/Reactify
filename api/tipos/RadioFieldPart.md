@@ -7,7 +7,11 @@ import type { RadioFieldPart } from "@geminexus/reactify";
 ## Definição
 
 ```ts
-type RadioFieldPart = "option";
+type RadioFieldPart =
+  | "option"
+  | "control"
+  | "optionLabel"
+  | "optionDescription";
 ```
 
 ## Citado pelos tipos

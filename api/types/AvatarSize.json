@@ -1,0 +1,24 @@
+{
+  "id": "AvatarSize",
+  "name": "AvatarSize",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Lado do avatar: `xs` 24px, `sm` 32, `md` 40, `lg` 64, `xl` 96, `2xl` 128,\n`3xl` 160 e `4xl` 192 (os de destaque, o topo de um perfil).",
+  "definition": "type AvatarSize = \"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | \"2xl\" | \"3xl\" | \"4xl\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Avatar",
+      "members": [
+        "size"
+      ]
+    },
+    {
+      "path": "AvatarGroup",
+      "members": [
+        "size"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

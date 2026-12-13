@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import{An as t}from"./base-ui-BfAuwm1M.js";var n=e(t(),1);function r(e){return`h${e}`}function i(e){return e?(0,n.createElement)(r(e)):void 0}export{r as n,i as t};
