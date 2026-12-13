@@ -57,7 +57,7 @@ test("playground reage, código copiado importa do pacote, Celular e API", async
   await kitVariant.click();
   await expect(page).toHaveURL(/\/Reactify\/api\/tipos\/KitVariant\/?$/);
   await expect(page.getByRole("group", { name: "Definição" })).toContainText(
-    'type KitVariant = "flat" | "tonal" | "outlined" | "text" | "plain";',
+    'type KitVariant = "flat" | "tonal" | "outlined" | "text" | "plain" | "solo";',
   );
 });
 
