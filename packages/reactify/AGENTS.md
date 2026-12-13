@@ -1839,13 +1839,14 @@ página de API marca "aceita breakpoint". Hoje (lista gerada da API pelo
 - `iconOnly`: ButtonToggle
 - `itemWidth`: ScrollRow
 - `justify`: Row, Stack
-- `layout`: Card, DescriptionList, List, Pagination, Stepper
+- `layout`: Card, DescriptionList, List, Pagination, ScrollIndex, Stepper
 - `mode`: Drawer
 - `offset`: Col
 - `order`: Col
 - `size`: Avatar, AvatarGroup, Button, Chip, ChipGroup, Dialog, FormDialog
 - `swipe`: ScrollRow
 - `titleHidden`: Dialog
+- `wrap`: ChipGroup
 
 <!-- /gerado -->
 
