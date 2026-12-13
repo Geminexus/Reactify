@@ -497,7 +497,14 @@ export interface KitComponentDefaults {
   >;
   Tabs: PickDefaults<
     TabsProps,
-    "variant" | "keepMounted" | "direction" | "align" | "className" | "classNames" | "slots"
+    | "variant"
+    | "color"
+    | "keepMounted"
+    | "direction"
+    | "align"
+    | "className"
+    | "classNames"
+    | "slots"
   >;
   /**
    * Tempos que a pessoa percebe, em ms. A instância vence (o `delay` do

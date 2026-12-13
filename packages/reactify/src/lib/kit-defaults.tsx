@@ -245,7 +245,7 @@ const valueKeys: ValueKeys = {
   Stepper: { layout: false, clickable: false, actions: false, keepMounted: false },
   SwitchField: {},
   TableFilters: { collapse: false, fieldColumns: false },
-  Tabs: { variant: false, keepMounted: false, direction: false, align: false },
+  Tabs: { variant: false, color: false, keepMounted: false, direction: false, align: false },
   Timing: { debounce: false, success: false },
   Toast: { headingLevel: false, actionPlacement: false },
   Tooltip: { delay: false, align: false },

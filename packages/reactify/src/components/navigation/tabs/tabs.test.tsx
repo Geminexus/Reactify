@@ -882,3 +882,38 @@ describe("Tabs com motivo, nó e props nativas", () => {
     expect(ref.current).toBe(screen.getByTestId("raiz"));
   });
 });
+
+describe("Tabs: slot end e color", () => {
+  it("slots.end fica na faixa, depois das abas, e recebe a aba ativa", async () => {
+    render(
+      <Tabs
+        label="Pedido"
+        tabs={orderTabs}
+        slots={{ end: ({ value }) => <span>Ordem de {value}</span> }}
+      />,
+    );
+    const end = screen.getByText(`Ordem de ${orderTabs[0].value}`);
+    expect(end.closest("[data-slot=tabs-list-frame]")).not.toBeNull();
+    expect(screen.getByRole("tablist").contains(end)).toBe(false);
+
+    await userEvent.click(screen.getByRole("tab", { name: "Pagamento" }));
+    expect(screen.getByText("Ordem de payment")).toBeInTheDocument();
+  });
+
+  it("color pinta só a aba ativa; neutral mantém o desenho sem cor", () => {
+    const { rerender } = render(
+      <Tabs label="Pedido" tabs={orderTabs} variant="pill" color="success" />,
+    );
+    const [first, second] = screen.getAllByRole("tab");
+    expect(first).toHaveClass("data-active:text-state-success-solid-foreground");
+    expect(second).not.toHaveClass("data-active:text-state-success-solid-foreground");
+
+    rerender(<Tabs label="Pedido" tabs={orderTabs} variant="pill" color="neutral" />);
+    expect(screen.getAllByRole("tab")[0].className).not.toMatch(/data-active:text-state/);
+  });
+
+  it("sem color, a aba ativa usa o primary (o padrão do kit)", () => {
+    render(<Tabs label="Pedido" tabs={orderTabs} />);
+    expect(screen.getAllByRole("tab")[0]).toHaveClass("data-active:text-primary-outline");
+  });
+});

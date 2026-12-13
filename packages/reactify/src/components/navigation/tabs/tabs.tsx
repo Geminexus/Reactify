@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   type ComponentPropsWithRef,
+  type CSSProperties,
   type ReactElement,
   type ReactNode,
   type Ref,
@@ -32,6 +33,13 @@ import { useCurrentPath } from "../../../lib/current-path";
 import { useKit, type LinkRenderProps } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
 import {
+  isKitTone,
+  surfaceProps,
+  type KitColor,
+  type KitTone,
+} from "../../../foundations/vocabulary";
+import {
+  hasContent,
   mergeSlotProps,
   renderSlot,
   resolvePartClass,
@@ -115,6 +123,13 @@ interface TabsOwnProps extends KitCommonProps {
   onValueChange?: (value: string) => void;
   /** `line` (padrão): fio sob a aba ativa. `pill`: abas em pílula, a ativa preenchida. */
   variant?: "line" | "pill";
+  /**
+   * Papel da cor da aba ativa: um tom do kit ou uma cor livre. No `pill`, a
+   * pílula cheia na cor, com o texto no contraste dela; no `line`, o fio e o
+   * texto na cor. `neutral` é o desenho sem cor (a pílula em papel batido com
+   * fio, o fio no tom do texto). Padrão: `primary`.
+   */
+  color?: KitColor;
   /** As abas dividem a largura toda da lista; com estouro, cada uma volta ao tamanho do rótulo. */
   grow?: boolean;
   /**
@@ -171,9 +186,15 @@ interface TabsOwnProps extends KitCommonProps {
    * Conteúdo de cada aba (`tab`): recebe `{ tab, active }` e o padrão (ícone,
    * rótulo e contagem), para embrulhá-lo, por exemplo com um selo "Novo". O
    * nome acessível segue o texto do conteúdo; com `count`, segue o rótulo e a
-   * contagem.
+   * contagem. `end`: conteúdo na ponta final da faixa, dentro dela (a
+   * ordem da lista ao lado das abas, um filtro): fica preso junto com a faixa
+   * quando ela é `sticky` (`classNames.listFrame`) e não rola com as abas.
+   * Recebe `{ value }`, a aba ativa.
+   *
+   * @example
+   * slots={{ end: ({ value }) => value === "songs" && <SortSelect /> }}
    */
-  slots?: Slots<{ tab: { tab: TabConfig; active: boolean } }>;
+  slots?: Slots<{ tab: { tab: TabConfig; active: boolean }; end: TabsEndSlotVars }>;
   /**
    * Props de cada elemento da aba (o gatilho, ou o link com `href`): eventos,
    * `data-*`, `aria-*`, `className`, `style`. O kit vence no que ele põe
@@ -202,9 +223,16 @@ export interface TabsProps
   extends TabsOwnProps, Omit<ComponentPropsWithRef<"div">, keyof TabsOwnProps | "children"> {}
 
 /** As partes das Tabs que aceitam classe em `classNames`. */
+/** O que o slot `end` das `Tabs` recebe. */
+export interface TabsEndSlotVars {
+  /** O `value` da aba ativa (`undefined` sem aba habilitada). */
+  value: string | undefined;
+}
+
 export const tabsParts = [
   "listFrame",
   "list",
+  "end",
   "tab",
   "count",
   "panel",
@@ -285,6 +313,7 @@ export function Tabs(allProps: TabsProps) {
     defaultValue,
     onValueChange,
     variant = "line",
+    color: colorProp,
     grow = false,
     keepMounted = "visited",
     direction: directionProp = "horizontal",
@@ -330,6 +359,10 @@ export function Tabs(allProps: TabsProps) {
   const { listRef, regionClass, regionData, edges, scrollStep } = useTabsScroll(tabs, activeValue);
 
   const { listState, tabState, scrollButtonClass } = classStates(vertical, activeValue, classNames);
+  const activeColor = activeTabColor(variant, colorProp ?? "primary");
+  const endSlot = slots?.end;
+  const end =
+    endSlot === undefined ? null : renderSlot(endSlot, { value: activeValue }, () => null);
 
   return (
     <TabsRoot
@@ -377,7 +410,11 @@ export function Tabs(allProps: TabsProps) {
           ref={listRef}
           variant={variant}
           aria-label={label}
-          indicatorClassName={resolvePartClass(classNames?.indicator, listState)}
+          style={activeColor.style}
+          indicatorClassName={cn(
+            activeColor.indicator,
+            resolvePartClass(classNames?.indicator, listState),
+          )}
           className={cn(
             vertical
               ? "items-stretch"
@@ -400,7 +437,10 @@ export function Tabs(allProps: TabsProps) {
               slots={slots}
               itemProps={itemProps}
               tooltipProps={slotProps?.tooltip}
-              className={resolvePartClass(classNames?.tab, tabState(tab))}
+              className={cn(
+                tab.value === activeValue && activeColor.tab,
+                resolvePartClass(classNames?.tab, tabState(tab)),
+              )}
               countClassName={resolvePartClass(classNames?.count, tabState(tab))}
             />
           ))}
@@ -414,6 +454,18 @@ export function Tabs(allProps: TabsProps) {
           >
             {icons.next}
           </ScrollButton>
+        )}
+        {hasContent(end) && (
+          <div
+            data-slot="tabs-end"
+            className={cn(
+              "flex shrink-0 items-center gap-2",
+              !vertical && "ms-auto ps-2",
+              resolvePartClass(classNames?.end, listState),
+            )}
+          >
+            {end}
+          </div>
         )}
       </div>
       {tabs.map(
@@ -615,4 +667,87 @@ function useActiveTab(
     else setValue(next);
   };
   return [displayed, select];
+}
+
+// O texto da aba ativa por tom, sob `data-active:` (a variante do primitivo,
+// `data-active:text-foreground`, só perde para a mesma variante). Classes por
+// extenso para o Tailwind. `pill`: o contraste da pílula cheia; `line`: o tom.
+const activeTabText: Record<"pill" | "line", Record<Exclude<KitTone, "neutral">, string>> = {
+  pill: {
+    primary: "data-active:text-primary-foreground",
+    info: "data-active:text-state-info-solid-foreground",
+    progress: "data-active:text-state-progress-solid-foreground",
+    success: "data-active:text-state-success-solid-foreground",
+    warning: "data-active:text-state-warning-solid-foreground",
+    danger: "data-active:text-state-danger-solid-foreground",
+    destructive: "data-active:text-destructive-foreground",
+  },
+  line: {
+    primary: "data-active:text-primary-outline",
+    info: "data-active:text-state-info-foreground",
+    progress: "data-active:text-state-progress-foreground",
+    success: "data-active:text-state-success-foreground",
+    warning: "data-active:text-state-warning-foreground",
+    danger: "data-active:text-state-danger-foreground",
+    destructive: "data-active:text-destructive",
+  },
+};
+
+// A cor livre: o preto ou o branco pela luminância da cor (a regra do `flat`
+// de cor livre do vocabulário), ou a própria cor no fio.
+const freeActiveTabText: Record<"pill" | "line", string> = {
+  pill: "data-active:text-[color:color(from_var(--kit-color)_xyz-d65_calc(0.9505*clamp(0,(0.179_-_y)*999,1))_clamp(0,(0.179_-_y)*999,1)_calc(1.089*clamp(0,(0.179_-_y)*999,1)))]",
+  line: "data-active:text-(--kit-color)",
+};
+
+// O indicador por tom, sob a mesma variante do primitivo (o `bg-accent` da
+// pílula e o `bg-foreground` do fio só perdem para ela). Classes por extenso.
+const PILL = "group-data-[variant=pill]/tabs-list:ring-0";
+const activeIndicator: Record<"pill" | "line", Record<Exclude<KitTone, "neutral">, string>> = {
+  pill: {
+    primary: `${PILL} group-data-[variant=pill]/tabs-list:bg-primary`,
+    info: `${PILL} group-data-[variant=pill]/tabs-list:bg-state-info-solid`,
+    progress: `${PILL} group-data-[variant=pill]/tabs-list:bg-state-progress-solid`,
+    success: `${PILL} group-data-[variant=pill]/tabs-list:bg-state-success-solid`,
+    warning: `${PILL} group-data-[variant=pill]/tabs-list:bg-state-warning-solid`,
+    danger: `${PILL} group-data-[variant=pill]/tabs-list:bg-state-danger-solid`,
+    destructive: `${PILL} group-data-[variant=pill]/tabs-list:bg-destructive`,
+  },
+  line: {
+    primary: "group-data-[variant=line]/tabs-list:bg-primary",
+    info: "group-data-[variant=line]/tabs-list:bg-state-info-solid",
+    progress: "group-data-[variant=line]/tabs-list:bg-state-progress-solid",
+    success: "group-data-[variant=line]/tabs-list:bg-state-success-solid",
+    warning: "group-data-[variant=line]/tabs-list:bg-state-warning-solid",
+    danger: "group-data-[variant=line]/tabs-list:bg-state-danger-solid",
+    destructive: "group-data-[variant=line]/tabs-list:bg-destructive",
+  },
+};
+const freeActiveIndicator: Record<"pill" | "line", string> = {
+  pill: `${PILL} group-data-[variant=pill]/tabs-list:bg-(--kit-color)`,
+  line: "group-data-[variant=line]/tabs-list:bg-(--kit-color)",
+};
+
+// A cor da aba ativa: a classe do indicador, a do texto da aba ativa e a
+// variável da cor livre (no `style` da lista). `neutral` é o desenho sem cor.
+function activeTabColor(
+  variant: "line" | "pill",
+  color: KitColor,
+): { indicator?: string; tab?: string; style?: CSSProperties } {
+  if (color === "neutral") return {};
+  // Na pílula cheia, a contagem segue o texto da aba (o cinza dela some na cor).
+  const count = variant === "pill" ? "[&_[data-slot=tabs-count]]:text-inherit" : undefined;
+  if (isKitTone(color)) {
+    return {
+      indicator: activeIndicator[variant][color],
+      tab: cn(activeTabText[variant][color], count),
+    };
+  }
+  // A cor livre: a mesma checagem do vocabulário (aviso em dev) e a variável.
+  const { style } = surfaceProps("flat", color, { interactive: false });
+  return {
+    indicator: freeActiveIndicator[variant],
+    tab: cn(freeActiveTabText[variant], count),
+    style,
+  };
 }
