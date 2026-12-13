@@ -1,4 +1,10 @@
-import { Fragment, isValidElement, type ComponentPropsWithRef, type ReactNode } from "react";
+import {
+  Fragment,
+  isValidElement,
+  type ComponentPropsWithRef,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 
 import { splitAtSpaces, type NumberFormat, type PluralForms } from "../../../lib/format";
 import { warnOnce } from "../../../lib/dev-warning";
@@ -108,7 +114,24 @@ export interface MetricOwnProps extends KitCommonProps {
    * Destino ao clicar: a métrica inteira vira link (pelo `linkRenderer` do
    * `KitProvider`), com uma seta ao lado do rótulo. O nome do link é o rótulo.
    */
-  href?: string;
+  href?: string | undefined;
+  /**
+   * Ação na mesma tela (trocar de aba, abrir um painel): a métrica inteira
+   * vira um botão, como o link do `href`, com o rótulo como nome. Com `href`
+   * junto, vale o `href` (aviso em dev).
+   */
+  onClick?: ((event: MouseEvent<HTMLButtonElement>) => void) | undefined;
+  /**
+   * A seta depois do rótulo, na métrica com `href` ou `onClick`. `false` a
+   * tira (a métrica estreita, em que ela quebraria o rótulo). Padrão: `true`.
+   */
+  chevron?: boolean | undefined;
+  /**
+   * A ordem visual: `label-first` (o rótulo em cima, o padrão) ou
+   * `value-first` (o número grande em cima e o rótulo embaixo, os números de
+   * um perfil). O leitor de tela lê o rótulo primeiro nas duas.
+   */
+  layout?: MetricLayout | undefined;
   /** Classes extras na raiz da métrica (o `dl`); num cartão, a borda e o espaço. */
   className?: string;
   /**
@@ -145,7 +168,10 @@ export interface MetricProps
   extends Omit<ComponentPropsWithRef<"dl">, keyof MetricOwnProps | "children">, MetricOwnProps {}
 
 /** As partes da Metric que aceitam classe em `classNames`. */
-export const metricParts = ["label", "value", "trend", "icon"] as const;
+export const metricParts = ["label", "value", "trend", "icon", "chevron"] as const;
+
+/** A ordem visual da `Metric`: o rótulo ou o número em cima. */
+export type MetricLayout = "label-first" | "value-first";
 export type MetricPart = (typeof metricParts)[number];
 
 /**
@@ -154,6 +180,12 @@ export type MetricPart = (typeof metricParts)[number];
  */
 export const metricStates = [
   { part: "root", attr: "data-loading", when: "Carregando (`loading`)." },
+  {
+    part: "root",
+    attr: "data-layout",
+    values: ["label-first", "value-first"],
+    when: "A ordem visual (`layout`).",
+  },
   {
     part: "trend",
     attr: "data-direction",
@@ -201,12 +233,22 @@ export function Metric(allProps: MetricProps) {
     loading,
     prependIcon,
     href,
+    onClick,
+    chevron = true,
+    layout = "label-first",
     className,
     classNames,
     slots,
     slotProps,
     ...rest
   } = useKitDefaults("Metric", allProps);
+  if (href !== undefined && onClick !== undefined) {
+    warnOnce(
+      "Metric: `href` e `onClick` juntos; vale o `href`. Use `href` para ir a outra página e `onClick` para agir na mesma tela.",
+    );
+  }
+  const action = onClick !== undefined && href === undefined ? onClick : undefined;
+  const interactive = href !== undefined || action !== undefined;
   const { formatNumber, formatPlural } = useFormat();
   const { messages, linkRenderer: renderLink } = useKit();
   // Com as formas do plural, o rótulo é o texto da forma escolhida pelo valor.
@@ -224,9 +266,13 @@ export function Metric(allProps: MetricProps) {
       {...rest}
       data-slot="metric"
       data-loading={loading ? "" : undefined}
+      data-layout={layout}
       className={cn(
-        "flex min-w-0 flex-col gap-1",
-        href && "group/metric relative has-[a:focus-visible]:focus-outline",
+        "flex min-w-0 gap-1",
+        // O número em cima só no desenho: no DOM o rótulo (`dt`) vem antes.
+        layout === "value-first" ? "flex-col-reverse" : "flex-col",
+        interactive &&
+          "group/metric relative has-[a:focus-visible]:focus-outline has-[button:focus-visible]:focus-outline",
         className,
       )}
     >
@@ -244,27 +290,41 @@ export function Metric(allProps: MetricProps) {
           data-slot="metric-label"
           className={cn("min-w-0 flex-1 break-words", classNames?.label)}
         >
-          {href !== undefined
-            ? renderLink(
-                href,
-                label,
-                mergeSlotProps<LinkRenderProps>(
-                  {
-                    className: stretchedLink,
-                    ...(textValue !== undefined && typeof label !== "string"
-                      ? { "aria-label": name }
-                      : {}),
-                  },
-                  slotProps?.link,
-                ),
-              )
-            : label}
+          {href !== undefined ? (
+            renderLink(
+              href,
+              label,
+              mergeSlotProps<LinkRenderProps>(
+                {
+                  className: stretchedLink,
+                  ...(textValue !== undefined && typeof label !== "string"
+                    ? { "aria-label": name }
+                    : {}),
+                },
+                slotProps?.link,
+              ),
+            )
+          ) : action !== undefined ? (
+            <button
+              type="button"
+              onClick={action}
+              aria-label={textValue !== undefined && typeof label !== "string" ? name : undefined}
+              className={cn("cursor-pointer text-start", stretchedLink)}
+            >
+              {label}
+            </button>
+          ) : (
+            label
+          )}
         </span>
-        {href !== undefined && (
-          <KitIcon
-            name="next"
-            className="h-lh text-muted-foreground rtl:rotate-180 [&_svg]:size-4"
-          />
+        {interactive && chevron && (
+          <span
+            aria-hidden
+            data-slot="metric-chevron"
+            className={cn("flex h-lh shrink-0 items-center", classNames?.chevron)}
+          >
+            <KitIcon name="next" className="text-muted-foreground rtl:rotate-180 [&_svg]:size-4" />
+          </span>
         )}
       </dt>
       <dd className="flex min-w-0 flex-col gap-1">

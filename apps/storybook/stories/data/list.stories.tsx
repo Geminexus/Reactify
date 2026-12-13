@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { expect, fn } from "storybook/test";
+import { expect, fn, waitFor } from "storybook/test";
 import {
   CircleCheckIcon,
   CircleMinusIcon,
@@ -516,6 +516,52 @@ function ListWithPresence(args: ListProps<OrderRow>) {
 export const ItensQueEntramESaem = meta.story({
   name: "Itens que entram e saem",
   render: (args) => <ListWithPresence {...args} />,
+});
+
+// Os testes das stories rodam no movimento reduzido (tokens em 0, troca
+// direta). Aqui os tokens voltam aos do tema no `:root` (com especificidade
+// maior que a da regra do movimento reduzido) para medir a saída e o deslize.
+const themeMotion = ":root:root { --duration-base: 220ms; --duration-fast: 150ms; }";
+
+export const EntradaESaidaMedidas = meta.story({
+  name: "Entrada e saída medidas",
+  render: (args) => (
+    <>
+      <style>{themeMotion}</style>
+      <ListWithPresence {...args} />
+    </>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "O item removido sai com fade e só então deixa o DOM; o vizinho desliza até o lugar dele.",
+      },
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    const rows = () => canvas.getAllByRole("listitem");
+    const [, second, third] = rows();
+    const slot = second.getBoundingClientRect().top;
+
+    await userEvent.click(canvas.getByRole("button", { name: "Remover" }));
+    // Continua na tela, marcado para sair, até o fim da animação.
+    await expect(second).toHaveAttribute("data-presence", "exit");
+    await waitFor(() => expect(second).not.toBeInTheDocument());
+    // O vizinho desliza (não salta) e termina onde o removido estava.
+    await waitFor(() => expect(third.getAnimations()).toHaveLength(0));
+    await expect(third.getBoundingClientRect().top).toBeCloseTo(slot, 0);
+
+    await userEvent.click(canvas.getByRole("button", { name: "Adicionar" }));
+    const added = rows()[1];
+    await waitFor(() => expect(added.getAnimations()).toHaveLength(0));
+    await waitFor(() => expect(third.getAnimations()).toHaveLength(0));
+    // O novo ocupa o segundo lugar e o vizinho termina logo abaixo dele.
+    await expect(added.getBoundingClientRect().top).toBeCloseTo(slot, 0);
+    await expect(third.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      added.getBoundingClientRect().bottom - 1,
+    );
+  },
 });
 
 /** Quantas colunas a grade da lista tem agora (a trilha computada do `ul`). */

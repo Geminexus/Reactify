@@ -15,7 +15,7 @@ import type { ResponsiveTables } from "../../../lib/responsive-classes";
  */
 export const buttonHeights = {
   sm: { height: "h-8", minHeight: "min-h-8" },
-  md: { height: "h-11 sm:h-9", minHeight: "min-h-11 sm:min-h-9" },
+  md: { height: "h-(--density-control-height)", minHeight: "min-h-(--density-control-height)" },
   lg: { height: "h-12 sm:h-10", minHeight: "min-h-12 sm:min-h-10" },
 } as const;
 

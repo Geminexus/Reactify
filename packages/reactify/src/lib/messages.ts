@@ -27,6 +27,9 @@ export const defaultMessages: KitMessages = {
   loadingMore: "Carregando mais itens…",
   loadMoreFailed: "Não foi possível carregar mais itens.",
   listEnd: "Não há mais itens.",
+  scrollIndex: "Índice",
+  readMore: "Ler mais",
+  readLess: "Ler menos",
   noAccessTitle: "Sem acesso",
   noAccessDescription:
     "Você não tem permissão para ver isto. Peça acesso a quem administra o espaço.",
@@ -339,6 +342,7 @@ export const defaultMessages: KitMessages = {
   navMore: "Mais",
   navItemWithCount: (label, count) => `${label}, ${navPending(count)}`,
   navItemCount: navPending,
+  navItemTotal: ptBR,
   pinNavigation: "Fixar menu",
   unpinNavigation: "Soltar menu",
 

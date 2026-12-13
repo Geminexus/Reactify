@@ -1,7 +1,7 @@
 // O desenho do `Dialog` (fora do `src/index.ts`): a caixa centrada, o bottom
 // sheet do celular e as faixas de dentro (corpo que rola, cabeçalho do sheet,
 // o X). A lógica de abrir e fechar fica no `dialog.tsx`.
-import { useCallback, useRef, type ReactNode, type RefObject } from "react";
+import { useCallback, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
 import { tabbable } from "tabbable";
 
@@ -26,18 +26,99 @@ import {
 } from "../../../primitives/drawer";
 import type { HeadingLevel } from "../../../foundations/vocabulary";
 import { hasContent, renderSlot, type ClassNames } from "../../../lib/customization";
+import type { KitBreakpoint, Responsive } from "../../../lib/breakpoints";
 import { headingRender } from "../../../lib/heading";
 import { useKit } from "../../../lib/kit-provider";
+import {
+  hideClass,
+  responsiveClasses,
+  type ResponsiveTable,
+} from "../../../lib/responsive-classes";
+import type { ResponsiveScope } from "../../../lib/responsive-scope";
 import { useScrollRegion } from "../../../lib/use-scroll-region";
 import { cn } from "../../../lib/utils";
 import type { DialogHeaderSlot, DialogPart, DialogProps } from "./dialog";
 import type { ChangeDetails, DialogPopupProps } from "./dialog-internals";
 import { SheetHandle } from "./sheet-handle";
+import { DialogFoldContext, useSheetCompactHeight, useSheetFold } from "./dialog-fold";
+import { backgroundRootClass, DialogBackground, type TitleHiddenClasses } from "./dialog-extras";
 
 // O `--surface` repete o fundo da caixa (o do popover) para as peças fixas de
 // dentro (cabeçalho e rodapé da DataTable, via `bg-surface`) cobrirem o que
 // rola sem destoar, como no `Card`.
 const surfaceClass = "[--surface:var(--popover)]";
+
+// O X por breakpoint: a classe que o esconde (o `hideClass` do valor invertido)
+// e o respiro do cabeçalho, que segue o mesmo breakpoint. Texto inteiro no
+// fonte, para o Tailwind gerar.
+const boxHeaderPad: ResponsiveTable<boolean> = {
+  base: { true: "pr-16", false: "pr-6" },
+  sm: { true: "sm:pr-16", false: "sm:pr-6" },
+  md: { true: "md:pr-16", false: "md:pr-6" },
+  lg: { true: "lg:pr-16", false: "lg:pr-6" },
+  xl: { true: "xl:pr-16", false: "xl:pr-6" },
+};
+const boxHeaderPadContainer: ResponsiveTable<boolean> = {
+  base: { true: "pr-16", false: "pr-6" },
+  sm: { true: "@kit-sm:pr-16", false: "@kit-sm:pr-6" },
+  md: { true: "@kit-md:pr-16", false: "@kit-md:pr-6" },
+  lg: { true: "@kit-lg:pr-16", false: "@kit-lg:pr-6" },
+  xl: { true: "@kit-xl:pr-16", false: "@kit-xl:pr-6" },
+};
+// Sem o X, o sheet volta ao `p-4` do primitivo.
+const sheetHeaderPad: ResponsiveTable<boolean> = {
+  base: { true: "pr-14", false: "" },
+  sm: { true: "sm:pr-14", false: "sm:pr-4" },
+  md: { true: "md:pr-14", false: "md:pr-4" },
+  lg: { true: "lg:pr-14", false: "lg:pr-4" },
+  xl: { true: "xl:pr-14", false: "xl:pr-4" },
+};
+const sheetHeaderPadContainer: ResponsiveTable<boolean> = {
+  base: { true: "pr-14", false: "" },
+  sm: { true: "@kit-sm:pr-14", false: "@kit-sm:pr-4" },
+  md: { true: "@kit-md:pr-14", false: "@kit-md:pr-4" },
+  lg: { true: "@kit-lg:pr-14", false: "@kit-lg:pr-4" },
+  xl: { true: "@kit-xl:pr-14", false: "@kit-xl:pr-4" },
+};
+
+/** As classes do `closable` já resolvidas: o X e o respiro de cada cabeçalho. */
+export interface ClosableClasses {
+  close: string;
+  boxHeader: string;
+  sheetHeader: string;
+}
+
+/**
+ * As classes do `closable` por breakpoint, pelo escopo do diálogo (a tela ou,
+ * com `breakpointsOf="container"`, a caixa). O X fica montado e some por CSS;
+ * o respiro do cabeçalho some onde ele some.
+ */
+export function closableClasses(
+  closable: Responsive<boolean>,
+  scope: ResponsiveScope,
+  mobileBreakpoint: KitBreakpoint,
+): ClosableClasses {
+  const options = { scope, mobileBreakpoint, fallback: true, label: "Dialog.closable" };
+  const hidden: Responsive<boolean> =
+    typeof closable === "boolean"
+      ? !closable
+      : (Object.fromEntries(
+          Object.entries(closable).map(([key, shown]) => [key, !shown]),
+        ) as Responsive<boolean>);
+  return {
+    close: hideClass(hidden, { scope, mobileBreakpoint, label: "Dialog.closable" }),
+    boxHeader: responsiveClasses(
+      closable,
+      { screen: boxHeaderPad, container: boxHeaderPadContainer },
+      options,
+    ),
+    sheetHeader: responsiveClasses(
+      closable,
+      { screen: sheetHeaderPad, container: sheetHeaderPadContainer },
+      options,
+    ),
+  };
+}
 
 /**
  * A caixa ocupa a viewport inteira, sem raio nem moldura. O topo e o fundo
@@ -61,8 +142,18 @@ const fullscreenClass = [
  * inteira pelos seletores deles, mais específicos.
  *
  * Enquanto a alça arrasta (`data-sheet-dragging`), a altura segue o dedo sem
- * transição, e o deslocamento amortecido que o arrasto do Base UI aplicaria
- * ao subir fica zerado (`!` vence o estilo inline dele).
+ * transição, e o deslocamento do arrasto do Base UI vira o da alça
+ * (`--sheet-drag-offset`, o quanto o sheet desceu abaixo da altura compacta;
+ * `!` vence o estilo inline dele, e zera o amortecido que ele aplicaria ao
+ * subir). Ao fechar pela alça, a altura e o deslocamento ficam no popup
+ * durante a saída (`dismissFromPose`, na alça): ela parte de onde o dedo
+ * soltou.
+ *
+ * A saída por gesto é linear e dura o tempo que o resto do sheet leva no ritmo
+ * do dedo. A do primitivo (a força do gesto vezes a duração rápida, com a
+ * curva de entrada) durava de 15 a 150 ms e começava 6× mais rápida que a
+ * média: o sheet saltava para fora num quadro, com o fundo ainda escuro, e o
+ * fechar por arrasto piscava.
  */
 const sheetClass = [
   surfaceClass,
@@ -73,7 +164,17 @@ const sheetClass = [
   "data-maximized:data-[swipe-axis=y]:[--drawer-content-max-height:100dvh]",
   "data-maximized:data-[swipe-direction=down]:rounded-t-none",
   "data-maximized:pt-[env(safe-area-inset-top)]",
-  "data-sheet-dragging:duration-0 data-sheet-dragging:[--drawer-swipe-movement-y:0px]!",
+  "data-sheet-dragging:duration-0 data-sheet-dragging:[--drawer-swipe-movement-y:var(--sheet-drag-offset,0px)]!",
+  // Na entrada só o deslizar anima: a altura da dobra, gravada antes da
+  // pintura, não vira um encolher durante a subida.
+  "data-starting-style:[transition-property:transform,opacity]",
+  // Saída por gesto: linear, na duração do gesto. Do arrasto do Drawer, a
+  // duração física do Base UI (80 a 360 ms, a distância que falta sobre a
+  // velocidade), que ele entrega comprimida em `--drawer-swipe-strength`
+  // (0,1 a 1); da alça, a que ela mede (`--sheet-exit-duration`).
+  "data-swipe-dismiss:[--sheet-exit-duration:calc(80ms_+_(var(--drawer-swipe-strength)_-_0.1)_*_311.11ms)]",
+  "data-ending-style:data-swipe-dismiss:ease-linear data-ending-style:data-swipe-dismiss:duration-(--sheet-exit-duration)",
+  "data-ending-style:data-sheet-dismissing:ease-linear data-ending-style:data-sheet-dismissing:duration-(--sheet-exit-duration)",
 ];
 
 /**
@@ -123,7 +224,14 @@ export interface DialogFrameProps {
   headingLevel: HeadingLevel | undefined;
   /** O `slots.header` do Dialog (o conteúdo do cabeçalho). */
   headerSlot: NonNullable<DialogProps["slots"]>["header"];
+  /** Se o X é montado (`false` simples tira; por breakpoint, fica e some por CSS). */
   closable: boolean;
+  /** As classes do X e do respiro do cabeçalho por breakpoint. */
+  closeClasses: ClosableClasses;
+  /** As classes do `titleHidden`: o título e o cabeçalho por breakpoint. */
+  titleClasses: TitleHiddenClasses;
+  /** O fundo atrás do painel inteiro (`background`). */
+  background: ReactNode;
   loading: boolean;
   body: ReactNode;
   footer: ReactNode;
@@ -138,8 +246,13 @@ interface DialogSheetProps extends DialogFrameProps {
   onMaximizedChange: (update: boolean | ((current: boolean) => boolean)) => void;
   /** As ações do Drawer: a alça fecha por elas. */
   actionsRef: RefObject<DrawerPrimitive.Root.Actions | null>;
-  /** O pedido de fechar pela alça (passa pelo `persistent` e pelo `confirmOnClose`). */
-  onHandleDismiss: () => void;
+  /**
+   * O pedido de fechar pela alça (passa pelo `persistent` e pelo
+   * `confirmOnClose`); devolve se o sheet de fato começou a fechar.
+   */
+  onHandleDismiss: () => boolean;
+  /** A subida pela alça em curso, para o `expanding` dos controles. */
+  onExpandingChange: (expanding: boolean) => void;
 }
 
 /** O bottom sheet do celular, com a alça, o cabeçalho, o corpo e o rodapé. */
@@ -159,6 +272,9 @@ export function DialogSheet({
   headingLevel,
   headerSlot,
   closable,
+  closeClasses,
+  titleClasses,
+  background,
   loading,
   body,
   footer,
@@ -168,11 +284,19 @@ export function DialogSheet({
   onMaximizedChange,
   actionsRef,
   onHandleDismiss,
+  onExpandingChange,
 }: DialogSheetProps) {
   const sheetRef = useRef<HTMLDivElement | null>(null);
+  const [fold, setFold] = useState<HTMLElement | null>(null);
+  // O popup também em estado: ele monta depois da abertura (no portal), e a
+  // medida da altura compacta precisa saber quando ele chega.
+  const [sheet, setSheetElement] = useState<HTMLDivElement | null>(null);
+  useSheetFold(sheetRef, fold, maximized);
+  const getCompactHeight = useSheetCompactHeight(sheet, fold, maximized);
   const setSheet = useCallback(
     (node: HTMLDivElement | null) => {
       sheetRef.current = node;
+      setSheetElement(node);
       popupRef(node);
     },
     [popupRef],
@@ -194,9 +318,10 @@ export function DialogSheet({
           {...popupProps}
           ref={setSheet}
           initialFocus={(openType) => sheetInitialFocus(sheetRef.current, openType)}
-          className={cn(sheetClass, className)}
+          className={cn(sheetClass, backgroundRootClass(background), className)}
           classNames={{ backdrop: classNames?.backdrop }}
         >
+          <DialogBackground background={background} className={classNames?.background} />
           {/* A alça vem primeiro no DOM, como na tela: a ordem de leitura e
             de Tab é a visual. O foco inicial não cai nela (`initialFocus`). */}
           <SheetHandle
@@ -205,6 +330,8 @@ export function DialogSheet({
             onMaximize={() => onMaximizedChange(true)}
             onRestore={() => onMaximizedChange(false)}
             onDismiss={onHandleDismiss}
+            getCompactHeight={getCompactHeight}
+            onExpandingChange={onExpandingChange}
             className={classNames?.handle}
           />
           <SheetHeader
@@ -214,11 +341,13 @@ export function DialogSheet({
             headingLevel={headingLevel}
             headerSlot={headerSlot}
             closable={closable}
+            closeClasses={closeClasses}
+            titleClasses={titleClasses}
             loading={loading}
             classNames={classNames}
           />
           {wrap(
-            <>
+            <DialogFoldContext.Provider value={setFold}>
               <DialogBody
                 labelledBy={titleId}
                 className={cn(
@@ -235,7 +364,7 @@ export function DialogSheet({
                   {footer}
                 </DrawerFooter>
               )}
-            </>,
+            </DialogFoldContext.Provider>,
           )}
           {discardConfirmation}
         </DrawerContent>
@@ -275,6 +404,9 @@ export function DialogBox({
   headingLevel,
   headerSlot,
   closable,
+  closeClasses,
+  titleClasses,
+  background,
   loading,
   body,
   footer,
@@ -303,12 +435,21 @@ export function DialogBox({
             "grid-rows-[auto_minmax(0,1fr)_auto] px-0",
             surfaceClass,
             fullscreen ? fullscreenClass : ["max-h-[85dvh]", sizeClassName],
+            backgroundRootClass(background),
             className,
           )}
           classNames={{ backdrop: classNames?.backdrop }}
         >
+          <DialogBackground background={background} className={classNames?.background} />
           {/* Sem o X, o título usa a largura que ele reservava. */}
-          <DialogHeader className={cn(closable ? "pr-16" : "pr-6", "pl-6", classNames?.header)}>
+          <DialogHeader
+            className={cn(
+              closable ? closeClasses.boxHeader : "pr-6",
+              "pl-6",
+              titleClasses.header,
+              classNames?.header,
+            )}
+          >
             {headerContent(headerSlot, {
               title,
               description,
@@ -316,7 +457,11 @@ export function DialogBox({
                 <DialogTitle
                   id={titleId}
                   render={headingRender(headingLevel)}
-                  className={cn("text-title leading-snug text-balance", classNames?.title)}
+                  className={cn(
+                    "text-title leading-snug text-balance",
+                    titleClasses.title,
+                    classNames?.title,
+                  )}
                 >
                   {title}
                 </DialogTitle>
@@ -347,7 +492,9 @@ export function DialogBox({
             </>,
           )}
           {/* O X é daqui (não o do primitivo): o `loading` o desabilita. */}
-          {closable && <CloseButton disabled={loading} className={classNames?.close} />}
+          {closable && (
+            <CloseButton disabled={loading} className={cn(closeClasses.close, classNames?.close)} />
+          )}
           {discardConfirmation}
         </DialogPopup>
       </DialogRoot>
@@ -417,6 +564,8 @@ interface SheetHeaderProps {
   headingLevel?: HeadingLevel;
   headerSlot: DialogFrameProps["headerSlot"];
   closable: boolean;
+  closeClasses: ClosableClasses;
+  titleClasses: TitleHiddenClasses;
   loading: boolean;
   classNames?: ClassNames<DialogPart>;
 }
@@ -429,13 +578,20 @@ function SheetHeader({
   headingLevel,
   headerSlot,
   closable,
+  closeClasses,
+  titleClasses,
   loading,
   classNames,
 }: SheetHeaderProps) {
   return (
     <DrawerHeader
       data-slot="dialog-header"
-      className={cn("relative pb-2 text-left", closable && "pr-14", classNames?.header)}
+      className={cn(
+        "relative pb-2 text-left",
+        closable && closeClasses.sheetHeader,
+        titleClasses.header,
+        classNames?.header,
+      )}
     >
       {/* O cabeçalho do primitivo centraliza no eixo vertical; o título fica
           à esquerda, como a descrição. */}
@@ -447,7 +603,11 @@ function SheetHeader({
             data-slot="dialog-title"
             id={titleId}
             render={headingRender(headingLevel)}
-            className={cn("text-left text-title leading-snug text-balance", classNames?.title)}
+            className={cn(
+              "text-left text-title leading-snug text-balance",
+              titleClasses.title,
+              classNames?.title,
+            )}
           >
             {title}
           </DrawerTitle>
@@ -463,7 +623,13 @@ function SheetHeader({
             </DrawerDescription>
           ),
       })}
-      {closable && <CloseButton sheet disabled={loading} className={classNames?.close} />}
+      {closable && (
+        <CloseButton
+          sheet
+          disabled={loading}
+          className={cn(closeClasses.close, classNames?.close)}
+        />
+      )}
     </DrawerHeader>
   );
 }

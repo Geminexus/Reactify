@@ -25,6 +25,8 @@ describe("fronteira pública de helpers", () => {
       "formatMoneyInput",
       "formatNumber",
       "formatPlural",
+      "haptic",
+      "hapticPresets",
       "hideClass",
       "highlightMatch",
       "initials",
@@ -51,6 +53,7 @@ describe("fronteira pública de helpers", () => {
       "useContainerDisplay",
       "useControllableState",
       "useCopy",
+      "useCurrentPath",
       "useDebouncedCallback",
       "useDebouncedValue",
       "useDisplay",
@@ -58,6 +61,7 @@ describe("fronteira pública de helpers", () => {
       "useElementMeasure",
       "useElementSize",
       "useFormat",
+      "useHaptic",
       "useHideClass",
       "useInView",
       "useMediaQuery",
@@ -67,6 +71,7 @@ describe("fronteira pública de helpers", () => {
       "useResponsiveValue",
       "useScrollRegion",
       "useShellGeometry",
+      "useSwipeGesture",
     ]);
   });
 });

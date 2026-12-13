@@ -7,7 +7,7 @@ import {
 } from "react";
 
 import { ActionButton } from "../../actions/action-bar/action-button";
-import { Alert } from "../alert/alert";
+import { LazyAlert } from "../alert/lazy-alert";
 import type { EmptyAction, EmptyFrame, EmptyStateProps } from "../empty-state/empty-state";
 import { EmptyStateView } from "../empty-state/empty-state-view";
 import { Skeleton, type SkeletonProps } from "../skeleton/skeleton";
@@ -42,7 +42,15 @@ export type { EmptyAction, EmptyFrame } from "../empty-state/empty-state";
  * O que um estado vazio mostra: o que falta, por quê, e a ação que resolve.
  * São as props de conteúdo do `EmptyState`: `title` e `description` aceitam nó.
  */
-export type EmptyConfig = Pick<EmptyStateProps, "icon" | "title" | "description" | "action">;
+/**
+ * O vazio de uma busca (`QueryState`, `List`, `DataTable`): o que falta, por
+ * quê, a ação e a forma (`layout: "inline"` para uma linha apagada no lugar
+ * do quadro).
+ */
+export type EmptyConfig = Pick<
+  EmptyStateProps,
+  "icon" | "title" | "description" | "action" | "layout"
+>;
 
 /**
  * O que o erro mostra, por cima do padrão do tipo da falha (`ErrorKind`). Cada
@@ -119,7 +127,7 @@ export interface QueryStateProps<T>
   /** Diz se o dado, já carregado, conta como vazio. Padrão: lista vazia, `null` ou `undefined`. */
   isEmpty?: (data: T) => boolean;
   /** O que o vazio mostra. Padrão: o `emptyTitle` das mensagens. */
-  empty?: EmptyConfig;
+  empty?: EmptyConfig | undefined;
   /**
    * O que o erro mostra, por cima do padrão do tipo da falha (título, dica,
    * ícone e ação por `ErrorKind`). Objeto vale para todo erro; função decide
@@ -193,6 +201,11 @@ export const queryStateStates = [
   },
   {
     part: "root",
+    attr: "data-placeholder",
+    when: "O conteúdo em tela é o dado de antes, à espera do novo (`isPlaceholderData`).",
+  },
+  {
+    part: "root",
     attr: "data-error-kind",
     values: ["offline", "network", "server", "unauthorized", "forbidden", "notFound", "unknown"],
     when: "O tipo da falha (`errorKind`), na raiz do erro e do sem acesso: o quadro, o invólucro do erro com o dado antigo em tela e o do estado desenhado por slot.",
@@ -202,6 +215,12 @@ export const queryStateStates = [
     attr: "data-frame",
     values: ["none", "solid", "dashed"],
     when: "A moldura em vigor do quadro do vazio e do erro (ver `EmptyState.frame`). Não sai no erro com o dado antigo em tela (o aviso não é quadro) nem no invólucro do estado desenhado por slot.",
+  },
+  {
+    part: "state",
+    attr: "data-layout",
+    values: ["block", "inline"],
+    when: "A forma do vazio e do erro (`EmptyConfig.layout`; ver `EmptyState.layout`).",
   },
 ] as const satisfies readonly StateAttribute<QueryStatePart>[];
 
@@ -313,7 +332,8 @@ function resolveErrorView(
 }
 
 // O aviso do erro com o dado antigo em tela (a nova busca falhou): o `Alert`
-// com a dica e a ação, no mesmo peso da ação do erro.
+// com a dica e a ação, no mesmo peso da ação do erro. O `Alert` chega sob
+// demanda (`LazyAlert`): só este caso raro paga o peso dele.
 function StaleErrorAlert({
   title,
   hint,
@@ -328,7 +348,7 @@ function StaleErrorAlert({
   buttonProps: NonNullable<EmptyStateProps["slotProps"]>["action"];
 }) {
   return (
-    <Alert
+    <LazyAlert
       tone="danger"
       title={title}
       className={classNames?.state}
@@ -347,7 +367,7 @@ function StaleErrorAlert({
           buttonProps={buttonProps}
         />
       )}
-    </Alert>
+    </LazyAlert>
   );
 }
 
@@ -358,8 +378,10 @@ function RefreshingMark({ label, className }: { label: string; className?: strin
     <p
       aria-hidden
       data-slot="query-state-refreshing"
+      // Sobre o conteúdo, no canto de cima: aparecer e sumir não muda a
+      // altura de nada (a lista não pula a cada nova busca).
       className={cn(
-        "flex items-center gap-1.5 self-end text-meta text-muted-foreground",
+        "pointer-events-none absolute end-0 top-0 z-10 flex items-center gap-1.5 rounded-full bg-background/90 px-2 py-0.5 text-meta text-muted-foreground shadow-xs",
         className,
       )}
     >
@@ -674,7 +696,8 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
     <div
       {...root("success")}
       data-fetching={isFetching || undefined}
-      className={cn("motion-fade-in flex flex-col gap-2", className, classNames?.content)}
+      data-placeholder={query.isPlaceholderData || undefined}
+      className={cn("motion-fade-in relative flex flex-col gap-2", className, classNames?.content)}
     >
       {isFetching && (
         <RefreshingMark label={messages.refreshing} className={classNames?.refreshing} />

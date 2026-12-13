@@ -404,10 +404,11 @@ function OrdersWithDrawer() {
 
 /** Sem botão "Filtros": os quatro campos na grade, à vista. */
 async function expectFiltersGrid(canvas: ReturnType<typeof within>) {
-  await expect(canvas.queryByRole("button", { name: /^Filtros/ })).not.toBeInTheDocument();
+  // Na `DataTable` os filtros montam por `lazy`: espera o primeiro campo chegar.
   for (const name of ["Cliente", "Itens a partir de"]) {
-    await expect(canvas.getByRole("textbox", { name })).toBeVisible();
+    await expect(await canvas.findByRole("textbox", { name })).toBeVisible();
   }
+  await expect(canvas.queryByRole("button", { name: /^Filtros/ })).not.toBeInTheDocument();
   for (const name of ["Situação", "Produto"]) {
     await expect(canvas.getByRole("combobox", { name })).toBeVisible();
   }

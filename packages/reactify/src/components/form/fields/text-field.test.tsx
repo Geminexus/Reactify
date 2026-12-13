@@ -462,4 +462,17 @@ describe("moldura: rótulo, largura, atributos do input e tonal", () => {
     expect(box).toHaveClass("rounded-full", "bg-muted");
     expect(box).not.toHaveClass("rounded-b-none");
   });
+
+  it("solo tem o fundo muted sem fio fora do foco, e o fio do foco segue na moldura", () => {
+    const { container } = render(<TextField label="Buscar" variant="solo" />);
+
+    const box = container.querySelector('[data-slot="field-box"]');
+    expect(box).toHaveAttribute("data-variant", "solo");
+    expect(box).toHaveClass(
+      "bg-muted",
+      "border-transparent",
+      "has-[[data-field-control]:focus-visible]:border-ring",
+    );
+    expect(box).not.toHaveClass("border-muted-foreground");
+  });
 });

@@ -1,6 +1,7 @@
 import type { KeyboardEvent, ReactNode } from "react";
 
-import { ActionMenu, type ActionConfig } from "../../actions/action-menu/action-menu";
+import type { ActionConfig } from "../../actions/action-menu/action-menu";
+import { LazyActionMenu } from "./lazy-table-parts";
 import { Chip, type ChipAppearance } from "../../content/chip/chip";
 import type { DateFormat, NumberFormat } from "../../../lib/format";
 import { TruncatedText } from "../../content/truncated-text/truncated-text";
@@ -11,6 +12,9 @@ import { mergeSlotProps, type SlotProps } from "../../../lib/customization";
 import { useFormat } from "../../../lib/use-format";
 import { rowActionsAttribute, rowIdAttribute } from "./use-row-focus";
 import type { DataTableSlotProps } from "./data-table-types";
+
+/** Comprimento da `minWidth` de coluna: só unidades que a tabela resolve sem medir. */
+export type ColumnMinWidth = `${number}${"px" | "rem" | "%"}`;
 
 interface ColumnBase<R> {
   /** Chave estável da coluna; no modo cliente, também a chave do filtro que a filtra. */
@@ -62,6 +66,16 @@ interface ColumnBase<R> {
    */
   priority?: 1 | 2 | 3;
   /**
+   * Esconde a coluna (cabeçalho, células e largura) abaixo deste breakpoint
+   * da largura da própria tabela (o contêiner), na tabela larga e no cartão.
+   * Serve à tabela sem cartão (`cardBelow={false}`), em que a `priority` não
+   * esconde nada: `hideBelow: "md"` tira a coluna abaixo de 768px de tabela.
+   *
+   * @example
+   * { id: "city", header: "Cidade", hideBelow: "lg" }
+   */
+  hideBelow?: "sm" | "md" | "lg" | "xl";
+  /**
    * Ordena pelo cabeçalho (no cartão, um botão na barra acima da lista). No modo
    * `client`, o padrão é `true` em `text`, `number`, `date` e `status`, e em
    * `custom` com `accessor` ou `sort`; `false` em `actions`. No modo `server`,
@@ -95,6 +109,22 @@ interface ColumnBase<R> {
    * No cartão (abaixo do `cardBelow`) não pesa.
    */
   width?: string;
+  /**
+   * Largura mínima da coluna na tabela larga: quando falta espaço, as colunas
+   * sem mínimo truncam primeiro, e esta segura a largura até o fim. Esgotados os
+   * mínimos, a tabela rola. Com `minWidth` em alguma coluna, o layout fixo vira
+   * o automático do navegador, com o conteúdo neutro (`max-width: 0` nas
+   * células): as colunas continuam sem mexer quando as linhas chegam, a sobra
+   * vai para as colunas sem largura, e o mínimo vale por `min-width` no
+   * cabeçalho. Sem `minWidth` em nenhuma coluna, nada muda. No cartão (abaixo
+   * do `cardBelow`) não pesa.
+   *
+   * @example
+   * // O título nunca abaixo de 16rem; o álbum cede até 8rem.
+   * [{ id: "title", header: "Título", width: "auto", minWidth: "16rem" },
+   *  { id: "album", header: "Álbum", width: "28%", minWidth: "8rem" }]
+   */
+  minWidth?: ColumnMinWidth;
   /**
    * Célula da linha de total, ao pé da coluna (com fio de 2px, em semibold);
    * no cartão do celular, uma linha do cartão "Totais" no fim da lista, com o
@@ -205,10 +235,26 @@ export function ColumnHeaderText({
   );
 }
 
-/** As classes da célula da coluna nesta linha (`cellClassName`). */
+// Classes completas para o Tailwind enxergar: a coluna some abaixo do
+// breakpoint do contêiner da tabela (`hideBelow`).
+const hideBelowClass = {
+  sm: "@max-kit-sm:hidden",
+  md: "@max-kit-md:hidden",
+  lg: "@max-kit-lg:hidden",
+  xl: "@max-kit-xl:hidden",
+} as const;
+
+/** A classe que esconde a coluna abaixo do `hideBelow` (cabeçalho, células e `col`). */
+export function columnHideClass<R>(column: ColumnConfig<R>): string | undefined {
+  return column.hideBelow && hideBelowClass[column.hideBelow];
+}
+
+/** As classes da célula da coluna nesta linha (`cellClassName` e o `hideBelow`). */
 export function columnCellClass<R>(column: ColumnConfig<R>, row: R): string | undefined {
   const own = column.cellClassName;
-  return typeof own === "function" ? own(row) : own;
+  const hide = columnHideClass(column);
+  const value = typeof own === "function" ? own(row) : own;
+  return hide && value ? `${value} ${hide}` : (hide ?? value);
 }
 
 /** Valor bruto da célula: o `accessor` ou a propriedade de mesmo `id`. */
@@ -277,7 +323,7 @@ export function CellContent<R>({
       return null;
     case "actions":
       return (
-        <ActionMenu
+        <LazyActionMenu
           {...slotProps?.actionMenu}
           actions={column.actions(row)}
           label={messages.actionsOf(rowLabel)}

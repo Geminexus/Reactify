@@ -11,8 +11,9 @@ import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { KitIcon } from "../../../lib/kit-icon";
 import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
+import type { KitRounded } from "../../../foundations/vocabulary";
 import { NavIconBadge, NavItemLabel } from "./nav-badge";
-import { navItemName, visibleCount } from "./nav-count";
+import { navItemName } from "./nav-count";
 import {
   disabledReason,
   groupContains,
@@ -28,11 +29,12 @@ import {
   type NavItem,
   type NavItemPropsFn,
   type NavLink,
+  navItemIcon,
 } from "./nav";
 import {
   ActionButton,
   ChildContent,
-  Count,
+  ItemCount,
   ItemTip,
   itemText,
   useReasonDescription,
@@ -49,15 +51,16 @@ import { useNavActive } from "./use-nav-active";
  * As partes da lista, para `classNames`: `nav` (o `<nav>`), `sectionLabel`
  * (o título de cada seção), `item` (cada link, o botão de cada grupo e os
  * links dentro dos grupos) e `submenu` (o flyout aberto ou o painel do
- * acordeão).
+ * acordeão) e `count` (o total informativo do item, `count`, na lista aberta:
+ * o número discreto à direita; a pílula da pendência, `badge`, não muda).
  */
-export const navListParts = ["nav", "sectionLabel", "item", "submenu"] as const;
+export const navListParts = ["nav", "sectionLabel", "item", "submenu", "count"] as const;
 export type NavListPart = (typeof navListParts)[number];
 
 /**
  * O estado que a função de cada parte em `classNames` recebe, com os mesmos
- * nomes dos `data-*` do item (`navListStates`). No `item`, o do próprio item
- * (o grupo é `active` quando contém a página aberta); no `submenu`, o do grupo
+ * nomes dos `data-*` do item (`navListStates`). No `item` e no `count`, o do
+ * próprio item (o grupo é `active` quando contém a página aberta); no `submenu`, o do grupo
  * dono; no `nav` e no `sectionLabel`, os dois são sempre `false`.
  */
 export interface NavListClassState {
@@ -97,8 +100,8 @@ export interface NavListProps
   submenu?: "flyout" | "accordion";
   /**
    * Rail recolhido: só os ícones. O rótulo vira o nome acessível do link (e
-   * dica no hover e no foco), com a contagem do `badge` quando passa de zero
-   * (`navItemWithCount`), e o grupo abre sempre como flyout, com o rótulo
+   * dica no hover e no foco), com a contagem do `badge` (ou, sem ela, do
+   * `count`) quando passa de zero (`navItemWithCount`, `navItemTotal`), e o grupo abre sempre como flyout, com o rótulo
    * dele no topo.
    */
   collapsed?: boolean;
@@ -121,12 +124,41 @@ export interface NavListProps
    * itemProps={(item) => ({ onPointerEnter: () => preload(item.id) })}
    */
   itemProps?: NavItemPropsFn;
+  /**
+   * Troca o `icon` pelo `activeIcon` no item ativo (ver `NavItemIcons`).
+   * `false` mantém o ícone normal. Padrão: `true`; sem a prop, vale o da
+   * chave `NavList` dos padrões.
+   *
+   * @example
+   * <NavList nav={nav} activeIcon={false} />
+   */
+  activeIcon?: boolean;
+  /**
+   * Raio dos itens (o fundo do ativo e do hover). Sem a prop, vale o da chave
+   * `NavList` dos padrões e, depois, `sm`. O flyout em portal segue o padrão.
+   *
+   * @example
+   * <NavList nav={nav} itemRounded="full" />
+   */
+  itemRounded?: KitRounded;
 }
+
+// O raio do item sai de uma variável da raiz (texto inteiro no fonte, para o
+// Tailwind gerar): cada item lê `--nav-item-radius` e, sem ela, o raio `sm`.
+const itemRadiusVars: Record<KitRounded, string> = {
+  none: "[--nav-item-radius:0px]",
+  xs: "[--nav-item-radius:var(--radius-xs)]",
+  sm: "[--nav-item-radius:var(--radius-sm)]",
+  md: "[--nav-item-radius:var(--radius-md)]",
+  lg: "[--nav-item-radius:var(--radius-lg)]",
+  xl: "[--nav-item-radius:var(--radius-xl)]",
+  full: "[--nav-item-radius:calc(infinity*1px)]",
+};
 
 // Altura mínima, não fixa: o rótulo longo quebra em linhas (nunca corta em
 // silêncio), e a linha única segue a altura do item da densidade (44px no toque).
 const itemClass = cn(
-  "flex min-h-(--density-item-height) w-full items-center gap-3 rounded-sm px-3 py-2 text-left text-ui text-muted-foreground",
+  "flex min-h-(--density-item-height) w-full items-center gap-3 rounded-[var(--nav-item-radius,var(--radius-sm))] px-3 py-2 text-left text-ui text-muted-foreground",
   "transition-[background-color,color,padding] duration-(--duration-fast) ease-enter",
   "hover:bg-sidebar-accent hover:text-foreground focus-visible:focus-outline-inset",
 );
@@ -155,6 +187,8 @@ export function NavList(allProps: NavListProps) {
     className,
     classNames,
     itemProps,
+    activeIcon = true,
+    itemRounded,
     ...rest
   } = useKitDefaults("NavList", allProps);
   const { messages } = useKit();
@@ -165,7 +199,12 @@ export function NavList(allProps: NavListProps) {
       aria-label={label ?? messages.mainNavigation}
       {...rest}
       data-slot="nav-list"
-      className={cn("flex flex-col", resolvePartClass(classNames?.nav, idle), className)}
+      className={cn(
+        "flex flex-col",
+        itemRounded && itemRadiusVars[itemRounded],
+        resolvePartClass(classNames?.nav, idle),
+        className,
+      )}
     >
       {nav.map((section) => (
         // A seção com título abre espaço antes e depois dele; a sem título não
@@ -189,7 +228,7 @@ export function NavList(allProps: NavListProps) {
           )}
           <ul className="flex flex-col gap-0.5">
             {section.items.map((item) => {
-              const shared = { activeId, collapsed, classNames, itemProps };
+              const shared = { activeId, collapsed, classNames, itemProps, activeIcon };
               let entry: ReactNode;
               if (isNavAction(item)) entry = <ActionEntry item={item} level={1} {...shared} />;
               else if (!isNavGroup(item)) entry = <NavLinkEntry item={item} {...shared} />;
@@ -207,6 +246,8 @@ export function NavList(allProps: NavListProps) {
 
 interface EntryProps extends MenuItemProps {
   collapsed: boolean;
+  /** Se o item ativo troca para o `activeIcon` (a prop `activeIcon` da lista). */
+  activeIcon?: boolean;
 }
 
 function NavLinkEntry({
@@ -215,6 +256,7 @@ function NavLinkEntry({
   collapsed,
   classNames,
   itemProps,
+  activeIcon,
 }: EntryProps & { item: NavLink }) {
   const { linkRenderer: renderLink, messages } = useKit();
   // Desabilitado nunca é a página aberta, nem com o `activeId` apontando para ele.
@@ -226,11 +268,13 @@ function NavLinkEntry({
     renderLink,
     item,
     <ItemContent
-      icon={item.icon}
+      icon={navItemIcon(item, { active, activeIcon })}
       label={item.label}
       text={text}
       shortLabel={item.shortLabel}
       badge={item.badge}
+      count={item.count}
+      countClassName={resolvePartClass(classNames?.count, state)}
       collapsed={collapsed}
     />,
     withItemProps(
@@ -245,7 +289,7 @@ function NavLinkEntry({
         ...stateMarks(state),
         ...(active ? { "aria-current": "page" as const } : {}),
         ...(collapsed && text !== undefined
-          ? { "aria-label": navItemName(text, item.badge, messages) }
+          ? { "aria-label": navItemName(text, item, messages) }
           : {}),
         ...testId(item),
       },
@@ -290,9 +334,7 @@ function ActionEntry({
         resolvePartClass(classNames?.item, state),
       ),
       ...stateMarks(state),
-      ...(rail && text !== undefined
-        ? { "aria-label": navItemName(text, item.badge, messages) }
-        : {}),
+      ...(rail && text !== undefined ? { "aria-label": navItemName(text, item, messages) } : {}),
       ...testId(item),
     },
     itemProps,
@@ -314,10 +356,15 @@ function ActionEntry({
               text={text}
               shortLabel={item.shortLabel}
               badge={item.badge}
+              count={item.count}
+              countClassName={resolvePartClass(classNames?.count, state)}
               collapsed={rail}
             />
           ) : (
-            <ChildContent child={item} />
+            <ChildContent
+              child={item}
+              countClassName={resolvePartClass(classNames?.count, state)}
+            />
           )
         }
       />
@@ -336,6 +383,7 @@ function AccordionGroup({
   activeId,
   classNames,
   itemProps,
+  activeIcon,
 }: Omit<EntryProps, "collapsed"> & { group: NavGroup | NavChildGroup; level: 1 | 2 }) {
   const nested = level === 2;
   const active = groupContains(group, activeId);
@@ -380,10 +428,12 @@ function AccordionGroup({
       <ItemTip reason={reason}>
         <CollapsibleTrigger {...props}>
           <ItemContent
-            icon={"icon" in group ? group.icon : undefined}
+            icon={navItemIcon(group, { active, activeIcon })}
             label={group.label}
             text={text}
             badge={group.badge}
+            count={group.count}
+            countClassName={resolvePartClass(classNames?.count, state)}
             collapsed={false}
           />
           <KitIcon
@@ -411,6 +461,7 @@ function AccordionGroup({
                   activeId={activeId}
                   classNames={classNames}
                   itemProps={itemProps}
+                  activeIcon={activeIcon}
                 />
               ) : isNavAction(child) ? (
                 <ActionEntry
@@ -451,7 +502,7 @@ function ChildLink({
   const link = renderNavLink(
     renderLink,
     child,
-    <ChildContent child={child} />,
+    <ChildContent child={child} countClassName={resolvePartClass(classNames?.count, state)} />,
     withItemProps(
       {
         className: cn(
@@ -478,9 +529,14 @@ function FlyoutGroup({
   collapsed,
   classNames,
   itemProps,
+  activeIcon,
 }: EntryProps & { group: NavGroup }) {
   const { messages } = useKit();
   const text = itemText(group, "NavList");
+  const state = {
+    active: groupContains(group, activeId),
+    disabled: Boolean(group.disabled),
+  };
   return (
     <NavFlyout
       group={group}
@@ -491,7 +547,7 @@ function FlyoutGroup({
       collapsed={collapsed}
       railText={text}
       triggerLabel={
-        collapsed && text !== undefined ? navItemName(text, group.badge, messages) : undefined
+        collapsed && text !== undefined ? navItemName(text, group, messages) : undefined
       }
       triggerClassName={(state) =>
         cn(
@@ -509,11 +565,13 @@ function FlyoutGroup({
       body={
         <>
           <ItemContent
-            icon={group.icon}
+            icon={navItemIcon(group, { active: state.active, activeIcon })}
             label={group.label}
             text={text}
             shortLabel={group.shortLabel}
             badge={group.badge}
+            count={group.count}
+            countClassName={resolvePartClass(classNames?.count, state)}
             collapsed={collapsed}
           />
           {!collapsed && <KitIcon name="submenu" />}
@@ -529,6 +587,8 @@ function ItemContent({
   text,
   shortLabel,
   badge,
+  count,
+  countClassName,
   collapsed,
 }: {
   icon: ReactNode | undefined;
@@ -537,17 +597,20 @@ function ItemContent({
   /** O rótulo curto: no rail, dá a inicial do item sem ícone, como na `BottomNav`. */
   shortLabel?: string;
   badge: number | undefined;
+  count: number | undefined;
+  /** Classes do total (`count`), da parte `count` do `classNames`. */
+  countClassName?: string;
   collapsed: boolean;
 }) {
   // Recolhido: só o ícone (ou a inicial), com o selo sobre ele. O nome vem do
   // `aria-label` e a dica traz o rótulo inteiro; só a inicial sai do curto.
-  if (collapsed) return <NavIconBadge icon={icon} label={shortLabel ?? text} badge={badge} />;
-  const count = visibleCount(badge);
+  if (collapsed)
+    return <NavIconBadge icon={icon} label={shortLabel ?? text} badge={badge} count={count} />;
   return (
     <>
       {icon != null && <IconSlot>{icon}</IconSlot>}
-      <NavItemLabel label={label} badge={badge} className={labelClass} />
-      {count !== undefined && <Count value={count} hidden />}
+      <NavItemLabel label={label} badge={badge} count={count} className={labelClass} />
+      <ItemCount item={{ badge, count }} className={countClassName} />
     </>
   );
 }

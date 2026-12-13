@@ -4,8 +4,20 @@ import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import type { ClassNames } from "@geminexus/reactify/lib/customization";
 import { KitDefaults } from "@geminexus/reactify/lib/kit-defaults";
 import { Button } from "@geminexus/reactify/components/actions/button/button";
-import { Dialog, type DialogPart } from "@geminexus/reactify/components/overlay/dialog/dialog";
+import {
+  Dialog,
+  DialogFold,
+  useDialogControls,
+  type DialogPart,
+} from "@geminexus/reactify/components/overlay/dialog/dialog";
 import preview from "../../.storybook/preview";
+import {
+  dragSheetDown,
+  releaseMotion,
+  sampleSheetHeights,
+  waitForRest,
+  withMotion,
+} from "./sheet-gesture";
 
 // Os estados abrem pelo `trigger` e fecham pelo `close()` das ações, sem
 // estado de aberto no app.
@@ -324,6 +336,17 @@ const meta = preview.meta({
     role: "dialog",
   },
   argTypes: {
+    titleHidden: {
+      control: "boolean",
+      description:
+        "Deixa o título só para o leitor de tela. Aceita valor por breakpoint, como `{ mobile: true }`; sem descrição, o cabeçalho some junto.",
+      table: { defaultValue: { summary: "false" } },
+    },
+    background: {
+      control: false,
+      description:
+        "Fundo atrás do painel inteiro, no formato dele, parado enquanto o corpo rola (parte `background`).",
+    },
     open: {
       control: false,
       description:
@@ -841,5 +864,332 @@ export const CorpoLongoNoCelular = meta.story({
     body.scrollTop = body.scrollHeight;
     await waitFor(() => expect(body).toHaveAttribute("data-scroll-start"));
     await expect(body).not.toHaveAttribute("data-scroll-end");
+  },
+});
+
+// O fundo de exemplo: um degradê do tom principal que esmaece para baixo.
+const orderBackground = (
+  <div
+    data-testid="fundo"
+    className="h-full bg-linear-to-b from-primary/35 via-primary/10 to-transparent"
+  />
+);
+
+export const FundoETituloEscondidoNoCelular = meta.story({
+  name: "Fundo e título escondido no celular",
+  globals: phone,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`background` desenha atrás do painel inteiro, da alça ao rodapé, no formato dele, e não rola com o corpo. `titleHidden={{ mobile: true }}` deixa o título só para o leitor de tela: sem descrição, o cabeçalho some e o conteúdo sobe até a alça.",
+      },
+    },
+  },
+  render: (args) => (
+    // Sem descrição: o cabeçalho fica sem nada à vista e some.
+    <Dialog
+      {...args}
+      description={undefined}
+      trigger={renameTrigger}
+      background={orderBackground}
+      titleHidden={{ mobile: true }}
+      closable={{ mobile: false }}
+    >
+      <ul className="flex flex-col gap-3 text-body">
+        {Array.from({ length: 24 }, (_, index) => (
+          <li key={index}>Volume {index + 1} do pedido 2026-0457, conferido na doca.</li>
+        ))}
+      </ul>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole("button", { name: "Renomear projeto" }));
+    const dialog = await page.findByRole("dialog", { name: "Renomear projeto" });
+    // As medidas valem com o sheet parado, não no meio da entrada.
+    await waitForRest(dialog);
+    const background = within(dialog).getByTestId("fundo");
+    const body = dialog.querySelector<HTMLElement>('[data-slot="dialog-body"]');
+    const handle = dialog.querySelector<HTMLElement>('[data-slot="dialog-handle"]');
+    if (!body || !handle) throw new Error("O sheet não montou o corpo ou a alça.");
+    // O fundo cobre o painel desde o topo, sob a alça (dentro do fio de 1px da borda).
+    await waitFor(() =>
+      expect(
+        Math.abs(background.getBoundingClientRect().top - dialog.getBoundingClientRect().top),
+      ).toBeLessThanOrEqual(1.5),
+    );
+    await expect(
+      Math.abs(background.getBoundingClientRect().width - dialog.getBoundingClientRect().width),
+    ).toBeLessThanOrEqual(2);
+    // O título não ocupa lugar: o corpo começa logo abaixo da alça.
+    const title = within(dialog).getByRole("heading", { name: "Renomear projeto" });
+    await expect(title.getBoundingClientRect().height).toBeLessThanOrEqual(1);
+    await expect(
+      body.getBoundingClientRect().top - handle.getBoundingClientRect().bottom,
+    ).toBeLessThan(16);
+    // Rolar o corpo não leva o fundo junto.
+    const before = background.getBoundingClientRect().top;
+    body.scrollTop = body.scrollHeight;
+    await waitFor(() => expect(body).toHaveAttribute("data-scroll-start"));
+    await expect(background.getBoundingClientRect().top).toBe(before);
+  },
+});
+
+export const FundoNaCaixa = meta.story({
+  name: "Fundo na caixa",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Na caixa do desktop, o `background` ocupa a caixa inteira, com o raio dela; o `titleHidden` por breakpoint deixa o título à vista aqui.",
+      },
+    },
+  },
+  render: (args) => (
+    <Dialog
+      {...args}
+      trigger={renameTrigger}
+      background={orderBackground}
+      titleHidden={{ mobile: true }}
+    >
+      <p className="text-body">O nome aparece na lista de projetos e nos relatórios.</p>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole("button", { name: "Renomear projeto" }));
+    const dialog = await page.findByRole("dialog", { name: "Renomear projeto" });
+    const background = within(dialog).getByTestId("fundo");
+    const box = dialog.getBoundingClientRect();
+    const layer = background.getBoundingClientRect();
+    // Dentro do fio de 1px da caixa.
+    await expect(Math.abs(layer.top - box.top)).toBeLessThanOrEqual(1.5);
+    await expect(Math.abs(layer.height - box.height)).toBeLessThanOrEqual(3);
+    const title = within(dialog).getByRole("heading", { name: "Renomear projeto" });
+    await expect(title.getBoundingClientRect().height).toBeGreaterThan(10);
+  },
+});
+
+// O "Ver tudo" do conteúdo: só no sheet ainda na altura do conteúdo.
+function SeeAll() {
+  const { sheet, maximized, setMaximized } = useDialogControls();
+  if (!sheet || maximized) return null;
+  return (
+    <Button variant="text" onClick={() => setMaximized(true)}>
+      Ver todos os volumes
+    </Button>
+  );
+}
+
+export const MaximizarPeloConteudo = meta.story({
+  name: "Maximizar pelo conteúdo",
+  globals: phone,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`useDialogControls()` dá ao conteúdo o estado do sheet: aqui, "Ver todos os volumes" aparece só na altura do conteúdo e maximiza o sheet, como a alça.',
+      },
+    },
+  },
+  render: (args) => (
+    <Dialog {...args} trigger={renameTrigger}>
+      <p className="text-body">Pedido 2026-0457 · 24 volumes conferidos na doca.</p>
+      <SeeAll />
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole("button", { name: "Renomear projeto" }));
+    const dialog = await page.findByRole("dialog", { name: "Renomear projeto" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Ver todos os volumes" }));
+    await waitFor(() => expect(dialog).toHaveAttribute("data-maximized"));
+    await expect(within(dialog).queryByRole("button", { name: "Ver todos os volumes" })).toBeNull();
+  },
+});
+
+export const DobraNoCelular = meta.story({
+  name: "Dobra no celular",
+  globals: phone,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`<DialogFold />` marca até onde o sheet abre: o resumo fica à vista, e o histórico, já montado embaixo, aparece ao arrastar a alça ou maximizar.",
+      },
+    },
+  },
+  render: (args) => (
+    <Dialog {...args} description={undefined} trigger={renameTrigger}>
+      <p className="text-body" data-testid="resumo">
+        Pedido 2026-0457 · 24 volumes · entrega amanhã.
+      </p>
+      <DialogFold />
+      <ul className="flex flex-col gap-3 text-body" data-testid="historico">
+        {Array.from({ length: 20 }, (_, index) => (
+          <li key={index}>Volume {index + 1} conferido na doca.</li>
+        ))}
+      </ul>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    // Com movimento, a entrada só desliza: o sheet já nasce na altura da dobra,
+    // sem abrir na altura do conteúdo e encolher no caminho.
+    const heights = await withMotion(async () => {
+      const sampling = sampleSheetHeights(canvasElement.ownerDocument, 600);
+      await userEvent.click(canvas.getByRole("button", { name: "Renomear projeto" }));
+      return sampling;
+    });
+    await expect(heights.length).toBeGreaterThan(3);
+    await expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(1);
+    const dialog = await page.findByRole("dialog", { name: "Renomear projeto" });
+    const fold = dialog.querySelector<HTMLElement>('[data-slot="dialog-fold"]');
+    if (!fold) throw new Error("A dobra não foi montada no sheet.");
+    // O sheet para logo abaixo da dobra: o histórico, montado, fica embaixo.
+    await waitFor(() =>
+      expect(
+        Math.abs(dialog.getBoundingClientRect().bottom - fold.getBoundingClientRect().bottom),
+      ).toBeLessThan(40),
+    );
+    await expect(within(dialog).getByTestId("historico")).toBeInTheDocument();
+    // Maximizado, o sheet passa da dobra.
+    await userEvent.click(within(dialog).getByRole("button", { name: "Tela inteira" }));
+    await waitFor(() => expect(dialog).toHaveAttribute("data-maximized"));
+    await waitFor(() =>
+      expect(
+        dialog.getBoundingClientRect().bottom - fold.getBoundingClientRect().bottom,
+      ).toBeGreaterThan(100),
+    );
+  },
+});
+
+/** O sheet aberto da story, já parado na altura dele. */
+async function openSheet(canvasElement: HTMLElement) {
+  const canvas = within(canvasElement);
+  const page = within(canvasElement.ownerDocument.body);
+  await userEvent.click(canvas.getByRole("button", { name: "Renomear projeto" }));
+  const dialog = await page.findByRole("dialog", { name: "Renomear projeto" });
+  await waitForRest(dialog);
+  return { dialog, page };
+}
+
+/** Passo do dedo por quadro nos gestos abaixo (~1,5 px/ms a 60 Hz). */
+const FINGER_STEP = 25;
+/** Passo do dedo por quadro no arremesso (~3,6 px/ms a 60 Hz). */
+const FLING_STEP = 60;
+
+export const FecharArrastandoNoCelular = meta.story({
+  name: "Fechar arrastando no celular",
+  globals: phone,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Arrastar o sheet para baixo fecha, e a saída continua o gesto: o sheet não salta para fora num quadro nem volta para cima. Maximizado, um arrasto longo da alça fecha de uma vez; o sheet encolhe até a altura do conteúdo e, dali, desliza para fora.",
+      },
+    },
+  },
+  render: (args) => (
+    <Dialog {...args} trigger={renameTrigger} actions={renameActions}>
+      <p className="text-body">Pedido 2026-0457 · 24 volumes · entrega amanhã.</p>
+    </Dialog>
+  ),
+  play: async ({ canvasElement, step }) => {
+    await withMotion(async () => {
+      await step("pelo corpo, com o dedo, no compacto", async () => {
+        const { dialog, page } = await openSheet(canvasElement);
+        const body = dialog.querySelector('[data-slot="dialog-body"] p');
+        if (!body) throw new Error("O corpo do sheet não foi renderizado.");
+        const frames = await dragSheetDown({
+          from: body,
+          sheet: dialog,
+          distance: 200,
+          step: FINGER_STEP,
+          pointerType: "touch",
+        });
+        await waitFor(() => expect(page.queryByRole("dialog")).toBeNull());
+        const motion = releaseMotion(frames);
+        // A saída segue no ritmo do dedo, sem saltar para fora num quadro.
+        await expect(motion.maxStep).toBeLessThanOrEqual(FINGER_STEP * 3);
+        await expect(motion.maxRecoil).toBeLessThanOrEqual(1);
+        await expect(motion.reversals).toBe(0);
+      });
+      await step("arremesso rápido pelo corpo: desliza sem piscar", async () => {
+        const { dialog, page } = await openSheet(canvasElement);
+        const body = dialog.querySelector('[data-slot="dialog-body"] p');
+        if (!body) throw new Error("O corpo do sheet não foi renderizado.");
+        // 120 px em três quadros (~3,6 px/ms): abaixo da metade do sheet, fecha
+        // pela velocidade.
+        const frames = await dragSheetDown({
+          from: body,
+          sheet: dialog,
+          distance: 120,
+          step: FLING_STEP,
+          pointerType: "touch",
+        });
+        await waitFor(() => expect(page.queryByRole("dialog")).toBeNull());
+        const motion = releaseMotion(frames);
+        await expect(motion.maxStep).toBeLessThanOrEqual(FLING_STEP * 2);
+        await expect(motion.maxRecoil).toBeLessThanOrEqual(1);
+        await expect(motion.reversals).toBe(0);
+      });
+      await step("pela alça, maximizado, até perto do fim da tela, num gesto só", async () => {
+        const { dialog, page } = await openSheet(canvasElement);
+        const handle = within(dialog).getByRole("button", { name: "Tela inteira" });
+        await userEvent.click(handle);
+        await waitFor(() => expect(dialog).toHaveAttribute("data-maximized"));
+        await waitForRest(dialog);
+        const frames = await dragSheetDown({
+          from: handle,
+          sheet: dialog,
+          distance: 780,
+          step: FINGER_STEP,
+          pointerType: "touch",
+        });
+        await waitFor(() => expect(page.queryByRole("dialog")).toBeNull());
+        const motion = releaseMotion(frames);
+        await expect(motion.maxStep).toBeLessThanOrEqual(FINGER_STEP * 3);
+        await expect(motion.maxRecoil).toBeLessThanOrEqual(1);
+        // A altura ao vivo fica até o fim da saída: nada volta a crescer.
+        await expect(motion.maxGrowth).toBeLessThanOrEqual(1);
+        await expect(motion.reversals).toBe(0);
+      });
+    });
+  },
+});
+
+export const AlcaComAreaDeToque = meta.story({
+  name: "Alça com área de toque",
+  globals: phone,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A alça pega o toque numa faixa maior que a visível: um pouco acima dela e uns 24px sobre o topo do conteúdo, por cima do corpo. Puxar ali cresce o sheet, em vez de rolar o corpo.",
+      },
+    },
+  },
+  render: Playground.input.render,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole("button", { name: "Renomear projeto" }));
+    const dialog = await page.findByRole("dialog", { name: "Renomear projeto" });
+    const handle = within(dialog).getByRole("button", { name: "Tela inteira" });
+    // Medido com o sheet parado: durante a entrada ele ainda está fora da tela.
+    await waitForRest(dialog);
+    const rect = handle.getBoundingClientRect();
+    const doc = canvasElement.ownerDocument;
+    // Abaixo da faixa visível, sobre o topo do corpo, o toque ainda é da alça.
+    for (const below of [8, 20]) {
+      const hit = doc.elementFromPoint(rect.left + rect.width / 2, rect.bottom + below);
+      await expect(hit === handle || handle.contains(hit)).toBe(true);
+    }
   },
 });

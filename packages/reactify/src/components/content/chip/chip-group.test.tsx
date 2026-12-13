@@ -270,3 +270,23 @@ describe("ChipGroup: size", () => {
     expect(chip).not.toHaveClass("md:gap-(--density-default-chip-gap)");
   });
 });
+
+describe("ChipGroup: wrap", () => {
+  it("quebra por padrão e, com wrap={false}, vira uma linha que rola com os chips inteiros", () => {
+    const { rerender } = render(<ChipGroup label="Status do pedido" items={statuses} />);
+    const group = screen.getByRole("group", { name: "Status do pedido" });
+    expect(group).toHaveClass("flex-wrap");
+    expect(group).not.toHaveClass("overflow-x-auto");
+
+    rerender(<ChipGroup label="Status do pedido" items={statuses} wrap={false} />);
+    expect(group).toHaveClass("flex-nowrap", "overflow-x-auto", "*:shrink-0");
+  });
+
+  it("wrap por breakpoint volta a quebrar acima dele", () => {
+    render(
+      <ChipGroup label="Status do pedido" items={statuses} wrap={{ base: false, md: true }} />,
+    );
+    const group = screen.getByRole("group", { name: "Status do pedido" });
+    expect(group).toHaveClass("flex-nowrap", "md:flex-wrap", "md:overflow-x-visible");
+  });
+});

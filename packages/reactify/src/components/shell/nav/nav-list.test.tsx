@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { NavConfig } from "./nav";
 import { NavList, type NavListProps } from "./nav-list";
+import { KitDefaults } from "../../../lib/kit-defaults";
 import { KitProvider, type LinkRenderProps } from "../../../lib/kit-provider";
 import { enUSMessages } from "../../../lib/messages/en-US";
 
@@ -257,6 +258,44 @@ describe("NavList", () => {
 
     expect(within(screen.getByRole("link", { name: /Pedidos/ })).getByText("3")).toBeVisible();
     expect(screen.getByRole("link", { name: "Faturas" })).toHaveTextContent(/^Faturas$/);
+  });
+});
+
+describe("NavList total (count)", () => {
+  const withTotal: NavConfig = [
+    {
+      id: "main",
+      items: [
+        { id: "artists", label: "Artistas", icon: <PackageIcon />, href: "/artistas", count: 12 },
+      ],
+    },
+  ];
+
+  it('o total entra no nome acessível sem "pendentes"', () => {
+    render(<NavList nav={withTotal} />, { wrapper: RouterLinks });
+
+    expect(screen.getByRole("link", { name: "Artistas, 12" })).toBeInTheDocument();
+  });
+
+  it("na lista, o total é um número discreto, sem pílula, na cor do item", () => {
+    render(<NavList nav={withTotal} />, { wrapper: RouterLinks });
+
+    const total = within(screen.getByRole("link", { name: "Artistas, 12" })).getByText("12");
+    expect(total).toHaveClass("text-count");
+    expect(total.className).not.toMatch(/\b(bg-|rounded-|text-foreground)/);
+  });
+
+  it("classNames.count chega no total, com o estado do item", () => {
+    render(
+      <NavList
+        nav={withTotal}
+        activeId="artists"
+        classNames={{ count: ({ active }) => (active ? "count-active" : "count-idle") }}
+      />,
+      { wrapper: RouterLinks },
+    );
+
+    expect(screen.getByText("12")).toHaveClass("count-active");
   });
 });
 
@@ -963,5 +1002,44 @@ describe("NavList, revisão do contrato", () => {
     await new Promise((resolve) => setTimeout(resolve, 300));
 
     expect(screen.queryByRole("menu")).toBeInTheDocument();
+  });
+
+  describe("ícone do item ativo", () => {
+    const iconNav: NavConfig = [
+      {
+        id: "main",
+        items: [
+          {
+            id: "orders",
+            label: "Pedidos",
+            href: "/pedidos",
+            icon: <span data-testid="orders-icon" />,
+            activeIcon: <span data-testid="orders-active-icon" />,
+          },
+        ],
+      },
+    ];
+
+    it("o item ativo mostra o activeIcon no lugar do icon", () => {
+      render(
+        <RouterLinks>
+          <NavList nav={iconNav} activeId="orders" />
+        </RouterLinks>,
+      );
+      expect(screen.getByTestId("orders-active-icon")).toBeInTheDocument();
+      expect(screen.queryByTestId("orders-icon")).not.toBeInTheDocument();
+    });
+
+    it("activeIcon: false na chave NavList dos padrões mantém o icon no ativo", () => {
+      render(
+        <RouterLinks>
+          <KitDefaults value={{ NavList: { activeIcon: false } }}>
+            <NavList nav={iconNav} activeId="orders" />
+          </KitDefaults>
+        </RouterLinks>,
+      );
+      expect(screen.getByTestId("orders-icon")).toBeInTheDocument();
+      expect(screen.queryByTestId("orders-active-icon")).not.toBeInTheDocument();
+    });
   });
 });

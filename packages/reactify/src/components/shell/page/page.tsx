@@ -10,7 +10,8 @@ import {
 import { PageHeader, hasPageHeader } from "./page-header";
 import type { ActionConfig } from "../../actions/action-menu/action-menu";
 import type { ActionBarProps } from "../../actions/action-bar/action-bar";
-import { Alert, type AlertProps } from "../../feedback/alert/alert";
+import type { AlertProps } from "../../feedback/alert/alert";
+import { LazyAlert } from "../../feedback/alert/lazy-alert";
 import { SaveBar, type SaveBarProps } from "../../feedback/save-bar/save-bar";
 import { useSaveBarPlacement } from "../../feedback/save-bar/save-bar-placement";
 import { Tabs, type TabsProps } from "../../navigation/tabs/tabs";
@@ -383,10 +384,12 @@ export function Page(allProps: PageProps) {
         )}
         {hasPageHeader(headerProps) && <PageHeader {...headerProps} />}
 
+        {/* O `Alert` chega sob demanda (`LazyAlert`): só a página com avisos paga o
+            peso dele (a lib `motion`, do arrasto para dispensar). */}
         {alerts && alerts.length > 0 && (
           <div data-slot="page-alerts" className={cn("flex flex-col gap-2", classNames?.alerts)}>
             {alerts.map(({ id, ...alert }) => (
-              <Alert key={id} {...alert} />
+              <LazyAlert key={id} {...alert} />
             ))}
           </div>
         )}

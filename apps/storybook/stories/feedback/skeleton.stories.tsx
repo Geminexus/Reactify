@@ -1,6 +1,6 @@
 import { expect } from "storybook/test";
 
-import { ListItem } from "@geminexus/reactify/components/data/list/list-item";
+import { List } from "@geminexus/reactify/components/data/list/list";
 import {
   Skeleton,
   type SkeletonProps,
@@ -171,6 +171,7 @@ export const TabelaCelular = meta.story({
 });
 
 const listDensities = ["compact", "default", "comfortable"] as const;
+const order = { id: "1042", title: "Pedido 1042", description: "3 itens, entrega na sexta-feira" };
 
 export const AlturaDoItem = meta.story({
   name: "Altura do item de lista",
@@ -180,9 +181,10 @@ export const AlturaDoItem = meta.story({
         <div key={density} className="flex flex-col gap-1" data-density-case={density}>
           <h3 className="text-meta font-semibold text-muted-foreground">{density}</h3>
           <Skeleton preset="list" rows={1} density={density} />
-          <ListItem
-            title="Pedido 1042"
-            description="3 itens, entrega na sexta-feira"
+          <List
+            label={`Pedidos em ${density}`}
+            items={[order]}
+            render={(item) => item}
             density={density}
           />
         </div>
@@ -190,7 +192,8 @@ export const AlturaDoItem = meta.story({
     </div>
   ),
   play: async ({ canvasElement }) => {
-    // O item do esqueleto tem a altura do `ListItem` real, nas três densidades.
+    // O item do esqueleto tem a altura da linha de uma `List` real (a escala
+    // da célula), nas três densidades.
     for (const density of listDensities) {
       const group = canvasElement.querySelector(`[data-density-case=${density}]`)!;
       const skeleton = group.querySelector("[role=status]")!;
@@ -202,7 +205,7 @@ export const AlturaDoItem = meta.story({
     docs: {
       description: {
         story:
-          "Esqueleto de uma linha acima do `ListItem` real, em cada densidade: as alturas batem.",
+          "Esqueleto de uma linha acima de uma `List` real, em cada densidade: as alturas batem (a linha da `List` segue a escala da célula da `DataTable`).",
       },
     },
   },

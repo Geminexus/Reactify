@@ -249,6 +249,19 @@ describe("Drawer temporária", () => {
 
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
+
+  it("closable por breakpoint esconde o X e, sem header, a linha do topo", () => {
+    render(
+      <Drawer mode="temporary" defaultOpen label="Detalhes" closable={{ mobile: false }}>
+        Conteúdo
+      </Drawer>,
+    );
+
+    const close = document.querySelector('[data-slot="drawer-close"]');
+    const row = document.querySelector('[data-slot="drawer-header"]');
+    expect(close?.className).toContain("hidden");
+    expect(row?.className).toContain("hidden");
+  });
 });
 
 describe("Drawer rail", () => {

@@ -1,10 +1,77 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
+import { stubIntersectionObserver } from "../../../test/intersection-observer";
 import { Avatar } from "./avatar";
 import { AvatarGroup } from "./avatar-group";
+
+/**
+ * Troca o `Image` do navegador (que o Base UI usa para pré-carregar a foto)
+ * por um que só anota cada endereço pedido, sem carregar nada.
+ */
+function stubImageRequests() {
+  const requested: string[] = [];
+  vi.stubGlobal(
+    "Image",
+    class {
+      complete = false;
+      naturalWidth = 0;
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      set src(value: string) {
+        requested.push(value);
+      }
+      set srcset(value: string) {
+        requested.push(value);
+      }
+    },
+  );
+  return requested;
+}
+
+describe("Avatar: carga preguiçosa da foto", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("só pede a foto quando o avatar chega perto da área visível", () => {
+    const requested = stubImageRequests();
+    const { intersect } = stubIntersectionObserver();
+    const { container } = render(<Avatar name="Maria da Silva" src="/fotos/maria.jpg" />);
+    const root = container.firstElementChild!;
+
+    expect(requested).toEqual([]);
+    // A reserva segue à vista enquanto a foto não foi pedida.
+    expect(screen.getByRole("img", { name: "Maria da Silva" })).toHaveTextContent("MS");
+
+    intersect(root, true);
+    expect(requested).toEqual(["/fotos/maria.jpg"]);
+  });
+
+  it('com loading="eager" no slotProps.image, pede a foto na hora, sem observar', () => {
+    const requested = stubImageRequests();
+    const { observers } = stubIntersectionObserver();
+    render(
+      <Avatar
+        name="Maria da Silva"
+        src="/fotos/maria.jpg"
+        slotProps={{ image: { loading: "eager" } }}
+      />,
+    );
+
+    expect(requested).toEqual(["/fotos/maria.jpg"]);
+    expect(observers).toHaveLength(0);
+  });
+
+  it("sem src nem srcSet, não cria observer", () => {
+    const { observers } = stubIntersectionObserver();
+    render(<Avatar name="Maria da Silva" />);
+
+    expect(observers).toHaveLength(0);
+  });
+});
 
 describe("Avatar", () => {
   it("sem src, mostra as iniciais como imagem com o nome por extenso", () => {
@@ -208,5 +275,52 @@ describe("AvatarGroup", () => {
     const [maria, joao] = screen.getAllByRole("img").map((img) => img.parentElement!);
     expect(maria.className).toContain("[--avatar-size:--spacing(16)]");
     expect(joao.className).toContain("[--avatar-size:--spacing(8)]");
+  });
+});
+
+describe("Avatar: link, tamanho livre e foto já carregada", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("href faz do avatar um link pelo linkRenderer, com o nome dele", () => {
+    render(<Avatar name="Ana Souza" href="/clientes/ana" />);
+    expect(screen.getByRole("link", { name: "Ana Souza" })).toHaveAttribute(
+      "href",
+      "/clientes/ana",
+    );
+  });
+
+  it("size numérico vira o lado na escala do kit", () => {
+    const { container } = render(<Avatar name="Ana Souza" size={56} />);
+    const root = container.querySelector<HTMLElement>('[data-slot="avatar"]');
+    expect(root?.style.getPropertyValue("--avatar-size")).toBe("calc(var(--spacing) * 14)");
+  });
+
+  it("a foto que já carregou aparece direto ao remontar, sem as iniciais", async () => {
+    // O `Image` do jsdom nunca carrega: este avisa o `onload` logo depois do `src`.
+    vi.stubGlobal(
+      "Image",
+      class {
+        onload: (() => void) | null = null;
+        complete = false;
+        naturalWidth = 0;
+        set src(_value: string) {
+          queueMicrotask(() => {
+            this.complete = true;
+            this.naturalWidth = 64;
+            this.onload?.();
+          });
+        }
+      },
+    );
+    const first = render(<Avatar name="Bruno Lima" src="/fotos/bruno-cache.jpg" />);
+    await screen.findByRole("img", { name: "Bruno Lima" }, { timeout: 1000 });
+    await vi.waitFor(() => expect(first.container.querySelector("img")).not.toBeNull());
+    first.unmount();
+
+    const again = render(<Avatar name="Bruno Lima" src="/fotos/bruno-cache.jpg" />);
+    // Na primeira pintura: a foto, sem a reserva.
+    expect(again.container.querySelector("img")).not.toBeNull();
+    expect(again.container.querySelector("[data-fallback]")).toBeNull();
+    expect(screen.queryByText("BL")).not.toBeInTheDocument();
   });
 });

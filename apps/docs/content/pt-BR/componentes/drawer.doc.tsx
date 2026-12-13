@@ -19,6 +19,8 @@ import {
   Tela,
   navegacao,
 } from "../../../examples/drawer/loja";
+import fundoDoPainel from "../../../examples/drawer/fundo-do-painel.example.tsx?raw";
+import fundoSoNoConteudo from "../../../examples/drawer/fundo-so-no-conteudo.example.tsx?raw";
 import loja from "../../../examples/drawer/loja.tsx?raw";
 import modoPorBreakpoint from "../../../examples/drawer/modo-por-breakpoint.example.tsx?raw";
 import navIconBadge from "../../../examples/drawer/nav-icon-badge.example.tsx?raw";
@@ -152,6 +154,24 @@ export default defineComponentDoc({
         ),
       },
       {
+        title: "Fundo da temporária",
+        text: "`backdrop` escolhe o fundo da temporária. `screen` (o padrão) escurece e desfoca a tela toda. `content` cobre só o conteúdo: o menu permanente (ou o rail) do `AppShell` fica nítido por cima e continua clicável, e o clique nele fecha a drawer, como um clique fora; o foco segue preso no painel. `none` não desenha fundo nem prende o foco. Vale também pelo `KitDefaults` (`Drawer.backdrop`).",
+        example: exampleRef(
+          "drawer-fundo-so-no-conteudo",
+          { "fundo-so-no-conteudo.tsx": fundoSoNoConteudo, "loja.tsx": loja },
+          "app",
+        ),
+      },
+      {
+        title: "Fundo do painel",
+        text: "`background` desenha atrás do painel inteiro, do header ao fim, na permanente e na temporária: fica parado enquanto o conteúdo rola e não recebe toque. A camada é a parte `background`; posicione o conteúdo dentro dela (um degradê de altura toda, uma capa borrada no topo). O rail não desenha fundo.",
+        example: exampleRef(
+          "drawer-fundo-do-painel",
+          { "fundo-do-painel.tsx": fundoDoPainel, "loja.tsx": loja },
+          "app",
+        ),
+      },
+      {
         title: "Rail com marca e iniciais",
         text: "`header` e `footer` recebem `{ collapsed }`: recolhido, a marca vira o símbolo e o pé mostra só as iniciais. O item sem ícone (as lojas) mostra a inicial do rótulo. Passe o mouse ou o foco para expandir.",
         example: exampleRef(
@@ -194,6 +214,7 @@ export default defineComponentDoc({
       'O item ativo traz `aria-current="page"`; a contagem entra no nome (“Pedidos, 3 pendentes”).',
       "No rail recolhido, o rótulo vira o nome do link e uma dica no hover e no foco.",
       'O botão do rail alterna o nome entre "Fixar menu" e "Soltar menu"; fixado, ele leva `data-pinned`.',
+      'Com `backdrop="content"`, o foco continua preso no painel, mas o menu da esquerda recebe o clique; com `backdrop="none"`, a temporária não é modal (o resto da página segue usável).',
     ],
   },
   related: ["AppShell", "BottomNav", "AppBar"],

@@ -1,12 +1,19 @@
 import { useEffect } from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
 import { KitProvider } from "../../../lib/kit-provider";
+import { preloadToaster } from "../../../lib/toaster-host";
 import { toast, ToastCard, Toaster } from "./toast";
 
 // O jsdom não tem `matchMedia`; o sonner lê o tema do sistema por ele.
+// O sonner chega por `import()` no primeiro toast; baixado antes, o toast
+// aparece logo depois do `act`, como num app que já mostrou um.
+beforeAll(async () => {
+  await preloadToaster();
+});
+
 beforeEach(() => {
   window.matchMedia = vi.fn().mockImplementation(() => ({
     matches: false,
@@ -47,6 +54,21 @@ describe("Toast", () => {
     fireEvent.click(screen.getByRole("button", { name: "Fechar notificação" }));
 
     await waitFor(() => expect(screen.queryByText("Cliente salvo")).not.toBeInTheDocument());
+  });
+
+  it("actionPlacement end alinha a ação ao fim e expõe o data-*", async () => {
+    render(<Toaster />);
+
+    act(() => {
+      toast("Pedido arquivado", {
+        action: { label: "Desfazer", onSelect: () => {} },
+        actionPlacement: "end",
+      });
+    });
+
+    const button = await screen.findByRole("button", { name: "Desfazer" });
+    expect(button.closest("[data-slot='toast']")).toHaveAttribute("data-action-placement", "end");
+    expect(button.closest("[data-slot='toast-action']")).toHaveClass("justify-end");
   });
 
   it("toast.promise mostra o texto de carregando e depois o de sucesso", async () => {

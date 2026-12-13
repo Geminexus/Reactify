@@ -177,7 +177,7 @@ export function ListItemPosition({
       data-slot="list-item-position"
       className={cn(
         endCell,
-        "col-start-1 row-start-1 me-3 text-meta text-muted-foreground tabular-nums",
+        "col-start-1 row-[1/-1] me-3 self-center text-meta text-muted-foreground tabular-nums",
         item.partClass("position"),
         className,
       )}
@@ -191,10 +191,10 @@ export function ListItemPosition({
 const mediaVariants = cva("col-start-2 row-[1/-1] me-3 overflow-hidden rounded-md", {
   variants: {
     size: {
-      sm: "size-8 [&_svg]:size-4",
-      md: "size-10 [&_svg]:size-5",
-      lg: "size-14 [&_svg]:size-6",
-      xl: "size-18 [&_svg]:size-8",
+      sm: "size-8",
+      md: "size-10",
+      lg: "size-14",
+      xl: "size-18",
       auto: "min-w-0",
     },
     frame: {
@@ -203,6 +203,11 @@ const mediaVariants = cva("col-start-2 row-[1/-1] me-3 overflow-hidden rounded-m
     },
   },
   compoundVariants: [
+    // O ícone da placa é dimensionado; a arte da capa e da mídia sem placa não.
+    { frame: "plate", size: "sm", className: "[&_svg]:size-4" },
+    { frame: "plate", size: "md", className: "[&_svg]:size-5" },
+    { frame: "plate", size: "lg", className: "[&_svg]:size-6" },
+    { frame: "plate", size: "xl", className: "[&_svg]:size-8" },
     // Sem placa, a imagem direta preenche a casa.
     {
       frame: "none",
@@ -306,8 +311,15 @@ const accentClass: Record<ListAccent | "none", string> = {
 // O `after` cobre o item: a área de clique é a linha toda, mas o único
 // elemento focável é o link (ou o botão), e as ações (acima dele no z) seguem
 // clicáveis.
+// `block max-w-full`: o link e o botão ficam na largura do título, e um
+// `TruncatedText` dentro deles corta em vez de crescer por cima da `meta`.
 const stretched =
-  "rounded-sm outline-none after:absolute after:inset-0 after:content-[''] focus-visible:underline";
+  "block max-w-full rounded-sm outline-none after:absolute after:inset-0 after:content-[''] focus-visible:underline";
+
+// Só o título, sem descrição, motivo, detalhes nem extra: ele ocupa todas as
+// linhas e fica no meio da altura do item (a da mídia), não colado no topo.
+const aloneTitle =
+  "[[data-slot=list-item]:not(:has(>[data-slot=list-item-description],>[data-slot=list-item-reason],>[data-slot=list-item-details],>[data-slot=list-item-extra]))>&]:row-span-full [[data-slot=list-item]:not(:has(>[data-slot=list-item-description],>[data-slot=list-item-reason],>[data-slot=list-item-details],>[data-slot=list-item-extra]))>&]:self-center";
 
 /**
  * O título do item. Leva o link (`href`) ou o botão esticado (`onClick`) do
@@ -354,7 +366,8 @@ export function ListItemTitle({
       ref={ref}
       data-slot="list-item-title"
       className={cn(
-        "col-start-3 row-start-1 text-ui text-foreground [overflow-wrap:anywhere]",
+        "col-start-3 row-start-1 min-w-0 text-ui text-foreground [overflow-wrap:anywhere]",
+        row?.layout !== "grid" && aloneTitle,
         item.disabled && "opacity-50",
         item.partClass("title"),
         className,

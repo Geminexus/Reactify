@@ -1,21 +1,23 @@
 import type { ComponentProps, ReactNode } from "react";
 
-import { useAppShell } from "../app-shell/app-shell-context";
+import { useAppShellBase } from "../app-shell/app-shell-context";
 import { ScrollRow } from "../scroll-row/scroll-row";
 import { NavItemLabel } from "../nav/nav-badge";
-import { visibleCount } from "../nav/nav-count";
 import { NavFlyout } from "../nav/nav-flyout";
-import { ActionButton, Count, ItemTip, stateMarks, testId } from "../nav/nav-menu-items";
+import { ActionButton, ItemCount, ItemTip, stateMarks, testId } from "../nav/nav-menu-items";
 import { renderNavLink, withItemProps } from "../nav/render-nav-link";
 import {
   disabledReason,
+  groupContains,
   isNavAction,
   isNavGroup,
   type NavAction,
   type NavConfig,
   type NavItem,
   type NavItemPropsFn,
+  type NavItemIcons,
   type NavLink,
+  navItemIcon,
 } from "../nav/nav";
 import { IconSlot } from "../../../lib/icon-slot";
 import { KitIcon } from "../../../lib/kit-icon";
@@ -75,7 +77,7 @@ export function AppBarNav({
   const { messages, display } = useKit();
   // O breakpoint de celular é o da casca (o mesmo do botão de menu e da
   // `BottomNav`); fora dela, o do provider.
-  const shell = useAppShell();
+  const shell = useAppShellBase();
   const mobileBreakpoint = shell?.mobileBreakpoint ?? display.mobileBreakpoint;
   const { hide = "mobile", className, ...rest } = navProps ?? {};
   const entry = { activeId, itemProps, itemClassName, menuClassName };
@@ -132,7 +134,7 @@ function AppBarNavEntry({ item, ...entry }: EntryProps & { item: NavItem }) {
         }
         body={
           <>
-            <ItemBody item={item} />
+            <ItemBody item={item} active={groupContains(item, entry.activeId)} />
             <KitIcon
               name="expand"
               className="transition-transform duration-(--duration-fast) group-data-popup-open/app-bar-item:rotate-180 motion-reduce:transition-none"
@@ -145,14 +147,21 @@ function AppBarNavEntry({ item, ...entry }: EntryProps & { item: NavItem }) {
   return <LinkEntry link={item} {...entry} />;
 }
 
-// Ícone opcional, rótulo (com a contagem no nome acessível) e a contagem visível.
-function ItemBody({ item }: { item: { label: ReactNode; icon?: ReactNode; badge?: number } }) {
-  const count = visibleCount(item.badge);
+// Ícone opcional (o `activeIcon` no ativo, pelo `navItemIcon`), rótulo (com a
+// contagem no nome acessível) e a contagem visível.
+function ItemBody({
+  item,
+  active,
+}: {
+  item: NavItemIcons & { label: ReactNode; badge?: number; count?: number };
+  active: boolean;
+}) {
+  const icon = navItemIcon(item, { active });
   return (
     <>
-      {item.icon != null && <IconSlot>{item.icon}</IconSlot>}
-      <NavItemLabel label={item.label} badge={item.badge} />
-      {count !== undefined && <Count value={count} hidden />}
+      {icon != null && <IconSlot>{icon}</IconSlot>}
+      <NavItemLabel label={item.label} badge={item.badge} count={item.count} />
+      <ItemCount item={item} />
     </>
   );
 }
@@ -166,7 +175,7 @@ function LinkEntry({ link, activeId, itemProps, itemClassName }: EntryProps & { 
   const element = renderNavLink(
     renderLink,
     link,
-    <ItemBody item={link} />,
+    <ItemBody item={link} active={active} />,
     withItemProps(
       {
         "data-slot": "app-bar-nav-item",
@@ -206,7 +215,12 @@ function ActionEntry({ action, itemProps, itemClassName }: EntryProps & { action
   );
   return (
     <ItemTip reason={reason} side="bottom">
-      <ActionButton {...props} action={action} reason={reason} body={<ItemBody item={action} />} />
+      <ActionButton
+        {...props}
+        action={action}
+        reason={reason}
+        body={<ItemBody item={action} active={false} />}
+      />
     </ItemTip>
   );
 }

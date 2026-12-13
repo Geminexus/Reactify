@@ -1,7 +1,8 @@
-import { createContext, useContext, type RefObject } from "react";
+import { createContext, useContext, useMemo, type RefObject } from "react";
 
 import type { NavConfig, NavItemPropsFn } from "../nav/nav";
 import type { KitBreakpoint } from "../../../lib/breakpoints";
+import type { DrawerBackdrop } from "../drawer/drawer";
 
 /**
  * Acabamento da casca: `flat` (regiões coladas, separadas por filetes) ou
@@ -82,6 +83,14 @@ export interface AppShellState {
    */
   endOpen: boolean;
   setEndOpen: (open: boolean) => void;
+  /**
+   * O fundo da drawer `end` temporária (o `backdrop` dela), que ela mesma
+   * registra: com `"content"` e a `end` aberta, a `start` permanente ou rail
+   * sobe acima do fundo. Opcional, para o estado montado à mão (mock, teste);
+   * sem ele, vale `"screen"`.
+   */
+  endBackdrop?: DrawerBackdrop;
+  setEndBackdrop?: (backdrop: DrawerBackdrop) => void;
   /** A `nav` do `AppShell`, que a `Drawer` e a `BottomNav` sem `nav` própria usam. */
   nav: NavConfig | undefined;
   /**
@@ -108,9 +117,61 @@ export interface AppShellState {
   mainRef: RefObject<HTMLElement | null>;
 }
 
-export const AppShellContext = createContext<AppShellState | null>(null);
+/**
+ * O estado que muda ao abrir e fechar a navegação: as drawers temporárias
+ * (`open`, `endOpen`), o rail fixo e a permanente escondida, com os setters.
+ */
+export type AppShellToggles = Pick<
+  AppShellState,
+  | "open"
+  | "setOpen"
+  | "endOpen"
+  | "setEndOpen"
+  | "railPinned"
+  | "setRailPinned"
+  | "startHidden"
+  | "setStartHidden"
+>;
 
-/** O estado do shell em volta; `null` fora de um `AppShell`. */
-export function useAppShell(): AppShellState | null {
+/** O resto do estado do shell, estável enquanto a navegação abre e fecha. */
+export type AppShellBase = Omit<AppShellState, keyof AppShellToggles>;
+
+/**
+ * O estado estável do shell. O `AppShell` põe aqui tudo menos o que abre e
+ * fecha (que vai no `AppShellTogglesContext`): abrir a drawer não renderiza de
+ * novo as peças que só leem a casca. O estado montado à mão (mock, teste) pode
+ * vir inteiro aqui, num objeto só: os hooks leem os dois campos dele.
+ */
+export const AppShellContext = createContext<AppShellBase | AppShellState | null>(null);
+
+/** O estado que abre e fecha, num contexto próprio (ver `AppShellContext`). */
+export const AppShellTogglesContext = createContext<AppShellToggles | null>(null);
+
+/** Só a parte estável do shell em volta (interno); `null` fora de um `AppShell`. */
+export function useAppShellBase(): AppShellBase | null {
   return useContext(AppShellContext);
+}
+
+/**
+ * Só o que abre e fecha (interno): quem lê renderiza de novo a cada abrir e
+ * fechar. Sem o contexto próprio, lê do estado inteiro montado à mão.
+ */
+export function useAppShellToggles(): AppShellToggles | null {
+  const toggles = useContext(AppShellTogglesContext);
+  const base = useContext(AppShellContext);
+  if (toggles !== null) return toggles;
+  return base !== null && "setOpen" in base ? base : null;
+}
+
+/**
+ * O estado do shell em volta; `null` fora de um `AppShell`. Junta as duas
+ * partes: quem chama renderiza de novo também ao abrir e fechar a drawer.
+ */
+export function useAppShell(): AppShellState | null {
+  const base = useAppShellBase();
+  const toggles = useAppShellToggles();
+  return useMemo(
+    () => (base === null || toggles === null ? null : { ...base, ...toggles }),
+    [base, toggles],
+  );
 }

@@ -22,6 +22,8 @@ import type { TruncatedTextProps } from "../components/content/truncated-text/tr
 import type { DataTableProps } from "../components/data/data-table/data-table";
 import type { ListProps } from "../components/data/list/list";
 import type { ListItemProps } from "../components/data/list/list-item";
+import type { ExpandableTextProps } from "../components/content/expandable-text/expandable-text";
+import type { ScrollIndexProps } from "../components/data/scroll-index/scroll-index";
 import type { DescriptionListProps } from "../components/data/description-list/description-list";
 import type { MetricProps } from "../components/data/metric/metric";
 import type { TableFiltersProps } from "../components/data/table-filters";
@@ -43,7 +45,9 @@ import type {
   InputSlotProps,
   FileFieldPart,
   OtpFieldPart,
+  RadioFieldLayout,
   RadioFieldPart,
+  RadioIndicatorPlacement,
   SearchFieldPart,
   SearchFieldSlotProps,
   SelectFieldPart,
@@ -72,6 +76,7 @@ import type { ColProps, ContainerProps, RowProps } from "../components/shell/row
 import type { ScrollRowProps } from "../components/shell/scroll-row/scroll-row";
 import type { SplitLayoutProps } from "../components/shell/split-layout/split-layout";
 import type { StackProps } from "../components/shell/stack/stack";
+import type { HapticSequence } from "./haptics";
 
 // Os tipos do `KitDefaults` (a forma de cada chave e as regras da `global`),
 // fora do `kit-defaults.tsx`, que fica com o comportamento. O público sai
@@ -175,7 +180,7 @@ export interface KitComponentDefaults {
     "max" | "size" | "className" | "classNames" | "slots"
   >;
   Breadcrumbs: PickDefaults<BreadcrumbsProps, "maxItems" | "className" | "classNames" | "slots">;
-  BottomNav: PickDefaults<BottomNavProps, "className" | "classNames" | "more">;
+  BottomNav: PickDefaults<BottomNavProps, "className" | "classNames" | "more" | "activeIcon">;
   /**
    * `size` não inclui `icon`: o botão só de ícone o declara na instância, e o
    * padrão de tamanho não o alcança. O padrão vale para todo botão de texto
@@ -191,11 +196,11 @@ export interface KitComponentDefaults {
    */
   Button: PickDefaults<
     ButtonProps,
-    "variant" | "color" | "rounded" | "block" | "className" | "classNames"
+    "variant" | "color" | "rounded" | "block" | "feedback" | "className" | "classNames" | "slots"
   > & {
     size?: Responsive<"sm" | "md" | "lg">;
   };
-  /** A `global.variant` alcança o ButtonToggle só com `outlined`, `tonal` e `text`. */
+  /** A `global.variant` alcança o ButtonToggle só com `outlined`, `tonal`, `solo` e `text`. */
   ButtonToggle: PickDefaults<
     ButtonToggleProps,
     "variant" | "color" | "rounded" | "density" | "className" | "classNames"
@@ -227,7 +232,15 @@ export interface KitComponentDefaults {
   };
   ChipGroup: PickDefaults<
     ChipGroupProps,
-    "variant" | "color" | "density" | "size" | "filter" | "className" | "classNames" | "slots"
+    | "variant"
+    | "color"
+    | "density"
+    | "size"
+    | "filter"
+    | "wrap"
+    | "className"
+    | "classNames"
+    | "slots"
   >;
   CodeBlock: PickDefaults<CodeBlockProps, "theme" | "className" | "classNames">;
   /** O `useCollection`: o tamanho de página sem `pageSize` no estado (padrão 10). */
@@ -251,6 +264,10 @@ export interface KitComponentDefaults {
     | "skeletonRows"
     | "divider"
     | "pageSizeOptions"
+    | "pagination"
+    | "scrollToTopOnPageChange"
+    | "loadAhead"
+    | "loadMoreSkeleton"
     | "stickyHeader"
     | "empty"
     | "errorMessage"
@@ -269,13 +286,23 @@ export interface KitComponentDefaults {
   >;
   Drawer: PickDefaults<
     DrawerProps,
-    "mode" | "expandOnHover" | "submenu" | "className" | "classNames"
+    | "mode"
+    | "expandOnHover"
+    | "submenu"
+    | "swipeToOpen"
+    | "activeIcon"
+    | "itemRounded"
+    | "closable"
+    | "backdrop"
+    | "className"
+    | "classNames"
   >;
   /**
    * O vazio do `EmptyState` e os quadros do vazio e do erro que o
    * `QueryState`, a `List` e a `DataTable` desenham com ele.
    */
   EmptyState: PickDefaults<EmptyStateProps, "frame" | "headingLevel" | "className" | "classNames">;
+  /** A `global.variant` alcança o Field só com `outlined` e `solo`. */
   Field: PickDefaults<FieldBoxStyle, "variant" | "density" | "rounded"> & {
     /**
      * Marca no rótulo: `"required"` põe ` *` (decorativo, `aria-hidden`) nos
@@ -315,6 +342,23 @@ export interface KitComponentDefaults {
     FormDialogProps<z.ZodObject>,
     "confirmOnClose" | "size" | "validateOn" | "className" | "classNames"
   >;
+  /**
+   * A vibração do `useHaptic` e do `feedback.haptic` do `Button`. Os nomes de
+   * `patterns` somam entre os níveis (o mais interno vence por nome) e aos do
+   * kit (`hapticPresets`).
+   */
+  Haptics: {
+    /**
+     * `false` desliga a vibração da subárvore (preferência do app ou da
+     * pessoa). O movimento reduzido não a desliga. Padrão `true`.
+     */
+    enabled?: boolean;
+    /**
+     * Nomes de vibração: trocam o valor de um nome do kit (`tap: 25`) ou
+     * acrescentam nomes (`heart: [10, 30, 60]`), no formato da Vibration API.
+     */
+    patterns?: Readonly<Record<string, HapticSequence>>;
+  };
   /** O `className` e o `classNames` (a parte `mark`) do `Highlight`. */
   Highlight: PickDefaults<HighlightProps, "className" | "classNames">;
   /**
@@ -332,18 +376,21 @@ export interface KitComponentDefaults {
     | "empty"
     | "mediaSize"
     | "mediaFrame"
+    | "animate"
+    | "loadAhead"
+    | "loadMoreSkeleton"
     | "className"
     | "classNames"
     | "slots"
   >;
   ListItem: PickDefaults<ListItemProps, "density" | "metaLayout" | "className" | "classNames">;
   Markdown: PickDefaults<MarkdownProps, "externalLinks" | "className" | "classNames" | "slots">;
-  Metric: PickDefaults<MetricProps, "className" | "classNames" | "slots">;
+  Metric: PickDefaults<MetricProps, "layout" | "chevron" | "className" | "classNames" | "slots">;
   /**
-   * A navegação por config da `Drawer`. O `submenu` vale quando a `Drawer`
-   * não recebe o dela (nem o tem na chave `Drawer`).
+   * A navegação por config da `Drawer`. O `submenu` e o `activeIcon` valem
+   * quando a `Drawer` não recebe o dela (nem o tem na chave `Drawer`).
    */
-  NavList: PickDefaults<NavListProps, "submenu" | "classNames">;
+  NavList: PickDefaults<NavListProps, "submenu" | "activeIcon" | "itemRounded" | "classNames">;
   OtpField: { classNames?: ClassNames<OtpFieldPart> };
   Page: PickDefaults<
     PageProps,
@@ -381,7 +428,15 @@ export interface KitComponentDefaults {
     | "classNames"
     | "slots"
   >;
-  RadioField: { classNames?: ClassNames<RadioFieldPart> };
+  /**
+   * A forma das opções (`layout`: `list` ou `cards`), o lado do botão nos
+   * cartões (`indicatorPlacement`, sem efeito em `list`) e as partes próprias.
+   */
+  RadioField: {
+    layout?: RadioFieldLayout;
+    indicatorPlacement?: RadioIndicatorPlacement;
+    classNames?: ClassNames<RadioFieldPart>;
+  };
   Row: PickDefaults<RowProps, "gap" | "className">;
   Col: PickDefaults<ColProps, "className">;
   SaveBar: PickDefaults<SaveBarProps, "placement" | "className" | "classNames" | "slots">;
@@ -397,6 +452,10 @@ export interface KitComponentDefaults {
     | "className"
     | "classNames"
     | "slots"
+  >;
+  ScrollIndex: PickDefaults<
+    ScrollIndexProps,
+    "layout" | "hideDelay" | "dragDelay" | "className" | "classNames" | "slots"
   >;
   /**
    * A busca: a pausa do `onQueryChange` (`debounce`, padrão o `Timing.debounce`, 300 ms), as
@@ -438,7 +497,14 @@ export interface KitComponentDefaults {
   >;
   Tabs: PickDefaults<
     TabsProps,
-    "variant" | "keepMounted" | "direction" | "align" | "className" | "classNames" | "slots"
+    | "variant"
+    | "color"
+    | "keepMounted"
+    | "direction"
+    | "align"
+    | "className"
+    | "classNames"
+    | "slots"
   >;
   /**
    * Tempos que a pessoa percebe, em ms. A instância vence (o `delay` do
@@ -457,7 +523,10 @@ export interface KitComponentDefaults {
      */
     success?: number;
   };
-  Toast: PickDefaults<ToastOptions, "className" | "classNames" | "headingLevel">;
+  Toast: PickDefaults<
+    ToastOptions,
+    "className" | "classNames" | "headingLevel" | "actionPlacement"
+  >;
   /**
    * O `delay` vale também para o grupo de dicas que o `KitProvider` monta
    * (inclusive as dicas do primitivo); o `KitProvider` aninhado monta um
@@ -465,6 +534,7 @@ export interface KitComponentDefaults {
    */
   Tooltip: PickDefaults<TooltipProps, "delay" | "align" | "className" | "classNames">;
   TruncatedText: PickDefaults<TruncatedTextProps, "className" | "classNames">;
+  ExpandableText: PickDefaults<ExpandableTextProps, "lines" | "className" | "classNames">;
 }
 
 export type KitComponentName = keyof KitComponentDefaults;

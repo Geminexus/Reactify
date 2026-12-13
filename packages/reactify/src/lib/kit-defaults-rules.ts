@@ -64,6 +64,7 @@ export type KitComponentWithoutHide =
   | "Field"
   | "FileField"
   | "FormDialog"
+  | "Haptics"
   | "OtpField"
   | "Popover"
   | "RadioField"
@@ -86,7 +87,7 @@ export type GlobalSubset<C extends KitComponentName, K extends keyof VocabularyD
 // inteiro cabe na prop (`global.variant` vale para o Button), ou `false` para
 // deixar a peça fora da global mesmo assim (o `rounded` do Avatar); a lista dos
 // valores aceitos quando só um subconjunto cabe (o Card não tem `text`, o campo
-// só tem `outlined`; `false` deixa a peça fora da global); `false` quando nenhum
+// só tem `outlined` e `solo`; `false` deixa a peça fora da global); `false` quando nenhum
 // valor comum cabe ou a prop não é do vocabulário. O tipo obriga a lista a ser
 // subconjunto do vocabulário comum e do tipo da prop.
 export type GlobalRule<C extends KitComponentName, K> = K extends keyof VocabularyDefaults

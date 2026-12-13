@@ -4,7 +4,7 @@ import { matchActivePath, type PathCandidate } from "../../../lib/active-path";
 import { disabledReasonText } from "../../../lib/disabled-reason";
 
 /**
- * O que todo item da navegação tem: chave, rótulo, contagem, motivo de
+ * O que todo item da navegação tem: chave, rótulo, contagens, motivo de
  * indisponível e o gancho de teste.
  */
 interface NavItemBase {
@@ -25,6 +25,15 @@ interface NavItemBase {
   /** Contagem de pendências (aprovações, falhas novas); `0` não aparece. */
   badge?: number;
   /**
+   * Total informativo ("12 artistas"); `0` não aparece. Na lista aberta é um
+   * número discreto à direita, sem fundo, na cor do item (parte `count` do
+   * `classNames`); no rail e na `BottomNav`, o selo sobre o ícone. O nome
+   * acessível sai "Artistas, 12" (`navItemTotal`). Com `badge` positivo, o
+   * `badge` vence em todos os modos e o `count` não aparece: a pendência é o
+   * que pede atenção.
+   */
+  count?: number;
+  /**
    * Item indisponível: fica visível com `aria-disabled="true"`, focável, sem
    * agir e nunca ativo. Em texto, é o motivo: o leitor de tela o lê como
    * descrição e a dica o mostra (mouse, foco e toque). Vale em link, ação e
@@ -35,10 +44,44 @@ interface NavItemBase {
   "data-testid"?: string;
 }
 
-/** Link de primeiro nível da navegação. */
-export interface NavLink extends NavItemBase {
+/**
+ * Os ícones do item de primeiro nível, por estado e por plataforma. A escolha
+ * é do kit (`navItemIcon`), igual em todas as peças:
+ *
+ * - lista da `Drawer`, rail, flyout e `AppBar`: `activeIcon ?? icon` no item
+ *   ativo, `icon` no resto;
+ * - `BottomNav`: inativo, `mobileIcon ?? icon`; ativo,
+ *   `mobileActiveIcon ?? activeIcon ?? mobileIcon ?? icon`, nessa ordem.
+ *
+ * Com `activeIcon: false` na peça (ou na chave `NavList`, `Drawer` ou
+ * `BottomNav` dos padrões), o ativo mantém o ícone do inativo.
+ *
+ * @example
+ * { id: "home", label: "Início", href: "/", icon: <HomeIcon />, activeIcon: <HomeFilledIcon /> }
+ */
+export interface NavItemIcons {
   /** Ícone do item. Sem ele, a lista aberta mostra só o rótulo e o rail, a inicial. */
   icon?: ReactNode;
+  /**
+   * Ícone do item ativo (a página aberta, ou o grupo que a contém), como a
+   * versão preenchida do `icon`. Vale em todos os modos; sem ele, o ativo usa
+   * o `icon`.
+   */
+  activeIcon?: ReactNode;
+  /**
+   * Ícone na barra do celular (`BottomNav`), par do `shortLabel`. Sem ele, a
+   * barra usa o `icon`.
+   */
+  mobileIcon?: ReactNode;
+  /**
+   * Ícone do item ativo na `BottomNav`. Sem ele, vale o `activeIcon`, depois
+   * o `mobileIcon` e por fim o `icon`.
+   */
+  mobileActiveIcon?: ReactNode;
+}
+
+/** Link de primeiro nível da navegação. */
+export interface NavLink extends NavItemBase, NavItemIcons {
   href: string;
   /**
    * Casa só o caminho igual ao `href` (com `currentPath`), não as páginas
@@ -91,8 +134,7 @@ export type NavChildItem = NavChildLink | NavChildGroup | NavAction;
  * navega; fica marcado como ativo quando um filho (ou um neto, num
  * `NavChildGroup`) é a página aberta.
  */
-export interface NavGroup extends NavItemBase {
-  icon?: ReactNode;
+export interface NavGroup extends NavItemBase, NavItemIcons {
   /** `true` põe o grupo na barra inferior do celular, abrindo um menu com os filhos. */
   mobile?: boolean;
   /** Rótulo curto na `BottomNav` e inicial no rail (ver `NavLink.shortLabel`). */
@@ -105,9 +147,8 @@ export interface NavGroup extends NavItemBase {
  * `button` na lista e no rail, em qualquer nível. Com `mobile`, vira botão
  * na `BottomNav`.
  */
-export interface NavAction extends NavItemBase {
+export interface NavAction extends NavItemBase, NavItemIcons {
   type: "action";
-  icon?: ReactNode;
   /** `true` põe a ação na barra inferior do celular (`BottomNav`). */
   mobile?: boolean;
   /** Rótulo curto na `BottomNav` e inicial no rail (ver `NavLink.shortLabel`). */
@@ -221,4 +262,30 @@ export function groupContains(
   activeId: string | undefined,
 ): boolean {
   return activeId !== undefined && groupLinks(group).some((child) => child.id === activeId);
+}
+
+/** Onde o ícone aparece e em que estado, para o `navItemIcon`. */
+export interface NavIconContext {
+  /** O item é a página aberta (ou o grupo que a contém). */
+  active: boolean;
+  /** Na barra do celular (`BottomNav`): entram o `mobileIcon` e o `mobileActiveIcon`. */
+  mobile?: boolean;
+  /** `false` desliga a troca no ativo: vale o ícone do inativo. Padrão: `true`. */
+  activeIcon?: boolean;
+}
+
+/**
+ * O ícone que o item mostra, pela precedência de `NavItemIcons`. A regra
+ * única de todas as peças da navegação.
+ */
+export function navItemIcon(
+  item: NavItemIcons | NavChildItem,
+  { active, mobile = false, activeIcon = true }: NavIconContext,
+): ReactNode {
+  // Os filhos de grupo não têm ícone: os campos ficam `undefined`.
+  const icons = item as NavItemIcons;
+  const idle = mobile ? (icons.mobileIcon ?? icons.icon) : icons.icon;
+  if (!active || !activeIcon) return idle;
+  if (mobile) return icons.mobileActiveIcon ?? icons.activeIcon ?? idle;
+  return icons.activeIcon ?? idle;
 }

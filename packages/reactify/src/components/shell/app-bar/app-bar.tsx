@@ -8,9 +8,11 @@ import {
 } from "react";
 
 import {
-  useAppShell,
+  useAppShellBase,
+  useAppShellToggles,
   type AppShellBarVariant,
-  type AppShellState,
+  type AppShellBase,
+  type AppShellToggles,
 } from "../app-shell/app-shell-context";
 import type { NavConfig, NavItemPropsFn } from "../nav/nav";
 import { useNavActive } from "../nav/use-nav-active";
@@ -209,7 +211,7 @@ const brandUnnamed =
  * `useLayoutEffect` aplica antes da pintura; no HTML do servidor o banner sai
  * sem o ajuste até hidratar.
  */
-function useRegisterBarVariant(shell: AppShellState | null, resolved: AppShellBarVariant) {
+function useRegisterBarVariant(shell: AppShellBase | null, resolved: AppShellBarVariant) {
   const id = useId();
   const inBarRegion = useContext(ShellRegionContext) === "appBar";
   const register = inBarRegion ? shell?.setAppBarVariant : undefined;
@@ -270,7 +272,7 @@ export function AppBar(allProps: AppBarProps) {
     ...rest
   } = useKitDefaults("AppBar", allProps);
   const { messages, linkRenderer: renderLink } = useKit();
-  const shell = useAppShell();
+  const shell = useAppShellBase();
   const inline = useNavActive(typeof nav === "object" ? nav : undefined, ownActiveId, {
     useShellNav: nav === true,
     itemProps: navItemProps,
@@ -309,7 +311,6 @@ export function AppBar(allProps: AppBarProps) {
       warnOnce(usageWarnings[misusedMenuButton]);
     }
   }, [misusedMenuButton]);
-  const { target, menuOpen, setMenuOpen } = startMenu(shell);
   const resolved = variant ?? (shell?.variant === "inset" ? "inset" : "docked");
   useRegisterBarVariant(shell, resolved);
   const [header, setHeader] = useScopeElement(rest.ref);
@@ -335,24 +336,14 @@ export function AppBar(allProps: AppBarProps) {
         className,
       )}
     >
-      {showMenu &&
-        renderSlot(slots?.menuButton, { open: menuOpen, setOpen: setMenuOpen }, () => (
-          <button
-            type="button"
-            data-slot="app-bar-menu-button"
-            aria-label={messages.openMenu}
-            aria-haspopup={target === "temporary" ? "dialog" : undefined}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen(!menuOpen)}
-            className={cn(
-              "inline-flex size-11 shrink-0 items-center justify-center rounded-full text-foreground",
-              "transition-colors duration-(--duration-fast) ease-enter hover:bg-muted focus-visible:focus-outline",
-              classNames?.menuButton,
-            )}
-          >
-            <KitIcon name="menu" />
-          </button>
-        ))}
+      {showMenu && (
+        <MenuButton
+          shell={shell}
+          slot={slots?.menuButton}
+          label={messages.openMenu}
+          className={classNames?.menuButton}
+        />
+      )}
       {hasContent(brand) &&
         (brandHref === undefined ? (
           <div data-slot="app-bar-brand" className={brandClass}>
@@ -395,7 +386,13 @@ export function AppBar(allProps: AppBarProps) {
       {hasContent(children) && (
         <div
           data-slot="app-bar-content"
-          className={cn("flex min-w-0 flex-1 items-center", classNames?.content)}
+          className={cn(
+            "flex min-w-0 flex-1 items-center",
+            // Um campo (a busca) no meio não estica sem limite: 28rem, ou o que
+            // a variável `--app-bar-search-max-width` disser (no `classNames.content`).
+            "*:data-[slot=field]:max-w-[var(--app-bar-search-max-width,28rem)]",
+            classNames?.content,
+          )}
         >
           {children}
         </div>
@@ -431,29 +428,60 @@ export function AppBar(allProps: AppBarProps) {
 // O botão alterna o estado da drawer `start` que vale agora, um por modo:
 // a temporária (no celular, ou de `mode="temporary"` no desktop) abre por
 // `open`; o rail fica fixo expandido por `railPinned`; a permanente some
-// por `startHidden` (à vista é o "aberto").
-function startMenu(shell: AppShellState | null) {
+// por `startHidden` (à vista é o "aberto"). É uma peça própria: só ela lê o
+// estado que abre e fecha, e abrir a drawer não renderiza de novo a barra.
+function MenuButton({
+  shell,
+  slot,
+  label,
+  className,
+}: {
+  shell: AppShellBase;
+  slot: NonNullable<AppBarProps["slots"]>["menuButton"];
+  label: string;
+  className: string | undefined;
+}) {
+  const toggles = useAppShellToggles();
+  const { target, menuOpen, setMenuOpen } = startMenu(shell, toggles);
+  return renderSlot(slot, { open: menuOpen, setOpen: setMenuOpen }, () => (
+    <button
+      type="button"
+      data-slot="app-bar-menu-button"
+      aria-label={label}
+      aria-haspopup={target === "temporary" ? "dialog" : undefined}
+      aria-expanded={menuOpen}
+      onClick={() => setMenuOpen(!menuOpen)}
+      className={cn(
+        "inline-flex size-11 shrink-0 items-center justify-center rounded-full text-foreground",
+        "transition-colors duration-(--duration-fast) ease-enter hover:bg-muted focus-visible:focus-outline",
+        className,
+      )}
+    >
+      <KitIcon name="menu" />
+    </button>
+  ));
+}
+
+function startMenu(shell: AppShellBase, toggles: AppShellToggles | null) {
   const target =
-    shell === null
-      ? null
-      : shell.isMobile || shell.startMode === "temporary"
-        ? "temporary"
-        : shell.startMode === "rail"
-          ? "rail"
-          : "permanent";
+    shell.isMobile || shell.startMode === "temporary"
+      ? "temporary"
+      : shell.startMode === "rail"
+        ? "rail"
+        : "permanent";
   const menuOpen =
-    shell === null
+    toggles === null
       ? false
       : target === "temporary"
-        ? shell.open
+        ? toggles.open
         : target === "rail"
-          ? shell.railPinned
-          : !shell.startHidden;
+          ? toggles.railPinned
+          : !toggles.startHidden;
   const setMenuOpen = (next: boolean) => {
-    if (shell === null) return;
-    if (target === "temporary") shell.setOpen(next);
-    else if (target === "rail") shell.setRailPinned(next);
-    else shell.setStartHidden(!next);
+    if (toggles === null) return;
+    if (target === "temporary") toggles.setOpen(next);
+    else if (target === "rail") toggles.setRailPinned(next);
+    else toggles.setStartHidden(!next);
   };
   return { target, menuOpen, setMenuOpen };
 }

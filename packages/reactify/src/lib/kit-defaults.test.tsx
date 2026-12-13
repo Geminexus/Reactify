@@ -143,8 +143,14 @@ describe("useKitDefaults", () => {
     expect(resolve("Card")).toEqual({ variant: "tonal" });
     expect(resolve("Alert")).toEqual({ variant: "tonal" });
     expect(resolve("Chip")).toEqual({ variant: "tonal" });
-    // O campo só aceita `outlined` da global: `tonal` o deixa no próprio padrão.
+    // O campo só aceita `outlined` e `solo` da global: `tonal` o deixa no próprio padrão.
     expect(resolve("Field")).toEqual({});
+  });
+
+  it("global.variant solo alcança o Field", () => {
+    const wrapper = tree({ global: { variant: "solo" } });
+    const field = renderHook(() => useKitDefaults("Field", {}), { wrapper });
+    expect(field.result.current).toEqual({ variant: "solo" });
   });
 
   it("global.variant fora do subconjunto da peça deixa a peça no próprio padrão", () => {
@@ -401,7 +407,7 @@ describe("padrões nos componentes", () => {
     expect(screen.getByRole("button", { name: "Padrão do kit" })).toHaveClass("h-8");
     expect(screen.getByRole("button", { name: "Instância grande" })).toHaveClass("h-12");
     const icon = screen.getByRole("button", { name: "Fechar painel" });
-    expect(icon).toHaveClass("size-11");
+    expect(icon).toHaveClass("size-(--density-control-height)");
     expect(icon).not.toHaveClass("h-8");
   });
 

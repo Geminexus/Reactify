@@ -43,7 +43,7 @@ import {
   plainMediaVars,
 } from "./card.styles";
 
-export type CardVariant = "outlined" | "flat" | "tonal" | "plain";
+export type CardVariant = "outlined" | "flat" | "tonal" | "solo" | "plain";
 
 /**
  * A forma do cartão: `vertical` (mídia no topo, cabeçalho, corpo e rodapé
@@ -88,7 +88,7 @@ export const cardStates = [
   {
     part: "root",
     attr: "data-variant",
-    values: ["outlined", "flat", "tonal", "plain"],
+    values: ["outlined", "flat", "tonal", "solo", "plain"],
     when: "A superfície em vigor (`variant`).",
   },
   {
@@ -154,7 +154,8 @@ export interface CardProps
    * sobre fundo que já a destaca. `tonal`: fundo de papel batido, sem fio;
    * dentro dele, o tonal neutro (chip, avatar, selo) sobe um degrau
    * (`--secondary-raised`, e o hover no `--accent-raised`) para não sumir
-   * no fundo. `plain`: sem superfície, sem fio e sem padding (seção solta
+   * no fundo. `solo`: fundo da superfície neutra (`muted`), sem fio; com
+   * `color`, a cor tinge só o texto. `plain`: sem superfície, sem fio e sem padding (seção solta
    * na página).
    *
    * @default "outlined"
@@ -370,7 +371,7 @@ function drawsSomething(node: ReactNode): boolean {
  *
  * `variant`, `density`, `layout`, `defaults` e `slots` aceitam padrão pelo
  * `KitProvider` e pelo `KitDefaults` (chave `Card`; a `global` alcança a
- * densidade e as variantes `outlined`, `flat`, `tonal` e `plain`). Na mesma
+ * densidade e as variantes `outlined`, `flat`, `tonal`, `solo` e `plain`). Na mesma
  * chave, `className` e `classNames` somam às da instância.
  *
  * @example

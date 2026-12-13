@@ -44,8 +44,8 @@ export function RowRadio({
       onClick={onToggle}
     >
       {checked && (
-        <span className={radioIndicatorClassName}>
-          <span className={radioDotClassName} />
+        <span data-slot="radio-group-indicator" className={radioIndicatorClassName}>
+          <span data-slot="radio-group-dot" className={radioDotClassName} />
         </span>
       )}
     </button>

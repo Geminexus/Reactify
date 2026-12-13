@@ -153,3 +153,32 @@ export const tonalFieldPairs: ReadonlyArray<ContrastPair> = [
     min: 3,
   },
 ];
+
+// Superfície `solo` (`surfaceProps`): o fundo neutro `muted`, sem borda, e o
+// hover na `secondary`, com o texto de cada tom do kit (o `color` tinge só o
+// texto). O texto neutro sobre `muted` é o par do campo `filled`.
+const soloTones = [
+  ["primária", "primary-outline"],
+  ["neutro", "foreground"],
+  ["informação", "state-info-foreground"],
+  ["andamento", "state-progress-foreground"],
+  ["sucesso", "state-success-foreground"],
+  ["aviso", "state-warning-foreground"],
+  ["erro de estado", "state-danger-foreground"],
+  ["destrutivo", "destructive"],
+] as const;
+
+export const soloPairs: ReadonlyArray<ContrastPair> = soloTones.flatMap(([tone, fg]) =>
+  (
+    [
+      ["muted", "muted"],
+      ["secondary (hover)", "secondary"],
+    ] as const
+  ).map(([surface, bg]) => ({
+    area: "tones" as const,
+    name: `texto do solo (${tone}) sobre ${surface}`,
+    fg,
+    bg,
+    min: 4.5 as const,
+  })),
+);

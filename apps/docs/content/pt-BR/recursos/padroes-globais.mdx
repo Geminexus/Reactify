@@ -68,6 +68,17 @@ A chave `Timing` não é de uma peça: guarda os tempos que a pessoa percebe, pa
 
 `defaults={{ Timing: { debounce: 500 } }}` deixa toda busca do app mais paciente; o `debounce` da instância (ou da chave `SearchField`) ainda vence. O atraso da dica fica na chave `Tooltip` (`delay`), que o `TruncatedText` também segue.
 
+## Vibração
+
+A chave `Haptics` guarda a vibração do `useHaptic` e do `feedback.haptic` do `Button`.
+
+| Chave      | Padrão | Onde vale                                                                                                                       |
+| ---------- | ------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`  | `true` | `false` desliga a vibração da subárvore (uma preferência do app); o movimento reduzido não a desliga                            |
+| `patterns` | —      | nomes de vibração: trocam um nome do kit (`tap`, `double`, `triple`, `long`) ou acrescentam outros, no formato da Vibration API |
+
+`defaults={{ Haptics: { patterns: { tap: 25, heart: [10, 30, 60] } } }}` deixa o toque mais forte e cria o nome `heart` para o app inteiro. Os nomes somam entre os níveis: um `KitDefaults` de dentro troca só os nomes que diz.
+
 ## Precedência
 
 | Tipo                       | Como os níveis se juntam                                                                                   |

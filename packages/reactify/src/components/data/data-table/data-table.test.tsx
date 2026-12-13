@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -7,6 +7,15 @@ import { DataTable, type DataTableProps, type TableState } from "./data-table";
 import type { ColumnConfig } from "./columns";
 import type { DataTableFilterField } from "./data-table";
 import { KitDefaults } from "../../../lib/kit-defaults";
+import { preloadTableParts } from "../../../test/preload-table-parts";
+
+// Os filtros da tabela montam por `lazy`: com o módulo já carregado, o
+// `findBy` não esbarra na primeira transformação dele. Os recursos opcionais
+// (seleção, menus, paginação) também: pré-carregados, montam sem `fallback`.
+beforeAll(async () => {
+  await import("../table-filters");
+  await preloadTableParts();
+});
 
 interface ProductRow {
   id: string;
@@ -333,7 +342,10 @@ describe("DataTable no modo cliente", () => {
       />,
     );
 
-    await userEvent.type(screen.getByRole("textbox", { name: "Buscar por nome" }), "caderno");
+    await userEvent.type(
+      await screen.findByRole("textbox", { name: "Buscar por nome" }),
+      "caderno",
+    );
 
     await waitFor(() => expect(firstColumn()).toEqual(["Caderno pautado", "Caderno espiral"]));
     expect(onChange).toHaveBeenLastCalledWith(
@@ -487,7 +499,9 @@ function OrdersHarness({
   onChange,
   slots,
   selection,
+  classNames,
 }: {
+  classNames?: DataTableProps<OrderRow>["classNames"];
   start: TableState;
   onChange?: (state: TableState) => void;
   slots?: DataTableProps<OrderRow>["slots"];
@@ -503,6 +517,7 @@ function OrdersHarness({
       query={successQuery}
       empty={{ title: "Nenhum pedido ainda" }}
       slots={slots}
+      classNames={classNames}
       selection={selection}
       state={state}
       onStateChange={(next) => {
@@ -575,6 +590,19 @@ describe("DataTable: itens por página", () => {
       { from: 11, to: 20, total: 40, page: 2, pageCount: 4, selected: 1, filters: 0 },
       expect.any(Function),
     );
+  });
+
+  it("slots.summary nulo, sem mais nada na faixa, não monta a faixa do topo", () => {
+    const { container } = render(
+      <OrdersHarness
+        start={{ page: 1, pageSize: 10, filters: {} }}
+        slots={{ summary: null }}
+        classNames={{ summary: "faixa-topo" }}
+      />,
+    );
+
+    expect(screen.queryByText("40 itens")).not.toBeInTheDocument();
+    expect(container.querySelector(".faixa-topo")).toBeNull();
   });
 
   it("slots.pageInfo como nó troca o intervalo do rodapé", () => {
@@ -743,14 +771,14 @@ describe("DataTable: classNames", () => {
     for (const row of rows) expect(row).toHaveClass("custom-row-instance", "custom-row-defaults");
   });
 
-  it("os filtros dentro da tabela seguem a chave TableFilters", () => {
+  it("os filtros dentro da tabela seguem a chave TableFilters", async () => {
     render(
       <KitDefaults value={{ TableFilters: { classNames: { field: "custom-filter-field" } } }}>
         <Harness filterFields={nameFilter} />
       </KitDefaults>,
     );
 
-    const input = screen.getByRole("textbox", { name: "Buscar por nome" });
+    const input = await screen.findByRole("textbox", { name: "Buscar por nome" });
     expect(input.closest(".custom-filter-field")).not.toBeNull();
   });
 });

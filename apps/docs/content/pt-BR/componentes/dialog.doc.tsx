@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
 import caixaComoConteiner from "../../../examples/dialog/caixa-como-conteiner.example.tsx?raw";
 import celular from "../../../examples/dialog/celular.example.tsx?raw";
+import fundoDoPainel from "../../../examples/dialog/fundo-do-painel.example.tsx?raw";
 import confirmarAoFechar from "../../../examples/dialog/confirmar-ao-fechar.example.tsx?raw";
 import confirmation from "../../../examples/dialog/confirmation.example.tsx?raw";
 import confirmationSubpecas from "../../../examples/dialog/confirmation-subpecas.example.tsx?raw";
@@ -157,10 +158,19 @@ export default defineComponentDoc({
       },
       {
         title: "Celular",
-        text: 'Abaixo de 768px de tela (`md`), o diálogo vira bottom sheet com alça: tocar nela, ou arrastá-la para cima, ocupa a tela; arrastar para baixo fecha. `mobile="dialog"` mantém a caixa centrada, e `fullscreen="mobile"` abre em tela cheia. Aqui o exemplo abre já aberto (`defaultOpen`).',
+        text: 'Abaixo de 768px de tela (`md`), o diálogo vira bottom sheet com alça: tocar nela, ou arrastá-la para cima, ocupa a tela; arrastar para baixo fecha, e a saída segue o ritmo do dedo. Maximizado, a alça descendo encolhe o sheet até a altura do conteúdo (ou da dobra) e, dali, o desliza para fora: soltar abaixo dessa altura, ou num arremesso para baixo, fecha num gesto só; acima dela, volta ao compacto. `mobile="dialog"` mantém a caixa centrada, e `fullscreen="mobile"` abre em tela cheia. O maximizar é estado do app quando ele quiser (`maximized`, `defaultMaximized`, `onMaximizedChange`), e o conteúdo o lê e muda por `useDialogControls()` (um "Ver mais" que abre o sheet inteiro), com o `expanding` enquanto a alça sobe. `<DialogFold />` marca até onde o sheet abre: o resto fica montado embaixo e aparece ao arrastar ou maximizar. Aqui o exemplo abre já aberto (`defaultOpen`).',
         example: exampleRef(
           "dialog-celular",
           { "celular.tsx": celular },
+          { layout: "app", width: "mobile", height: "content" },
+        ),
+      },
+      {
+        title: "Fundo e título escondido",
+        text: "`background` desenha atrás do painel inteiro (alça, cabeçalho, corpo e rodapé), no formato dele: segue o raio da caixa e o do sheet, que fica reto quando maximizado, e não rola com o corpo. Serve para a capa borrada de um item ou um degradê. `titleHidden` deixa o título só para o leitor de tela, por breakpoint (`{ mobile: true }`): sem descrição, o cabeçalho some junto e o conteúdo sobe até a alça.",
+        example: exampleRef(
+          "dialog-fundo-do-painel",
+          { "fundo-do-painel.tsx": fundoDoPainel },
           { layout: "app", width: "mobile", height: "content" },
         ),
       },

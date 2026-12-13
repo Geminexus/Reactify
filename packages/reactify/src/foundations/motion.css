@@ -163,6 +163,28 @@
   }
 }
 
+/* Ativação (`Button feedback={{ animation: "pop" }}`): o conteúdo cresce a
+   1,25, passa um pouco do ponto na volta (0,95) e assenta em 1, como uma
+   mola, na duração lenta (320ms) com a curva simétrica `--ease-shake` em
+   cada trecho. Anima `scale` num elemento de dentro (o invólucro do
+   conteúdo), então convive com o `motion-press` da raiz, que afunda o botão.
+   Quem recomeça a animação é a remontagem do elemento a cada disparo, sem
+   segundo nome. Só roda sem preferência por movimento reduzido. */
+@utility motion-activate-pop {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: motion-activate-pop var(--duration-slow) var(--ease-shake);
+  }
+}
+
+@keyframes motion-activate-pop {
+  35% {
+    scale: 1.25;
+  }
+  70% {
+    scale: 0.95;
+  }
+}
+
 /* Painel que abre e fecha (Collapsible, Accordion): anima a altura medida
    pelo Base UI e recorta o conteúdo enquanto cresce.
 
@@ -226,6 +248,37 @@
   from {
     opacity: 0;
     transform: translateY(0.25rem);
+  }
+}
+
+/* Item que entra e sai de uma lista (`List`, pelo `PresenceList` de
+   `lib/presence-list.tsx`): o motor marca `data-presence` só depois da
+   primeira renderização. Entra com fade e 4px de subida (duração base,
+   `--ease-enter`); sai com fade (duração rápida, `--ease-exit`), sem receber
+   clique, e o motor o tira do DOM no `animationend`. A subida usa `transform`
+   para somar com o `translate` do deslize dos vizinhos (FLIP), sem brigar.
+   No movimento reduzido o motor não marca nada: a troca é direta. */
+@utility motion-presence {
+  &[data-presence="enter"] {
+    animation: motion-presence-enter var(--duration-base) var(--ease-enter);
+  }
+
+  &[data-presence="exit"] {
+    pointer-events: none;
+    animation: motion-presence-exit var(--duration-fast) var(--ease-exit) forwards;
+  }
+}
+
+@keyframes motion-presence-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.25rem);
+  }
+}
+
+@keyframes motion-presence-exit {
+  to {
+    opacity: 0;
   }
 }
 

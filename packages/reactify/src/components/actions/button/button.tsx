@@ -13,8 +13,20 @@ import {
   type ReasonTooltipProps,
 } from "./button-parts";
 import { buttonHeights, buttonPillRadiusTables, type ButtonSizeName } from "./button-sizes";
+import {
+  useButtonFeedback,
+  type ButtonFeedback,
+  type ButtonFeedbackEffectVars,
+} from "./button-feedback";
 import { cn } from "../../../lib/utils";
-import { useKit, type LinkRenderProps } from "../../../lib/kit-provider";
+import { useKit } from "../../../lib/kit-provider";
+import {
+  describedByIds,
+  linkRender,
+  mergeStyle,
+  warnLinkAndRender,
+  type AnchorOnlyProp,
+} from "./button-link";
 import { warnOnce } from "../../../lib/dev-warning";
 import { disabledReasonText } from "../../../lib/disabled-reason";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
@@ -23,6 +35,7 @@ import {
   resolvePartClass,
   type ClassNames,
   type SlotProps,
+  type Slots,
   type StateAttribute,
 } from "../../../lib/customization";
 import { resolveResponsive, withoutBreakpoints, type Responsive } from "../../../lib/breakpoints";
@@ -67,7 +80,7 @@ const sizeClasses: Record<ButtonSizeName, string> = {
   sm: `${buttonHeights.sm.height} px-3`,
   md: `${buttonHeights.md.height} px-4`,
   lg: `${buttonHeights.lg.height} px-5 text-title`,
-  icon: "size-11 sm:size-9",
+  icon: "size-(--density-control-height)",
 };
 
 type ButtonSize = ButtonSizeName;
@@ -121,10 +134,19 @@ export function buttonStyle({
 /**
  * As partes internas do botão, para `classNames`: `prependIcon` e
  * `appendIcon` (a casa de cada ícone), `spinner` (o indicador de
- * carregamento) e `success` (a camada do ✓ e do rótulo de sucesso). A raiz é
+ * carregamento), `success` (a camada do ✓ e do rótulo de sucesso) e, só com
+ * `feedback`, `feedbackContent` (o invólucro do conteúdo, que remonta a cada
+ * disparo) e `feedbackEffect` (a camada do `slots.feedbackEffect`). A raiz é
  * o `className`.
  */
-export const buttonParts = ["prependIcon", "appendIcon", "spinner", "success"] as const;
+export const buttonParts = [
+  "prependIcon",
+  "appendIcon",
+  "spinner",
+  "success",
+  "feedbackContent",
+  "feedbackEffect",
+] as const;
 export type ButtonPart = (typeof buttonParts)[number];
 
 /**
@@ -135,7 +157,7 @@ export const buttonStates = [
   {
     part: "root",
     attr: "data-variant",
-    values: ["flat", "tonal", "outlined", "text", "plain"],
+    values: ["flat", "tonal", "outlined", "text", "plain", "solo"],
     when: "O estilo da superfície em vigor (`variant`).",
   },
   {
@@ -154,6 +176,17 @@ export const buttonStates = [
     part: "root",
     attr: "data-disabled",
     when: "Bloqueado: `disabled` (com ou sem motivo) ou carregando.",
+  },
+  {
+    part: "root",
+    attr: "data-feedback",
+    values: ["odd", "even"],
+    when: "Cada disparo do `feedback` (nunca na montagem): `odd` no 1º, `even` no 2º e assim alternado, para a animação da raiz recomeçar (o mesmo `@keyframes` sob dois nomes, um por valor). Ausente antes do 1º disparo.",
+  },
+  {
+    part: "feedbackContent",
+    attr: "data-feedback",
+    when: "A parte remontou num disparo do `feedback`: a animação dela (`data-feedback:` no `classNames.feedbackContent`) começa do zero a cada disparo, com um nome só.",
   },
 ] as const satisfies readonly StateAttribute<ButtonPart>[];
 
@@ -188,6 +221,18 @@ export interface ButtonSlotProps {
   tooltip: ReasonTooltipProps;
 }
 
+/** As partes que o Button deixa trocar por `slots`, com o que cada uma recebe. */
+export interface ButtonSlotVars {
+  /**
+   * A camada de efeito de cada disparo do `feedback` (partículas, um brilho):
+   * desenhada sobre o botão (`absolute inset-0`, `pointer-events: none`,
+   * `aria-hidden`), fora do layout e do nome acessível, sem recorte (pode
+   * sair da caixa). Monta de novo a cada disparo, então a animação começa do
+   * zero; fica até o próximo disparo ou até o `done()`. Nunca na montagem.
+   */
+  feedbackEffect: ButtonFeedbackEffectVars;
+}
+
 // As props do kit, comuns ao botão e ao link (`href`).
 interface ButtonOwnProps extends KitCommonProps {
   /**
@@ -211,7 +256,8 @@ interface ButtonOwnProps extends KitCommonProps {
    * Estilo da superfície (vocabulário do kit). `outlined`: as ações
    * comuns. `flat`: a ação principal da área, uma por vez. `text`: ação
    * discreta em barra ou linha. `tonal`: destaque suave. `plain`: navegação
-   * dentro do texto, com o sublinhado da marca. Padrão: `outlined`.
+   * dentro do texto, com o sublinhado da marca. `solo`: fundo neutro sem
+   * borda, com o `color` só no texto e no ícone. Padrão: `outlined`.
    */
   variant?: KitVariant;
   /**
@@ -292,6 +338,25 @@ interface ButtonOwnProps extends KitCommonProps {
    * <Button disabled="Sem estoque" slotProps={{ tooltip: { side: "bottom" } }}>Vender</Button>
    */
   slotProps?: SlotProps<ButtonSlotProps>;
+  /**
+   * Retorno a cada disparo (`ButtonFeedback`): a vibração (`haptic`), a
+   * animação `pop` do kit e as portas da animação do app: o `data-feedback`
+   * da raiz (`odd`/`even`, alternado), a parte `feedbackContent` (remonta a
+   * cada disparo) e o `slots.feedbackEffect`. Nunca dispara na montagem. Roda
+   * depois do `onClick`; o `event.preventDefault()` nele cancela o disparo.
+   *
+   * @example
+   * <Button size="icon" variant="text" aria-label="Favoritar" defaultPressed={false} pressedIcon={<HeartIcon fill="currentColor" aria-hidden />} feedback={{ haptic: "tap", animation: "pop" }}><HeartIcon aria-hidden /></Button>
+   */
+  feedback?: ButtonFeedback;
+  /**
+   * Conteúdo trocável por parte (`ButtonSlotVars`): `feedbackEffect`, a
+   * camada de efeito de cada disparo do `feedback`.
+   *
+   * @example
+   * slots={{ feedbackEffect: ({ reducedMotion, done }) => (reducedMotion ? null : <Burst onEnd={done} />) }}
+   */
+  slots?: Slots<ButtonSlotVars>;
 }
 
 interface TextButtonProps extends ButtonOwnProps {
@@ -412,13 +477,11 @@ type ButtonAnyProps = ButtonOwnProps &
   } & Pick<ComponentProps<"a">, AnchorOnlyProp> &
   Pick<ButtonElementProps, "pressed" | "defaultPressed" | "onPressedChange" | "pressedIcon">;
 
-// As props só de `<a>`: vão ao `linkRenderer` e nunca ao `<button>` (o link
-// desabilitado ou carregando volta a ser botão).
-type AnchorOnlyProp = "target" | "rel" | "download" | "hrefLang" | "referrerPolicy";
-
 // As props da dica do motivo que as peças deixam trocar (`slotProps.tooltip`);
 // mora com as peças internas do botão e sai pela peça pública.
 export type { ReasonTooltipProps };
+// Os tipos do retorno (`feedback`) moram com a lógica dele e saem pela peça.
+export type { ButtonFeedback, ButtonFeedbackEffectVars };
 
 /**
  * Botão do kit, sobre o `Button` do Base UI. Para navegar, use `href`: o botão
@@ -464,6 +527,8 @@ export function Button(publicProps: ButtonProps | ButtonLinkProps) {
     className,
     classNames,
     slotProps,
+    feedback,
+    slots,
     style,
     children,
     href,
@@ -496,20 +561,19 @@ export function Button(publicProps: ButtonProps | ButtonLinkProps) {
   const reasonId = useId();
   // O sucesso escondido pelo carregando só conta o tempo quando aparece.
   const showSuccess = useSuccessVisible(success === true, loading, onSuccessEnd);
-  if (href !== undefined && render !== undefined) {
-    warnOnce("Button: `href` e `render` juntos; vale o `render` e o `href` é ignorado.");
-  }
+  warnLinkAndRender(href, render);
   const disabled = Boolean(disabledValue);
   const reason = disabledReasonText(disabledValue);
   const look = usePressedLook({ ...defaults, variant, size: size.fixed });
   const { toggle, pressed } = look;
   const state: ButtonClassState = { loading, success: showSuccess, disabled, pressed };
+  const reaction = useButtonFeedback({ feedback, look, slots, classNames, state });
   // Link só habilitado e parado: desabilitado ou carregando, o botão não navega.
   const asLink = href !== undefined && render === undefined && !disabled && !loading;
   const savedLabel = successLabel ?? messages.saved;
   useSuccessAnnounce(showSuccess, savedLabel);
   const borderLoading = loading && loadingVariant === "border";
-  const content = (
+  const content = reaction.wrap(
     <ButtonContent
       collapsed={size.collapsed}
       prependIcon={look.prependIcon}
@@ -520,7 +584,7 @@ export function Button(publicProps: ButtonProps | ButtonLinkProps) {
       inline={variant === "text" || variant === "plain"}
     >
       {look.children}
-    </ButtonContent>
+    </ButtonContent>,
   );
   const surface = buttonStyle({
     variant: look.variant,
@@ -540,13 +604,11 @@ export function Button(publicProps: ButtonProps | ButtonLinkProps) {
       data-loading={loading || undefined}
       data-success={showSuccess || undefined}
       data-pressed={pressed || undefined}
+      data-feedback={reaction.rootValue}
       // Só quando a peça decide: senão vale o `aria-pressed`/`aria-busy` do app.
       {...(toggle ? { "aria-pressed": pressed } : {})}
       {...(loading ? { "aria-busy": true } : {})}
-      aria-describedby={
-        [describedBy, reason === undefined ? undefined : reasonId].filter(Boolean).join(" ") ||
-        undefined
-      }
+      aria-describedby={describedByIds(describedBy, reason === undefined ? undefined : reasonId)}
       disabled={disabled || loading}
       // Carregando continua focável: o foco não some do meio do formulário.
       // Com motivo, também: o tooltip abre no teclado e no mouse.
@@ -554,7 +616,8 @@ export function Button(publicProps: ButtonProps | ButtonLinkProps) {
       nativeButton={asLink ? false : nativeButton}
       onClick={(event) => {
         onClick?.(event);
-        if (!event.defaultPrevented) look.flip();
+        // Alterna e dispara o `feedback` (todo clique, ou o que marca).
+        if (!event.defaultPrevented) reaction.press();
       }}
       onKeyUp={(event) => {
         onKeyUp?.(event);
@@ -588,6 +651,7 @@ export function Button(publicProps: ButtonProps | ButtonLinkProps) {
           {content}
         </SuccessLayers>
       )}
+      {reaction.effect}
     </ButtonPrimitive>
   );
   if (reason === undefined) return button;
@@ -743,46 +807,4 @@ function borderLoadingClass(
     // carregamento. Só no `flat`; o `outlined` já tem o fio visível.
     variant === "flat" && "motion-reduce:shadow-[inset_0_0_0_1px_currentColor]",
   );
-}
-
-// O `render` do botão que é link: o `linkRenderer` do app com as props do
-// Base UI e as só de `<a>`, que chegam só aqui, nunca ao `<button>`.
-function linkRender(
-  renderLink: ReturnType<typeof useKit>["linkRenderer"],
-  href: string,
-  anchor: Pick<ButtonAnyProps, AnchorOnlyProp>,
-): NonNullable<ButtonPrimitive.Props["render"]> {
-  const { target, rel, download, hrefLang, referrerPolicy } = anchor;
-  return (linkProps) =>
-    // As props do Base UI são as de um elemento HTML; o cast duplo ajusta o
-    // tipo ao `LinkRenderProps`, como nas abas.
-    renderLink(href, linkProps.children, {
-      ...(linkProps as unknown as LinkRenderProps),
-      role: undefined,
-      ...(target ? { target } : {}),
-      rel: linkRel(rel, target),
-      download,
-      hrefLang,
-      referrerPolicy,
-    });
-}
-
-// O `rel` do link: em `_blank`, os tokens dados mais `noopener noreferrer`, sem
-// repetir; fora dele, o dado.
-function linkRel(rel: string | undefined, target: string | undefined): string | undefined {
-  if (target !== "_blank") return rel;
-  const tokens = new Set(rel?.split(/\s+/).filter(Boolean));
-  tokens.add("noopener");
-  tokens.add("noreferrer");
-  return [...tokens].join(" ");
-}
-
-type ButtonStyle = ButtonPrimitive.Props["style"];
-
-// O `style` do Base UI também pode ser função do estado; a cor livre do kit
-// entra por baixo, e o que quem usa passa vence.
-function mergeStyle(base: CSSProperties | undefined, own: ButtonStyle): ButtonStyle {
-  if (!base) return own;
-  if (typeof own === "function") return (state) => ({ ...base, ...own(state) });
-  return { ...base, ...own };
 }

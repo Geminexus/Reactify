@@ -174,6 +174,7 @@ const configKeys: Record<ConfigKey, true> = {
   valueFormat: true,
   revealable: true,
   layout: true,
+  indicatorPlacement: true,
   accept: true,
   maxSize: true,
   maxFiles: true,

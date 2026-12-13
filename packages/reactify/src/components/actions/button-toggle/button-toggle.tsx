@@ -13,12 +13,14 @@ import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 
 import { buttonStyle } from "../button/button";
 import {
+  buttonBlockTables,
   ReasonItem,
   reasonItemClass,
   reasonItemProps,
   type ReasonTooltipProps,
 } from "../button/button-parts";
 import { withoutBreakpoints, type Responsive } from "../../../lib/breakpoints";
+import { useResponsiveClasses, type ResponsiveTables } from "../../../lib/responsive-classes";
 import { SUBTREE_DENSITY, useDensityClass } from "../../../lib/use-density-class";
 import { useResponsiveValue } from "../../../lib/use-container-display";
 import { ToggleGroup } from "../../../primitives/toggle-group";
@@ -71,9 +73,10 @@ export interface ButtonToggleItem {
 /**
  * As partes do ButtonToggle que aceitam classe em `classNames`. A raiz (a
  * moldura, com a borda e o raio) é o `className`; `track` é o trilho de dentro,
- * que rola e esmaece as pontas.
+ * que rola e esmaece as pontas; `pressed` soma ao item marcado (sem
+ * `data-pressed:` à mão).
  */
-export const buttonToggleParts = ["track", "item", "icon"] as const;
+export const buttonToggleParts = ["track", "item", "pressed", "icon"] as const;
 export type ButtonTogglePart = (typeof buttonToggleParts)[number];
 
 /** Os atributos `data-*` estáveis do ButtonToggle (`StateAttribute`), do Base UI. */
@@ -81,7 +84,7 @@ export const buttonToggleStates = [
   {
     part: "root",
     attr: "data-variant",
-    values: ["outlined", "tonal", "text"],
+    values: ["outlined", "tonal", "solo", "text"],
     when: "O estilo do grupo em vigor (`variant`).",
   },
   {
@@ -103,8 +106,8 @@ export const buttonToggleStates = [
   },
 ] as const satisfies readonly StateAttribute<ButtonTogglePart>[];
 
-/** Estilo do grupo: fio em volta, fundo tonal ou só os botões. */
-export type ButtonToggleVariant = "outlined" | "tonal" | "text";
+/** Estilo do grupo: fio em volta, trilho tonal, trilho neutro sem fio (`solo`, no `muted`) ou só os botões. */
+export type ButtonToggleVariant = "outlined" | "tonal" | "solo" | "text";
 
 /** A subpeça do kit que o grupo desenha, para o `slotProps`. */
 export interface ButtonToggleSlotProps {
@@ -155,6 +158,12 @@ export interface ButtonToggleProps
   label: string;
   /** Estilo do grupo. Padrão: `outlined`. */
   variant?: ButtonToggleVariant;
+  /**
+   * Largura toda, com os itens iguais (`flex-1`). Aceita valor por breakpoint
+   * (`block={{ mobile: true }}`), resolvido por CSS. Padrão: `false` (a largura
+   * do conteúdo).
+   */
+  block?: Responsive<boolean>;
   /** Papel da cor do item marcado: um tom do kit ou uma cor livre. Padrão: `primary`. */
   color?: KitColor;
   /** Raio do grupo no lugar do raio do botão. */
@@ -183,7 +192,10 @@ export interface ButtonToggleProps
   slotProps?: SlotProps<ButtonToggleSlotProps>;
   /** Classes do grupo (a raiz). */
   className?: string;
-  /** Classes por parte (`buttonToggleParts`): `item` (cada botão) e `icon` (a casa do ícone). */
+  /**
+   * Classes por parte (`buttonToggleParts`): `item` (cada botão), `pressed`
+   * (só o item marcado) e `icon` (a casa do ícone).
+   */
   classNames?: ClassNames<ButtonTogglePart>;
 }
 
@@ -192,22 +204,47 @@ export interface ButtonToggleProps
  * forma (`variant`, `color`, `disabled`) recebendo objeto geram
  * `console.error` em dev e ficam no padrão.
  */
-export const buttonToggleResponsiveProps = ["density", "iconOnly"] as const;
+export const buttonToggleResponsiveProps = ["density", "iconOnly", "block"] as const;
+
+// O trilho e os itens dividem a largura por igual com o `block`, por breakpoint
+// (texto inteiro no fonte: o Tailwind só gera o que lê).
+const blockGrowTables: ResponsiveTables<boolean> = {
+  screen: {
+    base: { true: "flex-1", false: "" },
+    sm: { true: "sm:flex-1", false: "sm:flex-none" },
+    md: { true: "md:flex-1", false: "md:flex-none" },
+    lg: { true: "lg:flex-1", false: "lg:flex-none" },
+    xl: { true: "xl:flex-1", false: "xl:flex-none" },
+  },
+  container: {
+    base: { true: "flex-1", false: "" },
+    sm: { true: "@kit-sm:flex-1", false: "@kit-sm:flex-none" },
+    md: { true: "@kit-md:flex-1", false: "@kit-md:flex-none" },
+    lg: { true: "@kit-lg:flex-1", false: "@kit-lg:flex-none" },
+    xl: { true: "@kit-xl:flex-1", false: "@kit-xl:flex-none" },
+  },
+};
+
+// Props do `Button` que o grupo não tem: não vão ao DOM e avisam em dev.
+const unsupportedProps = ["size", "fullWidth", "loading", "prependIcon", "appendIcon"] as const;
 
 const sizeByDensity = { compact: "sm", default: "md", comfortable: "lg" } as const;
 
 // O grupo: o fio em volta (os itens dividem o fio entre si), o trilho tonal
+// (ou o neutro sem fio, no `solo`)
 // com o marcado em relevo, ou só os botões lado a lado.
 // A moldura leva a borda, o fundo e o raio; o trilho de dentro leva o espaço
 // entre os itens, a rolagem e a máscara: a máscara nunca apaga a borda.
 const frameClasses: Record<ButtonToggleVariant, string> = {
   outlined: "overflow-hidden rounded-md border border-input",
   tonal: "overflow-hidden rounded-md bg-secondary p-0.5",
+  solo: "overflow-hidden rounded-md bg-muted p-0.5",
   text: "",
 };
 const trackGapClasses: Record<ButtonToggleVariant, string> = {
   outlined: "gap-0",
   tonal: "gap-0.5",
+  solo: "gap-0.5",
   text: "gap-1",
 };
 
@@ -223,10 +260,11 @@ const scrollClass = "no-scrollbar flex min-w-0 items-center overflow-x-auto over
 const itemClasses: Record<ButtonToggleVariant, string> = {
   outlined: "rounded-none not-first:border-s-input",
   tonal: "",
+  solo: "",
   text: "",
 };
 
-// No trilho `tonal`, o item fica 2px para dentro (o `p-0.5`): o raio dele é o
+// No trilho (`tonal` e `solo`), o item fica 2px para dentro (o `p-0.5`): o raio dele é o
 // do grupo menos 2px, para os cantos ficarem paralelos.
 const tonalItemRadius: Record<KitRounded, string> = {
   none: "rounded-none",
@@ -249,6 +287,8 @@ interface ButtonToggleButtonProps {
   size: (typeof sizeByDensity)[KitDensity];
   /** As classes da `density` por breakpoint; `""` na densidade fixa. */
   sizeClassName: string;
+  /** As classes do `block` por breakpoint para o item; `""` sem `block`. */
+  growClassName: string;
   classNames: ClassNames<ButtonTogglePart> | undefined;
   itemProps: ButtonToggleProps["itemProps"];
   tooltipProps: Partial<ReasonTooltipProps> | undefined;
@@ -269,6 +309,7 @@ function ButtonToggleButton({
   rounded,
   size,
   sizeClassName,
+  growClassName,
   classNames,
   itemProps,
   tooltipProps,
@@ -276,8 +317,10 @@ function ButtonToggleButton({
   const reason = groupDisabled ? undefined : disabledReasonText(item.disabled);
   const reasonId = useId();
   const reasonProps = reasonItemProps(reason, reasonId);
+  // No trilho (`tonal` e `solo`), o marcado sobe em relevo sobre o fundo.
+  const railed = variant === "tonal" || variant === "solo";
   const look = buttonStyle({
-    variant: pressed && variant !== "tonal" ? "tonal" : "text",
+    variant: pressed && !railed ? "tonal" : "text",
     color: pressed ? color : "neutral",
     size,
     sizeClassName,
@@ -306,13 +349,15 @@ function ButtonToggleButton({
       look.className,
       "focus-visible:focus-outline-inset",
       itemClasses[variant],
-      variant === "tonal" && tonalItemRadius[rounded ?? "md"],
+      railed && tonalItemRadius[rounded ?? "md"],
       // Com a densidade por breakpoint, o respiro e a proporção de cada
       // breakpoint viriam depois: o quadrado do só-ícone precisa vencê-los.
       iconOnly && (sizeClassName ? "aspect-square! px-0!" : "aspect-square px-0"),
       reason !== undefined && reasonItemClass(pressed),
-      pressed && variant === "tonal" && "bg-card shadow-xs hover:not-data-disabled:bg-card",
+      pressed && railed && "bg-card shadow-xs hover:not-data-disabled:bg-card",
+      growClassName,
       classNames?.item,
+      pressed && classNames?.pressed,
     ),
   };
   const toggle = (
@@ -384,6 +429,7 @@ export function ButtonToggle(allProps: ButtonToggleProps) {
     color: colorProp,
     rounded,
     density,
+    block = false,
     disabled: disabledProp,
     itemProps,
     slotProps,
@@ -391,8 +437,25 @@ export function ButtonToggle(allProps: ButtonToggleProps) {
     classNames,
     ref,
     onScroll,
-    ...rest
+    ...restWithUnsupported
   } = useKitDefaults("ButtonToggle", allProps, { density: SUBTREE_DENSITY });
+  // Prop do `Button` que o grupo não tem não vaza para o DOM: avisa e some.
+  const rest: Record<string, unknown> = { ...restWithUnsupported };
+  for (const key of unsupportedProps) {
+    if (!(key in rest)) continue;
+    delete rest[key];
+    warnOnce(
+      `ButtonToggle: \`${key}\` não existe no grupo e foi ignorada` +
+        (key === "size" ? "; a altura segue `density`." : "; veja as props do ButtonToggle."),
+    );
+  }
+  const blockClassName = useResponsiveClasses(
+    block,
+    buttonBlockTables,
+    false,
+    "ButtonToggle.block",
+  );
+  const growClassName = useResponsiveClasses(block, blockGrowTables, false, "ButtonToggle.block");
   // O trilho é quem rola: a medida do estouro sai dele, e o `ref` de quem usa
   // fica na raiz (a moldura).
   // Não vira parada de Tab: os itens já são focáveis.
@@ -472,6 +535,7 @@ export function ButtonToggle(allProps: ButtonToggleProps) {
       data-color={color}
       className={cn(
         "inline-flex max-w-full items-center",
+        blockClassName,
         frameClasses[variant],
         rounded && variant !== "text" && roundedClass(rounded),
         className,
@@ -482,7 +546,15 @@ export function ButtonToggle(allProps: ButtonToggleProps) {
         ref={setTrack}
         data-slot="button-toggle-track"
         onScroll={onScroll}
-        className={cn(regionClass, scrollClass, trackGapClasses[variant], classNames?.track)}
+        // O trilho segue o raio da moldura (a cor e o raio são dela).
+        className={cn(
+          regionClass,
+          scrollClass,
+          "rounded-[inherit]",
+          growClassName,
+          trackGapClasses[variant],
+          classNames?.track,
+        )}
       >
         {items.map((item) => (
           <ButtonToggleButton
@@ -496,6 +568,7 @@ export function ButtonToggle(allProps: ButtonToggleProps) {
             rounded={rounded}
             size={sizeByDensity[fixedDensity]}
             sizeClassName={densityClassName}
+            growClassName={growClassName}
             classNames={classNames}
             itemProps={itemProps}
             tooltipProps={slotProps?.tooltip}

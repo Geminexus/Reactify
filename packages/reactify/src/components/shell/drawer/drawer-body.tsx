@@ -7,7 +7,13 @@ import { hasContent } from "../../../lib/customization";
 import { KitIcon } from "../../../lib/kit-icon";
 import { ResponsiveScopeProvider } from "../../../lib/responsive-scope";
 import { cn } from "../../../lib/utils";
-import type { DrawerClassNames, DrawerLocation, DrawerProps, DrawerRenderState } from "./drawer";
+import type {
+  DrawerBackdrop,
+  DrawerClassNames,
+  DrawerLocation,
+  DrawerProps,
+  DrawerRenderState,
+} from "./drawer";
 import { panelClass } from "./drawer-styles";
 
 /*
@@ -27,7 +33,11 @@ export interface DrawerBodyOptions {
   nav: NavConfig | undefined;
   activeId: string | undefined;
   submenu: DrawerProps["submenu"];
+  activeIcon: DrawerProps["activeIcon"];
+  itemRounded: DrawerProps["itemRounded"];
   itemProps: NavListProps["itemProps"];
+  /** As classes que escondem o X da temporária por breakpoint (`closable`); `""` sem. */
+  closeHidden: string;
   name: string;
   children: ReactNode;
 }
@@ -48,7 +58,10 @@ export function renderDrawerBody(
     nav,
     activeId,
     submenu,
+    activeIcon,
+    itemRounded,
     itemProps,
+    closeHidden,
     name,
     children,
   } = options;
@@ -66,6 +79,8 @@ export function renderDrawerBody(
           className={cn(
             "flex shrink-0 items-center gap-2 py-3",
             collapsed ? "justify-center px-0" : "px-5",
+            // Sem `header`, a linha só tem o X: some junto, sem faixa vazia.
+            !hasContent(headerNode) && closeHidden,
             classNames?.header,
           )}
         >
@@ -92,6 +107,8 @@ export function renderDrawerBody(
             nav={nav}
             activeId={activeId}
             submenu={submenu}
+            activeIcon={activeIcon}
+            itemRounded={itemRounded}
             itemProps={itemProps}
             collapsed={collapsed}
             label={name}
@@ -143,6 +160,9 @@ export interface TemporaryDrawerOptions {
   classNames: DrawerClassNames | undefined;
   name: string;
   closeLabel: string;
+  closeHidden: string;
+  backdrop: DrawerBackdrop;
+  background: ReactNode;
   body: (collapsed: boolean, toggle?: ReactNode, close?: ReactNode) => ReactNode;
 }
 
@@ -151,7 +171,11 @@ type DrawerOwnKeys = Pick<
   DrawerProps,
   | "location"
   | "mode"
+  | "closable"
+  | "backdrop"
+  | "background"
   | "expandOnHover"
+  | "swipeToOpen"
   | "open"
   | "defaultOpen"
   | "onOpenChange"
@@ -160,6 +184,8 @@ type DrawerOwnKeys = Pick<
   | "nav"
   | "activeId"
   | "submenu"
+  | "activeIcon"
+  | "itemRounded"
   | "itemProps"
   | "label"
   | "className"
@@ -167,6 +193,35 @@ type DrawerOwnKeys = Pick<
   | "breakpointsOf"
   | "children"
 >;
+
+/**
+ * A camada do `background`: atrás de todo o painel, fora do conteúdo que rola,
+ * sem toque e fora da árvore acessível. A raiz (o `aside` ou o painel da
+ * temporária) é o contexto dela (`relative isolate`).
+ */
+export function DrawerBackground({
+  background,
+  className,
+}: {
+  background: ReactNode;
+  className?: string | undefined;
+}) {
+  if (!hasContent(background)) return null;
+  return (
+    <div
+      data-slot="drawer-background"
+      aria-hidden
+      className={cn("pointer-events-none absolute inset-0 -z-10 overflow-hidden", className)}
+    >
+      {background}
+    </div>
+  );
+}
+
+// O `modal` do Base UI por fundo: `content` mantém o foco preso e libera o
+// toque fora (a `start` acima do fundo); `none`, nem um nem outro.
+const backdropModal = { screen: true, content: "trap-focus", none: false } as const;
+const noBackdrop = { backdrop: "hidden" };
 
 /** O painel da temporária: o sheet com o título `sr-only` e o X da drawer. */
 export function renderTemporaryDrawer(options: TemporaryDrawerOptions) {
@@ -181,6 +236,9 @@ export function renderTemporaryDrawer(options: TemporaryDrawerOptions) {
     classNames,
     name,
     closeLabel,
+    closeHidden,
+    backdrop,
+    background,
     body,
   } = options;
   const { onClick, ref: _ref, ...popupProps } = rest;
@@ -198,7 +256,9 @@ export function renderTemporaryDrawer(options: TemporaryDrawerOptions) {
       setOpen(false);
   };
   return (
-    <Sheet open={open} onOpenChange={(next) => setOpen(next)}>
+    // `content` deixa a `start` clicável por cima do fundo (o clique fora segue
+    // fechando); `none` solta o foco e o toque no resto da página.
+    <Sheet open={open} onOpenChange={(next) => setOpen(next)} modal={backdropModal[backdrop]}>
       <SheetContent
         {...popupProps}
         // A raiz da temporária é o `div` do painel, um `HTMLElement` como o
@@ -207,9 +267,11 @@ export function renderTemporaryDrawer(options: TemporaryDrawerOptions) {
         data-slot="drawer"
         data-mode="temporary"
         data-location={location}
+        data-backdrop={backdrop}
         side={location === "start" ? "left" : "right"}
         onClick={closeOnLink}
         showCloseButton={false}
+        classNames={backdrop === "none" ? noBackdrop : undefined}
         // Temporária: área segura de cima, de baixo e do lado da borda (o `side` é físico).
         className={cn(
           "gap-0 pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]",
@@ -218,9 +280,11 @@ export function renderTemporaryDrawer(options: TemporaryDrawerOptions) {
             : "pr-[env(safe-area-inset-right,0px)]",
           panelClass,
           panelContainer,
+          hasContent(background) && "isolate",
           className,
         )}
       >
+        <DrawerBackground background={background} className={classNames?.background} />
         <SheetTitle data-slot="drawer-title" className="sr-only">
           {name}
         </SheetTitle>
@@ -233,6 +297,7 @@ export function renderTemporaryDrawer(options: TemporaryDrawerOptions) {
             className={cn(
               "ms-auto -me-3 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-foreground",
               "transition-colors duration-(--duration-fast) ease-enter hover:bg-sidebar-accent focus-visible:focus-outline",
+              closeHidden,
               classNames?.close,
             )}
           >

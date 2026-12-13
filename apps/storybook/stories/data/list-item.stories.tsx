@@ -3,6 +3,7 @@ import { FileTextIcon, PencilIcon } from "lucide-react";
 
 import { Button } from "@geminexus/reactify/components/actions/button/button";
 import { ListItem } from "@geminexus/reactify/components/data/list/list-item";
+import { TruncatedText } from "@geminexus/reactify/components/content/truncated-text/truncated-text";
 import preview from "../../.storybook/preview";
 
 const longDescription =
@@ -162,6 +163,65 @@ export const DescricaoNaLinhaDeBaixo = meta.story({
     const box = description.getBoundingClientRect();
     await expect(Math.abs(box.right - rowRight)).toBeLessThanOrEqual(1);
     await expect(Math.abs(box.left - title.getBoundingClientRect().left)).toBeLessThanOrEqual(1);
+  },
+});
+
+export const SoTitulo = meta.story({
+  name: "Só o título, no meio da mídia",
+  args: {
+    media: (
+      <span className="flex size-14 items-center justify-center rounded-full bg-secondary text-meta font-semibold text-secondary-foreground">
+        PM
+      </span>
+    ),
+    title: "Papelaria Modelo",
+    description: undefined,
+    meta: undefined,
+    actions: undefined,
+  },
+  parameters: {
+    docs: { description: { story: "Sem descrição, o título fica no meio da altura da mídia." } },
+  },
+  play: async ({ canvas }) => {
+    const title = canvas.getByText("Papelaria Modelo").getBoundingClientRect();
+    const media = canvas.getByText("PM").getBoundingClientRect();
+    const middle = (box: DOMRect) => (box.top + box.bottom) / 2;
+    await expect(Math.abs(middle(title) - middle(media))).toBeLessThanOrEqual(1);
+  },
+});
+
+const longTitle =
+  "Contrato de manutenção predial 0318 · Papelaria Modelo · unidade centro e depósito";
+
+export const TituloClicavelCortado = meta.story({
+  name: "Título clicável cortado",
+  args: {
+    title: <TruncatedText text={longTitle} />,
+    textValue: longTitle,
+    description: undefined,
+    meta: "há 2 dias",
+    onClick: fn(),
+    actions: undefined,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Com onClick, o TruncatedText do título corta antes da meta, sem passar por cima dela.",
+      },
+    },
+  },
+  render: (args) => (
+    <div className="w-80">
+      <ListItem {...args} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole("button", { name: longTitle });
+    const meta = canvas.getByText("há 2 dias");
+    await expect(button.getBoundingClientRect().right).toBeLessThanOrEqual(
+      meta.getBoundingClientRect().left,
+    );
   },
 });
 

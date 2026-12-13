@@ -9,9 +9,8 @@ import {
 } from "react";
 import type { RowData } from "@tanstack/react-table";
 
-import { cellValue, type ColumnConfig } from "./columns";
+import { cellValue, columnHideClass, type ColumnConfig } from "./columns";
 import { visibleActions } from "../../actions/action-menu/action-config";
-import { ColumnMenu } from "./column-menu";
 import { RowClickHint, followItemLink } from "./row-expansion";
 import { useRowFocus } from "./use-row-focus";
 import type { DataTableModel, SelectFiltered } from "./use-data-table-model";
@@ -37,7 +36,7 @@ import {
 } from "./table-parts";
 import { LoadingRows } from "./loading-rows";
 import { Skeleton as SkeletonBlock } from "../../../primitives/skeleton";
-import { Progress } from "../../feedback/progress/progress";
+import { LazyColumnMenu, LazyProgress } from "./lazy-table-parts";
 import { useAnnounceWhenSlow } from "../../../lib/announcer";
 import { useScrollRegion } from "../../../lib/use-scroll-region";
 import { useKit } from "../../../lib/kit-provider";
@@ -152,6 +151,15 @@ function rowOpener<R>(
   return onItemClick && (() => onItemClick(item));
 }
 
+/**
+ * O layout com mínimo (`minWidth`): automático, com o conteúdo neutro. O
+ * `max-width: 0` tira o conteúdo da conta das larguras (as colunas não mexem
+ * quando as linhas chegam, e o texto trunca); no cartão, as células voltam ao
+ * normal.
+ */
+const minLayoutClass =
+  "table-auto [&_td]:max-w-0 [&_th]:max-w-0 table-card:[&_td]:max-w-none table-card:[&_th]:max-w-none";
+
 /** Layout fixo só com largura declarada em toda coluna de dados (ver `width`). */
 function isFixedLayout<R>(columns: readonly ColumnConfig<R>[]): boolean {
   return (
@@ -208,6 +216,19 @@ export interface TableViewProps<R extends RowData> {
   /** Rodapé da paginação (intervalo, por página, páginas); a primeira carga não tem. */
   pagination?: ReactNode;
   /**
+   * O que a rolagem infinita põe no corpo da tabela (`aria-busy`, o alvo do
+   * foco devolvido, a âncora do item do topo): as `listProps` do `useListEnd`.
+   */
+  listProps?: {
+    "aria-busy"?: boolean;
+    tabIndex?: number;
+    ref?: (node: HTMLElement | null) => void;
+  };
+  /** Antes da tabela: a sentinela e o esqueleto do começo da rolagem infinita. */
+  before?: ReactNode;
+  /** Depois da tabela: a sentinela e a área do fim da rolagem infinita. */
+  after?: ReactNode;
+  /**
    * O que o `footer` das colunas recebe (os filtrados no cliente, a página no
    * servidor); sem ele, ou sem coluna com `footer`, não há linha de total.
    */
@@ -256,6 +277,9 @@ export function TableView<R extends RowData>({
   hidden,
   onHiddenChange,
   pagination,
+  listProps,
+  before,
+  after,
   totalsItems,
   loadingRows,
   classNames,
@@ -293,6 +317,9 @@ export function TableView<R extends RowData>({
   const selectingFor = (rowOpens: boolean) =>
     selectable && selectOnRowClick && (selection.selectedIds.length > 0 || !rowOpens);
   const fixedLayout = isFixedLayout(visibleColumns);
+  // Com mínimo em alguma coluna, o layout automático do navegador faz a
+  // prioridade de truncar (ver `minWidth`); sem mínimo, nada muda.
+  const minLayout = visibleColumns.some((column) => column.minWidth !== undefined);
   const openOf = (item: R) => rowOpener(item, itemHref, onItemClick, nameColumn);
   const rows = loading ? [] : table.getRowModel().rows;
   // Só as linhas que abrem ou se marcam são focáveis (e entram nas setas); com
@@ -321,6 +348,9 @@ export function TableView<R extends RowData>({
       return next;
     });
 
+  const hasSummary =
+    summary !== null && summary !== undefined && summary !== false && summary !== "";
+
   return (
     <div ref={setView} className="flex flex-col gap-3">
       {(opens || selectable || hasActions) &&
@@ -336,34 +366,38 @@ export function TableView<R extends RowData>({
             />
           )),
         )}
-      <div
-        className={cn(
-          "flex min-h-8 flex-wrap items-center justify-between gap-2",
-          classNames?.summary,
-        )}
-      >
-        {loading ? (
-          <SkeletonBlock aria-hidden className="h-4 w-24" />
-        ) : (
-          <div className="flex flex-wrap items-center gap-x-1">
-            <div className="text-meta text-muted-foreground tabular-nums">{summary}</div>
-            {selectFiltered && <SelectFilteredButton {...selectFiltered} />}
-          </div>
-        )}
-        {columnVisibility && (
-          <ColumnMenu
-            columns={columns}
-            hidden={hidden}
-            onHiddenChange={onHiddenChange}
-            lockedId={lockedId}
-          />
-        )}
-      </div>
+      {/* Sem resumo, sem "selecionar todos" e sem menu de colunas, a faixa não monta. */}
+      {(loading || hasSummary || selectFiltered || columnVisibility) && (
+        <div
+          className={cn(
+            "flex min-h-8 flex-wrap items-center justify-between gap-2",
+            classNames?.summary,
+          )}
+        >
+          {loading ? (
+            <SkeletonBlock aria-hidden className="h-4 w-24" />
+          ) : (
+            <div className="flex flex-wrap items-center gap-x-1">
+              <div className="text-meta text-muted-foreground tabular-nums">{summary}</div>
+              {selectFiltered && <SelectFilteredButton {...selectFiltered} />}
+            </div>
+          )}
+          {columnVisibility && (
+            <LazyColumnMenu
+              columns={columns}
+              hidden={hidden}
+              onHiddenChange={onHiddenChange}
+              lockedId={lockedId}
+            />
+          )}
+        </div>
+      )}
       {/* A barra fica fora da rolagem para cobrir a largura visível, e em
           posição absoluta: aparecer e sumir não muda a altura de nada. */}
+      {before}
       <div className="relative">
         {refreshing && (
-          <Progress
+          <LazyProgress
             {...mergeSlotProps<DataTableSlotProps["progress"]>(
               { className: refreshBarClass },
               slotProps?.progress,
@@ -384,7 +418,8 @@ export function TableView<R extends RowData>({
           <table
             className={cn(
               "w-full border-collapse text-ui",
-              fixedLayout && "table-fixed",
+              fixedLayout && !minLayout && "table-fixed",
+              minLayout && minLayoutClass,
               cardTableClass,
               classNames?.table,
             )}
@@ -397,6 +432,7 @@ export function TableView<R extends RowData>({
               {visibleColumns.map((column) => (
                 <col
                   key={column.id}
+                  className={columnHideClass(column)}
                   style={column.width === undefined ? undefined : { width: column.width }}
                 />
               ))}
@@ -425,7 +461,13 @@ export function TableView<R extends RowData>({
                 />
               </tbody>
             ) : (
-              <tbody className={cardBodyClass}>
+              <tbody
+                {...listProps}
+                className={cn(
+                  cardBodyClass,
+                  listProps && "outline-none focus-visible:focus-outline-inset",
+                )}
+              >
                 {rows.map((row, index) => {
                   const onOpen = openOf(row.original);
                   return (
@@ -476,6 +518,7 @@ export function TableView<R extends RowData>({
           </table>
         </div>
       </div>
+      {after}
       <StickyBottom bulkBar={bulkBar} footer={pagination} className={classNames?.bottom} />
     </div>
   );

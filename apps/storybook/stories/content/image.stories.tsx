@@ -1,3 +1,4 @@
+import { expect } from "storybook/test";
 import { Image } from "@geminexus/reactify/components/content/image/image";
 import { Card } from "@geminexus/reactify/components/content/card/card";
 import preview from "../../.storybook/preview";
@@ -165,6 +166,51 @@ export const Grade = meta.story({
       ))}
     </ul>
   ),
+});
+
+export const ReservaPropria = meta.story({
+  name: "Reserva própria",
+  render: () => (
+    <div className="flex gap-4">
+      <div className="w-40" data-testid="padrao">
+        <Image alt="Caneca 350 ml" aspect="square" rounded="md" />
+      </div>
+      <div className="w-40" data-testid="propria">
+        <Image
+          alt="Garrafa térmica"
+          aspect="square"
+          rounded="md"
+          fallback={
+            <svg viewBox="0 0 10 10" className="size-full" aria-hidden>
+              <rect width="10" height="10" fill="#DCE7F3" />
+              <circle cx="5" cy="5" r="3" fill="#3D6FA8" />
+            </svg>
+          }
+        />
+      </div>
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "O tamanho e o respiro valem só no ícone padrão; a reserva própria (uma arte) ocupa a caixa inteira.",
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    const box = (id: string) =>
+      canvas.getByTestId(id).querySelector("[data-slot=image-fallback]") as HTMLElement;
+    const own = box("propria");
+    const art = own.querySelector("svg") as SVGElement;
+    // A arte encosta nas bordas da caixa.
+    await expect(Math.round(art.getBoundingClientRect().width)).toBe(
+      Math.round(own.getBoundingClientRect().width),
+    );
+    // O ícone padrão segue pequeno (no máximo 2,5rem).
+    const icon = box("padrao").querySelector("svg") as SVGElement;
+    await expect(icon.getBoundingClientRect().width).toBeLessThanOrEqual(41);
+  },
 });
 
 export const Celular = meta.story({

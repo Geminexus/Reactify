@@ -6,6 +6,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { useMediaQuery } from "../../../hooks/use-media-query";
 import { ReasonTooltip } from "../../actions/button/button-parts";
 
 import {
@@ -21,7 +22,7 @@ import { useKit } from "../../../lib/kit-provider";
 import { useFormat } from "../../../lib/use-format";
 import { cn } from "../../../lib/utils";
 import { NavItemLabel } from "./nav-badge";
-import { badgeText, visibleCount } from "./nav-count";
+import { badgeText, shownCount, type NavCounts } from "./nav-count";
 import {
   disabledReason,
   groupContains,
@@ -138,12 +139,18 @@ export function testId(item: { "data-testid"?: string }) {
   return item["data-testid"] ? { "data-testid": item["data-testid"] } : {};
 }
 
+// Consulta de capacidade (mouse ou caneta), não de largura: decide se a dica
+// do rail tem como abrir. No servidor vale `true` (o HTML do desktop).
+const finePointerQuery = "(hover: hover) and (pointer: fine)";
+
 type ItemTipChild = { onPointerUp?: PointerEventHandler<HTMLElement> };
 
 /**
  * A dica do item. Com motivo (desabilitado), o `ReasonTooltip` do kit: abre
  * no mouse, no foco e no toque. Sem motivo, só o rail recolhido tem dica (o
  * texto do rótulo); ela fica na árvore para não recriar o elemento ao expandir.
+ * Sem ponteiro fino (toque), a dica sem motivo nunca abre: o item sai sem o
+ * `Tooltip`, que custava a cada render da lista. O motivo abre no toque e fica.
  */
 export function ItemTip({
   reason,
@@ -159,6 +166,8 @@ export function ItemTip({
   side?: "top" | "right" | "bottom";
   children: ReactElement;
 }) {
+  const finePointer = useMediaQuery(finePointerQuery, true);
+  if (reason === undefined && !finePointer) return children;
   // Um invólucro só: a dica liga e desliga sem recriar o elemento (o foco fica).
   // No rail o rótulo não aparece: a dica o traz junto do motivo.
   const text =
@@ -184,12 +193,39 @@ export interface MenuItemProps {
   where?: NavWhere;
 }
 
-export function ChildContent({ child }: { child: NavChildLink | NavAction | NavChildGroup }) {
+export function ChildContent({
+  child,
+  countClassName,
+}: {
+  child: NavChildLink | NavAction | NavChildGroup;
+  /** Classes do total (`count`), da parte `count` do `classNames`. */
+  countClassName?: string;
+}) {
   return (
     <>
-      <NavItemLabel label={child.label} badge={child.badge} className={labelClass} />
-      {visibleCount(child.badge) !== undefined && <Count value={child.badge ?? 0} hidden />}
+      <NavItemLabel
+        label={child.label}
+        badge={child.badge}
+        count={child.count}
+        className={labelClass}
+      />
+      <ItemCount item={child} className={countClassName} />
     </>
+  );
+}
+
+/**
+ * A contagem visível do item na lista: a pendência (`badge`) em pílula ou,
+ * sem ela, o total (`count`) discreto, sem fundo e na cor do item. Fica fora
+ * da árvore acessível: a contagem já está no nome do item (`NavItemLabel`).
+ */
+export function ItemCount({ item, className }: { item: NavCounts; className?: string }) {
+  const shown = shownCount(item);
+  if (shown === undefined) return null;
+  return shown.kind === "badge" ? (
+    <Count value={shown.value} hidden />
+  ) : (
+    <TotalCount value={shown.value} className={className} />
   );
 }
 
@@ -197,11 +233,18 @@ export function ChildContent({ child }: { child: NavChildLink | NavAction | NavC
 export function Count({ value, hidden = false }: { value: number; hidden?: boolean }) {
   const { formatCount } = useFormat();
   return (
-    <span
-      aria-hidden={hidden || undefined}
-      className="rounded-full bg-muted px-1.5 text-count text-foreground"
-    >
+    <span aria-hidden={hidden || undefined} className="rounded-full bg-muted px-1.5 text-count">
       {badgeText(value, formatCount)}
+    </span>
+  );
+}
+
+// O total informativo: só o número, sem teto, herdando a cor do item.
+function TotalCount({ value, className }: { value: number; className?: string }) {
+  const { formatCount } = useFormat();
+  return (
+    <span aria-hidden className={cn("text-count", className)}>
+      {formatCount(value)}
     </span>
   );
 }
@@ -216,7 +259,15 @@ export function FlyoutLink({
   where = "NavList",
 }: MenuItemProps & { child: NavChildLink; level: 2 | 3 }) {
   const { linkRenderer: renderLink } = useKit();
-  const content = <ChildContent child={child} />;
+  const content = (
+    <ChildContent
+      child={child}
+      countClassName={resolvePartClass(classNames?.count, {
+        active: child.id === activeId && !child.disabled,
+        disabled: Boolean(child.disabled),
+      })}
+    />
+  );
   if (child.disabled) {
     return (
       <DisabledFlyoutItem
@@ -269,7 +320,15 @@ export function FlyoutAction({
   itemProps,
   where = "NavList",
 }: Omit<MenuItemProps, "activeId"> & { action: NavAction; level: 2 | 3 }) {
-  const content = <ChildContent child={action} />;
+  const content = (
+    <ChildContent
+      child={action}
+      countClassName={resolvePartClass(classNames?.count, {
+        active: false,
+        disabled: Boolean(action.disabled),
+      })}
+    />
+  );
   if (action.disabled) {
     return (
       <DisabledFlyoutItem
@@ -334,7 +393,9 @@ export function FlyoutSubgroup({
   const active = groupContains(group, activeId);
   const disabled = Boolean(group.disabled);
   const state = { active, disabled };
-  const content = <ChildContent child={group} />;
+  const content = (
+    <ChildContent child={group} countClassName={resolvePartClass(classNames?.count, state)} />
+  );
   if (disabled) {
     return (
       <DisabledFlyoutItem

@@ -1,5 +1,4 @@
 import { type ComponentPropsWithRef, type ReactElement, type ReactNode } from "react";
-import { toast as sonnerToast } from "sonner";
 
 import { Button } from "../../actions/button/button";
 import { ActionButton, type IdlessAction } from "../../actions/action-bar/action-button";
@@ -11,10 +10,12 @@ import { headingTag } from "../../../lib/heading";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKit } from "../../../lib/kit-provider";
 import { useKitDefaults } from "../../../lib/kit-defaults";
+import { dismissSonnerToast, showSonnerToast } from "../../../lib/sonner-bridge";
 import { ToasterHost, type ToasterProps } from "../../../lib/toaster-host";
 import {
   hasToasterHost,
   toasterHostActionDuration,
+  toasterHostActionPlacement,
   toasterHostDuration,
 } from "../../../lib/toaster-mounted";
 import { cn } from "../../../lib/utils";
@@ -49,6 +50,12 @@ export interface ToastOptions {
   description?: ReactNode;
   /** Ação rápida ligada ao que aconteceu ("Desfazer", "Ver pedido"). */
   action?: ToastAction;
+  /**
+   * Onde fica o botão da `action`: `"start"` (padrão) no início, abaixo da
+   * descrição, ou `"end"` no fim (à direita no LTR). Vale também como padrão
+   * na chave `Toast` dos padrões e no `Toaster`; a chamada vence os dois.
+   */
+  actionPlacement?: "start" | "end";
   /**
    * Tempo na tela em ms; o da chamada sempre vence. Padrão: o `duration` do
    * `Toaster` (4000). Com `action`, o maior entre ele e o `actionDuration` do
@@ -91,6 +98,12 @@ export const toastStates = [
     values: ["neutral", "success", "info", "warning", "danger", "loading"],
     when: "O tom do toast (o método chamado: `toast.success`, `toast.loading`...).",
   },
+  {
+    part: "root",
+    attr: "data-action-placement",
+    values: ["start", "end"],
+    when: "Onde fica o botão de ação: no início (padrão) ou no fim da linha.",
+  },
 ] as const satisfies readonly StateAttribute<ToastPart>[];
 
 /**
@@ -99,7 +112,7 @@ export const toastStates = [
  */
 export interface ToastCustomOptions extends Omit<
   ToastOptions,
-  "description" | "action" | "icon" | "classNames" | "headingLevel"
+  "description" | "action" | "actionPlacement" | "icon" | "classNames" | "headingLevel"
 > {
   /**
    * Texto anunciado ao leitor de tela no lugar do conteúdo (que, sem ele, é
@@ -158,6 +171,7 @@ export interface ToastCardProps extends Omit<
   description?: ReactNode;
   headingLevel?: HeadingLevel;
   action?: ToastAction;
+  actionPlacement?: "start" | "end";
   /** Troca o ícone do tom; `false` tira o ícone. O tom neutro não tem ícone. */
   icon?: ReactNode | false;
   /** `false` tira o botão de fechar. */
@@ -182,6 +196,7 @@ export function ToastCard({
   description,
   headingLevel: headingLevelProp,
   action,
+  actionPlacement: actionPlacementProp,
   icon,
   dismissible = true,
   onDismiss,
@@ -199,17 +214,26 @@ export function ToastCard({
     );
   const shownIcon = icon === false ? undefined : (icon ?? tonalIcon);
   // Dentro do `Toaster` o cartão lê os padrões da chave `Toast`.
-  const { className, classNames, headingLevel } = useKitDefaults("Toast", {
+  const {
+    className,
+    classNames,
+    headingLevel,
+    actionPlacement: placementDefault,
+  } = useKitDefaults("Toast", {
     headingLevel: headingLevelProp,
+    actionPlacement: actionPlacementProp,
     className: classNameProp,
     classNames: classNamesProp,
   });
+  // Chamada e padrões vencem o `Toaster`; sem nenhum, a ação fica no início.
+  const actionPlacement = placementDefault ?? toasterHostActionPlacement() ?? "start";
   const Title = headingLevel ? headingTag(headingLevel) : "div";
   return (
     <div
       {...rest}
       data-slot="toast"
       data-tone={tone}
+      data-action-placement={actionPlacement}
       className={cn(
         // `font-sans`: o host do sonner fixa a fonte do sistema.
         "flex items-start gap-3 rounded-xl border border-border bg-popover p-4 font-sans text-ui text-popover-foreground shadow-lg",
@@ -240,12 +264,14 @@ export function ToastCard({
           </div>
         )}
         {action && action.show !== false && (
-          <div className="mt-1">
+          <div
+            data-slot="toast-action"
+            className={cn("mt-1", actionPlacement === "end" && "flex justify-end")}
+          >
             {/* Nos dois ramos (clique e link), a ação roda `onSelect` e dispensa. */}
             <ActionButton
               variant="outlined"
               color="neutral"
-              size="sm"
               className={classNames?.action}
               action={{
                 ...action,
@@ -288,6 +314,8 @@ interface MountOptions {
 /**
  * Põe um toast no motor do sonner: posição, tempo, pilha, arrasto e o
  * `onClose` uma vez só. `draw` desenha o conteúdo com o id e o `close` dele.
+ * O sonner é baixado no primeiro toast (pela ponte, `lib/sonner-bridge`); o
+ * id volta na hora, gerado pela ponte quando a chamada não traz um.
  */
 function mount(
   draw: (toastId: ToastId, close: (reason: "action" | "dismiss") => void) => ReactElement,
@@ -310,24 +338,23 @@ function mount(
     closed = true;
     onClose?.(reason);
   };
-  const data = {
-    // `duration` vai sempre presente: ao trocar o toast de mesmo id (carregando
-    // → sucesso), um valor ausente herdaria o `Infinity` do carregando.
-    duration,
-    dismissible,
-    className,
-    onAutoClose: () => close("timeout"),
-    onDismiss: () => close("dismiss"),
-  };
-  return sonnerToast.custom(
+  return showSonnerToast(
     (toastId) =>
       draw(toastId, (reason) => {
         close(reason);
-        sonnerToast.dismiss(toastId);
+        dismissSonnerToast(toastId);
       }),
-    // O `id` só vai quando existe: uma chave `id: undefined` sobrescreveria o
-    // id que o sonner gerou, e fechar, ação e promessa perderiam o toast.
-    id === undefined ? data : { ...data, id },
+    {
+      id,
+      // `duration` vai sempre presente: ao trocar o toast de mesmo id
+      // (carregando → sucesso), um valor ausente herdaria o `Infinity` do
+      // carregando.
+      duration,
+      dismissible,
+      className,
+      onAutoClose: () => close("timeout"),
+      onDismiss: () => close("dismiss"),
+    },
   );
 }
 
@@ -336,6 +363,7 @@ function show(tone: ToastTone, title: ReactNode, options: ToastOptions = {}): To
     id,
     description,
     action,
+    actionPlacement,
     duration,
     icon,
     dismissible = true,
@@ -359,6 +387,7 @@ function show(tone: ToastTone, title: ReactNode, options: ToastOptions = {}): To
         description={description}
         headingLevel={headingLevel}
         action={action}
+        actionPlacement={actionPlacement}
         icon={icon}
         dismissible={dismissible}
         className={className}
@@ -523,7 +552,7 @@ export const toast: ToastApi = Object.assign(
     },
     custom: showCustom,
     /** Dispensa o toast do id; sem id, todos. */
-    dismiss: (id?: ToastId) => sonnerToast.dismiss(id),
+    dismiss: (id?: ToastId) => dismissSonnerToast(id),
   },
 );
 

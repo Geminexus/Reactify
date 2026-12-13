@@ -5,7 +5,6 @@ import {
   type ReactNode,
 } from "react";
 import { cva } from "class-variance-authority";
-import { AnimatePresence } from "motion/react";
 
 import { visibleActions, type ActionConfig } from "../../actions/action-menu/action-menu";
 import {
@@ -20,6 +19,7 @@ import type { DataStateInput } from "../../../lib/data-state";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKit } from "../../../lib/kit-provider";
 import { resolveDataState } from "../../../lib/resolve-data-state";
+import { PresenceList, type PresenceMode } from "../../../lib/presence-list";
 import { cn } from "../../../lib/utils";
 import {
   mergeSlotProps,
@@ -33,7 +33,7 @@ import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useResponsiveClasses } from "../../../lib/responsive-classes";
 import { useResponsiveValue } from "../../../lib/use-container-display";
 import { SUBTREE_DENSITY } from "../../../lib/use-density-class";
-import { ListEnd, useListEnd } from "./list-end";
+import { ListEnd, ListStart, useListEnd, type ListEndProps } from "./list-end";
 import { ListItem, listItemParts } from "./list-item";
 import {
   ListItemActions,
@@ -110,13 +110,13 @@ export interface ListItemContent {
   status?: ReactNode;
   actions?: ReadonlyArray<ActionConfig>;
   /** Destino ao abrir o item; o título vira o link (o item todo é a área de clique). */
-  href?: string;
+  href?: string | undefined;
   /**
    * Abre o item na mesma tela: o título vira um botão esticado, como o link
    * (o item todo é a área de clique; Enter e Espaço no título abrem). Vence o
    * `onItemClick` da lista. Com `href` junto, vale o `href` (aviso em dev).
    */
-  onClick?: () => void;
+  onClick?: (() => void) | undefined;
   /**
    * Item atual (o aberto ao lado, o escolhido): o fundo de destaque neutro
    * (`accent`), fio interno no raio do item, título no peso 600 e
@@ -191,7 +191,10 @@ export interface ListEndSlotVars {
 export type ListSlots = Slots<{ end: ListEndSlotVars }>;
 
 export interface ListBaseProps<R>
-  extends Omit<ComponentPropsWithRef<"div">, "children" | "className">, KitCommonProps {
+  extends
+    Omit<ComponentPropsWithRef<"div">, "children" | "className">,
+    KitCommonProps,
+    ListEndProps {
   /**
    * `simple`: linhas de texto. `media`: linhas com ícone, avatar ou
    * miniatura. `grid`: grade de cartões, com as colunas de `columns`.
@@ -210,14 +213,14 @@ export interface ListBaseProps<R>
    * Estado da busca dos itens, parcial (`status`, `error`, `isFetching`,
    * `refetch`). Sem ela, a lista mostra os `items` (ou o vazio).
    */
-  query?: Partial<Omit<DataStateInput<unknown>, "data">>;
+  query?: Partial<Omit<DataStateInput<unknown>, "data">> | undefined;
   /**
    * Carregando: sem itens, o esqueleto; com itens, eles ficam e aparece a
    * marca “Atualizando”. O `status: "error"` da `query` vence.
    */
-  loading?: boolean;
+  loading?: boolean | undefined;
   /** Lista vazia: o que falta e a ação que resolve. Padrão: `{ title: messages.emptyTitle }`. */
-  empty?: EmptyConfig;
+  empty?: EmptyConfig | undefined;
   /** Nome acessível da lista ("Clientes", "Faturas do mês"). */
   label: string;
   /**
@@ -298,43 +301,14 @@ export interface ListBaseProps<R>
   /** Conteúdo trocável por parte (`ListSlots`): `end`, o fim da rolagem infinita. */
   slots?: ListSlots;
   /**
-   * O rolador da lista quando não é o `main` da casca nem a tela (painel com
-   * rolagem, corpo de um `Dialog`): com ele, a carga antecipa meia altura do
-   * rolador. Sem ele, num rolador próprio a lista carrega quando o fim aparece.
-   *
-   * @example
-   * const [panel, setPanel] = useState<HTMLDivElement | null>(null);
-   * <div ref={setPanel} className="overflow-auto"><List scrollRoot={panel} … /></div>
+   * O quanto os itens animam ao entrar e sair. `true`: entram com fade,
+   * saem com fade e os vizinhos deslizam. `"enter"`: só o fade de entrada do
+   * item novo (o removido sai na hora, os vizinhos não deslizam). `false`:
+   * nada anima (a troca de filtro ou de página não pisca). Padrão: `true`;
+   * com `onStartReached`, `"enter"` (o deslize brigaria com a âncora do item
+   * do topo).
    */
-  scrollRoot?: Element | null;
-  /** Há mais itens para carregar no fim (rolagem infinita). Use com `onEndReached`. */
-  hasMore?: boolean;
-  /**
-   * Chamada quando o fim da lista chega a meia altura do rolador da área
-   * visível, com `hasMore` e sem `loadingMore` nem `loadMoreError`. É chamada
-   * no máximo uma vez por estado: de novo só quando algo muda (o fim sai e
-   * volta à vista, uma carga termina, o erro some, `items` cresce). O
-   * "Tentar de novo" do erro também a chama.
-   *
-   * @example
-   * <List label="Pedidos" items={pages.items} render={toItem}
-   *   hasMore={pages.hasMore} onEndReached={pages.loadMore}
-   *   loadingMore={pages.loading} loadMoreError={pages.error} />
-   */
-  onEndReached?: () => void;
-  /** Carregando a próxima parte: esqueleto no fim e `aria-busy` na lista. */
-  loadingMore?: boolean;
-  /**
-   * Falha ao carregar a próxima parte: o aviso no fim, com o texto do
-   * `errorDetail` e o botão "Tentar de novo" (`messages.retry`), que chama
-   * `onEndReached`. `null` e `undefined` são "sem erro".
-   */
-  loadMoreError?: unknown;
-  /**
-   * O que aparece no fim quando `hasMore` é `false` (só com `onEndReached` e
-   * algum item). Padrão: `messages.listEnd`. `false` não mostra nada.
-   */
-  endLabel?: ReactNode | false;
+  animate?: boolean | "enter" | undefined;
 }
 
 export type ListProps<R> = ListBaseProps<R> &
@@ -524,6 +498,12 @@ export function List<R>(allProps: ListProps<R>) {
     loadMoreError: _loadMoreError,
     endLabel: _endLabel,
     scrollRoot: _scrollRoot,
+    hasPrevious: _hasPrevious,
+    onStartReached: _onStartReached,
+    loadingPrevious: _loadingPrevious,
+    loadAhead: _loadAhead,
+    loadMoreSkeleton: _loadMoreSkeleton,
+    animate,
     slots,
     ...rest
   } = useKitDefaults("List", allProps, {
@@ -583,32 +563,19 @@ export function List<R>(allProps: ListProps<R>) {
     className: cn(listClass, end.listClassName, classNames?.list),
     ...end.listProps,
   };
-  const queryProps = mergeSlotProps<QueryStateProps<ReadonlyArray<R>>>(
-    {
-      // O esqueleto imita os itens: nas linhas, recebe a densidade da lista e
-      // usa a mesma escala da célula do `ul`; na grade, a variável da lista
-      // aponta para a escala da linha, como os cartões (a densidade simples
-      // fixa o degrau; sem ela, a da subárvore).
-      skeleton:
-        layout === "grid"
-          ? {
-              preset: "list",
-              rows: 6,
-              avatar: true,
-              className:
-                gridSkeletonDensityClass[typeof density === "string" ? density : SUBTREE_DENSITY],
-            }
-          : { preset: "list", rows: 4, avatar: layout !== "simple", density },
-    },
-    slotProps?.queryState as Partial<QueryStateProps<ReadonlyArray<R>>> | undefined,
-  );
+  const queryProps = listQueryStateProps<R>(layout, density, slotProps?.queryState);
   return (
     // O contêiner das colunas e do carimbo, em todo estado.
     <div {...rest} data-slot="list" className={cn("@container w-full min-w-0", className)}>
       <QueryState
         {...queryProps}
         query={resolveDataState({
-          query,
+          // A parte de uma borda carregando (o `fetchNextPage` também liga o
+          // `isFetching`) já tem o esqueleto dela: não é "Atualizando".
+          query:
+            query && (end.loadingMore || end.loadingPrevious)
+              ? { ...query, isFetching: false }
+              : query,
           loading,
           data: items,
           hasData: items.length > 0,
@@ -618,9 +585,12 @@ export function List<R>(allProps: ListProps<R>) {
       >
         {() => {
           // Item novo entra e item removido sai; a primeira renderização não anima.
-          const presence = <AnimatePresence initial={false}>{buildRows()}</AnimatePresence>;
+          const presence = (
+            <PresenceList mode={presenceMode(animate, end.twoWay)}>{buildRows()}</PresenceList>
+          );
           return (
             <>
+              <ListStart end={end} layout={layout} />
               {ordered ? (
                 <ol {...listProps} start={start}>
                   {presence}
@@ -642,6 +612,41 @@ export function List<R>(allProps: ListProps<R>) {
       </QueryState>
     </div>
   );
+}
+
+// As props do `QueryState` da lista: o esqueleto que imita os itens, somado
+// ao `slotProps.queryState`.
+function listQueryStateProps<R>(
+  layout: ListLayout,
+  density: Responsive<KitDensity> | undefined,
+  queryState: Partial<ListSlotProps["queryState"]> | undefined,
+) {
+  return mergeSlotProps<QueryStateProps<ReadonlyArray<R>>>(
+    {
+      // O esqueleto imita os itens: nas linhas, recebe a densidade da lista e
+      // usa a mesma escala da célula do `ul`; na grade, a variável da lista
+      // aponta para a escala da linha, como os cartões (a densidade simples
+      // fixa o degrau; sem ela, a da subárvore).
+      skeleton:
+        layout === "grid"
+          ? {
+              preset: "list",
+              rows: 6,
+              avatar: true,
+              className:
+                gridSkeletonDensityClass[typeof density === "string" ? density : SUBTREE_DENSITY],
+            }
+          : { preset: "list", rows: 4, avatar: layout !== "simple", density },
+    },
+    queryState as Partial<QueryStateProps<ReadonlyArray<R>>> | undefined,
+  );
+}
+
+// O modo da presença: o `animate` da instância (ou do `KitDefaults`) ou, na
+// lista que cresce para cima, só a entrada.
+function presenceMode(animate: boolean | "enter" | undefined, twoWay: boolean): PresenceMode {
+  const value = animate ?? (twoWay ? "enter" : true);
+  return value === true ? "full" : value === false ? "none" : "enter";
 }
 
 // Nas linhas, a densidade sai do `ul` (`listRowDensityTables`), na escala da

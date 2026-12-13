@@ -19,7 +19,7 @@ import type {
 } from "../field-types";
 import { useConventionalField, type ConventionalProps } from "./conventional";
 import { Button } from "../../actions/button/button";
-import { dateInputFormat, formatDateInput, parseDateInput } from "../../../lib/format";
+import { dateInputFormat, formatDateInput, parseDateInput } from "../../../lib/date-input";
 import { IconSlot } from "../../../lib/icon-slot";
 import { useKit } from "../../../lib/kit-provider";
 import { caretAfterTokens, countTokens, createMask } from "../../../lib/masks";

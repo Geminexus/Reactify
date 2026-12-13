@@ -1,5 +1,6 @@
 import { createRef } from "react";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
@@ -333,5 +334,36 @@ describe("Metric — slots", () => {
     const value = vi.fn(() => <b>x</b>);
     render(<Metric label="Pedidos" loading slots={{ value }} />);
     expect(value).not.toHaveBeenCalled();
+  });
+});
+
+describe("Metric — onClick, chevron e layout", () => {
+  it("onClick faz da métrica um botão com o rótulo como nome", async () => {
+    const onClick = vi.fn();
+    render(<Metric label="Parcerias" value={12} onClick={onClick} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Parcerias" }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("href e onClick juntos: vale o href, com aviso em dev", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<Metric label="Faturas" value={3} href="/faturas" onClick={() => {}} />);
+
+    expect(screen.getByRole("link", { name: "Faturas" })).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("`href` e `onClick`"));
+    error.mockRestore();
+  });
+
+  it("chevron={false} tira a seta; sem ação não há seta", () => {
+    const { container, rerender } = render(<Metric label="Faturas" value={3} href="/faturas" />);
+    expect(container.querySelector('[data-slot="metric-chevron"]')).not.toBeNull();
+
+    rerender(<Metric label="Faturas" value={3} href="/faturas" chevron={false} />);
+    expect(container.querySelector('[data-slot="metric-chevron"]')).toBeNull();
+
+    rerender(<Metric label="Faturas" value={3} />);
+    expect(container.querySelector('[data-slot="metric-chevron"]')).toBeNull();
   });
 });

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -6,8 +6,15 @@ import { KitDefaults } from "../../../lib/kit-defaults";
 import { KitProvider } from "../../../lib/kit-provider";
 import { Card } from "../../content/card/card";
 import { QueryState } from "./query-state";
+import { preloadAlert } from "../alert/lazy-alert";
 import { Skeleton } from "../skeleton/skeleton";
 import type { DataState } from "../../../lib/data-state";
+
+// O aviso do erro com dado antigo chega sob demanda; com o módulo baixado, o
+// `getBy` logo depois do `render` o acha.
+beforeAll(async () => {
+  await preloadAlert();
+});
 
 const empty = { title: "Nenhum contato ainda", description: "Cadastre o primeiro contato." };
 
@@ -126,6 +133,13 @@ describe("QueryState", () => {
   it("isFetching com dado mostra o conteúdo mais a marca de atualizando", () => {
     renderState({ data: ["Ana Ribeiro"], isFetching: true });
     expect(screen.getByRole("list", { name: "Contatos" })).toBeInTheDocument();
+    expect(screen.getByText("Atualizando")).toBeInTheDocument();
+  });
+
+  it("isPlaceholderData marca o conteúdo como o dado de antes", () => {
+    renderState({ data: ["Ana Ribeiro"], isFetching: true, isPlaceholderData: true });
+    const root = screen.getByRole("list", { name: "Contatos" }).closest("[data-slot=query-state]");
+    expect(root).toHaveAttribute("data-placeholder");
     expect(screen.getByText("Atualizando")).toBeInTheDocument();
   });
 
@@ -795,5 +809,22 @@ describe("QueryState fix 2", () => {
     );
     expect(container.querySelectorAll("#erro-pedidos")).toHaveLength(1);
     expect(container.querySelectorAll("#vazio-pedidos")).toHaveLength(1);
+  });
+});
+
+describe("QueryState vazio inline", () => {
+  it("empty com layout inline desenha a linha apagada", () => {
+    render(
+      <QueryState
+        query={{ status: "success", data: [] as string[] }}
+        empty={{ title: "Nenhum pedido.", layout: "inline" }}
+      >
+        {() => null}
+      </QueryState>,
+    );
+    expect(screen.getByText("Nenhum pedido.").closest("[data-slot=query-state]")).toHaveAttribute(
+      "data-layout",
+      "inline",
+    );
   });
 });

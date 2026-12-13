@@ -92,3 +92,48 @@ describe("campo radio", () => {
     expect(screen.getByText("Só em dias úteis")).toBeVisible();
   });
 });
+
+describe("campo radio em cartões", () => {
+  it("expõe a forma, o lado do botão, a escolha e a descrição", async () => {
+    render(
+      <RadioField
+        label="Entrega"
+        layout="cards"
+        indicatorPlacement="start"
+        defaultValue="padrao"
+        options={[
+          { value: "padrao", label: "Padrão", description: "Até 5 dias úteis" },
+          { value: "expressa", label: "Expressa", description: "Em 24 horas" },
+        ]}
+      />,
+    );
+    // O `<label>` envolve título e descrição: o nome lê os dois.
+    const radio = screen.getByRole("radio", { name: /^Expressa/ });
+    expect(screen.getByText("Em 24 horas")).toBeVisible();
+    const root = radio.closest("[data-layout]");
+    expect(root).toHaveAttribute("data-layout", "cards");
+    expect(root).toHaveAttribute("data-indicator-placement", "start");
+
+    await userEvent.click(screen.getByText("Em 24 horas"));
+    expect(radio).toBeChecked();
+    expect(radio.closest("[data-slot=radio-field-option]")).toHaveAttribute("data-checked");
+    expect(
+      screen.getByRole("radio", { name: /^Padrão/ }).closest("[data-slot=radio-field-option]"),
+    ).not.toHaveAttribute("data-checked");
+  });
+
+  it("leva classNames.control ao role=radio de cada opção", () => {
+    render(
+      <RadioField
+        label="Canal"
+        options={["Loja", "Balcão"]}
+        defaultValue="Loja"
+        classNames={{ control: "meu-circulo" }}
+      />,
+    );
+    const radios = screen.getAllByRole("radio");
+    expect(radios).toHaveLength(2);
+    for (const radio of radios) expect(radio).toHaveClass("meu-circulo");
+    expect(document.querySelector("[data-slot=radio-group-dot]")).not.toBeNull();
+  });
+});

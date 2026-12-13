@@ -228,7 +228,7 @@ export const NoAppShellCelular = meta.story({
   play: async ({ canvas }) => {
     const main = canvas.getByRole("main");
     main.scrollTop = main.scrollHeight;
-    const footer = canvas.getByRole("navigation", { name: "Paginação" });
+    const footer = await canvas.findByRole("navigation", { name: "Paginação" });
     const bar = canvas.getByRole("navigation", { name: "Navegação principal" });
     await expect(footer.getBoundingClientRect().bottom).toBeLessThanOrEqual(
       bar.getBoundingClientRect().top,
@@ -283,7 +283,7 @@ export const RodapeAlinhado = meta.story({
     };
     const label = canvas.getByText("Itens por página");
     const range = canvas.getByText("1–10 de 40");
-    const pagination = canvas.getByRole("navigation", { name: "Paginação" });
+    const pagination = await canvas.findByRole("navigation", { name: "Paginação" });
     await expect(Math.abs(center(label) - center(range))).toBeLessThanOrEqual(1);
     await expect(Math.abs(center(pagination) - center(range))).toBeLessThanOrEqual(1);
   },

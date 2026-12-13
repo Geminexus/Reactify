@@ -16,6 +16,7 @@ import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
   ArrowRightIcon,
   DownloadIcon,
+  HeartIcon,
   PackageIcon,
   PlayIcon,
   PlusIcon,
@@ -108,7 +109,17 @@ const meta = preview.meta({
     classNames: {
       control: false,
       description:
-        "Classes por parte (`buttonParts`): `prependIcon`, `appendIcon`, `spinner` e `success`. Cada parte aceita texto ou função do estado `{ loading, success, disabled }`.",
+        "Classes por parte (`buttonParts`): `prependIcon`, `appendIcon`, `spinner`, `success`, `feedbackContent` e `feedbackEffect`. Cada parte aceita texto ou função do estado `{ loading, success, disabled, pressed }`.",
+    },
+    feedback: {
+      control: "object",
+      description:
+        'Retorno a cada disparo: `haptic` (nome ou série da vibração), `animation: "pop"` e `on` (`"press"` a cada clique, `"activate"` só ao marcar a alternância). Nunca dispara na montagem; a raiz ganha `data-feedback` (`odd`/`even`).',
+    },
+    slots: {
+      control: false,
+      description:
+        "Conteúdo por parte: `feedbackEffect`, a camada sobre o botão que monta de novo a cada disparo do `feedback` e recebe `activation`, `pressed`, `reducedMotion` e `done`.",
     },
     children: { control: "text", description: "Rótulo: o verbo do que acontece." },
     render: { control: false, description: "Troca o elemento renderizado (Base UI)." },
@@ -565,6 +576,102 @@ export const SoIcone = meta.story({
       </Button>
     </div>
   ),
+});
+
+export const RetornoAoAtivar = meta.story({
+  name: "Retorno ao ativar",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'O favorito vibra e pulsa (`animation: "pop"`) só ao marcar; desmarcar e montar já marcado não disparam. O `slots.feedbackEffect` desenha um anel por disparo.',
+      },
+    },
+  },
+  render: () => (
+    <div className="flex items-center gap-2">
+      <Button
+        size="icon"
+        variant="text"
+        color="primary"
+        aria-label="Favoritar produto"
+        defaultPressed={false}
+        pressedIcon={<HeartIcon fill="currentColor" aria-hidden />}
+        feedback={{ haptic: "tap", animation: "pop" }}
+        slots={{
+          feedbackEffect: ({ reducedMotion, done }) =>
+            reducedMotion ? null : (
+              <span
+                onAnimationEnd={done}
+                className="absolute inset-1 animate-ping rounded-full border-2 border-current [animation-iteration-count:1]"
+              />
+            ),
+        }}
+      >
+        <HeartIcon aria-hidden />
+      </Button>
+      <Button
+        size="icon"
+        variant="text"
+        color="primary"
+        aria-label="Favoritar pedido"
+        defaultPressed
+        pressedIcon={<HeartIcon fill="currentColor" aria-hidden />}
+        feedback={{ haptic: "tap", animation: "pop" }}
+      >
+        <HeartIcon aria-hidden />
+      </Button>
+      <Button variant="outlined" feedback={{ on: "press", haptic: "double", animation: "pop" }}>
+        Registrar entrega
+      </Button>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const favorite = canvas.getByRole("button", { name: "Favoritar produto" });
+    const already = canvas.getByRole("button", { name: "Favoritar pedido" });
+    await expect(already).not.toHaveAttribute("data-feedback");
+    await userEvent.click(favorite);
+    await expect(favorite).toHaveAttribute("data-feedback", "odd");
+    await userEvent.click(favorite);
+    await expect(favorite).toHaveAttribute("aria-pressed", "false");
+    await expect(favorite).toHaveAttribute("data-feedback", "odd");
+  },
+});
+
+export const RetornoComConteudoNasPontas = meta.story({
+  name: "Retorno com conteúdo nas pontas",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Com `feedback`, o conteúdo segue o layout da raiz: aqui, um botão de largura toda com `justify-between` leva o rótulo à esquerda e o valor à direita.",
+      },
+    },
+  },
+  render: () => (
+    <div className="w-80">
+      <Button
+        variant="tonal"
+        block
+        className="justify-between"
+        feedback={{ on: "press", haptic: "tap", animation: "pop" }}
+      >
+        <span>Pedido 1042</span>
+        <span data-testid="valor" className="tabular-nums">
+          R$ 418,90
+        </span>
+      </Button>
+    </div>
+  ),
+  // O valor encosta no fim do botão (descontado o padding), como sem `feedback`.
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole("button", { name: /Pedido 1042/ });
+    const value = canvas.getByTestId("valor");
+    const padding = parseFloat(getComputedStyle(button).paddingRight);
+    const gap =
+      button.getBoundingClientRect().right - padding - value.getBoundingClientRect().right;
+    await expect(Math.abs(gap)).toBeLessThan(2);
+  },
 });
 
 export const CorLivre = meta.story({

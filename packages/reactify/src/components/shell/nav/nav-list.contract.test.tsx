@@ -15,7 +15,7 @@ const nav: NavConfig = [
         id: "catalog",
         label: "Cadastros",
         children: [
-          { id: "products", label: "Produtos", href: "/produtos" },
+          { id: "products", label: "Produtos", href: "/produtos", count: 12 },
           { type: "action", id: "export", label: "Exportar", onSelect: () => {} },
         ],
       },

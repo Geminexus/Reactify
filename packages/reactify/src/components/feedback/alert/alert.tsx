@@ -38,15 +38,17 @@ export type AlertTone = "info" | "success" | "warning" | "danger";
  * Superfície do aviso (vocabulário do kit, sem tinta de hover: o aviso não é
  * clicável). `tonal` (padrão): fundo suave do tom com o fio de estrutura.
  * `outlined`: sem fundo, contorno e texto no tom. `flat`: fundo sólido do tom.
+ * `solo`: fundo da superfície neutra (`muted`), sem fio, texto no tom.
  */
-export type AlertVariant = "tonal" | "outlined" | "flat";
+export type AlertVariant = "tonal" | "outlined" | "flat" | "solo";
 
 // Largura do contorno fixa em toda variante (a peça não muda de tamanho); só
-// a cor do fio muda. O `tonal` mantém o fio de estrutura; o `flat` o esconde.
+// a cor do fio muda. O `tonal` mantém o fio de estrutura; o `flat` e o `solo` o escondem.
 const variantBorder: Record<AlertVariant, string> = {
   tonal: "border-border",
   outlined: "",
   flat: "border-transparent",
+  solo: "border-transparent",
 };
 
 // Respiro e vão por densidade, com a margem negativa do X que o encaixa no
@@ -230,7 +232,7 @@ export const alertStates = [
   {
     part: "root",
     attr: "data-variant",
-    values: ["tonal", "outlined", "flat"],
+    values: ["tonal", "outlined", "flat", "solo"],
     when: "A superfície em vigor (`variant`).",
   },
 ] as const satisfies readonly StateAttribute<AlertPart>[];

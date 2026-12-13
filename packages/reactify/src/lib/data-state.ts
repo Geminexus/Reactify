@@ -13,6 +13,8 @@ export interface DataState<T> {
   error: unknown;
   /** Nova busca em andamento (com ou sem dado em tela). */
   isFetching: boolean;
+  /** O dado em tela é o de antes, à espera do novo (`placeholderData`). */
+  isPlaceholderData?: boolean;
   refetch: () => void;
 }
 
@@ -22,11 +24,21 @@ export interface DataState<T> {
  */
 export interface DataStateInput<T> {
   status: DataStatus;
-  data?: T;
+  /**
+   * O dado; aceita `undefined` explícito (o `data: T | undefined` do
+   * `useQuery` com `exactOptionalPropertyTypes`).
+   */
+  data?: T | undefined;
   /** O erro como veio; o kit só lê `status`/`problem.status` e `detail`/`problem.detail`. */
   error?: unknown;
   /** Nova busca em andamento (com ou sem dado em tela). Padrão: `false`. */
-  isFetching?: boolean;
+  isFetching?: boolean | undefined;
+  /**
+   * O dado em tela é o de antes, mantido enquanto o novo chega (o
+   * `placeholderData: keepPreviousData` do TanStack Query). O conteúdo leva
+   * `data-placeholder`; a marca "Atualizando" segue por cima, sem empurrar nada.
+   */
+  isPlaceholderData?: boolean | undefined;
   /** Sem ele, o erro não oferece "Tentar de novo". */
-  refetch?: () => unknown;
+  refetch?: (() => unknown) | undefined;
 }

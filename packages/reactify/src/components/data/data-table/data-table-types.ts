@@ -1,3 +1,4 @@
+import type { ListEndSlotVars, ListSlotProps } from "../list/list";
 import type { ReactNode } from "react";
 import type { FieldValues } from "react-hook-form";
 
@@ -206,13 +207,20 @@ export interface DataTableHeaderCellVars {
  * @example
  * slots={{ headerCell: ({ column, children }) => <>{icons[column.id]}{children}</> }}
  */
-export type DataTableSlots = TableTextSlots & Slots<{ headerCell: DataTableHeaderCellVars }>;
+export type DataTableSlots = TableTextSlots &
+  Slots<{
+    headerCell: DataTableHeaderCellVars;
+    /** O fim da rolagem infinita (`onEndReached`), como o `end` da `List`. */
+    end: ListEndSlotVars;
+  }>;
 
 /**
  * As subpeças do kit que a `DataTable` desenha, para o `slotProps`. Somam ao
  * que a tabela passa por dentro e vencem os padrões da chave da subpeça.
  */
 export interface DataTableSlotProps {
+  /** A área do fim da rolagem infinita (a parte `end`), como o `slotProps.end` da `List`. */
+  end: ListSlotProps["end"];
   /** A paginação do rodapé: `layout`, `siblings`, `boundaries`, `showEdges`, `density`, `rounded`, classes e `slots`. */
   pagination: Pick<
     PaginationProps,

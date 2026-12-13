@@ -25,6 +25,9 @@ export const enUSMessages: KitMessages = {
   loadingMore: "Loading more items…",
   loadMoreFailed: "Couldn't load more items.",
   listEnd: "No more items.",
+  scrollIndex: "Index",
+  readMore: "Read more",
+  readLess: "Read less",
   noAccessTitle: "No access",
   noAccessDescription:
     "You don't have permission to see this. Ask whoever manages this space for access.",
@@ -288,6 +291,7 @@ export const enUSMessages: KitMessages = {
   navMore: "More",
   navItemWithCount: (label, count) => `${label}, ${enUS(count)} pending`,
   navItemCount: (count) => `${enUS(count)} pending`,
+  navItemTotal: enUS,
   pinNavigation: "Pin menu",
   unpinNavigation: "Unpin menu",
 

@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useId,
   type ComponentProps,
   type CSSProperties,
@@ -11,6 +12,8 @@ import { Chip, type ChipClassState, type ChipPart, type ChipSize, type ChipVaria
 import { ReasonItem, reasonItemClass, reasonItemProps } from "../../actions/button/button-parts";
 import { ToggleGroup } from "../../../primitives/toggle-group";
 import { cn } from "../../../lib/utils";
+import { useResponsiveClasses, type ResponsiveTables } from "../../../lib/responsive-classes";
+import { useScrollRegion } from "../../../lib/use-scroll-region";
 import {
   mergeSlotProps,
   renderSlot,
@@ -76,7 +79,7 @@ export const chipGroupStates = [
   {
     part: "chip",
     attr: "data-variant",
-    values: ["flat", "tonal", "outlined", "text", "plain", "stamp"],
+    values: ["flat", "tonal", "outlined", "text", "plain", "solo", "stamp"],
     when: "O estilo do chip em vigor: o do grupo, ou `tonal` quando escolhido.",
   },
   {
@@ -164,6 +167,19 @@ export interface ChipGroupProps
    * chips tocados no celular. Aceita valor por breakpoint (`{ base: "lg", md: "md" }`).
    */
   size?: Responsive<ChipSize>;
+  /**
+   * Quebra os chips em linhas (`true`, o padrão) ou os põe numa linha só que
+   * rola de lado (`false`), com os chips no tamanho deles e as pontas
+   * esmaecidas onde há chip escondido. Aceita valor por breakpoint, resolvido
+   * por CSS: `{ mobile: false }` rola no celular e quebra acima dele. Para a
+   * linha encostar nas bordas da tela, desfaça o respiro da página no
+   * `className` (`-mx-4 px-4`): a rolagem vai até a borda e o primeiro chip
+   * fica alinhado ao texto.
+   *
+   * @example
+   * <ChipGroup label="Gênero" items={genres} wrap={{ mobile: false }} />
+   */
+  wrap?: Responsive<boolean> | undefined;
   /** Bloqueia o grupo todo. */
   disabled?: boolean;
   /**
@@ -222,7 +238,57 @@ const chipOwnedKeys = [
  * As props do ChipGroup que aceitam valor por breakpoint. `variant` e `color`
  * recebendo objeto geram `console.error` em dev e ficam no padrão.
  */
-export const chipGroupResponsiveProps = ["density", "size"] as const;
+export const chipGroupResponsiveProps = ["density", "size", "wrap"] as const;
+
+// A linha que quebra ou rola, por breakpoint (classes por extenso para o
+// Tailwind). Rolando, os chips não encolhem e a barra some (as pontas
+// esmaecidas dizem que há mais); voltando a quebrar, tudo se desfaz.
+const WRAP = "flex-wrap overflow-x-visible *:shrink";
+const SCROLL = "flex-nowrap overflow-x-auto [scrollbar-width:none] *:shrink-0";
+const wrapTables: ResponsiveTables<boolean> = {
+  screen: {
+    base: { true: WRAP, false: SCROLL },
+    sm: {
+      true: "sm:flex-wrap sm:overflow-x-visible sm:*:shrink",
+      false: "sm:flex-nowrap sm:overflow-x-auto sm:[scrollbar-width:none] sm:*:shrink-0",
+    },
+    md: {
+      true: "md:flex-wrap md:overflow-x-visible md:*:shrink",
+      false: "md:flex-nowrap md:overflow-x-auto md:[scrollbar-width:none] md:*:shrink-0",
+    },
+    lg: {
+      true: "lg:flex-wrap lg:overflow-x-visible lg:*:shrink",
+      false: "lg:flex-nowrap lg:overflow-x-auto lg:[scrollbar-width:none] lg:*:shrink-0",
+    },
+    xl: {
+      true: "xl:flex-wrap xl:overflow-x-visible xl:*:shrink",
+      false: "xl:flex-nowrap xl:overflow-x-auto xl:[scrollbar-width:none] xl:*:shrink-0",
+    },
+  },
+  container: {
+    base: { true: WRAP, false: SCROLL },
+    sm: {
+      true: "@kit-sm:flex-wrap @kit-sm:overflow-x-visible @kit-sm:*:shrink",
+      false:
+        "@kit-sm:flex-nowrap @kit-sm:overflow-x-auto @kit-sm:[scrollbar-width:none] @kit-sm:*:shrink-0",
+    },
+    md: {
+      true: "@kit-md:flex-wrap @kit-md:overflow-x-visible @kit-md:*:shrink",
+      false:
+        "@kit-md:flex-nowrap @kit-md:overflow-x-auto @kit-md:[scrollbar-width:none] @kit-md:*:shrink-0",
+    },
+    lg: {
+      true: "@kit-lg:flex-wrap @kit-lg:overflow-x-visible @kit-lg:*:shrink",
+      false:
+        "@kit-lg:flex-nowrap @kit-lg:overflow-x-auto @kit-lg:[scrollbar-width:none] @kit-lg:*:shrink-0",
+    },
+    xl: {
+      true: "@kit-xl:flex-wrap @kit-xl:overflow-x-visible @kit-xl:*:shrink",
+      false:
+        "@kit-xl:flex-nowrap @kit-xl:overflow-x-auto @kit-xl:[scrollbar-width:none] @kit-xl:*:shrink-0",
+    },
+  },
+};
 
 // Um chip: o `Toggle` do Base UI desenha o `Chip` clicável (as props dele vão
 // para o `<button>` do chip), com o motivo pelas peças do `Button`.
@@ -377,13 +443,32 @@ export function ChipGroup(allProps: ChipGroupProps) {
     density,
     size,
     disabled = false,
+    wrap,
     itemProps,
     slotProps,
     slots,
     className,
     classNames,
     ...rest
-  } = useKitDefaults("ChipGroup", allProps, { density: SUBTREE_DENSITY, size: "md" });
+  } = useKitDefaults("ChipGroup", allProps, { density: SUBTREE_DENSITY, size: "md", wrap: true });
+  const wrapClass = useResponsiveClasses(wrap ?? true, wrapTables, true, "ChipGroup.wrap");
+  // A linha que rola esmaece a ponta que esconde chip (sem rolar, nada muda).
+  const { regionProps } = useScrollRegion<HTMLDivElement>({
+    content: items,
+    focusable: false,
+  });
+  // A `ref` do app e a da região no mesmo nó; estável, para a região não
+  // medir de novo a cada render.
+  const ownRef = rest.ref;
+  const regionRef = regionProps.ref;
+  const rootRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      regionRef(node);
+      if (typeof ownRef === "function") ownRef(node);
+      else if (ownRef) ownRef.current = node;
+    },
+    [regionRef, ownRef],
+  );
   const accepted = chipGroupResponsiveProps;
   const variant = withoutBreakpoints(variantProp, "ChipGroup.variant", accepted) ?? "outlined";
   const color = withoutBreakpoints(colorProp, "ChipGroup.color", accepted) ?? "primary";
@@ -405,8 +490,16 @@ export function ChipGroup(allProps: ChipGroupProps) {
       value={selected}
       onValueChange={(next) => setSelected(next)}
       data-slot="chip-group"
+      ref={rootRef}
+      data-scroll-start={regionProps["data-scroll-start"]}
+      data-scroll-end={regionProps["data-scroll-end"]}
       // `w-auto` vence o `w-fit` do primitivo: o grupo ocupa a linha e quebra.
-      className={cn("w-auto flex-wrap gap-x-2 gap-y-3 sm:gap-y-2", className)}
+      className={cn(
+        "w-auto gap-x-2 gap-y-3 sm:gap-y-2",
+        regionProps.className,
+        wrapClass,
+        className,
+      )}
     >
       {items.map((item) => (
         <ChipGroupChip

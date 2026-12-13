@@ -220,7 +220,7 @@ export const chipStates = [
   {
     part: "root",
     attr: "data-variant",
-    values: ["flat", "tonal", "outlined", "text", "plain", "stamp"],
+    values: ["flat", "tonal", "outlined", "text", "plain", "solo", "stamp"],
     when: "O estilo da superfície em vigor (`variant`).",
   },
   {

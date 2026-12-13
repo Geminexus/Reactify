@@ -13,6 +13,7 @@ import {
   raisedSurfacePairs,
   progressPairs,
   selectedRowPairs,
+  soloPairs,
   toastIconPairs,
   tonalFieldPairs,
   toneOutlinePairs,
@@ -404,6 +405,7 @@ export const CONTRAST_PAIRS: ReadonlyArray<ContrastPair> = [
   ...toastIconPairs,
   ...progressPairs,
   ...selectedRowPairs,
+  ...soloPairs,
   // Item atual da List (`aria-current`, um só): o fundo `accent` (o do
   // destaque do teclado; a linha marcada da tabela usa a primária tingida,
   // `selectedRowPairs`) sob o texto (par "texto sobre accent") e o texto secundário

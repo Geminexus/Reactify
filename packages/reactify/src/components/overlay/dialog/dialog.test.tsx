@@ -1,6 +1,14 @@
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  createEvent,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { KitDefaults } from "../../../lib/kit-defaults";
@@ -56,11 +64,32 @@ function resizeTo(width: number) {
   act(() => changeListeners.forEach((listener) => listener()));
 }
 
-/** Arrasta a alça do sheet com o mouse na vertical (negativo sobe, positivo desce). */
-function dragHandle(handle: HTMLElement, deltaY: number) {
-  fireEvent.pointerDown(handle, { pointerId: 1, pointerType: "mouse", clientY: 400 });
-  fireEvent.pointerMove(handle, { pointerId: 1, pointerType: "mouse", clientY: 400 + deltaY });
-  fireEvent.pointerUp(handle, { pointerId: 1, pointerType: "mouse", clientY: 400 + deltaY });
+/**
+ * Arrasta a alça do sheet com o mouse na vertical (negativo sobe, positivo
+ * desce). Por padrão devagar (meio segundo, sem arremesso); `duration` curta
+ * arremessa.
+ */
+function dragHandle(handle: HTMLElement, deltaY: number, duration = 500) {
+  const at = (event: Event, timeStamp: number) => {
+    Object.defineProperty(event, "timeStamp", { value: timeStamp });
+    fireEvent(handle, event);
+  };
+  const init = (clientY: number) => ({ pointerId: 1, pointerType: "mouse", clientY });
+  at(createEvent.pointerDown(handle, init(400)), 1000);
+  at(createEvent.pointerMove(handle, init(400 + deltaY)), 1000 + duration);
+  at(createEvent.pointerUp(handle, init(400 + deltaY)), 1016 + duration);
+}
+
+/**
+ * Dá ao sheet a geometria que o jsdom não tem: 844 px maximizado e 400 px
+ * compacto (a altura do conteúdo).
+ */
+function stubSheetHeights() {
+  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    return this.hasAttribute("data-maximized") ? 844 : 400;
+  });
 }
 
 const DESKTOP = 1280;
@@ -429,6 +458,8 @@ describe("Dialog sheet no celular", () => {
   });
 
   it("maximizado, arrastar a alça para baixo volta ao sheet compacto sem fechar", async () => {
+    // De 844 px a 724 px: acima da altura compacta (400 px), volta a ela.
+    stubSheetHeights();
     const onOpenChange = vi.fn();
     render(<Harness onOpenChange={onOpenChange} />);
     const handle = await screen.findByRole("button", { name: "Tela inteira" });
@@ -440,6 +471,44 @@ describe("Dialog sheet no celular", () => {
     expect(handle).toHaveAttribute("aria-expanded", "false");
     expect(onOpenChange).not.toHaveBeenCalledWith(false);
     expect(screen.getByText("estado: aberto")).toBeInTheDocument();
+  });
+
+  it("maximizado, um arrasto longo da alça para baixo fecha num gesto só", async () => {
+    stubSheetHeights();
+    render(<Harness />);
+    const handle = await screen.findByRole("button", { name: "Tela inteira" });
+    dragHandle(handle, -120);
+    expect(handle).toHaveAttribute("aria-expanded", "true");
+
+    // De 844 px a 244 px: abaixo da altura compacta (400 px).
+    dragHandle(handle, 600);
+
+    await waitFor(() => expect(screen.getByText("estado: fechado")).toBeInTheDocument());
+  });
+
+  it("maximizado, um arremesso curto para baixo fecha", async () => {
+    stubSheetHeights();
+    render(<Harness />);
+    const handle = await screen.findByRole("button", { name: "Tela inteira" });
+    dragHandle(handle, -120);
+
+    // 150 px em 50 ms (3 px/ms): a projeção passa da altura compacta.
+    dragHandle(handle, 150, 50);
+
+    await waitFor(() => expect(screen.getByText("estado: fechado")).toBeInTheDocument());
+  });
+
+  it("maximizado e persistent, o arrasto longo não fecha e o sheet continua maximizado", async () => {
+    stubSheetHeights();
+    const onOpenChange = vi.fn();
+    render(<Harness persistent onOpenChange={onOpenChange} />);
+    const handle = await screen.findByRole("button", { name: "Tela inteira" });
+    dragHandle(handle, -120);
+
+    dragHandle(handle, 600);
+
+    expect(onOpenChange).not.toHaveBeenCalledWith(false);
+    expect(handle).toHaveAttribute("aria-expanded", "true");
   });
 
   it("arrastar a alça para baixo fecha", async () => {
@@ -786,6 +855,16 @@ describe("Dialog não controlado (desktop)", () => {
     await screen.findByRole("dialog", { name: "Termos de uso" });
 
     expect(screen.queryByRole("button", { name: "Fechar" })).toBeNull();
+  });
+
+  it("closable { mobile: false } esconde o X e o respiro do cabeçalho só no celular", async () => {
+    render(<Dialog defaultOpen closable={{ mobile: false }} title="Termos de uso" />);
+    const dialog = await screen.findByRole("dialog", { name: "Termos de uso" });
+
+    expect(screen.getByRole("button", { name: "Fechar" })).toHaveClass("max-md:hidden");
+    const header = dialog.querySelector('[data-slot="dialog-header"]');
+    expect(header).toHaveClass("pr-6", "md:pr-16");
+    expect(header).not.toHaveClass("pr-16");
   });
 
   it("onOpenChangeComplete chama depois da saída", async () => {

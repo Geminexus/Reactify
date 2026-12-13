@@ -25,6 +25,7 @@ import {
   dialogParts,
   drawerParts,
   emptyStateParts,
+  expandableTextParts,
   fieldParts,
   fileFieldParts,
   formBuilderParts,
@@ -45,6 +46,7 @@ import {
   radioFieldParts,
   saveBarParts,
   searchFieldParts,
+  scrollIndexParts,
   scrollRowParts,
   selectFieldParts,
   skeletonParts,
@@ -107,7 +109,7 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
     where: "Button, inclusive os internos (fechar do Dialog, do Chip)",
     parts: buttonParts,
     root: true,
-    slots: false,
+    slots: true,
   },
   ButtonToggle: { where: "ButtonToggle", parts: buttonToggleParts, root: true, slots: false },
   Card: {
@@ -165,6 +167,12 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
     root: true,
     slots: false,
   },
+  Haptics: {
+    where: "useHaptic e o feedback.haptic do Button",
+    parts: null,
+    root: false,
+    slots: false,
+  },
   Highlight: { where: "Highlight", parts: highlightParts, root: true, slots: false },
   Image: { where: "Image", parts: imageParts, root: true, slots: false },
   List: { where: "List", parts: listParts, root: true, slots: true },
@@ -187,6 +195,7 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
   Row: { where: "Row", parts: null, root: true, slots: false },
   Col: { where: "Col", parts: null, root: true, slots: false },
   SaveBar: { where: "SaveBar", parts: saveBarParts, root: true, slots: true },
+  ScrollIndex: { where: "ScrollIndex", parts: scrollIndexParts, root: true, slots: true },
   ScrollRow: { where: "ScrollRow", parts: scrollRowParts, root: true, slots: true },
   SearchField: { where: "campo search", parts: searchFieldParts, root: true, slots: false },
   SelectField: { where: "campo select", parts: selectFieldParts, root: false, slots: false },
@@ -207,6 +216,7 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
   Toast: { where: "Toast", parts: toastParts, root: true, slots: false },
   Tooltip: { where: "Tooltip (o balão)", parts: tooltipParts, root: true, slots: false },
   TruncatedText: { where: "TruncatedText", parts: truncatedTextParts, root: true, slots: false },
+  ExpandableText: { where: "ExpandableText", parts: expandableTextParts, root: true, slots: false },
 };
 
 /** Campos de texto sem partes próprias: a chave `Field` vale para eles. */

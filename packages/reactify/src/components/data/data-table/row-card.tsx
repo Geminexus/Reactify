@@ -10,7 +10,7 @@ import {
   rowDividerClass,
   rowInteractionProps,
 } from "./row-expansion";
-import { RowRadio } from "./row-radio";
+import { LazySelectionInput } from "./lazy-table-parts";
 import type { CellDensity } from "./cell-density";
 import { rowIdAttribute, type useRowFocus } from "./use-row-focus";
 import { cn } from "../../../lib/utils";
@@ -31,8 +31,6 @@ import {
   kitBreakpoints,
   type KitBreakpoint,
 } from "../../../lib/breakpoints";
-import { Checkbox } from "../../../primitives/checkbox";
-import { checkboxShapeClass } from "../../../lib/checkbox-shape";
 import type { CardBelow } from "./card-below";
 
 /*
@@ -195,7 +193,6 @@ function SelectionCell({
   /** O respiro da densidade e a parte `cell`. */
   className?: string;
 }) {
-  const { messages } = useKit();
   return (
     <td
       data-row-click="ignore"
@@ -206,19 +203,13 @@ function SelectionCell({
         className,
       )}
     >
-      {mode === "single" ? (
-        <RowRadio checked={selected} label={label} onToggle={onToggle} disabled={locked} />
-      ) : (
-        <Checkbox
-          aria-label={messages.selectRow(label)}
-          tabIndex={-1}
-          // No cartão (celular), a área de toque chega a 44px (16 + 2 × 14).
-          className={cn(checkboxShapeClass, "table-card:after:-inset-3.5")}
-          checked={selected}
-          disabled={locked}
-          onCheckedChange={onToggle}
-        />
-      )}
+      <LazySelectionInput
+        mode={mode}
+        label={label}
+        selected={selected}
+        locked={locked}
+        onToggle={onToggle}
+      />
     </td>
   );
 }

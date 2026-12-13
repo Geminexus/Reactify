@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
-import { useAppShell } from "../app-shell/app-shell-context";
-import { useKit } from "../../../lib/kit-provider";
+import { useAppShellBase } from "../app-shell/app-shell-context";
+import { useCurrentPath } from "../../../lib/current-path";
 import { findActiveNavId, type NavConfig, type NavItemPropsFn } from "./nav";
 
 /**
@@ -22,8 +22,8 @@ export function useNavActive(
   activeId: string | undefined;
   itemProps: NavItemPropsFn | undefined;
 } {
-  const shell = useAppShell();
-  const { currentPath } = useKit();
+  const shell = useAppShellBase();
+  const currentPath = useCurrentPath();
   const fromShell = nav === undefined && useShellNav && shell !== null;
   const resolvedNav = nav ?? (fromShell ? (shell.nav ?? undefined) : undefined);
   const shellActiveId = fromShell ? shell.activeId : undefined;

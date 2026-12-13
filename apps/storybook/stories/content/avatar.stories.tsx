@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { expect, waitFor } from "storybook/test";
+
 import { kitTones } from "@geminexus/reactify/foundations/vocabulary";
 import { Avatar } from "@geminexus/reactify/components/content/avatar/avatar";
 import { AvatarGroup } from "@geminexus/reactify/components/content/avatar/avatar-group";
@@ -5,7 +8,7 @@ import { Card } from "@geminexus/reactify/components/content/card/card";
 import preview from "../../.storybook/preview";
 import { brokenPhoto, people } from "./avatar.fixtures";
 
-const sizes = ["xs", "sm", "md", "lg", "xl", "2xl"] as const;
+const sizes = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl"] as const;
 const [maria, joao, ana] = people;
 
 const meta = preview.meta({
@@ -34,7 +37,8 @@ const meta = preview.meta({
     size: {
       control: "inline-radio",
       options: sizes,
-      description: "Lado: 24, 32, 40, 64, 96 ou 128px. Aceita valor por breakpoint.",
+      description:
+        "Lado: 24, 32, 40, 64, 96, 128, 160 ou 192px; um número é o lado livre em px. Aceita valor por breakpoint.",
       table: { defaultValue: { summary: "md" } },
     },
     color: {
@@ -174,6 +178,70 @@ export const Perfil = meta.story({
       </div>
     </div>
   ),
+});
+
+export const TamanhoLivreELink = meta.story({
+  name: "Tamanho livre, destaque e link",
+  render: () => (
+    <div className="flex items-end gap-4">
+      <Avatar name={joao.name} src={joao.photo} size={56} href="/clientes/joao" />
+      <Avatar name={ana.name} size="3xl" />
+      <Avatar name={maria.name} src={maria.photo} size="4xl" />
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "size={56} é o lado livre (o degrau entre md e lg); 3xl (160) e 4xl (192) são os de destaque; href faz do avatar um link.",
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    const link = canvas.getByRole("link", { name: joao.name });
+    const free = link.firstElementChild as HTMLElement;
+    const side = free.getBoundingClientRect();
+    // Quadrado de 56px (a escala do kit em 1440 é 1).
+    await expect(Math.round(side.width)).toBe(56);
+    await expect(Math.round(side.height)).toBe(56);
+    const big = canvas.getByRole("img", { name: maria.name }).closest("[data-slot=avatar]");
+    await expect(Math.round((big as HTMLElement).getBoundingClientRect().width)).toBe(192);
+  },
+});
+
+/** Monta e desmonta o mesmo avatar, como a lista que volta à tela. */
+function Remount() {
+  const [shown, setShown] = useState(true);
+  return (
+    <div className="flex items-center gap-4">
+      <button type="button" className="text-ui underline" onClick={() => setShown((v) => !v)}>
+        Alternar
+      </button>
+      {shown && <Avatar name={maria.name} src={maria.photo} size="lg" />}
+    </div>
+  );
+}
+
+export const SemPiscarAoRemontar = meta.story({
+  name: "Sem piscar ao remontar",
+  render: () => <Remount />,
+  parameters: {
+    docs: {
+      description: {
+        story: "A foto que já carregou aparece direto ao remontar, sem um quadro das iniciais.",
+      },
+    },
+  },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await canvas.findByRole("img", { name: maria.name });
+    // A primeira carga termina (o `<img>` entra no lugar da reserva).
+    await waitFor(() => expect(canvasElement.querySelector("img")).not.toBeNull());
+    await userEvent.click(canvas.getByRole("button", { name: "Alternar" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Alternar" }));
+    // Logo depois de montar de novo: a foto, sem a reserva.
+    await expect(canvasElement.querySelector("img")).not.toBeNull();
+    await expect(canvasElement.querySelector("[data-fallback]")).toBeNull();
+  },
 });
 
 export const Celular = meta.story({

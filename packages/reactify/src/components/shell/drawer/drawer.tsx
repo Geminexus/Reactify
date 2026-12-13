@@ -29,17 +29,21 @@ import { useHideFromDefaults } from "../../../lib/kit-defaults-context";
 import { useKit } from "../../../lib/kit-provider";
 import { useScopeElement } from "../../../lib/responsive-scope";
 import { cn } from "../../../lib/utils";
-import { renderDrawerBody, renderTemporaryDrawer } from "./drawer-body";
+import { hideClass } from "../../../lib/responsive-classes";
+import type { KitRounded } from "../../../foundations/vocabulary";
+import { DrawerBackground, renderDrawerBody, renderTemporaryDrawer } from "./drawer-body";
 import { DrawerRail } from "./drawer-rail";
 import { edgeClass, insetPanelClass, openWidthClass, panelClass } from "./drawer-styles";
+import { useDrawerSwipe } from "./use-drawer-swipe";
 
 /**
  * As partes da Drawer, para `classNames`: `header`, `content` (a área que
  * rola, com a `nav` ou o `children`), `footer`, `railToggle` (o botão que
  * fixa o rail), `close` (o X da temporária, no fim do header) e as partes da lista de navegação (`navListParts`: `nav`,
- * `sectionLabel`, `item` e `submenu`), repassadas a ela.
+ * `sectionLabel`, `item`, `submenu` e `count`), repassadas a ela.
  */
 export const drawerParts = [
+  "background",
   "header",
   "content",
   "footer",
@@ -79,10 +83,29 @@ export const drawerStates = [
     attr: "data-pinned",
     when: "Rail fixado aberto; o botão `railToggle` leva o mesmo atributo.",
   },
+  {
+    part: "root",
+    attr: "data-backdrop",
+    values: ["screen", "content", "none"],
+    when: "Temporária: o fundo em uso (`backdrop`).",
+  },
+  {
+    part: "root",
+    attr: "data-above-backdrop",
+    when: 'A `start` permanente ou rail do `AppShell`, acima do fundo de uma `end` temporária aberta com `backdrop="content"`.',
+  },
 ] as const satisfies readonly StateAttribute<DrawerPart>[];
 
+// Inverte o valor por breakpoint de `closable` no de "esconder o X".
+function invert(closable: Responsive<boolean>): Responsive<boolean> {
+  if (typeof closable === "boolean") return !closable;
+  return Object.fromEntries(
+    Object.entries(closable).map(([key, shown]) => [key, !shown]),
+  ) as Responsive<boolean>;
+}
+
 /** As props da Drawer que aceitam valor por breakpoint. */
-export const drawerResponsiveProps = ["mode"] as const;
+export const drawerResponsiveProps = ["mode", "closable"] as const;
 
 /** Lado da tela: `start` (a navegação do app) ou `end` (detalhes, filtros). */
 export type DrawerLocation = "start" | "end";
@@ -92,6 +115,13 @@ export type DrawerLocation = "start" | "end";
  * no hover, no foco e no botão; `temporary` abre por cima, como diálogo.
  */
 export type DrawerMode = "permanent" | "rail" | "temporary";
+
+/**
+ * O fundo da temporária: `screen` escurece e desfoca a tela toda; `content`,
+ * só o conteúdo (a `start` permanente ou rail do `AppShell` fica nítida e
+ * clicável por cima); `none` não desenha fundo.
+ */
+export type DrawerBackdrop = "screen" | "content" | "none";
 
 /** O que `header` e `footer` recebem quando são função. */
 export interface DrawerRenderState {
@@ -122,10 +152,47 @@ export interface DrawerProps
    */
   mode?: Responsive<DrawerMode>;
   /**
+   * O fundo da temporária. `screen` (padrão) escurece e desfoca a tela toda,
+   * e só o painel recebe toque e foco. `content` cobre só o conteúdo: a
+   * drawer `start` permanente ou rail do `AppShell` fica nítida por cima e
+   * continua clicável (o clique nela fecha esta, como um clique fora); o foco
+   * continua preso no painel. `none` não desenha fundo nem prende o foco: o
+   * conteúdo segue visível e usável, e o clique fora ainda fecha. Vale também
+   * pela chave `Drawer` do `KitDefaults`.
+   *
+   * @example
+   * <Drawer location="end" mode="temporary" backdrop="content" open={open} onOpenChange={setOpen} />
+   */
+  backdrop?: DrawerBackdrop;
+  /**
+   * Mostra o X da `temporária`. Aceita valor por breakpoint (`closable={{
+   * mobile: false }}` tira o X só no celular), resolvido por CSS: o X fica
+   * montado e some; sem `header`, a linha do topo some junto, sem faixa vazia.
+   * Esc, clique fora e gesto não mudam. Vale também pela chave `Drawer` do
+   * `KitDefaults`. Padrão: `true`.
+   */
+  closable?: Responsive<boolean>;
+  /**
    * No rail, se o hover expande o painel. Padrão: `true`. Com `false`, só o
    * foco e o botão expandem (o teclado continua chegando nos itens).
    */
   expandOnHover?: boolean;
+  /**
+   * Na temporária, arrastar na tela abre a drawer: da esquerda para a direita
+   * a `start`, da direita para a esquerda a `end`. Só toque, com trava de
+   * direção (o vertical segue rolando), fora de campo de texto e de área que
+   * rola na horizontal; o painel segue o dedo e fica aberto ao soltar depois
+   * de ~40% da largura ou num arrasto rápido (com movimento reduzido, só
+   * decide ao soltar). O toque que nasce a menos de `edgeOffset` px da borda
+   * (padrão `24`) fica com o "voltar" do sistema. Padrão: ligado na
+   * temporária do `AppShell` no celular; fora disso, `true` liga. Fechar
+   * arrastando vale sempre: na temporária aberta (pelo gesto ou pelo botão),
+   * arrastar o painel para o lado de onde veio a fecha, pela mesma regra.
+   *
+   * @example
+   * <Drawer mode="temporary" swipeToOpen={{ edgeOffset: 32 }} />
+   */
+  swipeToOpen?: boolean | { edgeOffset?: number };
   /**
    * Na temporária, se está aberta; no rail, se a expansão está fixa (empurra
    * o conteúdo). Na permanente, ignorado. Sem ela, estado interno.
@@ -175,6 +242,23 @@ export interface DrawerProps
    */
   submenu?: "flyout" | "accordion";
   /**
+   * Troca o `icon` pelo `activeIcon` no item ativo da `nav` (ver
+   * `NavItemIcons`). `false` mantém o ícone normal. Sem a prop, valem o da
+   * chave `Drawer` e, depois, o da chave `NavList` dos padrões (padrão: `true`).
+   *
+   * @example
+   * <Drawer nav={nav} activeIcon={false} />
+   */
+  activeIcon?: boolean;
+  /**
+   * Raio dos itens da `nav` (o fundo do ativo e do hover). Sem a prop, valem o
+   * da chave `Drawer` e, depois, o da chave `NavList` dos padrões (padrão: `sm`).
+   *
+   * @example
+   * <Drawer nav={nav} itemRounded="full" />
+   */
+  itemRounded?: KitRounded;
+  /**
    * Props do elemento interativo de cada item da `nav` (o link, o botão do
    * grupo ou da ação): pré-carregar a rota no hover, marcar para teste. Vai
    * à `NavList` (ver `NavItemPropsFn`). Sem ele, vale o `navItemProps` do
@@ -207,6 +291,18 @@ export interface DrawerProps
   classNames?: DrawerClassNames;
   /** Conteúdo livre no lugar da `nav` (detalhes, filtros). */
   children?: ReactNode;
+  /**
+   * Fundo atrás do painel inteiro (header, conteúdo e footer), na permanente
+   * e na temporária: fica parado enquanto o conteúdo rola e não recebe toque.
+   * Para a capa borrada de um item, um degradê da marca. A camada é a parte
+   * `background` (`classNames.background`); o conteúdo dela ocupa a camada
+   * inteira (posicione dentro dela, como um `absolute` no topo). O rail não
+   * desenha fundo.
+   *
+   * @example
+   * <Drawer location="end" background={<div className="h-full bg-linear-to-b from-primary/30 to-transparent" />}>…</Drawer>
+   */
+  background?: ReactNode;
 }
 
 /**
@@ -245,7 +341,10 @@ export function Drawer(allProps: DrawerProps) {
   const {
     location = "start",
     mode: responsiveMode = "permanent",
+    closable = true,
+    backdrop = "screen",
     expandOnHover = true,
+    swipeToOpen,
     open: ownOpen,
     defaultOpen = false,
     onOpenChange,
@@ -254,18 +353,26 @@ export function Drawer(allProps: DrawerProps) {
     nav: ownNav,
     activeId: ownActiveId,
     submenu,
+    activeIcon,
+    itemRounded,
     itemProps: ownItemProps,
     label,
     className,
     classNames,
     breakpointsOf,
     children,
+    background,
     ...rest
     // O `hide` sai daqui: vale na permanente e no rail, nunca no painel aberto
     // da temporária (o fundo e o foco preso ficariam sem ele).
   } = useKitDefaults("Drawer", { ...allProps, hide: false }, { mode: "permanent" });
   const hidden = useHideFromDefaults("Drawer", allProps.hide);
-  const { messages } = useKit();
+  const { messages, display } = useKit();
+  // O X some por CSS nos breakpoints em que `closable` é `false`.
+  const closeHidden = hideClass(invert(closable), {
+    mobileBreakpoint: display.mobileBreakpoint,
+    label: "Drawer.closable",
+  });
   const shell = useAppShell();
   // A `nav` do AppShell só serve à drawer `start` sem `children`: a `end` e a
   // de conteúdo livre não são a navegação do app.
@@ -325,12 +432,30 @@ export function Drawer(allProps: DrawerProps) {
   const hiddenByShell =
     shell !== null && location === "start" && !shell.isMobile && shell.startHidden;
   useReportStartMode(shell?.setStartMode, location, ownMode);
+  useReportEndBackdrop(shell?.setEndBackdrop, location, mode, backdrop);
+  const raised = aboveEndBackdrop(shell, location);
   const name = label ?? messages.mainNavigation;
   const inset = shell?.variant === "inset";
   // O painel é o contêiner dos breakpoints do conteúdo: o `aside` da
   // permanente, o painel da temporária (os dois com o `ref` de quem usa) e o
   // painel que expande do rail (o `ref` fica na raiz dele).
   const [panel, setPanel] = useScopeElement<HTMLElement>(mode === "rail" ? undefined : rest.ref);
+  // Arrastar para abrir: só na temporária; ligado por padrão no celular do shell.
+  // Arrastar o painel para fechar: toda temporária aberta.
+  useDrawerSwipe({
+    closable: mode === "temporary",
+    otherOpen: (location === "start" ? shell?.endOpen : shell?.open) ?? false,
+    enabled:
+      mode === "temporary" &&
+      swipeToOpen !== false &&
+      (swipeToOpen !== undefined || shell?.isMobile === true),
+    location,
+    open,
+    setOpen,
+    panel,
+    scroller: shell?.mainRef,
+    edgeOffset: typeof swipeToOpen === "object" ? swipeToOpen.edgeOffset : undefined,
+  });
   const panelContainer = breakpointsOf !== "screen" && "@container";
   const body = (collapsed: boolean, toggle?: ReactNode, close?: ReactNode) =>
     renderDrawerBody(
@@ -343,7 +468,10 @@ export function Drawer(allProps: DrawerProps) {
         nav,
         activeId,
         submenu,
+        activeIcon,
+        itemRounded,
         itemProps,
+        closeHidden,
         name,
         children,
       },
@@ -364,6 +492,9 @@ export function Drawer(allProps: DrawerProps) {
       classNames,
       name,
       closeLabel: messages.close,
+      closeHidden,
+      backdrop,
+      background,
       body,
     });
   }
@@ -373,12 +504,13 @@ export function Drawer(allProps: DrawerProps) {
       <DrawerRail
         aria-label={name}
         {...rest}
+        data-above-backdrop={raised?.["data-above-backdrop"]}
         location={location}
         // No desktop, dentro do shell, o estado do rail `start` é o
         // `railPinned` do shell (o `open` já o lê).
         pinned={open}
         onPinnedChange={setOpen}
-        className={cn(className, hidden)}
+        className={cn(className, hidden, raised?.className)}
         toggleClassName={classNames?.railToggle}
         panelClassName={panelContainer || undefined}
         onPanel={setPanel}
@@ -399,7 +531,9 @@ export function Drawer(allProps: DrawerProps) {
       data-slot="drawer"
       data-mode="permanent"
       data-location={location}
+      data-above-backdrop={raised?.["data-above-backdrop"]}
       className={cn(
+        hasContent(background) && "relative isolate",
         inset ? insetPanelClass : panelClass,
         "h-full shrink-0",
         openWidthClass[location].panel,
@@ -407,8 +541,10 @@ export function Drawer(allProps: DrawerProps) {
         panelContainer,
         className,
         hidden,
+        raised?.className,
       )}
     >
+      <DrawerBackground background={background} className={classNames?.background} />
       {body(false)}
     </aside>
   );
@@ -445,6 +581,36 @@ function useReportStartMode(
     setStartMode(mode);
     return () => setStartMode(null);
   }, [setStartMode, location, mode]);
+}
+
+// A `start` fixa no desktop sobe acima do fundo da `end` aberta com
+// `backdrop="content"`: o fundo, que cobre a tela, fica só sobre o conteúdo.
+function aboveEndBackdrop(
+  shell: ReturnType<typeof useAppShell>,
+  location: DrawerLocation,
+): { "data-above-backdrop": ""; className: string } | null {
+  const above =
+    shell !== null &&
+    location === "start" &&
+    !shell.isMobile &&
+    shell.endOpen &&
+    shell.endBackdrop === "content";
+  return above ? { "data-above-backdrop": "", className: "relative z-51" } : null;
+}
+
+// A `end` temporária registra no shell o fundo dela, que a `start` lê para
+// subir acima dele; desmontada ou fora da temporária, volta ao padrão.
+function useReportEndBackdrop(
+  setEndBackdrop: ((backdrop: DrawerBackdrop) => void) | undefined,
+  location: DrawerLocation,
+  mode: DrawerMode,
+  backdrop: DrawerBackdrop,
+) {
+  useEffect(() => {
+    if (!setEndBackdrop || location !== "end" || mode !== "temporary") return;
+    setEndBackdrop(backdrop);
+    return () => setEndBackdrop("screen");
+  }, [setEndBackdrop, location, mode, backdrop]);
 }
 
 // O modo do maior breakpoint ativo (`base` vale abaixo de `sm`), da tela ou do

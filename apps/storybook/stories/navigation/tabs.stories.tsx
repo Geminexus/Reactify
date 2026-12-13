@@ -285,6 +285,91 @@ export const Variantes = meta.story({
   ),
 });
 
+export const CorDaAbaAtiva = meta.story({
+  name: "Cor da aba ativa",
+  render: () => (
+    <div className="flex flex-col gap-6">
+      <Tabs label="Faturas em pílula" tabs={invoiceViews} variant="pill" />
+      <Tabs label="Faturas no fio" tabs={invoiceViews} />
+      <Tabs label="Faturas sem cor" tabs={invoiceViews} variant="pill" color="neutral" />
+      <Tabs label="Faturas em verde" tabs={invoiceViews} variant="pill" color="#0f766e" />
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "color pinta a aba ativa (padrão primary): a pílula cheia com o texto em contraste, ou o fio e o texto no tom; neutral é o desenho sem cor.",
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    const list = canvas.getByRole("tablist", { name: "Faturas em pílula" });
+    const indicator = list.querySelector("[data-slot=tabs-indicator]") as HTMLElement;
+    const probe = document.createElement("span");
+    probe.style.color = "var(--primary)";
+    list.append(probe);
+    const primary = getComputedStyle(probe).color;
+    probe.remove();
+    // A pílula ativa é a cor primária.
+    await expect(getComputedStyle(indicator).backgroundColor).toBe(primary);
+    const free = canvas.getByRole("tablist", { name: "Faturas em verde" });
+    const freeIndicator = free.querySelector("[data-slot=tabs-indicator]") as HTMLElement;
+    await expect(getComputedStyle(freeIndicator).backgroundColor).toBe("rgb(15, 118, 110)");
+  },
+});
+
+/** A ordenação da lista na ponta final da faixa de abas. */
+function SortAtEnd() {
+  const [order, setOrder] = useState("Mais recentes");
+  return (
+    <Tabs
+      label="Pedidos do cliente"
+      tabs={invoiceViews}
+      classNames={{ listFrame: "sticky top-0 z-10 bg-background" }}
+      slots={{
+        end: () => (
+          <button
+            type="button"
+            className="text-ui whitespace-nowrap text-muted-foreground underline"
+            onClick={() =>
+              setOrder((v) => (v === "Mais recentes" ? "Maior valor" : "Mais recentes"))
+            }
+          >
+            {order}
+          </button>
+        ),
+      }}
+    />
+  );
+}
+
+export const ConteudoNoFim = meta.story({
+  name: "Conteúdo no fim da faixa",
+  render: () => <SortAtEnd />,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "slots.end põe um controle na ponta final da faixa, na mesma linha das abas, e ele fica preso junto com a faixa.",
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    const list = canvas.getByRole("tablist", { name: "Pedidos do cliente" });
+    const end = canvas.getByRole("button", { name: "Mais recentes" });
+    const frame = list.parentElement as HTMLElement;
+    const listBox = list.getBoundingClientRect();
+    const endBox = end.getBoundingClientRect();
+    // Na mesma linha, depois das abas, encostado no fim da faixa.
+    await expect(endBox.left).toBeGreaterThanOrEqual(listBox.right - 1);
+    await expect(Math.abs(endBox.right - frame.getBoundingClientRect().right)).toBeLessThanOrEqual(
+      1,
+    );
+    await expect(endBox.top).toBeLessThan(listBox.bottom);
+  },
+});
+
 export const MuitasAbas = meta.story({
   name: "Muitas abas (rola com botões)",
   args: { label: "Seções do cliente", tabs: customerTabs },

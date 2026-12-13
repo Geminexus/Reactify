@@ -11,12 +11,16 @@ import {
 
 import {
   AppShellContext,
-  useAppShell,
+  AppShellTogglesContext,
+  useAppShellBase,
+  type AppShellBase,
+  type AppShellToggles,
   type AppShellBarVariant,
   type AppShellScroll,
   type AppShellState,
   type AppShellVariant,
 } from "./app-shell-context";
+import type { DrawerBackdrop } from "../drawer/drawer";
 import type { NavConfig, NavItemPropsFn } from "../nav/nav";
 import { useNavActive } from "../nav/use-nav-active";
 import { useShellMain } from "./use-shell-main";
@@ -31,6 +35,7 @@ import { useBreakpoint } from "../../../lib/use-display";
 import { hasContent, type ClassNames, type StateAttribute } from "../../../lib/customization";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { normalizePath } from "../../../lib/active-path";
+import { useCurrentPath } from "../../../lib/current-path";
 import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
 
@@ -359,10 +364,11 @@ export function AppShell(allProps: AppShellProps) {
     children,
     ...rest
   } = useKitDefaults("AppShell", allProps);
-  const { messages, currentPath, display } = useKit();
+  const { messages, display } = useKit();
+  const currentPath = useCurrentPath();
   // Casca dentro de outra (há contexto de casca em volta): é uma prévia, e a
   // geometria dela não é a da tela. Só a de fora publica.
-  const nested = useAppShell() !== null;
+  const nested = useAppShellBase() !== null;
   // A prop vence o `KitDefaults`, que vence o breakpoint do `KitProvider`.
   const mobileBreakpoint = ownBreakpoint ?? display.mobileBreakpoint;
   // Os próprios `nav` e `activeId` da casca: o `useNavActive` não lê o shell
@@ -400,6 +406,7 @@ export function AppShell(allProps: AppShellProps) {
   const [railPinned, setRailPinned] = useState(false);
   const [startHidden, setStartHidden] = useState(false);
   const [startMode, setStartMode] = useState<AppShellState["startMode"]>(null);
+  const [endBackdrop, setEndBackdrop] = useState<DrawerBackdrop>("screen");
   const barRegistry = useBarVariantRegistry();
   const { appBarVariant } = barRegistry;
   const [wasMobile, setWasMobile] = useState(isMobile);
@@ -418,24 +425,34 @@ export function AppShell(allProps: AppShellProps) {
   // `inset` só existe no desktop: no celular a tela inteira é da página.
   const variant: AppShellVariant = isMobile ? "flat" : ownVariant;
   const inset = variant === "inset";
-  const shell = useMemo<AppShellState>(
+  // O que abre e fecha fica num contexto próprio: o clique num link da drawer
+  // (`setOpen(false)`) renderiza de novo só a `Drawer` e os botões que a abrem,
+  // não a `AppBar`, a `BottomNav` e tudo que lê a casca.
+  const toggles = useMemo<AppShellToggles>(
     () => ({
-      isMobile,
-      mobileBreakpoint,
       open,
       setOpen,
-      hasStart,
-      variant,
+      endOpen,
+      setEndOpen,
       railPinned,
       setRailPinned,
       startHidden,
       setStartHidden,
+    }),
+    [open, endOpen, railPinned, startHidden],
+  );
+  const shell = useMemo<AppShellBase>(
+    () => ({
+      isMobile,
+      mobileBreakpoint,
+      hasStart,
+      variant,
       startMode,
       setStartMode,
       ...barRegistry,
       hasEnd,
-      endOpen,
-      setEndOpen,
+      endBackdrop,
+      setEndBackdrop,
       nav,
       navItemProps,
       activeId,
@@ -447,15 +464,12 @@ export function AppShell(allProps: AppShellProps) {
       mainRef,
       isMobile,
       mobileBreakpoint,
-      open,
       hasStart,
       variant,
-      railPinned,
-      startHidden,
       startMode,
       barRegistry,
       hasEnd,
-      endOpen,
+      endBackdrop,
       nav,
       navItemProps,
       activeId,
@@ -483,154 +497,156 @@ export function AppShell(allProps: AppShellProps) {
     // regiões abaixo a redefinem, e o resto da casca fica sem região.
     <ShellRegionContext.Provider value={null}>
       <AppShellContext.Provider value={shell}>
-        <div
-          {...rest}
-          data-slot="app-shell"
-          data-layout={layout}
-          data-variant={variant}
-          data-scroll={scrollMode}
-          style={rootStyle}
-          className={cn(
-            // A folga da `mobileNav` fica na raiz: o grid inteiro, rodapé
-            // incluído, termina acima da navegação fixa.
-            "grid w-full grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[auto_minmax(0,1fr)_auto] bg-background pb-[max(var(--shell-bottom-inset),env(safe-area-inset-bottom,0px))]",
-            // Com o documento rolando, a raiz cresce com o conteúdo (no mínimo a
-            // tela); senão fica na altura da tela e só o `main` rola.
-            documentScroll ? "min-h-dvh" : "h-dvh overflow-hidden",
-            // `inset` só chega aqui no desktop, onde a folga é `0px`: o `p-1`
-            // (com o `p-1` de cada região, 8px na borda e entre painéis) vem
-            // depois e a substitui. Sem `gap`: a região ausente não deixa vão.
-            inset && "bg-sidebar p-1",
-            layoutClass[layout],
-            className,
-          )}
-        >
-          <a
-            data-slot="app-shell-skip-link"
-            href="#conteudo"
+        <AppShellTogglesContext.Provider value={toggles}>
+          <div
+            {...rest}
+            data-slot="app-shell"
+            data-layout={layout}
+            data-variant={variant}
+            data-scroll={scrollMode}
+            style={rootStyle}
             className={cn(
-              "sr-only z-50 rounded-md bg-background px-3 py-2 text-ui focus:not-sr-only focus:fixed focus:top-[max(--spacing(2),env(safe-area-inset-top,0px))] ltr:focus:left-[max(--spacing(2),env(safe-area-inset-left,0px))] rtl:focus:right-[max(--spacing(2),env(safe-area-inset-right,0px))] focus:focus-outline",
-              classNames?.skipLink,
+              // A folga da `mobileNav` fica na raiz: o grid inteiro, rodapé
+              // incluído, termina acima da navegação fixa.
+              "grid w-full grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[auto_minmax(0,1fr)_auto] bg-background pb-[max(var(--shell-bottom-inset),env(safe-area-inset-bottom,0px))]",
+              // Com o documento rolando, a raiz cresce com o conteúdo (no mínimo a
+              // tela); senão fica na altura da tela e só o `main` rola.
+              documentScroll ? "min-h-dvh" : "h-dvh overflow-hidden",
+              // `inset` só chega aqui no desktop, onde a folga é `0px`: o `p-1`
+              // (com o `p-1` de cada região, 8px na borda e entre painéis) vem
+              // depois e a substitui. Sem `gap`: a região ausente não deixa vão.
+              inset && "bg-sidebar p-1",
+              layoutClass[layout],
+              className,
             )}
           >
-            {messages.skipToContent}
-          </a>
-          {(hasBar || hasBanner) && (
-            <div
-              data-slot="app-shell-app-bar"
-              data-app-bar-variant={(hasBar && appBarVariant) || undefined}
-              ref={setAppBarElement}
+            <a
+              data-slot="app-shell-skip-link"
+              href="#conteudo"
               className={cn(
-                "min-w-0 [grid-area:bar]",
-                // Com o documento rolando, a barra fica presa no topo da tela,
-                // acima do que é `sticky` no conteúdo (`z-10`) e abaixo da
-                // `mobileNav` (`z-30`).
-                documentScroll && "sticky top-0 z-20",
-                inset && "p-1",
-                classNames?.appBar,
+                "sr-only z-50 rounded-md bg-background px-3 py-2 text-ui focus:not-sr-only focus:fixed focus:top-[max(--spacing(2),env(safe-area-inset-top,0px))] ltr:focus:left-[max(--spacing(2),env(safe-area-inset-left,0px))] rtl:focus:right-[max(--spacing(2),env(safe-area-inset-right,0px))] focus:focus-outline",
+                classNames?.skipLink,
               )}
             >
-              {hasBar && (
-                <ShellRegionContext.Provider value="appBar">{appBar}</ShellRegionContext.Provider>
-              )}
-              {hasBanner && (
-                <div
-                  data-slot="app-shell-banner"
-                  className={cn(
-                    "min-w-0",
-                    // No `inset` a barra é um painel: o banner ganha borda e raio
-                    // próprios e um respiro da barra (o raio corta o `Alert` de dentro).
-                    // Sem barra, o `p-1` da região já faz o respiro.
-                    inset && "overflow-hidden rounded-xl border border-border",
-                    inset && hasBar && "mt-1",
-                    !inset && hasBar && appBarVariant === "floating" && floatingBannerClass,
-                    classNames?.banner,
-                  )}
-                >
-                  {banner}
-                </div>
-              )}
-            </div>
-          )}
-          {/* `empty:p-0`: a região sem nada no grid (a permanente escondida, a
+              {messages.skipToContent}
+            </a>
+            {(hasBar || hasBanner) && (
+              <div
+                data-slot="app-shell-app-bar"
+                data-app-bar-variant={(hasBar && appBarVariant) || undefined}
+                ref={setAppBarElement}
+                className={cn(
+                  "min-w-0 [grid-area:bar]",
+                  // Com o documento rolando, a barra fica presa no topo da tela,
+                  // acima do que é `sticky` no conteúdo (`z-10`) e abaixo da
+                  // `mobileNav` (`z-30`).
+                  documentScroll && "sticky top-0 z-20",
+                  inset && "p-1",
+                  classNames?.appBar,
+                )}
+              >
+                {hasBar && (
+                  <ShellRegionContext.Provider value="appBar">{appBar}</ShellRegionContext.Provider>
+                )}
+                {hasBanner && (
+                  <div
+                    data-slot="app-shell-banner"
+                    className={cn(
+                      "min-w-0",
+                      // No `inset` a barra é um painel: o banner ganha borda e raio
+                      // próprios e um respiro da barra (o raio corta o `Alert` de dentro).
+                      // Sem barra, o `p-1` da região já faz o respiro.
+                      inset && "overflow-hidden rounded-xl border border-border",
+                      inset && hasBar && "mt-1",
+                      !inset && hasBar && appBarVariant === "floating" && floatingBannerClass,
+                      classNames?.banner,
+                    )}
+                  >
+                    {banner}
+                  </div>
+                )}
+              </div>
+            )}
+            {/* `empty:p-0`: a região sem nada no grid (a permanente escondida, a
             temporária fechada) não deixa a faixa de 8px do `inset`. */}
-          {hasStart && (
-            <div
-              data-slot="app-shell-start"
-              className={cn(
-                "min-h-0 [grid-area:start]",
-                inset && "p-1 empty:p-0",
-                classNames?.start,
-              )}
-            >
-              {start}
-            </div>
-          )}
-          {/* Único container que rola: entra na ordem do Tab (`tabIndex=0`) para
+            {hasStart && (
+              <div
+                data-slot="app-shell-start"
+                className={cn(
+                  "min-h-0 [grid-area:start]",
+                  inset && "p-1 empty:p-0",
+                  classNames?.start,
+                )}
+              >
+                {start}
+              </div>
+            )}
+            {/* Único container que rola: entra na ordem do Tab (`tabIndex=0`) para
             rolar pelo teclado mesmo numa página sem nada focável (Safari).
             Com o documento rolando, o `main` não rola: sai da ordem do Tab
             (`tabIndex=-1`), mas o link de pular ainda leva o foco a ele. */}
-          <main
-            data-slot="app-shell-main"
-            ref={setMain}
-            id="conteudo"
-            tabIndex={documentScroll ? -1 : 0}
-            className={cn(
-              "flex min-h-0 min-w-0 flex-col outline-none focus-visible:focus-outline-inset [grid-area:main]",
-              // `relative`: o `main` contém o que é posicionado (o `sr-only` é
-              // `absolute`). Sem isso, um texto de leitor de tela no fim da página
-              // escapa do `main` que rola e estica o documento, com uma segunda
-              // barra de rolagem que só leva a espaço vazio.
-              "relative",
-              !documentScroll && "overflow-auto",
-              // A ida a `#conteudo` (link de pular) para abaixo da app bar presa;
-              // `0px` quando o `main` rola.
-              "scroll-mt-(--shell-sticky-top)",
-              inset && "m-1 rounded-xl border border-border bg-background",
-              classNames?.main,
+            <main
+              data-slot="app-shell-main"
+              ref={setMain}
+              id="conteudo"
+              tabIndex={documentScroll ? -1 : 0}
+              className={cn(
+                "flex min-h-0 min-w-0 flex-col outline-none focus-visible:focus-outline-inset [grid-area:main]",
+                // `relative`: o `main` contém o que é posicionado (o `sr-only` é
+                // `absolute`). Sem isso, um texto de leitor de tela no fim da página
+                // escapa do `main` que rola e estica o documento, com uma segunda
+                // barra de rolagem que só leva a espaço vazio.
+                "relative",
+                !documentScroll && "overflow-auto",
+                // A ida a `#conteudo` (link de pular) para abaixo da app bar presa;
+                // `0px` quando o `main` rola.
+                "scroll-mt-(--shell-sticky-top)",
+                inset && "m-1 rounded-xl border border-border bg-background",
+                classNames?.main,
+              )}
+            >
+              {children}
+            </main>
+            {hasEnd && (
+              <div
+                data-slot="app-shell-end"
+                className={cn("min-h-0 [grid-area:end]", inset && "p-1 empty:p-0", classNames?.end)}
+              >
+                {end}
+              </div>
             )}
-          >
-            {children}
-          </main>
-          {hasEnd && (
-            <div
-              data-slot="app-shell-end"
-              className={cn("min-h-0 [grid-area:end]", inset && "p-1 empty:p-0", classNames?.end)}
-            >
-              {end}
-            </div>
-          )}
-          {hasContent(footer) && (
-            <div
-              data-slot="app-shell-footer"
-              ref={setFooterElement}
-              className={cn(
-                "min-w-0 [grid-area:footer]",
-                inset && "p-1 text-meta text-muted-foreground",
-                classNames?.footer,
-              )}
-            >
-              <ShellRegionContext.Provider value="footer">{footer}</ShellRegionContext.Provider>
-            </div>
-          )}
-          {showMobileNav && (
-            // Caixa fixa no pé da tela, fora do grid: a navegação fica por cima
-            // do conteúdo, que reserva a folga embaixo. A `BottomNav` também é
-            // fixa; a caixa segue fixa para valer com uma `mobileNav` qualquer e
-            // para `classNames.mobileNav` mover a posição e o `z-index`.
-            <div
-              data-slot="app-shell-mobile-nav"
-              className={cn(
-                "fixed inset-x-0 bottom-0 z-30 pb-[env(safe-area-inset-bottom,0px)] pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]",
-                classNames?.mobileNav,
-              )}
-            >
-              <ShellRegionContext.Provider value="mobileNav">
-                {mobileNav}
-              </ShellRegionContext.Provider>
-            </div>
-          )}
-        </div>
+            {hasContent(footer) && (
+              <div
+                data-slot="app-shell-footer"
+                ref={setFooterElement}
+                className={cn(
+                  "min-w-0 [grid-area:footer]",
+                  inset && "p-1 text-meta text-muted-foreground",
+                  classNames?.footer,
+                )}
+              >
+                <ShellRegionContext.Provider value="footer">{footer}</ShellRegionContext.Provider>
+              </div>
+            )}
+            {showMobileNav && (
+              // Caixa fixa no pé da tela, fora do grid: a navegação fica por cima
+              // do conteúdo, que reserva a folga embaixo. A `BottomNav` também é
+              // fixa; a caixa segue fixa para valer com uma `mobileNav` qualquer e
+              // para `classNames.mobileNav` mover a posição e o `z-index`.
+              <div
+                data-slot="app-shell-mobile-nav"
+                className={cn(
+                  "fixed inset-x-0 bottom-0 z-30 pb-[env(safe-area-inset-bottom,0px)] pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]",
+                  classNames?.mobileNav,
+                )}
+              >
+                <ShellRegionContext.Provider value="mobileNav">
+                  {mobileNav}
+                </ShellRegionContext.Provider>
+              </div>
+            )}
+          </div>
+        </AppShellTogglesContext.Provider>
       </AppShellContext.Provider>
     </ShellRegionContext.Provider>
   );

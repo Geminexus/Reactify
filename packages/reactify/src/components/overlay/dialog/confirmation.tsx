@@ -9,7 +9,8 @@ import {
 } from "react";
 
 import { Button, type ButtonProps } from "../../actions/button/button";
-import { Alert, type AlertProps } from "../../feedback/alert/alert";
+import type { AlertProps } from "../../feedback/alert/alert";
+import { LazyAlert } from "../../feedback/alert/lazy-alert";
 import {
   hasContent,
   mergeSlotProps,
@@ -361,14 +362,15 @@ export function Confirmation(allProps: ConfirmationProps): ReactElement {
           </>
         }
       >
+        {/* O erro é raro: o `Alert` (e a lib `motion` dele) chega sob demanda. */}
         {hasError && (
-          <Alert
+          <LazyAlert
             {...mergeSlotProps<AlertProps>({ className: classNames?.error }, slotProps?.alert)}
             tone="danger"
             title={messages.actionFailed}
           >
             {hasContent(errorContent) ? errorContent : null}
-          </Alert>
+          </LazyAlert>
         )}
       </Dialog>
     </>

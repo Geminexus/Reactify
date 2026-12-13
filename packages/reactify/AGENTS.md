@@ -292,7 +292,9 @@ shell, ponha o `Page` direto no corpo da rota. Props:
   `Drawer`, `BottomNav`, `NavList` e `Tabs` por `href` marcam o item ativo
   sozinhos: vale o `href` mais longo que é o caminho ou um prefixo dele
   (`exact` no item exige o caminho inteiro). O `activeId` escrito no uso
-  vence;
+  vence. Para ler a rota numa peça própria, use `useCurrentPath()` (de
+  `helpers`); o `useKit()` não a traz, para a troca de página não redesenhar
+  tudo que lê o kit;
 - `display.mobileBreakpoint`: o breakpoint do celular do app (`sm`, `md`, `lg` ou
   `xl`; padrão `md`), lido pelo `Dialog` (sheet), pelo `Sidebar` e pelo
   `AppShell`. `useDisplay()` (de `helpers`) devolve `mobile`, `name`,
@@ -1826,7 +1828,8 @@ página de API marca "aceita breakpoint". Hoje (lista gerada da API pelo
 - `arrows`: ScrollRow
 - `aspect`: Image
 - `bleed`: ScrollRow
-- `block`: Button
+- `block`: Button, ButtonToggle
+- `closable`: Dialog, Drawer
 - `cols`: Col
 - `columns`: DescriptionList, List
 - `density`: Alert, ButtonToggle, Card, Chip, ChipGroup, DataTable, DescriptionList, List, ListItem, Pagination, Skeleton, TableFilters
@@ -1836,12 +1839,14 @@ página de API marca "aceita breakpoint". Hoje (lista gerada da API pelo
 - `iconOnly`: ButtonToggle
 - `itemWidth`: ScrollRow
 - `justify`: Row, Stack
-- `layout`: Card, DescriptionList, List, Pagination, Stepper
+- `layout`: Card, DescriptionList, List, Pagination, ScrollIndex, Stepper
 - `mode`: Drawer
 - `offset`: Col
 - `order`: Col
 - `size`: Avatar, AvatarGroup, Button, Chip, ChipGroup, Dialog, FormDialog
 - `swipe`: ScrollRow
+- `titleHidden`: Dialog
+- `wrap`: ChipGroup
 
 <!-- /gerado -->
 
@@ -1962,6 +1967,17 @@ celular, passe
   `true` ou `false`) e `copied`, que fica `true` pelo `Timing.success` (2000
   ms) e anuncia `messages.copied`; com `Button success={copied}`, passe
   `announce: false` (o botão já anuncia);
+- vibração: `useHaptic()` devolve `vibrate(padrão?)`, ligado ao
+  `KitDefaults.Haptics` (`patterns` acrescenta ou troca nomes; `enabled:
+false` desliga); `haptic(padrão?, { patterns?, enabled? })` é a função
+  pura. O padrão é um nome (`tap`, o padrão, `double`, `triple`, `long`) ou a
+  série crua da Vibration API (`20`, `[30, 40, 30]`). Chame no tratador de um
+  gesto; no Android vai ao `navigator.vibrate`, no iOS 18+ vira toques do
+  sistema (um por trecho de vibração), no desktop não faz nada; nunca lança.
+  Para botão, use `Button feedback={{ haptic, animation: "pop", on }}`
+  (`on: "activate"`, padrão na alternância, dispara só ao marcar; a raiz
+  ganha `data-feedback` `odd`/`even` a cada disparo, e `slots.feedbackEffect`
+  é a camada de efeito que remonta a cada disparo);
 - `slotProps` e `mergeSlotProps(...camadas)` (de `lib/customization`): as
   props de cada subpeça; as camadas se somam (`className`, `on…` e `ref`
   compõem, o resto vence a mais forte);

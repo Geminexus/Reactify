@@ -1,12 +1,16 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { DataTable, type DataTableProps } from "./data-table";
 import type { ColumnConfig } from "./columns";
 import { KitProvider } from "../../../lib/kit-provider";
+import { preloadTableParts } from "../../../test/preload-table-parts";
 
 // Linhas pelo teclado (uma parada de Tab, setas) e o link do item (`itemHref`).
+
+// Os menus e a seleção montam por `lazy`: pré-carregados, chegam sem `fallback`.
+beforeAll(preloadTableParts);
 
 interface TaskRow {
   id: string;

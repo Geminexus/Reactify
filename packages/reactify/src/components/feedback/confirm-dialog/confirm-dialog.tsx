@@ -1,8 +1,10 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { Suspense } from "react";
 
-import { Confirmation, type ConfirmationProps } from "../../overlay/dialog/confirmation";
-import { ConfirmationSession } from "../../overlay/dialog/confirmation-session";
-import { useKit } from "../../../lib/kit-provider";
+import { lazyView, useDeferredView, type ConnectView } from "../../../lib/deferred-view";
+
+// Só o tipo: a `Confirmation` (e o `Dialog` por trás dela) chega pelo
+// `ConfirmDialogView`, baixado no primeiro pedido.
+import type { ConfirmationProps } from "../../overlay/dialog/confirmation";
 
 export interface ConfirmOptions extends Partial<
   Pick<ConfirmationProps, "className" | "classNames" | "slots" | "slotProps">
@@ -24,11 +26,16 @@ export interface ConfirmOptions extends Partial<
   onConfirm?: () => Promise<unknown>;
 }
 
-interface Pending extends ConfirmOptions {
+/** @internal Um pedido do `confirm()` à espera do desfecho. */
+export interface Pending extends ConfirmOptions {
   resolve: (confirmed: boolean) => void;
 }
 
-type OpenConfirm = (pending: Pending) => void;
+/** @internal Abre (ou enfileira) um pedido numa caixa. */
+export type OpenConfirm = (pending: Pending) => void;
+
+/** @internal Liga a caixa carregada ao host (`null` ao desmontar). */
+export type ConnectConfirm = ConnectView<Pending>;
 
 // Hosts montados, na ordem de montagem; o `confirm()` fala com o último. Cada
 // `KitProvider` monta o seu, e um provider aninhado que sai não derruba o de fora.
@@ -68,128 +75,41 @@ export function confirm(options: ConfirmOptions): Promise<boolean> {
   });
 }
 
+function registerHost(open: OpenConfirm): () => void {
+  hosts.push(open);
+  return () => {
+    hosts.splice(hosts.indexOf(open), 1);
+  };
+}
+
+function cancel(pending: Pending): void {
+  pending.resolve(false);
+}
+
+// A caixa fica num módulo à parte, baixado só no primeiro `confirm()`: o
+// `KitProvider` (e todo `Button`, que lê o kit) não leva o `Dialog` ao pacote
+// inicial do app. Se não baixar, o pedido resolve `false`, como um cancelar.
+const ConfirmDialogView = lazyView<Pending>(
+  () => import("./confirm-dialog-view").then((module) => module.ConfirmDialogView),
+  "confirm(): a caixa de confirmação não carregou; o pedido resolve false.",
+  cancel,
+);
+
 /**
  * Host do `confirm()`. Quem monta é o `KitProvider`; o app não monta outro.
+ * Não desenha nada até o primeiro pedido; aí baixa a caixa
+ * (`ConfirmDialogView`), e os pedidos feitos enquanto ela carrega abrem
+ * quando ela chega, na ordem. O registro é num layout effect: um filho que
+ * chama `confirm()` no próprio `useLayoutEffect` de montagem já acha o host.
  *
  * @internal
  */
 export function ConfirmHost() {
-  const { messages } = useKit();
-  const [pending, setPending] = useState<Pending | null>(null);
-  const [open, setOpen] = useState(false);
-  // Um por pedido mostrado (`ConfirmationSession`): o carregando e o erro de um
-  // nunca aparecem na caixa do seguinte.
-  const [request, setRequest] = useState(0);
-  // Espelho do pendente para resolvê-lo fora do ciclo de render (troca e desmontagem).
-  const pendingRef = useRef<Pending | null>(null);
-  // O pedido cujo `onConfirm` terminou bem: o fechar que vem em seguida resolve `true`.
-  const confirmedRef = useRef<Pending | null>(null);
-
-  // Pedidos que chegaram com um `onConfirm` em andamento: esperam a vez.
-  const queueRef = useRef<Pending[]>([]);
-  const sendingRef = useRef(false);
-  const showNextRef = useRef<() => boolean>(() => false);
-
-  // Layout effect: o host precisa estar registrado também quando um filho
-  // chama `confirm()` no próprio `useLayoutEffect` de montagem.
-  useLayoutEffect(() => {
-    const queue = queueRef.current;
-    const show = (next: Pending) => {
-      pendingRef.current = next;
-      setPending(next);
-      setRequest((count) => count + 1);
-      setOpen(true);
-    };
-    const openConfirm: OpenConfirm = (next) => {
-      if (pendingRef.current && (sendingRef.current || queue.length > 0)) {
-        // Enviando: a caixa em andamento fica, e o novo pedido espera o desfecho dela.
-        // Com fila (a caixa ficou com o erro de um envio), o novo entra no fim dela.
-        queue.push(next);
-        return;
-      }
-      // Parada (sem envio), a confirmação anterior é cancelada pela nova.
-      pendingRef.current?.resolve(false);
-      show(next);
-    };
-    showNextRef.current = () => {
-      const next = queue.shift();
-      if (next) show(next);
-      return next !== undefined;
-    };
-    hosts.push(openConfirm);
-    return () => {
-      hosts.splice(hosts.indexOf(openConfirm), 1);
-      // Host desmontado: quem aguardava não fica pendurado.
-      pendingRef.current?.resolve(false);
-      pendingRef.current = null;
-      sendingRef.current = false;
-      for (const waiting of queue.splice(0)) waiting.resolve(false);
-    };
-  }, []);
-
-  function settle(confirmed: boolean) {
-    pendingRef.current?.resolve(confirmed);
-    pendingRef.current = null;
-    sendingRef.current = false;
-    // Com pedido na fila, a caixa fica aberta e troca de conteúdo.
-    if (!showNextRef.current()) setOpen(false);
-  }
-
-  /**
-   * O `onConfirm` da `Confirmation`: o carregando, o erro (`errorDetail`) e o
-   * fechar ao terminar são dela. Aqui fica só o desfecho do pedido: terminou
-   * bem, o fechar seguinte resolve `true`.
-   */
-  function runConfirm(): Promise<void> | undefined {
-    const current = pendingRef.current;
-    if (!current) return undefined;
-    if (!current.onConfirm) {
-      confirmedRef.current = current;
-      return undefined;
-    }
-    // Se lançar antes de devolver a `Promise`, a exceção sobe à `Confirmation`
-    // (que mostra o erro) sem marcar envio: a fila não fica presa. O retorno que
-    // não é `Promise` (JS, `any`) vale como envio que terminou bem.
-    const sending = Promise.resolve(current.onConfirm());
-    sendingRef.current = true;
-    return sending.then(
-      () => {
-        confirmedRef.current = current;
-      },
-      (failure: unknown) => {
-        // Outra chamada ou o desmonte já resolveram este pedido: nada a mostrar.
-        if (pendingRef.current !== current) return;
-        sendingRef.current = false;
-        throw failure;
-      },
-    );
-  }
-
+  const { requested, connect } = useDeferredView(registerHost, cancel);
+  if (!requested) return null;
   return (
-    <ConfirmationSession.Provider value={request}>
-      <Confirmation
-        kind="confirm"
-        open={open}
-        // Esperando o `onConfirm`, a `Confirmation` não pede para fechar.
-        onOpenChange={(next) => {
-          if (next) return;
-          const confirmed =
-            confirmedRef.current !== null && confirmedRef.current === pendingRef.current;
-          confirmedRef.current = null;
-          settle(confirmed);
-        }}
-        title={pending?.title ?? ""}
-        description={pending?.description}
-        // Sem verbo (a ação de rótulo em nó sem `textValue`), o padrão das mensagens.
-        confirmLabel={pending?.confirmLabel || messages.yes}
-        cancelLabel={pending?.cancelLabel ?? messages.cancel}
-        destructive={pending?.destructive ?? false}
-        onConfirm={runConfirm}
-        className={pending?.className}
-        classNames={pending?.classNames}
-        slots={pending?.slots}
-        slotProps={pending?.slotProps}
-      />
-    </ConfirmationSession.Provider>
+    <Suspense fallback={null}>
+      <ConfirmDialogView connect={connect} />
+    </Suspense>
   );
 }

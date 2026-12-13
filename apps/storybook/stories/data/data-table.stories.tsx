@@ -473,7 +473,7 @@ export const Celular = meta.story({
     const bar = await waitFor(() => canvas.getByRole("group"));
     await expect(canvas.queryAllByRole("columnheader")).toHaveLength(0);
     await expect(
-      within(bar).getByRole("checkbox", { name: "Selecionar todas desta página" }),
+      await within(bar).findByRole("checkbox", { name: "Selecionar todas desta página" }),
     ).toBeInTheDocument();
     // A ordem vai no nome do botão, sem o `aria-sort` do `th`. O cálculo de nome
     // da Testing Library põe um espaço antes da vírgula; o do navegador, não.

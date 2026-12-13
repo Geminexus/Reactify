@@ -278,6 +278,89 @@ export const Radio = meta.story({
   args: { ...oneField("radio"), defaultValues: { radio: "standard" } },
 });
 
+const shippingSchema = z.object({ shipping: z.string() });
+
+export const Cards = meta.story({
+  name: "Radio em cartões",
+  render: () => (
+    <FormBuilder
+      schema={shippingSchema}
+      sections={[
+        {
+          fields: [
+            {
+              type: "radio",
+              name: "shipping",
+              label: "Plano de entrega",
+              layout: "cards",
+              options: [
+                { value: "padrao", label: "Padrão", description: "Até 5 dias úteis · grátis" },
+                { value: "expressa", label: "Expressa", description: "Em 24 horas · R$ 19,90" },
+                {
+                  value: "agendada",
+                  label: "Agendada",
+                  description: "Escolha o dia e a faixa de horário da entrega no endereço",
+                },
+                {
+                  value: "retirada",
+                  label: "Retirada na loja",
+                  disabled: "Sem loja na sua região",
+                },
+              ],
+            },
+          ],
+        },
+      ]}
+      defaultValues={{ shipping: "padrao" }}
+      onSubmit={fn(async () => {})}
+      submitLabel="Continuar"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByText("Em 24 horas · R$ 19,90"));
+    await expect(canvas.getByRole("radio", { name: /^Expressa/ })).toBeChecked();
+    await expect(canvas.getByRole("radio", { name: /^Padrão/ })).not.toBeChecked();
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`layout: "cards"`: cada opção é um cartão clicável inteiro, com o botão no fim e a borda em destaque quando marcado.',
+      },
+    },
+  },
+});
+
+export const CardsBotaoNoComeco = meta.story({
+  name: "Radio em cartões, botão no começo",
+  render: () => (
+    <FormBuilder
+      schema={shippingSchema}
+      sections={[
+        {
+          fields: [
+            {
+              type: "radio",
+              name: "shipping",
+              label: "Plano de entrega",
+              layout: "cards",
+              indicatorPlacement: "start",
+              options: [
+                { value: "padrao", label: "Padrão", description: "Até 5 dias úteis · grátis" },
+                { value: "expressa", label: "Expressa", description: "Em 24 horas · R$ 19,90" },
+              ],
+            },
+          ],
+        },
+      ]}
+      defaultValues={{ shipping: "expressa" }}
+      onSubmit={fn(async () => {})}
+      submitLabel="Continuar"
+    />
+  ),
+});
+
 export const Slider = meta.story({
   args: { ...oneField("slider"), defaultValues: { slider: 15 } },
 });
