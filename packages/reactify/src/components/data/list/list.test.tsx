@@ -824,6 +824,19 @@ describe("List com rolagem infinita", () => {
     expect(document.querySelector('[data-slot="list-end"]')).toBeNull();
   });
 
+  it("a parte de uma borda carregando não mostra a marca Atualizando", () => {
+    stubIntersectionObserver();
+    render(
+      <OrderList
+        query={{ status: "success", isFetching: true }}
+        hasMore
+        loadingMore
+        onEndReached={() => {}}
+      />,
+    );
+    expect(screen.queryByText("Atualizando")).not.toBeInTheDocument();
+  });
+
   it("hasPrevious sem onStartReached avisa em dev", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     render(<OrderList hasPrevious />);

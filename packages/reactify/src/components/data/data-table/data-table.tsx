@@ -97,9 +97,9 @@ interface DataTableBaseProps<R> extends KitCommonProps, ListEndProps {
    * Carregando, sem montar uma `query`: sem itens, o esqueleto; com itens, a
    * barra de "atualizando" sob o cabeçalho.
    */
-  loading?: boolean;
+  loading?: boolean | undefined;
   /** Lista vazia sem filtro: o que falta e a ação que resolve. Padrão: o `emptyTitle` das mensagens. */
-  empty?: EmptyConfig;
+  empty?: EmptyConfig | undefined;
   /** Lista vazia por causa dos filtros; ganha sempre "Limpar filtros". */
   emptyFiltered?: EmptyConfig;
   /** Texto do erro; sem ele, o `loadError` das mensagens do kit. */
@@ -771,7 +771,8 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
           {() => (
             <TableView
               {...viewProps}
-              refreshing={query.isFetching ?? false}
+              // A parte de uma borda carregando não é "Atualizando".
+              refreshing={(query.isFetching ?? false) && !end.loadingMore && !end.loadingPrevious}
               selectFiltered={model.selectFiltered}
               bulkBar={bulkBar}
               totalsItems={collection.filtered}

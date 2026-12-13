@@ -110,13 +110,13 @@ export interface ListItemContent {
   status?: ReactNode;
   actions?: ReadonlyArray<ActionConfig>;
   /** Destino ao abrir o item; o título vira o link (o item todo é a área de clique). */
-  href?: string;
+  href?: string | undefined;
   /**
    * Abre o item na mesma tela: o título vira um botão esticado, como o link
    * (o item todo é a área de clique; Enter e Espaço no título abrem). Vence o
    * `onItemClick` da lista. Com `href` junto, vale o `href` (aviso em dev).
    */
-  onClick?: () => void;
+  onClick?: (() => void) | undefined;
   /**
    * Item atual (o aberto ao lado, o escolhido): o fundo de destaque neutro
    * (`accent`), fio interno no raio do item, título no peso 600 e
@@ -218,9 +218,9 @@ export interface ListBaseProps<R>
    * Carregando: sem itens, o esqueleto; com itens, eles ficam e aparece a
    * marca “Atualizando”. O `status: "error"` da `query` vence.
    */
-  loading?: boolean;
+  loading?: boolean | undefined;
   /** Lista vazia: o que falta e a ação que resolve. Padrão: `{ title: messages.emptyTitle }`. */
-  empty?: EmptyConfig;
+  empty?: EmptyConfig | undefined;
   /** Nome acessível da lista ("Clientes", "Faturas do mês"). */
   label: string;
   /**
@@ -570,7 +570,12 @@ export function List<R>(allProps: ListProps<R>) {
       <QueryState
         {...queryProps}
         query={resolveDataState({
-          query,
+          // A parte de uma borda carregando (o `fetchNextPage` também liga o
+          // `isFetching`) já tem o esqueleto dela: não é "Atualizando".
+          query:
+            query && (end.loadingMore || end.loadingPrevious)
+              ? { ...query, isFetching: false }
+              : query,
           loading,
           data: items,
           hasData: items.length > 0,

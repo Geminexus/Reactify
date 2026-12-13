@@ -136,6 +136,13 @@ describe("QueryState", () => {
     expect(screen.getByText("Atualizando")).toBeInTheDocument();
   });
 
+  it("isPlaceholderData marca o conteúdo como o dado de antes", () => {
+    renderState({ data: ["Ana Ribeiro"], isFetching: true, isPlaceholderData: true });
+    const root = screen.getByRole("list", { name: "Contatos" }).closest("[data-slot=query-state]");
+    expect(root).toHaveAttribute("data-placeholder");
+    expect(screen.getByText("Atualizando")).toBeInTheDocument();
+  });
+
   describe("anúncio de Atualizando", () => {
     const announced = () =>
       document.querySelector('[data-kit-announcer="polite"]')?.textContent ?? "";

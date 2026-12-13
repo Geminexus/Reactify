@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { fn } from "storybook/test";
+import { expect, fn } from "storybook/test";
+import { useState } from "react";
 import { PackageIcon, PlusIcon } from "lucide-react";
 
 import {
@@ -190,6 +191,45 @@ export const Atualizando = meta.story({
     docs: {
       description: { story: "Com dado em tela e nova busca, o conteúdo fica e aparece a marca." },
     },
+  },
+});
+
+/** A mesma lista com a busca ligando e desligando por um botão. */
+function Toggling() {
+  const [fetching, setFetching] = useState(false);
+  return (
+    <div className="flex flex-col gap-3">
+      <button
+        type="button"
+        className="self-start text-ui underline"
+        onClick={() => setFetching((v) => !v)}
+      >
+        Alternar busca
+      </button>
+      <QueryState query={query({ isFetching: fetching, isPlaceholderData: fetching })}>
+        {(data) => <OrderList data={data} />}
+      </QueryState>
+    </div>
+  );
+}
+
+export const AtualizandoSemEmpurrar = meta.story({
+  name: "Atualizando sem empurrar",
+  render: () => <Toggling />,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A marca fica por cima, no canto: a nova busca (também com o dado de antes, isPlaceholderData) não move a lista.",
+      },
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    const list = canvas.getByRole("list");
+    const top = list.getBoundingClientRect().top;
+    await userEvent.click(canvas.getByRole("button", { name: "Alternar busca" }));
+    await expect(canvas.getByText("Atualizando")).toBeInTheDocument();
+    await expect(list.getBoundingClientRect().top).toBe(top);
   },
 });
 

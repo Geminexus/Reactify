@@ -145,13 +145,13 @@ export interface ListItemProps
    * Destino ao abrir o item: o título vira o link do `linkRenderer`, e o item
    * todo é a área de clique. Com `onClick` junto, vale o `href` (aviso em dev).
    */
-  href?: string;
+  href?: string | undefined;
   /**
    * Abre o item na mesma tela: o título vira um botão esticado (Enter e Espaço
    * abrem). Não é o clique nativo da raiz, que pegaria o das ações e dos links
    * de dentro.
    */
-  onClick?: () => void;
+  onClick?: (() => void) | undefined;
   /**
    * Item escolhido: o título vai ao peso 600 e o ícone, à cor do texto. Só
    * isso não basta como sinal: o pai soma um segundo (o fundo e o fio da

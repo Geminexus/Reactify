@@ -119,7 +119,7 @@ export interface QueryStateProps<T>
   /** Diz se o dado, já carregado, conta como vazio. Padrão: lista vazia, `null` ou `undefined`. */
   isEmpty?: (data: T) => boolean;
   /** O que o vazio mostra. Padrão: o `emptyTitle` das mensagens. */
-  empty?: EmptyConfig;
+  empty?: EmptyConfig | undefined;
   /**
    * O que o erro mostra, por cima do padrão do tipo da falha (título, dica,
    * ícone e ação por `ErrorKind`). Objeto vale para todo erro; função decide
@@ -190,6 +190,11 @@ export const queryStateStates = [
     part: "root",
     attr: "data-fetching",
     when: "Nova busca em andamento com o conteúdo em tela (`isFetching`).",
+  },
+  {
+    part: "root",
+    attr: "data-placeholder",
+    when: "O conteúdo em tela é o dado de antes, à espera do novo (`isPlaceholderData`).",
   },
   {
     part: "root",
@@ -359,8 +364,10 @@ function RefreshingMark({ label, className }: { label: string; className?: strin
     <p
       aria-hidden
       data-slot="query-state-refreshing"
+      // Sobre o conteúdo, no canto de cima: aparecer e sumir não muda a
+      // altura de nada (a lista não pula a cada nova busca).
       className={cn(
-        "flex items-center gap-1.5 self-end text-meta text-muted-foreground",
+        "pointer-events-none absolute end-0 top-0 z-10 flex items-center gap-1.5 rounded-full bg-background/90 px-2 py-0.5 text-meta text-muted-foreground shadow-xs",
         className,
       )}
     >
@@ -675,7 +682,8 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
     <div
       {...root("success")}
       data-fetching={isFetching || undefined}
-      className={cn("motion-fade-in flex flex-col gap-2", className, classNames?.content)}
+      data-placeholder={query.isPlaceholderData || undefined}
+      className={cn("motion-fade-in relative flex flex-col gap-2", className, classNames?.content)}
     >
       {isFetching && (
         <RefreshingMark label={messages.refreshing} className={classNames?.refreshing} />
