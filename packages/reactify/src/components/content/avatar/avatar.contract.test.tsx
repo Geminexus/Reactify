@@ -15,5 +15,8 @@ describePieceContract({
       badge={<span className="block size-2.5 rounded-full bg-state-success-solid" />}
     />
   ),
-  extra: [() => <Avatar alt="" rounded="md" />],
+  extra: [
+    () => <Avatar alt="" rounded="md" />,
+    () => <Avatar name="Ana Souza" href="/clientes/ana" size={56} />,
+  ],
 });

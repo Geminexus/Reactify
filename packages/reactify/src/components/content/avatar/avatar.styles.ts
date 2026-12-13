@@ -8,8 +8,11 @@ import type { ResponsiveTables } from "../../../lib/responsive-classes";
  * fonte: o Tailwind só gera o que lê.
  */
 
-/** Lado do avatar: `xs` 24px, `sm` 32, `md` 40, `lg` 64, `xl` 96 e `2xl` 128. */
-export type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
+/**
+ * Lado do avatar: `xs` 24px, `sm` 32, `md` 40, `lg` 64, `xl` 96, `2xl` 128,
+ * `3xl` 160 e `4xl` 192 (os de destaque, o topo de um perfil).
+ */
+export type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl";
 
 /**
  * O lado (`--avatar-size`, do `--spacing`, que cresce com a escala do
@@ -25,6 +28,8 @@ export const avatarSizeTables: ResponsiveTables<AvatarSize> = {
       lg: "[--avatar-size:--spacing(16)] [--avatar-ring:3px]",
       xl: "[--avatar-size:--spacing(24)] [--avatar-ring:4px]",
       "2xl": "[--avatar-size:--spacing(32)] [--avatar-ring:4px]",
+      "3xl": "[--avatar-size:--spacing(40)] [--avatar-ring:4px]",
+      "4xl": "[--avatar-size:--spacing(48)] [--avatar-ring:4px]",
     },
     sm: {
       xs: "sm:[--avatar-size:--spacing(6)] sm:[--avatar-ring:2px]",
@@ -33,6 +38,8 @@ export const avatarSizeTables: ResponsiveTables<AvatarSize> = {
       lg: "sm:[--avatar-size:--spacing(16)] sm:[--avatar-ring:3px]",
       xl: "sm:[--avatar-size:--spacing(24)] sm:[--avatar-ring:4px]",
       "2xl": "sm:[--avatar-size:--spacing(32)] sm:[--avatar-ring:4px]",
+      "3xl": "sm:[--avatar-size:--spacing(40)] sm:[--avatar-ring:4px]",
+      "4xl": "sm:[--avatar-size:--spacing(48)] sm:[--avatar-ring:4px]",
     },
     md: {
       xs: "md:[--avatar-size:--spacing(6)] md:[--avatar-ring:2px]",
@@ -41,6 +48,8 @@ export const avatarSizeTables: ResponsiveTables<AvatarSize> = {
       lg: "md:[--avatar-size:--spacing(16)] md:[--avatar-ring:3px]",
       xl: "md:[--avatar-size:--spacing(24)] md:[--avatar-ring:4px]",
       "2xl": "md:[--avatar-size:--spacing(32)] md:[--avatar-ring:4px]",
+      "3xl": "md:[--avatar-size:--spacing(40)] md:[--avatar-ring:4px]",
+      "4xl": "md:[--avatar-size:--spacing(48)] md:[--avatar-ring:4px]",
     },
     lg: {
       xs: "lg:[--avatar-size:--spacing(6)] lg:[--avatar-ring:2px]",
@@ -49,6 +58,8 @@ export const avatarSizeTables: ResponsiveTables<AvatarSize> = {
       lg: "lg:[--avatar-size:--spacing(16)] lg:[--avatar-ring:3px]",
       xl: "lg:[--avatar-size:--spacing(24)] lg:[--avatar-ring:4px]",
       "2xl": "lg:[--avatar-size:--spacing(32)] lg:[--avatar-ring:4px]",
+      "3xl": "lg:[--avatar-size:--spacing(40)] lg:[--avatar-ring:4px]",
+      "4xl": "lg:[--avatar-size:--spacing(48)] lg:[--avatar-ring:4px]",
     },
     xl: {
       xs: "xl:[--avatar-size:--spacing(6)] xl:[--avatar-ring:2px]",
@@ -57,6 +68,8 @@ export const avatarSizeTables: ResponsiveTables<AvatarSize> = {
       lg: "xl:[--avatar-size:--spacing(16)] xl:[--avatar-ring:3px]",
       xl: "xl:[--avatar-size:--spacing(24)] xl:[--avatar-ring:4px]",
       "2xl": "xl:[--avatar-size:--spacing(32)] xl:[--avatar-ring:4px]",
+      "3xl": "xl:[--avatar-size:--spacing(40)] xl:[--avatar-ring:4px]",
+      "4xl": "xl:[--avatar-size:--spacing(48)] xl:[--avatar-ring:4px]",
     },
   },
   container: {
@@ -67,6 +80,8 @@ export const avatarSizeTables: ResponsiveTables<AvatarSize> = {
       lg: "[--avatar-size:--spacing(16)] [--avatar-ring:3px]",
       xl: "[--avatar-size:--spacing(24)] [--avatar-ring:4px]",
       "2xl": "[--avatar-size:--spacing(32)] [--avatar-ring:4px]",
+      "3xl": "[--avatar-size:--spacing(40)] [--avatar-ring:4px]",
+      "4xl": "[--avatar-size:--spacing(48)] [--avatar-ring:4px]",
     },
     sm: {
       xs: "@kit-sm:[--avatar-size:--spacing(6)] @kit-sm:[--avatar-ring:2px]",
@@ -75,6 +90,8 @@ export const avatarSizeTables: ResponsiveTables<AvatarSize> = {
       lg: "@kit-sm:[--avatar-size:--spacing(16)] @kit-sm:[--avatar-ring:3px]",
       xl: "@kit-sm:[--avatar-size:--spacing(24)] @kit-sm:[--avatar-ring:4px]",
       "2xl": "@kit-sm:[--avatar-size:--spacing(32)] @kit-sm:[--avatar-ring:4px]",
+      "3xl": "@kit-sm:[--avatar-size:--spacing(40)] @kit-sm:[--avatar-ring:4px]",
+      "4xl": "@kit-sm:[--avatar-size:--spacing(48)] @kit-sm:[--avatar-ring:4px]",
     },
     md: {
       xs: "@kit-md:[--avatar-size:--spacing(6)] @kit-md:[--avatar-ring:2px]",
@@ -83,6 +100,8 @@ export const avatarSizeTables: ResponsiveTables<AvatarSize> = {
       lg: "@kit-md:[--avatar-size:--spacing(16)] @kit-md:[--avatar-ring:3px]",
       xl: "@kit-md:[--avatar-size:--spacing(24)] @kit-md:[--avatar-ring:4px]",
       "2xl": "@kit-md:[--avatar-size:--spacing(32)] @kit-md:[--avatar-ring:4px]",
+      "3xl": "@kit-md:[--avatar-size:--spacing(40)] @kit-md:[--avatar-ring:4px]",
+      "4xl": "@kit-md:[--avatar-size:--spacing(48)] @kit-md:[--avatar-ring:4px]",
     },
     lg: {
       xs: "@kit-lg:[--avatar-size:--spacing(6)] @kit-lg:[--avatar-ring:2px]",
@@ -91,6 +110,8 @@ export const avatarSizeTables: ResponsiveTables<AvatarSize> = {
       lg: "@kit-lg:[--avatar-size:--spacing(16)] @kit-lg:[--avatar-ring:3px]",
       xl: "@kit-lg:[--avatar-size:--spacing(24)] @kit-lg:[--avatar-ring:4px]",
       "2xl": "@kit-lg:[--avatar-size:--spacing(32)] @kit-lg:[--avatar-ring:4px]",
+      "3xl": "@kit-lg:[--avatar-size:--spacing(40)] @kit-lg:[--avatar-ring:4px]",
+      "4xl": "@kit-lg:[--avatar-size:--spacing(48)] @kit-lg:[--avatar-ring:4px]",
     },
     xl: {
       xs: "@kit-xl:[--avatar-size:--spacing(6)] @kit-xl:[--avatar-ring:2px]",
@@ -99,6 +120,8 @@ export const avatarSizeTables: ResponsiveTables<AvatarSize> = {
       lg: "@kit-xl:[--avatar-size:--spacing(16)] @kit-xl:[--avatar-ring:3px]",
       xl: "@kit-xl:[--avatar-size:--spacing(24)] @kit-xl:[--avatar-ring:4px]",
       "2xl": "@kit-xl:[--avatar-size:--spacing(32)] @kit-xl:[--avatar-ring:4px]",
+      "3xl": "@kit-xl:[--avatar-size:--spacing(40)] @kit-xl:[--avatar-ring:4px]",
+      "4xl": "@kit-xl:[--avatar-size:--spacing(48)] @kit-xl:[--avatar-ring:4px]",
     },
   },
 };
@@ -151,7 +174,16 @@ export const avatarGroupMoreClass =
  */
 export const avatarSecondInitialTables: ResponsiveTables<AvatarSize> = {
   screen: {
-    base: { xs: "hidden", sm: "hidden", md: "inline", lg: "inline", xl: "inline", "2xl": "inline" },
+    base: {
+      xs: "hidden",
+      sm: "hidden",
+      md: "inline",
+      lg: "inline",
+      xl: "inline",
+      "2xl": "inline",
+      "3xl": "inline",
+      "4xl": "inline",
+    },
     sm: {
       xs: "sm:hidden",
       sm: "sm:hidden",
@@ -159,6 +191,8 @@ export const avatarSecondInitialTables: ResponsiveTables<AvatarSize> = {
       lg: "sm:inline",
       xl: "sm:inline",
       "2xl": "sm:inline",
+      "3xl": "sm:inline",
+      "4xl": "sm:inline",
     },
     md: {
       xs: "md:hidden",
@@ -167,6 +201,8 @@ export const avatarSecondInitialTables: ResponsiveTables<AvatarSize> = {
       lg: "md:inline",
       xl: "md:inline",
       "2xl": "md:inline",
+      "3xl": "md:inline",
+      "4xl": "md:inline",
     },
     lg: {
       xs: "lg:hidden",
@@ -175,6 +211,8 @@ export const avatarSecondInitialTables: ResponsiveTables<AvatarSize> = {
       lg: "lg:inline",
       xl: "lg:inline",
       "2xl": "lg:inline",
+      "3xl": "lg:inline",
+      "4xl": "lg:inline",
     },
     xl: {
       xs: "xl:hidden",
@@ -183,10 +221,21 @@ export const avatarSecondInitialTables: ResponsiveTables<AvatarSize> = {
       lg: "xl:inline",
       xl: "xl:inline",
       "2xl": "xl:inline",
+      "3xl": "xl:inline",
+      "4xl": "xl:inline",
     },
   },
   container: {
-    base: { xs: "hidden", sm: "hidden", md: "inline", lg: "inline", xl: "inline", "2xl": "inline" },
+    base: {
+      xs: "hidden",
+      sm: "hidden",
+      md: "inline",
+      lg: "inline",
+      xl: "inline",
+      "2xl": "inline",
+      "3xl": "inline",
+      "4xl": "inline",
+    },
     sm: {
       xs: "@kit-sm:hidden",
       sm: "@kit-sm:hidden",
@@ -194,6 +243,8 @@ export const avatarSecondInitialTables: ResponsiveTables<AvatarSize> = {
       lg: "@kit-sm:inline",
       xl: "@kit-sm:inline",
       "2xl": "@kit-sm:inline",
+      "3xl": "@kit-sm:inline",
+      "4xl": "@kit-sm:inline",
     },
     md: {
       xs: "@kit-md:hidden",
@@ -202,6 +253,8 @@ export const avatarSecondInitialTables: ResponsiveTables<AvatarSize> = {
       lg: "@kit-md:inline",
       xl: "@kit-md:inline",
       "2xl": "@kit-md:inline",
+      "3xl": "@kit-md:inline",
+      "4xl": "@kit-md:inline",
     },
     lg: {
       xs: "@kit-lg:hidden",
@@ -210,6 +263,8 @@ export const avatarSecondInitialTables: ResponsiveTables<AvatarSize> = {
       lg: "@kit-lg:inline",
       xl: "@kit-lg:inline",
       "2xl": "@kit-lg:inline",
+      "3xl": "@kit-lg:inline",
+      "4xl": "@kit-lg:inline",
     },
     xl: {
       xs: "@kit-xl:hidden",
@@ -218,6 +273,8 @@ export const avatarSecondInitialTables: ResponsiveTables<AvatarSize> = {
       lg: "@kit-xl:inline",
       xl: "@kit-xl:inline",
       "2xl": "@kit-xl:inline",
+      "3xl": "@kit-xl:inline",
+      "4xl": "@kit-xl:inline",
     },
   },
 };

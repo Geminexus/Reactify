@@ -41,7 +41,7 @@ import {
 export type { AvatarSize } from "./avatar.styles";
 
 /** As partes do Avatar que aceitam classe em `classNames`. */
-export const avatarParts = ["image", "fallback", "badge"] as const;
+export const avatarParts = ["image", "fallback", "badge", "link"] as const;
 export type AvatarPart = (typeof avatarParts)[number];
 
 /**
@@ -99,13 +99,21 @@ export interface AvatarProps
    */
   alt?: string;
   /**
-   * Lado do quadrado: `xs` 24px, `sm` 32, `md` 40, `lg` 64, `xl` 96 e `2xl`
-   * 128. Aceita valor por breakpoint (`{ base: "xl", md: "2xl" }`). Dentro de
-   * um `AvatarGroup`, o do grupo vale quando o avatar não diz o seu.
+   * Lado do quadrado (ou do círculo): `xs` 24px, `sm` 32, `md` 40, `lg` 64,
+   * `xl` 96, `2xl` 128, `3xl` 160 e `4xl` 192. Aceita valor por breakpoint
+   * (`{ base: "xl", md: "2xl" }`). Um número é o lado em px, para o caso
+   * livre (`56`), seguindo a escala do kit como os nomeados; sem breakpoint.
+   * Dentro de um `AvatarGroup`, o do grupo vale quando o avatar não diz o seu.
    *
    * @default "md"
    */
-  size?: Responsive<AvatarSize>;
+  size?: Responsive<AvatarSize> | number;
+  /**
+   * Destino ao tocar no avatar (o perfil da pessoa): o avatar vira o link,
+   * pelo `linkRenderer` do `KitProvider`, com o nome dele (`alt`/`name`)
+   * como nome do link e o anel de foco no raio do avatar.
+   */
+  href?: string | undefined;
   /**
    * Anel em volta, afastado por um fio da cor da superfície. `true`: a cor da
    * marca (`--brand`); um tom do kit usa o sólido dele, e uma cor livre, ela
@@ -213,6 +221,7 @@ export function Avatar(allProps: AvatarProps) {
     rounded: roundedProp,
     fallback,
     badge,
+    href,
     className,
     classNames,
     slotProps,
@@ -225,13 +234,34 @@ export function Avatar(allProps: AvatarProps) {
   const [status, setStatus] = useState<ImageStatus>("idle");
   const color = colorProp ?? "neutral";
   const rounded = roundedProp ?? "full";
-  const sizeClass = useResponsiveClasses(size ?? "md", avatarSizeTables, "md", "Avatar.size");
+  // O número é o lado livre, em px na escala do kit (`--spacing` é 4px):
+  // vai pelo `style`, sem tabela.
+  const pixels = typeof size === "number" ? size : undefined;
+  const named = typeof size === "number" ? undefined : size;
+  const sizeClass = useResponsiveClasses(
+    pixels === undefined ? (named ?? "md") : undefined,
+    avatarSizeTables,
+    "md",
+    "Avatar.size",
+  );
   const secondInitialClass = useResponsiveClasses(
-    size ?? "md",
+    pixels === undefined ? (named ?? "md") : pixels > 32 ? "md" : "sm",
     avatarSecondInitialTables,
     "md",
     "Avatar.size",
   );
+  const sizeStyle =
+    pixels === undefined
+      ? undefined
+      : {
+          "--avatar-size": `calc(var(--spacing) * ${pixels / 4})`,
+          "--avatar-ring": pixels <= 40 ? "2px" : pixels <= 64 ? "3px" : "4px",
+        };
+  const { linkRenderer } = useKit();
+  // A foto que este kit já viu carregar (a mesma página remontada, a volta a
+  // uma tela): aparece direto, sem um quadro das iniciais antes.
+  const imageKey = src ?? srcSet;
+  const [cached, setCached] = useState(() => imageKey !== undefined && loadedImages.has(imageKey));
   const hasImage = Boolean(src || srcSet);
   const imageProps = slotProps?.image ?? {};
   // A raiz é o alvo da carga preguiçosa; o `ref` de quem usa segue nela.
@@ -248,14 +278,17 @@ export function Avatar(allProps: AvatarProps) {
   // (servidor, navegador antigo), carrega na hora, como antes; no servidor a
   // foto não vai no HTML de todo jeito (o Base UI só a mostra carregada).
   const lazy =
-    hasImage && imageProps.loading !== "eager" && typeof IntersectionObserver !== "undefined";
+    hasImage &&
+    !cached &&
+    imageProps.loading !== "eager" &&
+    typeof IntersectionObserver !== "undefined";
   const nearView = useInView(rootElement, {
     rootMargin: LAZY_ROOT_MARGIN,
     once: true,
     enabled: lazy,
   });
-  const loadImage = hasImage && (!lazy || nearView);
-  const showingFallback = !hasImage || status !== "loaded";
+  const loadImage = hasImage && (!lazy || nearView || cached);
+  const showingFallback = !hasImage || (status !== "loaded" && !cached);
   const label = alt ?? name ?? "";
   const decorative = label === "";
   if (decorative && alt === undefined) {
@@ -283,7 +316,11 @@ export function Avatar(allProps: AvatarProps) {
     ) : (
       <KitIcon name="user" />
     );
-  return (
+  const onStatus = (next: ImageStatus) => {
+    if (next === "loaded" && imageKey !== undefined) rememberLoaded(imageKey);
+    setStatus(next);
+  };
+  const avatar = (
     <AvatarRoot
       {...rest}
       ref={setRootRef}
@@ -299,33 +336,59 @@ export function Avatar(allProps: AvatarProps) {
         className,
       )}
       style={
-        ring === false
-          ? style
-          : ({ "--avatar-ring-color": ringColor(ring), ...style } as AvatarProps["style"])
+        {
+          ...sizeStyle,
+          ...(ring === false ? {} : { "--avatar-ring-color": ringColor(ring) }),
+          ...style,
+        } as AvatarProps["style"]
       }
     >
-      {loadImage ? (
+      {cached ? (
+        // Já carregada: o `<img>` direto, sem esperar o `onload` do Base UI.
+        // Se falhar (a cache foi limpa e o endereço caiu), volta ao caminho comum.
+        <img
+          {...imageProps}
+          data-slot="avatar-image"
+          src={src}
+          srcSet={srcSet}
+          sizes={sizes}
+          alt={label}
+          onError={(event) => {
+            if (imageKey !== undefined) loadedImages.delete(imageKey);
+            setCached(false);
+            imageProps.onError?.(event);
+          }}
+          className={cn(
+            avatarImageClass,
+            "aspect-square size-full",
+            imageProps.className,
+            part("image"),
+          )}
+        />
+      ) : loadImage ? (
         <AvatarImage
           {...imageProps}
           src={src}
           srcSet={srcSet}
           sizes={sizes}
           alt={label}
-          onLoadingStatusChange={setStatus}
+          onLoadingStatusChange={onStatus}
           className={cn(avatarImageClass, imageProps.className, part("image"))}
         />
       ) : null}
-      <AvatarFallback
-        role={decorative ? undefined : "img"}
-        aria-label={decorative ? undefined : label}
-        className={cn(avatarFallbackClass, surface.className, part("fallback"))}
-        style={surface.style}
-      >
-        {/* Ler "MS" não informa: o nome vem do `aria-label`. */}
-        <span aria-hidden className="contents">
-          {renderSlot(fallback, { name, initials: letters }, renderInitials)}
-        </span>
-      </AvatarFallback>
+      {!cached && (
+        <AvatarFallback
+          role={decorative ? undefined : "img"}
+          aria-label={decorative ? undefined : label}
+          className={cn(avatarFallbackClass, surface.className, part("fallback"))}
+          style={surface.style}
+        >
+          {/* Ler "MS" não informa: o nome vem do `aria-label`. */}
+          <span aria-hidden className="contents">
+            {renderSlot(fallback, { name, initials: letters }, renderInitials)}
+          </span>
+        </AvatarFallback>
+      )}
       {badge != null && badge !== false ? (
         <span
           data-slot="avatar-badge"
@@ -340,4 +403,28 @@ export function Avatar(allProps: AvatarProps) {
       ) : null}
     </AvatarRoot>
   );
+  if (href === undefined) return avatar;
+  // O link envolve o avatar: o nome dele (o `img` ou a reserva com nome) é o
+  // nome do link, e o anel de foco segue o raio.
+  return linkRenderer(href, avatar, {
+    "data-slot": "avatar-link",
+    className: cn(
+      "inline-flex shrink-0 align-middle outline-none focus-visible:focus-outline",
+      roundedClass(rounded),
+      part("link"),
+    ),
+  });
+}
+
+// As fotos que algum avatar já viu carregar nesta sessão (pelo `src`, ou o
+// `srcSet` sem ele). Limite para não crescer sem fim numa lista enorme.
+const loadedImages = new Set<string>();
+const LOADED_LIMIT = 500;
+
+function rememberLoaded(key: string) {
+  if (loadedImages.size >= LOADED_LIMIT) {
+    const oldest = loadedImages.values().next().value;
+    if (oldest !== undefined) loadedImages.delete(oldest);
+  }
+  loadedImages.add(key);
 }
