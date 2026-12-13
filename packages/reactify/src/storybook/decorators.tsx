@@ -24,6 +24,9 @@ const previewLink: LinkRenderer = (href, children, props) => (
   </a>
 );
 
+// Fora do render: um objeto novo por story trocaria a config do provider.
+const noStoredPreferences = { storageKey: null };
+
 // Decorators comuns à vitrine do kit e ao Storybook do app consumidor. O
 // tema, o idioma e a densidade vêm das barras (`globals.ts`); sem a barra (o
 // Storybook do app só tem a de tema), o provider fica nos padrões. O
@@ -50,6 +53,10 @@ export const kitDecorators: Decorator[] = [
         linkRenderer={previewLink}
         theme={theme}
         themeStorageKey={null}
+        // Tamanho e densidade também não gravam: o `localStorage` é um só para
+        // as stories abertas ao mesmo tempo (os testes rodam em paralelo na
+        // mesma origem), e o `x-large` de uma story escalava as outras.
+        preferences={noStoredPreferences}
         locale={language?.locale}
         messages={language?.messages}
         defaults={toolbarDensity(context.globals.density)}
