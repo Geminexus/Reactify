@@ -42,6 +42,10 @@ export interface KitMessages {
   listEnd: string;
   /** Nome acessível da faixa do `ScrollIndex`. */
   scrollIndex: string;
+  /** O botão que abre o `ExpandableText`. */
+  readMore: string;
+  /** O botão que recolhe o `ExpandableText`. */
+  readLess: string;
 
   // Ações comuns.
   cancel: string;

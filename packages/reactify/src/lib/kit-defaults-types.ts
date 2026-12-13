@@ -22,6 +22,7 @@ import type { TruncatedTextProps } from "../components/content/truncated-text/tr
 import type { DataTableProps } from "../components/data/data-table/data-table";
 import type { ListProps } from "../components/data/list/list";
 import type { ListItemProps } from "../components/data/list/list-item";
+import type { ExpandableTextProps } from "../components/content/expandable-text/expandable-text";
 import type { ScrollIndexProps } from "../components/data/scroll-index/scroll-index";
 import type { DescriptionListProps } from "../components/data/description-list/description-list";
 import type { MetricProps } from "../components/data/metric/metric";
@@ -518,6 +519,7 @@ export interface KitComponentDefaults {
    */
   Tooltip: PickDefaults<TooltipProps, "delay" | "align" | "className" | "classNames">;
   TruncatedText: PickDefaults<TruncatedTextProps, "className" | "classNames">;
+  ExpandableText: PickDefaults<ExpandableTextProps, "lines" | "className" | "classNames">;
 }
 
 export type KitComponentName = keyof KitComponentDefaults;

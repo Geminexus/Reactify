@@ -25,6 +25,7 @@ import {
   dialogParts,
   drawerParts,
   emptyStateParts,
+  expandableTextParts,
   fieldParts,
   fileFieldParts,
   formBuilderParts,
@@ -215,6 +216,7 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
   Toast: { where: "Toast", parts: toastParts, root: true, slots: false },
   Tooltip: { where: "Tooltip (o balão)", parts: tooltipParts, root: true, slots: false },
   TruncatedText: { where: "TruncatedText", parts: truncatedTextParts, root: true, slots: false },
+  ExpandableText: { where: "ExpandableText", parts: expandableTextParts, root: true, slots: false },
 };
 
 /** Campos de texto sem partes próprias: a chave `Field` vale para eles. */

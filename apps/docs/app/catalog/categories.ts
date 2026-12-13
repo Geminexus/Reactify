@@ -80,6 +80,7 @@ export const componentCategories: Readonly<Record<string, ComponentGroupId>> = {
   CodeBlock: "dados",
   Markdown: "dados",
   TruncatedText: "dados",
+  ExpandableText: "dados",
   TruncatedTextGroup: "dados",
   Highlight: "dados",
   Avatar: "dados",

@@ -243,6 +243,7 @@ const valueKeys: ValueKeys = {
   Toast: { headingLevel: false, actionPlacement: false },
   Tooltip: { delay: false, align: false },
   TruncatedText: {},
+  ExpandableText: { lines: false },
 };
 
 export interface KitDefaultsProps {
