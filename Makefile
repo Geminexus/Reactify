@@ -259,6 +259,10 @@ GATE_STEPS := code\:build code\:verify test\:unit code\:lint-workflows test\:scr
 	test\:playground
 
 #
+# Cada etapa roda até o fim mesmo que uma anterior falhe, e o resumo lista
+# todas as que falharam: uma rodada mostra tudo o que há para corrigir. Só o
+# `code:build` interrompe, porque sem `dist` as etapas seguintes não dizem nada.
+#
 # Selo: com a árvore de trabalho limpa no começo e no fim, e o mesmo commit, o
 # gate verde grava a árvore do commit em `.cache/gate-ok`. O `pre-push` o lê
 # (`scripts/gate-mode.sh`) para não rodar o gate de novo na mesma árvore, nem
@@ -267,12 +271,15 @@ gate\:full: tools-image .cache ## Gate completo, sem seleção: o que o pre-push
 	@tree0=$$(git rev-parse HEAD^{tree}); dirty0=$$(git status --porcelain); rm -f .cache/gate-ok; \
 	setsid $(MAKE) --no-print-directory test:docs > .cache/gate-docs.log 2>&1 & docs=$$!; \
 	trap 'kill -TERM -- -$$docs 2>/dev/null' EXIT; trap 'exit 130' INT TERM; \
-	$(MAKE) --no-print-directory $(GATE_STEPS); steps=$$?; \
+	failed=""; for step in $(GATE_STEPS); do \
+	  $(MAKE) --no-print-directory $$step || failed="$$failed $$step"; \
+	  if [ "$$step" = "code:build" ] && [ -n "$$failed" ]; then break; fi; \
+	done; \
 	wait $$docs; site=$$?; trap - EXIT INT TERM; \
 	echo "==> test:docs (em paralelo; log completo em .cache/gate-docs.log)"; \
 	if [ $$site -eq 0 ]; then grep -E "^ +(✓|✘|-)|passed|failed|flaky" .cache/gate-docs.log; \
-	else tail -n 80 .cache/gate-docs.log; fi; \
-	if [ $$steps -ne 0 ] || [ $$site -ne 0 ]; then echo "gate:full: falhou"; exit 1; fi; \
+	else tail -n 80 .cache/gate-docs.log; failed="$$failed test:docs"; fi; \
+	if [ -n "$$failed" ]; then echo "gate:full: falhou em:$$failed"; exit 1; fi; \
 	if [ -z "$$dirty0" ] && [ -z "$$(git status --porcelain)" ] && [ "$$tree0" = "$$(git rev-parse HEAD^{tree})" ]; then \
 	  echo "$$tree0" > .cache/gate-ok; echo "gate:full: selo gravado (.cache/gate-ok)"; \
 	else echo "gate:full: árvore suja ou mudou durante o gate; sem selo"; fi; \
