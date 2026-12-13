@@ -265,11 +265,12 @@ const followers = [
   {
     name: "List",
     path: "componentes/list/",
-    // Só a `List` em linhas (a grade e o `ListItem` solto ficam no `default`).
+    // Só a `List` em linhas (a grade e o `ListItem` solto ficam no `default`),
+    // na escala da célula da `DataTable` (`density.css`).
     selector: "[class*=density-list-row-padding-y] [data-slot=list-item]",
     inherit: "py-(--density-row-padding-y)",
     property: "paddingTop",
-    variable: "--density-{d}-row-padding-y",
+    variable: "--density-{d}-cell-padding-y",
   },
 ] as const;
 
@@ -286,9 +287,7 @@ for (const piece of followers) {
     );
     // A medida da caixa arredonda a fração do pixel: compara em px, com folga.
     const px = (value: string) => Math.round(parseFloat(value) * 10) / 10;
-    // Sem atributo, o padrão de hoje: a `List` em linhas fica no `comfortable`.
-    const none = piece.name === "List" ? size.varComfortable : size.varDefault;
-    expect(px(size.none)).toBeCloseTo(px(none), 0);
+    expect(px(size.none)).toBeCloseTo(px(size.varDefault), 0);
     expect(px(size.compact)).toBeCloseTo(px(size.varCompact), 0);
     expect(px(size.comfortable)).toBeCloseTo(px(size.varComfortable), 0);
     expect(px(size.varCompact)).not.toBe(px(size.varComfortable));
