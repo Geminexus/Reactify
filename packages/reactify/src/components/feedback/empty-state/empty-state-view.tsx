@@ -43,6 +43,7 @@ export function EmptyStateView({ rootSlot, actionLook, ...allProps }: EmptyState
     description,
     action,
     frame: ownFrame,
+    layout = "block",
     headingLevel,
     className,
     classNames,
@@ -58,11 +59,64 @@ export function EmptyStateView({ rootSlot, actionLook, ...allProps }: EmptyState
     variant: actionLook?.variant ?? "flat",
     color: action?.destructive ? "destructive" : (actionLook?.color ?? "primary"),
   } as const;
+  if (layout === "inline") {
+    // Uma linha apagada: o título e a descrição em sequência, a ação como
+    // link de texto; sem quadro, sem destaque e sem título de navegação.
+    return (
+      <div
+        {...native}
+        data-slot={rootSlot}
+        data-layout="inline"
+        className={cn(
+          "motion-fade-in flex flex-wrap items-center gap-x-2 gap-y-1 py-2 text-ui text-muted-foreground",
+          className,
+        )}
+      >
+        {icon != null && (
+          <IconSlot
+            slot="empty-state-icon"
+            className={cn("shrink-0 [&_svg:not([class*='size-'])]:size-4", classNames?.icon)}
+          >
+            {icon}
+          </IconSlot>
+        )}
+        <p className="min-w-0 text-pretty">
+          {title != null && (
+            <span data-slot="empty-state-title" className={classNames?.title}>
+              {title}
+            </span>
+          )}
+          {title != null && description != null && " "}
+          {description != null && (
+            <span data-slot="empty-state-description" className={classNames?.description}>
+              {description}
+            </span>
+          )}
+        </p>
+        {(showAction || children != null) && (
+          <span data-slot="empty-state-content" className={cn("contents", classNames?.content)}>
+            {showAction && (
+              <ActionButton
+                action={action}
+                variant="text"
+                color={action?.destructive ? "destructive" : "primary"}
+                size="sm"
+                className={classNames?.action}
+                buttonProps={slotProps?.action}
+              />
+            )}
+            {children}
+          </span>
+        )}
+      </div>
+    );
+  }
   return (
     <div
       {...native}
       data-slot={rootSlot}
       data-frame={frame}
+      data-layout="block"
       className={cn(
         // Cresce e centraliza no pai flex em coluna, como o `Empty` do
         // primitivo. Contêiner não tem largura de conteúdo: num pai que

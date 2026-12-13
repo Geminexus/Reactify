@@ -15,6 +15,13 @@ export type EmptyAction = IdlessAction;
  */
 export type EmptyFrame = "none" | "solid" | "dashed";
 
+/**
+ * A forma do vazio. `block`: o quadro centralizado, com título em destaque.
+ * `inline`: uma linha discreta (texto apagado, sem quadro nem destaque),
+ * para a seção vazia dentro de uma tela (uma aba sem itens).
+ */
+export type EmptyLayout = "block" | "inline";
+
 /** As partes do EmptyState que aceitam classe em `classNames`. */
 export const emptyStateParts = ["icon", "title", "description", "action", "content"] as const;
 export type EmptyStatePart = (typeof emptyStateParts)[number];
@@ -26,6 +33,12 @@ export const emptyStateStates = [
     attr: "data-frame",
     values: ["none", "solid", "dashed"],
     when: "A moldura em vigor: a prop, o padrão ou a do contexto (sem moldura dentro de um `Card`).",
+  },
+  {
+    part: "root",
+    attr: "data-layout",
+    values: ["block", "inline"],
+    when: "A forma do vazio (`layout`).",
   },
 ] as const satisfies readonly StateAttribute<EmptyStatePart>[];
 
@@ -49,6 +62,16 @@ export interface EmptyStateProps
   description?: ReactNode;
   /** A ação que resolve (uma `ActionConfig` sem `id`): botão, ou link com `href`. */
   action?: EmptyAction;
+  /**
+   * A forma (`EmptyLayout`): `block` (padrão), o quadro centralizado; `inline`,
+   * uma linha apagada no lugar da lista, com o título e a descrição em
+   * sequência, o ícone pequeno antes e a ação como link de texto. No
+   * `inline`, a moldura e o `headingLevel` não valem.
+   *
+   * @example
+   * <EmptyState layout="inline" title="Nenhuma música neste álbum." />
+   */
+  layout?: EmptyLayout | undefined;
   /**
    * Moldura (`EmptyFrame`). Padrão: `none` dentro de um `Card` (quadro dentro
    * de quadro não), `solid` fora; `dashed` só quando pedida (área de soltar).

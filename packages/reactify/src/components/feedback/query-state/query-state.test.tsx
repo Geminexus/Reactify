@@ -811,3 +811,20 @@ describe("QueryState fix 2", () => {
     expect(container.querySelectorAll("#vazio-pedidos")).toHaveLength(1);
   });
 });
+
+describe("QueryState vazio inline", () => {
+  it("empty com layout inline desenha a linha apagada", () => {
+    render(
+      <QueryState
+        query={{ status: "success", data: [] as string[] }}
+        empty={{ title: "Nenhum pedido.", layout: "inline" }}
+      >
+        {() => null}
+      </QueryState>,
+    );
+    expect(screen.getByText("Nenhum pedido.").closest("[data-slot=query-state]")).toHaveAttribute(
+      "data-layout",
+      "inline",
+    );
+  });
+});

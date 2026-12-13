@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { fn } from "storybook/test";
+import { expect, fn } from "storybook/test";
 import { FileTextIcon, InboxIcon, PackageIcon, PlusIcon, UploadIcon } from "lucide-react";
 
 import { EmptyState } from "@geminexus/reactify/components/feedback/empty-state/empty-state";
@@ -17,6 +17,12 @@ const meta = preview.meta({
     action: { label: "Novo pedido", icon: <PlusIcon aria-hidden />, onSelect: fn() },
   },
   argTypes: {
+    layout: {
+      control: "inline-radio",
+      options: ["block", "inline"],
+      description: "O quadro centralizado ou uma linha apagada.",
+      table: { defaultValue: { summary: "block" } },
+    },
     icon: { control: false, description: "Ícone ou ilustração acima do título. Decorativo." },
     title: { control: "text", description: "O que falta. Aceita nó." },
     description: {
@@ -64,6 +70,45 @@ function Cell({ label, children }: { label: string; children: ReactNode }) {
     </section>
   );
 }
+
+export const EmLinha = meta.story({
+  name: "Em linha",
+  render: () => (
+    <div className="flex max-w-md flex-col gap-2">
+      <h3 className="text-title">Entregas da semana</h3>
+      <EmptyState layout="inline" title="Nenhuma entrega agendada." />
+      <h3 className="text-title">Pedidos parados</h3>
+      <QueryState
+        query={{ status: "success", data: [] as string[] }}
+        empty={{
+          layout: "inline",
+          title: "Nada parado.",
+          action: { label: "Ver todos", href: "/pedidos" },
+        }}
+      >
+        {() => null}
+      </QueryState>
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'layout="inline" é uma linha apagada no lugar da lista: sem quadro, sem título em destaque; o empty de QueryState, List e DataTable também aceita.',
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    const line = canvas
+      .getByText("Nenhuma entrega agendada.")
+      .closest("[data-slot=empty-state]") as HTMLElement;
+    const style = getComputedStyle(line);
+    // Uma linha só, sem moldura: não vira um quadro.
+    await expect(line.getBoundingClientRect().height).toBeLessThan(48);
+    await expect(style.borderTopWidth).toBe("0px");
+    await expect(canvas.getByRole("link", { name: "Ver todos" })).toBeInTheDocument();
+  },
+});
 
 export const Molduras = meta.story({
   parameters: {

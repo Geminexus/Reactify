@@ -126,3 +126,32 @@ describe("EmptyState fix 2", () => {
     expect(root.querySelector("[data-slot=empty-state-body]")).toHaveClass("flex-1");
   });
 });
+
+describe("EmptyState inline", () => {
+  it("layout inline é uma linha de texto, sem título de navegação nem moldura", () => {
+    render(
+      <EmptyState
+        layout="inline"
+        headingLevel={2}
+        title="Nenhuma música neste álbum."
+        description="Volte mais tarde."
+      />,
+    );
+    const root = screen.getByText("Nenhuma música neste álbum.").closest("[data-slot=empty-state]");
+    expect(root).toHaveAttribute("data-layout", "inline");
+    expect(root).not.toHaveAttribute("data-frame");
+    expect(screen.queryByRole("heading")).not.toBeInTheDocument();
+    expect(root).toHaveTextContent("Nenhuma música neste álbum. Volte mais tarde.");
+  });
+
+  it("a ação do inline continua clicável", () => {
+    render(
+      <EmptyState
+        layout="inline"
+        title="Nenhum favorito."
+        action={{ label: "Explorar", href: "/explorar" }}
+      />,
+    );
+    expect(screen.getByRole("link", { name: "Explorar" })).toHaveAttribute("href", "/explorar");
+  });
+});

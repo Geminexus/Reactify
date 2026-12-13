@@ -43,7 +43,7 @@ export function ActionButton({
   itemProps,
 }: {
   action: ActionConfig | IdlessAction;
-  variant: "flat" | "outlined";
+  variant: "flat" | "outlined" | "text";
   color: "primary" | "neutral" | "destructive";
   rounded?: KitRounded;
   size?: "sm" | "md" | "lg";

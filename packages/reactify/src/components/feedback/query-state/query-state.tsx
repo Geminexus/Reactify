@@ -42,7 +42,15 @@ export type { EmptyAction, EmptyFrame } from "../empty-state/empty-state";
  * O que um estado vazio mostra: o que falta, por quê, e a ação que resolve.
  * São as props de conteúdo do `EmptyState`: `title` e `description` aceitam nó.
  */
-export type EmptyConfig = Pick<EmptyStateProps, "icon" | "title" | "description" | "action">;
+/**
+ * O vazio de uma busca (`QueryState`, `List`, `DataTable`): o que falta, por
+ * quê, a ação e a forma (`layout: "inline"` para uma linha apagada no lugar
+ * do quadro).
+ */
+export type EmptyConfig = Pick<
+  EmptyStateProps,
+  "icon" | "title" | "description" | "action" | "layout"
+>;
 
 /**
  * O que o erro mostra, por cima do padrão do tipo da falha (`ErrorKind`). Cada
@@ -207,6 +215,12 @@ export const queryStateStates = [
     attr: "data-frame",
     values: ["none", "solid", "dashed"],
     when: "A moldura em vigor do quadro do vazio e do erro (ver `EmptyState.frame`). Não sai no erro com o dado antigo em tela (o aviso não é quadro) nem no invólucro do estado desenhado por slot.",
+  },
+  {
+    part: "state",
+    attr: "data-layout",
+    values: ["block", "inline"],
+    when: "A forma do vazio e do erro (`EmptyConfig.layout`; ver `EmptyState.layout`).",
   },
 ] as const satisfies readonly StateAttribute<QueryStatePart>[];
 
