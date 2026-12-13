@@ -224,6 +224,7 @@ const valueKeys: ValueKeys = {
     gap: false,
     itemWidth: false,
   },
+  ScrollIndex: { layout: false, hideDelay: false, dragDelay: false },
   SearchField: { debounce: false },
   SelectField: { maxLabels: false },
   Skeleton: { density: true, cardBelow: false },

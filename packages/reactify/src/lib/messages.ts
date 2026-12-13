@@ -27,6 +27,7 @@ export const defaultMessages: KitMessages = {
   loadingMore: "Carregando mais itens…",
   loadMoreFailed: "Não foi possível carregar mais itens.",
   listEnd: "Não há mais itens.",
+  scrollIndex: "Índice",
   noAccessTitle: "Sem acesso",
   noAccessDescription:
     "Você não tem permissão para ver isto. Peça acesso a quem administra o espaço.",

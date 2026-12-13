@@ -40,6 +40,8 @@ export interface KitMessages {
   loadMoreFailed: string;
   /** Rolagem infinita da `List`: o fim, sem mais itens (`endLabel`). */
   listEnd: string;
+  /** Nome acessível da faixa do `ScrollIndex`. */
+  scrollIndex: string;
 
   // Ações comuns.
   cancel: string;

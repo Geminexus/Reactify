@@ -22,6 +22,7 @@ import type { TruncatedTextProps } from "../components/content/truncated-text/tr
 import type { DataTableProps } from "../components/data/data-table/data-table";
 import type { ListProps } from "../components/data/list/list";
 import type { ListItemProps } from "../components/data/list/list-item";
+import type { ScrollIndexProps } from "../components/data/scroll-index/scroll-index";
 import type { DescriptionListProps } from "../components/data/description-list/description-list";
 import type { MetricProps } from "../components/data/metric/metric";
 import type { TableFiltersProps } from "../components/data/table-filters";
@@ -438,6 +439,10 @@ export interface KitComponentDefaults {
     | "className"
     | "classNames"
     | "slots"
+  >;
+  ScrollIndex: PickDefaults<
+    ScrollIndexProps,
+    "layout" | "hideDelay" | "dragDelay" | "className" | "classNames" | "slots"
   >;
   /**
    * A busca: a pausa do `onQueryChange` (`debounce`, padrão o `Timing.debounce`, 300 ms), as

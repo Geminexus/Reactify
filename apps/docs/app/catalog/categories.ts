@@ -35,6 +35,7 @@ export const componentCategories: Readonly<Record<string, ComponentGroupId>> = {
   Popover: "contencao",
   Tooltip: "contencao",
   List: "contencao",
+  ScrollIndex: "contencao",
   ListItem: "contencao",
   ListItemActions: "contencao",
   ListItemCover: "contencao",
