@@ -12,7 +12,7 @@ export default function RecentSearches() {
   const empty = text.trim() === "";
   // Vazio: as buscas recentes, num grupo; com texto, os nomes do catálogo.
   const items: (SearchItem | string)[] = empty
-    ? recent.map((term) => ({ id: term, label: term, group: "Buscas recentes" }))
+    ? recent.map((term) => ({ id: term, label: term, group: "Buscas recentes", removable: true }))
     : searchCatalog(text).map((hit) => hit.name);
 
   return (
@@ -25,6 +25,9 @@ export default function RecentSearches() {
       value={text}
       onChange={(next) => setText(next ?? "")}
       items={items}
+      onItemRemove={(item) =>
+        typeof item !== "string" && setRecent((list) => list.filter((t) => t !== item.id))
+      }
       onSubmit={(term) =>
         setRecent((list) => [term, ...list.filter((t) => t !== term)].slice(0, 5))
       }

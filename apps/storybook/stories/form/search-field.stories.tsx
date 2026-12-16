@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
-import { fn } from "storybook/test";
+import { expect, fn, waitFor } from "storybook/test";
 import { Coffee, CookingPot, Lamp, Sprout, UtensilsCrossed } from "lucide-react";
 
 import { Avatar } from "@geminexus/reactify/components/content/avatar/avatar";
 import { Button } from "@geminexus/reactify/components/actions/button/button";
 import { SearchField } from "@geminexus/reactify/components/form/fields/search-field";
+import { AppBar } from "@geminexus/reactify/components/shell/app-bar/app-bar";
+import { AppShell } from "@geminexus/reactify/components/shell/app-shell/app-shell";
 import type { SearchItem } from "@geminexus/reactify/components/form/field-types";
 import preview from "../../.storybook/preview";
 
@@ -190,8 +192,16 @@ function RecentSearchDemo(props: { variant?: "outlined" | "filled" | "underlined
       onChange={(next) => setText(next ?? "")}
       items={
         empty
-          ? recent.map((term) => ({ id: term, label: term, group: "Buscas recentes" }))
+          ? recent.map((term) => ({
+              id: term,
+              label: term,
+              group: "Buscas recentes",
+              removable: true,
+            }))
           : matches
+      }
+      onItemRemove={(item) =>
+        typeof item !== "string" && setRecent((list) => list.filter((t) => t !== item.id))
       }
       onSubmit={(term) =>
         setRecent((list) => [term, ...list.filter((t) => t !== term)].slice(0, 5))
@@ -255,6 +265,57 @@ export const Sublinhado = meta.story({
       description: {
         story:
           '`variant="underlined"`: só o fio de baixo, que acende no foco; o rótulo fica para o leitor de tela (`classNames.label: "sr-only"`).',
+      },
+    },
+  },
+});
+
+export const FundoSobreOConteudo = meta.story({
+  name: "Fundo sobre o conteúdo",
+  decorators: [],
+  render: () => (
+    <AppShell
+      appBar={
+        <AppBar>
+          <SearchField
+            label="Buscar no catálogo"
+            classNames={{ label: "sr-only" }}
+            items={catalog}
+            backdrop="content"
+          />
+        </AppBar>
+      }
+    >
+      <div className="sticky top-0 z-20 bg-background p-6" data-testid="faixa">
+        Filtros
+      </div>
+      <div className="p-6">
+        <h1 className="text-heading">Produtos</h1>
+        <p className="text-body">Com o painel aberto, só esta região fica desfocada.</p>
+      </div>
+    </AppShell>
+  ),
+  // A faixa presa do conteúdo também fica sob o fundo; o Esc fecha antes do a11y.
+  play: async ({ canvas, userEvent }) => {
+    const strip = canvas.getByTestId("faixa");
+    const box = strip.getBoundingClientRect();
+    await userEvent.click(canvas.getByRole("combobox"));
+    // Do topo para baixo, no meio da faixa (o painel pode estar por cima dos dois).
+    await waitFor(() => {
+      const layers = document.elementsFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      const backdrop = layers.findIndex((el) => el.matches("[data-slot=search-field-backdrop]"));
+      expect(backdrop).toBeGreaterThanOrEqual(0);
+      expect(layers.indexOf(strip)).toBeGreaterThan(backdrop);
+    });
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(canvas.queryByRole("listbox")).not.toBeInTheDocument());
+  },
+  parameters: {
+    layout: "fullscreen",
+    docs: {
+      description: {
+        story:
+          '`backdrop="content"`: toque no campo da `AppBar`: o painel aberto desfoca só o conteúdo do `AppShell`.',
       },
     },
   },

@@ -35,6 +35,7 @@ export interface SearchEntry {
   href?: string;
   group?: OptionGroup;
   disabled?: boolean | string;
+  removable?: boolean;
 }
 
 /** Um grupo de sugestões (o formato de grupo do Base UI: `items`). */
@@ -57,6 +58,7 @@ export function toSearchEntry(item: SearchItem | string, where: string): SearchE
     href: item.href,
     group: item.group,
     disabled: item.disabled,
+    removable: item.removable,
   };
 }
 
@@ -110,8 +112,49 @@ interface OptionShared {
   className?: string;
   /** A parte `media`: a casa de 32px da mídia do item padrão. */
   mediaClassName?: string;
+  /** A parte `remove`: o X da sugestão que se tira. */
+  removeClassName?: string;
   onChoose: (entry: SearchEntry) => void;
   onFollowLink: () => void;
+  /** Tira a sugestão (`removable`); sem ele, nenhuma tem o X. */
+  onRemove?: (entry: SearchEntry) => void;
+}
+
+/**
+ * O X de uma sugestão, só para o ponteiro e o toque: o conteúdo de um `option`
+ * não tem controles próprios para o leitor de tela, e o teclado usa o Delete
+ * (`aria-keyshortcuts` na opção). O clique nele não escolhe a sugestão, e o
+ * apertar não tira o foco do campo.
+ */
+function RemoveOption({
+  onRemove,
+  text,
+  className,
+}: {
+  onRemove: () => void;
+  text: string;
+  className?: string;
+}) {
+  const { messages, icons } = useKit();
+  return (
+    <span
+      aria-hidden
+      data-slot="search-field-remove"
+      title={messages.removeItem(text)}
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        onRemove();
+      }}
+      className={cn(
+        "ms-1 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-foreground/10 hover:text-foreground md:size-8 [&>svg]:size-4",
+        className,
+      )}
+    >
+      {icons.clear}
+    </span>
+  );
 }
 
 /** Uma sugestão: o papel e o teclado são do Base UI; o desenho, do `renderItem` ou do kit. */
@@ -123,8 +166,10 @@ function SearchOption({
   listItem,
   className,
   mediaClassName,
+  removeClassName,
   onChoose,
   onFollowLink,
+  onRemove,
 }: OptionShared & { entry: SearchEntry }) {
   const { linkRenderer: renderLink } = useKit();
   const supportId = useId();
@@ -132,7 +177,9 @@ function SearchOption({
   const href = disabled ? undefined : entry.href;
   // O motivo do `disabled` toma o lugar da descrição e é lido junto do item.
   const support = typeof entry.disabled === "string" ? entry.disabled : entry.description;
+  const remove = entry.removable && onRemove ? () => onRemove(entry) : undefined;
   const kit = {
+    "aria-keyshortcuts": remove && "Delete",
     "aria-label": entry.text || undefined,
     "aria-describedby": support === undefined ? undefined : supportId,
     onClick: (event: BaseUIEvent<MouseEvent<HTMLElement>>) => {
@@ -202,6 +249,9 @@ function SearchOption({
                 {support}
               </span>
             )}
+            {remove && (
+              <RemoveOption onRemove={remove} text={entry.text} className={removeClassName} />
+            )}
           </>
         );
         // O link do app recebe o papel `option` e o teclado do Base UI.
@@ -233,7 +283,7 @@ export function SearchOptionList({
   /** Id do rótulo do campo, que dá nome à lista; sem rótulo, `label`. */
   labelledBy?: string;
   label?: string;
-  classNames?: ClassNames<"group" | "media">;
+  classNames?: ClassNames<"group" | "media" | "remove">;
 }) {
   const renderOption = (entry: SearchEntry) => (
     <SearchOption
@@ -241,6 +291,7 @@ export function SearchOptionList({
       entry={entry}
       listItem={listItem ?? {}}
       mediaClassName={classNames?.media}
+      removeClassName={classNames?.remove}
       {...shared}
     />
   );

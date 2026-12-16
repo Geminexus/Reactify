@@ -230,6 +230,10 @@ export function useAnnounceCount(active: boolean, count: number, query: string) 
     announced.current = query;
     announce(messages.suggestionCount(formatCount(count), count));
   }, [active, count, query, announce, messages, formatCount]);
+  // Tirar uma sugestão muda a contagem sem busca nova: quem a tira a anuncia.
+  const announceCount = (left: number) =>
+    announce(messages.suggestionCount(formatCount(left), left));
+  return { announceCount };
 }
 
 /**
@@ -248,6 +252,7 @@ export function searchCommit({
   closePanel,
   cancelPending,
   canPick,
+  removeHighlighted,
 }: {
   config: SearchFieldConfig;
   /** Preenche o campo e manda o `query` na hora. */
@@ -260,6 +265,8 @@ export function searchCommit({
   cancelPending: () => void;
   /** Há sugestão destacada no painel aberto: o Enter é dela. */
   canPick: () => boolean;
+  /** Tira a sugestão destacada; `false` se não há ou se ela não sai. */
+  removeHighlighted: () => boolean;
 }) {
   const choose = (entry: SearchEntry) => {
     close();
@@ -286,6 +293,12 @@ export function searchCommit({
   };
 
   const onKeyDown = (event: BaseUIEvent<KeyboardEvent<HTMLInputElement>>) => {
+    // Delete sem nada a apagar à direita do cursor: a destacada sai da lista.
+    const { selectionStart, value } = event.currentTarget;
+    if (event.key === "Delete" && selectionStart === value.length && removeHighlighted()) {
+      event.preventDefault();
+      return;
+    }
     if (event.key !== "Enter" || event.nativeEvent.isComposing || event.keyCode === 229) return;
     // Com uma sugestão destacada, o Enter a escolhe (o Base UI clica nela).
     if (canPick()) return;
@@ -345,7 +358,8 @@ export function popupContent({
   const contentControls = contentControlsOf(controls, onReturnFocus);
   const header = resolveContent(config.popupHeader, contentControls);
   const footer = resolveContent(config.popupFooter, contentControls);
-  const emptyText = emptyMessage(messages, !!config.loading, text, canSubmit);
-  const showing = count > 0 || emptyText !== undefined || hasContent(header) || hasContent(footer);
+  const invite = emptyMessage(messages, !!config.loading, text, canSubmit);
+  const emptyText = config.loading ? invite : (config.emptyText ?? invite);
+  const showing = count > 0 || hasContent(emptyText) || hasContent(header) || hasContent(footer);
   return { header, footer, emptyText, hasContent: showing };
 }

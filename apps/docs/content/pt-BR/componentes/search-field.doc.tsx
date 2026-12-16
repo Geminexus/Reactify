@@ -79,7 +79,7 @@ export default defineComponentDoc({
     props: [
       {
         title: "Sugestões do servidor",
-        text: "O app busca as sugestões: `onQueryChange` sai depois da pausa na digitação (`debounce`, padrão do `KitDefaults.SearchField`), `loading` liga o traço e o “Buscando…”, e `items` traz o resultado. Com `render`, o registro da API vira a sugestão (rótulo, descrição, `media`, `href` e `group`); o termo sai destacado no rótulo. Enter sem sugestão destacada chama `onSubmit` com o texto. A sugestão com `href` é o link e fecha o painel; sem `href`, vai ao `onSelect(item)`; sem `onSelect`, preenche o campo e vai ao `onSubmit`. O texto digitado nunca é reescrito ao fechar o painel.",
+        text: "O app busca as sugestões: `onQueryChange` sai depois da pausa na digitação (`debounce`, padrão do `KitDefaults.SearchField`), `loading` liga o traço e o “Buscando…”, e `items` traz o resultado. Com `render`, o registro da API vira a sugestão (rótulo, descrição, `media`, `href` e `group`); o termo sai destacado no rótulo. Enter sem sugestão destacada chama `onSubmit` com o texto. A sugestão com `href` é o link e fecha o painel; sem `href`, vai ao `onSelect(item)`; sem `onSelect`, preenche o campo e vai ao `onSubmit`. O texto digitado nunca é reescrito ao fechar o painel. `emptyText` troca o texto do painel sem sugestões: use-o também quando a busca delas falha.",
         example: exampleRef("search-field-sugestoes", {
           "sugestoes.tsx": sugestoes,
           "catalogo.ts": catalogo,
@@ -94,7 +94,7 @@ export default defineComponentDoc({
       },
       {
         title: "Cabeçalho e rodapé do painel",
-        text: '`popupHeader` e `popupFooter` ficam fixos em volta da lista e entram no Tab depois do campo. Em função, recebem `{ value, close, clear, focusInput }` para agir no campo. Aqui, com o campo vazio, as buscas recentes e o “Limpar histórico”, no sublinhado (`variant="underlined"`) com o rótulo só para o leitor de tela.',
+        text: '`popupHeader` e `popupFooter` ficam fixos em volta da lista e entram no Tab depois do campo. Em função, recebem `{ value, close, clear, focusInput }` para agir no campo. A sugestão com `removable` ganha um X, e a tecla Delete tira a destacada: as duas chamam `onItemRemove(item)`, e o app a tira de `items`. Aqui, com o campo vazio, as buscas recentes e o “Limpar histórico”, no sublinhado (`variant="underlined"`) com o rótulo só para o leitor de tela.',
         example: exampleRef("search-field-recentes", {
           "recentes.tsx": recentes,
           "catalogo.ts": catalogo,
@@ -110,6 +110,11 @@ export default defineComponentDoc({
         keys: ["Enter"],
         action: "Sem sugestão destacada, busca o texto; com uma destacada, a escolhe.",
       },
+      {
+        keys: ["Delete"],
+        action:
+          "Com uma sugestão `removable` destacada e o cursor no fim do texto, tira a sugestão da lista.",
+      },
       { keys: ["Esc"], action: "Fecha o painel; com ele fechado, apaga o texto." },
       {
         keys: ["Tab"],
@@ -122,6 +127,8 @@ export default defineComponentDoc({
       "A sugestão desabilitada com texto em `disabled` lê o motivo como descrição.",
       "A contagem de sugestões é anunciada depois da pausa na digitação; o “Buscando…” e o vazio ficam numa região de status do painel.",
       'As sugestões têm 44px de altura mínima abaixo de `md` e 32px a partir dele; com `density="comfortable"` no campo, ficam mais altas.',
+      "O X da sugestão `removable` é para o ponteiro e o toque; o leitor de tela recebe o atalho Delete na opção, e a nova contagem é anunciada. Num aparelho só de toque, com leitor de tela, dê também um “Limpar” no `popupHeader`.",
+      '`backdrop="content"` desfoca só o conteúdo do `AppShell` em volta, com o campo na `AppBar`; o toque no fundo fecha o painel sem acionar o que está por baixo.',
       "`onOpenChange` relata o pedido de abrir ou fechar; o aberto de fato sai em `data-open` na moldura (o painel sem nada a mostrar fica fechado).",
     ],
   },
