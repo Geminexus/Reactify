@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { FormBuilder } from "../form-builder";
 import type { SearchItem } from "../field-types";
+import { AppShell } from "../../shell/app-shell/app-shell";
 import { SearchField } from "./search-field";
 
 const products: SearchItem[] = [
@@ -465,5 +466,112 @@ describe("SearchField: espera padrão", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe("SearchField: o painel sem sugestões", () => {
+  it("emptyText toma o lugar do convite ao Enter, e o painel abre só com ele", async () => {
+    const user = userEvent.setup();
+    render(
+      <SearchField
+        label="Buscar"
+        items={[]}
+        emptyText="As sugestões não carregaram"
+        onSubmit={() => {}}
+      />,
+    );
+    await user.type(screen.getByRole("combobox", { name: "Buscar" }), "ca");
+
+    expect(await screen.findByText("As sugestões não carregaram")).toBeVisible();
+    expect(screen.queryByText(/Nenhuma sugestão/)).not.toBeInTheDocument();
+  });
+});
+
+describe("SearchField: tirar uma sugestão", () => {
+  const recents: SearchItem[] = [
+    { id: "r1", label: "caneca", removable: true },
+    { id: "r2", label: "vaso", removable: true },
+    { id: "r3", label: "fixa" },
+  ];
+
+  it("o botão da linha tira o item, sem escolhê-lo nem fechar o painel", async () => {
+    const user = userEvent.setup();
+    const onItemRemove = vi.fn();
+    const onSelect = vi.fn();
+    render(
+      <SearchField
+        label="Buscar"
+        items={recents}
+        onItemRemove={onItemRemove}
+        onSelect={onSelect}
+      />,
+    );
+    const input = screen.getByRole("combobox", { name: "Buscar" });
+    await user.click(input);
+    const option = await screen.findByRole("option", { name: "caneca" });
+    await user.click(within(option).getByTitle("Remover caneca"));
+
+    expect(onItemRemove).toHaveBeenCalledExactlyOnceWith(recents[0]);
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(screen.getByRole("listbox")).toBeVisible();
+    expect(input).toHaveFocus();
+    expect(
+      within(screen.getByRole("option", { name: "fixa" })).queryByTitle("Remover fixa"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("Delete tira a destacada só quando não há o que apagar à direita do cursor", async () => {
+    const user = userEvent.setup();
+    const onItemRemove = vi.fn();
+    render(
+      <SearchField label="Buscar" items={recents} onItemRemove={onItemRemove} defaultValue="ab" />,
+    );
+    const input = screen.getByRole<HTMLInputElement>("combobox", { name: "Buscar" });
+    await user.click(input);
+    await screen.findByRole("listbox");
+    await user.keyboard("{ArrowDown}");
+    input.setSelectionRange(0, 0);
+    fireEvent.keyDown(input, { key: "Delete" });
+    expect(onItemRemove).not.toHaveBeenCalled();
+
+    input.setSelectionRange(2, 2);
+    fireEvent.keyDown(input, { key: "Delete" });
+    expect(onItemRemove).toHaveBeenCalledExactlyOnceWith(recents[0]);
+  });
+});
+
+describe("SearchField: fundo sobre o conteúdo", () => {
+  const backdrop = () => document.querySelector('[data-slot="search-field-backdrop"]');
+
+  it("cobre só o conteúdo do AppShell enquanto o painel está aberto", async () => {
+    const user = userEvent.setup();
+    render(
+      <AppShell appBar={<SearchField label="Buscar" items={products} backdrop="content" />}>
+        <p>Página</p>
+      </AppShell>,
+    );
+    expect(backdrop()).not.toHaveAttribute("data-open");
+    await user.click(screen.getByRole("combobox", { name: "Buscar" }));
+    await screen.findByRole("listbox");
+
+    expect(backdrop()).toHaveAttribute("data-open");
+    expect(screen.getByRole("main", { hidden: true })).not.toContainElement(
+      backdrop() as HTMLElement,
+    );
+
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(backdrop()).not.toHaveAttribute("data-open"));
+  });
+
+  it("não desenha nada fora da casca nem com o campo dentro do conteúdo", () => {
+    render(
+      <>
+        <SearchField label="Solto" backdrop="content" />
+        <AppShell>
+          <SearchField label="Na página" backdrop="content" />
+        </AppShell>
+      </>,
+    );
+    expect(backdrop()).not.toBeInTheDocument();
   });
 });

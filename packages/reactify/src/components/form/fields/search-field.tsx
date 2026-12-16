@@ -17,6 +17,7 @@ import type {
 } from "../field-types";
 import { useConventionalField, type ConventionalProps } from "./conventional";
 import { FieldBox, fieldBoxStyle, FieldFrame, labelId, useFieldClassNames } from "./field-frame";
+import { SearchBackdrop } from "./search-backdrop";
 import { groupEntries, SearchPopup, type SearchEntry } from "./search-options";
 import {
   hasLabel,
@@ -106,7 +107,18 @@ function useSearchModel({
   });
   // O pedido de abrir vale só com algo a mostrar.
   const open = panel.requested && hasContent && !blocked;
-  useAnnounceCount(open && !loading && query !== "", visible.length, query);
+  const { announceCount } = useAnnounceCount(
+    open && !loading && query !== "",
+    visible.length,
+    query,
+  );
+  const { onItemRemove } = config;
+  const remove =
+    onItemRemove &&
+    ((entry: SearchEntry) => {
+      onItemRemove(entry.item);
+      announceCount(visible.length - 1);
+    });
 
   const { choose, onKeyDown } = searchCommit({
     config,
@@ -118,6 +130,12 @@ function useSearchModel({
     closePanel: () => panel.request(false),
     cancelPending,
     canPick: () => open && highlighted.current !== undefined,
+    removeHighlighted: () => {
+      const entry = highlighted.current;
+      if (!open || !remove || !entry?.removable) return false;
+      remove(entry);
+      return true;
+    },
   });
 
   return {
@@ -139,6 +157,7 @@ function useSearchModel({
     emptyText,
     open,
     choose,
+    remove,
     onKeyDown,
   };
 }
@@ -159,7 +178,8 @@ function useSearchModel({
  *
  * Partes: as da chave `Field` e as próprias (`searchFieldParts`, chave
  * `SearchField`): `popup`, `popupHeader`, `popupFooter`, `group` (o rótulo de
- * cada grupo), `option`, `media` (a casa da mídia) e `empty`. A altura mínima da
+ * cada grupo), `option`, `media` (a casa da mídia), `remove` (o X da sugestão
+ * que se tira), `empty` e `backdrop`. A altura mínima da
  * sugestão vem de `--density-option-height` e segue a densidade do `<html>`.
  *
  * Interno: usado pelo `FormBuilder` e pelo `SearchField`.
@@ -215,6 +235,7 @@ export function SearchFieldRenderer({
     emptyText,
     open,
     choose,
+    remove,
     onKeyDown,
   } = useSearchModel({
     config,
@@ -314,8 +335,12 @@ export function SearchFieldRenderer({
             listItem={defaults.slotProps?.listItem}
             onChoose={choose}
             onFollowLink={close}
+            onRemove={remove}
           />
         </AutocompletePrimitive.Root>
+        {config.backdrop === "content" && (
+          <SearchBackdrop open={open} inputRef={localInput} className={own?.backdrop} />
+        )}
       </FieldBox>
     </FieldFrame>
   );
@@ -330,6 +355,8 @@ type SearchItemsProps<T> = {
   renderItem?: (item: T, state: SearchItemState) => ReactNode;
   /** Atributos e eventos de cada sugestão. */
   itemProps?: (item: T) => SearchItemNativeProps;
+  /** Tirar uma sugestão com `removable` (o X da linha ou a tecla Delete); o app a tira de `items`. */
+  onItemRemove?: (item: T) => void;
   /** `false` (padrão): os itens como vieram. `true`: o kit filtra pelo texto, sem caixa nem acento. */
   filter?: boolean | ((item: T, query: string) => boolean);
 } & ([T] extends [SearchItem | string]
@@ -349,7 +376,14 @@ export type SearchFieldProps<T = SearchItem | string> = SearchFieldBaseProps & S
 /** As props do `SearchField` que não dependem do tipo do item. */
 export interface SearchFieldBaseProps extends Omit<
   ConventionalProps<SearchFieldConfig, string | null>,
-  "label" | "items" | "onSelect" | "renderItem" | "itemProps" | "filter" | "onSubmit"
+  | "label"
+  | "items"
+  | "onSelect"
+  | "renderItem"
+  | "itemProps"
+  | "onItemRemove"
+  | "filter"
+  | "onSubmit"
 > {
   /** Rótulo visível. Sem ele, o nome acessível é `messages.search` ("Buscar"). */
   label?: ReactNode;
@@ -389,6 +423,7 @@ export function SearchField<T = SearchItem | string>(props: SearchFieldProps<T>)
     onSelect,
     renderItem,
     itemProps,
+    onItemRemove,
     filter,
     onSubmit,
     open,
@@ -427,6 +462,7 @@ export function SearchField<T = SearchItem | string>(props: SearchFieldProps<T>)
         renderItem &&
         ((item: SearchItem | string, state: SearchItemState) => renderItem(back(item), state)),
       itemProps: itemProps && ((item: SearchItem | string) => itemProps(back(item))),
+      onItemRemove: onItemRemove && ((item: SearchItem | string) => onItemRemove(back(item))),
       filter:
         typeof filter === "function"
           ? (item: SearchItem | string, query: string) => filter(back(item), query)

@@ -10,6 +10,7 @@ const suggestions: SearchItem[] = [
     media: <span aria-hidden>☕</span>,
     group: "Produtos",
   },
+  { id: "p3", label: "Caneca lisa", group: "Produtos", removable: true },
   { id: "p2", label: "Prato fundo", disabled: "Sem estoque", group: "Produtos" },
   { id: "m1", label: "Cerâmica Sol", href: "/marcas/m1", group: "Marcas" },
 ];
@@ -34,6 +35,7 @@ describeFieldContract({
       items={suggestions}
       defaultOpen
       onSubmit={() => {}}
+      onItemRemove={() => {}}
       popupHeader="Sugestões"
       popupFooter={({ close }) => (
         <button type="button" onClick={close}>

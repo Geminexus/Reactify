@@ -5,6 +5,8 @@ import { Coffee, CookingPot, Lamp, Sprout, UtensilsCrossed } from "lucide-react"
 import { Avatar } from "@geminexus/reactify/components/content/avatar/avatar";
 import { Button } from "@geminexus/reactify/components/actions/button/button";
 import { SearchField } from "@geminexus/reactify/components/form/fields/search-field";
+import { AppBar } from "@geminexus/reactify/components/shell/app-bar/app-bar";
+import { AppShell } from "@geminexus/reactify/components/shell/app-shell/app-shell";
 import type { SearchItem } from "@geminexus/reactify/components/form/field-types";
 import preview from "../../.storybook/preview";
 
@@ -190,8 +192,16 @@ function RecentSearchDemo(props: { variant?: "outlined" | "filled" | "underlined
       onChange={(next) => setText(next ?? "")}
       items={
         empty
-          ? recent.map((term) => ({ id: term, label: term, group: "Buscas recentes" }))
+          ? recent.map((term) => ({
+              id: term,
+              label: term,
+              group: "Buscas recentes",
+              removable: true,
+            }))
           : matches
+      }
+      onItemRemove={(item) =>
+        typeof item !== "string" && setRecent((list) => list.filter((t) => t !== item.id))
       }
       onSubmit={(term) =>
         setRecent((list) => [term, ...list.filter((t) => t !== term)].slice(0, 5))
@@ -255,6 +265,40 @@ export const Sublinhado = meta.story({
       description: {
         story:
           '`variant="underlined"`: só o fio de baixo, que acende no foco; o rótulo fica para o leitor de tela (`classNames.label: "sr-only"`).',
+      },
+    },
+  },
+});
+
+export const FundoSobreOConteudo = meta.story({
+  name: "Fundo sobre o conteúdo",
+  decorators: [],
+  render: () => (
+    <AppShell
+      appBar={
+        <AppBar>
+          <SearchField
+            label="Buscar no catálogo"
+            classNames={{ label: "sr-only" }}
+            items={catalog}
+            backdrop="content"
+            defaultOpen
+          />
+        </AppBar>
+      }
+    >
+      <div className="p-6">
+        <h1 className="text-heading">Produtos</h1>
+        <p className="text-body">Com o painel aberto, só esta região fica desfocada.</p>
+      </div>
+    </AppShell>
+  ),
+  parameters: {
+    layout: "fullscreen",
+    docs: {
+      description: {
+        story:
+          '`backdrop="content"`: com o campo na `AppBar`, o painel aberto desfoca só o conteúdo do `AppShell`.',
       },
     },
   },

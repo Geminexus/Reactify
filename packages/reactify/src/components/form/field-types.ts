@@ -120,8 +120,9 @@ export const autocompleteFieldStates = [
 /**
  * Partes próprias do `search` (chave `SearchField`): o painel de sugestões
  * (`popup`), o cabeçalho e o rodapé dele (`popupHeader`, `popupFooter`), o
- * rótulo de cada grupo (`group`), cada sugestão (`option`) e o texto do
- * painel sem sugestões (`empty`).
+ * rótulo de cada grupo (`group`), cada sugestão (`option`), o botão que a tira
+ * (`remove`), o texto do painel sem sugestões (`empty`) e o fundo sobre o
+ * conteúdo da casca (`backdrop`).
  */
 export const searchFieldParts = [
   "popup",
@@ -130,7 +131,9 @@ export const searchFieldParts = [
   "group",
   "option",
   "media", // a casa de 32px da mídia do item padrão
+  "remove",
   "empty",
+  "backdrop",
 ] as const;
 export type SearchFieldPart = (typeof searchFieldParts)[number];
 
@@ -143,6 +146,7 @@ export const searchFieldStates = [
     when: "O painel está sem sugestões (o vazio, o “Buscando…” ou só o cabeçalho e o rodapé).",
   },
   { part: "option", attr: "data-disabled", when: "A sugestão não se escolhe (`disabled`)." },
+  { part: "backdrop", attr: "data-open", when: "O painel de sugestões está aberto." },
 ] as const satisfies readonly StateAttribute<FieldPart | SearchFieldPart>[];
 
 /** Partes próprias da `date` (chave `DateField`): o popover e o calendário dentro dele. */
@@ -481,6 +485,8 @@ export interface SearchItem {
   group?: string | FieldOptionGroup;
   /** Não se escolhe; texto é o motivo, mostrado e lido junto do item. */
   disabled?: boolean | string;
+  /** A pessoa pode tirar a sugestão da lista (uma busca recente): ver `onItemRemove`. */
+  removable?: boolean;
 }
 
 /** O que o `renderItem` do `search` recebe além do item. */
@@ -1090,6 +1096,26 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
         renderItem?: (item: SearchItem | string, state: SearchItemState) => ReactNode;
         /** Atributos e eventos de cada sugestão (`data-*`, `onPointerEnter`). */
         itemProps?: (item: SearchItem | string) => SearchItemNativeProps;
+        /**
+         * Tirar da lista uma sugestão com `removable`: o X no fim da linha ou a
+         * tecla Delete na destacada, com o cursor no fim do texto. O painel
+         * segue aberto e o foco, no campo; o app tira o item de `items`.
+         */
+        onItemRemove?: (item: SearchItem | string) => void;
+        /**
+         * O texto do painel sem sugestões (nada achado, a busca delas que
+         * falhou), no lugar do convite ao Enter. Com ele, o painel abre também
+         * sem `onSubmit`. O "Buscando…" do `loading` vence.
+         */
+        emptyText?: ReactNode;
+        /**
+         * O fundo com o painel aberto. `"content"` escurece e desfoca só o
+         * conteúdo do `AppShell` em volta (o `main`); as barras e as gavetas
+         * ficam nítidas, e o toque no fundo só fecha o painel. Vale com o campo
+         * fora do conteúdo (na `AppBar`); sem casca, não desenha nada. Padrão:
+         * `"none"`.
+         */
+        backdrop?: "content" | "none";
       })
   | (FieldBase<V, CheckboxFieldPart> &
       Partial<OptionsConfig> &
