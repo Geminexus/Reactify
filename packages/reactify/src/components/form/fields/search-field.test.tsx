@@ -563,6 +563,24 @@ describe("SearchField: fundo sobre o conteúdo", () => {
     await waitFor(() => expect(backdrop()).not.toHaveAttribute("data-open"));
   });
 
+  it("o toque no fundo fecha o painel e deixa o campo, mesmo com openOnFocus", async () => {
+    const user = userEvent.setup();
+    render(
+      <AppShell
+        appBar={<SearchField label="Buscar" items={products} backdrop="content" openOnFocus />}
+      >
+        <p>Página</p>
+      </AppShell>,
+    );
+    const input = screen.getByRole("combobox", { name: "Buscar" });
+    await user.click(input);
+    await screen.findByRole("listbox");
+    await user.click(backdrop() as HTMLElement);
+
+    await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
+    expect(input).not.toHaveFocus();
+  });
+
   it("não desenha nada fora da casca nem com o campo dentro do conteúdo", () => {
     render(
       <>

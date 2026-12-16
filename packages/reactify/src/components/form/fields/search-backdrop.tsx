@@ -39,6 +39,8 @@ export function SearchBackdrop({
       aria-hidden
       data-slot="search-field-backdrop"
       data-open={open ? "" : undefined}
+      // O clique sobe pelo React até a moldura do campo, que devolveria o foco a ele.
+      onClick={(event) => event.stopPropagation()}
       className={cn(
         "invisible z-10 bg-black/10 opacity-0 transition-[opacity,visibility] duration-(--duration-base) ease-enter [grid-area:main] supports-backdrop-filter:backdrop-blur-xs data-open:visible data-open:opacity-100",
         // O `main` do `inset` é um painel com respiro e raio próprios.

@@ -127,7 +127,7 @@ export default defineComponentDoc({
       "A sugestão desabilitada com texto em `disabled` lê o motivo como descrição.",
       "A contagem de sugestões é anunciada depois da pausa na digitação; o “Buscando…” e o vazio ficam numa região de status do painel.",
       'As sugestões têm 44px de altura mínima abaixo de `md` e 32px a partir dele; com `density="comfortable"` no campo, ficam mais altas.',
-      "O X da sugestão `removable` é para o ponteiro e o toque; o leitor de tela recebe o atalho Delete na opção, e a nova contagem é anunciada.",
+      "O X da sugestão `removable` é para o ponteiro e o toque; o leitor de tela recebe o atalho Delete na opção, e a nova contagem é anunciada. Num aparelho só de toque, com leitor de tela, dê também um “Limpar” no `popupHeader`.",
       '`backdrop="content"` desfoca só o conteúdo do `AppShell` em volta, com o campo na `AppBar`; o toque no fundo fecha o painel sem acionar o que está por baixo.',
       "`onOpenChange` relata o pedido de abrir ou fechar; o aberto de fato sai em `data-open` na moldura (o painel sem nada a mostrar fica fechado).",
     ],

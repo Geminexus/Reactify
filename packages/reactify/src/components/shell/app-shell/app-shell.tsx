@@ -596,7 +596,9 @@ export function AppShell(allProps: AppShellProps) {
                 // `absolute`). Sem isso, um texto de leitor de tela no fim da página
                 // escapa do `main` que rola e estica o documento, com uma segunda
                 // barra de rolagem que só leva a espaço vazio.
-                "relative",
+                // `isolate`: o que é preso ou fixo na página (`z-*`) compete só
+                // dentro dela, e o fundo do `SearchField` cobre tudo.
+                "relative isolate",
                 !documentScroll && "overflow-auto",
                 // A ida a `#conteudo` (link de pular) para abaixo da app bar presa;
                 // `0px` quando o `main` rola.

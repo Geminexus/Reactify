@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { fn } from "storybook/test";
+import { expect, fn, waitFor } from "storybook/test";
 import { Coffee, CookingPot, Lamp, Sprout, UtensilsCrossed } from "lucide-react";
 
 import { Avatar } from "@geminexus/reactify/components/content/avatar/avatar";
@@ -282,23 +282,40 @@ export const FundoSobreOConteudo = meta.story({
             classNames={{ label: "sr-only" }}
             items={catalog}
             backdrop="content"
-            defaultOpen
           />
         </AppBar>
       }
     >
+      <div className="sticky top-0 z-20 bg-background p-6" data-testid="faixa">
+        Filtros
+      </div>
       <div className="p-6">
         <h1 className="text-heading">Produtos</h1>
         <p className="text-body">Com o painel aberto, só esta região fica desfocada.</p>
       </div>
     </AppShell>
   ),
+  // A faixa presa do conteúdo também fica sob o fundo; o Esc fecha antes do a11y.
+  play: async ({ canvas, userEvent }) => {
+    const strip = canvas.getByTestId("faixa");
+    const box = strip.getBoundingClientRect();
+    await userEvent.click(canvas.getByRole("combobox"));
+    // Do topo para baixo, no meio da faixa (o painel pode estar por cima dos dois).
+    await waitFor(() => {
+      const layers = document.elementsFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      const backdrop = layers.findIndex((el) => el.matches("[data-slot=search-field-backdrop]"));
+      expect(backdrop).toBeGreaterThanOrEqual(0);
+      expect(layers.indexOf(strip)).toBeGreaterThan(backdrop);
+    });
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(canvas.queryByRole("listbox")).not.toBeInTheDocument());
+  },
   parameters: {
     layout: "fullscreen",
     docs: {
       description: {
         story:
-          '`backdrop="content"`: com o campo na `AppBar`, o painel aberto desfoca só o conteúdo do `AppShell`.',
+          '`backdrop="content"`: toque no campo da `AppBar`: o painel aberto desfoca só o conteúdo do `AppShell`.',
       },
     },
   },
