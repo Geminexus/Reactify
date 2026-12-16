@@ -9,10 +9,10 @@ import type { DialogPart } from "@geminexus/reactify";
 ```ts
 type DialogPart =
   | "title"
+  | "backdrop"
   | "body"
   | "footer"
   | "header"
-  | "backdrop"
   | "background"
   | "description"
   | "close"

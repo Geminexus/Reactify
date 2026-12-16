@@ -31,6 +31,8 @@ interface SearchItem {
   group?: string | FieldOptionGroup;
   /** Não se escolhe; texto é o motivo, mostrado e lido junto do item. */
   disabled?: boolean | string;
+  /** A pessoa pode tirar a sugestão da lista (uma busca recente): ver `onItemRemove`. */
+  removable?: boolean;
 }
 ```
 

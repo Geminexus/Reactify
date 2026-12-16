@@ -23,7 +23,8 @@ import { SearchField } from "@geminexus/reactify";
 | `className` | `string` | — | Classes da raiz do campo. |
 | `popupHeader` | `FieldPopupContent` | — | Fixo no topo do painel, acima da lista (que rola): um título, uma ação ("Limpar recentes"). Com Tab, o foco vai do campo às ações dele; Esc ou Shift+Tab voltam ao campo. |
 | `popupFooter` | `FieldPopupContent` | — | Fixo no pé do painel, abaixo da lista. Mesmo teclado do `popupHeader`. |
-| `classNames` | `Partial<Record<"prefix" \| "popup" \| "option" \| "group" \| "popupHeader" \| "popupFooter" \| "empty" \| "media" \| "control" \| "counter" \| "label" \| "hint" \| "box" \| "suffix" \| "error", string>>` | — | Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões) e as próprias do tipo (`selectFieldParts` e afins, com a chave do campo). Somam às do kit e às dos padrões; no conflito, vence a da config. |
+| `backdrop` | `"content" \| "none"` | `"none"` | O fundo com o painel aberto. `"content"` escurece e desfoca só o conteúdo do `AppShell` em volta (o `main`); as barras e as gavetas ficam nítidas, e o toque no fundo só fecha o painel. Vale com o campo fora do conteúdo (na `AppBar`); sem casca, não desenha nada. Padrão: `"none"`. |
+| `classNames` | `Partial<Record<"prefix" \| "popup" \| "option" \| "group" \| "popupHeader" \| "popupFooter" \| "empty" \| "media" \| "remove" \| "backdrop" \| "control" \| "counter" \| "label" \| "hint" \| "box" \| "suffix" \| "error", string>>` | — | Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões) e as próprias do tipo (`selectFieldParts` e afins, com a chave do campo). Somam às do kit e às dos padrões; no conflito, vence a da config. |
 | `ref` | `Ref<HTMLElement>` | — | Chega ao controle: o foco no primeiro erro (`Controller`) usa. |
 | `hint` | `ReactNode` | — | Texto de apoio sob o campo; entra na descrição acessível do controle. |
 | `hide` (aceita breakpoint) | `HideValue` | — | Quando esconder a peça, só por CSS (segura na pré-renderização): `true` sempre; um breakpoint (`"md"`, o mesmo que `{ md: true }`) dele para cima; `"mobile"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto por breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a peça fica com o display dela. Num cartão ou diálogo com `breakpointsOf="container"`, painel ou drawer, os breakpoints são os do contêiner (ver `breakpointsOf`); o `"mobile"` segue sempre a tela. Valor inválido gera `console.error` em dev e não esconde. É só visual: o campo escondido segue validando no formulário; para tirá-lo, não o renderize. |
@@ -35,6 +36,7 @@ import { SearchField } from "@geminexus/reactify";
 | `clearable` | `boolean` | — | Botão "Limpar" dentro da moldura, antes do `appendIcon`, só quando há valor (e o campo não é `readonly`). Limpa pelo formulário (validação e estado de alterado acompanham) e devolve o foco ao controle. O padrão do app vem da chave `Field` do `KitDefaults` (`clearable`); a config do campo vence, inclusive com `false`. |
 | `defaultOpen` | `boolean` | `false` | A lista (no `date`, o calendário) começa aberta ao montar; depois, abre e fecha como sempre. Não abre com `readonly` nem `disabled`. Padrão `false`. |
 | `debounce` | `number` | — | Pausa, em ms, antes do `onQueryChange`. Padrão: `KitDefaults.SearchField.debounce` (250). |
+| `emptyText` | `ReactNode` | — | O texto do painel sem sugestões (nada achado, a busca delas que falhou), no lugar do convite ao Enter. Com ele, o painel abre também sem `onSubmit`. O "Buscando…" do `loading` vence. |
 | `value` | `string \| null` | — | Valor controlado. A presença da prop decide o modo; `null` e `undefined` valem como vazio. |
 | `disabled` | `boolean` | — |  |
 | `readonly` | `boolean` | — |  |
@@ -62,6 +64,7 @@ Repassa também as props nativas do elemento.
 | `onChange` | `(value: string) => void` | Chamado a cada mudança, com o valor novo (nos dois modos). Nos campos que podem esvaziar (número, moeda, escolha), limpar entrega `undefined`, como o `FormBuilder` e o `.optional()` do schema esperam. |
 | `onQueryChange` | `(query: string) => void` | O texto para buscar sugestões, depois da pausa na digitação. Texto vazio (e o Limpar) sai na hora; Enter cancela o pendente. |
 | `onSelect` | `(item: T) => void` | Escolha de uma sugestão sem `href`. Sem ele, a sugestão preenche o campo e vai ao `onSubmit`. |
+| `onItemRemove` | `(item: T) => void` | Tirar uma sugestão com `removable` (o X da linha ou a tecla Delete); o app a tira de `items`. |
 
 ### Slots
 
@@ -78,7 +81,10 @@ Repassa também as props nativas do elemento.
 - `classNames.option`
   - `data-disabled`: A sugestão não se escolhe (`disabled`).
 - `classNames.media`
+- `classNames.remove`
 - `classNames.empty`
+- `classNames.backdrop`
+  - `data-open`: O painel de sugestões está aberto.
 - `classNames.prefix`
 - `classNames.control`
 - `classNames.counter`
@@ -170,7 +176,7 @@ export function searchCatalog(query: string): CatalogHit[] {
 
 #### Sugestões do servidor
 
-O app busca as sugestões: `onQueryChange` sai depois da pausa na digitação (`debounce`, padrão do `KitDefaults.SearchField`), `loading` liga o traço e o “Buscando…”, e `items` traz o resultado. Com `render`, o registro da API vira a sugestão (rótulo, descrição, `media`, `href` e `group`); o termo sai destacado no rótulo. Enter sem sugestão destacada chama `onSubmit` com o texto. A sugestão com `href` é o link e fecha o painel; sem `href`, vai ao `onSelect(item)`; sem `onSelect`, preenche o campo e vai ao `onSubmit`. O texto digitado nunca é reescrito ao fechar o painel.
+O app busca as sugestões: `onQueryChange` sai depois da pausa na digitação (`debounce`, padrão do `KitDefaults.SearchField`), `loading` liga o traço e o “Buscando…”, e `items` traz o resultado. Com `render`, o registro da API vira a sugestão (rótulo, descrição, `media`, `href` e `group`); o termo sai destacado no rótulo. Enter sem sugestão destacada chama `onSubmit` com o texto. A sugestão com `href` é o link e fecha o painel; sem `href`, vai ao `onSelect(item)`; sem `onSelect`, preenche o campo e vai ao `onSubmit`. O texto digitado nunca é reescrito ao fechar o painel. `emptyText` troca o texto do painel sem sugestões: use-o também quando a busca delas falha.
 
 ```tsx title="sugestoes.tsx"
 import { useEffect, useState } from "react";
@@ -314,7 +320,7 @@ function OrderSearchForm() {
 
 #### Cabeçalho e rodapé do painel
 
-`popupHeader` e `popupFooter` ficam fixos em volta da lista e entram no Tab depois do campo. Em função, recebem `{ value, close, clear, focusInput }` para agir no campo. Aqui, com o campo vazio, as buscas recentes e o “Limpar histórico”, no sublinhado (`variant="underlined"`) com o rótulo só para o leitor de tela.
+`popupHeader` e `popupFooter` ficam fixos em volta da lista e entram no Tab depois do campo. Em função, recebem `{ value, close, clear, focusInput }` para agir no campo. A sugestão com `removable` ganha um X, e a tecla Delete tira a destacada: as duas chamam `onItemRemove(item)`, e o app a tira de `items`. Aqui, com o campo vazio, as buscas recentes e o “Limpar histórico”, no sublinhado (`variant="underlined"`) com o rótulo só para o leitor de tela.
 
 ```tsx title="recentes.tsx"
 import { useState } from "react";
@@ -331,7 +337,7 @@ function RecentSearches() {
   const empty = text.trim() === "";
   // Vazio: as buscas recentes, num grupo; com texto, os nomes do catálogo.
   const items: (SearchItem | string)[] = empty
-    ? recent.map((term) => ({ id: term, label: term, group: "Buscas recentes" }))
+    ? recent.map((term) => ({ id: term, label: term, group: "Buscas recentes", removable: true }))
     : searchCatalog(text).map((hit) => hit.name);
 
   return (
@@ -344,6 +350,9 @@ function RecentSearches() {
       value={text}
       onChange={(next) => setText(next ?? "")}
       items={items}
+      onItemRemove={(item) =>
+        typeof item !== "string" && setRecent((list) => list.filter((t) => t !== item.id))
+      }
       onSubmit={(term) =>
         setRecent((list) => [term, ...list.filter((t) => t !== term)].slice(0, 5))
       }
@@ -432,6 +441,7 @@ export function searchCatalog(query: string): CatalogHit[] {
 | --- | --- |
 | `↓` `↑` | Abre o painel e anda entre as sugestões. |
 | `Enter` | Sem sugestão destacada, busca o texto; com uma destacada, a escolhe. |
+| `Delete` | Com uma sugestão `removable` destacada e o cursor no fim do texto, tira a sugestão da lista. |
 | `Esc` | Fecha o painel; com ele fechado, apaga o texto. |
 | `Tab` | Com `popupHeader` ou `popupFooter`, vai às ações do painel aberto; senão, sai do campo e fecha o painel. |
 
@@ -439,6 +449,8 @@ export function searchCatalog(query: string): CatalogHit[] {
 - A sugestão desabilitada com texto em `disabled` lê o motivo como descrição.
 - A contagem de sugestões é anunciada depois da pausa na digitação; o “Buscando…” e o vazio ficam numa região de status do painel.
 - As sugestões têm 44px de altura mínima abaixo de `md` e 32px a partir dele; com `density="comfortable"` no campo, ficam mais altas.
+- O X da sugestão `removable` é para o ponteiro e o toque; o leitor de tela recebe o atalho Delete na opção, e a nova contagem é anunciada. Num aparelho só de toque, com leitor de tela, dê também um “Limpar” no `popupHeader`.
+- `backdrop="content"` desfoca só o conteúdo do `AppShell` em volta, com o campo na `AppBar`; o toque no fundo fecha o painel sem acionar o que está por baixo.
 - `onOpenChange` relata o pedido de abrir ou fechar; o aberto de fato sai em `data-open` na moldura (o painel sem nada a mostrar fica fechado).
 
 ## Quando usar e quando não usar

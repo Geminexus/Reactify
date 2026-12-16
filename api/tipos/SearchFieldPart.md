@@ -14,7 +14,9 @@ type SearchFieldPart =
   | "popupHeader"
   | "popupFooter"
   | "empty"
-  | "media";
+  | "media"
+  | "remove"
+  | "backdrop";
 ```
 
 ## Citado pelos tipos

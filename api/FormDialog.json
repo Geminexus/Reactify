@@ -25,7 +25,7 @@
     {
       "name": "classNames",
       "type": "ClassNames<DialogPart>",
-      "resolvedType": "{ title?: string | undefined; body?: string | undefined; footer?: string | undefined; header?: string | undefined; backdrop?: string | undefined; background?: string | undefined; description?: string | undefined; close?: string | undefined; handle?: string | undefined; }",
+      "resolvedType": "{ title?: string | undefined; backdrop?: string | undefined; body?: string | undefined; footer?: string | undefined; header?: string | undefined; background?: string | undefined; description?: string | undefined; close?: string | undefined; handle?: string | undefined; }",
       "description": "Classes por parte do `Dialog` (`dialogParts`), repassadas a ele. Somam às\nda chave `FormDialog` e às da chave `Dialog` dos padrões.",
       "required": false
     },

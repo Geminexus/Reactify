@@ -76,8 +76,15 @@
       "required": false
     },
     {
+      "name": "backdrop",
+      "type": "\"content\" | \"none\"",
+      "default": "\"none\"",
+      "description": "O fundo com o painel aberto. `\"content\"` escurece e desfoca só o\nconteúdo do `AppShell` em volta (o `main`); as barras e as gavetas\nficam nítidas, e o toque no fundo só fecha o painel. Vale com o campo\nfora do conteúdo (na `AppBar`); sem casca, não desenha nada. Padrão:\n`\"none\"`.",
+      "required": false
+    },
+    {
       "name": "classNames",
-      "type": "Partial<Record<\"prefix\" | \"popup\" | \"option\" | \"group\" | \"popupHeader\" | \"popupFooter\" | \"empty\" | \"media\" | \"control\" | \"counter\" | \"label\" | \"hint\" | \"box\" | \"suffix\" | \"error\", string>>",
+      "type": "Partial<Record<\"prefix\" | \"popup\" | \"option\" | \"group\" | \"popupHeader\" | \"popupFooter\" | \"empty\" | \"media\" | \"remove\" | \"backdrop\" | \"control\" | \"counter\" | \"label\" | \"hint\" | \"box\" | \"suffix\" | \"error\", string>>",
       "description": "Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões)\ne as próprias do tipo (`selectFieldParts` e afins, com a chave do campo).\nSomam às do kit e às dos padrões; no conflito, vence a da config.",
       "required": false
     },
@@ -148,6 +155,12 @@
       "name": "debounce",
       "type": "number",
       "description": "Pausa, em ms, antes do `onQueryChange`. Padrão: `KitDefaults.SearchField.debounce` (250).",
+      "required": false
+    },
+    {
+      "name": "emptyText",
+      "type": "ReactNode",
+      "description": "O texto do painel sem sugestões (nada achado, a busca delas que\nfalhou), no lugar do convite ao Enter. Com ele, o painel abre também\nsem `onSubmit`. O \"Buscando…\" do `loading` vence.",
       "required": false
     },
     {
@@ -268,6 +281,11 @@
       "name": "onSelect",
       "type": "(item: T) => void",
       "description": "Escolha de uma sugestão sem `href`. Sem ele, a sugestão preenche o campo e vai ao `onSubmit`."
+    },
+    {
+      "name": "onItemRemove",
+      "type": "(item: T) => void",
+      "description": "Tirar uma sugestão com `removable` (o X da linha ou a tecla Delete); o app a tira de `items`."
     }
   ],
   "slots": [
@@ -285,7 +303,9 @@
     "group",
     "option",
     "media",
+    "remove",
     "empty",
+    "backdrop",
     "prefix",
     "control",
     "counter",
@@ -310,6 +330,11 @@
       "part": "option",
       "attr": "data-disabled",
       "when": "A sugestão não se escolhe (`disabled`)."
+    },
+    {
+      "part": "backdrop",
+      "attr": "data-open",
+      "when": "O painel de sugestões está aberto."
     }
   ],
   "inherits": [

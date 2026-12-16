@@ -183,6 +183,26 @@ type FieldConfig<V extends FieldValues = FieldValues> =
         renderItem?: (item: SearchItem | string, state: SearchItemState) => ReactNode;
         /** Atributos e eventos de cada sugestão (`data-*`, `onPointerEnter`). */
         itemProps?: (item: SearchItem | string) => SearchItemNativeProps;
+        /**
+         * Tirar da lista uma sugestão com `removable`: o X no fim da linha ou a
+         * tecla Delete na destacada, com o cursor no fim do texto. O painel
+         * segue aberto e o foco, no campo; o app tira o item de `items`.
+         */
+        onItemRemove?: (item: SearchItem | string) => void;
+        /**
+         * O texto do painel sem sugestões (nada achado, a busca delas que
+         * falhou), no lugar do convite ao Enter. Com ele, o painel abre também
+         * sem `onSubmit`. O "Buscando…" do `loading` vence.
+         */
+        emptyText?: ReactNode;
+        /**
+         * O fundo com o painel aberto. `"content"` escurece e desfoca só o
+         * conteúdo do `AppShell` em volta (o `main`); as barras e as gavetas
+         * ficam nítidas, e o toque no fundo só fecha o painel. Vale com o campo
+         * fora do conteúdo (na `AppBar`); sem casca, não desenha nada. Padrão:
+         * `"none"`.
+         */
+        backdrop?: "content" | "none";
       })
   | (FieldBase<V, CheckboxFieldPart> &
       Partial<OptionsConfig> &

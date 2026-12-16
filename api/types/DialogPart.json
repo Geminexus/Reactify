@@ -4,7 +4,7 @@
   "kind": "type",
   "import": "@geminexus/reactify",
   "description": "",
-  "definition": "type DialogPart =\n  | \"title\"\n  | \"body\"\n  | \"footer\"\n  | \"header\"\n  | \"backdrop\"\n  | \"background\"\n  | \"description\"\n  | \"close\"\n  | \"handle\";",
+  "definition": "type DialogPart =\n  | \"title\"\n  | \"backdrop\"\n  | \"body\"\n  | \"footer\"\n  | \"header\"\n  | \"background\"\n  | \"description\"\n  | \"close\"\n  | \"handle\";",
   "types": [],
   "usedIn": [
     {

@@ -158,7 +158,7 @@
     {
       "name": "classNames",
       "type": "ClassNames<DialogPart>",
-      "resolvedType": "{ title?: string | undefined; body?: string | undefined; footer?: string | undefined; header?: string | undefined; backdrop?: string | undefined; background?: string | undefined; description?: string | undefined; close?: string | undefined; handle?: string | undefined; }",
+      "resolvedType": "{ title?: string | undefined; backdrop?: string | undefined; body?: string | undefined; footer?: string | undefined; header?: string | undefined; background?: string | undefined; description?: string | undefined; close?: string | undefined; handle?: string | undefined; }",
       "description": "Classes por parte (`dialogParts`): `backdrop`, `background` (com o\n`background`), `header`, `title`, `description`, `body`, `footer`,\n`close` e `handle` (só no sheet). A\nparte que não aparece não recebe classe. Os `data-*` de estado estão em\n`dialogStates` (`data-fullscreen`, `data-maximized`, `data-refused`…).",
       "required": false
     },
