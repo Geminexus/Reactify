@@ -24,6 +24,7 @@ import {
   type NavAction,
   type NavConfig,
   type NavGroup,
+  type NavChildItem,
   type NavItem,
   type NavItemPropsFn,
   type NavItemIcons,
@@ -142,7 +143,8 @@ const disabledClass =
  * `shortLabel` do item, quando há) fica numa linha e corta com reticências
  * quando não cabe; segue a escala do breakpoint, mas não cresce com o degrau
  * de tamanho da pessoa (`large` e `x-large` não o aumentam; `small` ainda o
- * reduz). Com `more={false}`, não há o "Mais". O espaçamento da barra
+ * reduz). O "Mais" soma as pendências (`badge`) dos
+ * itens que ficam nele. Com `more={false}`, não há o "Mais". O espaçamento da barra
  * (margem, respiro lateral, vão e distância do fim da tela) segue a mesma
  * regra.
  * `className` e `classNames` aceitam padrão pelo `KitDefaults`
@@ -195,14 +197,27 @@ export function BottomNav(allProps: BottomNavProps) {
       {barItems.map((item) => (
         <Fragment key={item.id}>{renderEntry(item, entry)}</Fragment>
       ))}
-      {showMore && <MoreButton className={cn(itemClass, classNames?.more)} />}
+      {showMore && (
+        <MoreButton
+          badge={pendingOf(items.filter((item) => item.mobile !== true))}
+          className={cn(itemClass, classNames?.more)}
+        />
+      )}
     </nav>
+  );
+}
+
+// As pendências que ficam dentro do "Mais". O `badge` do grupo já resume os filhos dele.
+function pendingOf(items: ReadonlyArray<NavItem | NavChildItem>): number {
+  return items.reduce(
+    (total, item) => total + (item.badge ?? ("children" in item ? pendingOf(item.children) : 0)),
+    0,
   );
 }
 
 // O "Mais" abre a drawer `start` do shell. É uma peça própria: só ela lê o
 // estado que abre e fecha, e abrir a drawer não renderiza de novo a barra.
-function MoreButton({ className }: { className: string }) {
+function MoreButton({ badge, className }: { badge: number; className: string }) {
   const { messages, icons } = useKit();
   const toggles = useAppShellToggles();
   return (
@@ -215,8 +230,8 @@ function MoreButton({ className }: { className: string }) {
     >
       {/* A mesma casa de ícone dos links (20px): com a casa do `KitIcon`, o
           ícone saía no tamanho da biblioteca e o rótulo descia ~2px. */}
-      <NavIconBadge icon={icons.menu} label={messages.navMore} badge={undefined} />
-      <BottomNavLabel label={messages.navMore} text={messages.navMore} badge={undefined} />
+      <NavIconBadge icon={icons.menu} label={messages.navMore} badge={badge} />
+      <BottomNavLabel label={messages.navMore} text={messages.navMore} badge={badge} />
     </button>
   );
 }
