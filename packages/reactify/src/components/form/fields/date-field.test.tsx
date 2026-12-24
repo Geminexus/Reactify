@@ -40,6 +40,20 @@ describe("campo de data: digitação", () => {
     expect(onSubmit).toHaveBeenCalledWith({ review: new Date(2026, 2, 15) });
   });
 
+  it("a barra digitada conta: o cursor passa dela e a data sai certa", async () => {
+    const onChange = vi.fn();
+    render(<DateField label="Revisar em" onChange={onChange} />);
+
+    const input = screen.getByRole<HTMLInputElement>("textbox", { name: "Revisar em" });
+    await userEvent.type(input, "15/", { delay: null });
+    expect(input).toHaveValue("15/");
+    expect(input.selectionStart).toBe(3);
+
+    await userEvent.keyboard("03/2026");
+    expect(input).toHaveValue("15/03/2026");
+    expect(onChange).toHaveBeenLastCalledWith(new Date(2026, 2, 15));
+  });
+
   it("segue o formato do locale do provider (mm/dd/yyyy em en-US)", async () => {
     const onSubmit = vi.fn(async () => {});
     render(

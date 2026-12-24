@@ -22,7 +22,7 @@ import { Button } from "../../actions/button/button";
 import { dateInputFormat, formatDateInput, parseDateInput } from "../../../lib/date-input";
 import { IconSlot } from "../../../lib/icon-slot";
 import { useKit } from "../../../lib/kit-provider";
-import { caretAfterTokens, countTokens, createMask } from "../../../lib/masks";
+import { caretAfterTyped, createMask, readTypedCaret, type TypedCaret } from "../../../lib/masks";
 import { cn } from "../../../lib/utils";
 import { Calendar } from "../../../primitives/calendar";
 import { Input } from "../../../primitives/input";
@@ -176,13 +176,13 @@ function useDateTyping(
   }
   // Cursor em caracteres digitados, como no campo de texto com máscara: a
   // máscara remontada leva o cursor ao fim, e ele volta ao mesmo algarismo.
-  const caret = useRef<{ input: HTMLInputElement; tokens: number } | null>(null);
+  const caret = useRef<{ input: HTMLInputElement; typed: TypedCaret } | null>(null);
 
   useLayoutEffect(() => {
     const pending = caret.current;
     caret.current = null;
     if (!pending || pending.input !== document.activeElement) return;
-    const position = caretAfterTokens(mask, pending.input.value, pending.tokens);
+    const position = caretAfterTyped(mask, pending.input.value, pending.typed);
     pending.input.setSelectionRange(position, position);
   });
 
@@ -200,13 +200,10 @@ function useDateTyping(
     return undefined;
   };
 
-  const type = (input: HTMLInputElement) => {
-    const typed = input.value;
-    caret.current = {
-      input,
-      tokens: countTokens(mask, typed.slice(0, input.selectionStart ?? typed.length)),
-    };
-    const masked = mask.masked(typed);
+  // `shown`: o texto que o campo mostrava antes desta digitação.
+  const type = (input: HTMLInputElement, shown: string) => {
+    caret.current = { input, typed: readTypedCaret(input, shown) };
+    const masked = mask.masked(input.value);
     setDraft(masked);
     setTypedError(undefined);
     const date = parseDateInput(masked, inputFormat);
@@ -460,7 +457,7 @@ export function DateFieldRenderer({
               name={config.name}
               value={display}
               inputMode={config.range ? undefined : "numeric"}
-              onChange={(event) => typing.type(event.target)}
+              onChange={(event) => typing.type(event.target, display)}
               // Enter envia o formulário sem sair do campo: o texto se julga antes,
               // para o erro ser o do motivo (fora do limite, data que não existe).
               onKeyDown={(event) => {

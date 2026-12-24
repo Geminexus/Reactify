@@ -349,6 +349,63 @@ describe("campo de texto com máscara", () => {
   });
 });
 
+describe("máscara: caractere fixo digitado", () => {
+  it("o traço digitado aparece, o próximo caractere entra depois dele e o valor segue cru", async () => {
+    const user = typing();
+    const onSubmit = renderMasked({ mask: "XXXX-XXXX" });
+
+    const input = screen.getByLabelText<HTMLInputElement>("Documento");
+    await user.type(input, "ABCD-");
+    expect(input).toHaveValue("ABCD-");
+    expect(input.selectionStart).toBe(5);
+
+    await user.keyboard("2345");
+    expect(input).toHaveValue("ABCD-2345");
+
+    await user.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(onSubmit).toHaveBeenCalledWith({ document: "ABCD2345" });
+  });
+
+  it("Backspace apaga o ponto digitado; depois, o dígito", async () => {
+    const user = typing();
+    renderMasked({ mask: "cpf" });
+
+    const input = screen.getByLabelText("Documento");
+    await user.type(input, "529.");
+    expect(input).toHaveValue("529.");
+
+    await user.keyboard("{Backspace}");
+    expect(input).toHaveValue("529");
+    await user.keyboard("{Backspace}");
+    expect(input).toHaveValue("52");
+  });
+
+  it("ao sair do campo, o caractere fixo solto no fim some", async () => {
+    const user = typing();
+    renderMasked({ mask: "cep" });
+
+    const input = screen.getByLabelText("Documento");
+    await user.type(input, "01310-");
+    expect(input).toHaveValue("01310-");
+
+    await user.tab();
+    expect(input).toHaveValue("01310");
+  });
+
+  it("valor trocado de fora não traz de volta o texto digitado antes", async () => {
+    const user = typing();
+    const { rerender } = render(<TextField label="CEP" mask="cep" value="01310" />);
+    const input = screen.getByRole("textbox", { name: "CEP" });
+    await user.type(input, "-");
+    expect(input).toHaveValue("01310-");
+
+    rerender(<TextField label="CEP" mask="cep" value="20040" />);
+    expect(input).toHaveValue("20040");
+    rerender(<TextField label="CEP" mask="cep" value="01310" />);
+    expect(input).toHaveValue("01310");
+  });
+});
+
 describe("máscara: cursor, função e valor desconhecido", () => {
   it("corrigir um dígito no meio mantém o cursor no lugar", async () => {
     const user = typing();
