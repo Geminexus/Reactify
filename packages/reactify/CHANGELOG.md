@@ -1,5 +1,11 @@
 # @geminexus/reactify
 
+## 0.4.1
+
+### Patch Changes
+
+- 6f2c7c9: Campos com máscara: digitar um caractere fixo da máscara (o traço do CEP, o ponto do CPF, a barra da data) funciona. Antes ele sumia do campo de texto.
+
 ## 0.4.0
 
 ### Minor Changes
