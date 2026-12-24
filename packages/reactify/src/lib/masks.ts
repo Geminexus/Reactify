@@ -110,3 +110,34 @@ export function caretAfterTokens(mask: Mask, masked: string, count: number): num
   }
   return masked.length;
 }
+
+/** O que a máscara precisa lembrar de uma digitação para pôr o cursor de volta. */
+export interface TypedCaret {
+  /** O texto do input até o cursor. */
+  before: string;
+  /** A pessoa acrescentou algo, ou está no fim do texto. */
+  forward: boolean;
+}
+
+/** Lê o cursor do input logo depois da digitação; `shown` é o texto que ele mostrava antes. */
+export function readTypedCaret(input: HTMLInputElement, shown: string): TypedCaret {
+  const { value } = input;
+  const position = input.selectionStart ?? value.length;
+  return {
+    before: value.slice(0, position),
+    forward: position === value.length || value.length > shown.length,
+  };
+}
+
+/**
+ * Onde o cursor fica no texto já formatado. Para a frente, ele passa do
+ * caractere fixo que a pessoa digitou (o traço do CEP). Ao apagar no meio, para
+ * antes do fixo, para o próximo Backspace pegar um caractere dela; e, quando a
+ * máscara remontou o começo do texto, vale a contagem dos caracteres digitados.
+ */
+export function caretAfterTyped(mask: Mask, masked: string, caret: TypedCaret): number {
+  const before = mask.masked(caret.before);
+  return caret.forward && masked.startsWith(before)
+    ? before.length
+    : caretAfterTokens(mask, masked, countTokens(mask, caret.before));
+}
