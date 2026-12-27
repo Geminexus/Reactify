@@ -146,7 +146,7 @@ export function Hero(props: HeroProps) {
           {has(eyebrow) && (
             <div
               data-slot="hero-eyebrow"
-              className={cn("text-label text-primary", classNames?.eyebrow)}
+              className={cn("text-label text-primary-outline", classNames?.eyebrow)}
             >
               {eyebrow}
             </div>

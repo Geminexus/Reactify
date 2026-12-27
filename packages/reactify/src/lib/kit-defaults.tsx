@@ -265,7 +265,12 @@ const valueKeys: ValueKeys = {
   ThemeToggle: { mode: false, transition: false, variant: false, color: false },
   StatusDot: { color: false, size: false },
   Rating: { max: false, size: false, color: false },
-  Timeline: { color: false, size: false, headingLevel: false },
+  Timeline: {
+    color: false,
+    size: false,
+    density: ["compact", "default", "comfortable"],
+    headingLevel: false,
+  },
   Hero: { layout: false, backdrop: false, width: false, headingLevel: false },
   Feature: { layout: false, color: false, centered: false, headingLevel: false },
   PricingCard: { headingLevel: false },

@@ -588,7 +588,7 @@ export interface KitComponentDefaults {
   Rating: PickDefaults<RatingProps, "max" | "size" | "color" | "className" | "classNames">;
   Timeline: PickDefaults<
     TimelineProps,
-    "color" | "size" | "headingLevel" | "className" | "classNames"
+    "color" | "size" | "density" | "headingLevel" | "className" | "classNames"
   >;
   Hero: PickDefaults<
     HeroProps,

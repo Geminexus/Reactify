@@ -113,10 +113,17 @@ export function Rating(props: RatingProps) {
   const stars = Array.from({ length: max }, (_, index) => index + 1);
   const vars = {
     ...style,
-    "--rating-color": isKitTone(color) ? `var(--${progressToneTokens[color]})` : color,
+    // O âmbar das estrelas: o sólido do tom de atenção puxado para o texto
+    // dele, para a estrela cheia aparecer sobre o fundo claro e o escuro.
+    "--rating-color":
+      color === "warning"
+        ? "color-mix(in oklch, var(--state-warning-solid) 78%, var(--state-warning-foreground))"
+        : isKitTone(color)
+          ? `var(--${progressToneTokens[color]})`
+          : color,
   } as CSSProperties;
   const root = cn(
-    "inline-flex items-center gap-0.5 text-(--rating-color)",
+    "inline-flex items-center text-(--rating-color)",
     sizeClasses[size],
     disabled && "opacity-50",
     className,
@@ -131,7 +138,7 @@ export function Rating(props: RatingProps) {
         className={cn("relative inline-flex", classNames?.icon)}
         style={{ "--rating-fill": fill } as CSSProperties}
       >
-        <KitIcon name="star" className="text-border" />
+        <KitIcon name="star" className="text-muted-foreground/45" />
         <KitIcon
           name="star"
           data-slot="rating-fill"
@@ -160,7 +167,7 @@ export function Rating(props: RatingProps) {
             key={position}
             data-slot="rating-item"
             data-filled={position <= Math.ceil(score) || undefined}
-            className={cn("inline-flex", classNames?.item)}
+            className={cn("inline-flex p-1", classNames?.item)}
           >
             {star(position)}
           </span>
@@ -228,7 +235,7 @@ export function Rating(props: RatingProps) {
           data-rating-position={position}
           data-filled={position <= shown || undefined}
           className={cn(
-            "inline-flex cursor-pointer rounded-sm p-0.5 outline-none transition-transform duration-(--duration-fast) focus-visible:focus-outline disabled:cursor-not-allowed motion-safe:hover:scale-110 motion-safe:active:scale-95",
+            "inline-flex cursor-pointer rounded-sm p-1 outline-none transition-transform duration-(--duration-fast) focus-visible:focus-outline disabled:cursor-not-allowed motion-safe:hover:scale-110 motion-safe:active:scale-95",
             classNames?.item,
           )}
           onClick={() => choose(position)}

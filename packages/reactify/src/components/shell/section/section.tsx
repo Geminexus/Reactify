@@ -1,4 +1,4 @@
-import type { ComponentPropsWithRef, ReactNode } from "react";
+import { useId, type ComponentPropsWithRef, type ReactNode } from "react";
 
 import { type ClassNames, type StateAttribute } from "../../../lib/customization";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
@@ -49,8 +49,8 @@ export interface SectionProps
   align?: "start" | "center" | undefined;
   /**
    * O fundo: `plain` (o da página), `muted` (a faixa suave que alterna com as
-   * vizinhas) ou `inverse` (a faixa escura no tema claro e clara no escuro,
-   * para a chamada final). Padrão: `"plain"`.
+   * vizinhas) ou `inverse` (a faixa escura de contraste, para a chamada
+   * final; o que vai dentro dela usa o tema escuro). Padrão: `"plain"`.
    */
   tone?: "plain" | "muted" | "inverse" | undefined;
   /** O respiro em cima e embaixo. Padrão: `"lg"`. */
@@ -75,10 +75,11 @@ const spacingClasses = {
 const toneClasses = {
   plain: "",
   muted: "bg-muted",
-  // A faixa invertida troca os papéis de cor só dentro dela: o texto e o texto
-  // de apoio seguem com par AA sobre o fundo.
-  inverse:
-    "bg-foreground text-background [--color-foreground:var(--background)] [--color-muted-foreground:color-mix(in_oklch,var(--background)_72%,transparent)] [--color-border:color-mix(in_oklch,var(--background)_22%,transparent)]",
+  // A faixa de contraste vive no tema escuro, qualquer que seja o da página:
+  // todos os papéis de cor trocam juntos (texto, fio, botões, cartões), com
+  // os pares AA do tema. No tema escuro, a superfície do cartão a destaca do
+  // fundo da página.
+  inverse: "dark bg-card text-card-foreground",
 } as const;
 
 /**
@@ -113,7 +114,8 @@ export function Section(props: SectionProps) {
   const Heading = `h${headingLevel}` as const;
   const has = (node: ReactNode) => node !== undefined && node !== null && node !== false;
   const hasHeader = has(eyebrow) || has(title) || has(description) || has(actions);
-  const titleId = id !== undefined && has(title) ? `${id}-title` : undefined;
+  const autoId = useId();
+  const titleId = has(title) ? `${id ?? autoId}-title` : undefined;
   return (
     <section
       {...rest}
@@ -153,7 +155,7 @@ export function Section(props: SectionProps) {
               {has(eyebrow) && (
                 <span
                   data-slot="section-eyebrow"
-                  className={cn("text-label text-primary", classNames?.eyebrow)}
+                  className={cn("text-label text-primary-outline", classNames?.eyebrow)}
                 >
                   {eyebrow}
                 </span>

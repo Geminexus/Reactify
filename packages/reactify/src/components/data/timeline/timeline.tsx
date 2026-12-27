@@ -1,8 +1,9 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
 
 import { progressToneTokens } from "../../../foundations/progress-colors";
-import { isKitTone, type KitColor } from "../../../foundations/vocabulary";
+import { isKitTone, type KitColor, type KitDensity } from "../../../foundations/vocabulary";
 import { type ClassNames, type StateAttribute } from "../../../lib/customization";
+import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
 
@@ -55,6 +56,11 @@ export interface TimelineProps
   color?: KitColor | undefined;
   /** O tamanho do marcador: `sm` (ponto de 10px, histórico denso) ou `md` (28px, com ícone). Padrão: `"md"` com algum ícone, `"sm"` sem. */
   size?: "sm" | "md" | undefined;
+  /**
+   * O espaço entre os pontos: `compact` (registro denso), `default` ou
+   * `comfortable`. Padrão: `"default"`.
+   */
+  density?: KitDensity | undefined;
   /** O nível do título de cada ponto, quando é título de navegação; sem ele, texto. */
   headingLevel?: 2 | 3 | 4 | 5 | 6 | undefined;
   /** Classes da raiz. */
@@ -62,6 +68,12 @@ export interface TimelineProps
   /** Classes por parte (`timelineParts`). */
   classNames?: ClassNames<TimelinePart> | undefined;
 }
+
+const spacingClasses: Record<KitDensity, string> = {
+  compact: "pb-3",
+  default: "pb-6",
+  comfortable: "pb-8",
+};
 
 const toneOf = (color: KitColor) =>
   isKitTone(color) ? `var(--${progressToneTokens[color]})` : color;
@@ -88,6 +100,7 @@ export function Timeline(props: TimelineProps) {
     items,
     color = "primary",
     size: sizeProp,
+    density = "default",
     headingLevel,
     className,
     classNames,
@@ -95,6 +108,11 @@ export function Timeline(props: TimelineProps) {
   } = useKitDefaults("Timeline", props);
   const has = (node: ReactNode) => node !== undefined && node !== null && node !== false;
   const size = sizeProp ?? (items.some((item) => has(item.icon)) ? "md" : "sm");
+  if (size === "sm" && items.some((item) => has(item.icon))) {
+    warnOnce(
+      'Timeline: `icon` não aparece com `size="sm"` (o marcador é um ponto). Use `size="md"` ou tire o `icon`.',
+    );
+  }
   const Title = headingLevel ? (`h${headingLevel}` as const) : "div";
   return (
     <ol
@@ -104,6 +122,8 @@ export function Timeline(props: TimelineProps) {
     >
       {items.map((item, index) => {
         const last = index === items.length - 1;
+        // O trecho que leva a um ponto que ainda não aconteceu é tracejado.
+        const dashed = items[index + 1]?.pending === true;
         return (
           <li
             key={item.id}
@@ -125,7 +145,7 @@ export function Timeline(props: TimelineProps) {
                   "flex shrink-0 items-center justify-center rounded-full [&_svg]:size-3.5",
                   size === "md" ? "size-7" : "mt-[calc((1lh-0.625rem)/2)] size-2.5",
                   item.pending
-                    ? "border-2 border-border bg-background text-muted-foreground"
+                    ? "border-2 border-muted-foreground/50 bg-background text-muted-foreground"
                     : "bg-(--timeline-color) text-background",
                   item.current &&
                     "ring-4 ring-[color-mix(in_oklch,var(--timeline-color)_22%,transparent)]",
@@ -137,7 +157,11 @@ export function Timeline(props: TimelineProps) {
               {!last && (
                 <span
                   data-slot="timeline-line"
-                  className={cn("my-1 w-px flex-1 bg-border", classNames?.line)}
+                  className={cn(
+                    "my-1 w-0 flex-1 border-s border-muted-foreground/35",
+                    dashed && "border-dashed",
+                    classNames?.line,
+                  )}
                 />
               )}
             </div>
@@ -146,7 +170,7 @@ export function Timeline(props: TimelineProps) {
               className={cn(
                 "flex min-w-0 flex-1 flex-col gap-1",
                 size === "md" && "pt-1",
-                !last && "pb-6",
+                !last && spacingClasses[density],
                 classNames?.body,
               )}
             >
