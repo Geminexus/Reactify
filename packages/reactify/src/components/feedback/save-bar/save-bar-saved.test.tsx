@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { act, render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 
 import { SaveBar } from "./save-bar";
+import { KitDefaults } from "../../../lib/kit-defaults";
 
 /** Uma tela com alteração pendente: salvar grava e limpa o `dirty`. */
 function Editor({ persistent }: { persistent?: boolean }) {
@@ -28,18 +29,20 @@ function Editor({ persistent }: { persistent?: boolean }) {
 
 describe("SaveBar: confirmação de salvo, persistente e aviso ao sair", () => {
   it("depois de salvar, confirma 'Alterações salvas' sem botões e some sozinha", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-    render(<Editor />);
+    const user = userEvent.setup();
+    // Tempo curto de sucesso: o teste não depende de relógio falso.
+    render(
+      <KitDefaults value={{ Timing: { success: 400 } }}>
+        <Editor />
+      </KitDefaults>,
+    );
 
     await user.click(screen.getByRole("button", { name: "Salvar" }));
     const region = await screen.findByRole("region", { name: "Alterações salvas" });
     expect(region).toHaveAttribute("data-saved");
     expect(screen.queryByRole("button", { name: "Salvar" })).not.toBeInTheDocument();
 
-    await act(async () => vi.advanceTimersByTime(2100));
-    expect(screen.queryByRole("region")).not.toBeInTheDocument();
-    vi.useRealTimers();
+    await waitFor(() => expect(screen.queryByRole("region")).not.toBeInTheDocument());
   });
 
   it("descartar não confirma nada: a barra some na hora", async () => {
