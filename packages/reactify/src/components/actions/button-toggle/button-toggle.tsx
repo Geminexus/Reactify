@@ -437,8 +437,10 @@ export interface ButtonToggleSingleProps
  * @example
  * <ButtonToggle label="Período" items={periods} defaultValue={["30"]} mandatory />
  */
-export function ButtonToggle(props: ButtonToggleProps): ReactElement;
+// A lista fica por último: `ComponentProps<typeof ButtonToggle>` lê a última assinatura,
+// e quem embrulha a peça segue vendo as props de sempre.
 export function ButtonToggle(props: ButtonToggleSingleProps): ReactElement;
+export function ButtonToggle(props: ButtonToggleProps): ReactElement;
 export function ButtonToggle(allProps: ButtonToggleProps | ButtonToggleSingleProps) {
   const {
     items,

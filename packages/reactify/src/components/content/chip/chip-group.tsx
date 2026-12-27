@@ -457,8 +457,10 @@ export interface ChipGroupSingleProps extends ChipGroupBaseProps, ToggleGroupSin
  * @example
  * <ChipGroup label="Status" items={statuses} multiple filter onValueChange={setStatus} />
  */
-export function ChipGroup(props: ChipGroupProps): ReactElement;
+// A lista fica por último: `ComponentProps<typeof ChipGroup>` lê a última assinatura,
+// e quem embrulha a peça segue vendo as props de sempre.
 export function ChipGroup(props: ChipGroupSingleProps): ReactElement;
+export function ChipGroup(props: ChipGroupProps): ReactElement;
 export function ChipGroup(allProps: ChipGroupProps | ChipGroupSingleProps) {
   const {
     items,
