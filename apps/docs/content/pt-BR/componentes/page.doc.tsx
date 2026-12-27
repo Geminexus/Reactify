@@ -12,6 +12,7 @@ import largura from "../../../examples/page/largura.example.tsx?raw";
 import pedido from "../../../examples/page/pedido.ts?raw";
 import politicaDeFrete from "../../../examples/page/politica-de-frete.example.tsx?raw";
 import registroDoPedido from "../../../examples/page/registro-do-pedido.example.tsx?raw";
+import voltarEContexto from "../../../examples/page/voltar-e-contexto.example.tsx?raw";
 
 // Os pedidos da miniatura em "Todos os componentes".
 const pedidosDaMiniatura = [
@@ -141,6 +142,8 @@ export default defineComponentDoc({
     labels: {
       header: "Cabeçalho",
       breadcrumbs: "Trilha",
+      back: "Voltar",
+      eyebrow: "Linha acima do título",
       icon: "Placa do ícone",
       title: "Título",
       meta: "Código e carimbo",
@@ -155,6 +158,8 @@ export default defineComponentDoc({
         classNames={classNames}
         slots={{ title: pageTitleAsText(classNames.title) }}
         breadcrumbs={trilha}
+        back={{ href: "#pedidos", label: "Pedidos" }}
+        eyebrow="Pedido"
         icon={<ShoppingCartIcon aria-hidden />}
         title="Pedido 4F2A9C"
         meta={
@@ -204,6 +209,15 @@ export default defineComponentDoc({
             "itens-do-pedido.tsx": itensDoPedido,
             "pedido.ts": pedido,
           },
+          { layout: "app", height: "content" },
+        ),
+      },
+      {
+        title: "Voltar e linha de contexto",
+        text: "Na página de detalhe, `back` põe acima do título o link para a lista de onde a pessoa veio: um texto é o destino (o rótulo é “Voltar”, das mensagens) e o objeto dá o rótulo que diz para onde volta. É um link de verdade, pelo `linkRenderer`. `eyebrow` é a linha curta acima do título, com a categoria ou o tipo do registro. Os dois são mais leves que a trilha e cabem melhor no celular; a `breadcrumbs` segue sendo o caminho inteiro.",
+        example: exampleRef(
+          "page-voltar-e-contexto",
+          { "voltar-e-contexto.tsx": voltarEContexto, "pedido.ts": pedido },
           { layout: "app", height: "content" },
         ),
       },
