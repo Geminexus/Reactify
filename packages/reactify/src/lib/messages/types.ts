@@ -11,6 +11,8 @@ export interface KitMessages {
   loadingData: string;
   refreshing: string;
   retry: string;
+  /** `TreeView`: a busca dos filhos de um nó falhou (na linha e no anúncio). */
+  treeLoadFailed: string;
   loadError: string;
   /** Título do erro de uma ação que falhou (ex.: a confirmação assíncrona). */
   actionFailed: string;
@@ -146,6 +148,28 @@ export interface KitMessages {
   timeMax: (max: string) => string;
   /** Nome do botão que abre a lista de horários do campo de hora. */
   openTimeOptions: string;
+  /** O erro do texto que não é uma cor, no campo de cor. */
+  colorInvalid: string;
+  /** O erro do texto fora da paleta, no campo de cor com `swatchesOnly`. */
+  colorNotInSwatches: string;
+  /** O nome do botão (a amostra) que abre o seletor de cor. */
+  openColorPicker: string;
+  /** O nome da área de saturação e brilho do seletor de cor. */
+  colorArea: string;
+  /** O valor da área lido pelo leitor de tela, com as duas porcentagens. */
+  colorAreaValue: (saturation: number, brightness: number) => string;
+  /** O nome do trilho de matiz. */
+  colorHue: string;
+  /** O nome do trilho de transparência. */
+  colorAlpha: string;
+  /** O nome da paleta de cores sugeridas. */
+  colorSwatches: string;
+  /** O nome do botão do conta-gotas. */
+  colorEyeDropper: string;
+  /** O nome do `Lightbox` sem `label`. */
+  lightbox: string;
+  /** O nome do botão que amplia a `Image` com `zoom`; recebe o `alt` (vazio na decorativa). */
+  zoomImage: (alt: string) => string;
   /** Texto do campo de etiquetas vazio. */
   tagsPlaceholder: string;
   /** Anúncio ao leitor de tela quando uma etiqueta entra ou sai. */

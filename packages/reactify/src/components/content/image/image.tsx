@@ -11,6 +11,7 @@ import {
 } from "react";
 
 import { cn } from "../../../lib/utils";
+import { ImageZoomTrigger } from "../../overlay/lightbox/lightbox";
 import {
   mergeSlotProps,
   renderSlot,
@@ -42,8 +43,12 @@ import {
 
 export type { ImageAspect } from "./image.styles";
 
-/** As partes da Image que aceitam classe em `classNames`. */
-export const imageParts = ["image", "fallback"] as const;
+/**
+ * As partes da Image que aceitam classe em `classNames`: `image` (o `<img>`),
+ * `fallback` (a placa de reserva) e `zoom` (o botão que cobre a imagem com
+ * `zoom`).
+ */
+export const imageParts = ["image", "fallback", "zoom"] as const;
 export type ImagePart = (typeof imageParts)[number];
 
 /**
@@ -153,6 +158,20 @@ export interface ImageProps
    */
   fallbackColor?: KitColor;
   /**
+   * Ampliar: clicar na imagem (ou Enter nela) a abre em tela cheia, no
+   * `Lightbox` do kit, que só é baixado na primeira abertura. Dentro de um
+   * `LightboxGroup`, as imagens com `zoom` viram uma galeria só, com setas
+   * entre elas. A imagem que falhou não amplia. Padrão `false`.
+   *
+   * @example
+   * <Image src={foto.miniatura} zoomSrc={foto.original} alt={foto.nome} zoom />
+   */
+  zoom?: boolean;
+  /** A imagem que o `zoom` abre (a versão em alta). Sem ela, o próprio `src`. */
+  zoomSrc?: string;
+  /** Legenda da imagem ampliada (o nome do produto, o crédito da foto). */
+  caption?: ReactNode;
+  /**
    * Classes por parte (`imageParts`): `image` (o `<img>`) e `fallback` (a
    * placa de reserva). Cada parte aceita texto ou função do estado
    * (`ImageClassState`). A raiz (a caixa) segue no `className`.
@@ -192,6 +211,9 @@ export function Image(allProps: ImageProps) {
     rounded = "none",
     fallback,
     fallbackColor,
+    zoom = false,
+    zoomSrc,
+    caption,
     loading,
     decoding,
     fetchPriority,
@@ -338,6 +360,19 @@ export function Image(allProps: ImageProps) {
             ))}
           </span>
         </span>
+      )}
+      {zoom && status !== "error" && (zoomSrc ?? src) && (
+        // Por cima da imagem, sem mudar a caixa: é o botão que recebe o foco e o toque.
+        <ImageZoomTrigger
+          className={part("zoom")}
+          item={{
+            src: (zoomSrc ?? src) as string,
+            alt,
+            caption,
+            // Os candidatos por largura valem só para a própria imagem.
+            ...(zoomSrc === undefined ? { srcSet } : {}),
+          }}
+        />
       )}
     </span>
   );

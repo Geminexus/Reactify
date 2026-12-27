@@ -128,6 +128,13 @@ export type { CopyOptions, CopyState } from "./lib/use-copy";
 export { useAnnounce } from "./lib/announcer";
 export type { Announce, AnnouncePoliteness } from "./lib/announcer";
 export { initials } from "./lib/initials";
+export {
+  parseColor,
+  formatColor,
+  colorContrast,
+  type RgbaColor,
+  type ColorFormat,
+} from "./lib/color";
 export { useOnline } from "./lib/use-online";
 export { useNow } from "./lib/use-now";
 export { useHydrated } from "./lib/use-hydrated";

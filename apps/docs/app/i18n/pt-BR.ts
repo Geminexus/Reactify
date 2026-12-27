@@ -494,6 +494,7 @@ export const ptBR: SiteMessages = {
         moveDown: "Descer um item (seção repetível ordenável).",
         calendar: "Abrir o calendário.",
         clock: "Abrir a lista de horários.",
+        eyeDropper: "Pegar uma cor da tela, no campo de cor.",
         sortAscending: "Coluna em ordem crescente.",
         sortDescending: "Coluna em ordem decrescente.",
         sortable: "Coluna que ordena, ainda sem ordem.",

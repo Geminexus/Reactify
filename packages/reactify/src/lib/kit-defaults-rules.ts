@@ -73,6 +73,7 @@ export type KitComponentWithoutHide =
   | "SliderField"
   | "SwitchField"
   | "TagsField"
+  | "ColorField"
   | "TimeField"
   | "Timing"
   | "Toast"

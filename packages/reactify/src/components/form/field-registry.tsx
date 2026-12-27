@@ -13,6 +13,7 @@ import { SelectFieldRenderer } from "./fields/select-field";
 import { SliderFieldRenderer } from "./fields/slider-field";
 import { SwitchFieldRenderer } from "./fields/switch-field";
 import { TextFieldRenderer } from "./fields/text-field";
+import { ColorFieldRenderer } from "./fields/color-field";
 import { TagsFieldRenderer } from "./fields/tags-field";
 import { TextareaFieldRenderer } from "./fields/textarea-field";
 import { TimeFieldRenderer } from "./fields/time-field";
@@ -31,6 +32,7 @@ export const fieldRegistry = {
   currency: CurrencyFieldRenderer,
   otp: OtpFieldRenderer,
   tags: TagsFieldRenderer,
+  color: ColorFieldRenderer,
   select: SelectFieldRenderer,
   autocomplete: AutocompleteFieldRenderer,
   search: SearchFieldRenderer,

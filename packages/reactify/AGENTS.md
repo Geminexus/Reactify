@@ -460,6 +460,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `ChipGroup` | Chips que marcam: filtros de status, categorias, tamanhos. Um ou vários, com o ✓ no filtro, e quebram de linha quando não cabem. | `@geminexus/reactify` |
 | `CodeBlock` | Código com destaque de sintaxe e botão de copiar. O realce carrega sob demanda e, em stream, colore só as linhas novas. | `@geminexus/reactify` |
 | `Col` | A largura em doze avos vale do breakpoint dela para cima: `cols` (desde o celular), `sm`, `md`, `lg` e `xl`. | `@geminexus/reactify` |
+| `ColorField` | Uma cor: digitada em hex, `rgb()` ou `hsl()`, ou escolhida no painel que a amostra abre, com a área de saturação e brilho, o trilho de matiz e a paleta. | `@geminexus/reactify` |
 | `CommandPalette` | Busca e executa ações de qualquer ponto do app, com Ctrl+K (⌘K). Filtra por rótulo e sinônimos, mostra os recentes e busca no servidor. | `@geminexus/reactify` |
 | `confirm` | Pergunta de sim ou não sem estado no app: `await confirm({ … })` abre a confirmação do kit e resolve `true` ou `false`. | `@geminexus/reactify` |
 | `Confirmation` | A confirmação declarativa, com gatilho próprio: o mesmo `alertdialog` do `confirm()`, centrado também no celular. | `@geminexus/reactify` |
@@ -489,6 +490,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `Kbd` | Tecla ou atalho de teclado como a pessoa o vê no teclado dela: ⌘K no Mac, Ctrl K no resto. O mesmo texto liga o atalho à ação, com o `useShortcut`. | `@geminexus/reactify` |
 | `KitDefaults` | Padrões de props para uma área da tela: uma barra de ações compacta, um formulário com campos `outlined`. | `@geminexus/reactify` |
 | `KitProvider` | A fronteira do kit com o app: idioma, moeda, link do router, rota ativa, tela do celular e padrões de props, num provider só na raiz. | `@geminexus/reactify` |
+| `Lightbox` | A imagem em tela cheia sobre o fundo escuro: uma foto ampliada, ou a galeria com setas, gesto, contador e legenda. | `@geminexus/reactify` |
 | `List` | Registros em linhas ou em grade de cartões, com mídia, carimbo, ações e destino, os estados de carregando, vazio e erro e a rolagem infinita (`hasMore` e `onEndReached`). | `@geminexus/reactify` |
 | `ListItem` | Um item de lista: ícone ou mídia, título, descrição, `meta` e ações. | `@geminexus/reactify` |
 | `Markdown` | O renderizador de Markdown do kit, com tabelas, listas de tarefa e código. Aguenta texto em stream sem piscar e não executa HTML cru. | `@geminexus/reactify` |
@@ -540,6 +542,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `toast` | Aviso passageiro de qualquer ponto do app: `toast()`, `toast.success`, `toast.error` e `toast.promise`, sem montar nada (o `KitProvider` já monta o host). `toast.custom(({ id, close }) => <MeuCartao />, opções)` desenha o cartão inteiro do app e mantém o motor do kit (posição, tempo, pilha, arrasto, anúncio, `onClose`; o mesmo `id` substitui); `title` em texto é o que o leitor de tela anuncia. | `@geminexus/reactify` |
 | `Toaster` | O host dos avisos passageiros: o `KitProvider` já o monta, e o app chama `toast()` de qualquer lugar. | `@geminexus/reactify` |
 | `Tooltip` | Dica curta ao passar o mouse ou focar com o teclado: nomeia um botão só de ícone ou mostra o atalho de uma ação. | `@geminexus/reactify` |
+| `TreeView` | Árvore de itens aninhados: categorias, pastas, plano de contas, permissões. Abre e fecha, seleciona, busca os filhos sob demanda e filtra pela busca. | `@geminexus/reactify` |
 | `TruncatedText` | Texto que corta com reticências quando não cabe, em uma linha ou em várias. Cortado, abre o texto inteiro num tooltip no mouse e no foco. | `@geminexus/reactify` |
 | `TruncatedTextGroup` | Envolve vários textos cortados na mesma área (as células de uma tabela): os tooltips dividem o atraso, e passar de um nome ao outro abre na hora. | `@geminexus/reactify` |
 | `useNow` | O instante atual em milissegundos, atualizado a cada `interval` (padrão 30000): para contagem regressiva ou “aberto agora”. Componentes com o mesmo intervalo dividem um temporizador. No servidor e antes de hidratar devolve `undefined`: desenhe o valor absoluto nesse caso. | `@geminexus/reactify` |
@@ -1018,6 +1021,18 @@ import { KitProvider } from "@geminexus/reactify";
 </KitProvider>
 ```
 
+#### Lightbox
+
+```tsx
+import { Button, Lightbox } from "@geminexus/reactify";
+
+<Lightbox
+  label="Fotos da mochila de lona"
+  items={photos}
+  trigger={<Button>Ver as fotos</Button>}
+/>
+```
+
 #### List
 
 ```tsx
@@ -1390,6 +1405,20 @@ import { Button, Tooltip } from "@geminexus/reactify";
 </Tooltip>
 ```
 
+#### TreeView
+
+```tsx
+import { TreeView } from "@geminexus/reactify";
+
+<TreeView
+  label="Categorias"
+  items={[
+    { id: "bebidas", label: "Bebidas", children: [{ id: "cafes", label: "Cafés" }] },
+    { id: "limpeza", label: "Limpeza" },
+  ]}
+/>
+```
+
 #### TruncatedText
 
 ```tsx
@@ -1505,7 +1534,7 @@ ou `{ type: "content", id, render }`. Todo campo leva `type`, `name` (chave
 do schema), `label` e, se quiser, `hint`, `placeholder`, `colSpan`, `show`,
 `disabled` e `readonly`. Os `type` de campo são `text`, `textarea`,
 `number`, `currency`, `secret`, `otp`, `tags`, `select`, `autocomplete`, `search`,
-`checkbox`, `switch`, `radio`, `slider`, `date`, `time` e `file`; os extras de cada um:
+`checkbox`, `switch`, `radio`, `slider`, `color`, `date`, `time` e `file`; os extras de cada um:
 
 - `text`: `mask`, `preserveMask`, `inputType`, `prefix`/`suffix`, `counter`,
   `clearable`. `textarea`: `rows`, `maxRows`, `counter`.
@@ -1531,6 +1560,9 @@ do schema), `label` e, se quiser, `hint`, `placeholder`, `colSpan`, `show`,
   (minutos da lista de horários; `false` a tira), `seconds`, `hourCycle`;
   `tags` (o valor é `string[]`): `suggestions`, `allowCustom`, `max`,
   `unique`, `separators`, `transform`, `validate`;
+  `color` (o valor é o texto da cor, `"#1D4ED8"`): `format` (`hex`, `rgb`
+  ou `hsl`), `alpha`, `swatches` (texto da cor, tom do kit ou
+  `{ value, label }`), `swatchesOnly`, `eyeDropper`;
   `file`: `accept`, `maxSize`, `maxFiles`, `multiple`, `upload`; `otp`: `length`
   (obrigatório); `slider`: `min`, `max`, `step`, `range`.
 
@@ -2388,6 +2420,11 @@ false` desliga); `haptic(padrão?, { patterns?, enabled? })` é a função
     }}
   />;
   ```
+
+- `parseColor(texto)`, `formatColor(cor, formato, { alpha })` e
+  `colorContrast(a, b)`: leem uma cor em hex, `rgb()` ou `hsl()`, a escrevem
+  numa das três notações e medem o contraste WCAG entre duas (4,5 é o AA do
+  texto). São as funções do `ColorField`, sem DOM.
 
 - `errorStatus(error)` e `errorDetail(error)`: o status HTTP e o detalhe do
   servidor lidos por estrutura de um erro (`status`, `problem.status`,
