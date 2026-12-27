@@ -23,13 +23,14 @@ O que o kit usa por dentro e serve ao app sai de um lugar só: `@geminexus/react
 | Datas digitadas                                       | `dateInputFormat`, `formatDateInput`, `parseDateInput`, `toLocalDate`                                                               |
 | [Breakpoints](/recursos/breakpoints-e-responsividade) | `useDisplay`, `useBreakpoint`, `useContainerDisplay`, `useResponsiveValue`, `useResponsiveClasses`, `hideClass`…                    |
 | Motor de dados                                        | `useCollection` e as funções puras (`queryItems`, `sortItems`…)                                                                     |
-| Estado e edição                                       | `useControllableState`, `useDraft`, `useUnsavedChanges`                                                                             |
+| Estado e edição                                       | `useControllableState`, `useDraft`, `useUnsavedChanges`, `useSingleValue`                                                           |
 | Interação                                             | `useCopy`, `useAnnounce`, `useDebouncedValue`, `useDebouncedCallback`, `useHaptic`, `haptic`                                        |
 | Medida e rota                                         | `useElementMeasure`, `useHideClass`, `matchActivePath`, `isExternalHref`                                                            |
 | Erro e navegação                                      | `errorStatus`, `errorDetail`, `findActiveNavId`                                                                                     |
 | Classes e movimento                                   | `cn`, `listItemPresence`                                                                                                            |
 | Rolagem e casca                                       | `useInView`, `useShellGeometry`                                                                                                     |
 | Nome e rede                                           | `initials`, `useOnline`                                                                                                             |
+| Cor                                                   | `parseColor`, `formatColor`, `colorContrast`                                                                                        |
 
 ## Máscaras
 
@@ -69,6 +70,7 @@ Sem `fields`, o motor lê as propriedades do item. Ele devolve a página (`items
 
 - **`useControllableState({ value, defaultValue, onChange, name })`**: o estado que aceita os dois modos, controlado por `value` ou não controlado por `defaultValue`. É o contrato de toda peça do kit; use na peça própria.
 - **`useDraft(valorSalvo)`**: o rascunho de um valor salvo para editar fora do `FormBuilder`, com a `SaveBar`. Devolve `draft`, `setDraft`, `dirty`, `reset()` e `commit(enviado)`; o valor salvo novo vira a base, e o rascunho o segue só sem alteração pendente.
+- **`useSingleValue(valor, setValor)`**: a seleção única em valor simples para os grupos que marcam em lista (`ButtonToggle`, `ChipGroup`). Devolve o `value` e o `onValueChange` prontos para espalhar na peça; o app guarda um valor só, com o tipo do próprio estado (uma união de textos volta tipada), e desmarcar entrega `undefined`.
 - **`useUnsavedChanges(dirty, { warnOnUnload, confirm })`**: protege alterações não salvas. Enquanto `dirty` vale, o navegador pergunta antes de fechar ou recarregar a aba, e `confirmLeave()` abre a confirmação do kit antes de uma saída dentro do app (sem alteração, resolve `true` na hora). O kit não conhece o roteador: chame o `confirmLeave` no bloqueador dele (`useBlocker` do React Router, `useBlocker` do TanStack Router) e no botão de voltar. A [SaveBar](/componentes/save-bar) já liga o aviso do navegador sozinha.
 
 ## Interação
@@ -77,6 +79,14 @@ Sem `fields`, o motor lê as propriedades do item. Ele devolve a página (`items
 - **`useAnnounce()`**: devolve `announce(texto, { politeness })`, que fala pela região viva única do kit, montada pelo `KitProvider`. `assertive` interrompe a leitura: só para erro que pede ação. Use este em vez de montar um `aria-live` junto com o texto.
 - **`useDebouncedValue(valor, delay)`** e **`useDebouncedCallback(fn, delay)`**: a espera da digitação. O valor só muda, e a função só roda, depois da pausa; cada chamada reinicia a espera. A função tem identidade estável, `cancel()` e `flush()`, e a espera cai ao desmontar. Sem `delay`, vale o `Timing.debounce` (300 ms), o mesmo da busca do `SearchField`, do `Autocomplete` e do filtro de texto da `DataTable`.
 - **`useHaptic()`** e **`haptic(padrão, { patterns, enabled })`**: vibram o aparelho. O padrão é um nome (`tap`, o padrão; `double`, `triple`, `long`; os do app em `KitDefaults.Haptics.patterns`) ou a série crua da Vibration API (`20`, `[30, 40, 30]`: vibra, pausa, vibra). Chame dentro do tratador de um gesto (`onClick`): o navegador ignora a vibração sem gesto recente. No Android, vai ao `navigator.vibrate`; no iOS 18+, que não tem essa API, o kit clica num switch escondido que dá o toque do sistema, um toque por trecho de vibração (`long` é um toque só, e os toques depois do primeiro podem ser ignorados); no desktop, não faz nada. Nunca lança, e o movimento reduzido não a desliga (`Haptics.enabled: false` desliga). O `useHaptic` liga a função ao `KitDefaults.Haptics`; o `haptic` puro recebe os nomes por argumento. Para o retorno de um botão, use o `feedback` do [Button](/componentes/button).
+
+## Cor
+
+As funções do [ColorField](/componentes/campos-de-escolha), puras e sem DOM.
+
+- **`parseColor(texto)`**: lê hex (`#1d4ed8`, `#18f`, com alfa em `#1d4ed880`), `rgb()` e `hsl()`, com vírgulas ou espaços, e devolve `{ r, g, b, a }`; texto que não é uma dessas notações devolve `undefined`. Nome de cor, `oklch()` e `var()` são do navegador, não desta função.
+- **`formatColor(cor, formato, { alpha })`**: escreve a cor em `hex` (maiúsculo, o padrão), `rgb` ou `hsl`. O alfa só entra com `alpha: true` e quando é menor que 1.
+- **`colorContrast(a, b)`**: o contraste WCAG 2 entre duas cores opacas, de 1 a 21, em partes ou em texto. 4,5 é o AA do texto comum e 3, o do texto grande e dos controles: serve para avisar, numa tela de aparência, que a cor da marca escolhida não dá leitura.
 
 ## Medida e rota
 

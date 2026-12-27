@@ -280,6 +280,7 @@ describe("fronteira do pacote (dist)", () => {
       "DateFieldRenderer",
       "TimeFieldRenderer",
       "TagsFieldRenderer",
+      "ColorFieldRenderer",
       "SelectFieldRenderer",
       "AutocompleteFieldRenderer",
       "RadioFieldRenderer",

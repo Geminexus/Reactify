@@ -76,6 +76,7 @@ export * from "./components/data/description-list/description-list";
 export * from "./components/data/metric/metric";
 export * from "./components/data/sparkline/sparkline";
 export * from "./components/data/timeline/timeline";
+export * from "./components/data/tree-view/tree-view";
 
 // Página de apresentação.
 export * from "./components/marketing/hero/hero";
@@ -173,6 +174,11 @@ export {
   type TagsFieldProps,
 } from "./components/form/fields/tags-field";
 export {
+  ColorField,
+  type ColorFieldConfig,
+  type ColorFieldProps,
+} from "./components/form/fields/color-field";
+export {
   SelectField,
   type SelectFieldConfig,
   type SelectFieldProps,
@@ -224,6 +230,17 @@ export * from "./components/navigation/tabs/tabs";
 
 // Sobreposição
 export * from "./components/overlay/dialog/dialog";
+// A galeria e o grupo; a vista (baixada sob demanda) e o botão da `Image` são internos.
+export {
+  Lightbox,
+  LightboxGroup,
+  lightboxParts,
+  lightboxStates,
+  type LightboxGroupProps,
+  type LightboxItem,
+  type LightboxPart,
+  type LightboxProps,
+} from "./components/overlay/lightbox/lightbox";
 export * from "./components/overlay/dialog/confirmation";
 export * from "./components/overlay/popover/popover";
 export * from "./components/overlay/tooltip/tooltip";

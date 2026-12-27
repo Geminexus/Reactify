@@ -26,7 +26,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "Os campos de escolha: `select`, `autocomplete`, `checkbox`, `switch`, `radio` e `slider`.",
+          "Os campos de escolha: `select`, `autocomplete`, `checkbox`, `switch`, `radio`, `slider` e `color`.",
       },
     },
   },
@@ -589,6 +589,70 @@ export const Customizado = meta.story({
     docs: {
       description: {
         story: "`classNames` nas partes próprias de cada tipo, somadas às da moldura.",
+      },
+    },
+  },
+});
+
+export const Cor = meta.story({
+  args: {
+    sections: [
+      {
+        fields: [
+          {
+            type: "color",
+            name: "color",
+            label: "Cor da etiqueta",
+            hint: "Digite em hex, rgb() ou hsl(), ou escolha no painel.",
+            alpha: true,
+            clearable: true,
+            swatches: [
+              { value: "#1D4ED8", label: "Azul" },
+              { value: "#16A34A", label: "Verde" },
+              { value: "#F59E0B", label: "Âmbar" },
+              { value: "#DC2626", label: "Vermelho" },
+            ],
+            classNames: { swatch: "rounded-full", popup: "shadow-lg" },
+          },
+        ],
+      },
+    ],
+    defaultValues: { color: "#1D4ED8" },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // O painel vai para um portal no body, fora do canvas da story.
+    const body = within(canvasElement.ownerDocument.body);
+    const input = canvas.getByRole("textbox", { name: "Cor da etiqueta" });
+
+    // O texto em outra notação é convertido ao sair da moldura (o primeiro
+    // Tab vai ao botão de limpar, ainda dentro dela).
+    await userEvent.clear(input);
+    await userEvent.type(input, "rgb(22, 163, 74)");
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect(input).toHaveValue("#16A34A");
+
+    await userEvent.click(canvas.getByRole("button", { name: "Escolher cor" }));
+    const palette = await body.findByRole("group", { name: "Paleta" });
+    await expect(within(palette).getByRole("button", { name: "Verde" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await userEvent.click(within(palette).getByRole("button", { name: "Âmbar" }));
+    await expect(input).toHaveValue("#F59E0B");
+
+    // O trilho de matiz anda pelas setas.
+    const hue = body.getByRole("slider", { name: "Matiz" });
+    hue.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    await waitFor(() => expect(input).not.toHaveValue("#F59E0B"));
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "O campo `color`: texto digitável, painel com área, trilhos de matiz e opacidade e paleta, com `classNames` nas partes `swatch` e `popup`.",
       },
     },
   },

@@ -183,6 +183,16 @@ export type ColumnConfig<R> =
       type: "number";
       /** Formato do número (padrão `integer`). */
       format?: NumberFormat;
+      /**
+       * A moeda da coluna em `format: "currency"` (código ISO), quando difere
+       * da `currency` do `KitProvider`. Em função, a moeda de cada linha: a
+       * tabela de faturas em várias moedas. O total do `footer` usa a moeda
+       * fixa; com função, sai na do provider (some as linhas por moeda no app).
+       *
+       * @example
+       * { id: "amount", header: "Valor", type: "number", format: "currency", currency: (invoice) => invoice.currency }
+       */
+      currency?: string | ((row: R) => string | undefined);
       /** Casas fixas em `decimal` e `percent`: um inteiro de 0 a 20. */
       fractionDigits?: number;
     })
@@ -362,9 +372,11 @@ export function CellContent<R>({
       );
     }
     case "number": {
-      const text = formatNumber(column.format ?? "integer", cellValue(column, row), {
-        fractionDigits: column.fractionDigits,
-      });
+      const text = formatNumber(
+        column.format ?? "integer",
+        cellValue(column, row),
+        numberColumnOptions(column, row),
+      );
       return text === undefined ? (
         <Missing />
       ) : (
@@ -408,3 +420,23 @@ export function CellContent<R>({
 // O link da célula: o utilitário `link` do kit (cor e sublinhado pelos tokens
 // `--link` e `--link-decoration`), o mesmo do texto corrido.
 const linkClass = "link focus-visible:focus-outline";
+
+/**
+ * As opções de formato de uma coluna `number` para uma linha (ou para o
+ * total, sem linha): as casas e a moeda própria, fixa ou da linha. Sem moeda
+ * própria, a chave fica de fora, para valer a do provider.
+ */
+export function numberColumnOptions<R>(
+  column: Extract<ColumnConfig<R>, { type: "number" }>,
+  row?: R,
+): { fractionDigits: number | undefined; currency?: string } {
+  const currency =
+    typeof column.currency === "function"
+      ? row === undefined
+        ? undefined
+        : column.currency(row)
+      : column.currency;
+  return currency
+    ? { fractionDigits: column.fractionDigits, currency }
+    : { fractionDigits: column.fractionDigits };
+}

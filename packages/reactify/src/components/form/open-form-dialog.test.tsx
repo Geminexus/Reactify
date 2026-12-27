@@ -1,9 +1,13 @@
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { z } from "zod";
 
 import { openFormDialog } from "./open-form-dialog";
+// O formulário é baixado na primeira abertura. Importado aqui, já está em
+// cache quando o host o pede: o `findBy` não esbarra na primeira transformação
+// do módulo, e a carga não conta no tempo de nenhum hook.
+import "./open-form-dialog-view";
 import { KitProvider } from "../../lib/kit-provider";
 
 const schema = z.object({ name: z.string().min(1) });
@@ -17,12 +21,6 @@ function open(onSubmit?: (values: z.infer<typeof schema>) => Promise<void>) {
     onSubmit,
   });
 }
-
-// O formulário é baixado na primeira abertura; pré-carregado, o `findBy` não
-// esbarra na primeira transformação do módulo.
-beforeAll(async () => {
-  await import("./open-form-dialog-view");
-});
 
 describe("openFormDialog()", () => {
   it("abre o formulário sem estado no app e resolve com os valores enviados", async () => {

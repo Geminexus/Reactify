@@ -16,6 +16,7 @@ export const fieldsSchema = z.object({
   currency: z.number().min(1),
   otp: z.string().length(6),
   tags: z.array(z.string()).max(5).optional(),
+  color: z.string().optional(),
   select: z.string().min(1),
   autocomplete: z.string().min(1),
   channels: z.array(z.string()).min(1),
@@ -89,6 +90,12 @@ export const sampleFields: Record<keyof FieldsValues, FieldConfig<FieldsValues>>
   },
   date: { type: "date", name: "date", label: "Repor em" },
   time: { type: "time", name: "time", label: "Horário da entrega", min: "08:00", max: "18:00" },
+  color: {
+    type: "color",
+    name: "color",
+    label: "Cor da etiqueta",
+    swatches: ["#1D4ED8", "#16A34A", "#F59E0B", "#DC2626"],
+  },
   secret: {
     type: "secret",
     name: "secret",

@@ -184,6 +184,7 @@ const valueKeys: ValueKeys = {
   Haptics: { enabled: false, patterns: false },
   Highlight: {},
   Image: { aspect: false, fit: false, rounded: false, fallback: false, fallbackColor: false },
+  Lightbox: { loop: false },
   List: {
     density: true,
     columns: false,
@@ -246,6 +247,7 @@ const valueKeys: ValueKeys = {
   Stepper: { layout: false, clickable: false, actions: false, keepMounted: false },
   SwitchField: {},
   TagsField: {},
+  ColorField: {},
   TimeField: {},
   TableFilters: { collapse: false, fieldColumns: false },
   Tabs: { variant: false, color: false, keepMounted: false, direction: false, align: false },
@@ -288,6 +290,11 @@ const valueKeys: ValueKeys = {
     autoplay: false,
     arrows: false,
     indicators: false,
+  },
+  TreeView: {
+    expandOn: false,
+    guides: false,
+    density: ["compact", "default", "comfortable"],
   },
   Timeline: {
     color: false,

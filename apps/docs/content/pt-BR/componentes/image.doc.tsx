@@ -1,6 +1,7 @@
 import { Image, type ImageProps } from "@geminexus/reactify";
 
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
+import ampliar from "../../../examples/image/ampliar.example.tsx?raw";
 import { banner, products } from "../../../examples/image/products";
 import productsSource from "../../../examples/image/products.ts?raw";
 import proporcoes from "../../../examples/image/proporcoes.example.tsx?raw";
@@ -70,6 +71,14 @@ export default defineComponentDoc({
           "products.ts": productsSource,
         }),
       },
+      {
+        title: "Ampliar",
+        text: "Com `zoom`, clicar na imagem (ou Enter nela) a abre em tela cheia, no [Lightbox](/componentes/lightbox), que só é baixado na primeira abertura. `zoomSrc` aponta a versão em alta e `caption` é a legenda. Várias imagens com `zoom` dentro de um `LightboxGroup` viram uma galeria só. A imagem que falhou não amplia.",
+        example: exampleRef("image-ampliar", {
+          "ampliar.tsx": ampliar,
+          "products.ts": productsSource,
+        }),
+      },
     ],
     examples: [
       {
@@ -87,10 +96,11 @@ export default defineComponentDoc({
       '`alt` é obrigatório: o texto da imagem, ou `""` quando o texto ao lado já diz.',
       "Com erro ou sem `src`, a reserva é uma imagem com o nome do `alt`; o conteúdo dela fica fora da leitura.",
       "A entrada por opacidade some com o movimento reduzido.",
+      "Com `zoom`, um botão cobre a imagem e se chama “Ampliar: ” mais o `alt`; é ele que recebe o foco, o Enter e o toque.",
       "A raiz leva `ref` e as props nativas, e expõe `data-loading` enquanto a imagem carrega no cliente (o HTML do servidor não esconde a imagem) e `data-error` com a reserva à vista.",
     ],
   },
-  related: ["Card", "Avatar"],
+  related: ["Card", "Avatar", "Lightbox"],
   whenToUse:
     "Use para a foto de um produto, a capa de um cartão ou a imagem de um conteúdo, quando a caixa precisa existir antes da imagem chegar.\n\n- Para a foto de uma pessoa ou o logo de uma marca, use o **Avatar**.\n- Para um ícone, use o ícone direto, sem caixa nem reserva.",
 });

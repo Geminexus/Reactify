@@ -11,6 +11,7 @@ import type { FieldValues, Path } from "react-hook-form";
 import type { KitDensity, KitRounded } from "../../foundations/vocabulary";
 import type { Responsive } from "../../lib/breakpoints";
 import type { ClassNames, SlotProps, StateAttribute } from "../../lib/customization";
+import type { ColorFormat } from "../../lib/color";
 import type { MaskPattern } from "../../lib/masks";
 import { sliderParts } from "../../primitives/slider";
 import type { ChipProps, ChipVariant } from "../content/chip/chip";
@@ -177,6 +178,38 @@ export type TagsFieldPart = (typeof tagsFieldParts)[number];
 export const tagsFieldStates = [
   { part: "box", attr: "data-open", when: "O painel de sugestões está aberto." },
 ] as const satisfies readonly StateAttribute<FieldPart | TagsFieldPart>[];
+
+/**
+ * Partes próprias do `color` (chave `ColorField`): a amostra da cor na
+ * moldura (`swatch`), o painel (`popup`), a área de saturação e brilho
+ * (`area`), os trilhos de matiz e de transparência (`slider`), o marcador de
+ * cada um (`thumb`), a paleta (`swatches`) e cada cor dela (`swatchOption`).
+ */
+export const colorFieldParts = [
+  "swatch",
+  "popup",
+  "area",
+  "slider",
+  "thumb",
+  "swatches",
+  "swatchOption",
+] as const;
+export type ColorFieldPart = (typeof colorFieldParts)[number];
+
+/** Os atributos `data-*` estáveis do `color`. */
+export const colorFieldStates = [
+  { part: "swatch", attr: "data-empty", when: "O campo não tem cor (ou o texto não é uma cor)." },
+  { part: "swatchOption", attr: "data-selected", when: "A cor da paleta é o valor do campo." },
+  {
+    part: "slider",
+    attr: "data-channel",
+    values: ["hue", "alpha"],
+    when: "O que o trilho move: o matiz ou a transparência.",
+  },
+] as const satisfies readonly StateAttribute<FieldPart | ColorFieldPart>[];
+
+/** Uma cor da paleta do `color`: o texto da cor, ou a cor com o nome que o leitor de tela diz. */
+export type ColorSwatch = string | { value: string; label: string };
 
 /** Partes próprias do `file` (chave `FileField`): a área de soltar e cada arquivo da lista. */
 export const fileFieldParts = ["dropzone", "file"] as const;
@@ -1313,6 +1346,53 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
          * sempre em 24 horas.
          */
         hourCycle?: 12 | 24;
+      })
+  | (FieldBase<V, ColorFieldPart, InputSlotProps> &
+      FieldBoxStyle &
+      ClearableConfig &
+      DefaultOpenConfig & {
+        /**
+         * Cor: o valor é o texto da cor na notação do `format` (`"#1D4ED8"`),
+         * e o vazio, `undefined`. A pessoa digita (hex, `rgb()` ou `hsl()`, em
+         * qualquer uma das três) ou escolhe no painel que a amostra abre: a
+         * área de saturação e brilho, o trilho de matiz e a paleta. Ao sair, o
+         * texto é normalizado para o `format`; texto que não é cor vai ao
+         * valor como foi digitado, com o motivo à vista, e o schema o recusa.
+         */
+        type: "color";
+        /**
+         * A notação do valor: `hex` (`"#1D4ED8"`, o padrão), `rgb`
+         * (`"rgb(29 78 216)"`) ou `hsl` (`"hsl(224 76% 48%)"`). A digitação
+         * aceita as três e converte.
+         */
+        format?: ColorFormat;
+        /**
+         * Com transparência: o painel ganha o trilho de alfa e o valor a leva
+         * quando é menor que 1 (`"#1D4ED880"`, `"rgb(29 78 216 / 0.5)"`). Sem
+         * ela, toda cor sai opaca. Padrão `false`.
+         */
+        alpha?: boolean;
+        /**
+         * Paleta sugerida, no painel: cada cor é o texto dela (`"#1D4ED8"`,
+         * qualquer cor CSS, ou um tom do kit como `"primary"`) ou
+         * `{ value, label }`, com o nome que o leitor de tela diz ("Azul da
+         * marca"). Escolher uma grava a cor no `format` do campo.
+         *
+         * @example swatches: ["primary", { value: "#F59E0B", label: "Âmbar" }]
+         */
+        swatches?: readonly ColorSwatch[];
+        /**
+         * Só a paleta: o painel não traz a área livre nem os trilhos, e o
+         * texto digitado só vale se for uma das cores dela. Pede `swatches`.
+         * Padrão `false`.
+         */
+        swatchesOnly?: boolean;
+        /**
+         * O conta-gotas, que pega uma cor de qualquer ponto da tela. Só
+         * aparece onde o navegador o oferece (`EyeDropper`); `false` o tira.
+         * Padrão `true`.
+         */
+        eyeDropper?: boolean;
       })
   | (FieldBase<V, TagsFieldPart, TagsFieldSlotProps> &
       FieldBoxStyle &

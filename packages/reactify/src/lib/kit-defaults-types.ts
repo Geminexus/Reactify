@@ -18,6 +18,7 @@ import type { CodeBlockProps } from "../components/content/code-block/code-block
 import type { MarkdownProps } from "../components/content/markdown/markdown";
 import type { HighlightProps } from "../components/content/highlight/highlight";
 import type { ImageProps } from "../components/content/image/image";
+import type { LightboxProps } from "../components/overlay/lightbox/lightbox";
 import type { TruncatedTextProps } from "../components/content/truncated-text/truncated-text";
 import type { DataTableProps } from "../components/data/data-table/data-table";
 import type { ListProps } from "../components/data/list/list";
@@ -33,6 +34,7 @@ import type { BadgeProps } from "../components/content/badge/badge";
 import type { CarouselProps } from "../components/content/carousel/carousel";
 import type { RatingProps } from "../components/content/rating/rating";
 import type { TimelineProps } from "../components/data/timeline/timeline";
+import type { TreeViewProps } from "../components/data/tree-view/tree-view";
 import type { HeroProps } from "../components/marketing/hero/hero";
 import type { AuthLayoutProps } from "../components/shell/auth-layout/auth-layout";
 import type { FeatureProps } from "../components/marketing/feature/feature";
@@ -80,6 +82,7 @@ import type {
   SelectFieldSlotProps,
   SliderFieldPart,
   SwitchFieldPart,
+  ColorFieldPart,
   TagsFieldPart,
   TagsFieldSlotProps,
   TimeFieldPart,
@@ -403,6 +406,8 @@ export interface KitComponentDefaults {
     ImageProps,
     "aspect" | "fit" | "rounded" | "fallback" | "fallbackColor" | "className" | "classNames"
   >;
+  /** A galeria em tela cheia: o laço das setas e as classes. */
+  Lightbox: PickDefaults<LightboxProps, "loop" | "className" | "classNames">;
   List: PickDefaults<
     ListProps<never>,
     | "density"
@@ -544,6 +549,11 @@ export interface KitComponentDefaults {
   };
   /** As partes próprias do campo de hora: o painel e cada horário da lista. */
   TimeField: { classNames?: ClassNames<TimeFieldPart> };
+  /**
+   * As partes próprias do campo de cor: a amostra, o painel, a área, os
+   * trilhos, o marcador e a paleta.
+   */
+  ColorField: { classNames?: ClassNames<ColorFieldPart> };
   TableFilters: PickDefaults<
     TableFiltersProps<FieldValues>,
     "collapse" | "fieldColumns" | "className" | "classNames" | "slots"
@@ -649,6 +659,10 @@ export interface KitComponentDefaults {
     | "classNames"
     | "slotProps"
     | "slots"
+  >;
+  TreeView: PickDefaults<
+    TreeViewProps,
+    "expandOn" | "guides" | "density" | "className" | "classNames" | "slots"
   >;
   Timeline: PickDefaults<
     TimelineProps,

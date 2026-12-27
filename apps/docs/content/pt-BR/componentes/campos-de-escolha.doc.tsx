@@ -1,6 +1,7 @@
 import {
   AutocompleteField,
   CheckboxField,
+  ColorField,
   RadioField,
   SelectField,
   SliderField,
@@ -12,7 +13,12 @@ import {
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
 import { customers } from "../../../examples/campos-de-escolha/clientes";
 import { deliveryOptions, orderStatuses } from "../../../examples/campos-de-escolha/pedidos";
+import aparencia from "../../../examples/campos-de-escolha/aparencia.example.tsx?raw";
 import avisoAoCliente from "../../../examples/campos-de-escolha/aviso-ao-cliente.example.tsx?raw";
+import corComTransparencia from "../../../examples/campos-de-escolha/cor-com-transparencia.example.tsx?raw";
+import corDaMarca from "../../../examples/campos-de-escolha/cor-da-marca.example.tsx?raw";
+import corDaMarcaFormulario from "../../../examples/campos-de-escolha/cor-da-marca-formulario.example.tsx?raw";
+import tomDoSelo from "../../../examples/campos-de-escolha/tom-do-selo.example.tsx?raw";
 import avisoAoClienteFormulario from "../../../examples/campos-de-escolha/aviso-ao-cliente-formulario.example.tsx?raw";
 import permissoes from "../../../examples/campos-de-escolha/permissoes.example.tsx?raw";
 import canaisDeVenda from "../../../examples/campos-de-escolha/canais-de-venda.example.tsx?raw";
@@ -108,6 +114,7 @@ export default defineComponentDoc({
     "CheckboxField",
     "SwitchField",
     "SliderField",
+    "ColorField",
   ],
   members: [
     {
@@ -217,6 +224,23 @@ export default defineComponentDoc({
       ),
       thumbnailScale: 0.75,
     },
+    {
+      name: "ColorField",
+      text: 'Uma cor: digitada em hex, `rgb()` ou `hsl()`, ou escolhida no painel que a amostra abre, com a área de saturação e brilho, o trilho de matiz e a paleta. O valor é o texto da cor (`"#1D4ED8"`); sem cor, `undefined`.',
+      example: exampleRef("campos-de-escolha-cor-da-marca", {
+        "convencional.tsx": corDaMarca,
+        "schema.tsx": corDaMarcaFormulario,
+      }),
+      thumbnail: (
+        <ColorField
+          className="w-72"
+          label="Cor da marca"
+          defaultValue="#1D4ED8"
+          swatches={["#1D4ED8", "#F59E0B"]}
+        />
+      ),
+      thumbnailScale: 0.75,
+    },
   ],
   guide: {
     props: [
@@ -282,6 +306,18 @@ export default defineComponentDoc({
         }),
       },
       {
+        title: "Cor: só a paleta",
+        text: '`swatches` é a paleta sugerida do painel: cada cor é o texto dela ou `{ value, label }`, com o nome que o leitor de tela diz. Com `swatchesOnly`, o painel traz só a paleta, o valor é sempre uma das cores dela, como foi escrita, e o texto de fora é recusado. A cor pode ser um tom do kit pelo nome (`"primary"`, `"success"`): o valor continua sendo o nome do tom e acompanha o tema.',
+        example: exampleRef("campos-de-escolha-tom-do-selo", { "tom-do-selo.tsx": tomDoSelo }),
+      },
+      {
+        title: "Cor: transparência e notação",
+        text: "`alpha` acrescenta o trilho de opacidade, e o valor leva a transparência quando ela é menor que 100%. `format` escolhe a notação do valor: `hex` (o padrão), `rgb` ou `hsl`; a digitação aceita as três e converte ao sair. Onde o navegador oferece, o conta-gotas pega uma cor de qualquer ponto da tela (`eyeDropper={false}` o tira).",
+        example: exampleRef("campos-de-escolha-cor-com-transparencia", {
+          "cor-com-transparencia.tsx": corComTransparencia,
+        }),
+      },
+      {
         title: "Erro",
         text: "`error` mostra a mensagem com ícone sob o campo e marca o controle como inválido. No `FormBuilder`, o erro sai do schema sozinho.",
         example: exampleRef("campos-de-escolha-erro", {
@@ -291,7 +327,13 @@ export default defineComponentDoc({
         }),
       },
     ],
-    examples: [],
+    examples: [
+      {
+        title: "Tela de aparência",
+        text: "A cor escolhida vai direto às peças, que aceitam uma cor livre em `color`: a prévia muda enquanto a pessoa arrasta. O `colorContrast` (de `helpers`, com o `parseColor` e o `formatColor`) mede o contraste com o branco e avisa quando a cor é clara demais. Escolha o amarelo claro.",
+        example: exampleRef("campos-de-escolha-aparencia", { "aparencia.tsx": aparencia }),
+      },
+    ],
   },
   a11y: {
     keys: [
@@ -308,14 +350,21 @@ export default defineComponentDoc({
           "No `AutocompleteField` com `popupHeader` ou `popupFooter`, vai do campo às ações do painel aberto; Shift+Tab na primeira volta ao campo.",
       },
       { keys: ["←", "→"], action: "Na faixa, move o polegar um passo." },
+      {
+        keys: ["←", "→", "↑", "↓"],
+        action:
+          "No painel de cor, movem a saturação e o brilho na área, e o matiz ou a opacidade nos trilhos; com Shift, dez vezes mais. Na paleta, andam entre as cores.",
+      },
+      { keys: ["Alt", "↓"], action: "No campo de cor, abre o painel." },
     ],
     notes: [
       "Cada campo liga o rótulo, a ajuda e o erro ao controle; o erro entra na descrição acessível.",
       "O grupo de opção é uma parada de Tab só; as setas andam dentro dele.",
       "Com `required`, o controle leva `aria-required` e o rótulo, a marca; quem valida é o schema.",
+      "No campo de cor, a área e os trilhos são `slider` com o valor lido em texto (“Saturação 75%, brilho 85%”); os marcadores têm fio e anel que aparecem sobre qualquer cor, e a cor escolhida na paleta leva o ✓.",
     ],
   },
   related: ["FormBuilder", "TextField", "DateField", "FileField"],
   whenToUse:
-    "- Até 5 opções que cabem à vista: **RadioField**.\n- Mais que isso: **SelectField**; acima de 15, ou com busca no servidor, **AutocompleteField**.\n- Preferência que vale na hora: **SwitchField**; aceite que vale no envio: **CheckboxField**.\n- Um número numa faixa conhecida: **SliderField**; um número exato, o **NumberField**.",
+    "- Até 5 opções que cabem à vista: **RadioField**.\n- Mais que isso: **SelectField**; acima de 15, ou com busca no servidor, **AutocompleteField**.\n- Preferência que vale na hora: **SwitchField**; aceite que vale no envio: **CheckboxField**.\n- Um número numa faixa conhecida: **SliderField**; um número exato, o **NumberField**.\n- Uma cor, livre ou de uma paleta: **ColorField**.",
 });
