@@ -169,6 +169,7 @@ const valueKeys: ValueKeys = {
     backdrop: false,
   },
   EmptyState: { frame: false, headingLevel: false },
+  ErrorPage: { homeHref: false, code: false, fill: false, headingLevel: false },
   Field: {
     variant: ["outlined", "solo"],
     density: true,
@@ -225,7 +226,7 @@ const valueKeys: ValueKeys = {
   RadioField: { layout: false, indicatorPlacement: false },
   Row: { gap: false },
   Col: {},
-  SaveBar: { placement: false },
+  SaveBar: { placement: false, persistent: false, warnOnUnload: false },
   ScrollRow: {
     arrows: false,
     swipe: false,
@@ -291,6 +292,15 @@ const valueKeys: ValueKeys = {
     headingLevel: false,
   },
   Hero: { layout: false, backdrop: false, width: false, headingLevel: false },
+  AuthLayout: {
+    variant: false,
+    size: false,
+    align: false,
+    backdrop: false,
+    headingLevel: false,
+    asidePosition: false,
+    asideHide: false,
+  },
   Feature: { layout: false, color: false, centered: false, headingLevel: false },
   PricingCard: { headingLevel: false },
   Testimonial: { variant: false, size: false },

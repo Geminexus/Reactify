@@ -32,6 +32,7 @@ import type { CarouselProps } from "../components/content/carousel/carousel";
 import type { RatingProps } from "../components/content/rating/rating";
 import type { TimelineProps } from "../components/data/timeline/timeline";
 import type { HeroProps } from "../components/marketing/hero/hero";
+import type { AuthLayoutProps } from "../components/shell/auth-layout/auth-layout";
 import type { FeatureProps } from "../components/marketing/feature/feature";
 import type { PricingCardProps } from "../components/marketing/pricing-card/pricing-card";
 import type { TestimonialProps } from "../components/marketing/testimonial/testimonial";
@@ -49,6 +50,7 @@ import type { MetricProps } from "../components/data/metric/metric";
 import type { TableFiltersProps } from "../components/data/table-filters";
 import type { AlertProps } from "../components/feedback/alert/alert";
 import type { EmptyStateProps } from "../components/feedback/empty-state/empty-state";
+import type { ErrorPageProps } from "../components/feedback/error-page/error-page";
 import type { ProgressProps } from "../components/feedback/progress/progress";
 import type { QueryStateProps } from "../components/feedback/query-state/query-state";
 import type { SaveBarProps } from "../components/feedback/save-bar/save-bar";
@@ -322,6 +324,11 @@ export interface KitComponentDefaults {
    * `QueryState`, a `List` e a `DataTable` desenham com ele.
    */
   EmptyState: PickDefaults<EmptyStateProps, "frame" | "headingLevel" | "className" | "classNames">;
+  /** A tela inteira de erro: o início do app (`homeHref`), o número grande, a altura e as classes. */
+  ErrorPage: PickDefaults<
+    ErrorPageProps,
+    "homeHref" | "code" | "fill" | "headingLevel" | "className" | "classNames" | "slots"
+  >;
   /** A `global.variant` alcança o Field só com `outlined` e `solo`. */
   Field: PickDefaults<FieldBoxStyle, "variant" | "density" | "rounded"> & {
     /**
@@ -462,7 +469,10 @@ export interface KitComponentDefaults {
   };
   Row: PickDefaults<RowProps, "gap" | "className">;
   Col: PickDefaults<ColProps, "className">;
-  SaveBar: PickDefaults<SaveBarProps, "placement" | "className" | "classNames" | "slots">;
+  SaveBar: PickDefaults<
+    SaveBarProps,
+    "placement" | "persistent" | "warnOnUnload" | "className" | "classNames" | "slots"
+  >;
   ScrollRow: PickDefaults<
     ScrollRowProps,
     | "arrows"
@@ -618,6 +628,18 @@ export interface KitComponentDefaults {
   Timeline: PickDefaults<
     TimelineProps,
     "color" | "size" | "density" | "headingLevel" | "className" | "classNames"
+  >;
+  AuthLayout: PickDefaults<
+    AuthLayoutProps,
+    | "variant"
+    | "size"
+    | "align"
+    | "backdrop"
+    | "headingLevel"
+    | "asidePosition"
+    | "asideHide"
+    | "className"
+    | "classNames"
   >;
   Hero: PickDefaults<
     HeroProps,

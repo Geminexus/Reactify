@@ -67,6 +67,7 @@ const roles = {
   forbidden: "Sem acesso (QueryState).",
   offline: "Sem conexão (erro offline do QueryState).",
   notFound: "Item não encontrado (erro notFound do QueryState).",
+  maintenance: "Em manutenção (ErrorPage).",
   hint: "Ajuda de uma coluna, com o texto num tooltip (DataTable).",
   user: "Reserva do Avatar sem imagem nem nome.",
   image: "Reserva da Image sem src ou com erro.",

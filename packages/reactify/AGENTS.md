@@ -443,6 +443,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `Alert` | Aviso fixo na página, com ícone e texto em cada tom: o que aconteceu, o próximo passo e, se preciso, as ações. | `@geminexus/reactify` |
 | `AppBar` | A barra do topo da casca: botão de menu, marca, navegação em linha, título, uma busca no meio e as ações à direita. | `@geminexus/reactify` |
 | `AppShell` | A casca da tela: barra do topo, painéis laterais, conteúdo e a navegação do celular, numa grade só. | `@geminexus/reactify` |
+| `AuthLayout` | A tela centrada fora do app: entrar, criar conta, recuperar senha, convite. Marca, título, formulário e a linha de troca numa coluna estreita, com painel lateral opcional. | `@geminexus/reactify` |
 | `AutocompleteField` | Busca entre muitas opções enquanto digita, sem caixa nem acento. | `@geminexus/reactify` |
 | `Avatar` | Foto de uma pessoa ou marca, com as iniciais do nome de reserva sem imagem, enquanto carrega e se falhar. Tem anel, marca no canto e o grupo com +N. | `@geminexus/reactify` |
 | `AvatarGroup` | Avatares lado a lado, cada um entrando um quarto do lado sobre o anterior. | `@geminexus/reactify` |
@@ -471,6 +472,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `Dialog` | Diálogo modal com título, corpo que rola e rodapé de ações. Abre pelo gatilho sem estado no app, vira bottom sheet no celular e pergunta antes de perder o que foi digitado. | `@geminexus/reactify` |
 | `Divider` | Fio que separa blocos de conteúdo, deitado ou em pé, com um rótulo opcional no meio: o “ou” entre dois caminhos, a data de um grupo. | `@geminexus/reactify` |
 | `Drawer` | O painel lateral da casca: permanente, rail ou temporário, com a navegação por config ou um conteúdo livre. | `@geminexus/reactify` |
+| `ErrorPage` | A tela inteira de um estado do app: página que não existe, sem acesso, falha do servidor, sem conexão e manutenção, com texto e ações prontos. | `@geminexus/reactify` |
 | `Feature` | Um recurso, benefício ou passo: ícone num quadro tonal, título e uma frase. Vários numa grade formam a seção de recursos. | `@geminexus/reactify` |
 | `FileField` | Arquivos por arrastar e soltar ou pelo seletor, com tipo, tamanho e quantidade conferidos, o envio de cada um com progresso e os anexos que já estão no servidor. Serve solto ou no `FormBuilder`, pelo `type: "file"`. | `@geminexus/reactify` |
 | `formatRelative` | O texto do tempo relativo fora da peça ("há 5 minutos", "em 3 dias"). Em componente, use o do `useFormat()`, já no `locale` do provider: `formatRelative(valor, { now, style })`. A função pura de `helpers` recebe o `locale`: `formatRelative(valor, locale, opções)`. Valor que não é data vira `undefined`. | `@geminexus/reactify` |
@@ -603,6 +605,21 @@ import { AppBar, AppShell, Drawer } from "@geminexus/reactify";
 >
   <Tela caminho="/pedidos" />
 </AppShell>
+```
+
+#### AuthLayout
+
+```tsx
+import { AuthLayout, Button } from "@geminexus/reactify";
+
+<AuthLayout
+  brand={<Marca />}
+  title="Entrar"
+  description="Acesse o painel de pedidos da sua loja."
+  footer={<>Não tem conta? <a href="/criar-conta">Criar uma</a></>}
+>
+  <Button block variant="flat" color="primary">Continuar com e-mail</Button>
+</AuthLayout>
 ```
 
 #### Avatar
@@ -822,6 +839,14 @@ import { Drawer } from "@geminexus/reactify";
   footer={({ collapsed }) => <Conta compacta={collapsed} />}
   mode="rail"
 />
+```
+
+#### ErrorPage
+
+```tsx
+import { ErrorPage } from "@geminexus/reactify";
+
+<ErrorPage onRetry={reload} status="notFound" />
 ```
 
 #### Feature
@@ -2105,6 +2130,7 @@ página de API marca "aceita breakpoint". Hoje (lista gerada da API pelo
 - `align`: Row, Stack
 - `alignSelf`: Col
 - `arrows`: Carousel, ScrollRow
+- `asideHide`: AuthLayout
 - `aspect`: Image
 - `bleed`: ScrollRow
 - `block`: Button, ButtonToggle

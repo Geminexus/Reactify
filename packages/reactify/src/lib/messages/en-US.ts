@@ -39,6 +39,12 @@ export const enUSMessages: KitMessages = {
   sessionExpiredHint: "Sign in again to continue.",
   notFoundTitle: "Not found",
   notFoundHint: "The item may have been removed, or the address changed.",
+  pageNotFoundTitle: "Page not found",
+  pageNotFoundDescription: "The address may have changed, or the page was removed.",
+  pageErrorTitle: "Something went wrong",
+  maintenanceTitle: "Under maintenance",
+  maintenanceDescription: "We are making improvements. Come back shortly.",
+  backToHome: "Back to home",
 
   cancel: "Cancel",
   close: "Close",
@@ -63,6 +69,7 @@ export const enUSMessages: KitMessages = {
 
   unsavedChangesLabel: "Unsaved changes",
   unsavedChanges: "There are unsaved changes.",
+  changesSaved: "Changes saved",
   discardChangesTitle: "Discard changes?",
   discardChangesDescription: "What you filled in on this form will be lost.",
   keepEditing: "Keep editing",

@@ -88,6 +88,7 @@ export * from "./components/shell/section/section";
 // Retorno
 export * from "./components/feedback/alert/alert";
 export * from "./components/feedback/empty-state/empty-state";
+export * from "./components/feedback/error-page/error-page";
 // `ConfirmHost` é interno (o `KitProvider` o monta): fica nos subcaminhos.
 export { confirm, type ConfirmOptions } from "./components/feedback/confirm-dialog/confirm-dialog";
 export * from "./components/feedback/progress/progress";
@@ -216,6 +217,7 @@ export * from "./components/overlay/tooltip/tooltip";
 export * from "./components/shell/app-shell/app-shell";
 export * from "./components/shell/app-shell/app-shell-context";
 export * from "./components/shell/app-bar/app-bar";
+export * from "./components/shell/auth-layout/auth-layout";
 export * from "./components/shell/drawer/drawer";
 export * from "./components/shell/bottom-nav/bottom-nav";
 export * from "./components/shell/nav/nav";

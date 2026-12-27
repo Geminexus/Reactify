@@ -44,6 +44,7 @@ import {
   UploadIcon,
   UserIcon,
   WifiOffIcon,
+  WrenchIcon,
   XIcon,
   SunIcon,
   StarIcon,
@@ -164,6 +165,8 @@ export const kitIconNames = [
   "offline",
   /** Item não encontrado (erro `notFound` do QueryState). */
   "notFound",
+  /** Em manutenção (ErrorPage). */
+  "maintenance",
   /** Ajuda de um rótulo, com o texto num tooltip: `hint` da coluna da DataTable. */
   "hint",
   /** Reserva do Avatar sem imagem nem nome. */
@@ -242,6 +245,7 @@ export const defaultIcons: KitIcons = {
   forbidden: <LockIcon aria-hidden />,
   offline: <WifiOffIcon aria-hidden />,
   notFound: <SearchXIcon aria-hidden />,
+  maintenance: <WrenchIcon aria-hidden />,
   hint: <CircleHelpIcon aria-hidden />,
   user: <UserIcon aria-hidden />,
   image: <ImageIcon aria-hidden />,

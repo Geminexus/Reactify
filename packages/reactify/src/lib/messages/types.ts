@@ -32,6 +32,18 @@ export interface KitMessages {
   notFoundTitle: string;
   /** Dica do erro de item não encontrado. */
   notFoundHint: string;
+  /** `ErrorPage`: o título da página que não existe (404). */
+  pageNotFoundTitle: string;
+  /** `ErrorPage`: a descrição da página que não existe (404). */
+  pageNotFoundDescription: string;
+  /** `ErrorPage`: o título da falha sem tipo próprio (servidor, rede, desconhecida). */
+  pageErrorTitle: string;
+  /** `ErrorPage`: o título da manutenção. */
+  maintenanceTitle: string;
+  /** `ErrorPage`: a descrição da manutenção. */
+  maintenanceDescription: string;
+  /** `ErrorPage`: a ação que leva ao início (`homeHref`). */
+  backToHome: string;
   /** Título do vazio quando o `QueryState` não recebe `empty`. */
   emptyTitle: string;
   /** Rolagem infinita da `List`: o anúncio e o esqueleto enquanto carrega a próxima parte. */
@@ -77,6 +89,8 @@ export interface KitMessages {
   // Alterações não salvas e formulário.
   unsavedChangesLabel: string;
   unsavedChanges: string;
+  /** O texto da `SaveBar` sem alteração pendente (depois de salvar, ou no repouso do `persistent`). */
+  changesSaved: string;
   discardChangesTitle: string;
   discardChangesDescription: string;
   keepEditing: string;
