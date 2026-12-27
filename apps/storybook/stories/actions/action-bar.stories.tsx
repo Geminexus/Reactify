@@ -628,3 +628,61 @@ export const RecolherSemPrioridade = meta.story({
       "partial",
     ),
 });
+
+/** Espera de uma chamada ao servidor, para a story mostrar o andamento. */
+const serverDelay = (ms = 1200) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+export const AcaoAssincrona = meta.story({
+  name: "Ação assíncrona",
+  tags: ["new"],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "O `onSelect` que devolve uma promessa deixa a ação em andamento sozinha (desabilitada, com o indicador), sem `useState` no app. No fim bom, o `successMessage` vira aviso; se a promessa rejeitar, o kit avisa o erro com o detalhe que ele traz (`detail`), nunca a `message` crua.",
+      },
+    },
+  },
+  args: {
+    variant: "bar",
+    children: "3 pedidos selecionados",
+    overflowBelow: false,
+    primaryAction: {
+      id: "invoice",
+      label: "Faturar pedidos",
+      icon: <CheckIcon />,
+      onSelect: async () => {
+        await serverDelay();
+        throw Object.assign(new Error("Request failed with status code 409"), {
+          detail: "O pedido PED-1042 já foi faturado.",
+        });
+      },
+    },
+    actions: [
+      {
+        id: "export",
+        label: "Exportar CSV",
+        icon: <FileSpreadsheetIcon />,
+        onSelect: () => serverDelay(),
+        successMessage: "Exportação pronta",
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // O aviso vai para um portal no body, fora do canvas da story.
+    const body = within(canvasElement.ownerDocument.body);
+
+    const exportButton = canvas.getByRole("button", { name: "Exportar CSV" });
+    await userEvent.click(exportButton);
+    await waitFor(() => expect(exportButton).toHaveAttribute("aria-busy", "true"));
+    await expect(await body.findByText("Exportação pronta", {}, { timeout: 4000 })).toBeVisible();
+    await waitFor(() => expect(exportButton).not.toHaveAttribute("aria-busy"));
+
+    await userEvent.click(canvas.getByRole("button", { name: "Faturar pedidos" }));
+    await expect(
+      await body.findByText("O pedido PED-1042 já foi faturado.", {}, { timeout: 4000 }),
+    ).toBeVisible();
+    await expect(body.queryByText(/Request failed/)).not.toBeInTheDocument();
+  },
+});

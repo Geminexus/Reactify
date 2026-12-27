@@ -246,3 +246,67 @@ export const Celular = meta.story({
     ],
   },
 });
+
+/** Espera de uma chamada ao servidor, para a story mostrar o andamento. */
+const serverDelay = (ms = 1200) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+export const AcaoAssincrona = meta.story({
+  name: "Ação assíncrona",
+  tags: ["new"],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'O `onSelect` que devolve uma promessa deixa o item em andamento sozinho: reabra o menu antes de terminar e a ação segue ocupada, com o indicador no lugar do ícone. "Arquivar" avisa o sucesso (`successMessage`); "Reenviar por e-mail" falha, e o aviso de erro usa o `errorMessage` da ação.',
+      },
+    },
+  },
+  render: (args) => (
+    <div className="flex w-full max-w-[34rem] items-center justify-between gap-4 rounded-md border bg-card px-4 py-2">
+      <div className="flex min-w-0 flex-col">
+        <span className="text-ui text-foreground">Fatura 0042 · Papelaria Modelo</span>
+        <span className="text-meta text-muted-foreground">Vence em 10 de dezembro</span>
+      </div>
+      <ActionMenu {...args} label="Ações da fatura 0042" />
+    </div>
+  ),
+  args: {
+    actions: [
+      {
+        id: "archive",
+        label: "Arquivar fatura",
+        icon: <ArchiveIcon />,
+        onSelect: () => serverDelay(),
+        successMessage: "Fatura 0042 arquivada",
+      },
+      {
+        id: "resend",
+        label: "Reenviar por e-mail",
+        icon: <FileTextIcon />,
+        onSelect: async () => {
+          await serverDelay();
+          throw new Error("SMTP 554");
+        },
+        errorMessage: "Não foi possível reenviar a fatura. Tente de novo em instantes.",
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    const trigger = canvas.getByRole("button", { name: "Ações da fatura 0042" });
+
+    await userEvent.click(trigger);
+    await userEvent.click(await body.findByRole("menuitem", { name: "Arquivar fatura" }));
+    await waitFor(() => expect(body.queryByRole("menu")).not.toBeInTheDocument());
+    // Reaberto antes de a promessa terminar, o item segue em andamento.
+    await userEvent.click(trigger);
+    await expect(await body.findByRole("menuitem", { name: "Arquivar fatura" })).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+    await expect(
+      await body.findByText("Fatura 0042 arquivada", {}, { timeout: 4000 }),
+    ).toBeVisible();
+  },
+});

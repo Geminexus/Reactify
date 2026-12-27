@@ -2,6 +2,7 @@ import { ActionBar, actionBarParts, type ActionBarProps } from "@geminexus/react
 
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
 import { acoesDaFatura, enviarFatura } from "../../../examples/action-bar/acoes";
+import acaoAssincrona from "../../../examples/action-bar/acao-assincrona.example.tsx?raw";
 import acoes from "../../../examples/action-bar/acoes.tsx?raw";
 import faturas from "../../../examples/action-bar/faturas.ts?raw";
 import pedido from "../../../examples/action-bar/pedido.tsx?raw";
@@ -106,6 +107,15 @@ export default defineComponentDoc({
         example: exampleRef(
           "action-bar-primaria-com-estado",
           { "primaria-com-estado.tsx": primariaComEstado },
+          "wide",
+        ),
+      },
+      {
+        title: "Ação assíncrona",
+        text: "O `onSelect` que devolve uma promessa põe a ação em andamento sozinha, sem `useState` no app: fica desabilitada, com o indicador, até a promessa terminar (na barra e em “Mais ações”). No fim bom, o `successMessage` vira aviso. Se a promessa rejeitar, o kit avisa o erro: o `errorMessage` da ação, senão o detalhe que o erro traz (`detail` ou `problem.detail`), senão o texto genérico; nunca a `message` crua. Quem trata a falha no próprio `onSelect` (com `catch`) não recebe aviso. Exporte e depois fature.",
+        example: exampleRef(
+          "action-bar-acao-assincrona",
+          { "acao-assincrona.tsx": acaoAssincrona },
           "wide",
         ),
       },

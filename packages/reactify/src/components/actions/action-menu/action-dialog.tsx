@@ -15,6 +15,8 @@ export type OpenActionDialog = (action: DialogAction) => void;
 /** Um host local: o abridor e quais ações ele conhece (pelo `id`). */
 export interface ActionDialogScope {
   open: OpenActionDialog;
+  /** A chave do host: junto com o `id`, identifica a ação em andamento na peça. */
+  key: string;
   /** Se a ação de `id` é da peça dona do host (só ela lê as props atuais). */
   owns: (id: string | undefined) => boolean;
 }

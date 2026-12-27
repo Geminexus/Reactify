@@ -2,6 +2,7 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useState,
@@ -48,6 +49,7 @@ interface Shown {
 export function useActionDialog(
   actions: ReadonlyArray<{ id?: string; dialog?: ActionDialog }>,
 ): [ActionDialogScope, ReactNode] {
+  const key = useId();
   const [shown, setShown] = useState<Shown | null>(null);
   const open = useCallback<OpenActionDialog>((action) => {
     setShown((current) => ({ action, key: (current?.key ?? 0) + 1, open: true }));
@@ -57,9 +59,10 @@ export function useActionDialog(
   const scope = useMemo<ActionDialogScope>(
     () => ({
       open,
+      key,
       owns: (id) => id !== undefined && actions.some((action) => action.id === id),
     }),
-    [open, actions],
+    [open, key, actions],
   );
   // Adianta o `Dialog` assim que há ação com diálogo: aberto, ele monta sem
   // suspender e anima a entrada.
