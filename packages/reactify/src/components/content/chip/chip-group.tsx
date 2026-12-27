@@ -13,6 +13,7 @@ import { ReasonItem, reasonItemClass, reasonItemProps } from "../../actions/butt
 import { ToggleGroup } from "../../../primitives/toggle-group";
 import { cn } from "../../../lib/utils";
 import { useResponsiveClasses, type ResponsiveTables } from "../../../lib/responsive-classes";
+import { useFormat } from "../../../lib/use-format";
 import { useScrollRegion } from "../../../lib/use-scroll-region";
 import {
   mergeSlotProps,
@@ -53,6 +54,11 @@ export interface ChipGroupItem {
   /** Ícone antes do rótulo (decorativo). */
   icon?: ReactNode;
   /**
+   * Contagem ao lado do rótulo (quantos itens o filtro tem), em número
+   * tabular. Entra no nome acessível ("Pendentes 12").
+   */
+  count?: number;
+  /**
    * Amostra de cor: um ponto na cor exata antes do rótulo (o sólido do tom,
    * ou a cor livre como veio), também no chip marcado. Decorativo: o rótulo
    * diz a cor.
@@ -68,7 +74,7 @@ export interface ChipGroupItem {
 }
 
 /** As partes do ChipGroup que aceitam classe em `classNames`. A raiz (o grupo) é o `className`. */
-export const chipGroupParts = ["chip"] as const;
+export const chipGroupParts = ["chip", "count"] as const;
 export type ChipGroupPart = (typeof chipGroupParts)[number];
 
 /**
@@ -219,6 +225,7 @@ interface ChipGroupChipProps {
   density: Responsive<KitDensity> | undefined;
   size: Responsive<ChipSize> | undefined;
   className: string | undefined;
+  countClassName: string | undefined;
   itemProps: ChipGroupProps["itemProps"];
   chipProps: ChipGroupSlotProps["chip"] | undefined;
   slot: Slots<{ chip: ChipGroupChipSlotVars }>["chip"];
@@ -301,10 +308,12 @@ function ChipGroupChip({
   density,
   size,
   className,
+  countClassName,
   itemProps,
   chipProps,
   slot,
 }: ChipGroupChipProps) {
+  const { formatCount } = useFormat();
   const reason = groupDisabled ? undefined : disabledReasonText(item.disabled);
   const reasonId = useId();
   const reasonProps = reasonItemProps(reason, reasonId);
@@ -345,6 +354,18 @@ function ChipGroupChip({
           chipOwnedKeys,
         ) as ComponentProps<"button">;
         const label = buttonProps["aria-label"] ?? textOf(item.label, item.textValue, undefined);
+        // O espaço separa as palavras do nome acessível ("Pendentes 12").
+        const count = item.count !== undefined && (
+          <>
+            {" "}
+            <span
+              data-slot="chip-group-count"
+              className={cn("text-count opacity-70", countClassName)}
+            >
+              {formatCount(item.count)}
+            </span>
+          </>
+        );
         let drewDefault = false;
         const drawDefault = () => {
           drewDefault = true;
@@ -364,7 +385,10 @@ function ChipGroupChip({
               prependIcon={item.icon}
             >
               {item.color === undefined ? (
-                item.label
+                <>
+                  {item.label}
+                  {count}
+                </>
               ) : (
                 <>
                   <span
@@ -374,6 +398,7 @@ function ChipGroupChip({
                     style={{ "--chip-dot": solidColor(item.color) } as CSSProperties}
                   />
                   {item.label}
+                  {count}
                 </>
               )}
             </Chip>
@@ -512,6 +537,7 @@ export function ChipGroup(allProps: ChipGroupProps) {
           density={density}
           size={size}
           className={classNames?.chip}
+          countClassName={classNames?.count}
           itemProps={itemProps}
           chipProps={slotProps?.chip}
           slot={slots?.chip}

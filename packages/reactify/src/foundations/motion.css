@@ -669,3 +669,58 @@ html[data-theme-transition="circle"]::view-transition-new(root) {
     translate: -100% 0;
   }
 }
+
+/* Onda que sai de um ponto, em laço (`StatusDot pulse`): um anel da cor do
+   ponto cresce até 2,5× e some, no ciclo do kit (1600ms). Diz "acontecendo
+   agora". No movimento reduzido não há onda: o ponto fica parado. */
+@utility motion-ping {
+  @media (prefers-reduced-motion: no-preference) {
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: inherit;
+      animation: motion-ping var(--duration-loop) var(--ease-enter) infinite;
+    }
+  }
+}
+
+@keyframes motion-ping {
+  from {
+    opacity: 0.6;
+    scale: 1;
+  }
+  70%,
+  to {
+    opacity: 0;
+    scale: 2.75;
+  }
+}
+
+/* Brilho que percorre o esqueleto (`Skeleton animation="shimmer"`): uma faixa
+   clara atravessa o bloco da esquerda para a direita no ciclo do kit. No
+   movimento reduzido o bloco fica parado. */
+@utility motion-shimmer {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: none;
+    background-image: linear-gradient(
+      100deg,
+      transparent 30%,
+      color-mix(in oklch, var(--color-background) 55%, transparent) 50%,
+      transparent 70%
+    );
+    background-size: 200% 100%;
+    background-repeat: no-repeat;
+    animation: motion-shimmer var(--duration-loop) linear infinite;
+  }
+}
+
+@keyframes motion-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}

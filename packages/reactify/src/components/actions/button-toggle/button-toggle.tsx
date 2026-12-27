@@ -40,6 +40,7 @@ import { IconSlot } from "../../../lib/icon-slot";
 import { warnOnce } from "../../../lib/dev-warning";
 import { disabledReasonText } from "../../../lib/disabled-reason";
 import { useToggleGroupValue } from "../../../lib/use-toggle-group-value";
+import { useFormat } from "../../../lib/use-format";
 import { useScrollRegion } from "../../../lib/use-scroll-region";
 import {
   roundedClass,
@@ -62,6 +63,11 @@ export interface ButtonToggleItem {
   /** Ícone antes do rótulo (decorativo). Obrigatório com `iconOnly`. */
   icon?: ReactNode;
   /**
+   * Contagem ao lado do rótulo (quantos itens o filtro tem), em número
+   * tabular. Entra no nome acessível ("Pendentes 12").
+   */
+  count?: number;
+  /**
    * Bloqueia o item. `true` o tira das setas. Texto não vazio é o motivo: o
    * item segue nas setas e não tem `aria-disabled` (o grupo o pularia); o
    * motivo abre num tooltip (mouse, foco e toque) e a descrição acessível
@@ -76,7 +82,7 @@ export interface ButtonToggleItem {
  * que rola e esmaece as pontas; `pressed` soma ao item marcado (sem
  * `data-pressed:` à mão).
  */
-export const buttonToggleParts = ["track", "item", "pressed", "icon"] as const;
+export const buttonToggleParts = ["track", "item", "pressed", "icon", "count"] as const;
 export type ButtonTogglePart = (typeof buttonToggleParts)[number];
 
 /** Os atributos `data-*` estáveis do ButtonToggle (`StateAttribute`), do Base UI. */
@@ -317,6 +323,7 @@ function ButtonToggleButton({
   const reason = groupDisabled ? undefined : disabledReasonText(item.disabled);
   const reasonId = useId();
   const reasonProps = reasonItemProps(reason, reasonId);
+  const { formatCount } = useFormat();
   // No trilho (`tonal` e `solo`), o marcado sobe em relevo sobre o fundo.
   const railed = variant === "tonal" || variant === "solo";
   const look = buttonStyle({
@@ -373,6 +380,16 @@ function ButtonToggleButton({
     >
       {item.icon ? <IconSlot className={classNames?.icon}>{item.icon}</IconSlot> : null}
       {iconOnly ? null : item.label}
+      {/* O espaço separa as palavras do nome acessível ("Pendentes 12"). */}
+      {!iconOnly && item.count !== undefined && " "}
+      {!iconOnly && item.count !== undefined && (
+        <span
+          data-slot="button-toggle-count"
+          className={cn("text-count opacity-70", classNames?.count)}
+        >
+          {formatCount(item.count)}
+        </span>
+      )}
     </TogglePrimitive>
   );
   if (reason !== undefined) {

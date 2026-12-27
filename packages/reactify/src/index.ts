@@ -34,6 +34,7 @@ export * from "./components/content/divider/divider";
 export * from "./components/content/kbd/kbd";
 export * from "./components/content/rating/rating";
 export * from "./components/content/relative-time/relative-time";
+export * from "./components/content/status-dot/status-dot";
 export * from "./components/content/reveal/reveal";
 export * from "./components/content/truncated-text/truncated-text";
 

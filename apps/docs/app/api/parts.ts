@@ -1,4 +1,5 @@
 import {
+  statusDotParts,
   featureParts,
   heroParts,
   marqueeParts,
@@ -232,6 +233,7 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
   Accordion: { where: "Accordion", parts: accordionParts, root: true, slots: false },
   RelativeTime: { where: "RelativeTime", parts: null, root: true, slots: false },
   Reveal: { where: "Reveal", parts: null, root: true, slots: false },
+  StatusDot: { where: "StatusDot", parts: statusDotParts, root: true, slots: false },
   Rating: { where: "Rating", parts: ratingParts, root: true, slots: false },
   Timeline: { where: "Timeline", parts: timelineParts, root: true, slots: false },
   Hero: { where: "Hero", parts: heroParts, root: true, slots: false },

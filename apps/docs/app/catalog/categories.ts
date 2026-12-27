@@ -91,6 +91,7 @@ export const componentCategories: Readonly<Record<string, ComponentGroupId>> = {
   ExpandableText: "dados",
   RelativeTime: "dados",
   Reveal: "dados",
+  StatusDot: "dados",
   Timeline: "dados",
   // Página de apresentação.
   Hero: "apresentacao",

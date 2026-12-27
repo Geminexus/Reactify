@@ -26,6 +26,7 @@ import type { ExpandableTextProps } from "../components/content/expandable-text/
 import type { AccordionProps } from "../components/content/accordion/accordion";
 import type { RelativeTimeProps } from "../components/content/relative-time/relative-time";
 import type { RevealProps } from "../components/content/reveal/reveal";
+import type { StatusDotProps } from "../components/content/status-dot/status-dot";
 import type { RatingProps } from "../components/content/rating/rating";
 import type { TimelineProps } from "../components/data/timeline/timeline";
 import type { HeroProps } from "../components/marketing/hero/hero";
@@ -499,7 +500,10 @@ export interface KitComponentDefaults {
     slotProps?: SlotProps<SelectFieldSlotProps>;
   };
   // `density` vale nos presets `table`, `list` e `card` (o tipo é o mesmo nos três).
-  Skeleton: PickDefaults<SkeletonTableProps, "density" | "cardBelow" | "className" | "classNames">;
+  Skeleton: PickDefaults<
+    SkeletonTableProps,
+    "density" | "cardBelow" | "animation" | "className" | "classNames"
+  >;
   SliderField: { classNames?: ClassNames<SliderFieldPart> };
   SplitLayout: PickDefaults<
     SplitLayoutProps,
@@ -580,6 +584,7 @@ export interface KitComponentDefaults {
     ThemeToggleProps,
     "mode" | "transition" | "variant" | "color" | "className"
   >;
+  StatusDot: PickDefaults<StatusDotProps, "color" | "size" | "className" | "classNames">;
   Rating: PickDefaults<RatingProps, "max" | "size" | "color" | "className" | "classNames">;
   Timeline: PickDefaults<
     TimelineProps,
