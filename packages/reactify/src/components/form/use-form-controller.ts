@@ -39,6 +39,7 @@ import { emptyTextAsUndefined } from "./empty-text";
 import { cloneValue } from "./repeat-values";
 import { createKitErrorMap } from "../../lib/error-map";
 import { deepEqual } from "../../lib/deep-equal";
+import { errorDetail } from "../../lib/error-detail";
 import { formBase, leafEntries, mergeDeep } from "../../lib/form-base";
 import { warnOnce } from "../../lib/dev-warning";
 import { useKit } from "../../lib/kit-provider";
@@ -578,12 +579,15 @@ export function useFormController<S extends z.ZodObject>({
         if (!(error instanceof FormSubmitError)) {
           // Falha que não é `FormSubmitError` (rede, bug no `onSubmit`): vai ao
           // console em dev, a cada falha (não é aviso de uso, então não é
-          // `warnOnce`). O topo mostra o texto do `onSubmitError` ou a
-          // mensagem genérica do kit.
+          // `warnOnce`). O topo mostra o texto do `onSubmitError`; sem ele, o
+          // detalhe que o servidor mandou (`errorDetail`, como no `QueryState`
+          // e na confirmação); sem nenhum dos dois, a mensagem do kit.
           if (process.env.NODE_ENV !== "production") console.error(error);
           const custom = describeSubmitError(latest.current.onSubmitError, error);
           setFormErrors([
-            typeof custom === "string" && custom !== "" ? custom : messages.formSubmitError,
+            typeof custom === "string" && custom !== ""
+              ? custom
+              : (errorDetail(error) ?? messages.formSubmitError),
           ]);
           return;
         }

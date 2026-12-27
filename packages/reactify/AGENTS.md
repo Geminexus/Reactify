@@ -1099,7 +1099,9 @@ certo fecha a caixa, como o botão). `onDirtyChange` avisa só na troca de
 estado. Dentro de um `component`, o `useFormContext` do react-hook-form lê e
 escreve os vizinhos.
 Erro do `onSubmit` que não é `FormSubmitError` vai ao console em dev; o
-`onSubmitError` devolve o texto do topo. `FormSubmitError` (da raiz) leva o
+`onSubmitError` devolve o texto do topo; sem ele, o topo mostra o detalhe do
+servidor quando o erro o traz (`error.detail` ou `error.problem.detail`).
+`FormSubmitError` (da raiz) leva o
 erro do servidor ao campo: `fieldErrors` aceita texto ou lista, e o que não
 tem campo (ou o `formError`) vai ao topo; sem nenhum dos dois, o topo usa
 `messages.formSubmitError` do `locale`. O erro some quando a pessoa edita o
