@@ -87,7 +87,7 @@ export default defineComponentDoc({
       },
       {
         title: "Um, vários ou sempre um",
-        text: "Sem `multiple`, marcar um desmarca o outro; com ele, cada item liga e desliga sozinho. `mandatory` não deixa desmarcar o último: o alinhamento sempre tem um valor.",
+        text: "Sem `multiple`, marcar um desmarca o outro; com ele, cada item liga e desliga sozinho. `mandatory` não deixa desmarcar o último: o alinhamento sempre tem um valor. Para a escolha de um só, `single` troca a lista por um valor simples: `value` é o item marcado (`null`, nenhum) e o `onValueChange` recebe o valor, ou `undefined` ao desmarcar, sem `valor[0]` no app.",
         example: exampleRef("button-toggle-formatacao", { "formatacao.tsx": formatacao }),
       },
       {

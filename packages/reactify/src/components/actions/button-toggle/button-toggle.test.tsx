@@ -342,7 +342,10 @@ describe("ButtonToggle por breakpoint", () => {
 
   it.each(["variant", "color", "disabled"])("%s por breakpoint avisa e fica no padrão", (prop) => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
-    const props = { [prop]: { mobile: "tonal" } } as unknown as Partial<ButtonToggleProps>;
+    const props = { [prop]: { mobile: "tonal" } } as unknown as Pick<
+      ButtonToggleProps,
+      "className"
+    >;
     render(<ButtonToggle label="Exibição" items={views} {...props} />);
     expect(screen.getByRole("group", { name: "Exibição" })).toHaveAttribute(
       "data-variant",

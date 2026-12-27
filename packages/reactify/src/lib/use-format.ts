@@ -20,13 +20,14 @@ export interface KitFormat {
   locale: string;
   currency: string;
   /**
-   * Número no formato pedido; `currency` usa a moeda do provider.
+   * Número no formato pedido; `currency` usa a moeda do provider, ou a de
+   * `options.currency` quando o valor tem moeda própria.
    * `fractionDigits` fixa as casas de `decimal` e `percent`.
    */
   formatNumber: (
     format: NumberFormat,
     value: unknown,
-    options?: { fractionDigits?: number },
+    options?: { fractionDigits?: number; currency?: string },
   ) => string | undefined;
   /** Data; sem `format`, dia e hora. */
   formatDate: (value: unknown, format?: DateFormat) => string | undefined;

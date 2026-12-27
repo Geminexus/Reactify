@@ -97,7 +97,7 @@ export default defineComponentDoc({
     props: [
       {
         title: "Formatos",
-        text: "`format` usa os formatos da coluna `number` da `DataTable`, no `locale` e na `currency` do `KitProvider`: `percent` recebe a fração (0,0425 vira 4,25%), `duration` recebe milissegundos e `compact` abrevia a partir de 10 mil. `fractionDigits` fixa as casas de `decimal` e `percent`. O slot `value` troca o conteúdo do número (some uma unidade) e o `trend`, o do selo da variação; ambos recebem `renderDefault`, e sem ele no `trend` a leitura da variação fica com o app (`spoken`).",
+        text: "`format` usa os formatos da coluna `number` da `DataTable`, no `locale` e na `currency` do `KitProvider`: `percent` recebe a fração (0,0425 vira 4,25%), `duration` recebe milissegundos e `compact` abrevia a partir de 10 mil. `fractionDigits` fixa as casas de `decimal` e `percent`. `currency` dá a moeda própria do valor (`USD`) quando ela difere da do provider, e vale também na variação. O slot `value` troca o conteúdo do número (some uma unidade) e o `trend`, o do selo da variação; ambos recebem `renderDefault`, e sem ele no `trend` a leitura da variação fica com o app (`spoken`).",
         example: exampleRef("metric-formatos", { "formatos.tsx": formatos }, "wide"),
       },
       {

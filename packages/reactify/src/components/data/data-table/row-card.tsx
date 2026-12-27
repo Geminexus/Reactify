@@ -1,6 +1,12 @@
 import { useId, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 
-import { CellContent, columnCellClass, columnText, type ColumnConfig } from "./columns";
+import {
+  CellContent,
+  columnCellClass,
+  columnText,
+  numberColumnOptions,
+  type ColumnConfig,
+} from "./columns";
 import { ColumnHint, hasHint } from "./table-parts";
 import { alignClass, columnAlign } from "./column-rules";
 import {
@@ -222,9 +228,7 @@ function FooterValue<R>({ column, items }: { column: ColumnConfig<R>; items: rea
   const { formatNumber } = useFormat();
   const value = column.footer?.(items);
   if (column.type === "number" && typeof value === "number") {
-    const text = formatNumber(column.format ?? "integer", value, {
-      fractionDigits: column.fractionDigits,
-    });
+    const text = formatNumber(column.format ?? "integer", value, numberColumnOptions(column));
     return <span className="whitespace-nowrap tabular-nums">{text}</span>;
   }
   return <>{value}</>;

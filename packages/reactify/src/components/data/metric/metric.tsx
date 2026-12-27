@@ -102,6 +102,15 @@ export interface MetricOwnProps extends KitCommonProps {
   /** Casas fixas do valor em `decimal` e `percent` (de 0 a 20). */
   fractionDigits?: number;
   /**
+   * A moeda deste valor (código ISO: `"USD"`, `"EUR"`), quando difere da
+   * `currency` do `KitProvider`: a métrica em dólar num painel em real. Vale
+   * no `format="currency"` e na variação que usa o mesmo formato.
+   *
+   * @example
+   * <Metric label="Receita no exterior" value={12800} format="currency" currency="USD" />
+   */
+  currency?: string;
+  /**
    * Variação contra um período anterior: `value`, `label` ("vs. mês
    * anterior"), `goodWhen` (`up` ou `down`), que pinta a seta de bom ou ruim,
    * e `format`/`fractionDigits` próprios (padrão: os da métrica).
@@ -253,6 +262,7 @@ export function Metric(allProps: MetricProps) {
     value,
     format = "integer",
     fractionDigits,
+    currency,
     delta,
     loading,
     prependIcon,
@@ -283,7 +293,9 @@ export function Metric(allProps: MetricProps) {
     ? pluralLabel(labelProp, loading ? undefined : value, formatPlural)
     : labelProp;
   const name = textOf(label, textValue, "Metric");
-  const text = formatNumber(format, value, { fractionDigits });
+  // Sem moeda própria, a chave fica de fora: `undefined` apagaria a do provider.
+  const numberOptions = currency ? { fractionDigits, currency } : { fractionDigits };
+  const text = formatNumber(format, value, numberOptions);
   const counting = animate !== false && typeof value === "number" && Number.isFinite(value);
   // Com `from`, a contagem de entrada espera a métrica aparecer na tela.
   const [valueElement, setValueElement] = useState<HTMLSpanElement | null>(null);
@@ -295,7 +307,7 @@ export function Metric(allProps: MetricProps) {
     ...(typeof animate === "object" && animate),
   });
   // O texto no meio da contagem; parado no valor, é o próprio `text`.
-  const shownText = counting ? formatNumber(format, counted, { fractionDigits }) : text;
+  const shownText = counting ? formatNumber(format, counted, numberOptions) : text;
   const deltaFormat = delta?.format ?? format;
   // As casas da métrica valem na variação só quando ela usa o formato da métrica.
   const deltaDigits = delta?.fractionDigits ?? (delta?.format ? undefined : fractionDigits);
@@ -411,6 +423,7 @@ export function Metric(allProps: MetricProps) {
                 delta={delta}
                 format={deltaFormat}
                 fractionDigits={deltaDigits}
+                currency={currency}
                 className={classNames?.trend}
                 slot={slots?.trend}
               />
@@ -499,19 +512,25 @@ function Delta({
   delta,
   format,
   fractionDigits,
+  currency,
   className,
   slot,
 }: {
   delta: MetricDelta;
   format: NumberFormat;
   fractionDigits: number | undefined;
+  currency: string | undefined;
   className?: string;
   slot?: Slot<MetricTrendSlotVars>;
 }) {
   const { messages } = useKit();
   const { formatNumber } = useFormat();
   const direction = delta.value > 0 ? "up" : delta.value < 0 ? "down" : "flat";
-  const magnitude = formatNumber(format, Math.abs(delta.value), { fractionDigits });
+  const magnitude = formatNumber(
+    format,
+    Math.abs(delta.value),
+    currency ? { fractionDigits, currency } : { fractionDigits },
+  );
   if (magnitude === undefined) return null;
 
   const trendIcon =

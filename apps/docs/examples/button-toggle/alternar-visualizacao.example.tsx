@@ -10,17 +10,19 @@ const visualizacoes = [
 ];
 
 export default function EntregasDoDia() {
-  const [visualizacao, setVisualizacao] = useState(["lista"]);
-  const emCartoes = visualizacao[0] === "cartoes";
+  // `single`: um valor só, sem a lista de um item.
+  const [visualizacao, setVisualizacao] = useState("lista");
+  const emCartoes = visualizacao === "cartoes";
   return (
     <Stack gap="sm" className="w-full">
       <Stack direction="horizontal" justify="between" align="center" wrap={false}>
         <p className="m-0 font-semibold">Entregas de hoje</p>
         <ButtonToggle
+          single
           label="Visualização das entregas"
           items={visualizacoes}
           value={visualizacao}
-          onValueChange={setVisualizacao}
+          onValueChange={(value) => setVisualizacao(value ?? "lista")}
           mandatory
           iconOnly
         />
