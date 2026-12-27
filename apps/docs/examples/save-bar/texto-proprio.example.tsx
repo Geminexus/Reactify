@@ -1,4 +1,4 @@
-import { SaveBar, SwitchField, toast, useDraft } from "@geminexus/reactify";
+import { SaveBar, SwitchField, useDraft } from "@geminexus/reactify";
 import { useState } from "react";
 
 const savedSettings = {
@@ -35,18 +35,19 @@ export default function DeliverySettings() {
         dirty={dirty}
         placement="bottom-end"
         slots={{
-          text: ({ saving }) => (
+          text: ({ saving, saved }) => (
             <p className="text-ui text-foreground">
-              {saving
-                ? "Salvando…"
-                : `${changed} ${changed === 1 ? "configuração alterada" : "configurações alteradas"}`}
+              {saved
+                ? "Configurações salvas"
+                : saving
+                  ? "Salvando…"
+                  : `${changed} ${changed === 1 ? "configuração alterada" : "configurações alteradas"}`}
             </p>
           ),
         }}
         onSave={async () => {
           await new Promise((resolve) => setTimeout(resolve, 800));
           setSaved(draft);
-          toast.success("Configurações de entrega salvas");
         }}
         onDiscard={reset}
       />

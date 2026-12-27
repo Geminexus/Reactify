@@ -23,7 +23,7 @@ O que o kit usa por dentro e serve ao app sai de um lugar só: `@geminexus/react
 | Datas digitadas                                       | `dateInputFormat`, `formatDateInput`, `parseDateInput`, `toLocalDate`                                                               |
 | [Breakpoints](/recursos/breakpoints-e-responsividade) | `useDisplay`, `useBreakpoint`, `useContainerDisplay`, `useResponsiveValue`, `useResponsiveClasses`, `hideClass`…                    |
 | Motor de dados                                        | `useCollection` e as funções puras (`queryItems`, `sortItems`…)                                                                     |
-| Estado e edição                                       | `useControllableState`, `useDraft`                                                                                                  |
+| Estado e edição                                       | `useControllableState`, `useDraft`, `useUnsavedChanges`                                                                             |
 | Interação                                             | `useCopy`, `useAnnounce`, `useDebouncedValue`, `useDebouncedCallback`, `useHaptic`, `haptic`                                        |
 | Medida e rota                                         | `useElementMeasure`, `useHideClass`, `matchActivePath`, `isExternalHref`                                                            |
 | Erro e navegação                                      | `errorStatus`, `errorDetail`, `findActiveNavId`                                                                                     |
@@ -69,6 +69,7 @@ Sem `fields`, o motor lê as propriedades do item. Ele devolve a página (`items
 
 - **`useControllableState({ value, defaultValue, onChange, name })`**: o estado que aceita os dois modos, controlado por `value` ou não controlado por `defaultValue`. É o contrato de toda peça do kit; use na peça própria.
 - **`useDraft(valorSalvo)`**: o rascunho de um valor salvo para editar fora do `FormBuilder`, com a `SaveBar`. Devolve `draft`, `setDraft`, `dirty`, `reset()` e `commit(enviado)`; o valor salvo novo vira a base, e o rascunho o segue só sem alteração pendente.
+- **`useUnsavedChanges(dirty, { warnOnUnload, confirm })`**: protege alterações não salvas. Enquanto `dirty` vale, o navegador pergunta antes de fechar ou recarregar a aba, e `confirmLeave()` abre a confirmação do kit antes de uma saída dentro do app (sem alteração, resolve `true` na hora). O kit não conhece o roteador: chame o `confirmLeave` no bloqueador dele (`useBlocker` do React Router, `useBlocker` do TanStack Router) e no botão de voltar. A [SaveBar](/componentes/save-bar) já liga o aviso do navegador sozinha.
 
 ## Interação
 
