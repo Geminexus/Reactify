@@ -7,6 +7,7 @@ import { AcoesDaBarra, Marca } from "../../../examples/app-bar/loja";
 import buscaEAcoes from "../../../examples/app-bar/busca-e-acoes.example.tsx?raw";
 import filtrosNoFim from "../../../examples/app-bar/filtros-no-fim.example.tsx?raw";
 import loja from "../../../examples/app-bar/loja.tsx?raw";
+import menuDeCelular from "../../../examples/app-bar/menu-de-celular.example.tsx?raw";
 import menuSempre from "../../../examples/app-bar/menu-sempre.example.tsx?raw";
 import navEmLinha from "../../../examples/app-bar/nav-em-linha.example.tsx?raw";
 
@@ -108,6 +109,15 @@ export default defineComponentDoc({
         example: exampleRef(
           "app-bar-nav-em-linha",
           { "nav-em-linha.tsx": navEmLinha, "loja.tsx": loja },
+          "app",
+        ),
+      },
+      {
+        title: "Menu de celular fora do AppShell",
+        text: "Numa página de apresentação ou num site, a barra fica solta, sem `AppShell`. Com `nav`, ela traz o próprio menu: abaixo do breakpoint de celular (`md`, 768px), onde a fila em linha some, um botão no fim da barra abre a mesma navegação numa gaveta, com a marca no cabeçalho. A gaveta fecha ao escolher um item e quando a rota muda. `slotProps.mobileMenu` ajusta a gaveta (o lado, o rodapé com a chamada da página) e `mobileMenu={false}` desliga. Veja no Celular.",
+        example: exampleRef(
+          "app-bar-menu-de-celular",
+          { "menu-de-celular.tsx": menuDeCelular },
           "app",
         ),
       },

@@ -23,11 +23,11 @@ A página que apresenta um sistema de gestão para lojas: abertura, clientes, re
   )}
 />
 
-**Onde a tela muda.** Nenhuma classe de breakpoint na página: a `Grid` põe quantas colunas couberem com a largura mínima pedida (três planos lado a lado no desktop, um por linha no celular), e o `Hero` e a `Section` seguem a largura do próprio contêiner. Abaixo do breakpoint `md` (768px), os links da barra do topo somem, e ficam a marca, o tema e o botão. O título do `Hero` é fluido: cresce com a largura da tela, sem degrau.
+**Onde a tela muda.** Nenhuma classe de breakpoint na página: a `Grid` põe quantas colunas couberem com a largura mínima pedida (três planos lado a lado no desktop, um por linha no celular), e o `Hero` e a `Section` seguem a largura do próprio contêiner. Abaixo do breakpoint `md` (768px), os links da barra do topo somem e um botão de menu, no fim da barra, os abre numa gaveta; ficam à vista a marca, o tema e a chamada. O título do `Hero` é fluido: cresce com a largura da tela, sem degrau.
 
 ## 1. A barra do topo
 
-A `AppBar` solta, sem `AppShell`: a marca, os links em `nav` (cada um leva a uma seção da página, por `href` com `#`) e as ações. O `ThemeToggle` troca o tema e grava a escolha, sem código do app.
+A `AppBar` solta, sem `AppShell`: a marca, os links em `nav` (cada um leva a uma seção da página, por `href` com `#`) e as ações. O `ThemeToggle` troca o tema e grava a escolha, sem código do app. No celular, a barra traz o próprio menu: a fila some e o botão de menu abre os mesmos links numa gaveta, que fecha ao escolher um deles (`mobileMenu={false}` desliga; `slotProps.mobileMenu` ajusta a gaveta).
 
 ```tsx file=examples/receita-apresentacao/pagina.example.tsx#topo
 

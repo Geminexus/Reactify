@@ -42,11 +42,21 @@ export default function LandingPage() {
         actions={
           <>
             <ThemeToggle />
-            <Button variant="flat" color="primary" size="sm" href="#precos">
+            {/* No celular a chamada sai da barra e vai ao rodapé da gaveta do menu. */}
+            <Button variant="flat" color="primary" size="sm" href="#precos" hide="mobile">
               Começar grátis
             </Button>
           </>
         }
+        slotProps={{
+          mobileMenu: {
+            footer: (
+              <Button block variant="flat" color="primary" href="#precos">
+                Começar grátis
+              </Button>
+            ),
+          },
+        }}
       />
       {/* #endregion */}
 

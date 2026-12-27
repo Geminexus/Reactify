@@ -27,6 +27,8 @@ import type { AccordionProps } from "../components/content/accordion/accordion";
 import type { RelativeTimeProps } from "../components/content/relative-time/relative-time";
 import type { RevealProps } from "../components/content/reveal/reveal";
 import type { StatusDotProps } from "../components/content/status-dot/status-dot";
+import type { BadgeProps } from "../components/content/badge/badge";
+import type { CarouselProps } from "../components/content/carousel/carousel";
 import type { RatingProps } from "../components/content/rating/rating";
 import type { TimelineProps } from "../components/data/timeline/timeline";
 import type { HeroProps } from "../components/marketing/hero/hero";
@@ -163,7 +165,7 @@ export interface KitComponentDefaults {
   >;
   AppBar: PickDefaults<
     AppBarProps,
-    "variant" | "menuButton" | "className" | "classNames" | "slots"
+    "variant" | "menuButton" | "mobileMenu" | "className" | "classNames" | "slots"
   >;
   AppShell: PickDefaults<
     AppShellProps,
@@ -585,7 +587,34 @@ export interface KitComponentDefaults {
     "mode" | "transition" | "variant" | "color" | "className"
   >;
   StatusDot: PickDefaults<StatusDotProps, "color" | "size" | "className" | "classNames">;
+  Badge: PickDefaults<
+    BadgeProps,
+    | "color"
+    | "variant"
+    | "size"
+    | "max"
+    | "showZero"
+    | "placement"
+    | "overlap"
+    | "className"
+    | "classNames"
+  >;
   Rating: PickDefaults<RatingProps, "max" | "size" | "color" | "className" | "classNames">;
+  Carousel: PickDefaults<
+    CarouselProps,
+    | "slidesPerView"
+    | "step"
+    | "gap"
+    | "align"
+    | "loop"
+    | "autoplay"
+    | "arrows"
+    | "indicators"
+    | "className"
+    | "classNames"
+    | "slotProps"
+    | "slots"
+  >;
   Timeline: PickDefaults<
     TimelineProps,
     "color" | "size" | "density" | "headingLevel" | "className" | "classNames"

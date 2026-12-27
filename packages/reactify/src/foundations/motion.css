@@ -670,6 +670,23 @@ html[data-theme-transition="circle"]::view-transition-new(root) {
   }
 }
 
+/* O ponto ativo do `Carousel` com a troca automática: enche no tempo do
+   intervalo (`--carousel-interval`, escrito pela peça) e diz quando o slide
+   troca. É indicador de progresso, não transição: dura o intervalo inteiro.
+   No movimento reduzido a troca automática não começa sozinha; se a pessoa a
+   retomar, o ponto fica cheio, parado. */
+@utility motion-carousel-progress {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: motion-carousel-progress var(--carousel-interval, 5s) linear both;
+  }
+}
+
+@keyframes motion-carousel-progress {
+  from {
+    scale: 0 1;
+  }
+}
+
 /* Onda que sai de um ponto, em laço (`StatusDot pulse`): um anel da cor do
    ponto cresce até 2,5× e some, no ciclo do kit (1600ms). Diz "acontecendo
    agora". No movimento reduzido não há onda: o ponto fica parado. */
