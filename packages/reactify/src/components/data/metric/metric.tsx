@@ -1,6 +1,7 @@
 import {
   Fragment,
   isValidElement,
+  useState,
   type ComponentPropsWithRef,
   type MouseEvent,
   type ReactNode,
@@ -23,6 +24,7 @@ import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit, type LinkRenderProps } from "../../../lib/kit-provider";
 import { KitIcon } from "../../../lib/kit-icon";
 import { useCountUp } from "../../../lib/use-count-up";
+import { useInView } from "../../../lib/use-in-view";
 import { useFormat } from "../../../lib/use-format";
 import { TruncatedText } from "../../content/truncated-text/truncated-text";
 import { LoadingRegion } from "../../feedback/skeleton/loading-region";
@@ -149,7 +151,8 @@ export interface MetricOwnProps extends KitCommonProps {
   /**
    * O número conta até o valor quando ele muda (o total de um painel que se
    * atualiza). `true` usa 400 ms; o objeto ajusta: `from` faz a contagem já
-   * na entrada, a partir dele (`{ from: 0 }`), e `duration` troca o tempo. O
+   * na entrada, a partir dele (`{ from: 0 }`), quando a métrica aparece na
+   * tela, e `duration` troca o tempo. O
    * leitor de tela lê sempre o valor final. Padrão: `false`.
    */
   animate?: boolean | { from?: number; duration?: number } | undefined;
@@ -282,8 +285,13 @@ export function Metric(allProps: MetricProps) {
   const name = textOf(label, textValue, "Metric");
   const text = formatNumber(format, value, { fractionDigits });
   const counting = animate !== false && typeof value === "number" && Number.isFinite(value);
+  // Com `from`, a contagem de entrada espera a métrica aparecer na tela.
+  const [valueElement, setValueElement] = useState<HTMLSpanElement | null>(null);
+  const fromStart = typeof animate === "object" && animate.from !== undefined;
+  const seen = useInView(valueElement, { once: true, enabled: counting && fromStart });
   const counted = useCountUp(typeof value === "number" && Number.isFinite(value) ? value : 0, {
     enabled: counting,
+    paused: fromStart && !seen,
     ...(typeof animate === "object" && animate),
   });
   // O texto no meio da contagem; parado no valor, é o próprio `text`.
@@ -369,6 +377,7 @@ export function Metric(allProps: MetricProps) {
         ) : (
           <>
             <span
+              ref={setValueElement}
               data-slot="metric-value"
               className={cn(
                 "min-w-0 tabular-nums text-foreground",

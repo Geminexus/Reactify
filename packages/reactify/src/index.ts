@@ -32,7 +32,9 @@ export * from "./components/content/image/image";
 export * from "./components/content/markdown/markdown";
 export * from "./components/content/divider/divider";
 export * from "./components/content/kbd/kbd";
+export * from "./components/content/rating/rating";
 export * from "./components/content/relative-time/relative-time";
+export * from "./components/content/status-dot/status-dot";
 export * from "./components/content/reveal/reveal";
 export * from "./components/content/truncated-text/truncated-text";
 
@@ -70,6 +72,16 @@ export {
 export * from "./components/data/description-list/description-list";
 export * from "./components/data/metric/metric";
 export * from "./components/data/sparkline/sparkline";
+export * from "./components/data/timeline/timeline";
+
+// Página de apresentação.
+export * from "./components/marketing/hero/hero";
+export * from "./components/marketing/feature/feature";
+export * from "./components/marketing/pricing-card/pricing-card";
+export * from "./components/marketing/testimonial/testimonial";
+export * from "./components/marketing/marquee/marquee";
+export * from "./components/shell/grid/grid";
+export * from "./components/shell/section/section";
 
 // Retorno
 export * from "./components/feedback/alert/alert";

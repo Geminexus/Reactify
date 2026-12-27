@@ -157,7 +157,8 @@ export function Reveal(props: RevealProps) {
         if (typeof ref === "function") ref(node);
         else if (ref) ref.current = node;
       }}
-      data-slot="reveal"
+      // A `Grid` com `reveal` desenha por aqui e mantém o `data-slot` dela.
+      data-slot={(rest as { "data-slot"?: string })["data-slot"] ?? "reveal"}
       data-reveal={state === "idle" ? undefined : state}
       data-effect={effect}
       data-stagger={step > 0 || undefined}

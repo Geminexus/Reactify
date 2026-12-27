@@ -159,6 +159,20 @@
   --text-display--line-height: calc(2.25rem * var(--kit-scale));
   --text-display--letter-spacing: -0.02em;
   --text-display--font-weight: var(--font-weight-bold);
+  /* Papéis de página de apresentação: o título do herói e o de seção são
+     fluidos (crescem com a largura do contêiner mais próximo, ou da tela
+     quando não há um, entre o piso do celular e o teto do desktop), e `lead` é o parágrafo de abertura. Nas telas de trabalho o
+     maior papel segue sendo o `display`. */
+  --text-hero: calc(clamp(2.25rem, 1.35rem + 3.6cqi, 3.75rem) * var(--kit-scale));
+  --text-hero--line-height: 1.08;
+  --text-hero--letter-spacing: -0.035em;
+  --text-hero--font-weight: var(--font-weight-bold);
+  --text-section: calc(clamp(1.625rem, 1.25rem + 1.5cqi, 2.25rem) * var(--kit-scale));
+  --text-section--line-height: 1.15;
+  --text-section--letter-spacing: -0.025em;
+  --text-section--font-weight: var(--font-weight-bold);
+  --text-lead: calc(1.125rem * var(--kit-scale));
+  --text-lead--line-height: calc(1.75rem * var(--kit-scale));
   /* Rótulo em caixa alta: seção e grupo, eyebrow, carimbo, cabeçalho de
      coluna. Substitui a legenda (`caption`), que fica para os apps. */
   --text-label: calc(0.8125rem * var(--kit-scale));

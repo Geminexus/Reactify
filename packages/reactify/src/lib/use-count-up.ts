@@ -10,6 +10,11 @@ export interface CountUpOptions {
   from?: number | undefined;
   /** `false` devolve o valor direto, sem contar. Padrão: `true`. */
   enabled?: boolean | undefined;
+  /**
+   * `true` segura a contagem no ponto de partida (o `from`) até virar
+   * `false`: o número que só começa a contar quando entra na tela.
+   */
+  paused?: boolean | undefined;
 }
 
 /** Casas decimais do alvo (até 4): o número no meio da contagem usa as mesmas. */
@@ -34,12 +39,13 @@ function decimalsOf(value: number): number {
  * <span aria-hidden>{formatNumber("integer", shown)}</span>
  */
 export function useCountUp(value: number, options: CountUpOptions = {}): number {
-  const { duration = 400, from, enabled = true } = options;
+  const { duration = 400, from, enabled = true, paused = false } = options;
   const [shown, setShown] = useState(from ?? value);
   // De onde a próxima contagem parte: o que está na tela agora.
   const current = useRef(from ?? value);
 
   useEffect(() => {
+    if (paused) return;
     const start = current.current;
     const reduced =
       typeof window.matchMedia === "function" &&
@@ -62,7 +68,7 @@ export function useCountUp(value: number, options: CountUpOptions = {}): number 
       if (progress < 1) frame = requestAnimationFrame(step);
     });
     return () => cancelAnimationFrame(frame);
-  }, [value, duration, enabled]);
+  }, [value, duration, enabled, paused]);
 
   return enabled ? shown : value;
 }

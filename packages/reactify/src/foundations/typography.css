@@ -80,6 +80,16 @@
     font-variant-numeric: var(--text-display--font-variant-numeric);
     text-transform: var(--text-display--text-transform);
   }
+  :is([class~="text-hero"], [class*=":text-hero"]):not(
+    :where([class*="]:text-hero"], [class*="*:text-hero"])
+  ) {
+    font-family: var(--text-hero--font-family, var(--font-display));
+  }
+  :is([class~="text-section"], [class*=":text-section"]):not(
+    :where([class*="]:text-section"], [class*="*:text-section"])
+  ) {
+    font-family: var(--text-section--font-family, var(--font-display));
+  }
   :is([class~="text-label"], [class*=":text-label"]):not(
     :where([class*="]:text-label"], [class*="*:text-label"])
   ) {

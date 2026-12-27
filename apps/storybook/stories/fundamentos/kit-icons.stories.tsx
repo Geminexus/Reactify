@@ -73,6 +73,7 @@ const roles = {
   themeLight: "Tema claro em vigor (ThemeToggle).",
   themeDark: "Tema escuro em vigor (ThemeToggle).",
   themeSystem: "Tema do aparelho em vigor (ThemeToggle, modo cycle).",
+  star: "A estrela da nota (Rating).",
 } satisfies Record<KitIconName, string>;
 
 function IconTable() {

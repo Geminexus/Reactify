@@ -1,0 +1,43 @@
+/*
+ * Desenhos de fundo decorativos (`Hero`, e qualquer faixa do app): malha,
+ * pontos e clarão. Usam só tokens (o fio do tema, a cor primária), então
+ * seguem o tema claro e o escuro, e somem para as bordas por máscara: o
+ * desenho nunca disputa com o texto. São enfeite de página de apresentação;
+ * dentro das peças de trabalho o kit não usa nenhum.
+ */
+
+/* Malha de fios de 1px a cada 2,5rem, mais forte no topo. */
+@utility bg-pattern-grid {
+  background-image:
+    linear-gradient(to right, var(--color-border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-border) 1px, transparent 1px);
+  background-size: 2.5rem 2.5rem;
+  background-position: center top;
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 0%, black 25%, transparent 78%);
+}
+
+/* Pontos de 1px a cada 1,25rem. */
+@utility bg-pattern-dots {
+  background-image: radial-gradient(
+    color-mix(in oklch, var(--color-foreground) 22%, transparent) 1px,
+    transparent 1.5px
+  );
+  background-size: 1.25rem 1.25rem;
+  background-position: center top;
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 0%, black 25%, transparent 78%);
+}
+
+/* Clarão da cor primária no topo, que se desfaz no fundo da página. */
+@utility bg-pattern-glow {
+  background-image:
+    radial-gradient(
+      ellipse 55% 45% at 50% 0%,
+      color-mix(in oklch, var(--color-primary) 16%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 35% 30% at 78% 8%,
+      color-mix(in oklch, var(--color-brand-accent) 10%, transparent),
+      transparent 70%
+    );
+}

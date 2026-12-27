@@ -44,6 +44,7 @@ import {
   WifiOffIcon,
   XIcon,
   SunIcon,
+  StarIcon,
   MoonIcon,
   MonitorIcon,
 } from "lucide-react";
@@ -173,6 +174,8 @@ export const kitIconNames = [
   "themeDark",
   /** Tema do aparelho em vigor (ThemeToggle, modo `cycle`). */
   "themeSystem",
+  /** A estrela da nota (Rating). */
+  "star",
 ] as const;
 
 /** O papel de um ícone do kit (um dos `kitIconNames`). */
@@ -239,4 +242,5 @@ export const defaultIcons: KitIcons = {
   themeLight: <SunIcon aria-hidden />,
   themeDark: <MoonIcon aria-hidden />,
   themeSystem: <MonitorIcon aria-hidden />,
+  star: <StarIcon aria-hidden />,
 };

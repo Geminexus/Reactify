@@ -141,6 +141,29 @@ describe("BottomNav", () => {
     expect(screen.getByRole("button", { name: "Mais" })).toHaveAttribute("aria-expanded", "true");
   });
 
+  it("o Mais soma as pendências dos itens que ficam nele", () => {
+    const badged = (pending: number): NavConfig => [
+      {
+        id: "main",
+        items: [
+          { id: "orders", label: "Pedidos", href: "/pedidos", mobile: true, badge: 5 },
+          { id: "profile", label: "Perfil", href: "/perfil", badge: pending * 2 },
+          { id: "favorites", label: "Favoritos", href: "/favoritos", count: 9 },
+          {
+            id: "admin",
+            label: "Administração",
+            children: [{ id: "inbox", label: "Entrada", href: "/entrada", badge: pending }],
+          },
+        ],
+      },
+    ];
+    const { unmount } = setup(<BottomNav nav={badged(1)} />, shellState());
+    expect(screen.getByRole("button", { name: "Mais, 3 pendentes" })).toBeInTheDocument();
+    unmount();
+    setup(<BottomNav nav={badged(0)} />, shellState());
+    expect(screen.getByRole("button", { name: "Mais" })).toBeInTheDocument();
+  });
+
   it("sem item sobrando não há Mais", () => {
     const all: NavConfig = [
       { id: "main", items: nav[0].items.map((item) => ({ ...item, mobile: true })) },

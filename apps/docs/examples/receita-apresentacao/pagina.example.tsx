@@ -1,0 +1,205 @@
+import {
+  Accordion,
+  AppBar,
+  Button,
+  Chip,
+  Container,
+  Feature,
+  Grid,
+  Hero,
+  Marquee,
+  Metric,
+  PricingCard,
+  Reveal,
+  Section,
+  Testimonial,
+  ThemeToggle,
+} from "@geminexus/reactify";
+import { ArrowRightIcon, StoreIcon } from "lucide-react";
+
+import { brands, features, navigation, numbers, plans, questions, testimonials } from "./conteudo";
+import { SalesPanel } from "./painel";
+
+function Brand() {
+  return (
+    <span className="flex items-center gap-2 text-ui font-semibold text-foreground">
+      <StoreIcon aria-hidden className="size-5 text-primary" />
+      Balcão
+    </span>
+  );
+}
+
+export default function LandingPage() {
+  return (
+    // As seções param abaixo da barra fixa quando um link do topo leva a elas.
+    <div className="bg-background [&_section]:scroll-mt-14">
+      {/* #region topo */}
+      <AppBar
+        className="sticky top-0 z-10"
+        brand={<Brand />}
+        brandHref="#inicio"
+        nav={navigation}
+        actions={
+          <>
+            <ThemeToggle />
+            <Button variant="flat" color="primary" size="sm" href="#precos">
+              Começar grátis
+            </Button>
+          </>
+        }
+      />
+      {/* #endregion */}
+
+      <main>
+        {/* #region hero */}
+        <Hero
+          id="inicio"
+          backdrop="glow"
+          eyebrow={
+            <Chip variant="tonal" color="primary">
+              Novo: conciliação de faturas
+            </Chip>
+          }
+          title="Venda mais, com menos planilha"
+          description="Pedidos, estoque e faturas da sua loja num só lugar, do primeiro clique à entrega."
+          actions={
+            <>
+              <Button
+                variant="flat"
+                color="primary"
+                size="lg"
+                href="#precos"
+                appendIcon={<ArrowRightIcon aria-hidden />}
+              >
+                Começar grátis
+              </Button>
+              <Button variant="outlined" size="lg" href="#recursos">
+                Conhecer os recursos
+              </Button>
+            </>
+          }
+          note="14 dias grátis. Sem cartão de crédito."
+          media={<SalesPanel />}
+          classNames={{ media: "max-w-2xl" }}
+        />
+        {/* #endregion */}
+
+        <Section spacing="sm" aria-label="Lojas clientes">
+          <Marquee>
+            {brands.map((brand) => (
+              <span
+                key={brand.name}
+                className="flex items-center gap-2 text-title whitespace-nowrap text-muted-foreground [&_svg]:size-5"
+              >
+                {brand.icon}
+                {brand.name}
+              </span>
+            ))}
+          </Marquee>
+        </Section>
+
+        {/* #region recursos */}
+        <Section
+          id="recursos"
+          align="center"
+          eyebrow="Recursos"
+          title="Tudo o que a loja precisa, sem o que ela não usa"
+          description="Seis módulos que conversam entre si: o pedido reserva o estoque, gera a fatura e abre a entrega."
+        >
+          <Grid minItemWidth={15} maxColumns={3} gap="lg">
+            {/* Cada recurso entra quando a rolagem chega nele, um depois do outro. */}
+            {features.map((feature, index) => (
+              <Reveal key={feature.title} delay={index * 60}>
+                <Feature {...feature} />
+              </Reveal>
+            ))}
+          </Grid>
+        </Section>
+        {/* #endregion */}
+
+        <Section tone="muted" spacing="md" aria-label="A plataforma em números">
+          <Grid minItemWidth={12}>
+            {numbers.map((number) => (
+              <Metric
+                key={number.label}
+                {...number}
+                size="lg"
+                layout="value-first"
+                animate={{ from: 0, duration: 1200 }}
+              />
+            ))}
+          </Grid>
+        </Section>
+
+        {/* #region precos */}
+        <Section
+          id="precos"
+          align="center"
+          eyebrow="Preços"
+          title="Um plano para cada fase da loja"
+          description="Comece no Essencial e mude quando o volume pedir. Sem fidelidade."
+        >
+          <Grid minItemWidth={16} maxColumns={3}>
+            {plans.map(({ id, cta, ...plan }) => (
+              <PricingCard
+                key={id}
+                {...plan}
+                period="/mês"
+                action={
+                  <Button
+                    variant={plan.featured ? "flat" : "outlined"}
+                    color="primary"
+                    href={`/cadastro?plano=${id}`}
+                    block
+                  >
+                    {cta}
+                  </Button>
+                }
+              />
+            ))}
+          </Grid>
+        </Section>
+        {/* #endregion */}
+
+        <Section
+          id="depoimentos"
+          tone="muted"
+          align="center"
+          eyebrow="Depoimentos"
+          title="Quem usa, recomenda"
+        >
+          <Grid minItemWidth={15} maxColumns={3}>
+            {testimonials.map((testimonial) => (
+              <Testimonial key={testimonial.name} {...testimonial} />
+            ))}
+          </Grid>
+        </Section>
+
+        <Section id="duvidas" width="narrow" align="center" title="Dúvidas frequentes">
+          <Accordion items={questions} defaultValue="teste" />
+        </Section>
+
+        {/* #region chamada */}
+        <Section
+          tone="inverse"
+          align="center"
+          title="Pronto para fechar o mês mais cedo?"
+          description="Crie a conta em dois minutos e importe o catálogo hoje."
+          actions={
+            <Button variant="flat" color="primary" size="lg" href="#precos">
+              Começar grátis
+            </Button>
+          }
+        />
+        {/* #endregion */}
+      </main>
+
+      <footer className="border-t border-border">
+        <Container className="flex flex-wrap items-center justify-between gap-4 py-8 text-meta text-muted-foreground">
+          <Brand />
+          <span>© 2026 Balcão Sistemas. Todos os direitos reservados.</span>
+        </Container>
+      </footer>
+    </div>
+  );
+}

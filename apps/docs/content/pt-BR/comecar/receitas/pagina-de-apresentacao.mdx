@@ -1,0 +1,70 @@
+---
+title: Página de apresentação
+description: A landing page de um produto, da barra do topo ao rodapé, só com peças do kit, o tema e a moeda do app.
+section: comecar
+group: receitas
+order: 6
+---
+
+import { exampleRef } from "../../../../app/doc/define";
+import { DocExample } from "../../../../app/site/doc-example";
+import conteudo from "../../../../examples/receita-apresentacao/conteudo.tsx?raw";
+import pagina from "../../../../examples/receita-apresentacao/pagina.example.tsx?raw";
+import painel from "../../../../examples/receita-apresentacao/painel.tsx?raw";
+
+A página que apresenta um sistema de gestão para lojas: abertura, clientes, recursos, números, preços, depoimentos, dúvidas e a chamada final. Role a moldura, troque o tema no botão da barra e veja no celular e no tablet pela barra do exemplo.
+
+<DocExample
+  title="Página de apresentação"
+  example={exampleRef(
+    "receita-apresentacao-pagina",
+    { "pagina.tsx": pagina, "conteudo.tsx": conteudo, "painel.tsx": painel },
+    { layout: "app" },
+  )}
+/>
+
+**Onde a tela muda.** Nenhuma classe de breakpoint na página: a `Grid` põe quantas colunas couberem com a largura mínima pedida (três planos lado a lado no desktop, um por linha no celular), e o `Hero` e a `Section` seguem a largura do próprio contêiner. Abaixo do breakpoint `md` (768px), os links da barra do topo somem, e ficam a marca, o tema e o botão. O título do `Hero` é fluido: cresce com a largura da tela, sem degrau.
+
+## 1. A barra do topo
+
+A `AppBar` solta, sem `AppShell`: a marca, os links em `nav` (cada um leva a uma seção da página, por `href` com `#`) e as ações. O `ThemeToggle` troca o tema e grava a escolha, sem código do app.
+
+```tsx file=examples/receita-apresentacao/pagina.example.tsx#topo
+
+```
+
+## 2. A abertura
+
+O `Hero` é o `h1` da página. O selo vai em `eyebrow`, as duas ações em `actions` e a "captura do produto" em `media`: aqui ela é uma peça viva (um `Card` com `Metric` e a lista de pedidos), que segue o tema e não pesa como imagem.
+
+```tsx file=examples/receita-apresentacao/pagina.example.tsx#hero
+
+```
+
+## 3. As seções
+
+Cada faixa é uma `Section`: rótulo, título, descrição e o conteúdo, com o respiro e a largura já certos. `tone="muted"` alterna o fundo com a vizinha, e o `id` é o destino dos links do topo. Os recursos são `Feature` numa `Grid`, cada um dentro de um `Reveal` com `delay` crescente, para entrarem em sequência quando a rolagem chega neles.
+
+```tsx file=examples/receita-apresentacao/pagina.example.tsx#recursos
+
+```
+
+Os números usam a `Metric` com `layout="value-first"` e `animate`, que conta do zero até o valor; o leitor de tela lê sempre o valor final.
+
+## 4. Os preços
+
+Três `PricingCard` na mesma `Grid`. O preço é um número: sai na moeda e no idioma do `KitProvider`. `featured` destaca o plano recomendado com o fio primário e o selo, e o botão dele é o único preenchido da fileira.
+
+```tsx file=examples/receita-apresentacao/pagina.example.tsx#precos
+
+```
+
+## 5. A chamada final
+
+`tone="inverse"` inverte a faixa (escura no tema claro, clara no escuro) e troca os papéis de cor só dentro dela: o título e a descrição seguem legíveis sem classe nenhuma.
+
+```tsx file=examples/receita-apresentacao/pagina.example.tsx#chamada
+
+```
+
+Os textos, os planos e as perguntas ficam em `conteudo.tsx`: a página só monta as peças.

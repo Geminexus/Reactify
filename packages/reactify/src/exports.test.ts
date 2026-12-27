@@ -432,6 +432,7 @@ describe("fronteira do pacote (dist)", () => {
       "foundations/density.css",
       "foundations/focus.css",
       "foundations/motion.css",
+      "foundations/patterns.css",
       "foundations/scale.css",
       "foundations/scroll.css",
       "foundations/shell.css",

@@ -51,6 +51,12 @@ type PresetBase = Omit<ComponentProps<"div">, "children"> &
     loading?: boolean;
     /** O conteúdo que o preset guarda o lugar; aparece quando `loading` é `false`. */
     children?: ReactNode;
+    /**
+     * Como as formas se movem: `pulse` (a opacidade vai e volta) ou `shimmer`
+     * (um brilho atravessa cada forma). Aceita padrão pelo `KitDefaults`
+     * (chave `Skeleton`). Padrão: `"pulse"`.
+     */
+    animation?: "pulse" | "shimmer";
   };
 
 /** As partes do Skeleton que aceitam classe em `classNames`. */
@@ -92,6 +98,12 @@ export type SkeletonProps =
   | (ComponentProps<"div"> &
       KitCommonProps & {
         preset?: undefined;
+        /**
+         * Como o bloco se move enquanto carrega: `pulse` (a opacidade vai e
+         * volta) ou `shimmer` (um brilho atravessa o bloco). Aceita padrão
+         * pelo `KitDefaults` (chave `Skeleton`). Padrão: `"pulse"`.
+         */
+        animation?: "pulse" | "shimmer";
         /**
          * Quantos blocos iguais desenhar, um depois do outro, como irmãos (o
          * contêiner de fora dá o espaço entre eles): seis cartões de uma grade,
@@ -191,17 +203,19 @@ export type SkeletonProps =
 export function Skeleton(allProps: SkeletonProps) {
   // O `hide` (da instância ou dos padrões) vira classe à parte e não segue
   // para o DOM: o aviso de `loading={false}` lê o resolvido.
-  const { hide, ...props } = allProps;
+  const { hide, animation: animationProp, ...props } = allProps;
   const hidden = useHideFromDefaults("Skeleton", hide);
   // Só `table`, `list` e `card` têm densidade; os demais ignoram o valor resolvido.
   const {
     density,
     cardBelow = "md",
+    animation = "pulse",
     className: ownClassName,
     classNames,
   } = useKitDefaults(
     "Skeleton",
     {
+      animation: animationProp,
       density: "density" in props ? props.density : undefined,
       cardBelow: "cardBelow" in props ? props.cardBelow : undefined,
       className: props.className,
@@ -210,7 +224,14 @@ export function Skeleton(allProps: SkeletonProps) {
     },
     { density: SUBTREE_DENSITY },
   );
-  const className = cn(ownClassName, hidden) || undefined;
+  // O brilho vale no próprio bloco (sem preset) ou em cada forma do preset, e
+  // vence o pulso do primitivo.
+  const shimmer =
+    animation === "shimmer" &&
+    (props.preset === undefined
+      ? "motion-shimmer!"
+      : "[&_[data-slot=skeleton-block]]:motion-shimmer!");
+  const className = cn(ownClassName, shimmer, hidden) || undefined;
   const block = classNames?.block;
   if (props.preset !== undefined && props.loading === undefined && hasContent(props.children)) {
     warnOnce(
