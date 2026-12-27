@@ -81,6 +81,7 @@ describe("fronteira pública de helpers", () => {
       "useShellGeometry",
       "useShortcut",
       "useSwipeGesture",
+      "useUnsavedChanges",
     ]);
   });
 });

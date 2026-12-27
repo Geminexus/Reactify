@@ -1,0 +1,48 @@
+---
+title: Tela de entrar
+description: A tela de entrar fora do app, com marca, formulário validado, erro do servidor no campo e painel lateral.
+section: comecar
+group: receitas
+order: 7
+---
+
+import { exampleRef } from "../../../../app/doc/define";
+import { DocExample } from "../../../../app/site/doc-example";
+import tela from "../../../../examples/receita-entrar/tela.example.tsx?raw";
+
+A tela que vem antes do app: e-mail, senha e o caminho para quem esqueceu a senha ou ainda não tem conta. Envie vazio para ver as mensagens, uma senha errada para ver o erro do servidor no campo e `aurora123` para entrar.
+
+<DocExample
+  title="Entrar"
+  example={exampleRef("receita-entrar-tela", { "tela.tsx": tela }, { layout: "app" })}
+/>
+
+**Onde a tela muda.** O painel lateral aparece a partir de `md` (768px) neste exemplo (`asideHide`); o padrão da peça é `lg` (1024px). Abaixo disso fica só a coluna do formulário, centrada na altura da tela, com 16px de margem. A coluna tem 24rem (`size="sm"`) em qualquer largura.
+
+## 1. A tela
+
+O `AuthLayout` fica fora do `AppShell`: é a rota de entrar inteira. O `title` é o `h1` e dá nome ao `<main>`; `brand`, `description`, `footer` e `legal` são os textos em volta do formulário, e `actions` é o canto do topo. Um `<a>` (ou o link do seu roteador) dentro deles já sai com a cor de link do tema.
+
+```tsx file=examples/receita-entrar/tela.example.tsx#tela
+
+```
+
+## 2. O formulário
+
+O schema Zod valida e dá as mensagens. A senha é o campo `secret` com `revealable` (o botão de mostrar), e o `autoComplete` de cada campo deixa o gerenciador de senhas preencher. O link "Esqueci a senha" vai no `hint` da senha, ao lado do campo a que ele se refere.
+
+```tsx file=examples/receita-entrar/tela.example.tsx#formulario
+
+```
+
+## 3. O erro do servidor
+
+Enquanto o `onSubmit` não termina, o botão fica em andamento sozinho. Quando o servidor recusa, o `onSubmit` lança um `FormSubmitError`: a mensagem aparece no campo, o foco vai para ele e o leitor de tela a anuncia. Não diga qual dos dois está errado, o e-mail ou a senha.
+
+```tsx file=examples/receita-entrar/tela.example.tsx#erro
+
+```
+
+## Próximos passos
+
+Criar conta, recuperar a senha com a confirmação de e-mail enviado e o código de verificação estão na página do [AuthLayout](/componentes/auth-layout).

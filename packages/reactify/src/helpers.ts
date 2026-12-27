@@ -103,6 +103,11 @@ export type { ErrorKind } from "./lib/error-detail";
 export { useControllableState } from "./lib/use-controllable-state";
 export type { ControllableStateOptions } from "./lib/use-controllable-state";
 export { useDraft } from "./lib/use-draft";
+export {
+  useUnsavedChanges,
+  type UnsavedChanges,
+  type UnsavedChangesOptions,
+} from "./lib/use-unsaved-changes";
 export type { Draft, DraftOptions } from "./lib/use-draft";
 export { filterItems, searchItems, sortItems, paginateItems, queryItems } from "./lib/collection";
 export type {

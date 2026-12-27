@@ -24,6 +24,7 @@ import type { DistributiveOmit } from "../../../lib/distributive-omit";
 import { useAnnounceWhenSlow } from "../../../lib/announcer";
 import { warnOnce } from "../../../lib/dev-warning";
 import { errorDetail, errorKind, errorStatus, type ErrorKind } from "../../../lib/error-detail";
+import { kindView } from "./error-kind-view";
 import type { KitIcons } from "../../../lib/icons";
 import { useKit } from "../../../lib/kit-provider";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
@@ -232,66 +233,6 @@ type RootProps = Omit<ComponentPropsWithRef<"div">, "children" | "className">;
 // cheio fica para a ação que cria algo (o vazio), e o aviso com o dado em tela
 // usa o mesmo peso.
 const errorActionLook = { variant: "outlined", color: "neutral" } as const;
-
-/** O padrão de um tipo de falha: título, dica, ícone e se tentar de novo ajuda. */
-interface KindView {
-  title: ReactNode;
-  hint?: ReactNode;
-  icon: ReactNode;
-  retry: boolean;
-  /** O ícone de perigo, em cor destrutiva. */
-  danger: boolean;
-}
-
-// Buscar de novo não muda a resposta de 401, 403 e 404: sem "Tentar de novo".
-function kindView(
-  kind: ErrorKind,
-  messages: KitMessages,
-  icons: KitIcons,
-  genericTitle: string,
-): KindView {
-  const failure = { title: genericTitle, icon: icons.danger, retry: true, danger: true };
-  switch (kind) {
-    case "offline":
-      return {
-        title: messages.offlineTitle,
-        hint: messages.offlineHint,
-        icon: icons.offline,
-        retry: true,
-        danger: false,
-      };
-    case "network":
-      return { ...failure, hint: messages.networkErrorHint };
-    case "server":
-      return { ...failure, hint: messages.serverErrorHint };
-    case "unauthorized":
-      return {
-        title: messages.sessionExpiredTitle,
-        hint: messages.sessionExpiredHint,
-        icon: icons.forbidden,
-        retry: false,
-        danger: false,
-      };
-    case "forbidden":
-      return {
-        title: messages.noAccessTitle,
-        hint: messages.noAccessDescription,
-        icon: icons.forbidden,
-        retry: false,
-        danger: false,
-      };
-    case "notFound":
-      return {
-        title: messages.notFoundTitle,
-        hint: messages.notFoundHint,
-        icon: icons.notFound,
-        retry: false,
-        danger: false,
-      };
-    case "unknown":
-      return failure;
-  }
-}
 
 // O erro resolvido: o padrão do tipo da falha (`kindView`) com o que o app
 // pede por cima (`error`). `undefined` fica no padrão; `null` tira a parte. A

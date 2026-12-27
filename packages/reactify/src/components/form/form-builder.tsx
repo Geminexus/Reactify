@@ -178,7 +178,12 @@ export interface FormBuilderOwnProps<S extends z.ZodObject> extends KitCommonPro
    * objeto aceita `placement`, `slots`, `className` e `classNames`. Os botões
    * de envio do formulário (`submitLabel`) seguem como estão.
    */
-  saveBar?: boolean | Pick<SaveBarProps, "placement" | "slots" | "className" | "classNames">;
+  saveBar?:
+    | boolean
+    | Pick<
+        SaveBarProps,
+        "placement" | "persistent" | "warnOnUnload" | "slots" | "className" | "classNames"
+      >;
   /**
    * Props das subpeças do kit (`FormBuilderSlotProps`): `card` (a seção),
    * `saveErrorAlert` e `loadErrorAlert`. Aceita padrão pelo `KitDefaults`

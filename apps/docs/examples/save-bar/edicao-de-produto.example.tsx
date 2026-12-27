@@ -5,7 +5,6 @@ import {
   TextareaField,
   TextField,
   confirm,
-  toast,
   useDraft,
 } from "@geminexus/reactify";
 
@@ -50,7 +49,6 @@ export default function ProductEdit() {
         onSave={async () => {
           await saveProduct(draft);
           commit(draft);
-          toast.success("Produto atualizado");
         }}
         onDiscard={async () => {
           const confirmed = await confirm({

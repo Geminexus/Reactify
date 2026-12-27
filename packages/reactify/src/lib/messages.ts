@@ -41,6 +41,12 @@ export const defaultMessages: KitMessages = {
   sessionExpiredHint: "Entre de novo para continuar.",
   notFoundTitle: "Não encontrado",
   notFoundHint: "O item pode ter sido removido ou o endereço mudou.",
+  pageNotFoundTitle: "Página não encontrada",
+  pageNotFoundDescription: "O endereço pode ter mudado ou a página foi removida.",
+  pageErrorTitle: "Algo deu errado",
+  maintenanceTitle: "Em manutenção",
+  maintenanceDescription: "Estamos fazendo melhorias. Volte em instantes.",
+  backToHome: "Voltar ao início",
 
   cancel: "Cancelar",
   close: "Fechar",
@@ -65,6 +71,7 @@ export const defaultMessages: KitMessages = {
 
   unsavedChangesLabel: "Alterações não salvas",
   unsavedChanges: "Há alterações não salvas.",
+  changesSaved: "Alterações salvas",
   discardChangesTitle: "Descartar alterações?",
   discardChangesDescription: "O que você preencheu neste formulário vai se perder.",
   keepEditing: "Continuar editando",
