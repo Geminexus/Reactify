@@ -103,6 +103,7 @@ export type { ErrorKind } from "./lib/error-detail";
 export { useControllableState } from "./lib/use-controllable-state";
 export type { ControllableStateOptions } from "./lib/use-controllable-state";
 export { useDraft } from "./lib/use-draft";
+export { useSingleValue, type SingleValueProps } from "./lib/use-single-value";
 export {
   useUnsavedChanges,
   type UnsavedChanges,

@@ -5,7 +5,6 @@ import {
   type CSSProperties,
   type MouseEvent,
   type ReactNode,
-  type ReactElement,
 } from "react";
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 
@@ -29,12 +28,7 @@ import { mergeItemProps } from "../../../lib/item-props";
 import { actionName } from "../../actions/action-menu/action-config";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { disabledReasonText } from "../../../lib/disabled-reason";
-import {
-  useListSelection,
-  useToggleGroupValue,
-  type ToggleGroupListSelection,
-  type ToggleGroupSingleSelection,
-} from "../../../lib/use-toggle-group-value";
+import { useToggleGroupValue } from "../../../lib/use-toggle-group-value";
 import { withoutBreakpoints, type Responsive } from "../../../lib/breakpoints";
 import type { KitColor, KitDensity } from "../../../foundations/vocabulary";
 import { SUBTREE_DENSITY } from "../../../lib/use-density-class";
@@ -146,10 +140,18 @@ export interface ChipGroupSlotProps {
   };
 }
 
-interface ChipGroupBaseProps
+export interface ChipGroupProps
   extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "color">, KitCommonProps {
   /** Os chips, na ordem em que aparecem. */
   items: ReadonlyArray<ChipGroupItem>;
+  /** Valores marcados (controlado). */
+  value?: ReadonlyArray<string>;
+  /** Valores marcados no início (não controlado). Padrão: nenhum. */
+  defaultValue?: ReadonlyArray<string>;
+  /** Chamado com a lista nova a cada mudança. */
+  onValueChange?: (value: string[]) => void;
+  /** Marca vários chips ao mesmo tempo. Padrão: `false` (marcar um desmarca o outro). */
+  multiple?: boolean;
   /** Sempre há um marcado: o último marcado não desmarca. Padrão: `false`. */
   mandatory?: boolean;
   /** Filtro: o chip marcado ganha o ✓ antes do rótulo. Padrão: `false`. */
@@ -432,12 +434,6 @@ function ChipGroupChip({
   );
 }
 
-/** As props do `ChipGroup`, com a seleção em lista (o padrão). */
-export interface ChipGroupProps extends ChipGroupBaseProps, ToggleGroupListSelection {}
-
-/** As props do `ChipGroup` com `single`: a seleção única em valor simples. */
-export interface ChipGroupSingleProps extends ChipGroupBaseProps, ToggleGroupSingleSelection {}
-
 /**
  * Grupo de chips que marcam: filtros de status, categorias, tamanhos. Uma
  * parada de Tab no grupo e as setas entre os chips; o marcado tem
@@ -457,18 +453,13 @@ export interface ChipGroupSingleProps extends ChipGroupBaseProps, ToggleGroupSin
  * @example
  * <ChipGroup label="Status" items={statuses} multiple filter onValueChange={setStatus} />
  */
-// A lista fica por último: `ComponentProps<typeof ChipGroup>` lê a última assinatura,
-// e quem embrulha a peça segue vendo as props de sempre.
-export function ChipGroup(props: ChipGroupSingleProps): ReactElement;
-export function ChipGroup(props: ChipGroupProps): ReactElement;
-export function ChipGroup(allProps: ChipGroupProps | ChipGroupSingleProps) {
+export function ChipGroup(allProps: ChipGroupProps) {
   const {
     items,
     value,
     defaultValue,
     onValueChange,
     multiple = false,
-    single = false,
     mandatory = false,
     filter = false,
     label,
@@ -506,14 +497,10 @@ export function ChipGroup(allProps: ChipGroupProps | ChipGroupSingleProps) {
   const accepted = chipGroupResponsiveProps;
   const variant = withoutBreakpoints(variantProp, "ChipGroup.variant", accepted) ?? "outlined";
   const color = withoutBreakpoints(colorProp, "ChipGroup.color", accepted) ?? "primary";
-  const selection = useListSelection({ single, value, defaultValue, onValueChange });
-  if (single && multiple) {
-    warnOnce(
-      "ChipGroup: `single` e `multiple` juntos; vale `single` (um valor só). Tire um dos dois.",
-    );
-  }
   const [selected, setSelected] = useToggleGroupValue({
-    ...selection,
+    value,
+    defaultValue,
+    onValueChange,
     mandatory,
     items,
     name: "ChipGroup.value",
@@ -523,7 +510,7 @@ export function ChipGroup(allProps: ChipGroupProps | ChipGroupSingleProps) {
     <ToggleGroup
       {...rest}
       aria-label={label}
-      multiple={multiple && !single}
+      multiple={multiple}
       disabled={disabled}
       value={selected}
       onValueChange={(next) => setSelected(next)}

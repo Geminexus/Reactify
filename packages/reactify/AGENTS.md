@@ -2421,6 +2421,23 @@ false` desliga); `haptic(padrão?, { patterns?, enabled? })` é a função
   />;
   ```
 
+- `useUnsavedChanges(dirty, { warnOnUnload?, confirm? })`: protege alterações
+  não salvas. Enquanto `dirty` vale, o navegador pergunta antes de fechar ou
+  recarregar a aba, e `confirmLeave()` abre a confirmação do kit antes de uma
+  saída dentro do app (sem alteração, resolve `true` na hora). O kit não
+  conhece o roteador: chame o `confirmLeave` no bloqueador dele e no botão de
+  voltar. A `SaveBar` já liga o aviso do navegador sozinha.
+- `useSingleValue(valor, setValor)`: a seleção única em valor simples para
+  os grupos que marcam em lista (`ButtonToggle`, `ChipGroup`). Devolve o
+  `value` e o `onValueChange` prontos para espalhar na peça; o app guarda um
+  valor só, com o tipo do próprio estado, e desmarcar entrega `undefined`.
+
+  ```tsx
+  const [view, setView] = useState<"lista" | "cartoes">("lista");
+  const selection = useSingleValue(view, (next) => next && setView(next));
+  <ButtonToggle label="Visualização" items={views} mandatory {...selection} />;
+  ```
+
 - `parseColor(texto)`, `formatColor(cor, formato, { alpha })` e
   `colorContrast(a, b)`: leem uma cor em hex, `rgb()` ou `hsl()`, a escrevem
   numa das três notações e medem o contraste WCAG entre duas (4,5 é o AA do

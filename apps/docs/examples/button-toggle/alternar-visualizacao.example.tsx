@@ -1,4 +1,4 @@
-import { ButtonToggle, List, Stack } from "@geminexus/reactify";
+import { ButtonToggle, List, Stack, useSingleValue } from "@geminexus/reactify";
 import { LayoutGridIcon, ListIcon, TruckIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -10,19 +10,18 @@ const visualizacoes = [
 ];
 
 export default function EntregasDoDia() {
-  // `single`: um valor só, sem a lista de um item.
+  // Um valor só no estado; o `useSingleValue` faz a ponte com a lista do grupo.
   const [visualizacao, setVisualizacao] = useState("lista");
+  const selecao = useSingleValue(visualizacao, (valor) => setVisualizacao(valor ?? "lista"));
   const emCartoes = visualizacao === "cartoes";
   return (
     <Stack gap="sm" className="w-full">
       <Stack direction="horizontal" justify="between" align="center" wrap={false}>
         <p className="m-0 font-semibold">Entregas de hoje</p>
         <ButtonToggle
-          single
           label="Visualização das entregas"
           items={visualizacoes}
-          value={visualizacao}
-          onValueChange={(value) => setVisualizacao(value ?? "lista")}
+          {...selecao}
           mandatory
           iconOnly
         />

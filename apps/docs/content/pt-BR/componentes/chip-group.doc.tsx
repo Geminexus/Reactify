@@ -88,7 +88,7 @@ export default defineComponentDoc({
       },
       {
         title: "Um por vez, com motivo",
-        text: "Sem `multiple`, marcar um desmarca o outro; `mandatory` não deixa desmarcar o último. Com `single`, a escolha de um só vira valor simples: `value` é o chip marcado e o `onValueChange` recebe o valor (ou `undefined` ao desmarcar), sem lista. O chip com texto em `disabled` segue nas setas e mostra o motivo no mouse, no foco e no toque.",
+        text: "Sem `multiple`, marcar um desmarca o outro; `mandatory` não deixa desmarcar o último. Para a escolha de um só, o helper `useSingleValue(valor, setValor)` devolve o `value` e o `onValueChange` prontos para espalhar: o app guarda um valor simples, sem lista. O chip com texto em `disabled` segue nas setas e mostra o motivo no mouse, no foco e no toque.",
         example: exampleRef("chip-group-tamanho", { "tamanho.tsx": tamanho }),
       },
       {

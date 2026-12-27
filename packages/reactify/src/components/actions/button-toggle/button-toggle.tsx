@@ -8,7 +8,6 @@ import {
   type ReactNode,
   type Ref,
   type UIEventHandler,
-  type ReactElement,
 } from "react";
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 
@@ -40,12 +39,7 @@ import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { IconSlot } from "../../../lib/icon-slot";
 import { warnOnce } from "../../../lib/dev-warning";
 import { disabledReasonText } from "../../../lib/disabled-reason";
-import {
-  useListSelection,
-  useToggleGroupValue,
-  type ToggleGroupListSelection,
-  type ToggleGroupSingleSelection,
-} from "../../../lib/use-toggle-group-value";
+import { useToggleGroupValue } from "../../../lib/use-toggle-group-value";
 import { useFormat } from "../../../lib/use-format";
 import { useScrollRegion } from "../../../lib/use-scroll-region";
 import {
@@ -135,7 +129,7 @@ export interface ButtonToggleItemState {
   disabled: boolean;
 }
 
-interface ButtonToggleBaseProps
+export interface ButtonToggleProps
   extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "color">, KitCommonProps {
   /**
    * Ref da moldura do grupo, junto de `className` e das demais props nativas.
@@ -150,6 +144,14 @@ interface ButtonToggleBaseProps
   onScroll?: UIEventHandler<HTMLDivElement>;
   /** Os itens, na ordem em que aparecem. */
   items: ReadonlyArray<ButtonToggleItem>;
+  /** Valores marcados (controlado). */
+  value?: ReadonlyArray<string>;
+  /** Valores marcados no início (não controlado). Padrão: nenhum. */
+  defaultValue?: ReadonlyArray<string>;
+  /** Chamado com a lista nova a cada mudança. */
+  onValueChange?: (value: string[]) => void;
+  /** Marca vários itens ao mesmo tempo. Padrão: `false` (marcar um desmarca o outro). */
+  multiple?: boolean;
   /** Sempre há um marcado: o último marcado não desmarca. Padrão: `false`. */
   mandatory?: boolean;
   /**
@@ -406,13 +408,6 @@ function ButtonToggleButton({
   );
 }
 
-/** As props do `ButtonToggle`, com a seleção em lista (o padrão). */
-export interface ButtonToggleProps extends ButtonToggleBaseProps, ToggleGroupListSelection {}
-
-/** As props do `ButtonToggle` com `single`: a seleção única em valor simples. */
-export interface ButtonToggleSingleProps
-  extends ButtonToggleBaseProps, ToggleGroupSingleSelection {}
-
 /**
  * Grupo de botões de alternância: a exibição em lista ou grade, o período de
  * um relatório, a formatação do texto. Uma parada de Tab no grupo e as setas
@@ -437,18 +432,13 @@ export interface ButtonToggleSingleProps
  * @example
  * <ButtonToggle label="Período" items={periods} defaultValue={["30"]} mandatory />
  */
-// A lista fica por último: `ComponentProps<typeof ButtonToggle>` lê a última assinatura,
-// e quem embrulha a peça segue vendo as props de sempre.
-export function ButtonToggle(props: ButtonToggleSingleProps): ReactElement;
-export function ButtonToggle(props: ButtonToggleProps): ReactElement;
-export function ButtonToggle(allProps: ButtonToggleProps | ButtonToggleSingleProps) {
+export function ButtonToggle(allProps: ButtonToggleProps) {
   const {
     items,
     value,
     defaultValue,
     onValueChange,
     multiple = false,
-    single = false,
     mandatory = false,
     iconOnly: iconOnlyProp = false,
     label,
@@ -517,14 +507,10 @@ export function ButtonToggle(allProps: ButtonToggleProps | ButtonToggleSinglePro
     useResponsiveValue(iconOnlyProp, { fallback: false, label: "ButtonToggle.iconOnly" }) ?? false;
   const iconSomewhere =
     typeof iconOnlyProp === "object" ? Object.values(iconOnlyProp).includes(true) : iconOnlyProp;
-  const selection = useListSelection({ single, value, defaultValue, onValueChange });
-  if (single && multiple) {
-    warnOnce(
-      "ButtonToggle: `single` e `multiple` juntos; vale `single` (um valor só). Tire um dos dois.",
-    );
-  }
   const [selected, setSelected] = useToggleGroupValue({
-    ...selection,
+    value,
+    defaultValue,
+    onValueChange,
     mandatory,
     items,
     name: "ButtonToggle.value",
@@ -557,7 +543,7 @@ export function ButtonToggle(allProps: ButtonToggleProps | ButtonToggleSinglePro
       data-scroll-start={edges.start || undefined}
       data-scroll-end={edges.end || undefined}
       aria-label={label}
-      multiple={multiple && !single}
+      multiple={multiple}
       disabled={disabled}
       value={selected}
       onValueChange={(next) => setSelected(next)}

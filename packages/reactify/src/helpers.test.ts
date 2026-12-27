@@ -83,6 +83,7 @@ describe("fronteira pública de helpers", () => {
       "useScrollRegion",
       "useShellGeometry",
       "useShortcut",
+      "useSingleValue",
       "useSwipeGesture",
       "useUnsavedChanges",
     ]);

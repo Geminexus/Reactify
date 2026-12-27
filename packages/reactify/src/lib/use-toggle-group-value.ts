@@ -1,5 +1,3 @@
-import { useMemo } from "react";
-
 import { warnOnce } from "./dev-warning";
 import { useControllableState } from "./use-controllable-state";
 
@@ -56,76 +54,4 @@ export function useToggleGroupValue({
 
 function sameValues(a: ReadonlyArray<string>, b: ReadonlyArray<string>): boolean {
   return a.length === b.length && a.every((item) => b.includes(item));
-}
-
-/** A seleção em lista de um grupo de alternância (`ButtonToggle`, `ChipGroup`): o padrão. */
-export interface ToggleGroupListSelection {
-  single?: false;
-  /** Marca vários itens ao mesmo tempo. Padrão: `false` (marcar um desmarca o outro). */
-  multiple?: boolean;
-  /** Valores marcados (controlado). */
-  value?: ReadonlyArray<string>;
-  /** Valores marcados no início (não controlado). Padrão: nenhum. */
-  defaultValue?: ReadonlyArray<string>;
-  /** Chamado com a lista nova a cada mudança. */
-  onValueChange?: (value: string[]) => void;
-}
-
-/** A seleção única em valor simples de um grupo de alternância (`single`). */
-export interface ToggleGroupSingleSelection {
-  /**
-   * Seleção única em valor simples: `value` é o item marcado (`null` ou
-   * `undefined`, nenhum) e o `onValueChange` recebe o valor, ou `undefined`
-   * ao desmarcar. Dispensa a lista de um item só. Não combina com `multiple`.
-   *
-   * @example
-   * <ButtonToggle single label="Período" items={periods} value={period} onValueChange={setPeriod} />
-   */
-  single: true;
-  multiple?: never;
-  /** O valor marcado (controlado); `null`, nenhum. */
-  value?: string | null;
-  /** O valor marcado no início (não controlado). Padrão: nenhum. */
-  defaultValue?: string | null;
-  /** Chamado com o valor marcado, ou `undefined` quando o item é desmarcado. */
-  onValueChange?: (value: string | undefined) => void;
-}
-
-type LooseSelection = {
-  single?: boolean;
-  value?: ReadonlyArray<string> | string | null;
-  defaultValue?: ReadonlyArray<string> | string | null;
-  onValueChange?: ((value: string[]) => void) | ((value: string | undefined) => void);
-};
-
-// O valor simples vira lista: `undefined` segue "não controlado" e `null`,
-// "controlado e vazio".
-function asList(value: LooseSelection["value"]): ReadonlyArray<string> | undefined {
-  if (value === undefined) return undefined;
-  if (value === null) return NO_VALUES;
-  return typeof value === "string" ? [value] : value;
-}
-
-/**
- * A seleção em lista, como o motor do grupo a lê, a partir das props da peça
- * nos dois formatos (`single` ou lista). A lista feita de um valor simples
- * tem identidade estável enquanto o valor não muda: o estado controlado não
- * vê um valor novo a cada render. Interno.
- */
-export function useListSelection({ single, value, defaultValue, onValueChange }: LooseSelection): {
-  value: ReadonlyArray<string> | undefined;
-  defaultValue: ReadonlyArray<string> | undefined;
-  onValueChange: ((value: string[]) => void) | undefined;
-} {
-  const listValue = useMemo(() => asList(value), [value]);
-  const listDefault = useMemo(() => asList(defaultValue), [defaultValue]);
-  return {
-    value: listValue,
-    defaultValue: listDefault,
-    onValueChange:
-      onValueChange &&
-      (single
-        ? (next) => (onValueChange as (value: string | undefined) => void)(next[0])
-        : (onValueChange as (value: string[]) => void)),
-  };
 }
