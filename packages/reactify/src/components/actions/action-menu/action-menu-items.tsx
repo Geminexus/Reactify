@@ -27,7 +27,7 @@ import { useActionRun } from "./action-pending";
 export type ActionMenuItemsPart = "item" | "icon" | "reason" | "separator";
 
 /** O prefixo do `data-slot` dos itens: o da raiz do menu que os desenha. */
-export type ActionMenuItemsSlot = "action-menu" | "context-menu";
+export type ActionMenuItemsSlot = "action-menu" | "context-menu" | "user-menu";
 
 // Os atributos de estado do item são do kit: o `itemProps` não os troca.
 const actionOwnedKeys = ["aria-busy"] as const;
