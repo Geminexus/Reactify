@@ -296,6 +296,7 @@ export const defaultMessages: KitMessages = {
   pricingFree: "Grátis",
   pricingFeatured: "Mais escolhido",
   pricingNotIncluded: "Não inclui:",
+  pricingPreviousPrice: "De",
   copyFailed: "Não foi possível copiar",
   codeBlock: (language) => (language ? `Código ${language}` : "Código"),
   scrollToStart: "Rolar até o começo",

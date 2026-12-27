@@ -1,4 +1,4 @@
-import type { ComponentPropsWithRef, ReactNode } from "react";
+import { useId, type ComponentPropsWithRef, type ReactNode } from "react";
 
 import { type ClassNames, type StateAttribute } from "../../../lib/customization";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
@@ -108,9 +108,11 @@ export function Hero(props: HeroProps) {
   const Heading = `h${headingLevel}` as const;
   const has = (node: ReactNode) => node !== undefined && node !== null && node !== false;
   const center = layout === "center";
+  const titleId = useId();
   return (
     <section
       {...rest}
+      aria-labelledby={rest["aria-labelledby"] ?? titleId}
       data-slot="hero"
       data-layout={layout}
       data-backdrop={backdrop}
@@ -146,12 +148,17 @@ export function Hero(props: HeroProps) {
           {has(eyebrow) && (
             <div
               data-slot="hero-eyebrow"
-              className={cn("text-label text-primary-outline", classNames?.eyebrow)}
+              // O rótulo em texto usa o papel `label`; um nó (um `Chip`) fica como veio.
+              className={cn(
+                typeof eyebrow === "string" && "text-label text-primary-outline",
+                classNames?.eyebrow,
+              )}
             >
               {eyebrow}
             </div>
           )}
           <Heading
+            id={titleId}
             data-slot="hero-title"
             className={cn("text-hero text-balance text-foreground", classNames?.title)}
           >

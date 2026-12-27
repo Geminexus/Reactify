@@ -133,7 +133,10 @@ export function Testimonial(props: TestimonialProps) {
         {has(logo) && (
           <span
             data-slot="testimonial-logo"
-            className={cn("shrink-0 text-muted-foreground *:block *:max-h-6", classNames?.logo)}
+            className={cn(
+              "flex shrink-0 items-center text-muted-foreground [&>img]:block [&>img]:max-h-6 [&>svg]:max-h-6",
+              classNames?.logo,
+            )}
           >
             {logo}
           </span>

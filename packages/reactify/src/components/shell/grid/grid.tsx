@@ -5,6 +5,7 @@ import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { spaceScale, type SpaceToken } from "../../../lib/space";
 import { cn } from "../../../lib/utils";
+import { Reveal, type RevealEffect } from "../../content/reveal/reveal";
 
 /** Os atributos `data-*` estáveis do `Grid`. */
 export const gridStates = [
@@ -30,6 +31,12 @@ export interface GridProps extends Omit<ComponentPropsWithRef<"div">, "className
    * metades da tela).
    */
   fit?: "fit" | "fill" | undefined;
+  /**
+   * Os itens entram em cascata quando a rolagem chega na grade (o `Reveal`
+   * com `stagger`): `true` usa o efeito padrão, ou escolha o efeito. O que já
+   * está à vista ao carregar não anima. Padrão: `false`.
+   */
+  reveal?: boolean | RevealEffect | undefined;
   /** Classes da raiz. */
   className?: string | undefined;
 }
@@ -54,6 +61,7 @@ export function Grid(props: GridProps) {
     maxColumns,
     gap = "md",
     fit = "fit",
+    reveal = false,
     className,
     style,
     ...rest
@@ -70,24 +78,26 @@ export function Grid(props: GridProps) {
   // Com teto de colunas, a largura mínima nunca fica abaixo da fatia de uma
   // coluna (a largura menos os espaços, dividida pelo teto).
   const floor = capped ? `max(${min}, (100% - ${gapX} * ${maxColumns - 1}) / ${maxColumns})` : min;
-  return (
-    <div
-      {...rest}
-      data-slot="grid"
-      data-fit={fit}
-      className={cn("grid min-w-0", className)}
-      style={
-        {
-          ...style,
-          // O `min(100%, …)` evita o estouro quando o contêiner é mais estreito
-          // que a largura mínima.
-          gridTemplateColumns: `repeat(auto-${fit}, minmax(min(100%, ${floor}), 1fr))`,
-          columnGap: gapX,
-          rowGap: gapY,
-        } as CSSProperties
-      }
-    >
-      {children}
-    </div>
-  );
+  const root = {
+    ...rest,
+    "data-slot": "grid",
+    "data-fit": fit,
+    className: cn("grid min-w-0", className),
+    style: {
+      ...style,
+      // O `min(100%, …)` evita o estouro quando o contêiner é mais estreito
+      // que a largura mínima.
+      gridTemplateColumns: `repeat(auto-${fit}, minmax(min(100%, ${floor}), 1fr))`,
+      columnGap: gapX,
+      rowGap: gapY,
+    } as CSSProperties,
+  };
+  if (reveal !== false) {
+    return (
+      <Reveal {...root} stagger effect={reveal === true ? undefined : reveal}>
+        {children}
+      </Reveal>
+    );
+  }
+  return <div {...root}>{children}</div>;
 }

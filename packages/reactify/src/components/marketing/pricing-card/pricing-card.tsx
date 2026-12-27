@@ -129,27 +129,30 @@ export function PricingCard(props: PricingCardProps) {
         className,
       )}
     >
-      {typeof badge === "string" && badge !== "" && (
-        <span
-          data-slot="pricing-card-badge"
-          className={cn(
-            "absolute -top-3 left-6 rounded-full bg-primary px-2.5 py-0.5 text-label text-primary-foreground",
-            classNames?.badge,
-          )}
-        >
-          {badge}
-        </span>
-      )}
       <header
         data-slot="pricing-card-header"
         className={cn("flex flex-col gap-1.5", classNames?.header)}
       >
-        <Heading
-          data-slot="pricing-card-name"
-          className={cn("text-title text-foreground", classNames?.name)}
-        >
-          {name}
-        </Heading>
+        {/* O selo divide a linha com o nome e desce quando não cabe: nada sai do cartão. */}
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+          <Heading
+            data-slot="pricing-card-name"
+            className={cn("text-title text-foreground", classNames?.name)}
+          >
+            {name}
+          </Heading>
+          {typeof badge === "string" && badge !== "" && (
+            <span
+              data-slot="pricing-card-badge"
+              className={cn(
+                "rounded-full bg-primary px-2.5 py-0.5 text-label text-primary-foreground",
+                classNames?.badge,
+              )}
+            >
+              {badge}
+            </span>
+          )}
+        </div>
         {has(description) && (
           <p
             data-slot="pricing-card-description"
@@ -165,6 +168,8 @@ export function PricingCard(props: PricingCardProps) {
       >
         {previousPrice !== undefined && (
           <s className="text-title font-normal text-muted-foreground tabular-nums">
+            {/* O riscado não é anunciado: o leitor de tela ouve "De R$ 99". */}
+            <span className="sr-only">{messages.pricingPreviousPrice} </span>
             {money(previousPrice)}
           </s>
         )}
@@ -203,7 +208,7 @@ export function PricingCard(props: PricingCardProps) {
                 data-slot="pricing-card-feature"
                 data-included={included || undefined}
                 className={cn(
-                  "flex items-start gap-2.5 text-ui",
+                  "flex items-start gap-2.5 text-body",
                   included ? "text-foreground" : "text-muted-foreground",
                   classNames?.feature,
                 )}

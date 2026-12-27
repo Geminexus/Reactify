@@ -602,9 +602,19 @@ export interface KitComponentDefaults {
   Testimonial: PickDefaults<TestimonialProps, "variant" | "size" | "className" | "classNames">;
   Marquee: PickDefaults<
     MarqueeProps,
-    "duration" | "direction" | "pauseOnHover" | "fade" | "gap" | "className" | "classNames"
+    | "duration"
+    | "direction"
+    | "pauseOnHover"
+    | "fade"
+    | "align"
+    | "gap"
+    | "className"
+    | "classNames"
   >;
-  Grid: PickDefaults<GridProps, "minItemWidth" | "maxColumns" | "gap" | "fit" | "className">;
+  Grid: PickDefaults<
+    GridProps,
+    "minItemWidth" | "maxColumns" | "gap" | "fit" | "reveal" | "className"
+  >;
   Section: PickDefaults<
     SectionProps,
     "align" | "tone" | "spacing" | "width" | "headingLevel" | "className" | "classNames"

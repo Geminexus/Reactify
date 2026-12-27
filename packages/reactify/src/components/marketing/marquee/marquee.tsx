@@ -35,6 +35,11 @@ export interface MarqueeProps
   pauseOnHover?: boolean | undefined;
   /** Esmaece as duas pontas, para os itens entrarem e saírem aos poucos. Padrão: `true`. */
   fade?: boolean | undefined;
+  /**
+   * O alinhamento dos itens na altura da faixa: `center`, ou `stretch` para
+   * cartões de mesma altura. Padrão: `"center"`.
+   */
+  align?: "center" | "stretch" | undefined;
   /** O espaço entre os itens, em rem. Padrão: 3. */
   gap?: number | undefined;
   /** Classes da raiz. */
@@ -47,7 +52,7 @@ export interface MarqueeProps
  * Faixa que anda sozinha, em laço: logos de clientes, selos, depoimentos
  * curtos. A lista é desenhada duas vezes para o laço não ter emenda; a
  * segunda cópia fica fora do leitor de tela e do Tab. No movimento reduzido
- * a faixa não anda: vira uma fileira que rola com o dedo ou o teclado.
+ * a faixa não anda: os itens quebram de linha, todos à vista.
  *
  * É enfeite: nada que a pessoa precise ler ou clicar com pressa vai aqui.
  *
@@ -61,6 +66,7 @@ export function Marquee(props: MarqueeProps) {
     direction = "left",
     pauseOnHover = true,
     fade = true,
+    align = "center",
     gap = 3,
     className,
     classNames,
@@ -75,14 +81,22 @@ export function Marquee(props: MarqueeProps) {
       // A cópia é só desenho: sai do Tab e do leitor de tela.
       inert={copy || undefined}
       className={cn(
-        "motion-marquee m-0 flex min-w-full shrink-0 list-none items-center justify-around gap-(--marquee-gap) p-0 pe-(--marquee-gap)",
+        "motion-marquee m-0 flex min-w-full shrink-0 list-none justify-around gap-(--marquee-gap) p-0 pe-(--marquee-gap)",
+        align === "stretch" ? "items-stretch" : "items-center",
+        // No movimento reduzido a faixa não anda nem rola: os itens quebram
+        // de linha, todos à vista.
+        "motion-reduce:min-w-0 motion-reduce:shrink motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-y-4 motion-reduce:pe-0",
         // No movimento reduzido só a primeira lista aparece.
         copy && "motion-reduce:hidden",
         classNames?.track,
       )}
     >
       {items.map((item, index) => (
-        <li key={index} data-slot="marquee-item" className={cn("shrink-0", classNames?.item)}>
+        <li
+          key={index}
+          data-slot="marquee-item"
+          className={cn("shrink-0", align === "stretch" && "flex", classNames?.item)}
+        >
           {item}
         </li>
       ))}
@@ -95,7 +109,7 @@ export function Marquee(props: MarqueeProps) {
       data-direction={direction}
       data-pause-on-hover={pauseOnHover || undefined}
       className={cn(
-        "group/marquee flex w-full min-w-0 overflow-hidden motion-reduce:overflow-x-auto",
+        "group/marquee flex w-full min-w-0 overflow-hidden",
         fade &&
           "[mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] motion-reduce:[mask-image:none]",
         className,

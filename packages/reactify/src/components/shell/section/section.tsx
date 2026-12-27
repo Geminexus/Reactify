@@ -155,7 +155,11 @@ export function Section(props: SectionProps) {
               {has(eyebrow) && (
                 <span
                   data-slot="section-eyebrow"
-                  className={cn("text-label text-primary-outline", classNames?.eyebrow)}
+                  // O rótulo em texto usa o papel `label`; um nó fica como veio.
+                  className={cn(
+                    typeof eyebrow === "string" && "text-label text-primary-outline",
+                    classNames?.eyebrow,
+                  )}
                 >
                   {eyebrow}
                 </span>

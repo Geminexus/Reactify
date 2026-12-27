@@ -166,6 +166,8 @@ function clipped() {
     const style = globalThis.getComputedStyle(element);
     if (!["hidden", "clip"].includes(style.overflowX)) continue;
     if (element.closest("[data-slot=truncated-text]")) continue;
+    // A faixa em laço (`Marquee`) esconde de propósito o que ainda vai passar.
+    if (element.closest("[data-slot=marquee]")) continue;
     // Invisível (a cópia em negrito que só reserva largura): não há texto à vista.
     if (style.visibility === "hidden") continue;
     // O quadro da miniatura tem teste próprio (`overflowingThumbnails`).

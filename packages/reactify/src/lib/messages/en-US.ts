@@ -253,6 +253,7 @@ export const enUSMessages: KitMessages = {
   pricingFree: "Free",
   pricingFeatured: "Most popular",
   pricingNotIncluded: "Not included:",
+  pricingPreviousPrice: "Was",
   copyFailed: "Could not copy",
   codeBlock: (language) => (language ? `${language} code` : "Code"),
   scrollToStart: "Scroll to start",

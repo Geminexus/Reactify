@@ -109,7 +109,7 @@ export function Feature(props: FeatureProps) {
             "inline-flex size-11 shrink-0 items-center justify-center rounded-lg [&_svg:not([class*='size-'])]:size-5",
             tone
               ? toneClasses[color]
-              : "bg-[color-mix(in_oklch,var(--feature-color)_14%,transparent)] text-foreground",
+              : "bg-[color-mix(in_oklch,var(--feature-color)_14%,transparent)] text-[color-mix(in_oklch,var(--feature-color)_70%,var(--foreground))]",
             href !== undefined &&
               "transition-transform duration-(--duration-base) ease-enter motion-safe:group-hover/feature:-translate-y-0.5",
             classNames?.icon,

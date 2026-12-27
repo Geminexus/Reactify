@@ -275,8 +275,15 @@ const valueKeys: ValueKeys = {
   Feature: { layout: false, color: false, centered: false, headingLevel: false },
   PricingCard: { headingLevel: false },
   Testimonial: { variant: false, size: false },
-  Marquee: { duration: false, direction: false, pauseOnHover: false, fade: false, gap: false },
-  Grid: { minItemWidth: false, maxColumns: false, gap: false, fit: false },
+  Marquee: {
+    duration: false,
+    direction: false,
+    pauseOnHover: false,
+    fade: false,
+    align: false,
+    gap: false,
+  },
+  Grid: { minItemWidth: false, maxColumns: false, gap: false, fit: false, reveal: false },
   Section: { align: false, tone: false, spacing: false, width: false, headingLevel: false },
   Reveal: { effect: false, delay: false, stagger: false, once: false, threshold: false },
   Sparkline: {

@@ -309,6 +309,8 @@ export interface KitMessages {
   pricingFeatured: string;
   /** Prefixo lido do item que o plano não inclui (`PricingCard`). */
   pricingNotIncluded: string;
+  /** Prefixo lido do preço riscado do `PricingCard` ("De R$ 99"). */
+  pricingPreviousPrice: string;
   /** Anúncio do `useCopy` quando a área de transferência recusa. */
   copyFailed: string;
   /** Nome do bloco de código rolável, com a linguagem quando o bloco a declara. */
