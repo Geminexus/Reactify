@@ -452,6 +452,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `Breadcrumbs` | A trilha até a página atual, a partir de links prontos. Recolhe o meio num menu quando é longa e mostra o nome inteiro do nível cortado. | `@geminexus/reactify` |
 | `Button` | Dispara uma ação ou leva a outra página. Diz por que está desabilitado, mostra o carregando e confirma antes de destruir. | `@geminexus/reactify` |
 | `ButtonToggle` | Botões que ficam marcados: a forma de ver uma lista, o período de um relatório, o estilo do texto. Um ou vários, com o motivo do item bloqueado. | `@geminexus/reactify` |
+| `CallToAction` | A faixa de chamada no fim da página: o convite, uma frase e as ações, num painel destacado ou de ponta a ponta, centrada ou dividida com uma imagem. | `@geminexus/reactify` |
 | `Card` | Superfície de quadro com mídia, título, conteúdo e ações, empilhados ou lado a lado (`layout`), com cada região trocável por `slots`. Vira link ou botão inteiro (`href`, `onClick`), seção da página com `headingLevel` e contêiner de breakpoint com `breakpointsOf`. | `@geminexus/reactify` |
 | `Carousel` | Carrossel de slides com gesto, setas, pontos ou contador, laço, vários por vez e troca automática com pausa. | `@geminexus/reactify` |
 | `CheckboxField` | Um sim ou não que vale no envio, com a explicação ao lado. | `@geminexus/reactify` |
@@ -467,7 +468,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `CopyButton` | Botão que copia um texto e confirma ali mesmo: o ícone vira ✓ por um instante e o leitor de tela ouve a confirmação. Só ícone, ou com rótulo. | `@geminexus/reactify` |
 | `CurrencyField` | Dinheiro no formato do `locale`, com a moeda do `KitProvider`; o valor vai como número puro, e vazio vai como `undefined`. | `@geminexus/reactify` |
 | `DataTable` | Tabela por configuração de colunas: ordena, filtra, busca e pagina sozinha ou pelo servidor, marca linhas para ações em lote e vira cartões no celular. | `@geminexus/reactify` |
-| `DateField` | Uma data ou um intervalo, digitado na máscara do `locale` ou escolhido no calendário, com limites, dias bloqueados e feriados. Serve solto ou no `FormBuilder`, pelo `type: "date"`. | `@geminexus/reactify` |
+| `DateField` | Data fora do `FormBuilder`, com a mesma máscara do `locale` do `KitProvider` e o mesmo calendário do campo `date` do formulário. | `@geminexus/reactify` |
 | `DescriptionList` | Pares de rótulo e valor em texto, como os dados de um pedido ou de um cliente, em linha ou empilhados pela largura da própria lista. | `@geminexus/reactify` |
 | `Dialog` | Diálogo modal com título, corpo que rola e rodapé de ações. Abre pelo gatilho sem estado no app, vira bottom sheet no celular e pergunta antes de perder o que foi digitado. | `@geminexus/reactify` |
 | `Divider` | Fio que separa blocos de conteúdo, deitado ou em pé, com um rótulo opcional no meio: o “ou” entre dois caminhos, a data de um grupo. | `@geminexus/reactify` |
@@ -475,6 +476,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `ErrorPage` | A tela inteira de um estado do app: página que não existe, sem acesso, falha do servidor, sem conexão e manutenção, com texto e ações prontos. | `@geminexus/reactify` |
 | `Feature` | Um recurso, benefício ou passo: ícone num quadro tonal, título e uma frase. Vários numa grade formam a seção de recursos. | `@geminexus/reactify` |
 | `FileField` | Arquivos por arrastar e soltar ou pelo seletor, com tipo, tamanho e quantidade conferidos, o envio de cada um com progresso e os anexos que já estão no servidor. Serve solto ou no `FormBuilder`, pelo `type: "file"`. | `@geminexus/reactify` |
+| `Footer` | O rodapé do site: a marca com a frase dela, as colunas de links, as redes sociais e a faixa de baixo com os direitos e os links legais. | `@geminexus/reactify` |
 | `formatRelative` | O texto do tempo relativo fora da peça ("há 5 minutos", "em 3 dias"). Em componente, use o do `useFormat()`, já no `locale` do provider: `formatRelative(valor, { now, style })`. A função pura de `helpers` recebe o `locale`: `formatRelative(valor, locale, opções)`. Valor que não é data vira `undefined`. | `@geminexus/reactify` |
 | `FormBuilder` | O formulário inteiro por configuração: seções, colunas, validação pelo schema zod, envio e erro do servidor. | `@geminexus/reactify` |
 | `FormDialog` | O FormBuilder num diálogo: abre pelo gatilho, envia e fecha, faz etapas e pergunta antes de perder o que foi digitado. | `@geminexus/reactify` |
@@ -527,10 +529,12 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `SwitchField` | Liga e desliga uma preferência que vale na hora: aqui, cada troca já salva. | `@geminexus/reactify` |
 | `TableFilters` | Os filtros de uma lista com os campos do formulário e uma pílula por filtro aplicado; num contêiner estreito, os campos vão para um painel. | `@geminexus/reactify` |
 | `Tabs` | Seções irmãs da mesma tela, uma de cada vez. Rola quando não cabe, guarda o que foi digitado no painel e segue a rota com `href`. | `@geminexus/reactify` |
+| `TagsField` | Uma lista de textos livres: etiquetas, palavras-chave, e-mails. | `@geminexus/reactify` |
 | `Testimonial` | Depoimento de um cliente: a citação, quem disse (foto, nome, cargo) e, se quiser, a nota em estrelas e a marca da empresa. | `@geminexus/reactify` |
 | `TextareaField` | Texto longo, que cresce com o conteúdo entre `rows` e `maxRows`; o contador mostra quanto falta. | `@geminexus/reactify` |
 | `TextField` | Texto de uma linha fora do `FormBuilder`, com o mesmo desenho e a mesma máscara do campo `text` do formulário. | `@geminexus/reactify` |
 | `ThemeToggle` | Botão que troca o tema do app entre claro e escuro (ou segue o aparelho) e grava a escolha. A página troca com um fade ou abrindo em círculo a partir do botão. | `@geminexus/reactify` |
+| `TimeField` | Hora do dia, digitada com máscara ou escolhida na lista de horários. | `@geminexus/reactify` |
 | `Timeline` | Sequência de acontecimentos no tempo, ligados por uma linha: o histórico de um pedido, a atividade de um cliente, as etapas de uma entrega. | `@geminexus/reactify` |
 | `toast` | Aviso passageiro de qualquer ponto do app: `toast()`, `toast.success`, `toast.error` e `toast.promise`, sem montar nada (o `KitProvider` já monta o host). `toast.custom(({ id, close }) => <MeuCartao />, opções)` desenha o cartão inteiro do app e mantém o motor do kit (posição, tempo, pilha, arrasto, anúncio, `onClose`; o mesmo `id` substitui); `title` em texto é o que o leitor de tela anuncia. | `@geminexus/reactify` |
 | `Toaster` | O host dos avisos passageiros: o `KitProvider` já o monta, e o app chama `toast()` de qualquer lugar. | `@geminexus/reactify` |
@@ -676,6 +680,18 @@ import { ButtonToggle } from "@geminexus/reactify";
   items={periodos}
   defaultValue={["30"]}
   mandatory
+/>
+```
+
+#### CallToAction
+
+```tsx
+import { CallToAction } from "@geminexus/reactify";
+
+<CallToAction
+  title="Pronto para fechar o mês mais cedo?"
+  description="Crie a conta em dois minutos e importe o catálogo hoje."
+  actions={[{ label: "Começar grátis", href: "/cadastro" }, { label: "Falar com vendas", href: "/contato" }]}
 />
 ```
 
@@ -871,6 +887,21 @@ import { FileField } from "@geminexus/reactify";
   accept=".pdf,image/*"
   maxSize={5_000_000}
   hint="PDF ou imagem, até 5 MB."
+/>
+```
+
+#### Footer
+
+```tsx
+import { Footer } from "@geminexus/reactify";
+
+<Footer
+  brand={<Brand />}
+  description="Pedidos, estoque e faturas da sua loja num só lugar."
+  columns={columns}
+  social={social}
+  copyright="© 2026 Balcão Sistemas"
+  legal={legal}
 />
 ```
 
@@ -1451,8 +1482,8 @@ cada entrada de `fields` é um `FieldConfig`, `{ type: "repeat", name, fields }`
 ou `{ type: "content", id, render }`. Todo campo leva `type`, `name` (chave
 do schema), `label` e, se quiser, `hint`, `placeholder`, `colSpan`, `show`,
 `disabled` e `readonly`. Os `type` de campo são `text`, `textarea`,
-`number`, `currency`, `secret`, `otp`, `select`, `autocomplete`, `search`,
-`checkbox`, `switch`, `radio`, `slider`, `date` e `file`; os extras de cada um:
+`number`, `currency`, `secret`, `otp`, `tags`, `select`, `autocomplete`, `search`,
+`checkbox`, `switch`, `radio`, `slider`, `date`, `time` e `file`; os extras de cada um:
 
 - `text`: `mask`, `preserveMask`, `inputType`, `prefix`/`suffix`, `counter`,
   `clearable`. `textarea`: `rows`, `maxRows`, `counter`.
@@ -1474,6 +1505,10 @@ do schema), `label` e, se quiser, `hint`, `placeholder`, `colSpan`, `show`,
 - `variant` de todo campo com moldura: `outlined` (padrão), `filled` ou
   `underlined` (só o fio de baixo; sem `rounded`).
 - `date`: `min`, `max`, `range`, `valueFormat` (`"date"` ou `"iso"`);
+  `time` (o valor é o texto `"HH:mm"` em 24 horas): `min`, `max`, `step`
+  (minutos da lista de horários; `false` a tira), `seconds`, `hourCycle`;
+  `tags` (o valor é `string[]`): `suggestions`, `allowCustom`, `max`,
+  `unique`, `separators`, `transform`, `validate`;
   `file`: `accept`, `maxSize`, `maxFiles`, `multiple`, `upload`; `otp`: `length`
   (obrigatório); `slider`: `min`, `max`, `step`, `range`.
 

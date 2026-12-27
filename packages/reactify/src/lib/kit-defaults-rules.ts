@@ -72,6 +72,8 @@ export type KitComponentWithoutHide =
   | "SelectField"
   | "SliderField"
   | "SwitchField"
+  | "TagsField"
+  | "TimeField"
   | "Timing"
   | "Toast"
   | "Tooltip";

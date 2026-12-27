@@ -6,6 +6,7 @@ import {
   ArrowUpIcon,
   ArrowUpRightIcon,
   CalendarIcon,
+  ClockIcon,
   CheckIcon,
   ChevronDownIcon,
   ChevronLeftIcon,
@@ -141,6 +142,8 @@ export const kitIconNames = [
   "moveDown",
   /** Abre o calendário do campo de data. */
   "calendar",
+  /** Abre a lista de horários do campo de hora. */
+  "clock",
   /** Coluna em ordem crescente. */
   "sortAscending",
   /** Coluna em ordem decrescente. */
@@ -233,6 +236,7 @@ export const defaultIcons: KitIcons = {
   moveUp: <ArrowUpIcon aria-hidden />,
   moveDown: <ArrowDownIcon aria-hidden />,
   calendar: <CalendarIcon aria-hidden />,
+  clock: <ClockIcon aria-hidden />,
   sortAscending: <ArrowUpIcon aria-hidden />,
   sortDescending: <ArrowDownIcon aria-hidden />,
   sortable: <ArrowUpDownIcon aria-hidden />,

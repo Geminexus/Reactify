@@ -3,6 +3,7 @@ import {
   NumberField,
   OtpField,
   SecretField,
+  TagsField,
   TextareaField,
   TextField,
   type FieldVariant,
@@ -11,12 +12,16 @@ import {
 
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
 import barraDeBusca from "../../../examples/campos-de-texto/barra-de-busca.example.tsx?raw";
+import categoriasDoProduto from "../../../examples/campos-de-texto/categorias-do-produto.example.tsx?raw";
 import codigoDeEntrega from "../../../examples/campos-de-texto/codigo-de-entrega.example.tsx?raw";
 import codigoDeEntregaFormulario from "../../../examples/campos-de-texto/codigo-de-entrega-formulario.example.tsx?raw";
+import convidarPorEmail from "../../../examples/campos-de-texto/convidar-por-email.example.tsx?raw";
 import desabilitado from "../../../examples/campos-de-texto/desabilitado.example.tsx?raw";
 import endereco from "../../../examples/campos-de-texto/endereco.example.tsx?raw";
 import enderecoFormulario from "../../../examples/campos-de-texto/endereco-formulario.example.tsx?raw";
 import erro from "../../../examples/campos-de-texto/erro.example.tsx?raw";
+import etiquetas from "../../../examples/campos-de-texto/etiquetas.example.tsx?raw";
+import etiquetasFormulario from "../../../examples/campos-de-texto/etiquetas-formulario.example.tsx?raw";
 import limiteDeCredito from "../../../examples/campos-de-texto/limite-de-credito.example.tsx?raw";
 import limiteDeCreditoFormulario from "../../../examples/campos-de-texto/limite-de-credito-formulario.example.tsx?raw";
 import mascaras from "../../../examples/campos-de-texto/mascaras.example.tsx?raw";
@@ -85,7 +90,15 @@ export default defineComponentDoc({
       { prop: "loading", kind: "switch" },
     ],
   },
-  api: ["TextField", "TextareaField", "SecretField", "OtpField", "NumberField", "CurrencyField"],
+  api: [
+    "TextField",
+    "TextareaField",
+    "SecretField",
+    "OtpField",
+    "TagsField",
+    "NumberField",
+    "CurrencyField",
+  ],
   members: [
     {
       name: "TextareaField",
@@ -129,6 +142,22 @@ export default defineComponentDoc({
         "schema.tsx": codigoDeEntregaFormulario,
       }),
       thumbnail: <OtpField label="Código de confirmação" length={6} defaultValue="4821" />,
+      thumbnailScale: 0.75,
+    },
+    {
+      name: "TagsField",
+      text: "Uma lista de textos livres: etiquetas, palavras-chave, e-mails. Enter ou vírgula criam a etiqueta, Backspace no campo vazio tira a última, e colar uma lista cria várias de uma vez. O valor é `string[]`; sem etiqueta, `undefined` no formulário.",
+      example: exampleRef("campos-de-texto-etiquetas", {
+        "convencional.tsx": etiquetas,
+        "schema.tsx": etiquetasFormulario,
+      }),
+      thumbnail: (
+        <TagsField
+          className="w-72"
+          label="Etiquetas do pedido"
+          defaultValue={["Frágil", "Urgente"]}
+        />
+      ),
       thumbnailScale: 0.75,
     },
     {
@@ -182,6 +211,20 @@ export default defineComponentDoc({
         example: exampleRef("campos-de-texto-mascaras", { "mascaras.tsx": mascaras }),
       },
       {
+        title: "Etiquetas: validar, ajustar e colar",
+        text: "`validate` decide se o texto vira etiqueta (`false` ou a mensagem do erro) e `transform` o ajusta antes; o recusado fica no campo, com o motivo, para a pessoa corrigir. `separators` diz o que fecha a etiqueta ao digitar e o que separa o texto colado (aqui, vírgula, ponto e vírgula e espaço). Repetida não entra, sem caixa nem acento (`unique`). Cole “ana@loja.com; bruno@loja.com carla”.",
+        example: exampleRef("campos-de-texto-convidar-por-email", {
+          "convidar-por-email.tsx": convidarPorEmail,
+        }),
+      },
+      {
+        title: "Etiquetas: só as sugestões e limite",
+        text: "`suggestions` abre uma lista filtrada pelo texto, sem as que já entraram. Com `allowCustom={false}`, só elas entram: o texto igual a uma sugestão a escolhe, com a grafia dela. `max` é quantas cabem; no limite, o campo avisa e a lista não abre. Para escolher entre opções com valor e rótulo diferentes, use o **AutocompleteField** com `multiple`.",
+        example: exampleRef("campos-de-texto-categorias-do-produto", {
+          "categorias-do-produto.tsx": categoriasDoProduto,
+        }),
+      },
+      {
         title: "Somente leitura",
         text: "Com `readonly`, o valor fica visível, focável e selecionável, sem edição: a moldura fica tracejada e o botão de limpar some.",
         example: exampleRef("campos-de-texto-somente-leitura", {
@@ -207,16 +250,18 @@ export default defineComponentDoc({
       { keys: ["←", "→"], action: "No código, anda entre as casas." },
       {
         keys: ["Backspace"],
-        action: "No código, apaga a casa; numa casa vazia, apaga a anterior.",
+        action:
+          "No código, apaga a casa; numa casa vazia, apaga a anterior. Nas etiquetas, com o campo vazio, tira a última.",
       },
     ],
     notes: [
       "Cada campo liga o rótulo, a ajuda, o contador e o erro ao controle; o erro entra na descrição acessível.",
       "O `prefix` e o `suffix` entram na descrição acessível: “R$” e “kg” são lidos junto do valor.",
       "O botão de mostrar a senha diz o estado (`aria-pressed`); o de limpar devolve o foco ao campo.",
+      "Nas etiquetas, ← e → andam do campo para as etiquetas, e Backspace ou Delete tiram a que está em foco; cada entrada e saída é anunciada ao leitor de tela, e o motivo da recusada também.",
     ],
   },
   related: ["FormBuilder", "SelectField", "DateField", "FileField"],
   whenToUse:
-    "- Uma linha de texto: **TextField**; várias linhas: **TextareaField**.\n- Senha ou chave: **SecretField**; código enviado por SMS ou e-mail: **OtpField**.\n- Quantidade ou medida: **NumberField**; dinheiro: **CurrencyField**.\n- Data: o **DateField**; uma opção de uma lista: o **SelectField**.",
+    "- Uma linha de texto: **TextField**; várias linhas: **TextareaField**.\n- Senha ou chave: **SecretField**; código enviado por SMS ou e-mail: **OtpField**.\n- Lista de textos livres (etiquetas, e-mails de convite): **TagsField**.\n- Quantidade ou medida: **NumberField**; dinheiro: **CurrencyField**.\n- Data: o **DateField**; uma opção de uma lista: o **SelectField**.",
 });

@@ -241,6 +241,47 @@ const stockSchema = z.object({
   note: z.string().max(120).optional(),
 });
 
+export const Etiquetas = meta.story({
+  args: {
+    sections: [
+      {
+        fields: [
+          {
+            type: "tags",
+            name: "tags",
+            label: "Etiquetas do pedido",
+            hint: "Enter ou vírgula criam a etiqueta.",
+            suggestions: ["Frágil", "Urgente", "Presente"],
+            max: 5,
+            clearable: true,
+            classNames: { chip: "font-medium", popup: "shadow-lg" },
+          },
+        ],
+      },
+    ],
+    defaultValues: { tags: ["Frágil"] },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole("combobox", { name: "Etiquetas do pedido" });
+    await userEvent.type(input, "Retirada na loja,");
+    await expect(canvas.getByText("Retirada na loja")).toBeVisible();
+    await expect(input).toHaveValue("");
+
+    // Repetida, sem caixa nem acento: fica no campo, com o motivo.
+    await userEvent.type(input, "fragil{Enter}");
+    await expect(canvas.getByText("“fragil” já está na lista.")).toBeVisible();
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "O campo `tags`: lista de textos livres com sugestões, limite e `classNames` nas partes `chip` e `popup`.",
+      },
+    },
+  },
+});
+
 export const Customizado = meta.story({
   render: () => (
     <FormBuilder

@@ -39,7 +39,7 @@ const meta = preview.meta({
   parameters: {
     docs: {
       description: {
-        component: "Os 14 tipos de campo do `FormBuilder`, escolhidos pelo `type` da config.",
+        component: "Os 16 tipos de campo do `FormBuilder`, escolhidos pelo `type` da config.",
       },
     },
   },

@@ -137,6 +137,25 @@ export interface KitMessages {
   dateMax: (max: string) => string;
   dateUnavailable: string;
   openCalendar: string;
+  /** As letras de cada parte no padrão de digitação da hora ("hh:mm"). */
+  timePartLetters: (part: "hour" | "minute" | "second") => string;
+  timeInvalid: (pattern: string) => string;
+  timeMin: (min: string) => string;
+  timeMax: (max: string) => string;
+  /** Nome do botão que abre a lista de horários do campo de hora. */
+  openTimeOptions: string;
+  /** Texto do campo de etiquetas vazio. */
+  tagsPlaceholder: string;
+  /** Anúncio ao leitor de tela quando uma etiqueta entra ou sai. */
+  tagAdded: (tag: string) => string;
+  tagRemoved: (tag: string) => string;
+  tagDuplicate: (tag: string) => string;
+  /** Etiqueta recusada pelo `validate` do campo sem mensagem própria. */
+  tagInvalid: (tag: string) => string;
+  /** Etiqueta fora das sugestões, com `allowCustom: false`. */
+  tagNotAllowed: (tag: string) => string;
+  /** Limite de etiquetas atingido: o número formatado e a contagem crua. */
+  tagsMax: (max: string, count: number) => string;
   calendarMonths: (year: string) => string;
   calendarYears: (from: string, to: string) => string;
   calendarPreviousYear: string;
@@ -403,6 +422,10 @@ export interface KitMessages {
 
   // Moldura do app.
   mainNavigation: string;
+  /** Nome da navegação do `Footer` (as colunas de links). */
+  footerNavigation: string;
+  /** Aviso ao leitor de tela no link que sai do site, depois do texto e de uma vírgula. */
+  opensInNewTab: string;
   openMenu: string;
   /** Alça e botão que recolhem o `Sidebar` (primitivo). */
   toggleSidebar: string;

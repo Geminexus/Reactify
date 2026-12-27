@@ -37,6 +37,8 @@ import type { FeatureProps } from "../components/marketing/feature/feature";
 import type { PricingCardProps } from "../components/marketing/pricing-card/pricing-card";
 import type { TestimonialProps } from "../components/marketing/testimonial/testimonial";
 import type { MarqueeProps } from "../components/marketing/marquee/marquee";
+import type { CallToActionProps } from "../components/marketing/call-to-action/call-to-action";
+import type { FooterProps } from "../components/marketing/footer/footer";
 import type { GridProps } from "../components/shell/grid/grid";
 import type { SectionProps } from "../components/shell/section/section";
 import type { KbdProps } from "../components/content/kbd/kbd";
@@ -76,6 +78,9 @@ import type {
   SelectFieldSlotProps,
   SliderFieldPart,
   SwitchFieldPart,
+  TagsFieldPart,
+  TagsFieldSlotProps,
+  TimeFieldPart,
 } from "../components/form/field-types";
 import type { FormBuilderProps } from "../components/form/form-builder";
 import type { FormDialogProps } from "../components/form/form-dialog";
@@ -527,6 +532,16 @@ export interface KitComponentDefaults {
     "layout" | "clickable" | "actions" | "keepMounted" | "className" | "classNames" | "slots"
   >;
   SwitchField: { classNames?: ClassNames<SwitchFieldPart> };
+  /**
+   * As partes próprias do campo de etiquetas e o `slotProps` dele (o `Chip`
+   * de cada etiqueta e o `ListItem` de cada sugestão).
+   */
+  TagsField: {
+    classNames?: ClassNames<TagsFieldPart>;
+    slotProps?: SlotProps<TagsFieldSlotProps>;
+  };
+  /** As partes próprias do campo de hora: o painel e cada horário da lista. */
+  TimeField: { classNames?: ClassNames<TimeFieldPart> };
   TableFilters: PickDefaults<
     TableFiltersProps<FieldValues>,
     "collapse" | "fieldColumns" | "className" | "classNames" | "slots"
@@ -640,6 +655,21 @@ export interface KitComponentDefaults {
     | "asideHide"
     | "className"
     | "classNames"
+  >;
+  CallToAction: PickDefaults<
+    CallToActionProps,
+    | "layout"
+    | "variant"
+    | "color"
+    | "backdrop"
+    | "width"
+    | "headingLevel"
+    | "className"
+    | "classNames"
+  >;
+  Footer: PickDefaults<
+    FooterProps,
+    "layout" | "tone" | "width" | "headingLevel" | "className" | "classNames"
   >;
   Hero: PickDefaults<
     HeroProps,

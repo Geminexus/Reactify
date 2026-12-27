@@ -2,6 +2,7 @@ import { useId, type ComponentPropsWithRef, type ReactNode } from "react";
 
 import { type ClassNames, type StateAttribute } from "../../../lib/customization";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
+import { backdropClasses } from "../../../lib/backdrop";
 import { cn } from "../../../lib/utils";
 import { Container, type ContainerWidth } from "../../shell/row/row";
 
@@ -69,12 +70,6 @@ export interface HeroProps
   /** Classes por parte (`heroParts`). */
   classNames?: ClassNames<HeroPart> | undefined;
 }
-
-const backdropClasses = {
-  grid: "bg-pattern-grid",
-  dots: "bg-pattern-dots",
-  glow: "bg-pattern-glow",
-} as const;
 
 /**
  * A abertura de uma página de apresentação: rótulo, título grande, descrição,

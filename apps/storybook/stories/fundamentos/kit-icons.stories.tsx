@@ -55,6 +55,7 @@ const roles = {
   moveUp: "Subir um item (seção repetível ordenável).",
   moveDown: "Descer um item (seção repetível ordenável).",
   calendar: "Abrir o calendário.",
+  clock: "Abrir a lista de horários.",
   sortAscending: "Coluna em ordem crescente.",
   sortDescending: "Coluna em ordem decrescente.",
   sortable: "Coluna que ordena, ainda sem ordem.",

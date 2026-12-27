@@ -15,6 +15,7 @@ export const fieldsSchema = z.object({
   number: z.number().int().min(2).max(50),
   currency: z.number().min(1),
   otp: z.string().length(6),
+  tags: z.array(z.string()).max(5).optional(),
   select: z.string().min(1),
   autocomplete: z.string().min(1),
   channels: z.array(z.string()).min(1),
@@ -23,6 +24,7 @@ export const fieldsSchema = z.object({
   radio: z.enum(["pickup", "standard", "express"]),
   slider: z.number().min(0).max(50),
   date: z.date(),
+  time: z.iso.time().optional(),
   secret: z.string().min(20),
   file: z.array(z.instanceof(File)).min(1, "Anexe ao menos um arquivo."),
 });
@@ -39,6 +41,12 @@ export const sampleFields: Record<keyof FieldsValues, FieldConfig<FieldsValues>>
   number: { type: "number", name: "number", label: "Quantidade por caixa", min: 2, max: 50 },
   currency: { type: "currency", name: "currency", label: "Limite de crédito mensal" },
   otp: { type: "otp", name: "otp", label: "Código de verificação", length: 6 },
+  tags: {
+    type: "tags",
+    name: "tags",
+    label: "Etiquetas do pedido",
+    suggestions: ["Frágil", "Urgente", "Presente"],
+  },
   select: { type: "select", name: "select", label: "Categoria", options: categoryOptions },
   autocomplete: {
     type: "autocomplete",
@@ -80,6 +88,7 @@ export const sampleFields: Record<keyof FieldsValues, FieldConfig<FieldsValues>>
     step: 5,
   },
   date: { type: "date", name: "date", label: "Repor em" },
+  time: { type: "time", name: "time", label: "Horário da entrega", min: "08:00", max: "18:00" },
   secret: {
     type: "secret",
     name: "secret",

@@ -1,4 +1,9 @@
-import type { AccordionItemConfig, NavConfig, PricingCardProps } from "@geminexus/reactify";
+import type {
+  AccordionItemConfig,
+  FooterColumn,
+  NavConfig,
+  PricingCardProps,
+} from "@geminexus/reactify";
 import {
   BoxesIcon,
   CakeSliceIcon,
@@ -152,5 +157,32 @@ export const questions: AccordionItemConfig[] = [
     title: "Como funciona o cancelamento?",
     content:
       "Sem fidelidade nem multa: cancele nas configurações e exporte os seus dados em até 30 dias.",
+  },
+];
+
+// As colunas do rodapé repetem os destinos da página e somam os de fora dela.
+export const footerColumns: FooterColumn[] = [
+  {
+    title: "Produto",
+    links: [
+      { label: "Recursos", href: "#recursos" },
+      { label: "Preços", href: "#precos" },
+      { label: "Depoimentos", href: "#depoimentos" },
+    ],
+  },
+  {
+    title: "Ajuda",
+    links: [
+      { label: "Dúvidas frequentes", href: "#duvidas" },
+      // Outro host: abre em nova aba, com o aviso ao leitor de tela.
+      { label: "Status do serviço", href: "https://status.example.com" },
+    ],
+  },
+  {
+    title: "Empresa",
+    links: [
+      { label: "Sobre", href: "#inicio" },
+      { label: "Trabalhe com a gente", href: "#inicio" },
+    ],
   },
 ];
