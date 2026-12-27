@@ -13,6 +13,7 @@ import pedido from "../../../examples/button/pedido.ts?raw";
 import rodapeCelular from "../../../examples/button/rodape-celular.example.tsx?raw";
 import salvar from "../../../examples/button/salvar.example.tsx?raw";
 import soIcone from "../../../examples/button/so-icone.example.tsx?raw";
+import tamanhos from "../../../examples/button/tamanhos.example.tsx?raw";
 import variantes from "../../../examples/button/variantes.example.tsx?raw";
 
 export default defineComponentDoc({
@@ -48,7 +49,7 @@ export default defineComponentDoc({
         options: ["primary", "neutral", "success", "destructive"],
         initial: "primary",
       },
-      { prop: "size", kind: "segment", options: ["sm", "md", "lg"] },
+      { prop: "size", kind: "segment", options: ["sm", "md", "lg", "xl"] },
       {
         prop: "prependIcon",
         kind: "switch",
@@ -98,6 +99,11 @@ export default defineComponentDoc({
         title: "Cor",
         text: 'A cor diz o papel: `primary` para a ação principal, `success` para concluir e `destructive` para apagar ou recusar, sempre com ícone e texto. O padrão é <ApiDefault of="Button.color" />; `color` aceita também uma cor CSS (`color="#0F766E"`).',
         example: exampleRef("button-cores", { "cores.tsx": cores }),
+      },
+      {
+        title: "Tamanho",
+        text: "`sm` serve a listas densas e barras de filtro; `md` é o padrão e segue a densidade; `lg` é a ação de uma tela vazia; `xl` é a chamada principal de uma página de apresentação ou de entrada (56px no toque, 48px a partir de `sm`). `size` aceita valor por breakpoint, resolvido por CSS.",
+        example: exampleRef("button-tamanhos", { "tamanhos.tsx": tamanhos }),
       },
       {
         title: "Carregando e sucesso",
