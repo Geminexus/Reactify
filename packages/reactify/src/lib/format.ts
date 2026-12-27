@@ -314,9 +314,9 @@ const relativeSteps = [
  * Quanto tempo faz (ou falta) desde `value`, no `locale`: "agora", "há 5
  * minutos", "ontem", "em 3 dias", "há 2 meses". A unidade sobe sozinha
  * (minuto, hora, dia, semana, mês, ano). O passado arredonda para baixo,
- * como as pessoas contam ("há 1 hora" até completar 2); o futuro, para cima
- * (um prazo de 5 horas segue "em 5 horas" até faltar 4). Valor que não é data
- * vira `undefined`.
+ * como as pessoas contam ("há 1 hora" até completar 2); o futuro, para o
+ * mais próximo (um prazo de 5 horas segue "em 5 horas" até faltar 4 e meia).
+ * Valor que não é data vira `undefined`.
  *
  * @example
  * formatRelative(order.createdAt, "pt-BR"); // "há 5 minutos"
@@ -341,12 +341,8 @@ export function formatRelative(
   const distance = Math.abs(diff);
   if (distance < 45_000) return formatter.format(0, "second");
   for (const step of relativeSteps) {
-    // No futuro, um segundo de tolerância: o prazo de exatas 5 horas não
-    // vira "em 6" pelos milissegundos entre criar a data e desenhar.
-    const amount =
-      diff < 0
-        ? Math.max(1, Math.floor(distance / step.ms))
-        : Math.max(1, Math.ceil((distance - 1000) / step.ms));
+    // O passado arredonda para baixo; o futuro, para o mais próximo.
+    const amount = Math.max(1, (diff < 0 ? Math.floor : Math.round)(distance / step.ms));
     if (amount < step.upTo) return formatter.format(diff < 0 ? -amount : amount, step.unit);
   }
   return undefined;

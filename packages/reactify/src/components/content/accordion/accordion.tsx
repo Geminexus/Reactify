@@ -1,5 +1,3 @@
-"use client";
-
 import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion";
 import {
   createContext,
@@ -466,6 +464,11 @@ export function AccordionItem({
       </AccordionPrimitive.Header>
       <AccordionPrimitive.Panel
         data-slot="accordion-panel"
+        // O Base UI faz de cada painel uma região (landmark). Num acordeão com
+        // muitos itens, ou em dois acordeões com títulos iguais na página, isso
+        // enche a lista de regiões do leitor de tela: o painel é um grupo com
+        // o nome do cabeçalho.
+        role="group"
         className={cn("motion-height", classNames?.panel)}
       >
         <div
