@@ -1,3 +1,4 @@
+import type { KitVariant } from "../../../foundations/vocabulary";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { KitIcon } from "../../../lib/kit-icon";
 import { useKit } from "../../../lib/kit-provider";
@@ -8,7 +9,20 @@ import { Button, type ButtonProps } from "../button/button";
 
 type ButtonBase = Omit<
   Extract<ButtonProps, { href?: undefined }>,
-  "children" | "size" | "aria-label" | "pressed" | "defaultPressed"
+  | "children"
+  | "size"
+  | "aria-label"
+  | "variant"
+  | "pressed"
+  | "defaultPressed"
+  | "onPressedChange"
+  | "pressedIcon"
+  | "prependIcon"
+  | "appendIcon"
+  | "success"
+  | "successLabel"
+  | "loading"
+  | "block"
 >;
 
 export interface ThemeToggleOwnProps {
@@ -23,6 +37,12 @@ export interface ThemeToggleOwnProps {
    * movimento reduzido, a troca é direta. Padrão: `"fade"`.
    */
   transition?: ThemeTransition | undefined;
+  /**
+   * O estilo do botão.
+   *
+   * @default "text"
+   */
+  variant?: KitVariant | undefined;
   /** O nome acessível. Padrão: a ação que o clique faz ("Mudar para o tema escuro"). */
   "aria-label"?: string | undefined;
   /** Chamado depois de trocar, com a escolha nova. */
@@ -56,8 +76,9 @@ export function ThemeToggle(props: ThemeToggleProps) {
   } = useKitDefaults("ThemeToggle", props);
   const { messages } = useKit();
   const { theme, resolvedTheme, setTheme } = useTheme();
-  // A escolha gravada só existe no navegador: até hidratar, o botão desenha o
-  // tema do servidor, para o HTML bater.
+  // A escolha gravada só existe no navegador. Até hidratar, o HTML tem de
+  // bater com o do servidor, que não a conhece: o botão desenha o sol e a lua
+  // juntos e o CSS mostra o do tema que o `KitScript` já aplicou.
   const hydrated = useHydrated();
   const current: KitTheme = !hydrated ? "light" : mode === "cycle" ? theme : resolvedTheme;
   const next: KitTheme =
@@ -79,7 +100,7 @@ export function ThemeToggle(props: ThemeToggleProps) {
       {...rest}
       variant={variant}
       size="icon"
-      aria-label={ariaLabel ?? label}
+      aria-label={ariaLabel ?? (hydrated ? label : messages.themeToggle)}
       data-theme-choice={current}
       onClick={(event) => {
         onClick?.(event);
@@ -92,8 +113,15 @@ export function ThemeToggle(props: ThemeToggleProps) {
         onThemeChange?.(next);
       }}
     >
-      {/* A chave troca o ícone com a entrada curta do kit. */}
-      <KitIcon key={icon} name={icon} className="motion-fade-in" />
+      {hydrated ? (
+        // A chave troca o ícone com a entrada curta do kit.
+        <KitIcon key={icon} name={icon} className="motion-fade-in" />
+      ) : (
+        <>
+          <KitIcon name="themeLight" className="dark:hidden" />
+          <KitIcon name="themeDark" className="hidden dark:inline-flex" />
+        </>
+      )}
     </Button>
   );
 }

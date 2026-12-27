@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import type { KitVariant } from "../../../foundations/vocabulary";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { KitIcon } from "../../../lib/kit-icon";
 import { useKit } from "../../../lib/kit-provider";
@@ -8,7 +9,19 @@ import { Button, type ButtonProps } from "../button/button";
 
 type ButtonBase = Omit<
   Extract<ButtonProps, { href?: undefined }>,
-  "children" | "onClick" | "success" | "size" | "aria-label" | "value"
+  | "children"
+  | "onClick"
+  | "success"
+  | "successLabel"
+  | "size"
+  | "aria-label"
+  | "value"
+  | "variant"
+  | "pressed"
+  | "defaultPressed"
+  | "onPressedChange"
+  | "pressedIcon"
+  | "prependIcon"
 >;
 
 export interface CopyButtonOwnProps {
@@ -21,9 +34,23 @@ export interface CopyButtonOwnProps {
   children?: ReactNode | undefined;
   /** O nome acessível do botão só ícone. Padrão: `messages.copy`. */
   "aria-label"?: string | undefined;
+  /**
+   * O estilo do botão.
+   *
+   * @default "text"
+   */
+  variant?: KitVariant | undefined;
+  /** O ícone no lugar do de copiar (o papel `copy` dos ícones do kit). */
+  icon?: ReactNode | undefined;
+  /** O texto da confirmação, visível no botão com rótulo e anunciado. Padrão: `messages.copied`. */
+  copiedLabel?: string | undefined;
   /** O tamanho do botão. Padrão: `"sm"`. */
   size?: "sm" | "md" | "lg" | undefined;
-  /** Quanto o "copiado" fica à vista, em ms. Padrão: `Timing.success` (2000). */
+  /**
+   * Quanto o "copiado" fica à vista, em ms. Padrão: `Timing.success` (2000).
+   *
+   * @default 2000
+   */
   timeout?: number | undefined;
   /** Chamado depois de copiar, com o texto. */
   onCopy?: ((text: string) => void) | undefined;
@@ -49,6 +76,8 @@ export function CopyButton(props: CopyButtonProps) {
     children,
     "aria-label": ariaLabel,
     size = "sm",
+    icon: iconProp,
+    copiedLabel,
     timeout,
     onCopy,
     onError,
@@ -63,7 +92,8 @@ export function CopyButton(props: CopyButtonProps) {
     const text = typeof value === "function" ? value() : value;
     if (await copy(text)) onCopy?.(text);
   };
-  const icon = <KitIcon name="copy" />;
+  const icon = iconProp ?? <KitIcon name="copy" />;
+  const successLabel = copiedLabel ?? messages.copied;
   if (iconOnly) {
     return (
       <Button
@@ -72,6 +102,7 @@ export function CopyButton(props: CopyButtonProps) {
         size="icon"
         aria-label={ariaLabel ?? messages.copy}
         success={copied}
+        successLabel={successLabel}
         onClick={run}
       >
         {icon}
@@ -86,6 +117,7 @@ export function CopyButton(props: CopyButtonProps) {
       aria-label={ariaLabel}
       prependIcon={icon}
       success={copied}
+      successLabel={successLabel}
       onClick={run}
     >
       {children}

@@ -286,6 +286,7 @@ export const defaultMessages: KitMessages = {
   codeCopied: "Código copiado",
   copied: "Copiado",
   copy: "Copiar",
+  themeToggle: "Trocar o tema",
   themeToLight: "Mudar para o tema claro",
   themeToDark: "Mudar para o tema escuro",
   themeToSystem: "Usar o tema do aparelho",

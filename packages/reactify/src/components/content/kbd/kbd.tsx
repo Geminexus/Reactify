@@ -93,7 +93,10 @@ export function Kbd(props: KbdProps) {
               key.label
             ) : (
               <>
-                <span aria-hidden>{key.label}</span>
+                {/* O símbolo (⌘, ↵, ⌫) é miúdo no corpo da tecla: sobe um degrau. */}
+                <span aria-hidden className="text-[1.25em] leading-none">
+                  {key.label}
+                </span>
                 <span className="sr-only">{key.spoken}</span>
               </>
             )}

@@ -292,6 +292,8 @@ export interface KitMessages {
   /** Nome do `CopyButton` só ícone. */
   copy: string;
   /** Nomes do `ThemeToggle`: a ação que o clique faz. */
+  /** Nome do `ThemeToggle` antes de o navegador assumir (ainda sem saber o tema). */
+  themeToggle: string;
   themeToLight: string;
   themeToDark: string;
   themeToSystem: string;

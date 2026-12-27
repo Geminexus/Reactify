@@ -243,6 +243,7 @@ export const enUSMessages: KitMessages = {
   codeCopied: "Code copied",
   copied: "Copied",
   copy: "Copy",
+  themeToggle: "Switch theme",
   themeToLight: "Switch to light theme",
   themeToDark: "Switch to dark theme",
   themeToSystem: "Use device theme",

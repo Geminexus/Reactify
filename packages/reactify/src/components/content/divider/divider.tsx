@@ -1,6 +1,7 @@
-import type { ComponentPropsWithRef, ReactNode } from "react";
+import { useId, type ComponentPropsWithRef, type ReactNode } from "react";
 
 import { type ClassNames, type StateAttribute } from "../../../lib/customization";
+import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
 
@@ -70,6 +71,12 @@ export function Divider(props: DividerProps) {
     ...rest
   } = useKitDefaults("Divider", props);
   const vertical = orientation === "vertical";
+  if (vertical && label !== undefined && label !== null && label !== false) {
+    warnOnce(
+      'Divider: `label` só vale no fio horizontal; no `orientation="vertical"` ele não aparece. Tire o `label` ou use o fio deitado.',
+    );
+  }
+  const labelId = useId();
   const hasLabel = !vertical && label !== undefined && label !== null && label !== false;
   const lineClass = cn(
     "border-border",
@@ -102,6 +109,9 @@ export function Divider(props: DividerProps) {
     <div
       {...rest}
       {...a11y}
+      // Os filhos de um separador não chegam ao leitor de tela: o rótulo vira
+      // o nome dele ("Hoje, separador").
+      aria-labelledby={decorative ? undefined : (rest["aria-labelledby"] ?? labelId)}
       data-slot="divider"
       data-orientation={orientation}
       className={cn(
@@ -114,8 +124,9 @@ export function Divider(props: DividerProps) {
         <span aria-hidden data-slot="divider-line" className={segment} />
       )}
       <span
+        id={labelId}
         data-slot="divider-label"
-        className={cn("shrink-0 text-meta text-muted-foreground", classNames?.label)}
+        className={cn("shrink-0 text-meta font-medium text-muted-foreground", classNames?.label)}
       >
         {label}
       </span>
