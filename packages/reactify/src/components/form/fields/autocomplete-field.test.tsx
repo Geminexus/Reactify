@@ -975,3 +975,14 @@ describe("AutocompleteField: espera da digitação", () => {
     }
   });
 });
+
+describe("campo autocomplete: ref", () => {
+  it("o ref é o campo visível: o foco por código cai onde a pessoa digita", () => {
+    const ref = { current: null as HTMLElement | null };
+    render(<AutocompleteField label="Cliente" options={["Ana", "Bruno"]} ref={ref} />);
+    const input = screen.getByRole("combobox", { name: "Cliente" });
+    expect(ref.current).toBe(input);
+    act(() => ref.current?.focus());
+    expect(input).toHaveFocus();
+  });
+});

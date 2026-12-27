@@ -502,6 +502,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `Page` | A estrutura de uma página do app: trilha, cabeçalho com título e ações, avisos, abas, conteúdo e a barra de salvar. | `@geminexus/reactify` |
 | `PageHeader` | O cabeçalho da `Page` sozinho, com as mesmas props: para uma tela que monta o próprio corpo e quer o título, o carimbo e as ações no padrão do app. | `@geminexus/reactify` |
 | `Pagination` | Troca a página de uma lista longa. Mostra a janela de números na tela larga e “Página X de Y” no celular, com alvo de toque de 44px. | `@geminexus/reactify` |
+| `Person` | Uma pessoa, conta ou empresa em linha: avatar, nome e uma linha de apoio. Para a célula de tabela, a lista de responsáveis e o cartão de perfil. | `@geminexus/reactify` |
 | `Popover` | Painel flutuante ancorado a um botão, para filtros, ajustes rápidos e um resumo de contexto. Guarda o próprio estado, e o conteúdo fecha o painel por `{ close }`. | `@geminexus/reactify` |
 | `PricingCard` | Um plano numa tabela de preços: nome, para quem serve, preço na moeda do app, o botão e a lista do que inclui, com destaque para o recomendado. | `@geminexus/reactify` |
 | `Progress` | O andamento de uma tarefa longa, em barra ou em anel, com a porcentagem ou sem saber quanto falta. | `@geminexus/reactify` |
@@ -542,6 +543,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `TruncatedText` | Texto que corta com reticências quando não cabe, em uma linha ou em várias. Cortado, abre o texto inteiro num tooltip no mouse e no foco. | `@geminexus/reactify` |
 | `TruncatedTextGroup` | Envolve vários textos cortados na mesma área (as células de uma tabela): os tooltips dividem o atraso, e passar de um nome ao outro abre na hora. | `@geminexus/reactify` |
 | `useNow` | O instante atual em milissegundos, atualizado a cada `interval` (padrão 30000): para contagem regressiva ou “aberto agora”. Componentes com o mesmo intervalo dividem um temporizador. No servidor e antes de hidratar devolve `undefined`: desenhe o valor absoluto nesse caso. | `@geminexus/reactify` |
+| `UserMenu` | O menu da conta: o avatar (ou a pessoa inteira) abre a pessoa, as ações da conta e o sair. Para o canto da AppBar e o pé da barra lateral. | `@geminexus/reactify` |
 | `useShellGeometry` | Devolve `scroller` (o `main` que rola, ou `null` quando é o documento), `scrollMode`, `insets` (o que a app bar, a `BottomNav` e a área segura cobrem, em px), `inShell` e `scrollToTop()` (suave; instantâneo com movimento reduzido). Serve a quem rola ou posiciona algo por conta própria: rolar ao topo, medir o que a casca cobre. | `@geminexus/reactify` |
 | `useShortcut` | Liga um atalho de teclado da página a uma ação, enquanto o componente está montado: `useShortcut(atalho, ação, opções)`. O atalho é texto (`"mod+k"`, `"/"`, `"shift+?"`, `"escape"`) ou uma lista deles; `mod` é ⌘ no Mac e Ctrl no resto. Tecla solta não dispara com o foco num campo de texto. Opções: `enabled`, `allowInInput` e `preventDefault`. Mostre o atalho com `<Kbd keys="…" />`, com o mesmo texto. | `@geminexus/reactify` |
 
@@ -1084,6 +1086,14 @@ import { Pagination } from "@geminexus/reactify";
 <Pagination pageCount={24} defaultPage={7} />
 ```
 
+#### Person
+
+```tsx
+import { Person } from "@geminexus/reactify";
+
+<Person name="Renata Souza" description="renata@lojaaurora.com.br" />
+```
+
 #### Popover
 
 ```tsx
@@ -1395,6 +1405,18 @@ import { useNow } from "@geminexus/reactify";
 
 const now = useNow(1000);
 const left = now === undefined ? undefined : deadline - now;
+```
+
+#### UserMenu
+
+```tsx
+import { UserMenu } from "@geminexus/reactify";
+
+<UserMenu
+  name="Renata Souza"
+  email="renata@lojaaurora.com.br"
+  actions={actions}
+/>
 ```
 
 #### useShellGeometry

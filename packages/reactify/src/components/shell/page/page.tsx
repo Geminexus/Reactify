@@ -45,12 +45,15 @@ export type PageSaveBarProps = Omit<SaveBarProps, keyof ComponentProps<"div">> &
 
 /**
  * As partes da Page, para `classNames`: `header` (o `<header>`), `breadcrumbs`,
+ * `back` (o link de voltar), `eyebrow` (a linha acima do título),
  * `icon`, `title`, `meta`, `description`, `actions`, `alerts`, `tabs` e
  * `content`.
  */
 export const pageParts = [
   "header",
   "breadcrumbs",
+  "back",
+  "eyebrow",
   "icon",
   "title",
   "meta",
@@ -133,6 +136,27 @@ export interface PageProps
    * a página não tem cabeçalho.
    */
   title?: ReactNode;
+  /**
+   * Linha curta acima do título: a categoria ou o tipo do que está aberto
+   * ("Pedido", "Configurações", "Relatório mensal"). Dá contexto sem virar
+   * trilha; para o caminho inteiro, use `breadcrumbs`.
+   *
+   * @example
+   * <Page eyebrow="Pedido" title="PED-1042" />
+   */
+  eyebrow?: ReactNode;
+  /**
+   * O voltar da página de detalhe: um link acima do título para a lista de
+   * onde a pessoa veio. Um texto é o destino (o rótulo é "Voltar", das
+   * mensagens); o objeto dá o rótulo próprio, que diz para onde volta. É
+   * navegação de verdade (o `linkRenderer` do `KitProvider`): abre em nova
+   * aba e o leitor de tela o anuncia como link. No celular, substitui bem a
+   * trilha, que ocupa a linha inteira.
+   *
+   * @example
+   * <Page back={{ href: "/pedidos", label: "Pedidos" }} title="PED-1042" />
+   */
+  back?: string | { href: string; label?: ReactNode };
   /**
    * Onde ficam as ações: ao lado do título ou abaixo da descrição, à direita.
    * Ao lado do título (a partir de `sm`), a barra não recolhe pela largura
@@ -286,6 +310,8 @@ function useStickyHeaderHeight(root: HTMLElement | null, enabled: boolean): numb
 export function Page(allProps: PageProps) {
   const {
     breadcrumbs,
+    eyebrow,
+    back,
     title,
     meta,
     description,
@@ -331,6 +357,8 @@ export function Page(allProps: PageProps) {
   const saveBarPlacement = useSaveBarPlacement(saveBar?.placement);
   const headerProps = {
     breadcrumbs,
+    eyebrow,
+    back,
     title,
     meta,
     description,

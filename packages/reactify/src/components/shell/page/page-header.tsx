@@ -5,6 +5,8 @@ import type { PageProps } from "./page";
 import { useHeaderStuck } from "./use-header-stuck";
 import { hasContent, renderSlot } from "../../../lib/customization";
 import { IconSlot } from "../../../lib/icon-slot";
+import { KitIcon } from "../../../lib/kit-icon";
+import { useKit } from "../../../lib/kit-provider";
 import { headingTag } from "../../../lib/heading";
 import { densityClass } from "../../../foundations/vocabulary";
 import { useBreakpoint } from "../../../lib/use-display";
@@ -20,6 +22,8 @@ const headerClasses = {
 type HeaderProps = Pick<
   PageProps,
   | "breadcrumbs"
+  | "eyebrow"
+  | "back"
   | "title"
   | "meta"
   | "description"
@@ -40,6 +44,8 @@ type HeaderProps = Pick<
 /** Se há o que desenhar dentro do `<header>`; sem isso, nem o fio aparece. */
 export function hasPageHeader({
   title,
+  eyebrow,
+  back,
   meta,
   description,
   icon,
@@ -54,6 +60,8 @@ export function hasPageHeader({
     typeof slots?.header === "function" ||
     hasContent(slots?.header) ||
     hasContent(title) ||
+    hasContent(eyebrow) ||
+    Boolean(back) ||
     hasContent(meta) ||
     hasContent(description) ||
     hasContent(icon) ||
@@ -72,6 +80,8 @@ export function hasPageHeader({
 export function PageHeader({
   breadcrumbs,
   title,
+  eyebrow,
+  back,
   meta,
   description,
   headingLevel,
@@ -87,6 +97,7 @@ export function PageHeader({
   slots,
   slotProps,
 }: HeaderProps) {
+  const { linkRenderer: renderLink, messages } = useKit();
   const [element, setElement] = useState<HTMLElement | null>(null);
   const stuck = useHeaderStuck(element, stickyHeader);
   const hasActions = Boolean(primaryAction) || (actions?.length ?? 0) > 0;
@@ -108,9 +119,31 @@ export function PageHeader({
     : null;
   const Title = headingLevel ? headingTag(headingLevel) : "h1";
   const innerBreadcrumbs = breadcrumbsPlacement === "bottom" ? breadcrumbs : undefined;
+  // O voltar: o destino e o rótulo (o das mensagens quando só vem o destino).
+  const backTarget = typeof back === "string" ? { href: back } : back;
+  const backLink = backTarget
+    ? renderLink(
+        backTarget.href,
+        <>
+          <KitIcon name="prev" className="size-4 shrink-0" />
+          <span className="min-w-0 truncate">{backTarget.label ?? messages.back}</span>
+        </>,
+        {
+          "data-slot": "page-back",
+          className: cn(
+            // Alvo de toque inteiro no celular (44px), com o texto alinhado à
+            // coluna do título: a margem negativa compensa o respiro do alvo.
+            "-my-2 -ms-1 inline-flex min-h-11 max-w-full items-center gap-1 self-start rounded-sm pe-2 text-ui font-medium text-muted-foreground sm:min-h-9",
+            "transition-colors duration-(--duration-fast) ease-enter hover:text-foreground focus-visible:focus-outline",
+            classNames?.back,
+          ),
+        },
+      )
+    : null;
 
   const renderDefault = (): ReactNode => (
     <>
+      {backLink}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 items-start gap-3">
           {hasContent(icon) && (
@@ -125,6 +158,14 @@ export function PageHeader({
             </span>
           )}
           <div className="flex min-w-0 flex-col gap-1">
+            {hasContent(eyebrow) && (
+              <div
+                data-slot="page-eyebrow"
+                className={cn("text-label text-muted-foreground", classNames?.eyebrow)}
+              >
+                {eyebrow}
+              </div>
+            )}
             {/* Título longo em pt-BR quebra linha inteiro (sem corte); palavra
                 comprida (id, nome de arquivo) quebra em qualquer ponto em vez
                 de empurrar a largura. */}

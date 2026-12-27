@@ -520,6 +520,46 @@ export const CelularComoDialog = meta.story({
   render: Playground.input.render,
 });
 
+export const DialogoSobreOSheet = meta.story({
+  name: "Diálogo aberto de dentro do sheet",
+  globals: phone,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Uma caixa (`mobile="dialog"`) aberta de dentro do bottom sheet: o toque fora dela fecha só a caixa, e o sheet continua aberto.',
+      },
+    },
+  },
+  render: (args) => (
+    <Dialog {...args} trigger={renameTrigger}>
+      <Dialog
+        mobile="dialog"
+        title="Foto da entrega"
+        trigger={<Button variant="outlined">Ampliar a foto</Button>}
+      >
+        <p className="text-body">Pedido 2026-0457 na portaria, 14h32.</p>
+      </Dialog>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const { page } = await openSheet(canvasElement);
+    await userEvent.click(page.getByRole("button", { name: "Ampliar a foto" }));
+    const photo = await page.findByRole("dialog", { name: "Foto da entrega" });
+    await waitForRest(photo);
+
+    // O toque de verdade: o elemento que está no canto da tela, fora da caixa.
+    const outside = canvasElement.ownerDocument.elementFromPoint(8, 8);
+    if (!outside) throw new Error("Nada no canto da tela.");
+    await expect(photo.contains(outside)).toBe(false);
+    await userEvent.click(outside);
+
+    await waitFor(() => expect(page.queryByRole("dialog", { name: "Foto da entrega" })).toBeNull());
+    // Só a caixa fecha: o sheet de baixo segue aberto.
+    await expect(page.getByRole("dialog", { name: "Renomear projeto" })).toBeVisible();
+  },
+});
+
 export const TelaCheia = meta.story({
   name: "Tela cheia",
   args: { fullscreen: true },

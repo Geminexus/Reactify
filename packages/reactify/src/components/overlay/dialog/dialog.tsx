@@ -25,6 +25,7 @@ import {
   type ResponsiveTables,
 } from "../../../lib/responsive-classes";
 import { ResponsiveScopeProvider, useScopeElement } from "../../../lib/responsive-scope";
+import { trackInteractionType } from "../../../lib/interaction-type";
 import { withOpenOnClick, type TriggerElement } from "../../../lib/trigger";
 import { useControllableState } from "../../../lib/use-controllable-state";
 import { cn } from "../../../lib/utils";
@@ -444,6 +445,9 @@ export function Dialog(allProps: DialogProps) {
     ...popupRest
   } = useKitDefaults("Dialog", allProps, { size: "md", closable: true });
   const [popup, setPopup] = useScopeElement(ref);
+  // O último gesto da pessoa decide o foco inicial (aberto por toque, o
+  // teclado do celular não sobe sozinho).
+  useEffect(trackInteractionType, []);
   const asContainer = breakpointsOf === "container";
   warnInvalidUse({ open: givenOpen, defaultOpen, trigger, closable, persistent, actions });
   const [open, setOpen] = useControllableState({

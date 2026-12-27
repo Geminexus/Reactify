@@ -123,7 +123,6 @@ export function ExpandableText(props: ExpandableTextProps) {
           size="sm"
           aria-expanded={expanded}
           aria-controls={contentId}
-          data-slot="expandable-text-toggle"
           className={cn("-mx-3", classNames?.toggle)}
           onClick={() => setExpanded(!expanded)}
         >

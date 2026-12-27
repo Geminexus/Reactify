@@ -1,5 +1,7 @@
 import {
   statusDotParts,
+  personParts,
+  userMenuParts,
   badgeParts,
   featureParts,
   heroParts,
@@ -245,6 +247,8 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
   RelativeTime: { where: "RelativeTime", parts: null, root: true, slots: false },
   Reveal: { where: "Reveal", parts: null, root: true, slots: false },
   StatusDot: { where: "StatusDot", parts: statusDotParts, root: true, slots: false },
+  Person: { where: "Person", parts: personParts, root: true, slots: false },
+  UserMenu: { where: "UserMenu (o gatilho)", parts: userMenuParts, root: true, slots: true },
   Badge: { where: "Badge", parts: badgeParts, root: true, slots: false },
   Rating: { where: "Rating", parts: ratingParts, root: true, slots: false },
   Carousel: { where: "Carousel", parts: carouselParts, root: true, slots: true },

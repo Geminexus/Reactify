@@ -969,3 +969,27 @@ describe("Dialog: slots.header", () => {
     error.mockRestore();
   });
 });
+
+describe("Dialog aberto por toque pelo trigger", () => {
+  it.each([
+    ["sheet no celular", PHONE],
+    ["caixa no desktop", DESKTOP],
+  ])("%s: o foco vai ao diálogo, não ao primeiro campo (o teclado não sobe)", async (_, width) => {
+    setViewport(width);
+    const user = userEvent.setup();
+    render(
+      <Dialog title="Comprar créditos" trigger={<button type="button">Comprar</button>}>
+        <input aria-label="Quantidade" />
+      </Dialog>,
+    );
+
+    await user.pointer({
+      keys: "[TouchA]",
+      target: screen.getByRole("button", { name: "Comprar" }),
+    });
+    const dialog = await screen.findByRole("dialog", { name: "Comprar créditos" });
+
+    await waitFor(() => expect(dialog).toHaveFocus());
+    expect(screen.getByRole("textbox", { name: "Quantidade" })).not.toHaveFocus();
+  });
+});

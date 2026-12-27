@@ -593,3 +593,14 @@ describe("SearchField: fundo sobre o conteúdo", () => {
     expect(backdrop()).not.toBeInTheDocument();
   });
 });
+
+describe("SearchField: ref", () => {
+  it("o ref é o campo visível: o foco por código cai onde a pessoa digita", () => {
+    const ref = { current: null as HTMLElement | null };
+    render(<SearchField label="Buscar" items={products} ref={ref} />);
+    const input = screen.getByRole("combobox", { name: "Buscar" });
+    expect(ref.current).toBe(input);
+    act(() => ref.current?.focus());
+    expect(input).toHaveFocus();
+  });
+});

@@ -1,7 +1,15 @@
 // O desenho do `Dialog` (fora do `src/index.ts`): a caixa centrada, o bottom
 // sheet do celular e as faixas de dentro (corpo que rola, cabeçalho do sheet,
 // o X). A lógica de abrir e fechar fica no `dialog.tsx`.
-import { useCallback, useRef, useState, type ReactNode, type RefObject } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import type { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
 import { tabbable } from "tabbable";
 
@@ -13,6 +21,8 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogOverlay,
+  DialogPortal,
   DialogTitle,
 } from "../../../primitives/dialog";
 import {
@@ -28,6 +38,7 @@ import type { HeadingLevel } from "../../../foundations/vocabulary";
 import { hasContent, renderSlot, type ClassNames } from "../../../lib/customization";
 import type { KitBreakpoint, Responsive } from "../../../lib/breakpoints";
 import { headingRender } from "../../../lib/heading";
+import { recentInteractionType } from "../../../lib/interaction-type";
 import { useKit } from "../../../lib/kit-provider";
 import {
   hideClass,
@@ -42,6 +53,9 @@ import type { ChangeDetails, DialogPopupProps } from "./dialog-internals";
 import { SheetHandle } from "./sheet-handle";
 import { DialogFoldContext, useSheetCompactHeight, useSheetFold } from "./dialog-fold";
 import { backgroundRootClass, DialogBackground, type TitleHiddenClasses } from "./dialog-extras";
+
+/** Dentro de um `Dialog` do kit (caixa ou sheet): o diálogo aberto dali é aninhado. */
+const InsideDialogContext = createContext(false);
 
 // O `--surface` repete o fundo da caixa (o do popover) para as peças fixas de
 // dentro (cabeçalho e rodapé da DataTable, via `bg-surface`) cobrirem o que
@@ -310,64 +324,73 @@ export function DialogSheet({
         onOpenChangeComplete={onOpenChangeComplete}
         actionsRef={actionsRef}
       >
-        <DrawerContent
-          // A raiz é a do Dialog nos dois modos (o primitivo marcaria `drawer-popup`).
-          data-slot="dialog"
-          role={role}
-          data-maximized={maximized ? "" : undefined}
-          {...popupProps}
-          ref={setSheet}
-          initialFocus={(openType) => sheetInitialFocus(sheetRef.current, openType)}
-          className={cn(sheetClass, backgroundRootClass(background), className)}
-          classNames={{ backdrop: classNames?.backdrop }}
-        >
-          <DialogBackground background={background} className={classNames?.background} />
-          {/* A alça vem primeiro no DOM, como na tela: a ordem de leitura e
+        <InsideDialogContext.Provider value>
+          <DrawerContent
+            // A raiz é a do Dialog nos dois modos (o primitivo marcaria `drawer-popup`).
+            data-slot="dialog"
+            role={role}
+            data-maximized={maximized ? "" : undefined}
+            {...popupProps}
+            ref={setSheet}
+            // O `trigger` do kit e o `open` controlado não passam pelo gatilho do
+            // Base UI: o `openType` chega vazio, e vale o último gesto da pessoa.
+            initialFocus={(openType) =>
+              sheetInitialFocus(sheetRef.current, openType || recentInteractionType())
+            }
+            className={cn(sheetClass, backgroundRootClass(background), className)}
+            classNames={{ backdrop: classNames?.backdrop }}
+          >
+            <DialogBackground background={background} className={classNames?.background} />
+            {/* A alça vem primeiro no DOM, como na tela: a ordem de leitura e
             de Tab é a visual. O foco inicial não cai nela (`initialFocus`). */}
-          <SheetHandle
-            maximized={maximized}
-            onToggle={() => onMaximizedChange((current) => !current)}
-            onMaximize={() => onMaximizedChange(true)}
-            onRestore={() => onMaximizedChange(false)}
-            onDismiss={onHandleDismiss}
-            getCompactHeight={getCompactHeight}
-            onExpandingChange={onExpandingChange}
-            className={classNames?.handle}
-          />
-          <SheetHeader
-            title={title}
-            titleId={titleId}
-            description={description}
-            headingLevel={headingLevel}
-            headerSlot={headerSlot}
-            closable={closable}
-            closeClasses={closeClasses}
-            titleClasses={titleClasses}
-            loading={loading}
-            classNames={classNames}
-          />
-          {wrap(
-            <DialogFoldContext.Provider value={setFold}>
-              <DialogBody
-                labelledBy={titleId}
-                className={cn(
-                  "min-h-0 flex-1 px-4 py-2",
-                  // Sem rodapé, o corpo é que sobe da barra de gestos.
-                  !footer && "pb-[max(--spacing(4),env(safe-area-inset-bottom))]",
-                  classNames?.body,
+            <SheetHandle
+              maximized={maximized}
+              onToggle={() => onMaximizedChange((current) => !current)}
+              onMaximize={() => onMaximizedChange(true)}
+              onRestore={() => onMaximizedChange(false)}
+              onDismiss={onHandleDismiss}
+              getCompactHeight={getCompactHeight}
+              onExpandingChange={onExpandingChange}
+              className={classNames?.handle}
+            />
+            <SheetHeader
+              title={title}
+              titleId={titleId}
+              description={description}
+              headingLevel={headingLevel}
+              headerSlot={headerSlot}
+              closable={closable}
+              closeClasses={closeClasses}
+              titleClasses={titleClasses}
+              loading={loading}
+              classNames={classNames}
+            />
+            {wrap(
+              <DialogFoldContext.Provider value={setFold}>
+                <DialogBody
+                  labelledBy={titleId}
+                  className={cn(
+                    "min-h-0 flex-1 px-4 py-2",
+                    // Sem rodapé, o corpo é que sobe da barra de gestos.
+                    !footer && "pb-[max(--spacing(4),env(safe-area-inset-bottom))]",
+                    classNames?.body,
+                  )}
+                >
+                  {body}
+                </DialogBody>
+                {footer && (
+                  <DrawerFooter
+                    data-slot="dialog-footer"
+                    className={cn("pt-2", classNames?.footer)}
+                  >
+                    {footer}
+                  </DrawerFooter>
                 )}
-              >
-                {body}
-              </DialogBody>
-              {footer && (
-                <DrawerFooter data-slot="dialog-footer" className={cn("pt-2", classNames?.footer)}>
-                  {footer}
-                </DrawerFooter>
-              )}
-            </DialogFoldContext.Provider>,
-          )}
-          {discardConfirmation}
-        </DrawerContent>
+              </DialogFoldContext.Provider>,
+            )}
+            {discardConfirmation}
+          </DrawerContent>
+        </InsideDialogContext.Provider>
       </Drawer>
     </>
   );
@@ -415,6 +438,21 @@ export function DialogBox({
   fullscreen,
   sizeClassName,
 }: DialogBoxProps) {
+  // Aberta de dentro de outro diálogo ou de um sheet do kit, a caixa não
+  // ganha fundo do Base UI (ele só desenha o do diálogo de fora), e o toque
+  // fora cairia no fundo ou na moldura do de baixo, que não é o dela: nada
+  // fecharia. Um fundo próprio, transparente, fica entre os dois e recebe o
+  // toque. Sai do contexto (e não do `data-nested` do popup) para o portal
+  // dele nascer antes do portal da caixa, e ficar atrás dela.
+  const nested = useContext(InsideDialogContext);
+  const boxRef = useRef<HTMLDivElement | null>(null);
+  const setBox = useCallback(
+    (node: HTMLDivElement | null) => {
+      boxRef.current = node;
+      popupRef(node);
+    },
+    [popupRef],
+  );
   return (
     <>
       {trigger}
@@ -423,80 +461,100 @@ export function DialogBox({
         onOpenChange={onOpenChange}
         onOpenChangeComplete={onOpenChangeComplete}
       >
-        <DialogPopup
-          // A raiz do Dialog (o primitivo marcaria `dialog-content`).
-          data-slot="dialog"
-          role={role}
-          showCloseButton={false}
-          data-fullscreen={fullscreen ? "" : undefined}
-          {...popupProps}
-          ref={popupRef}
-          className={cn(
-            "grid-rows-[auto_minmax(0,1fr)_auto] px-0",
-            surfaceClass,
-            fullscreen ? fullscreenClass : ["max-h-[85dvh]", sizeClassName],
-            backgroundRootClass(background),
-            className,
-          )}
-          classNames={{ backdrop: classNames?.backdrop }}
-        >
-          <DialogBackground background={background} className={classNames?.background} />
-          {/* Sem o X, o título usa a largura que ele reservava. */}
-          <DialogHeader
+        {nested && (
+          <DialogPortal>
+            <DialogOverlay
+              forceRender
+              className="bg-transparent supports-backdrop-filter:backdrop-blur-none"
+            />
+          </DialogPortal>
+        )}
+        <InsideDialogContext.Provider value>
+          <DialogPopup
+            // A raiz do Dialog (o primitivo marcaria `dialog-content`).
+            data-slot="dialog"
+            role={role}
+            showCloseButton={false}
+            data-fullscreen={fullscreen ? "" : undefined}
+            // Aberta por toque, o foco vai à caixa, não ao primeiro campo: o
+            // teclado do celular não sobe sozinho. O `trigger` do kit e o
+            // `open` controlado não passam pelo gatilho do Base UI (o
+            // `openType` chega vazio): vale o último gesto da pessoa.
+            initialFocus={(openType) =>
+              (openType || recentInteractionType()) === "touch" ? boxRef.current : true
+            }
+            {...popupProps}
+            ref={setBox}
             className={cn(
-              closable ? closeClasses.boxHeader : "pr-6",
-              "pl-6",
-              titleClasses.header,
-              classNames?.header,
+              "grid-rows-[auto_minmax(0,1fr)_auto] px-0",
+              surfaceClass,
+              fullscreen ? fullscreenClass : ["max-h-[85dvh]", sizeClassName],
+              backgroundRootClass(background),
+              className,
             )}
+            classNames={{ backdrop: classNames?.backdrop }}
           >
-            {headerContent(headerSlot, {
-              title,
-              description,
-              renderTitle: () => (
-                <DialogTitle
-                  id={titleId}
-                  render={headingRender(headingLevel)}
-                  className={cn(
-                    "text-title leading-snug text-balance",
-                    titleClasses.title,
-                    classNames?.title,
-                  )}
-                >
-                  {title}
-                </DialogTitle>
-              ),
-              renderDescription: () =>
-                hasContent(description) && (
-                  <DialogDescription render={<div />} className={classNames?.description}>
-                    {description}
-                  </DialogDescription>
-                ),
-            })}
-          </DialogHeader>
-          {wrap(
-            <>
-              <DialogBody
-                labelledBy={titleId}
-                className={cn("min-h-0 px-6 py-1", classNames?.body)}
-              >
-                {body}
-              </DialogBody>
-              {footer && (
-                // Quebra a linha quando os rótulos não cabem (rótulo longo ou
-                // alongado por slot), em vez de vazar da caixa.
-                <DialogFooter className={cn("px-6 sm:flex-wrap", classNames?.footer)}>
-                  {footer}
-                </DialogFooter>
+            <DialogBackground background={background} className={classNames?.background} />
+            {/* Sem o X, o título usa a largura que ele reservava. */}
+            <DialogHeader
+              className={cn(
+                closable ? closeClasses.boxHeader : "pr-6",
+                "pl-6",
+                titleClasses.header,
+                classNames?.header,
               )}
-            </>,
-          )}
-          {/* O X é daqui (não o do primitivo): o `loading` o desabilita. */}
-          {closable && (
-            <CloseButton disabled={loading} className={cn(closeClasses.close, classNames?.close)} />
-          )}
-          {discardConfirmation}
-        </DialogPopup>
+            >
+              {headerContent(headerSlot, {
+                title,
+                description,
+                renderTitle: () => (
+                  <DialogTitle
+                    id={titleId}
+                    render={headingRender(headingLevel)}
+                    className={cn(
+                      "text-title leading-snug text-balance",
+                      titleClasses.title,
+                      classNames?.title,
+                    )}
+                  >
+                    {title}
+                  </DialogTitle>
+                ),
+                renderDescription: () =>
+                  hasContent(description) && (
+                    <DialogDescription render={<div />} className={classNames?.description}>
+                      {description}
+                    </DialogDescription>
+                  ),
+              })}
+            </DialogHeader>
+            {wrap(
+              <>
+                <DialogBody
+                  labelledBy={titleId}
+                  className={cn("min-h-0 px-6 py-1", classNames?.body)}
+                >
+                  {body}
+                </DialogBody>
+                {footer && (
+                  // Quebra a linha quando os rótulos não cabem (rótulo longo ou
+                  // alongado por slot), em vez de vazar da caixa.
+                  <DialogFooter className={cn("px-6 sm:flex-wrap", classNames?.footer)}>
+                    {footer}
+                  </DialogFooter>
+                )}
+              </>,
+            )}
+            {/* O X é daqui (não o do primitivo): o `loading` o desabilita. */}
+            {closable && (
+              <CloseButton
+                disabled={loading}
+                className={cn(closeClasses.close, classNames?.close)}
+              />
+            )}
+            {discardConfirmation}
+          </DialogPopup>
+        </InsideDialogContext.Provider>
       </DialogRoot>
     </>
   );

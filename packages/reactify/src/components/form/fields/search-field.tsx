@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -15,6 +16,7 @@ import type {
   SearchItemNativeProps,
   SearchItemState,
 } from "../field-types";
+import { assignRef } from "../../../lib/assign-ref";
 import { useConventionalField, type ConventionalProps } from "./conventional";
 import { FieldBox, fieldBoxStyle, FieldFrame, labelId, useFieldClassNames } from "./field-frame";
 import { SearchBackdrop } from "./search-backdrop";
@@ -250,6 +252,16 @@ export function SearchFieldRenderer({
     standalone,
     debounce: defaults.debounce,
   });
+  // O `ref` do formulário (e o do app) recebe o input visível, não o input
+  // escondido do Base UI: o foco por código cai onde a pessoa digita, mostra
+  // o contorno e o Enter chega ao `onSubmit`.
+  const setInput = useCallback(
+    (node: HTMLInputElement | null) => {
+      localInput.current = node;
+      assignRef(inputRef as Ref<HTMLInputElement> | undefined, node);
+    },
+    [localInput, inputRef],
+  );
   const labelled = hasLabel(config.label);
 
   return (
@@ -297,13 +309,12 @@ export function SearchFieldRenderer({
             highlighted.current = entry;
           }}
           itemToStringValue={(entry: SearchEntry) => entry.text}
-          inputRef={inputRef as Ref<HTMLInputElement>}
           readOnly={readonly}
           disabled={disabled}
         >
           <AutocompletePrimitive.Input
             render={<Input />}
-            ref={localInput}
+            ref={setInput}
             {...searchInputProps({
               id,
               config,

@@ -57,6 +57,7 @@ export const enUSMessages: KitMessages = {
   saved: "Saved",
   moreActions: "More actions",
   actionsOf: (name) => `Actions for ${name}`,
+  accountOf: (name) => `${name}'s account`,
   noValue: "No value",
   yes: "Yes",
 

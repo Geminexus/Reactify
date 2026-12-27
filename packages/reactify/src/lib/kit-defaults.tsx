@@ -267,6 +267,8 @@ const valueKeys: ValueKeys = {
   CopyButton: { variant: false, color: false, size: false, timeout: false },
   ThemeToggle: { mode: false, transition: false, variant: false, color: false },
   StatusDot: { color: false, size: false },
+  Person: { size: false, layout: false, color: false },
+  UserMenu: { trigger: false, size: false, color: false },
   Badge: {
     color: false,
     variant: false,

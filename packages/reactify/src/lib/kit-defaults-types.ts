@@ -27,6 +27,8 @@ import type { AccordionProps } from "../components/content/accordion/accordion";
 import type { RelativeTimeProps } from "../components/content/relative-time/relative-time";
 import type { RevealProps } from "../components/content/reveal/reveal";
 import type { StatusDotProps } from "../components/content/status-dot/status-dot";
+import type { PersonProps } from "../components/content/person/person";
+import type { UserMenuProps } from "../components/shell/user-menu/user-menu";
 import type { BadgeProps } from "../components/content/badge/badge";
 import type { CarouselProps } from "../components/content/carousel/carousel";
 import type { RatingProps } from "../components/content/rating/rating";
@@ -612,6 +614,14 @@ export interface KitComponentDefaults {
     "mode" | "transition" | "variant" | "color" | "className"
   >;
   StatusDot: PickDefaults<StatusDotProps, "color" | "size" | "className" | "classNames">;
+  Person: PickDefaults<
+    PersonProps,
+    "size" | "layout" | "color" | "className" | "classNames" | "slotProps"
+  >;
+  UserMenu: PickDefaults<
+    UserMenuProps,
+    "trigger" | "size" | "color" | "className" | "classNames" | "slots" | "slotProps"
+  >;
   Badge: PickDefaults<
     BadgeProps,
     | "color"

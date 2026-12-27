@@ -168,6 +168,10 @@ function clipped() {
     if (element.closest("[data-slot=truncated-text]")) continue;
     // A faixa em laço (`Marquee`) esconde de propósito o que ainda vai passar.
     if (element.closest("[data-slot=marquee]")) continue;
+    // A barra sem valor conhecido desliza por dentro da trilha: o recorte é o desenho.
+    if (element.matches("[data-slot=progress-track]") && element.closest("[data-indeterminate]")) {
+      continue;
+    }
     // Invisível (a cópia em negrito que só reserva largura): não há texto à vista.
     if (style.visibility === "hidden") continue;
     // O quadro da miniatura tem teste próprio (`overflowingThumbnails`).
