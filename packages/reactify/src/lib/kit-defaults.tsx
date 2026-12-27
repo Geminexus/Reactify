@@ -195,7 +195,7 @@ const valueKeys: ValueKeys = {
   },
   ListItem: { density: true, metaLayout: false },
   Markdown: { externalLinks: false },
-  Metric: { layout: false, chevron: false },
+  Metric: { layout: false, size: false, animate: false, chevron: false },
   NavList: { submenu: false, activeIcon: false, itemRounded: false },
   OtpField: {},
   Page: {
@@ -251,6 +251,34 @@ const valueKeys: ValueKeys = {
   Tooltip: { delay: false, align: false },
   TruncatedText: {},
   ExpandableText: { lines: false },
+  Accordion: {
+    variant: false,
+    separated: false,
+    density: true,
+    chevron: false,
+    headingLevel: false,
+    keepMounted: false,
+  },
+  Kbd: { size: false, separator: false },
+  Divider: { labelPosition: false, line: false, spacing: false, decorative: false },
+  CopyButton: { variant: false, color: false, size: false, timeout: false },
+  ThemeToggle: { mode: false, transition: false, variant: false, color: false },
+  Reveal: { effect: false, delay: false, stagger: false, once: false, threshold: false },
+  Sparkline: {
+    type: false,
+    color: false,
+    smooth: false,
+    height: false,
+    showLast: false,
+    animate: false,
+  },
+  RelativeTime: {
+    length: false,
+    format: false,
+    absoluteAfter: false,
+    interval: false,
+    tooltip: false,
+  },
 };
 
 export interface KitDefaultsProps {

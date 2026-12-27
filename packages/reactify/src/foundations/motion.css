@@ -538,3 +538,110 @@
     rotate: 360deg;
   }
 }
+
+/* Conteúdo que entra quando a rolagem chega nele (`Reveal`). A peça marca
+   `data-reveal="pending"` em quem espera fora da tela e `shown` em quem
+   entrou; quem já estava à vista ao carregar fica sem o atributo e não
+   anima. A entrada usa a duração lenta (320ms), o teto do kit, e
+   `--ease-enter`. Com `data-stagger`, quem anima são os filhos diretos, cada
+   um atrasado pela posição (`--reveal-index`, que a peça escreve). No
+   movimento reduzido nada se esconde: o conteúdo fica como veio do servidor. */
+@utility motion-reveal {
+  @media (prefers-reduced-motion: no-preference) {
+    &:not([data-stagger]),
+    &[data-stagger] > * {
+      transition-property: opacity, translate, scale, filter;
+      transition-duration: var(--duration-slow);
+      transition-timing-function: var(--ease-enter);
+      transition-delay: calc(
+        var(--reveal-delay, 0ms) + var(--reveal-index, 0) * var(--reveal-stagger, 0ms)
+      );
+    }
+
+    &[data-reveal="pending"]:not([data-stagger]),
+    &[data-reveal="pending"][data-stagger] > * {
+      opacity: 0;
+      /* Voltar a esperar é troca direta: ninguém vê, está fora da tela. */
+      transition-duration: 0ms;
+      transition-delay: 0ms;
+    }
+
+    &[data-reveal="pending"][data-effect="rise"]:not([data-stagger]),
+    &[data-reveal="pending"][data-effect="rise"][data-stagger] > * {
+      translate: 0 12px;
+    }
+
+    &[data-reveal="pending"][data-effect="scale"]:not([data-stagger]),
+    &[data-reveal="pending"][data-effect="scale"][data-stagger] > * {
+      scale: 0.96;
+    }
+
+    &[data-reveal="pending"][data-effect="blur"]:not([data-stagger]),
+    &[data-reveal="pending"][data-effect="blur"][data-stagger] > * {
+      filter: blur(6px);
+    }
+  }
+}
+
+/* Traço que se desenha (`Sparkline`): o caminho tem `pathLength="1"`, e o
+   traço cresce do começo ao fim na duração lenta, uma vez. No movimento
+   reduzido já nasce inteiro. */
+@utility motion-draw {
+  @media (prefers-reduced-motion: no-preference) {
+    stroke-dasharray: 1;
+    animation: motion-draw var(--duration-slow) var(--ease-enter) both;
+  }
+}
+
+@keyframes motion-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Troca de tema (`ThemeToggle`, `setTheme` com `transition`): a página inteira
+   troca dentro de uma transição de página. No fade, a foto nova aparece por
+   cima da antiga na duração base; no círculo, a foto nova não tem fade (quem
+   a revela é o recorte que a peça anima) e a antiga fica parada embaixo. */
+html[data-theme-transition]::view-transition-old(root),
+html[data-theme-transition]::view-transition-new(root) {
+  animation-duration: var(--duration-base);
+  animation-timing-function: var(--ease-enter);
+}
+
+html[data-theme-transition="circle"]::view-transition-old(root),
+html[data-theme-transition="circle"]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Superfície clicável grande (`Card` com `href` ou `onClick`): no hover, sobe
+   2px e ganha a sombra média; ao pressionar o link que a cobre, volta ao
+   chão e afunda 1% (um cartão é grande demais para os 3% do botão). As cores
+   seguem na mesma transição. O hover só vale onde há ponteiro de verdade: no
+   toque, o cartão não fica "preso" levantado. No movimento reduzido, só as
+   cores trocam. */
+@utility motion-lift {
+  transition-property: background-color, border-color, color, box-shadow, translate, scale;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-enter);
+
+  @media (prefers-reduced-motion: no-preference) {
+    @media (hover: hover) {
+      &:hover {
+        translate: 0 -2px;
+        box-shadow: var(--shadow-md);
+      }
+    }
+
+    &:has([data-slot="card-link"]:active, [data-slot="card-button"]:active) {
+      translate: 0 0;
+      scale: 0.99;
+      box-shadow: var(--shadow-xs);
+      transition-duration: var(--duration-press);
+    }
+  }
+}

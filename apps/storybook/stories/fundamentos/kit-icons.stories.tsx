@@ -70,6 +70,9 @@ const roles = {
   hint: "Ajuda de uma coluna, com o texto num tooltip (DataTable).",
   user: "Reserva do Avatar sem imagem nem nome.",
   image: "Reserva da Image sem src ou com erro.",
+  themeLight: "Tema claro em vigor (ThemeToggle).",
+  themeDark: "Tema escuro em vigor (ThemeToggle).",
+  themeSystem: "Tema do aparelho em vigor (ThemeToggle, modo cycle).",
 } satisfies Record<KitIconName, string>;
 
 function IconTable() {

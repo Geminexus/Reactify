@@ -43,6 +43,9 @@ import {
   UserIcon,
   WifiOffIcon,
   XIcon,
+  SunIcon,
+  MoonIcon,
+  MonitorIcon,
 } from "lucide-react";
 
 /**
@@ -164,6 +167,12 @@ export const kitIconNames = [
   "user",
   /** Reserva da Image sem src ou com erro. */
   "image",
+  /** Tema claro em vigor (ThemeToggle). */
+  "themeLight",
+  /** Tema escuro em vigor (ThemeToggle). */
+  "themeDark",
+  /** Tema do aparelho em vigor (ThemeToggle, modo `cycle`). */
+  "themeSystem",
 ] as const;
 
 /** O papel de um ícone do kit (um dos `kitIconNames`). */
@@ -227,4 +236,7 @@ export const defaultIcons: KitIcons = {
   hint: <CircleHelpIcon aria-hidden />,
   user: <UserIcon aria-hidden />,
   image: <ImageIcon aria-hidden />,
+  themeLight: <SunIcon aria-hidden />,
+  themeDark: <MoonIcon aria-hidden />,
+  themeSystem: <MonitorIcon aria-hidden />,
 };

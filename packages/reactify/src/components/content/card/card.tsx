@@ -483,7 +483,10 @@ export function Card(allProps: CardProps) {
               (linked || loading) && "relative",
               linked &&
                 "has-[[data-slot=card-link]:focus-visible]:focus-outline has-[[data-slot=card-button]:focus-visible]:focus-outline",
-              linked && framed && "transition-colors",
+              // O cartão clicável com quadro sobe 2px com sombra no hover e
+              // afunda ao pressionar (`motion-lift`); a mídia aproxima de leve.
+              linked && "group/card",
+              linked && framed && "motion-lift",
               // Sem quadro, o anel ganha o raio do kit (o afastamento é o do utilitário).
               linked && !framed && "rounded-xl",
               colored ? colored.className : cardSurface(variant, linked),
@@ -500,6 +503,8 @@ export function Card(allProps: CardProps) {
                 <div
                   className={cn(
                     "shrink-0 overflow-hidden *:block *:w-full",
+                    linked &&
+                      "*:transition-transform *:duration-(--duration-slow) *:ease-enter motion-safe:group-hover/card:*:scale-[1.03]",
                     framed ? framedMediaVars : plainMediaVars,
                     resolved.media,
                     classNames?.media,

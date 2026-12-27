@@ -7,6 +7,7 @@ import entregasDoDia from "../../../examples/skeleton/entregas-do-dia.example.ts
 import envoltorio from "../../../examples/skeleton/envoltorio.example.tsx?raw";
 import presets from "../../../examples/skeleton/presets.example.tsx?raw";
 import tabela from "../../../examples/skeleton/tabela.example.tsx?raw";
+import variosBlocos from "../../../examples/skeleton/varios-blocos.example.tsx?raw";
 
 type Preset = "list" | "card" | "text" | "table" | "avatar";
 
@@ -79,6 +80,11 @@ export default defineComponentDoc({
         title: "Bloco simples",
         text: 'Sem `preset`, é só a forma, no tamanho do `className`, e decorativa: quem a usa anuncia o carregamento (aqui, a região com `role="status"`).',
         example: exampleRef("skeleton-bloco-simples", { "bloco-simples.tsx": blocoSimples }),
+      },
+      {
+        title: "Vários blocos iguais",
+        text: "No bloco simples, `count` desenha a mesma forma várias vezes, como irmãos: os seis cartões de uma grade, as linhas de uma lista própria. O contêiner de fora dá as colunas e o espaço entre eles.",
+        example: exampleRef("skeleton-varios-blocos", { "varios-blocos.tsx": variosBlocos }),
       },
     ],
     examples: [

@@ -134,6 +134,7 @@ const configKeys: Record<ConfigKey, true> = {
   autoComplete: true,
   rows: true,
   maxRows: true,
+  submitOnEnter: true,
   controls: true,
   precision: true,
   currency: true,

@@ -1,4 +1,8 @@
 import {
+  dividerParts,
+  kbdParts,
+  sparklineParts,
+  accordionParts,
   actionBarParts,
   actionMenuParts,
   alertParts,
@@ -217,6 +221,14 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
   Tooltip: { where: "Tooltip (o balão)", parts: tooltipParts, root: true, slots: false },
   TruncatedText: { where: "TruncatedText", parts: truncatedTextParts, root: true, slots: false },
   ExpandableText: { where: "ExpandableText", parts: expandableTextParts, root: true, slots: false },
+  Accordion: { where: "Accordion", parts: accordionParts, root: true, slots: false },
+  RelativeTime: { where: "RelativeTime", parts: null, root: true, slots: false },
+  Reveal: { where: "Reveal", parts: null, root: true, slots: false },
+  Kbd: { where: "Kbd", parts: kbdParts, root: true, slots: false },
+  Divider: { where: "Divider", parts: dividerParts, root: true, slots: false },
+  CopyButton: { where: "CopyButton", parts: null, root: true, slots: false },
+  ThemeToggle: { where: "ThemeToggle", parts: null, root: true, slots: false },
+  Sparkline: { where: "Sparkline", parts: sparklineParts, root: true, slots: false },
 };
 
 /** Campos de texto sem partes próprias: a chave `Field` vale para eles. */

@@ -308,7 +308,8 @@ export const TopoComSlot = meta.story({
   // O slot `summary` troca o texto do topo e recebe o total e quantos filtros há.
   play: async ({ canvas }) => {
     await expect(canvas.getByText("40 pedidos")).toBeVisible();
-    await userEvent.type(canvas.getByRole("textbox", { name: "Cliente" }), "Ana");
+    // Os filtros carregam depois do primeiro desenho: espera o campo.
+    await userEvent.type(await canvas.findByRole("textbox", { name: "Cliente" }), "Ana");
     await expect(await canvas.findByText("8 pedidos · 1 filtro")).toBeVisible();
   },
 });

@@ -22,9 +22,11 @@ import { textOf } from "../../../lib/item-text";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit, type LinkRenderProps } from "../../../lib/kit-provider";
 import { KitIcon } from "../../../lib/kit-icon";
+import { useCountUp } from "../../../lib/use-count-up";
 import { useFormat } from "../../../lib/use-format";
 import { TruncatedText } from "../../content/truncated-text/truncated-text";
 import { LoadingRegion } from "../../feedback/skeleton/loading-region";
+import { Sparkline } from "../sparkline/sparkline";
 import { Skeleton as SkeletonBlock } from "../../../primitives/skeleton";
 
 export interface MetricDelta {
@@ -132,6 +134,25 @@ export interface MetricOwnProps extends KitCommonProps {
    * um perfil). O leitor de tela lê o rótulo primeiro nas duas.
    */
   layout?: MetricLayout | undefined;
+  /**
+   * O tamanho do número: `md` (o título de seção, para a métrica dentro de
+   * um texto ou de uma lista) ou `lg` (o destaque de um painel). Padrão: `"md"`.
+   */
+  size?: "md" | "lg" | undefined;
+  /**
+   * A série por trás do número, do mais antigo ao mais novo: desenha um
+   * `Sparkline` de área sob o valor, na cor da variação (verde na direção
+   * boa, vermelho na ruim, a primária sem `delta.goodWhen`). Decorativo: o
+   * número e a variação já dizem o essencial ao leitor de tela.
+   */
+  sparkline?: readonly number[] | undefined;
+  /**
+   * O número conta até o valor quando ele muda (o total de um painel que se
+   * atualiza). `true` usa 400 ms; o objeto ajusta: `from` faz a contagem já
+   * na entrada, a partir dele (`{ from: 0 }`), e `duration` troca o tempo. O
+   * leitor de tela lê sempre o valor final. Padrão: `false`.
+   */
+  animate?: boolean | { from?: number; duration?: number } | undefined;
   /** Classes extras na raiz da métrica (o `dl`); num cartão, a borda e o espaço. */
   className?: string;
   /**
@@ -168,7 +189,7 @@ export interface MetricProps
   extends Omit<ComponentPropsWithRef<"dl">, keyof MetricOwnProps | "children">, MetricOwnProps {}
 
 /** As partes da Metric que aceitam classe em `classNames`. */
-export const metricParts = ["label", "value", "trend", "icon", "chevron"] as const;
+export const metricParts = ["label", "value", "trend", "icon", "chevron", "sparkline"] as const;
 
 /** A ordem visual da `Metric`: o rótulo ou o número em cima. */
 export type MetricLayout = "label-first" | "value-first";
@@ -236,6 +257,9 @@ export function Metric(allProps: MetricProps) {
     onClick,
     chevron = true,
     layout = "label-first",
+    size = "md",
+    sparkline,
+    animate = false,
     className,
     classNames,
     slots,
@@ -257,6 +281,13 @@ export function Metric(allProps: MetricProps) {
     : labelProp;
   const name = textOf(label, textValue, "Metric");
   const text = formatNumber(format, value, { fractionDigits });
+  const counting = animate !== false && typeof value === "number" && Number.isFinite(value);
+  const counted = useCountUp(typeof value === "number" && Number.isFinite(value) ? value : 0, {
+    enabled: counting,
+    ...(typeof animate === "object" && animate),
+  });
+  // O texto no meio da contagem; parado no valor, é o próprio `text`.
+  const shownText = counting ? formatNumber(format, counted, { fractionDigits }) : text;
   const deltaFormat = delta?.format ?? format;
   // As casas da métrica valem na variação só quando ela usa o formato da métrica.
   const deltaDigits = delta?.fractionDigits ?? (delta?.format ? undefined : fractionDigits);
@@ -339,11 +370,25 @@ export function Metric(allProps: MetricProps) {
           <>
             <span
               data-slot="metric-value"
-              className={cn("min-w-0 text-heading tabular-nums text-foreground", classNames?.value)}
+              className={cn(
+                "min-w-0 tabular-nums text-foreground",
+                size === "lg" ? "text-display" : "text-heading",
+                classNames?.value,
+              )}
             >
               {renderSlot(slots?.value, { value, text }, () =>
                 text !== undefined ? (
-                  <ValueText text={text} />
+                  counting && shownText !== undefined && shownText !== text ? (
+                    <>
+                      {/* No meio da contagem, o leitor de tela lê só o valor final. */}
+                      <span aria-hidden>
+                        <ValueText text={shownText} />
+                      </span>
+                      <span className="sr-only">{text}</span>
+                    </>
+                  ) : (
+                    <ValueText text={text} />
+                  )
                 ) : (
                   <>
                     <span aria-hidden>—</span>
@@ -361,11 +406,26 @@ export function Metric(allProps: MetricProps) {
                 slot={slots?.trend}
               />
             )}
+            {sparkline !== undefined && sparkline.length > 1 && (
+              <Sparkline
+                data={sparkline}
+                type="area"
+                height={size === "lg" ? 44 : 32}
+                color={sparklineTone(delta)}
+                className={cn("mt-1", classNames?.sparkline)}
+              />
+            )}
           </>
         )}
       </dd>
     </dl>
   );
+}
+
+/** A cor da série: a da variação quando ela tem lado bom; senão, a primária. */
+function sparklineTone(delta: MetricDelta | undefined): "primary" | "success" | "danger" {
+  if (!delta || delta.goodWhen === undefined || delta.value === 0) return "primary";
+  return (delta.value > 0 ? "up" : "down") === delta.goodWhen ? "success" : "danger";
 }
 
 // Objeto simples com `other`: nem elemento, nem lista, nem iterável.

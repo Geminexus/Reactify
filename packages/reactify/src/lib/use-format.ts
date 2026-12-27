@@ -7,9 +7,11 @@ import {
   formatDate,
   formatNumber,
   formatPlural,
+  formatRelative,
   type DateFormat,
   type NumberFormat,
   type PluralForms,
+  type RelativeTimeOptions,
 } from "./format";
 import { useKit } from "./kit-provider";
 
@@ -28,6 +30,8 @@ export interface KitFormat {
   ) => string | undefined;
   /** Data; sem `format`, dia e hora. */
   formatDate: (value: unknown, format?: DateFormat) => string | undefined;
+  /** Quanto tempo faz ou falta ("há 5 minutos", "em 3 dias"). */
+  formatRelative: (value: unknown, options?: RelativeTimeOptions) => string | undefined;
   formatCount: (value: number) => string;
   /** A forma de plural para a contagem, com `#` trocado pela contagem formatada. */
   formatPlural: (count: number, forms: PluralForms) => string;
@@ -55,6 +59,7 @@ export function useFormat(): KitFormat {
       formatNumber: (format, value, options) =>
         formatNumber(format, value, { locale, currency, ...options }),
       formatDate: (value, format = "datetime") => formatDate(value, format, locale),
+      formatRelative: (value, options) => formatRelative(value, locale, options),
       formatCount: (value) => formatCount(value, locale),
       formatPlural: (count, forms) => formatPlural(count, forms, locale),
       formatBytes: (bytes) => formatBytes(bytes, locale),

@@ -142,7 +142,9 @@ export interface FormBuilderOwnProps<S extends z.ZodObject> extends KitCommonPro
   onSubmit: (values: z.infer<S>) => void | Promise<void>;
   /**
    * Erro do `onSubmit` que não é `FormSubmitError` (rede, falha inesperada).
-   * Devolva um texto para trocar a mensagem do topo; sem texto, fica a do
+   * Devolva um texto para trocar a mensagem do topo. Sem texto, o topo mostra
+   * o detalhe do servidor quando o erro o traz (`error.detail` ou
+   * `error.problem.detail`, como no `QueryState`) e, sem ele, a mensagem do
    * kit (`messages.formSubmitError`).
    */
   onSubmitError?: (error: unknown) => string | void;

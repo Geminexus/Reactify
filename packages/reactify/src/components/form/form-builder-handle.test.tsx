@@ -272,6 +272,30 @@ describe("FormBuilder formRef", () => {
     }
   });
 
+  it("sem onSubmitError, o topo mostra o detalhe que o servidor mandou", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const { submit } = setup({
+        onSubmit: async () => {
+          throw Object.assign(new Error("Request failed with status code 409"), {
+            status: 409,
+            detail: "Já existe um produto com este SKU.",
+          });
+        },
+      });
+      await userEvent.type(screen.getByRole("textbox", { name: "Nome" }), "Teclado mecânico");
+      await userEvent.type(screen.getByRole("textbox", { name: "SKU" }), "TEC-001");
+
+      await submit();
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Já existe um produto com este SKU.",
+      );
+    } finally {
+      error.mockRestore();
+    }
+  });
+
   it("onSubmit síncrono funciona", async () => {
     const calls: Values[] = [];
     const { submit } = setup({ onSubmit: (values) => void calls.push(values) });

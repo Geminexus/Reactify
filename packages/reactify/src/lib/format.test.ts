@@ -7,6 +7,7 @@ import {
   formatDate,
   formatNumber,
   formatPlural,
+  formatRelative,
   splitAtSpaces,
   toLocalDate,
 } from "./format";
@@ -254,5 +255,36 @@ describe("mensagens pt-BR com contagem", () => {
     expect(m.navItemWithCount("Pedidos", 1)).toBe("Pedidos, 1 pendente");
     expect(m.navItemWithCount("Pedidos", 2)).toBe("Pedidos, 2 pendentes");
     expect(m.navItemWithCount("Pedidos", 1000)).toBe("Pedidos, 1.000 pendentes");
+  });
+});
+
+describe("formatRelative", () => {
+  const now = new Date(2026, 2, 9, 12, 0, 0);
+  const ago = (ms: number) => new Date(now.getTime() - ms);
+  const minute = 60_000;
+  const hour = 60 * minute;
+  const day = 24 * hour;
+
+  it("sobe a unidade sozinho, do agora ao ano", () => {
+    const text = (ms: number) => formatRelative(ago(ms), "pt-BR", { now });
+    expect(text(20_000)).toBe("agora");
+    expect(text(5 * minute)).toBe("há 5 minutos");
+    expect(text(90 * minute)).toBe("há 1 hora");
+    expect(text(26 * hour)).toBe("ontem");
+    expect(text(3 * day)).toBe("há 3 dias");
+    expect(text(10 * day)).toBe("semana passada");
+    expect(text(70 * day)).toBe("há 2 meses");
+    expect(text(800 * day)).toBe("há 2 anos");
+  });
+
+  it("data no futuro, estilo curto e outro locale", () => {
+    const soon = new Date(now.getTime() + 3 * day);
+    expect(formatRelative(soon, "pt-BR", { now })).toBe("em 3 dias");
+    expect(formatRelative(ago(5 * minute), "pt-BR", { now, style: "short" })).toBe("há 5 min.");
+    expect(formatRelative(ago(5 * minute), "en-US", { now })).toBe("5 minutes ago");
+  });
+
+  it("valor que não é data vira undefined", () => {
+    expect(formatRelative("ontem", "pt-BR", { now })).toBeUndefined();
   });
 });
