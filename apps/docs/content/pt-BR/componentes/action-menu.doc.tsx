@@ -2,6 +2,7 @@ import { ActionMenu, Button, type ActionMenuProps } from "@geminexus/reactify";
 import { ChevronDownIcon, DownloadIcon } from "lucide-react";
 
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
+import acaoAssincrona from "../../../examples/action-menu/acao-assincrona.example.tsx?raw";
 import { acoesDoPedido } from "../../../examples/action-menu/acoes-do-pedido";
 import acoesDoPedidoSource from "../../../examples/action-menu/acoes-do-pedido.tsx?raw";
 import exportar from "../../../examples/action-menu/exportar.example.tsx?raw";
@@ -78,6 +79,13 @@ export default defineComponentDoc({
         title: "Ação que navega",
         text: "Com `href`, o item vira o link do app (o `linkRenderer` do `KitProvider`), com o papel de link: dá para abrir em nova aba e ver o destino. Link não pede confirmação.",
         example: exampleRef("action-menu-links", { "links.tsx": links }),
+      },
+      {
+        title: "Ação assíncrona",
+        text: "O `onSelect` que devolve uma promessa deixa o item em andamento sozinho, sem `useState` no app: o menu fecha, e quem o reabre antes do fim vê a ação ocupada, com o indicador no lugar do ícone. `successMessage` avisa o fim bom; se a promessa rejeitar, o kit avisa o erro com o `errorMessage` da ação, senão com o detalhe do erro (`detail`), senão com o texto genérico. Arquive e reabra o menu; depois reenvie.",
+        example: exampleRef("action-menu-acao-assincrona", {
+          "acao-assincrona.tsx": acaoAssincrona,
+        }),
       },
     ],
     examples: [

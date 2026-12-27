@@ -92,6 +92,7 @@ export const componentCategories: Readonly<Record<string, ComponentGroupId>> = {
   RelativeTime: "dados",
   Reveal: "dados",
   StatusDot: "dados",
+  Badge: "dados",
   Timeline: "dados",
   // Página de apresentação.
   Hero: "apresentacao",
@@ -106,6 +107,7 @@ export const componentCategories: Readonly<Record<string, ComponentGroupId>> = {
   Avatar: "dados",
   AvatarGroup: "dados",
   Image: "dados",
+  Carousel: "dados",
   // Seleção.
   ButtonToggle: "selecao",
   ChipGroup: "selecao",

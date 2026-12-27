@@ -107,3 +107,41 @@ export function resolveSections<V extends FieldValues>(
   warnOnce(`${component}: sem \`sections\` nem \`fields\`, o formulário não tem campos.`);
   return [];
 }
+
+/**
+ * O `required` da config para os valores atuais: `false`, `true` ou a
+ * mensagem do erro. O obrigatório fixo do schema não passa por aqui.
+ */
+export function fieldRequired(
+  field: Pick<FieldConfig, "required">,
+  values: FieldValues,
+): boolean | string {
+  const required = typeof field.required === "function" ? field.required(values) : field.required;
+  return required === "" ? false : (required ?? false);
+}
+
+/** O valor conta como vazio para o `required` da config: sem valor, texto vazio ou lista vazia. */
+function isEmptyValue(value: unknown): boolean {
+  if (value === undefined || value === null) return true;
+  if (typeof value === "string") return value.trim() === "";
+  return Array.isArray(value) && value.length === 0;
+}
+
+/**
+ * Os campos com `required` na config que estão vazios para os valores
+ * atuais, fora os escondidos (`hidden`) e os de seção repetível: o nome e a
+ * mensagem dada (`undefined` pede a do kit).
+ */
+export function requiredFailures(
+  fields: readonly FieldConfig[],
+  values: FieldValues,
+  hidden: readonly string[],
+  read: (values: FieldValues, name: string) => unknown,
+): { name: string; message: string | undefined }[] {
+  return fields.flatMap((field) => {
+    if (field.required === undefined || isHiddenPath(hidden, field.name)) return [];
+    const required = fieldRequired(field, values);
+    if (required === false || !isEmptyValue(read(values, field.name))) return [];
+    return [{ name: field.name, message: typeof required === "string" ? required : undefined }];
+  });
+}

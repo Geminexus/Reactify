@@ -1,11 +1,20 @@
 import { confirm } from "../../feedback/confirm-dialog/confirm-dialog";
 import { warnOnce } from "../../../lib/dev-warning";
+import { isThenable } from "../../../lib/is-thenable";
 import { actionText, type ActionConfig } from "./action-config";
 import { openActionDialog, type OpenActionDialog } from "./action-dialog";
 
 type RunnableAction = Pick<
   ActionConfig,
-  "label" | "textValue" | "onSelect" | "confirm" | "destructive" | "href" | "dialog"
+  | "label"
+  | "textValue"
+  | "onSelect"
+  | "confirm"
+  | "destructive"
+  | "href"
+  | "dialog"
+  | "successMessage"
+  | "errorMessage"
 > & { id?: string };
 
 /**
@@ -61,15 +70,22 @@ function opensActionDialog(action: RunnableAction): boolean {
  * props atuais da ação) ou, sem ele, no do `KitProvider` da raiz. Sem os
  * dois (ou com `href`), chama o `onSelect` na hora,
  * ainda dentro do gesto (o clique sintético de um link continua valendo).
+ *
+ * `onSelect` que devolve uma promessa é ação assíncrona: `onPending` recebe
+ * a promessa que termina junto (nunca rejeita), para quem desenha a ação
+ * mostrá-la em andamento; a rejeição vira o aviso de erro do kit e o fim
+ * bom, o `successMessage`, se houver.
+ *
  * Devolve se rodou. Interno: a barra, o menu e a paleta passam por aqui.
  */
 export function runAction(
   action: RunnableAction,
   openDialog: OpenActionDialog = openActionDialog,
+  onPending?: (settled: Promise<void>) => void,
 ): Promise<boolean> {
   const options = action.confirm;
   if (!options || !asksConfirm(action)) {
-    action.onSelect?.();
+    select(action, onPending);
     if (action.dialog && opensActionDialog(action)) {
       openDialog({ id: action.id, dialog: action.dialog });
     }
@@ -81,7 +97,43 @@ export function runAction(
     confirmLabel: options.confirmLabel ?? actionText(action, "ActionConfig.confirm") ?? "",
     destructive: action.destructive,
   }).then((confirmed) => {
-    if (confirmed) action.onSelect?.();
+    if (confirmed) select(action, onPending);
     return confirmed;
   });
+}
+
+// O toast fica fora do pacote de quem só desenha um botão: baixa no primeiro aviso.
+function feedback() {
+  return import("./action-feedback");
+}
+
+/**
+ * Chama o `onSelect`. O síncrono que lança segue lançando (erro de código,
+ * à vista de quem chamou); o assíncrono que rejeita vira aviso, e o erro vai
+ * ao console: a falha nunca some em silêncio.
+ */
+function select(action: RunnableAction, onPending?: (settled: Promise<void>) => void): void {
+  const result: unknown = action.onSelect?.();
+  const { errorMessage } = action;
+  // O aviso de sucesso é do `onSelect` sozinho: o link e o diálogo têm o próprio fim.
+  const successMessage =
+    action.href === undefined && action.dialog === undefined ? action.successMessage : undefined;
+  if (!isThenable(result)) {
+    if (successMessage !== undefined)
+      void feedback().then((m) => m.showActionSuccess(successMessage));
+    return;
+  }
+  const settled = Promise.resolve(result).then(
+    () => {
+      if (successMessage !== undefined) {
+        return feedback().then((m) => m.showActionSuccess(successMessage));
+      }
+    },
+    (error: unknown) => {
+      console.error(error);
+      return feedback().then((m) => m.showActionError(error, errorMessage));
+    },
+  );
+  // Se o aviso não carregar, o andamento termina do mesmo jeito.
+  onPending?.(settled.catch(() => undefined));
 }

@@ -11,6 +11,7 @@ import comprovanteDeEntrega from "../../../examples/form-builder/comprovante-de-
 import edicaoDeProduto from "../../../examples/form-builder/edicao-de-produto.example.tsx?raw";
 import erroDoServidor from "../../../examples/form-builder/erro-do-servidor.example.tsx?raw";
 import itensDoPedido from "../../../examples/form-builder/itens-do-pedido.example.tsx?raw";
+import obrigatorioPorCondicao from "../../../examples/form-builder/obrigatorio-por-condicao.example.tsx?raw";
 import produtos from "../../../examples/form-builder/produtos.ts?raw";
 import secoesEmCartao from "../../../examples/form-builder/secoes-em-cartao.example.tsx?raw";
 import validacao from "../../../examples/form-builder/validacao.example.tsx?raw";
@@ -106,6 +107,13 @@ export default defineComponentDoc({
         text: "`show` é uma função pura dos valores: com `false`, o campo some e sai da validação e do envio. Por isso ele é `.optional()` no schema, e um `refine` o exige quando aparece: salve com a chave desligada e depois ligada, sem o e-mail.",
         example: exampleRef("form-builder-campo-condicional", {
           "campo-condicional.tsx": campoCondicional,
+        }),
+      },
+      {
+        title: "Obrigatório por condição",
+        text: "`required` na config do campo é uma função pura dos valores, como o `show`: quando devolve `true` (ou a mensagem do erro, em texto), o campo ganha o `aria-required` (e a marca no rótulo, com `Field.requiredMark` nos padrões do app), e o envio reprova o vazio, sem `refine` no schema. O campo fica `.optional()` no schema; o obrigatório fixo continua vindo dele. Não vale em campo de seção repetível. Troque para Empresa e envie sem o CNPJ.",
+        example: exampleRef("form-builder-obrigatorio-por-condicao", {
+          "obrigatorio-por-condicao.tsx": obrigatorioPorCondicao,
         }),
       },
       {

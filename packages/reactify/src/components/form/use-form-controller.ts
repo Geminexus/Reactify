@@ -30,7 +30,7 @@ import {
   type FormSection,
   type RepeatConfig,
 } from "./form-sections";
-import { conditionalPaths, hiddenPaths, isHiddenPath } from "./form-visibility";
+import { conditionalPaths, hiddenPaths, isHiddenPath, requiredFailures } from "./form-visibility";
 import { useFormUploads } from "./use-form-uploads";
 import { FormSubmitError } from "./form-submit-error";
 import { assertOmittable, omitPath } from "./omit-path";
@@ -259,6 +259,8 @@ function buildResolver(
     latest: { readonly current: LatestOptions };
     errorMapRef: { readonly current: ReturnType<typeof createKitErrorMap> };
     uploads: () => ReturnType<typeof useFormUploads>;
+    /** A mensagem do kit para o obrigatório vazio, lida na hora de validar. */
+    requiredMessage: () => string;
   },
 ): Resolver<FieldValues> {
   return async (values, context, options) => {
@@ -277,12 +279,25 @@ function buildResolver(
       .filter((name) => !isHiddenPath(hidden, name))
       .flatMap((name) => {
         const message = uploads.blockFor(name, values);
-        return message ? [{ name, message }] : [];
+        return message ? [{ name, message, type: "blocked" }] : [];
       });
-    if (blocked.length === 0) return result;
+    // O `required` da config (obrigatório por condição): o campo vazio reprova
+    // com a mensagem dada ou a do kit. O erro do schema, se houver, vale mais.
+    const missing = requiredFailures(
+      sectionFields(deps.latest.current.sections),
+      values,
+      hidden,
+      get,
+    ).map(({ name, message }) => ({
+      name,
+      message: message ?? deps.requiredMessage(),
+      type: "required",
+    }));
+    const extra = [...missing, ...blocked];
+    if (extra.length === 0) return result;
     const errors = { ...result.errors };
-    for (const { name, message } of blocked) {
-      if (!get(errors, name)) set(errors, name, { type: "blocked", message });
+    for (const { name, message, type } of extra) {
+      if (!get(errors, name)) set(errors, name, { type, message });
     }
     return { values: {}, errors };
   };
@@ -540,7 +555,12 @@ export function useFormController<S extends z.ZodObject>({
   });
 
   // `uploads` nasce depois do formulário; o resolver só o lê ao validar.
-  const resolver = buildResolver(schema, { latest, errorMapRef, uploads: () => uploads });
+  const resolver = buildResolver(schema, {
+    latest,
+    errorMapRef,
+    uploads: () => uploads,
+    requiredMessage: () => messagesRef.current.required,
+  });
 
   // O `defaultValues` já sem o vazio de texto; a base completa sai dele.
   const defaults = emptyTextAsUndefined(sections as FormSection[], defaultValues);

@@ -17,6 +17,7 @@ import {
 import type { NavConfig, NavItemPropsFn } from "../nav/nav";
 import { useNavActive } from "../nav/use-nav-active";
 import { AppBarNav, type AppBarNavProps } from "./app-bar-nav";
+import { AppBarMobileMenu, type AppBarMobileMenuProps } from "./app-bar-mobile-menu";
 import { useBrandClass } from "./app-bar-brand-fit";
 import {
   hasContent,
@@ -36,6 +37,7 @@ import { cn } from "../../../lib/utils";
 import { TruncatedText } from "../../content/truncated-text/truncated-text";
 
 export type { AppBarNavProps } from "./app-bar-nav";
+export type { AppBarMobileMenuProps } from "./app-bar-mobile-menu";
 
 /**
  * As partes da AppBar, para `classNames`: `menuButton` (o botão que abre a
@@ -79,6 +81,8 @@ export const appBarStates = [
 export interface AppBarSlotProps {
   /** Props nativas do `<nav>` (`aria-label`, `className`) e o `hide` por breakpoint. */
   nav: AppBarNavProps;
+  /** A gaveta do menu de celular da barra solta (`mobileMenu`): lado, cabeçalho, rodapé, classes. */
+  mobileMenu: AppBarMobileMenuProps;
 }
 
 /** O que o slot `menuButton` recebe: o estado da drawer `start` do shell. */
@@ -144,6 +148,19 @@ export interface AppBarProps extends Omit<ComponentProps<"header">, "title">, Ki
    * Padrão: `mobile`.
    */
   menuButton?: "mobile" | "always";
+  /**
+   * Fora de um `AppShell` (página de apresentação, site), com `nav`: onde a
+   * fila em linha some (no celular, por padrão), um botão de menu no fim da
+   * barra abre a mesma navegação numa gaveta, com a marca no cabeçalho. A
+   * gaveta fecha ao escolher um item e quando a rota muda. `false` desliga
+   * (a página traz o próprio menu). A gaveta se ajusta por
+   * `slotProps.mobileMenu` (lado, rodapé com a chamada da página). Dentro do
+   * `AppShell` não vale: lá o menu é a drawer `start` do shell. Padrão: `true`.
+   *
+   * @example
+   * <AppBar brand={<Logo />} brandHref="/" nav={nav} slotProps={{ mobileMenu: { footer: <Button block>Começar agora</Button> } }} />
+   */
+  mobileMenu?: boolean;
   /**
    * Título da página aberta. É um `<div data-slot="app-bar-title">`, não
    * heading: o `h1` da tela é o da `Page`.
@@ -256,6 +273,7 @@ export function AppBar(allProps: AppBarProps) {
   const {
     variant,
     menuButton = "mobile",
+    mobileMenu = true,
     brand,
     brandHref,
     nav,
@@ -298,6 +316,8 @@ export function AppBar(allProps: AppBarProps) {
     if (link && !hasName(link)) warnOnce(brandUnnamed);
   }, [brandHref, brand, brandId]);
   const showMenu = shell !== null && shell.hasStart && (shell.isMobile || menuButton === "always");
+  // Fora do shell, a barra com navegação traz o próprio menu de celular.
+  const ownMenu = shell === null && mobileMenu && navItems > 0;
   const misusedMenuButton =
     menuButton === "always"
       ? shell === null
@@ -316,7 +336,9 @@ export function AppBar(allProps: AppBarProps) {
   const [header, setHeader] = useScopeElement(rest.ref);
   const brandClass = useBrandClass(
     header,
-    { showMenu, brand, title, content: children },
+    // O menu próprio da barra solta conta como o do shell: a marca que não cabe
+    // no celular sai da linha e segue no cabeçalho da gaveta.
+    { showMenu: showMenu || ownMenu, brand, title, content: children },
     classNames?.brand,
   );
 
@@ -420,6 +442,25 @@ export function AppBar(allProps: AppBarProps) {
         >
           {endButton}
         </div>
+      )}
+      {ownMenu && inline.nav !== undefined && (
+        <AppBarMobileMenu
+          nav={inline.nav}
+          activeId={inline.activeId}
+          itemProps={inline.itemProps}
+          brand={brand}
+          navHide={slotProps?.nav?.hide}
+          buttonSlot={slots?.menuButton}
+          buttonClassName={classNames?.menuButton}
+          // Sem nada antes que empurre (título, conteúdo, ações), o botão vai ao fim.
+          pushEnd={
+            !hasContent(title) &&
+            !hasContent(children) &&
+            !hasContent(actions) &&
+            !hasContent(endButton)
+          }
+          drawerProps={slotProps?.mobileMenu}
+        />
       )}
     </header>
   );

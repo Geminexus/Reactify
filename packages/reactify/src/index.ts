@@ -24,6 +24,7 @@ export * from "./components/content/accordion/accordion";
 export * from "./components/content/avatar/avatar";
 export * from "./components/content/avatar/avatar-group";
 export * from "./components/content/card/card";
+export * from "./components/content/carousel/carousel";
 export * from "./components/content/chip/chip";
 export * from "./components/content/chip/chip-group";
 export * from "./components/content/code-block/code-block";
@@ -35,6 +36,7 @@ export * from "./components/content/kbd/kbd";
 export * from "./components/content/rating/rating";
 export * from "./components/content/relative-time/relative-time";
 export * from "./components/content/status-dot/status-dot";
+export * from "./components/content/badge/badge";
 export * from "./components/content/reveal/reveal";
 export * from "./components/content/truncated-text/truncated-text";
 

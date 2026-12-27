@@ -446,11 +446,13 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `AutocompleteField` | Busca entre muitas opções enquanto digita, sem caixa nem acento. | `@geminexus/reactify` |
 | `Avatar` | Foto de uma pessoa ou marca, com as iniciais do nome de reserva sem imagem, enquanto carrega e se falhar. Tem anel, marca no canto e o grupo com +N. | `@geminexus/reactify` |
 | `AvatarGroup` | Avatares lado a lado, cada um entrando um quarto do lado sobre o anterior. | `@geminexus/reactify` |
+| `Badge` | Selo sobre o canto de um ícone, botão ou avatar: a contagem do que espera a pessoa, ou um ponto de novidade. | `@geminexus/reactify` |
 | `BottomNav` | A navegação do celular: uma pílula fixa no pé da tela com os links, ações e grupos `mobile` da mesma config da Drawer. | `@geminexus/reactify` |
 | `Breadcrumbs` | A trilha até a página atual, a partir de links prontos. Recolhe o meio num menu quando é longa e mostra o nome inteiro do nível cortado. | `@geminexus/reactify` |
 | `Button` | Dispara uma ação ou leva a outra página. Diz por que está desabilitado, mostra o carregando e confirma antes de destruir. | `@geminexus/reactify` |
 | `ButtonToggle` | Botões que ficam marcados: a forma de ver uma lista, o período de um relatório, o estilo do texto. Um ou vários, com o motivo do item bloqueado. | `@geminexus/reactify` |
 | `Card` | Superfície de quadro com mídia, título, conteúdo e ações, empilhados ou lado a lado (`layout`), com cada região trocável por `slots`. Vira link ou botão inteiro (`href`, `onClick`), seção da página com `headingLevel` e contêiner de breakpoint com `breakpointsOf`. | `@geminexus/reactify` |
+| `Carousel` | Carrossel de slides com gesto, setas, pontos ou contador, laço, vários por vez e troca automática com pausa. | `@geminexus/reactify` |
 | `CheckboxField` | Um sim ou não que vale no envio, com a explicação ao lado. | `@geminexus/reactify` |
 | `Chip` | Rótulo curto num tom: atributo, etiqueta removível, filtro ligado ou o carimbo de estado de um pedido. O rótulo longo quebra, nunca corta. | `@geminexus/reactify` |
 | `ChipGroup` | Chips que marcam: filtros de status, categorias, tamanhos. Um ou vários, com o ✓ no filtro, e quebram de linha quando não cabem. | `@geminexus/reactify` |
@@ -611,6 +613,16 @@ import { Avatar } from "@geminexus/reactify";
 <Avatar name="Maria da Silva" src={cliente.foto} size="lg" />
 ```
 
+#### Badge
+
+```tsx
+import { Badge, Button } from "@geminexus/reactify";
+
+<Badge content={3}>
+  <Button size="icon" variant="outlined" color="neutral" aria-label="Notificações"><BellIcon aria-hidden /></Button>
+</Badge>
+```
+
 #### BottomNav
 
 ```tsx
@@ -662,6 +674,18 @@ import { Button, Card } from "@geminexus/reactify";
 >
   <p className="text-ui tabular-nums">1.248 unidades no Depósito Sul</p>
 </Card>
+```
+
+#### Carousel
+
+```tsx
+import { Carousel, Image } from "@geminexus/reactify";
+
+<Carousel arrows="overlay">
+  {photos.map((photo) => (
+  <Image key={photo.id} {...photo} />
+))}
+</Carousel>
 ```
 
 #### Chip
@@ -2080,7 +2104,7 @@ página de API marca "aceita breakpoint". Hoje (lista gerada da API pelo
 
 - `align`: Row, Stack
 - `alignSelf`: Col
-- `arrows`: ScrollRow
+- `arrows`: Carousel, ScrollRow
 - `aspect`: Image
 - `bleed`: ScrollRow
 - `block`: Button, ButtonToggle
@@ -2090,7 +2114,7 @@ página de API marca "aceita breakpoint". Hoje (lista gerada da API pelo
 - `density`: Accordion, Alert, ButtonToggle, Card, Chip, ChipGroup, DataTable, DescriptionList, List, ListItem, Pagination, Skeleton, TableFilters
 - `direction`: Stack, Tabs
 - `fieldColumns`: TableFilters
-- `gap`: Row, ScrollRow, Stack
+- `gap`: Carousel, Row, ScrollRow, Stack
 - `iconOnly`: ButtonToggle
 - `itemWidth`: ScrollRow
 - `justify`: Row, Stack
@@ -2099,6 +2123,7 @@ página de API marca "aceita breakpoint". Hoje (lista gerada da API pelo
 - `offset`: Col
 - `order`: Col
 - `size`: Avatar, AvatarGroup, Button, Chip, ChipGroup, Dialog, FormDialog
+- `slidesPerView`: Carousel
 - `swipe`: ScrollRow
 - `titleHidden`: Dialog
 - `wrap`: ChipGroup

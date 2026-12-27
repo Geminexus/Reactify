@@ -12,7 +12,7 @@ import {
   TruckIcon,
   UsersIcon,
 } from "lucide-react";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 
 import { AppBar } from "@geminexus/reactify/components/shell/app-bar/app-bar";
 import { AppShell } from "@geminexus/reactify/components/shell/app-shell/app-shell";
@@ -416,5 +416,59 @@ export const NavegacaoCustomizada = meta.story({
           "`classNames.nav` e `classNames.navItem` (o ativo por `data-active`); `slotProps.nav` dá o nome do `nav` e troca a faixa em que a fila some (`hide`, aqui abaixo de `lg`).",
       },
     },
+  },
+});
+
+const siteNav: NavConfig = [
+  {
+    id: "site",
+    items: [
+      { id: "features", label: "Recursos", href: "#recursos" },
+      { id: "pricing", label: "Planos", href: "#planos" },
+      { id: "customers", label: "Clientes", href: "#clientes" },
+      { id: "help", label: "Ajuda", href: "#ajuda" },
+    ],
+  },
+];
+
+export const MenuDeCelularForaDaCasca = meta.story({
+  name: "Menu de celular fora da casca",
+  tags: ["new"],
+  globals: { viewport: { value: "celular", isRotated: false } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Fora de um `AppShell` (página de apresentação, site), a barra com `nav` traz o próprio menu: abaixo do breakpoint de celular (`md`, 768px) a fila em linha some e um botão no fim da barra abre a mesma navegação numa gaveta, com a marca no cabeçalho. Escolher um item fecha a gaveta. `slotProps.mobileMenu` põe a chamada da página no rodapé; `mobileMenu={false}` desliga.",
+      },
+    },
+  },
+  render: () => (
+    // Fora da casca do decorador: a barra de um site.
+    <AppShellContext.Provider value={null}>
+      <AppBar
+        brand={storeBrand}
+        brandHref="#inicio"
+        nav={siteNav}
+        activeId="features"
+        slotProps={{
+          mobileMenu: { footer: <Button block>Começar agora</Button> },
+        }}
+      />
+    </AppShellContext.Provider>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // A gaveta vai para um portal no body, fora do canvas da story.
+    const body = within(canvasElement.ownerDocument.body);
+
+    const menuButton = canvas.getByRole("button", { name: "Abrir menu" });
+    await expect(menuButton).toBeVisible();
+    await userEvent.click(menuButton);
+    const drawer = await body.findByRole("dialog");
+    await expect(within(drawer).getByText("Loja Centro")).toBeVisible();
+    await expect(within(drawer).getByRole("button", { name: "Começar agora" })).toBeVisible();
+    await userEvent.click(within(drawer).getByRole("link", { name: "Planos" }));
+    await waitFor(() => expect(body.queryByRole("dialog")).not.toBeInTheDocument());
   },
 });

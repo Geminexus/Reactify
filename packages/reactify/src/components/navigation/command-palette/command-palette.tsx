@@ -27,11 +27,9 @@ import {
   CommandInput,
   CommandList,
 } from "../../../primitives/command";
-import { opensDialog, runAction } from "../../actions/action-menu/run-action";
-import {
-  ActionDialogContext,
-  useActionDialogOpener,
-} from "../../actions/action-menu/action-dialog";
+import { opensDialog } from "../../actions/action-menu/run-action";
+import { useActionRun } from "../../actions/action-menu/action-pending";
+import { ActionDialogContext } from "../../actions/action-menu/action-dialog";
 import { useActionDialog } from "../../actions/action-menu/use-action-dialog";
 import { KitIcon } from "../../../lib/kit-icon";
 import {
@@ -527,11 +525,19 @@ function CommandPaletteItem({
   itemSlot,
 }: ItemShared & { item: CommandItemConfig }) {
   const { linkRenderer: renderLink, icons } = useKit();
-  const openDialog = useActionDialogOpener();
   const linkHost = useRef<HTMLSpanElement>(null);
+  // O `onSelect` do link segue o link escondido antes do efeito do app; assíncrono,
+  // deixa o comando em andamento sozinho, como na barra e no menu.
+  const { loading, run } = useActionRun({
+    ...item,
+    onSelect: () => {
+      if (item.href !== undefined) linkHost.current?.querySelector("a")?.click();
+      return item.onSelect?.();
+    },
+  });
   const keys = item.shortcut ?? [];
   // Em andamento (`loading`), o comando fica desabilitado como na barra e no menu.
-  const disabled = Boolean(item.disabled) || item.loading === true;
+  const disabled = Boolean(item.disabled) || loading;
   const href = disabled ? undefined : item.href;
   // Rótulo em nó sem `textValue`: avisa em dev (a busca e o nome precisam do texto).
   actionText(item, "CommandPalette");
@@ -550,7 +556,7 @@ function CommandPaletteItem({
       {...listItem}
       // Em andamento, o indicador do kit (parado com movimento reduzido) no lugar do ícone.
       icon={
-        item.loading ? (
+        loading ? (
           <KitIcon name="loading" className="animate-spin motion-reduce:animate-none" />
         ) : (
           actionIcon(item, icons)
@@ -609,22 +615,13 @@ function CommandPaletteItem({
         // ainda está montado) e fecha depois.
         const opens = opensDialog(item);
         if (opens) onDone();
-        void runAction(
-          {
-            ...item,
-            onSelect: () => {
-              if (href !== undefined) linkHost.current?.querySelector("a")?.click();
-              item.onSelect?.();
-            },
-          },
-          openDialog,
-        );
+        void run();
         if (!opens) onDone();
         const event = clickEvent.current;
         clickEvent.current = null;
         if (event) appClick?.(event);
       }}
-      aria-busy={item.loading || undefined}
+      aria-busy={loading || undefined}
       // Encostado no quadro da paleta com 8px de recuo: o raio é o do quadro
       // menos o recuo (Raio Aninhado). Altura do item da densidade (44px no toque).
       className={cn(

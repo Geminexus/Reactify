@@ -21,7 +21,7 @@ import {
   type ActionItemPropsFn,
 } from "./action-config";
 import { runAction } from "./run-action";
-import { useActionDialogOpener } from "./action-dialog";
+import { useActionRun } from "./action-pending";
 
 /** As partes dos itens que os dois menus (`ActionMenu`, `ContextMenu`) repassam. */
 export type ActionMenuItemsPart = "item" | "icon" | "reason" | "separator";
@@ -78,11 +78,12 @@ function ActionMenuItem({
   const labelId = useId();
   const reasonId = useId();
   const { linkRenderer: renderLink, icons } = useKit();
-  // O host do diálogo do menu (fica montado quando o menu fecha); sem ele, o da raiz.
-  const openDialog = useActionDialogOpener();
+  // Roda no host do diálogo do menu (fica montado quando o menu fecha; sem ele,
+  // o da raiz); o `onSelect` assíncrono deixa o item em andamento sozinho.
+  const { loading, run } = useActionRun(action);
   // Em andamento, o indicador do kit (girando; parado com movimento reduzido)
   // ocupa a casa do ícone.
-  const icon = action.loading ? (
+  const icon = loading ? (
     <KitIcon name="loading" className="animate-spin motion-reduce:animate-none" />
   ) : (
     actionIcon(action, icons)
@@ -114,7 +115,8 @@ function ActionMenuItem({
   const variant = action.destructive ? "destructive" : "default";
   // As props do app no elemento do item, mescladas às do kit (o kit vence no
   // estado; classes somam; o clique do kit roda antes do do app).
-  const appProps = itemProps?.(action, actionItemState(action));
+  const state = actionItemState({ disabled: action.disabled, loading });
+  const appProps = itemProps?.(action, state);
   const withItemProps = <K extends Record<string, unknown>>(kit: K) =>
     mergeItemProps(kit, appProps, actionOwnedKeys);
   // Rótulo em nó com `textValue`: o nome é o texto, sem o selo ao lado.
@@ -123,7 +125,7 @@ function ActionMenuItem({
 
   // Navegação habilitada vira link; desabilitada, item comum (link não tem
   // estado desabilitado).
-  if (action.href !== undefined && !action.disabled && !action.loading) {
+  if (action.href !== undefined && !state.disabled) {
     return (
       <DropdownMenuLinkItem
         variant={variant}
@@ -152,12 +154,12 @@ function ActionMenuItem({
   return (
     <DropdownMenuItem
       variant={variant}
-      disabled={actionItemState(action).disabled}
+      disabled={state.disabled}
       {...withItemProps({
         "data-slot": `${slot}-item`,
         // O menu fecha no clique; a confirmação ou o diálogo, se houver, abrem em seguida.
-        onClick: () => void runAction(action, openDialog),
-        "aria-busy": action.loading || undefined,
+        onClick: () => void run(),
+        "aria-busy": loading || undefined,
         ...naming,
         "aria-describedby": reason ? reasonId : undefined,
         className,

@@ -74,6 +74,8 @@ const roles = {
   themeDark: "Tema escuro em vigor (ThemeToggle).",
   themeSystem: "Tema do aparelho em vigor (ThemeToggle, modo cycle).",
   star: "A estrela da nota (Rating).",
+  play: "Retoma a troca automática (Carousel).",
+  pause: "Pausa a troca automática (Carousel).",
 } satisfies Record<KitIconName, string>;
 
 function IconTable() {

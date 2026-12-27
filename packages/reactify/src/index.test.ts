@@ -31,8 +31,10 @@ describe("ponto de entrada do pacote", () => {
 
   it("não expõe os blocos do Storybook nem os primitivos", () => {
     expect(root).not.toHaveProperty("ThemedDocsContainer");
-    // O `Badge` só existe como primitivo: pela raiz, ele não aparece.
-    expect(root).not.toHaveProperty("Badge");
+    // O `Spinner` só existe como primitivo: pela raiz, ele não aparece. (O
+    // `Badge` da raiz é a peça do kit, o selo sobreposto; o primitivo de
+    // mesmo nome segue só em `./primitives`.)
+    expect(root).not.toHaveProperty("Spinner");
   });
 
   it("não expõe os utilitários internos da seção repetível", () => {

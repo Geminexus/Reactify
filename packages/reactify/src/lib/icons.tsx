@@ -32,7 +32,9 @@ import {
   MinusIcon,
   OctagonXIcon,
   PanelLeftIcon,
+  PauseIcon,
   PinIcon,
+  PlayIcon,
   PlusIcon,
   RotateCcwIcon,
   SearchIcon,
@@ -176,6 +178,10 @@ export const kitIconNames = [
   "themeSystem",
   /** A estrela da nota (Rating). */
   "star",
+  /** Retoma a troca automática (Carousel). */
+  "play",
+  /** Pausa a troca automática (Carousel). */
+  "pause",
 ] as const;
 
 /** O papel de um ícone do kit (um dos `kitIconNames`). */
@@ -243,4 +249,6 @@ export const defaultIcons: KitIcons = {
   themeDark: <MoonIcon aria-hidden />,
   themeSystem: <MonitorIcon aria-hidden />,
   star: <StarIcon aria-hidden />,
+  play: <PlayIcon aria-hidden />,
+  pause: <PauseIcon aria-hidden />,
 };

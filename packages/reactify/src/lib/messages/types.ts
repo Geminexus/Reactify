@@ -303,6 +303,31 @@ export interface KitMessages {
   ratingValue: (value: string, max: number) => string;
   /** O nome de cada estrela do `Rating`: "4 estrelas". */
   ratingOption: (count: number) => string;
+  /** O papel do `Carousel` lido pelo leitor de tela (`aria-roledescription`). */
+  carouselRole: string;
+  /** O papel de cada slide do `Carousel` (`aria-roledescription`). */
+  carouselSlideRole: string;
+  /** A posição de um slide do `Carousel`, o nome dele: "2 de 5". */
+  carouselSlide: (index: number, count: number) => string;
+  /**
+   * Os slides à vista no `Carousel`: o nome de cada ponto, o texto do contador
+   * para o leitor de tela e o anúncio da troca. "Slide 2 de 5" ou "Slides 4 a 6 de 12".
+   */
+  carouselPosition: (first: number, last: number, count: number) => string;
+  /** O contador à vista do `Carousel`: "2 / 5". */
+  carouselCounter: (page: number, count: number) => string;
+  /** Nome da seta do `Carousel` que volta. */
+  carouselPrevious: string;
+  /** Nome da seta do `Carousel` que avança. */
+  carouselNext: string;
+  /** Nome da caixa de slides do `Carousel` quando ela vira parada de Tab (sem nada focável nos slides). */
+  carouselSlides: string;
+  /** Nome do grupo de pontos do `Carousel`. */
+  carouselPages: string;
+  /** Nome do botão que pausa a troca automática do `Carousel`. */
+  carouselPause: string;
+  /** Nome do botão que retoma a troca automática do `Carousel`. */
+  carouselPlay: string;
   /** O preço zero do `PricingCard`. */
   pricingFree: string;
   /** O selo do plano em destaque do `PricingCard`. */
