@@ -7,9 +7,10 @@ import type { Responsive } from "../../lib/breakpoints";
 
 // Campo de item repetido: sem `show` (o item inteiro entra e sai pelos
 // botões) e com `disabled` só booleano (a função dos valores do formulário não
-// tem o formato do item).
+// tem o formato do item). O `required` também fica fixo: liga só a marca, e
+// a validação do item é a do schema.
 type ItemFieldConfig<C> = C extends unknown
-  ? Omit<C, "show" | "disabled"> & { disabled?: boolean }
+  ? Omit<C, "show" | "disabled" | "required"> & { disabled?: boolean; required?: boolean | string }
   : never;
 
 /** O item e a posição dele (de 0), o que o título e as ações do item recebem. */

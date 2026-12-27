@@ -26,6 +26,7 @@ type FormOnlyKeys =
   | "className"
   | "colSpan"
   | "show"
+  | "required"
   | "component"
   | "customErrorHandling"
   | "disabled"
@@ -110,6 +111,7 @@ const configKeys: Record<ConfigKey, true> = {
   placeholder: true,
   colSpan: true,
   show: true,
+  required: true,
   disabled: true,
   readonly: true,
   component: true,

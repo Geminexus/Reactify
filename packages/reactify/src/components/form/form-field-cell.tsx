@@ -1,4 +1,4 @@
-import { createContext, memo, useContext, useMemo, useState } from "react";
+import { createContext, memo, useContext, useEffect, useMemo, useState } from "react";
 import { motion, type MotionProps } from "motion/react";
 import { Controller, useWatch } from "react-hook-form";
 
@@ -10,6 +10,7 @@ import { useResponsiveScope, type ResponsiveScope } from "../../lib/responsive-s
 import { rendererFor } from "./field-registry";
 import { textFieldTypes } from "./empty-text";
 import { fieldErrorMessages } from "./field-error-messages";
+import { fieldRequired } from "./form-visibility";
 import { describedBy, FieldFrame, useFieldClassNames } from "./fields/field-frame";
 import type { FormGridController } from "./use-form-controller";
 import { EASING, MOTION } from "../../foundations/motion";
@@ -307,19 +308,30 @@ function FieldSlot({
   // volta no valor inicial quando o campo vira `undefined` (o vazio de número,
   // data e autocomplete), e o campo limpo voltaria a mostrar o valor antigo.
   const value = useWatch({ control: controller.form.control, name });
-  // O `disabled` do campo pode ser função dos valores (como o `show`): só
+  // O `disabled` e o `required` do campo podem ser função dos valores (como o `show`): só
   // então a célula assina todos os valores; sem função, digitar num vizinho
   // não a redesenha. O estado do formulário vale para todo campo.
   const values = useWatch({
     control: controller.form.control,
-    disabled: typeof config.disabled !== "function",
+    disabled: typeof config.disabled !== "function" && typeof config.required !== "function",
   });
   const form = useContext(FormStateContext);
   const fieldDisabled =
     typeof config.disabled === "function" ? config.disabled(values) : config.disabled === true;
   const disabled = form.disabled || fieldDisabled;
   const readonly = form.readonly || config.readonly === true;
-  const required = controller.isRequired(name);
+  // Obrigatório pelo schema ou pelo `required` da config (fixo ou por condição).
+  const required = controller.isRequired(name) || fieldRequired(config, values) !== false;
+  // O `required` por condição que deixa de valer leva junto o erro que ele
+  // pôs: sem isso, a mensagem do envio reprovado ficaria num campo que já
+  // não é obrigatório, até a pessoa editar o campo ou enviar de novo.
+  const conditionRequired =
+    typeof config.required === "function" && fieldRequired(config, values) !== false;
+  const { form: fieldForm } = controller;
+  useEffect(() => {
+    if (typeof config.required !== "function" || conditionRequired) return;
+    if (fieldForm.getFieldState(name).error?.type === "required") fieldForm.clearErrors(name);
+  }, [config.required, conditionRequired, fieldForm, name]);
   // O vazio de texto (`""`) entra no formulário como `undefined`: é o que o
   // `.optional()` aceita, e digitar e apagar volta ao valor inicial. No form do
   // app (`FormSections`), o valor vai como o campo o emite.

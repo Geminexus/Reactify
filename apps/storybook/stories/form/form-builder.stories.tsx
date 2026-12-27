@@ -413,3 +413,71 @@ export const SecoesEmCartao = meta.story({
     }
   },
 });
+
+// O CNPJ e a razão social são opcionais no schema: quem os obriga, só para
+// empresa, é o `required` da config.
+const customerKindSchema = z.object({
+  kind: z.enum(["person", "company"]),
+  name: z.string().min(1, "Informe o nome."),
+  taxId: z.string().optional(),
+  legalName: z.string().optional(),
+});
+
+export const ObrigatorioPorCondicao = meta.story({
+  name: "Obrigatório por condição",
+  tags: ["new"],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`required` na config do campo aceita uma função dos valores, como o `show`: o CNPJ e a razão social só são obrigatórios para empresa. Quando a condição vale, o campo ganha o `aria-required` (e a marca, com `Field.requiredMark` nos padrões), e o envio reprova o vazio com a mensagem devolvida (ou a do kit, com `true`), sem `superRefine` no schema.",
+      },
+    },
+  },
+  render: () => (
+    <FormBuilder
+      schema={customerKindSchema}
+      defaultValues={{ kind: "person" }}
+      fields={[
+        {
+          name: "kind",
+          type: "radio",
+          label: "Tipo de cliente",
+          options: [
+            { value: "person", label: "Pessoa física" },
+            { value: "company", label: "Empresa" },
+          ],
+        },
+        { name: "name", type: "text", label: "Nome", colSpan: { base: 12, sm: 6 } },
+        {
+          name: "taxId",
+          type: "text",
+          label: "CNPJ",
+          mask: "cnpj",
+          colSpan: { base: 12, sm: 6 },
+          required: (values) => values.kind === "company" && "Informe o CNPJ da empresa.",
+        },
+        {
+          name: "legalName",
+          type: "text",
+          label: "Razão social",
+          required: (values) => values.kind === "company",
+        },
+      ]}
+      submitLabel="Cadastrar cliente"
+      onSubmit={fn()}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const taxId = canvas.getByRole("textbox", { name: /CNPJ/ });
+    await expect(taxId).not.toHaveAttribute("aria-required", "true");
+
+    await userEvent.click(canvas.getByRole("radio", { name: "Empresa" }));
+    await expect(taxId).toHaveAttribute("aria-required", "true");
+    await userEvent.type(canvas.getByRole("textbox", { name: /Nome/ }), "Mercado Bom Preço");
+    await userEvent.click(canvas.getByRole("button", { name: "Cadastrar cliente" }));
+    await expect(await canvas.findByText("Informe o CNPJ da empresa.")).toBeVisible();
+    await expect(await canvas.findByText("Preencha este campo.")).toBeVisible();
+  },
+});
