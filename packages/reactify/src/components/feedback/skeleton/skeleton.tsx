@@ -93,6 +93,12 @@ export type SkeletonProps =
       KitCommonProps & {
         preset?: undefined;
         /**
+         * Quantos blocos iguais desenhar, um depois do outro, como irmãos (o
+         * contêiner de fora dá o espaço entre eles): seis cartões de uma grade,
+         * oito linhas de uma lista própria. Padrão: 1.
+         */
+        count?: number;
+        /**
          * Classes por parte: `block` é cada forma que pulsa (as do preset e o
          * próprio bloco simples). `className` é a região (no bloco simples, o
          * próprio bloco).
@@ -223,8 +229,28 @@ export function Skeleton(allProps: SkeletonProps) {
   }
   switch (props.preset) {
     case undefined: {
-      const { preset: _preset, classNames: _classNames, ...blockProps } = props;
-      return <SkeletonBlock {...blockProps} className={cn(className, block)} />;
+      const { preset: _preset, classNames: _classNames, count = 1, ...blockProps } = props;
+      const total = Number.isInteger(count) && count >= 1 ? count : 1;
+      if (total !== count) {
+        warnOnce(
+          `Skeleton: \`count\` deve ser um inteiro a partir de 1 (recebeu ${String(count)}). Usando 1.`,
+        );
+      }
+      if (total === 1) return <SkeletonBlock {...blockProps} className={cn(className, block)} />;
+      // O `ref` e o `id` são de um elemento só: ficam no primeiro bloco.
+      const { ref, id, ...repeated } = blockProps;
+      return (
+        <>
+          {Array.from({ length: total }, (_, index) => (
+            <SkeletonBlock
+              key={index}
+              {...repeated}
+              {...(index === 0 && { ref, id })}
+              className={cn(className, block)}
+            />
+          ))}
+        </>
+      );
     }
     case "text": {
       const {

@@ -18,6 +18,7 @@ export * from "./components/actions/context-menu/context-menu";
 export * from "./components/actions/button-toggle/button-toggle";
 
 // Conteúdo
+export * from "./components/content/accordion/accordion";
 export * from "./components/content/avatar/avatar";
 export * from "./components/content/avatar/avatar-group";
 export * from "./components/content/card/card";
@@ -27,6 +28,8 @@ export * from "./components/content/code-block/code-block";
 export * from "./components/content/highlight/highlight";
 export * from "./components/content/image/image";
 export * from "./components/content/markdown/markdown";
+export * from "./components/content/relative-time/relative-time";
+export * from "./components/content/reveal/reveal";
 export * from "./components/content/truncated-text/truncated-text";
 
 // Dados
@@ -62,6 +65,7 @@ export {
 } from "./components/data/list/list-item-parts";
 export * from "./components/data/description-list/description-list";
 export * from "./components/data/metric/metric";
+export * from "./components/data/sparkline/sparkline";
 
 // Retorno
 export * from "./components/feedback/alert/alert";

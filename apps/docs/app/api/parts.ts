@@ -1,4 +1,6 @@
 import {
+  sparklineParts,
+  accordionParts,
   actionBarParts,
   actionMenuParts,
   alertParts,
@@ -217,6 +219,10 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
   Tooltip: { where: "Tooltip (o balão)", parts: tooltipParts, root: true, slots: false },
   TruncatedText: { where: "TruncatedText", parts: truncatedTextParts, root: true, slots: false },
   ExpandableText: { where: "ExpandableText", parts: expandableTextParts, root: true, slots: false },
+  Accordion: { where: "Accordion", parts: accordionParts, root: true, slots: false },
+  RelativeTime: { where: "RelativeTime", parts: null, root: true, slots: false },
+  Reveal: { where: "Reveal", parts: null, root: true, slots: false },
+  Sparkline: { where: "Sparkline", parts: sparklineParts, root: true, slots: false },
 };
 
 /** Campos de texto sem partes próprias: a chave `Field` vale para eles. */

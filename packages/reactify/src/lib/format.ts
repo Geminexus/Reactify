@@ -286,6 +286,72 @@ export function formatDate(value: unknown, format: DateFormat, locale: string): 
   return date ? dateFormatter(format, locale).format(date) : undefined;
 }
 
+/** Como o tempo relativo é escrito: por extenso ("há 5 minutos") ou curto ("há 5 min."). */
+export type RelativeTimeStyle = "long" | "short" | "narrow";
+
+/** Opções do `formatRelative`. */
+export interface RelativeTimeOptions {
+  /** O instante de comparação. Padrão: agora (`Date.now()`). */
+  now?: Date | number | undefined;
+  /** Por extenso ou abreviado. Padrão: `"long"`. */
+  style?: RelativeTimeStyle | undefined;
+}
+
+const relativeFormatCache = new Map<string, Intl.RelativeTimeFormat>();
+
+// Do menor para o maior: até quantas unidades vale a unidade e quantos
+// milissegundos ela tem. Abaixo de 45 s é "agora".
+const relativeSteps = [
+  { unit: "minute", ms: 60_000, upTo: 60 },
+  { unit: "hour", ms: 3_600_000, upTo: 24 },
+  { unit: "day", ms: 86_400_000, upTo: 7 },
+  { unit: "week", ms: 604_800_000, upTo: 4.35 },
+  { unit: "month", ms: 2_629_800_000, upTo: 12 },
+  { unit: "year", ms: 31_557_600_000, upTo: Infinity },
+] as const;
+
+/**
+ * Quanto tempo faz (ou falta) desde `value`, no `locale`: "agora", "há 5
+ * minutos", "ontem", "em 3 dias", "há 2 meses". A unidade sobe sozinha
+ * (minuto, hora, dia, semana, mês, ano). O passado arredonda para baixo,
+ * como as pessoas contam ("há 1 hora" até completar 2); o futuro, para cima
+ * (um prazo de 5 horas segue "em 5 horas" até faltar 4). Valor que não é data
+ * vira `undefined`.
+ *
+ * @example
+ * formatRelative(order.createdAt, "pt-BR"); // "há 5 minutos"
+ * formatRelative(invoice.dueAt, "pt-BR", { style: "short" }); // "em 3 dias"
+ */
+export function formatRelative(
+  value: unknown,
+  locale: string,
+  options: RelativeTimeOptions = {},
+): string | undefined {
+  const date = toDate(value);
+  if (!date) return undefined;
+  const style = options.style ?? "long";
+  const key = `${locale}\u0000${style}`;
+  let formatter = relativeFormatCache.get(key);
+  if (!formatter) {
+    formatter = new Intl.RelativeTimeFormat(locale, { numeric: "auto", style });
+    relativeFormatCache.set(key, formatter);
+  }
+  const now = toDate(options.now)?.getTime() ?? Date.now();
+  const diff = date.getTime() - now;
+  const distance = Math.abs(diff);
+  if (distance < 45_000) return formatter.format(0, "second");
+  for (const step of relativeSteps) {
+    // No futuro, um segundo de tolerância: o prazo de exatas 5 horas não
+    // vira "em 6" pelos milissegundos entre criar a data e desenhar.
+    const amount =
+      diff < 0
+        ? Math.max(1, Math.floor(distance / step.ms))
+        : Math.max(1, Math.ceil((distance - 1000) / step.ms));
+    if (amount < step.upTo) return formatter.format(diff < 0 ? -amount : amount, step.unit);
+  }
+  return undefined;
+}
+
 const sizeUnits = ["KB", "MB", "GB", "TB"] as const;
 
 /**

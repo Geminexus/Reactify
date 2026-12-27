@@ -436,6 +436,8 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 
 | Peça | Para quê | Import |
 | --- | --- | --- |
+| `Accordion` | Seções que abrem e fecham no lugar, uma embaixo da outra: perguntas frequentes, grupos de configuração, detalhes de uma etapa. | `@geminexus/reactify` |
+| `AccordionItem` | O item escrito como filho, no lugar de `items`: `id`, `title` e o conteúdo em `children`, com as mesmas `description`, `prependIcon`, `append` e `disabled`. | `@geminexus/reactify` |
 | `ActionBar` | As ações de uma página, de um painel ou de uma seleção: a principal sempre à vista e o resto recolhido em “Mais ações” quando falta largura. | `@geminexus/reactify` |
 | `ActionMenu` | As ações de uma linha ou de um cartão atrás das reticências (ou de um botão seu). Diz por que a ação está bloqueada e confirma antes de destruir. | `@geminexus/reactify` |
 | `Alert` | Aviso fixo na página, com ícone e texto em cada tom: o que aconteceu, o próximo passo e, se preciso, as ações. | `@geminexus/reactify` |
@@ -466,6 +468,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `Dialog` | Diálogo modal com título, corpo que rola e rodapé de ações. Abre pelo gatilho sem estado no app, vira bottom sheet no celular e pergunta antes de perder o que foi digitado. | `@geminexus/reactify` |
 | `Drawer` | O painel lateral da casca: permanente, rail ou temporário, com a navegação por config ou um conteúdo livre. | `@geminexus/reactify` |
 | `FileField` | Arquivos por arrastar e soltar ou pelo seletor, com tipo, tamanho e quantidade conferidos, o envio de cada um com progresso e os anexos que já estão no servidor. Serve solto ou no `FormBuilder`, pelo `type: "file"`. | `@geminexus/reactify` |
+| `formatRelative` | O texto do tempo relativo fora da peça ("há 5 minutos", "em 3 dias"). Em componente, use o do `useFormat()`, já no `locale` do provider: `formatRelative(valor, { now, style })`. A função pura de `helpers` recebe o `locale`: `formatRelative(valor, locale, opções)`. Valor que não é data vira `undefined`. | `@geminexus/reactify` |
 | `FormBuilder` | O formulário inteiro por configuração: seções, colunas, validação pelo schema zod, envio e erro do servidor. | `@geminexus/reactify` |
 | `FormDialog` | O FormBuilder num diálogo: abre pelo gatilho, envia e fecha, faz etapas e pergunta antes de perder o que foi digitado. | `@geminexus/reactify` |
 | `FormSections` | As seções e a grade do FormBuilder dentro do formulário do app: o `useForm`, o envio e o botão continuam dele. | `@geminexus/reactify` |
@@ -490,6 +493,8 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `Progress` | O andamento de uma tarefa longa, em barra ou em anel, com a porcentagem ou sem saber quanto falta. | `@geminexus/reactify` |
 | `QueryState` | Decide o que a tela de uma busca mostra: o esqueleto, o vazio com a ação que resolve, o erro com Tentar de novo, o sem acesso ou o conteúdo. | `@geminexus/reactify` |
 | `RadioField` | Poucas opções, todas à vista, cada uma com uma linha de apoio. | `@geminexus/reactify` |
+| `RelativeTime` | Quanto tempo faz, ou falta, desde uma data: "há 5 minutos", "ontem", "em 3 dias". O texto se atualiza sozinho e a data completa fica na dica. | `@geminexus/reactify` |
+| `Reveal` | Conteúdo que entra com movimento quando a rolagem chega nele, inteiro ou em cascata, sem esconder nada no HTML do servidor. | `@geminexus/reactify` |
 | `Row` | Grade de 12 colunas: a `Row` é a linha, cada `Col` diz a largura por breakpoint, e o `Container` limita e centra a página. | `@geminexus/reactify` |
 | `SaveBar` | A barra arredondada de alterações não salvas, com Descartar e Salvar (desce para uma segunda linha quando o texto não cabe), presa ao pé (ou ao topo) da área que rola. | `@geminexus/reactify` |
 | `ScrollRow` | Fileira que rola na horizontal: chips, avatares, cards e capas, com setas nas pontas, gesto, esmaecimento e seleção opcional. | `@geminexus/reactify` |
@@ -499,6 +504,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `SelectField` | Uma opção (ou várias, com `multiple`) de uma lista curta fora do `FormBuilder`. | `@geminexus/reactify` |
 | `Skeleton` | O lugar do conteúdo enquanto ele carrega, com a forma dele: texto, lista, cartão, tabela ou avatar. | `@geminexus/reactify` |
 | `SliderField` | Um número numa faixa, arrastando ou pelas setas, com marcas e o valor no balão. | `@geminexus/reactify` |
+| `Sparkline` | Gráfico pequeno, sem eixos, que mostra a tendência de um número: em linha, área ou barras, na largura do contêiner. | `@geminexus/reactify` |
 | `SplitLayout` | Conteúdo e uma lateral de largura fixa, lado a lado a partir de um breakpoint e empilhados abaixo dele, com um lado preso ao rolar. | `@geminexus/reactify` |
 | `Stack` | Pilha ou fileira com o espaço da escala do kit; a direção, o espaço e o alinhamento podem mudar por breakpoint. | `@geminexus/reactify` |
 | `Stepper` | As etapas de um processo e onde a pessoa está nele. Com painéis, vira assistente: Voltar, Continuar, validação antes de avançar e Concluir. | `@geminexus/reactify` |
@@ -512,9 +518,23 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `Tooltip` | Dica curta ao passar o mouse ou focar com o teclado: nomeia um botão só de ícone ou mostra o atalho de uma ação. | `@geminexus/reactify` |
 | `TruncatedText` | Texto que corta com reticências quando não cabe, em uma linha ou em várias. Cortado, abre o texto inteiro num tooltip no mouse e no foco. | `@geminexus/reactify` |
 | `TruncatedTextGroup` | Envolve vários textos cortados na mesma área (as células de uma tabela): os tooltips dividem o atraso, e passar de um nome ao outro abre na hora. | `@geminexus/reactify` |
+| `useNow` | O instante atual em milissegundos, atualizado a cada `interval` (padrão 30000): para contagem regressiva ou “aberto agora”. Componentes com o mesmo intervalo dividem um temporizador. No servidor e antes de hidratar devolve `undefined`: desenhe o valor absoluto nesse caso. | `@geminexus/reactify` |
 | `useShellGeometry` | Devolve `scroller` (o `main` que rola, ou `null` quando é o documento), `scrollMode`, `insets` (o que a app bar, a `BottomNav` e a área segura cobrem, em px), `inShell` e `scrollToTop()` (suave; instantâneo com movimento reduzido). Serve a quem rola ou posiciona algo por conta própria: rolar ao topo, medir o que a casca cobre. | `@geminexus/reactify` |
 
 ### Exemplo mínimo por peça
+
+#### Accordion
+
+```tsx
+import { Accordion } from "@geminexus/reactify";
+
+<Accordion
+  items={[
+    { id: "prazo", title: "Qual o prazo de entrega?", content: "Até 5 dias úteis." },
+    { id: "troca", title: "Como peço uma troca?", content: "Pelo pedido, em até 30 dias." },
+  ]}
+/>
+```
 
 #### ActionBar
 
@@ -761,6 +781,14 @@ import { FileField } from "@geminexus/reactify";
 />
 ```
 
+#### formatRelative
+
+```tsx
+import { formatRelative } from "@geminexus/reactify";
+
+formatRelative(invoice.dueAt, "pt-BR", { style: "short" }); // "em 3 dias"
+```
+
 #### FormBuilder
 
 ```tsx
@@ -918,6 +946,26 @@ import { QueryState } from "@geminexus/reactify";
 </QueryState>
 ```
 
+#### RelativeTime
+
+```tsx
+import { RelativeTime } from "@geminexus/reactify";
+
+<RelativeTime value={order.createdAt} />
+```
+
+#### Reveal
+
+```tsx
+import { Card, Reveal } from "@geminexus/reactify";
+
+<Reveal stagger>
+  <Card title="Pedidos" />
+<Card title="Clientes" />
+<Card title="Estoque" />
+</Reveal>
+```
+
 #### Row
 
 ```tsx
@@ -986,6 +1034,14 @@ import { SelectField } from "@geminexus/reactify";
 import { Skeleton } from "@geminexus/reactify";
 
 <Skeleton preset="list" />
+```
+
+#### Sparkline
+
+```tsx
+import { Sparkline } from "@geminexus/reactify";
+
+<Sparkline data={ordersPerDay} label="Pedidos nos últimos 14 dias" />
 ```
 
 #### SplitLayout
@@ -1071,6 +1127,15 @@ import { Button, Tooltip } from "@geminexus/reactify";
 import { TruncatedText } from "@geminexus/reactify";
 
 <TruncatedText text={cliente.nome} className="max-w-64 text-ui" />
+```
+
+#### useNow
+
+```tsx
+import { useNow } from "@geminexus/reactify";
+
+const now = useNow(1000);
+const left = now === undefined ? undefined : deadline - now;
 ```
 
 #### useShellGeometry
@@ -1834,7 +1899,7 @@ página de API marca "aceita breakpoint". Hoje (lista gerada da API pelo
 - `closable`: Dialog, Drawer
 - `cols`: Col
 - `columns`: DescriptionList, List
-- `density`: Alert, ButtonToggle, Card, Chip, ChipGroup, DataTable, DescriptionList, List, ListItem, Pagination, Skeleton, TableFilters
+- `density`: Accordion, Alert, ButtonToggle, Card, Chip, ChipGroup, DataTable, DescriptionList, List, ListItem, Pagination, Skeleton, TableFilters
 - `direction`: Stack, Tabs
 - `fieldColumns`: TableFilters
 - `gap`: Row, ScrollRow, Stack

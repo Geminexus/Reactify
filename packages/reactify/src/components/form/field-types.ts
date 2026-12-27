@@ -949,6 +949,14 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
         rows?: number;
         /** Altura máxima, em linhas; o texto rola depois dela. Sem ela, a área cresce sem limite. */
         maxRows?: number;
+        /**
+         * Enter envia em vez de quebrar a linha (Shift+Enter quebra): o campo
+         * de comentário, de nota, de mensagem. `true` envia o formulário em
+         * volta (`requestSubmit`, com a validação dele); uma função recebe o
+         * texto e decide. A tecla que confirma uma composição de teclado
+         * (IME) não envia. Padrão: `false`.
+         */
+        submitOnEnter?: boolean | ((value: string) => void);
       })
   | (FieldBase<V, never, InputSlotProps> &
       FieldBoxStyle &

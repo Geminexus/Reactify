@@ -26,13 +26,21 @@ export {
   formatMoneyInput,
   parseMoney,
   formatDate,
+  formatRelative,
   formatBytes,
   formatPlural,
   compareText,
   toLocalDate,
 } from "./lib/format";
 export { dateInputFormat, formatDateInput, parseDateInput } from "./lib/date-input";
-export type { NumberFormat, NumberFormatOptions, DateFormat, PluralForms } from "./lib/format";
+export type {
+  NumberFormat,
+  NumberFormatOptions,
+  DateFormat,
+  PluralForms,
+  RelativeTimeOptions,
+  RelativeTimeStyle,
+} from "./lib/format";
 export type { DateInputFormat, DateInputPart } from "./lib/date-input";
 export { useFormat } from "./lib/use-format";
 export type { KitFormat } from "./lib/use-format";
@@ -116,6 +124,8 @@ export { useAnnounce } from "./lib/announcer";
 export type { Announce, AnnouncePoliteness } from "./lib/announcer";
 export { initials } from "./lib/initials";
 export { useOnline } from "./lib/use-online";
+export { useNow } from "./lib/use-now";
+export { useHydrated } from "./lib/use-hydrated";
 export { useSwipeGesture } from "./lib/use-swipe-gesture";
 export type {
   SwipeDirection,

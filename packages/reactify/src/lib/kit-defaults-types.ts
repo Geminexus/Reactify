@@ -23,6 +23,10 @@ import type { DataTableProps } from "../components/data/data-table/data-table";
 import type { ListProps } from "../components/data/list/list";
 import type { ListItemProps } from "../components/data/list/list-item";
 import type { ExpandableTextProps } from "../components/content/expandable-text/expandable-text";
+import type { AccordionProps } from "../components/content/accordion/accordion";
+import type { RelativeTimeProps } from "../components/content/relative-time/relative-time";
+import type { RevealProps } from "../components/content/reveal/reveal";
+import type { SparklineProps } from "../components/data/sparkline/sparkline";
 import type { ScrollIndexProps } from "../components/data/scroll-index/scroll-index";
 import type { DescriptionListProps } from "../components/data/description-list/description-list";
 import type { MetricProps } from "../components/data/metric/metric";
@@ -385,7 +389,10 @@ export interface KitComponentDefaults {
   >;
   ListItem: PickDefaults<ListItemProps, "density" | "metaLayout" | "className" | "classNames">;
   Markdown: PickDefaults<MarkdownProps, "externalLinks" | "className" | "classNames" | "slots">;
-  Metric: PickDefaults<MetricProps, "layout" | "chevron" | "className" | "classNames" | "slots">;
+  Metric: PickDefaults<
+    MetricProps,
+    "layout" | "size" | "chevron" | "className" | "classNames" | "slots"
+  >;
   /**
    * A navegação por config da `Drawer`. O `submenu` e o `activeIcon` valem
    * quando a `Drawer` não recebe o dela (nem o tem na chave `Drawer`).
@@ -535,6 +542,29 @@ export interface KitComponentDefaults {
   Tooltip: PickDefaults<TooltipProps, "delay" | "align" | "className" | "classNames">;
   TruncatedText: PickDefaults<TruncatedTextProps, "className" | "classNames">;
   ExpandableText: PickDefaults<ExpandableTextProps, "lines" | "className" | "classNames">;
+  Accordion: PickDefaults<
+    AccordionProps,
+    | "variant"
+    | "separated"
+    | "density"
+    | "chevron"
+    | "headingLevel"
+    | "keepMounted"
+    | "className"
+    | "classNames"
+  >;
+  RelativeTime: PickDefaults<
+    RelativeTimeProps,
+    "length" | "format" | "absoluteAfter" | "interval" | "tooltip" | "className"
+  >;
+  Reveal: PickDefaults<
+    RevealProps,
+    "effect" | "delay" | "stagger" | "once" | "threshold" | "className"
+  >;
+  Sparkline: PickDefaults<
+    SparklineProps,
+    "type" | "color" | "smooth" | "height" | "showLast" | "animate" | "className" | "classNames"
+  >;
 }
 
 export type KitComponentName = keyof KitComponentDefaults;

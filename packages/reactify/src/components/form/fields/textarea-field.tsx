@@ -80,6 +80,8 @@ export function TextareaFieldRenderer({
       >
         <Textarea
           {...fieldControlAttrs(config.loading)}
+          // O teclado do celular mostra "Enviar" na tecla; o `slotProps.input` vence.
+          enterKeyHint={config.submitOnEnter ? "send" : undefined}
           {...inputProps}
           id={id}
           ref={inputRef as Ref<HTMLTextAreaElement>}
@@ -88,6 +90,17 @@ export function TextareaFieldRenderer({
           value={text}
           onChange={(event) => onChange(event.target.value)}
           onBlur={onBlur}
+          onKeyDown={(event) => {
+            const submit = config.submitOnEnter;
+            if (!submit || event.defaultPrevented || readonly) return;
+            // Shift+Enter quebra a linha; o Enter que fecha uma composição
+            // (IME, `keyCode` 229 no Safari) escolhe a palavra, não envia.
+            if (event.key !== "Enter" || event.shiftKey) return;
+            if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+            event.preventDefault();
+            if (typeof submit === "function") submit(event.currentTarget.value);
+            else event.currentTarget.form?.requestSubmit();
+          }}
           readOnly={readonly}
           disabled={disabled}
           aria-required={required || undefined}
@@ -122,6 +135,8 @@ export type TextareaFieldProps = ConventionalProps<TextareaFieldConfig, string>;
 
 /**
  * Texto de várias linhas fora do `FormBuilder`, com o desenho do campo `textarea` do formulário. Controlado com `value`, não controlado com `defaultValue`; o `onChange` recebe a string.
+ *
+ * Com `submitOnEnter`, Enter envia e Shift+Enter quebra a linha.
  *
  * @example <TextareaField label="Observações" rows={4} defaultValue="Entregar após as 14h." />
  */
