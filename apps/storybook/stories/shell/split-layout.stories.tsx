@@ -308,6 +308,44 @@ export const PreencheNoCelular = meta.story({
   },
 });
 
+export const RedimensionaERecolhe = meta.story({
+  name: "Redimensiona e recolhe",
+  globals: desktop,
+  args: {
+    resizable: true,
+    collapsible: true,
+    defaultAsideSize: 320,
+    asideMinSize: 240,
+    asideMaxSize: 480,
+    sticky: undefined,
+    "data-testid": "divisao",
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`resizable` põe a alça entre os painéis (mouse, toque e teclado) e `collapsible`, o botão que recolhe a lateral.",
+      },
+    },
+  },
+  // A alça é um separador com valor: a seta alarga a lateral e o botão a recolhe.
+  play: async ({ canvas, userEvent }) => {
+    const handle = canvas.getByRole("separator", { name: "Redimensionar a lateral" });
+    const aside = canvas.getByRole("complementary", { name: "Resumo do pedido" });
+    await expect(Math.round(rect(aside).width)).toBe(320);
+
+    handle.focus();
+    await userEvent.keyboard("{ArrowLeft}");
+    await waitFor(() => expect(Math.round(rect(aside).width)).toBe(336));
+    await expect(handle).toHaveAttribute("aria-valuenow", "336");
+
+    await userEvent.click(canvas.getByRole("button", { name: "Recolher a lateral" }));
+    await waitFor(() => expect(aside).not.toBeVisible());
+    await userEvent.click(canvas.getByRole("button", { name: "Mostrar a lateral" }));
+    await waitFor(() => expect(aside).toBeVisible());
+  },
+});
+
 export const Customizado = meta.story({
   name: "Customizado",
   globals: desktop,

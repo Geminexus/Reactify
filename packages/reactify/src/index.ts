@@ -75,6 +75,9 @@ export {
 export * from "./components/data/description-list/description-list";
 export * from "./components/data/metric/metric";
 export * from "./components/data/sparkline/sparkline";
+export * from "./components/data/bar-chart/bar-chart";
+export * from "./components/data/line-chart/line-chart";
+export * from "./components/data/donut-chart/donut-chart";
 export * from "./components/data/timeline/timeline";
 export * from "./components/data/tree-view/tree-view";
 
@@ -244,6 +247,7 @@ export {
 export * from "./components/overlay/dialog/confirmation";
 export * from "./components/overlay/popover/popover";
 export * from "./components/overlay/tooltip/tooltip";
+export * from "./components/overlay/tour/tour";
 
 // Casca
 export * from "./components/shell/app-shell/app-shell";

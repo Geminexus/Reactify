@@ -17,10 +17,13 @@ export const buttonHeights = {
   sm: { height: "h-8", minHeight: "min-h-8" },
   md: { height: "h-(--density-control-height)", minHeight: "min-h-(--density-control-height)" },
   lg: { height: "h-12 sm:h-10", minHeight: "min-h-12 sm:min-h-10" },
+  // A chamada principal de uma página de apresentação ou de entrada: 56px no
+  // toque e 48px a partir de `sm`.
+  xl: { height: "h-14 sm:h-12", minHeight: "min-h-14 sm:min-h-12" },
 } as const;
 
-/** Os tamanhos do botão: `sm`, `md` e `lg` com texto; `icon`, só o ícone. */
-export type ButtonSizeName = "sm" | "md" | "lg" | "icon";
+/** Os tamanhos do botão: `sm`, `md`, `lg` e `xl` com texto; `icon`, só o ícone. */
+export type ButtonSizeName = "sm" | "md" | "lg" | "xl" | "icon";
 
 // O raio da pílula na base (e no tamanho fixo): metade da altura de cada
 // tamanho, a do celular e, de `sm:` para cima, a de mesa.
@@ -28,6 +31,7 @@ const pillRadiusBase: Record<ButtonSizeName, string> = {
   sm: "[--loading-radius:calc(var(--spacing)*4)]",
   md: "[--loading-radius:calc(var(--spacing)*5.5)] sm:[--loading-radius:calc(var(--spacing)*4.5)]",
   lg: "[--loading-radius:calc(var(--spacing)*6)] sm:[--loading-radius:calc(var(--spacing)*5)]",
+  xl: "[--loading-radius:calc(var(--spacing)*7)] sm:[--loading-radius:calc(var(--spacing)*6)]",
   icon: "[--loading-radius:calc(var(--spacing)*5.5)] sm:[--loading-radius:calc(var(--spacing)*4.5)]",
 };
 
@@ -43,24 +47,28 @@ export const buttonPillRadiusTables: ResponsiveTables<ButtonSizeName> = {
       sm: "sm:[--loading-radius:calc(var(--spacing)*4)]",
       md: "sm:[--loading-radius:calc(var(--spacing)*4.5)]",
       lg: "sm:[--loading-radius:calc(var(--spacing)*5)]",
+      xl: "sm:[--loading-radius:calc(var(--spacing)*6)]",
       icon: "sm:[--loading-radius:calc(var(--spacing)*4.5)]",
     },
     md: {
       sm: "md:[--loading-radius:calc(var(--spacing)*4)]",
       md: "md:[--loading-radius:calc(var(--spacing)*4.5)]",
       lg: "md:[--loading-radius:calc(var(--spacing)*5)]",
+      xl: "md:[--loading-radius:calc(var(--spacing)*6)]",
       icon: "md:[--loading-radius:calc(var(--spacing)*4.5)]",
     },
     lg: {
       sm: "lg:[--loading-radius:calc(var(--spacing)*4)]",
       md: "lg:[--loading-radius:calc(var(--spacing)*4.5)]",
       lg: "lg:[--loading-radius:calc(var(--spacing)*5)]",
+      xl: "lg:[--loading-radius:calc(var(--spacing)*6)]",
       icon: "lg:[--loading-radius:calc(var(--spacing)*4.5)]",
     },
     xl: {
       sm: "xl:[--loading-radius:calc(var(--spacing)*4)]",
       md: "xl:[--loading-radius:calc(var(--spacing)*4.5)]",
       lg: "xl:[--loading-radius:calc(var(--spacing)*5)]",
+      xl: "xl:[--loading-radius:calc(var(--spacing)*6)]",
       icon: "xl:[--loading-radius:calc(var(--spacing)*4.5)]",
     },
   },
@@ -71,24 +79,28 @@ export const buttonPillRadiusTables: ResponsiveTables<ButtonSizeName> = {
       sm: "@kit-sm:[--loading-radius:calc(var(--spacing)*4)]",
       md: "@kit-sm:[--loading-radius:calc(var(--spacing)*4.5)]",
       lg: "@kit-sm:[--loading-radius:calc(var(--spacing)*5)]",
+      xl: "@kit-sm:[--loading-radius:calc(var(--spacing)*6)]",
       icon: "@kit-sm:[--loading-radius:calc(var(--spacing)*4.5)]",
     },
     md: {
       sm: "@kit-md:[--loading-radius:calc(var(--spacing)*4)]",
       md: "@kit-md:[--loading-radius:calc(var(--spacing)*4.5)]",
       lg: "@kit-md:[--loading-radius:calc(var(--spacing)*5)]",
+      xl: "@kit-md:[--loading-radius:calc(var(--spacing)*6)]",
       icon: "@kit-md:[--loading-radius:calc(var(--spacing)*4.5)]",
     },
     lg: {
       sm: "@kit-lg:[--loading-radius:calc(var(--spacing)*4)]",
       md: "@kit-lg:[--loading-radius:calc(var(--spacing)*4.5)]",
       lg: "@kit-lg:[--loading-radius:calc(var(--spacing)*5)]",
+      xl: "@kit-lg:[--loading-radius:calc(var(--spacing)*6)]",
       icon: "@kit-lg:[--loading-radius:calc(var(--spacing)*4.5)]",
     },
     xl: {
       sm: "@kit-xl:[--loading-radius:calc(var(--spacing)*4)]",
       md: "@kit-xl:[--loading-radius:calc(var(--spacing)*4.5)]",
       lg: "@kit-xl:[--loading-radius:calc(var(--spacing)*5)]",
+      xl: "@kit-xl:[--loading-radius:calc(var(--spacing)*6)]",
       icon: "@kit-xl:[--loading-radius:calc(var(--spacing)*4.5)]",
     },
   },

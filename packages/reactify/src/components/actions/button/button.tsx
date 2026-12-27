@@ -80,6 +80,7 @@ const sizeClasses: Record<ButtonSizeName, string> = {
   sm: `${buttonHeights.sm.height} px-3`,
   md: `${buttonHeights.md.height} px-4`,
   lg: `${buttonHeights.lg.height} px-5 text-title`,
+  xl: `${buttonHeights.xl.height} px-6 text-title`,
   icon: "size-(--density-control-height)",
 };
 
@@ -361,10 +362,12 @@ interface ButtonOwnProps extends KitCommonProps {
 
 interface TextButtonProps extends ButtonOwnProps {
   /**
-   * `sm` para listas densas; `lg` para a ação de uma tela vazia. Padrão: `md`.
+   * `sm` para listas densas; `lg` para a ação de uma tela vazia; `xl` para a
+   * chamada principal de uma página de apresentação ou de entrada (56px no
+   * toque, 48px a partir de `sm`). Padrão: `md`.
    * Aceita valor por breakpoint (`{ base: "sm", md: "md" }`), resolvido por CSS.
    */
-  size?: Responsive<"sm" | "md" | "lg">;
+  size?: Responsive<"sm" | "md" | "lg" | "xl">;
 }
 
 interface IconButtonProps extends ButtonOwnProps {

@@ -50,6 +50,9 @@ import type { DividerProps } from "../components/content/divider/divider";
 import type { CopyButtonProps } from "../components/actions/copy-button/copy-button";
 import type { ThemeToggleProps } from "../components/actions/theme-toggle/theme-toggle";
 import type { SparklineProps } from "../components/data/sparkline/sparkline";
+import type { BarChartProps } from "../components/data/bar-chart/bar-chart";
+import type { LineChartProps } from "../components/data/line-chart/line-chart";
+import type { DonutChartProps } from "../components/data/donut-chart/donut-chart";
 import type { ScrollIndexProps } from "../components/data/scroll-index/scroll-index";
 import type { DescriptionListProps } from "../components/data/description-list/description-list";
 import type { MetricProps } from "../components/data/metric/metric";
@@ -99,6 +102,7 @@ import type { ConfirmationProps } from "../components/overlay/dialog/confirmatio
 import type { DialogProps } from "../components/overlay/dialog/dialog";
 import type { PopoverProps } from "../components/overlay/popover/popover";
 import type { TooltipProps } from "../components/overlay/tooltip/tooltip";
+import type { TourProps } from "../components/overlay/tour/tour";
 import type { AppBarProps } from "../components/shell/app-bar/app-bar";
 import type { AppShellProps } from "../components/shell/app-shell/app-shell";
 import type { BottomNavProps } from "../components/shell/bottom-nav/bottom-nav";
@@ -230,7 +234,7 @@ export interface KitComponentDefaults {
     ButtonProps,
     "variant" | "color" | "rounded" | "block" | "feedback" | "className" | "classNames" | "slots"
   > & {
-    size?: Responsive<"sm" | "md" | "lg">;
+    size?: Responsive<"sm" | "md" | "lg" | "xl">;
   };
   /** A `global.variant` alcança o ButtonToggle só com `outlined`, `tonal`, `solo` e `text`. */
   ButtonToggle: PickDefaults<
@@ -596,6 +600,8 @@ export interface KitComponentDefaults {
    * grupo próprio para a subárvore, com o `delay` dele.
    */
   Tooltip: PickDefaults<TooltipProps, "delay" | "align" | "className" | "classNames">;
+  /** O passeio guiado: a folga do destaque, o alvo clicável, as classes e o slot do cartão. */
+  Tour: PickDefaults<TourProps, "padding" | "interactive" | "className" | "classNames" | "slots">;
   TruncatedText: PickDefaults<TruncatedTextProps, "className" | "classNames">;
   ExpandableText: PickDefaults<ExpandableTextProps, "lines" | "className" | "classNames">;
   Accordion: PickDefaults<
@@ -731,6 +737,46 @@ export interface KitComponentDefaults {
   Sparkline: PickDefaults<
     SparklineProps,
     "type" | "color" | "smooth" | "height" | "showLast" | "animate" | "className" | "classNames"
+  >;
+  BarChart: PickDefaults<
+    BarChartProps<never>,
+    | "direction"
+    | "stacked"
+    | "valueLabels"
+    | "height"
+    | "grid"
+    | "legend"
+    | "tickFormat"
+    | "animate"
+    | "className"
+    | "classNames"
+    | "slots"
+  >;
+  LineChart: PickDefaults<
+    LineChartProps<never>,
+    | "type"
+    | "smooth"
+    | "dots"
+    | "height"
+    | "grid"
+    | "legend"
+    | "tickFormat"
+    | "animate"
+    | "className"
+    | "classNames"
+    | "slots"
+  >;
+  DonutChart: PickDefaults<
+    DonutChartProps<never>,
+    | "type"
+    | "size"
+    | "thickness"
+    | "legend"
+    | "legendValues"
+    | "animate"
+    | "className"
+    | "classNames"
+    | "slots"
   >;
 }
 
