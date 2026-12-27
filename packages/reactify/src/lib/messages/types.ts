@@ -168,6 +168,18 @@ export interface KitMessages {
   colorEyeDropper: string;
   /** O nome do `Lightbox` sem `label`. */
   lightbox: string;
+  /** O nome do `Tour` quando o título do passo não é texto. */
+  tour: string;
+  /** O contador do `Tour`, à vista e no anúncio de cada passo: "2 de 5". */
+  tourCounter: (current: number, total: number) => string;
+  /** O botão que conclui o `Tour` no último passo. */
+  tourFinish: string;
+  /** O nome da alça que redimensiona a lateral do `SplitLayout`. */
+  splitLayoutResize: string;
+  /** O nome do botão que recolhe a lateral do `SplitLayout`. */
+  splitLayoutCollapse: string;
+  /** O nome do botão que mostra a lateral recolhida do `SplitLayout`. */
+  splitLayoutExpand: string;
   /** O nome do botão que amplia a `Image` com `zoom`; recebe o `alt` (vazio na decorativa). */
   zoomImage: (alt: string) => string;
   /** Texto do campo de etiquetas vazio. */
@@ -387,6 +399,18 @@ export interface KitMessages {
   carouselPause: string;
   /** Nome do botão que retoma a troca automática do `Carousel`. */
   carouselPlay: string;
+  /** O texto do gráfico sem dados (`BarChart`, `LineChart`, `DonutChart`). */
+  chartEmpty: string;
+  /** O cabeçalho da coluna de categorias na tabela de dados do gráfico. */
+  chartCategory: string;
+  /** O cabeçalho da coluna de valores, no gráfico de uma série só sem nome. */
+  chartValue: string;
+  /** O rótulo do total no centro da rosca e na tabela dela. */
+  chartTotal: string;
+  /** O cabeçalho da coluna de participação (a fatia em porcentagem) na tabela da rosca. */
+  chartShare: string;
+  /** A instrução de teclado lida junto com o nome do gráfico. */
+  chartKeyboardHint: string;
   /** O preço zero do `PricingCard`. */
   pricingFree: string;
   /** O selo do plano em destaque do `PricingCard`. */

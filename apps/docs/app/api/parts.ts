@@ -18,6 +18,9 @@ import {
   dividerParts,
   kbdParts,
   sparklineParts,
+  barChartParts,
+  lineChartParts,
+  donutChartParts,
   accordionParts,
   actionBarParts,
   actionMenuParts,
@@ -84,6 +87,7 @@ import {
   tabsParts,
   toastParts,
   tooltipParts,
+  tourParts,
   truncatedTextParts,
   type KitComponentDefaults,
   type KitComponentName,
@@ -246,6 +250,7 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
   },
   Toast: { where: "Toast", parts: toastParts, root: true, slots: false },
   Tooltip: { where: "Tooltip (o balão)", parts: tooltipParts, root: true, slots: false },
+  Tour: { where: "Tour (o cartão)", parts: tourParts, root: true, slots: true },
   TruncatedText: { where: "TruncatedText", parts: truncatedTextParts, root: true, slots: false },
   ExpandableText: { where: "ExpandableText", parts: expandableTextParts, root: true, slots: false },
   Accordion: { where: "Accordion", parts: accordionParts, root: true, slots: false },
@@ -274,6 +279,9 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
   CopyButton: { where: "CopyButton", parts: null, root: true, slots: false },
   ThemeToggle: { where: "ThemeToggle", parts: null, root: true, slots: false },
   Sparkline: { where: "Sparkline", parts: sparklineParts, root: true, slots: false },
+  BarChart: { where: "BarChart", parts: barChartParts, root: true, slots: true },
+  LineChart: { where: "LineChart", parts: lineChartParts, root: true, slots: true },
+  DonutChart: { where: "DonutChart", parts: donutChartParts, root: true, slots: true },
 };
 
 /** Campos de texto sem partes próprias: a chave `Field` vale para eles. */
