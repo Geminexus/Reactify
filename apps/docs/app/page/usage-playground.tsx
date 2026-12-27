@@ -225,7 +225,9 @@ export function UsagePlayground({
         <div
           role="group"
           aria-label={text.preview}
-          className="grid min-h-40 min-w-0 flex-1 place-items-center bg-muted p-8 @kit-sm:min-h-64"
+          // `grid-cols-1`: a coluna não passa da largura do palco, e a peça com
+          // largura própria (`w-80 max-w-full`) encolhe em vez de vazar em 390.
+          className="grid min-h-40 min-w-0 flex-1 grid-cols-1 place-items-center bg-muted p-8 @kit-sm:min-h-64"
         >
           {/* Fora da casca do site: a AppBar e a BottomNav soltas não leem o
               estado dela (o botão de menu, o Mais), como no app de quem copia

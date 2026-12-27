@@ -137,3 +137,21 @@ describe("campo radio em cartões", () => {
     expect(document.querySelector("[data-slot=radio-group-dot]")).not.toBeNull();
   });
 });
+
+describe("campo radio em cartões", () => {
+  it("desenha o icon da opção antes do rótulo, como na lista", () => {
+    render(
+      <RadioField
+        label="Forma de entrega"
+        layout="cards"
+        options={[
+          { value: "pickup", label: "Retirada", icon: <svg data-testid="icon-pickup" /> },
+          { value: "delivery", label: "Entrega", icon: <svg data-testid="icon-delivery" /> },
+        ]}
+      />,
+    );
+    const option = screen.getByRole("radio", { name: "Retirada" }).closest("label");
+    expect(option).toContainElement(screen.getByTestId("icon-pickup"));
+    expect(screen.getByTestId("icon-delivery")).toBeInTheDocument();
+  });
+});

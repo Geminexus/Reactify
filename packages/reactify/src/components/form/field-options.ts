@@ -24,13 +24,14 @@ function isOptionGroup(value: unknown): value is FieldOptionGroup {
 }
 
 /**
- * Copia `textValue`, `description`, `disabled` e `group` do item, quando têm
+ * Copia `textValue`, `description`, `icon`, `disabled` e `group` do item, quando têm
  * o tipo certo.
  */
 function extras(item: Record<string, unknown>): Partial<FieldOption> {
   const out: Partial<FieldOption> = {};
   if (typeof item.textValue === "string") out.textValue = item.textValue;
   if (isNode(item.description)) out.description = item.description;
+  if (isNode(item.icon)) out.icon = item.icon;
   if (typeof item.disabled === "boolean" || typeof item.disabled === "string") {
     out.disabled = item.disabled;
   }

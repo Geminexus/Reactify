@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useId,
   useMemo,
@@ -35,6 +36,7 @@ import {
   warnUnknownValue,
 } from "../field-options";
 import { useConventionalField, type ConventionalProps } from "./conventional";
+import { assignRef } from "../../../lib/assign-ref";
 import { mergeSlotProps, type ClassNames } from "../../../lib/customization";
 import { Combobox, ComboboxList } from "../../../primitives/combobox";
 import { Input } from "../../../primitives/input";
@@ -692,8 +694,17 @@ export function AutocompleteFieldRenderer({
   // Texto digitado que a próxima busca usa (o rótulo posto ao escolher não conta).
   const query = useRef("");
   const highlighted = useRef<FieldOption | undefined>(undefined);
-  // O input em si (o `inputRef` é do formulário) e as ações do Combobox.
+  // O input visível e as ações do Combobox. O `inputRef` do formulário recebe o
+  // mesmo input: o foco por código (o primeiro erro, o `ref` do app) cai onde a
+  // pessoa digita, não no input escondido do Base UI.
   const localInput = useRef<HTMLInputElement>(null);
+  const setInput = useCallback(
+    (node: HTMLInputElement | null) => {
+      localInput.current = node;
+      assignRef(inputRef as Ref<HTMLInputElement> | undefined, node);
+    },
+    [inputRef],
+  );
   const actions = useRef<ComboboxPrimitive.Root.Actions | null>(null);
   // Marcado enquanto o `clear` do painel apaga o texto: o Base UI zera a
   // escolha com o input vazio, e o `clear` apaga só o texto.
@@ -772,7 +783,7 @@ export function AutocompleteFieldRenderer({
   const input = (
     <ComboboxPrimitive.Input
       render={<Input />}
-      ref={localInput}
+      ref={setInput}
       {...fieldControlAttrs(busy)}
       {...inputProps}
       id={id}
@@ -872,7 +883,6 @@ export function AutocompleteFieldRenderer({
           }}
           itemToStringLabel={textOfOption}
           isItemEqualToValue={(a: FieldOption, b: FieldOption) => sameOptionValue(a.value, b.value)}
-          inputRef={inputRef as Ref<HTMLInputElement>}
           readOnly={readonly}
           disabled={disabled}
           onOpenChange={(open, details) => {

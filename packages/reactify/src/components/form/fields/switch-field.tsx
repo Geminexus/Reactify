@@ -83,7 +83,9 @@ export function SwitchFieldRenderer({
           inputRef={inputRef as Ref<HTMLInputElement>}
           aria-invalid={!!error || undefined}
           aria-describedby={describedBy(id, { hint: config.hint, error })}
-          className={own?.control}
+          // A linha inteira é o rótulo, e já é o alvo de toque: a área extra
+          // do interruptor (`after`) sobra e vazaria da célula do formulário.
+          className={cn("after:hidden", own?.control)}
         />
       </label>
     </FieldFrame>
