@@ -22,6 +22,7 @@ export const componentGroupIds = [
   "selecao",
   "feedback",
   "imagens",
+  "apresentacao",
   "provedores",
 ] as const;
 export type ComponentGroupId = (typeof componentGroupIds)[number];

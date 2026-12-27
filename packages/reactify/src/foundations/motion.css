@@ -645,3 +645,27 @@ html[data-theme-transition="circle"]::view-transition-new(root) {
     }
   }
 }
+
+/* Faixa em laço (`Marquee`): cada uma das duas listas anda a própria largura
+   e recomeça, sem emenda. É o único movimento contínuo de enfeite do kit, e
+   por isso para no hover e no foco (`data-pause-on-hover`) e não roda no
+   movimento reduzido, onde a faixa vira uma fileira que rola. */
+@utility motion-marquee {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: motion-marquee var(--marquee-duration, 40s) linear infinite;
+
+    [data-direction="right"] > & {
+      animation-direction: reverse;
+    }
+
+    [data-pause-on-hover]:is(:hover, :focus-within) > & {
+      animation-play-state: paused;
+    }
+  }
+}
+
+@keyframes motion-marquee {
+  to {
+    translate: -100% 0;
+  }
+}

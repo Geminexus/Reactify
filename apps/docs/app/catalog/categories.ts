@@ -23,6 +23,8 @@ export const componentCategories: Readonly<Record<string, ComponentGroupId>> = {
   Col: "casca",
   Stack: "casca",
   SplitLayout: "casca",
+  Grid: "casca",
+  Section: "casca",
   // Contenção: ações e o que abre ou agrupa conteúdo.
   Button: "contencao",
   ActionBar: "contencao",
@@ -89,6 +91,13 @@ export const componentCategories: Readonly<Record<string, ComponentGroupId>> = {
   ExpandableText: "dados",
   RelativeTime: "dados",
   Reveal: "dados",
+  Timeline: "dados",
+  // Página de apresentação.
+  Hero: "apresentacao",
+  Feature: "apresentacao",
+  PricingCard: "apresentacao",
+  Testimonial: "apresentacao",
+  Marquee: "apresentacao",
   Kbd: "dados",
   Divider: "dados",
   TruncatedTextGroup: "dados",
@@ -99,6 +108,7 @@ export const componentCategories: Readonly<Record<string, ComponentGroupId>> = {
   // Seleção.
   ButtonToggle: "selecao",
   ChipGroup: "selecao",
+  Rating: "selecao",
   // Feedback.
   Alert: "feedback",
   Progress: "feedback",

@@ -26,6 +26,15 @@ import type { ExpandableTextProps } from "../components/content/expandable-text/
 import type { AccordionProps } from "../components/content/accordion/accordion";
 import type { RelativeTimeProps } from "../components/content/relative-time/relative-time";
 import type { RevealProps } from "../components/content/reveal/reveal";
+import type { RatingProps } from "../components/content/rating/rating";
+import type { TimelineProps } from "../components/data/timeline/timeline";
+import type { HeroProps } from "../components/marketing/hero/hero";
+import type { FeatureProps } from "../components/marketing/feature/feature";
+import type { PricingCardProps } from "../components/marketing/pricing-card/pricing-card";
+import type { TestimonialProps } from "../components/marketing/testimonial/testimonial";
+import type { MarqueeProps } from "../components/marketing/marquee/marquee";
+import type { GridProps } from "../components/shell/grid/grid";
+import type { SectionProps } from "../components/shell/section/section";
 import type { KbdProps } from "../components/content/kbd/kbd";
 import type { DividerProps } from "../components/content/divider/divider";
 import type { CopyButtonProps } from "../components/actions/copy-button/copy-button";
@@ -570,6 +579,30 @@ export interface KitComponentDefaults {
   ThemeToggle: PickDefaults<
     ThemeToggleProps,
     "mode" | "transition" | "variant" | "color" | "className"
+  >;
+  Rating: PickDefaults<RatingProps, "max" | "size" | "color" | "className" | "classNames">;
+  Timeline: PickDefaults<
+    TimelineProps,
+    "color" | "size" | "headingLevel" | "className" | "classNames"
+  >;
+  Hero: PickDefaults<
+    HeroProps,
+    "layout" | "backdrop" | "width" | "headingLevel" | "className" | "classNames"
+  >;
+  Feature: PickDefaults<
+    FeatureProps,
+    "layout" | "color" | "centered" | "headingLevel" | "className" | "classNames"
+  >;
+  PricingCard: PickDefaults<PricingCardProps, "headingLevel" | "className" | "classNames">;
+  Testimonial: PickDefaults<TestimonialProps, "variant" | "size" | "className" | "classNames">;
+  Marquee: PickDefaults<
+    MarqueeProps,
+    "duration" | "direction" | "pauseOnHover" | "fade" | "gap" | "className" | "classNames"
+  >;
+  Grid: PickDefaults<GridProps, "minItemWidth" | "maxColumns" | "gap" | "fit" | "className">;
+  Section: PickDefaults<
+    SectionProps,
+    "align" | "tone" | "spacing" | "width" | "headingLevel" | "className" | "classNames"
   >;
   Reveal: PickDefaults<
     RevealProps,

@@ -297,6 +297,18 @@ export interface KitMessages {
   themeToLight: string;
   themeToDark: string;
   themeToSystem: string;
+  /** Nome do grupo do `Rating` sem `label`. */
+  rating: string;
+  /** A nota lida no `Rating` só de leitura: "4,5 de 5". */
+  ratingValue: (value: string, max: number) => string;
+  /** O nome de cada estrela do `Rating`: "4 estrelas". */
+  ratingOption: (count: number) => string;
+  /** O preço zero do `PricingCard`. */
+  pricingFree: string;
+  /** O selo do plano em destaque do `PricingCard`. */
+  pricingFeatured: string;
+  /** Prefixo lido do item que o plano não inclui (`PricingCard`). */
+  pricingNotIncluded: string;
   /** Anúncio do `useCopy` quando a área de transferência recusa. */
   copyFailed: string;
   /** Nome do bloco de código rolável, com a linguagem quando o bloco a declara. */

@@ -12,6 +12,7 @@ import {
   MessageSquareIcon,
   PaletteIcon,
   PanelsTopLeftIcon,
+  MegaphoneIcon,
   PlugIcon,
   RocketIcon,
   SparklesIcon,
@@ -39,6 +40,7 @@ const groupIcons: Record<NavGroup["id"], ReactNode> = {
   selecao: <ListChecksIcon aria-hidden />,
   feedback: <MessageSquareIcon aria-hidden />,
   imagens: <ImageIcon aria-hidden />,
+  apresentacao: <MegaphoneIcon aria-hidden />,
   provedores: <PlugIcon aria-hidden />,
   receitas: <ChefHatIcon aria-hidden />,
 };
