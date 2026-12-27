@@ -289,6 +289,12 @@ export interface KitMessages {
   codeCopied: string;
   /** Anúncio do `useCopy` ao copiar. */
   copied: string;
+  /** Nome do `CopyButton` só ícone. */
+  copy: string;
+  /** Nomes do `ThemeToggle`: a ação que o clique faz. */
+  themeToLight: string;
+  themeToDark: string;
+  themeToSystem: string;
   /** Anúncio do `useCopy` quando a área de transferência recusa. */
   copyFailed: string;
   /** Nome do bloco de código rolável, com a linguagem quando o bloco a declara. */

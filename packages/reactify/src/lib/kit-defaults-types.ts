@@ -26,6 +26,10 @@ import type { ExpandableTextProps } from "../components/content/expandable-text/
 import type { AccordionProps } from "../components/content/accordion/accordion";
 import type { RelativeTimeProps } from "../components/content/relative-time/relative-time";
 import type { RevealProps } from "../components/content/reveal/reveal";
+import type { KbdProps } from "../components/content/kbd/kbd";
+import type { DividerProps } from "../components/content/divider/divider";
+import type { CopyButtonProps } from "../components/actions/copy-button/copy-button";
+import type { ThemeToggleProps } from "../components/actions/theme-toggle/theme-toggle";
 import type { SparklineProps } from "../components/data/sparkline/sparkline";
 import type { ScrollIndexProps } from "../components/data/scroll-index/scroll-index";
 import type { DescriptionListProps } from "../components/data/description-list/description-list";
@@ -391,7 +395,7 @@ export interface KitComponentDefaults {
   Markdown: PickDefaults<MarkdownProps, "externalLinks" | "className" | "classNames" | "slots">;
   Metric: PickDefaults<
     MetricProps,
-    "layout" | "size" | "chevron" | "className" | "classNames" | "slots"
+    "layout" | "size" | "animate" | "chevron" | "className" | "classNames" | "slots"
   >;
   /**
    * A navegação por config da `Drawer`. O `submenu` e o `activeIcon` valem
@@ -556,6 +560,16 @@ export interface KitComponentDefaults {
   RelativeTime: PickDefaults<
     RelativeTimeProps,
     "length" | "format" | "absoluteAfter" | "interval" | "tooltip" | "className"
+  >;
+  Kbd: PickDefaults<KbdProps, "size" | "separator" | "className" | "classNames">;
+  Divider: PickDefaults<
+    DividerProps,
+    "labelPosition" | "line" | "spacing" | "decorative" | "className" | "classNames"
+  >;
+  CopyButton: PickDefaults<CopyButtonProps, "variant" | "color" | "size" | "timeout" | "className">;
+  ThemeToggle: PickDefaults<
+    ThemeToggleProps,
+    "mode" | "transition" | "variant" | "color" | "className"
   >;
   Reveal: PickDefaults<
     RevealProps,

@@ -601,3 +601,47 @@
     stroke-dashoffset: 0;
   }
 }
+
+/* Troca de tema (`ThemeToggle`, `setTheme` com `transition`): a página inteira
+   troca dentro de uma transição de página. No fade, a foto nova aparece por
+   cima da antiga na duração base; no círculo, a foto nova não tem fade (quem
+   a revela é o recorte que a peça anima) e a antiga fica parada embaixo. */
+html[data-theme-transition]::view-transition-old(root),
+html[data-theme-transition]::view-transition-new(root) {
+  animation-duration: var(--duration-base);
+  animation-timing-function: var(--ease-enter);
+}
+
+html[data-theme-transition="circle"]::view-transition-old(root),
+html[data-theme-transition="circle"]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Superfície clicável grande (`Card` com `href` ou `onClick`): no hover, sobe
+   2px e ganha a sombra média; ao pressionar o link que a cobre, volta ao
+   chão e afunda 1% (um cartão é grande demais para os 3% do botão). As cores
+   seguem na mesma transição. O hover só vale onde há ponteiro de verdade: no
+   toque, o cartão não fica "preso" levantado. No movimento reduzido, só as
+   cores trocam. */
+@utility motion-lift {
+  transition-property: background-color, border-color, color, box-shadow, translate, scale;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-enter);
+
+  @media (prefers-reduced-motion: no-preference) {
+    @media (hover: hover) {
+      &:hover {
+        translate: 0 -2px;
+        box-shadow: var(--shadow-md);
+      }
+    }
+
+    &:has([data-slot="card-link"]:active, [data-slot="card-button"]:active) {
+      translate: 0 0;
+      scale: 0.99;
+      box-shadow: var(--shadow-xs);
+      transition-duration: var(--duration-press);
+    }
+  }
+}

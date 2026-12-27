@@ -24,6 +24,7 @@ import {
 } from "./kit-config";
 import { applyRootState, kitInit, resolveRootState, type KitInitOptions } from "./kit-init";
 import { cn } from "./utils";
+import { runThemeTransition, type ThemeTransitionOptions } from "./theme-transition";
 
 // Opções do script de inicialização (o `kitScript` e o `KitScript` as aceitam).
 export type { KitInitOptions } from "./kit-init";
@@ -45,8 +46,12 @@ export interface ThemeValue {
   theme: KitTheme;
   /** O tema em vigor aqui: o do sistema quando a escolha é `system`, o do `ThemeScope` mais próximo dentro de um. */
   resolvedTheme: KitResolvedTheme;
-  /** Troca a escolha do app (o documento) e a grava. */
-  setTheme: (theme: KitTheme) => void;
+  /**
+   * Troca a escolha do app (o documento) e a grava. Com `options.transition`
+   * (`"fade"` ou `"circle"`), a página troca dentro de uma transição de página,
+   * onde o navegador tem e sem movimento reduzido; sem ele, na hora.
+   */
+  setTheme: (theme: KitTheme, options?: ThemeTransitionOptions) => void;
   /** Alterna claro e escuro a partir do `resolvedTheme` do app e grava a escolha. */
   toggleTheme: () => void;
 }
@@ -138,8 +143,12 @@ export function useThemeState(initialTheme: KitTheme, storageKey: string | null)
   }, [resolvedTheme]);
 
   const setTheme = useCallback(
-    (next: KitTheme) => {
-      setChoice(next);
+    (next: KitTheme, options?: ThemeTransitionOptions) => {
+      // Sem `transition` pedido, a troca é direta, como sempre foi.
+      runThemeTransition(() => setChoice(next), {
+        transition: options?.transition ?? "none",
+        origin: options?.origin,
+      });
       storeTheme(storageKey, next);
     },
     [storageKey],

@@ -22,6 +22,7 @@ import { textOf } from "../../../lib/item-text";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit, type LinkRenderProps } from "../../../lib/kit-provider";
 import { KitIcon } from "../../../lib/kit-icon";
+import { useCountUp } from "../../../lib/use-count-up";
 import { useFormat } from "../../../lib/use-format";
 import { TruncatedText } from "../../content/truncated-text/truncated-text";
 import { LoadingRegion } from "../../feedback/skeleton/loading-region";
@@ -145,6 +146,13 @@ export interface MetricOwnProps extends KitCommonProps {
    * número e a variação já dizem o essencial ao leitor de tela.
    */
   sparkline?: readonly number[] | undefined;
+  /**
+   * O número conta até o valor quando ele muda (o total de um painel que se
+   * atualiza). `true` usa 400 ms; o objeto ajusta: `from` faz a contagem já
+   * na entrada, a partir dele (`{ from: 0 }`), e `duration` troca o tempo. O
+   * leitor de tela lê sempre o valor final. Padrão: `false`.
+   */
+  animate?: boolean | { from?: number; duration?: number } | undefined;
   /** Classes extras na raiz da métrica (o `dl`); num cartão, a borda e o espaço. */
   className?: string;
   /**
@@ -251,6 +259,7 @@ export function Metric(allProps: MetricProps) {
     layout = "label-first",
     size = "md",
     sparkline,
+    animate = false,
     className,
     classNames,
     slots,
@@ -272,6 +281,13 @@ export function Metric(allProps: MetricProps) {
     : labelProp;
   const name = textOf(label, textValue, "Metric");
   const text = formatNumber(format, value, { fractionDigits });
+  const counting = animate !== false && typeof value === "number" && Number.isFinite(value);
+  const counted = useCountUp(typeof value === "number" && Number.isFinite(value) ? value : 0, {
+    enabled: counting,
+    ...(typeof animate === "object" && animate),
+  });
+  // O texto no meio da contagem; parado no valor, é o próprio `text`.
+  const shownText = counting ? formatNumber(format, counted, { fractionDigits }) : text;
   const deltaFormat = delta?.format ?? format;
   // As casas da métrica valem na variação só quando ela usa o formato da métrica.
   const deltaDigits = delta?.fractionDigits ?? (delta?.format ? undefined : fractionDigits);
@@ -362,7 +378,17 @@ export function Metric(allProps: MetricProps) {
             >
               {renderSlot(slots?.value, { value, text }, () =>
                 text !== undefined ? (
-                  <ValueText text={text} />
+                  counting && shownText !== undefined && shownText !== text ? (
+                    <>
+                      {/* No meio da contagem, o leitor de tela lê só o valor final. */}
+                      <span aria-hidden>
+                        <ValueText text={shownText} />
+                      </span>
+                      <span className="sr-only">{text}</span>
+                    </>
+                  ) : (
+                    <ValueText text={text} />
+                  )
                 ) : (
                   <>
                     <span aria-hidden>—</span>

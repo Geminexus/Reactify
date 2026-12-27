@@ -1,4 +1,6 @@
 import {
+  dividerParts,
+  kbdParts,
   sparklineParts,
   accordionParts,
   actionBarParts,
@@ -222,6 +224,10 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
   Accordion: { where: "Accordion", parts: accordionParts, root: true, slots: false },
   RelativeTime: { where: "RelativeTime", parts: null, root: true, slots: false },
   Reveal: { where: "Reveal", parts: null, root: true, slots: false },
+  Kbd: { where: "Kbd", parts: kbdParts, root: true, slots: false },
+  Divider: { where: "Divider", parts: dividerParts, root: true, slots: false },
+  CopyButton: { where: "CopyButton", parts: null, root: true, slots: false },
+  ThemeToggle: { where: "ThemeToggle", parts: null, root: true, slots: false },
   Sparkline: { where: "Sparkline", parts: sparklineParts, root: true, slots: false },
 };
 

@@ -126,6 +126,12 @@ export { initials } from "./lib/initials";
 export { useOnline } from "./lib/use-online";
 export { useNow } from "./lib/use-now";
 export { useHydrated } from "./lib/use-hydrated";
+export { useCountUp } from "./lib/use-count-up";
+export type { CountUpOptions } from "./lib/use-count-up";
+export { useShortcut } from "./lib/use-shortcut";
+export type { ShortcutOptions } from "./lib/use-shortcut";
+export { matchShortcut, parseShortcut, shortcutKeys, isApplePlatform } from "./lib/shortcut";
+export type { ParsedShortcut, ShortcutKey } from "./lib/shortcut";
 export { useSwipeGesture } from "./lib/use-swipe-gesture";
 export type {
   SwipeDirection,
