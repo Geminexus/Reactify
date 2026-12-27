@@ -1,4 +1,4 @@
-import { fn } from "storybook/test";
+import { expect, fn, userEvent, within } from "storybook/test";
 import { z } from "zod";
 
 import { fieldsSchema, oneField } from "./field-stories.fixtures";
@@ -108,6 +108,47 @@ export const DataComFeriados = meta.story({
     docs: {
       description: {
         story: "`holidays` marca os dias, com o nome em tooltip; abra o calendário.",
+      },
+    },
+  },
+});
+
+export const Hora = meta.story({
+  args: {
+    sections: [
+      {
+        fields: [
+          {
+            type: "time",
+            name: "time",
+            label: "Horário da entrega",
+            min: "08:00",
+            max: "18:00",
+            step: 15,
+            clearable: true,
+            classNames: { popup: "shadow-lg", option: "font-medium" },
+          },
+        ],
+      },
+    ],
+    defaultValues: { time: "14:30" },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // A lista vai para um portal no body, fora do canvas da story.
+    const body = within(canvasElement.ownerDocument.body);
+    const input = canvas.getByRole("textbox", { name: "Horário da entrega" });
+    await expect(input).toHaveValue("14:30");
+
+    await userEvent.click(canvas.getByRole("button", { name: "Abrir horários" }));
+    await userEvent.click(await body.findByRole("option", { name: "09:15" }));
+    await expect(input).toHaveValue("09:15");
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "O campo `time`: hora digitada com máscara ou escolhida na lista (`step`, `min`, `max`), com `classNames` nas partes `popup` e `option`.",
       },
     },
   },

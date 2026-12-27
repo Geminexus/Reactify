@@ -278,6 +278,8 @@ describe("fronteira do pacote (dist)", () => {
       "SecretFieldRenderer",
       "OtpFieldRenderer",
       "DateFieldRenderer",
+      "TimeFieldRenderer",
+      "TagsFieldRenderer",
       "SelectFieldRenderer",
       "AutocompleteFieldRenderer",
       "RadioFieldRenderer",

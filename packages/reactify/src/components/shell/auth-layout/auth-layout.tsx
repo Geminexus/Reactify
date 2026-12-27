@@ -4,6 +4,7 @@ import { hasContent, type ClassNames, type StateAttribute } from "../../../lib/c
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import { hideClass, type HideValue } from "../../../lib/responsive-classes";
+import { backdropClasses } from "../../../lib/backdrop";
 import { cn } from "../../../lib/utils";
 
 /**
@@ -130,12 +131,6 @@ export interface AuthLayoutProps
   /** Classes por parte (`authLayoutParts`). */
   classNames?: ClassNames<AuthLayoutPart> | undefined;
 }
-
-const backdropClasses = {
-  grid: "bg-pattern-grid",
-  dots: "bg-pattern-dots",
-  glow: "bg-pattern-glow",
-} as const;
 
 // Link em texto corrido (a descrição, a ajuda de um campo, a linha de troca,
 // os termos): a cor de link do tema, sublinhado no ponteiro e o contorno de

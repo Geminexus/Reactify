@@ -13,7 +13,9 @@ import { SelectFieldRenderer } from "./fields/select-field";
 import { SliderFieldRenderer } from "./fields/slider-field";
 import { SwitchFieldRenderer } from "./fields/switch-field";
 import { TextFieldRenderer } from "./fields/text-field";
+import { TagsFieldRenderer } from "./fields/tags-field";
 import { TextareaFieldRenderer } from "./fields/textarea-field";
+import { TimeFieldRenderer } from "./fields/time-field";
 
 /** Um renderizador por tipo, cada um recebendo a config do seu próprio tipo. */
 type FieldRegistry = { [T in FieldType]: FieldRenderer<Extract<FieldConfig, { type: T }>> };
@@ -28,6 +30,7 @@ export const fieldRegistry = {
   number: NumberFieldRenderer,
   currency: CurrencyFieldRenderer,
   otp: OtpFieldRenderer,
+  tags: TagsFieldRenderer,
   select: SelectFieldRenderer,
   autocomplete: AutocompleteFieldRenderer,
   search: SearchFieldRenderer,
@@ -36,6 +39,7 @@ export const fieldRegistry = {
   radio: RadioFieldRenderer,
   slider: SliderFieldRenderer,
   date: DateFieldRenderer,
+  time: TimeFieldRenderer,
   secret: SecretFieldRenderer,
   file: FileFieldRenderer,
 } satisfies FieldRegistry;

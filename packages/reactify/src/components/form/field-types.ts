@@ -153,6 +153,31 @@ export const searchFieldStates = [
 export const dateFieldParts = ["popup", "calendar"] as const;
 export type DateFieldPart = (typeof dateFieldParts)[number];
 
+/**
+ * Partes próprias do `time` (chave `TimeField`): o painel dos horários
+ * (`popup`) e cada horário da lista (`option`).
+ */
+export const timeFieldParts = ["popup", "option"] as const;
+export type TimeFieldPart = (typeof timeFieldParts)[number];
+
+/** Os atributos `data-*` estáveis do `time`, em cada horário da lista. */
+export const timeFieldStates = [
+  { part: "option", attr: "data-selected", when: "O horário é o valor do campo." },
+] as const satisfies readonly StateAttribute<FieldPart | TimeFieldPart>[];
+
+/**
+ * Partes próprias do `tags` (chave `TagsField`): cada etiqueta (`chip`), o
+ * painel de sugestões (`popup`), cada sugestão (`option`) e o texto do painel
+ * sem sugestões (`empty`).
+ */
+export const tagsFieldParts = ["chip", "popup", "option", "empty"] as const;
+export type TagsFieldPart = (typeof tagsFieldParts)[number];
+
+/** Os atributos `data-*` estáveis do `tags`: o painel aberto, na moldura. */
+export const tagsFieldStates = [
+  { part: "box", attr: "data-open", when: "O painel de sugestões está aberto." },
+] as const satisfies readonly StateAttribute<FieldPart | TagsFieldPart>[];
+
 /** Partes próprias do `file` (chave `FileField`): a área de soltar e cada arquivo da lista. */
 export const fileFieldParts = ["dropzone", "file"] as const;
 export type FileFieldPart = (typeof fileFieldParts)[number];
@@ -579,6 +604,20 @@ export interface AutocompleteFieldSlotProps extends InputSlotProps {
   /** O `Chip` de cada escolha do `multiple`: `variant`, `color`, `density`, `className`, `classNames`. */
   chip: Pick<ChipProps, "color" | "density" | "className" | "classNames"> & {
     /** O chip das escolhas fecha: `plain` (sem fundo nem fio) não vale nele. */
+    variant?: Exclude<ChipVariant, "plain">;
+  };
+}
+
+/**
+ * As subpeças do `tags`, além das da moldura: o `Chip` de cada etiqueta e o
+ * `ListItem` de cada sugestão.
+ */
+export interface TagsFieldSlotProps extends InputSlotProps {
+  /** O `ListItem` de cada sugestão: `density`, `className`, `classNames`. */
+  listItem: Pick<ListItemProps, "density" | "className" | "classNames">;
+  /** O `Chip` de cada etiqueta: `variant`, `color`, `density`, `className`, `classNames`. */
+  chip: Pick<ChipProps, "color" | "density" | "className" | "classNames"> & {
+    /** O chip da etiqueta fecha: `plain` (sem fundo nem fio) não vale nele. */
     variant?: Exclude<ChipVariant, "plain">;
   };
 }
@@ -1239,6 +1278,94 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
          * `z.iso.date()` do schema o recusa.
          */
         valueFormat?: "date" | "iso";
+      })
+  | (FieldBase<V, TimeFieldPart, InputSlotProps> &
+      FieldBoxStyle &
+      ClearableConfig &
+      DefaultOpenConfig & {
+        /**
+         * Hora do dia, sem data: o valor é o texto `"HH:mm"` em 24 horas
+         * (`"14:30"`), ou `"HH:mm:ss"` com `seconds`, o que a API e o
+         * `z.iso.time()` esperam. A pessoa digita com máscara ou escolhe na
+         * lista de horários; o campo mostra no relógio do `locale` do
+         * `KitProvider` (24 horas em pt-BR, "02:30 PM" em en-US). Texto
+         * digitado que não é um horário aceito vai ao valor como o próprio
+         * texto, e o schema o recusa.
+         */
+        type: "time";
+        /** Primeiro horário aceito (`"08:00"`): antes dele, o digitado mostra erro e a lista não o traz. */
+        min?: string;
+        /** Último horário aceito (`"18:00"`), com as mesmas regras do `min`. */
+        max?: string;
+        /**
+         * De quantos em quantos minutos a lista de horários anda. Vale só para
+         * a lista: a digitação aceita qualquer minuto (o que o app restringe é
+         * regra do schema). `false` tira a lista e o botão que a abre.
+         *
+         * @default 30
+         */
+        step?: number | false;
+        /** Com segundos: o valor vira `"HH:mm:ss"` e a máscara ganha a terceira parte. Padrão `false`. */
+        seconds?: boolean;
+        /**
+         * Relógio de 12 horas (com AM/PM) ou de 24. Sem ele, segue o `locale`
+         * do `KitProvider`. Muda só o que a pessoa vê e digita: o valor é
+         * sempre em 24 horas.
+         */
+        hourCycle?: 12 | 24;
+      })
+  | (FieldBase<V, TagsFieldPart, TagsFieldSlotProps> &
+      FieldBoxStyle &
+      ClearableConfig & {
+        /**
+         * Lista de textos livres (etiquetas, e-mails de convite, palavras-chave):
+         * o valor é `string[]`, e o vazio, `undefined`. Enter, vírgula (os
+         * `separators`) ou sair do campo criam a etiqueta do texto digitado;
+         * Backspace no campo vazio tira a última; colar um texto com vírgulas
+         * ou quebras de linha cria várias de uma vez.
+         */
+        type: "tags";
+        /**
+         * Sugestões: abrem numa lista filtrada pelo texto digitado (sem caixa
+         * nem acento), sem as que já entraram. Escolher uma a acrescenta.
+         */
+        suggestions?: readonly string[];
+        /**
+         * Aceita texto fora das `suggestions`. Com `false`, só as sugestões
+         * entram (o texto igual a uma delas a escolhe). Padrão `true`.
+         */
+        allowCustom?: boolean;
+        /**
+         * Quantas etiquetas cabem. No limite, o campo não cria mais e avisa;
+         * o limite como regra do envio é do schema (`.max()`).
+         */
+        max?: number;
+        /**
+         * Sem etiqueta repetida, comparando sem caixa nem acento ("Café" e
+         * "cafe" são a mesma). Padrão `true`.
+         */
+        unique?: boolean;
+        /**
+         * Os caracteres que fecham a etiqueta ao digitar e que separam o texto
+         * colado, além do Enter e da quebra de linha. Padrão `[","]`; para
+         * e-mails, `[",", ";", " "]`.
+         */
+        separators?: readonly string[];
+        /**
+         * Ajusta o texto antes de virar etiqueta (minúsculas, sem espaços);
+         * roda depois do corte dos espaços das pontas e antes do `validate`.
+         *
+         * @example transform: (tag) => tag.toLowerCase()
+         */
+        transform?: (tag: string) => string;
+        /**
+         * Decide se o texto vira etiqueta: `false` recusa com a mensagem do
+         * kit; um texto recusa com ele como mensagem. A etiqueta recusada fica
+         * no campo, para a pessoa corrigir. Recebe as etiquetas atuais.
+         *
+         * @example validate: (tag) => /^\S+@\S+\.\S+$/.test(tag) || "Digite um e-mail válido."
+         */
+        validate?: (tag: string, tags: readonly string[]) => boolean | string;
       })
   | (FieldBase<V, never, InputSlotProps> &
       FieldBoxStyle & {

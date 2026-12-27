@@ -1,6 +1,7 @@
 import { Button, FormBuilder, FormDialog, toast, type FormDialogProps } from "@geminexus/reactify";
 
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
+import abrirPorFuncao from "../../../examples/form-dialog/abrir-por-funcao.example.tsx?raw";
 import etapas from "../../../examples/form-dialog/etapas.example.tsx?raw";
 import excluirNoRodape from "../../../examples/form-dialog/excluir-no-rodape.example.tsx?raw";
 import novaTarefa from "../../../examples/form-dialog/nova-tarefa.example.tsx?raw";
@@ -69,6 +70,14 @@ export default defineComponentDoc({
   api: ["FormDialog"],
   guide: {
     props: [
+      {
+        title: "Abrir por função",
+        text: "`openFormDialog(opções)` é o `confirm()` dos formulários: abre o diálogo sem `open`, sem `useState` e sem `<FormDialog>` na árvore, e resolve com os valores enviados (ou `undefined` se a pessoa cancelar). Serve ao `onSelect` de uma ação, a um atalho, a qualquer função; as opções são as props do `FormDialog`, e o tipo dos valores sai do `schema`. Com `onSubmit`, a gravação acontece com o diálogo aberto e um `FormSubmitError` mostra o erro do servidor nos campos; sem ele, o diálogo fecha ao validar e você grava depois. O host vem com o `KitProvider` da raiz; como as opções são as da chamada, um formulário que acompanha estado do app ou lê contexto próprio segue no `<FormDialog>`.",
+        example: exampleRef("form-dialog-abrir-por-funcao", {
+          "abrir-por-funcao.tsx": abrirPorFuncao,
+          "tarefa.ts": tarefa,
+        }),
+      },
       {
         title: "Etapas",
         text: "`steps` agrupa as seções (pelo `id`) em etapas. Próximo valida só os campos da etapa; o `onSubmit` roda na última.",

@@ -19,6 +19,7 @@ import {
 // nada de `components/overlay/dialog/`.
 import { ConfirmHost } from "../components/feedback/confirm-dialog/confirm-dialog";
 import { ActionDialogHost } from "../components/actions/action-menu/action-dialog";
+import { FormDialogHost } from "../components/form/open-form-dialog";
 import { TooltipGroup } from "../components/overlay/tooltip/tooltip-group";
 // Sem renderer: `<a href>` comum, que recarrega a página.
 import { anchorLink } from "./anchor-link";
@@ -457,6 +458,8 @@ export function KitProvider({
       {isRoot && <ConfirmHost />}
       {/* Host do `ActionConfig.dialog`: um só, na raiz, como o do confirm(). */}
       {isRoot && <ActionDialogHost />}
+      {/* Host do `openFormDialog()`: um só, na raiz; nada é desenhado até a primeira abertura. */}
+      {isRoot && <FormDialogHost />}
       {/* Regiões vivas do useAnnounce(): únicas, na raiz, antes dos filhos para
           existirem no primeiro anúncio. */}
       {isRoot && <AnnouncerHost />}

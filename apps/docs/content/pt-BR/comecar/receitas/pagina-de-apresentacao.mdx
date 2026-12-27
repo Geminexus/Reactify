@@ -12,7 +12,7 @@ import conteudo from "../../../../examples/receita-apresentacao/conteudo.tsx?raw
 import pagina from "../../../../examples/receita-apresentacao/pagina.example.tsx?raw";
 import painel from "../../../../examples/receita-apresentacao/painel.tsx?raw";
 
-A página que apresenta um sistema de gestão para lojas: abertura, clientes, recursos, números, preços, depoimentos, dúvidas e a chamada final. Role a moldura, troque o tema no botão da barra e veja no celular e no tablet pela barra do exemplo.
+A página que apresenta um sistema de gestão para lojas: abertura, clientes, recursos, números, preços, depoimentos, dúvidas, a chamada final e o rodapé. Role a moldura, troque o tema no botão da barra e veja no celular e no tablet pela barra do exemplo.
 
 <DocExample
   title="Página de apresentação"
@@ -61,9 +61,17 @@ Três `PricingCard` na mesma `Grid`. O preço é um número: sai na moeda e no i
 
 ## 5. A chamada final
 
-`tone="inverse"` inverte a faixa (escura no tema claro, clara no escuro) e troca os papéis de cor só dentro dela: o título e a descrição seguem legíveis sem classe nenhuma.
+O `CallToAction` repete o convite num painel na cor da marca (`color="primary"`): o texto e os botões trocam para o par de contraste dela sem classe nenhuma. As ações são `ActionConfig`, como na barra e no menu: a primeira sai em destaque.
 
 ```tsx file=examples/receita-apresentacao/pagina.example.tsx#chamada
+
+```
+
+## 6. O rodapé
+
+O `Footer` fecha a página: a marca com a frase dela, as colunas de links e a faixa de baixo com os direitos e os links legais. No celular, as colunas ficam duas a duas. O link para outro host abre em nova aba, com o aviso ao leitor de tela.
+
+```tsx file=examples/receita-apresentacao/pagina.example.tsx#rodape
 
 ```
 

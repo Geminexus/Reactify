@@ -119,6 +119,8 @@ export interface FormDialogOwnProps<S extends z.ZodObject> extends Omit<
   defaultOpen?: boolean;
   /** Pedido de abrir ou fechar (gatilho, Cancelar, Esc, envio bem-sucedido). */
   onOpenChange?: (open: boolean) => void;
+  /** Chamado quando a animação de abrir ou de fechar termina (o `onOpenChangeComplete` do `Dialog`). */
+  onOpenChangeComplete?: (open: boolean) => void;
   /**
    * Elemento que abre o diálogo (um `Button`): o `onClick` dele é preservado e
    * o foco volta a ele ao fechar. Sem `open`, `defaultOpen` nem `trigger`, o
@@ -252,6 +254,7 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
     open: givenOpen,
     defaultOpen,
     onOpenChange,
+    onOpenChangeComplete,
     trigger,
     title,
     description,
@@ -376,6 +379,7 @@ export function FormDialog<S extends z.ZodObject>(allProps: FormDialogProps<S>) 
         {...dialogProps}
         open={open}
         onOpenChange={setOpen}
+        onOpenChangeComplete={onOpenChangeComplete}
         // Lido na hora de fechar: só pergunta com alteração pendente.
         confirmOnClose={confirmOnClose && (() => form.formState.isDirty)}
         // Enviando, nada fecha nem pergunta: o X desabilita e o resto pulsa.

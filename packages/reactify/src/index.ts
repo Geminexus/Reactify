@@ -82,6 +82,8 @@ export * from "./components/marketing/feature/feature";
 export * from "./components/marketing/pricing-card/pricing-card";
 export * from "./components/marketing/testimonial/testimonial";
 export * from "./components/marketing/marquee/marquee";
+export * from "./components/marketing/call-to-action/call-to-action";
+export * from "./components/marketing/footer/footer";
 export * from "./components/shell/grid/grid";
 export * from "./components/shell/section/section";
 
@@ -118,6 +120,8 @@ export {
 // Formulário
 export * from "./components/form/form-builder";
 export * from "./components/form/form-dialog";
+// Só a função e o tipo das opções: o host é interno (o `KitProvider` o monta).
+export { openFormDialog, type OpenFormDialogOptions } from "./components/form/open-form-dialog";
 export * from "./components/form/form-submit-error";
 export * from "./components/form/form-sections";
 export * from "./components/form/field-types";
@@ -157,6 +161,16 @@ export {
   type DateFieldConfig,
   type DateFieldProps,
 } from "./components/form/fields/date-field";
+export {
+  TimeField,
+  type TimeFieldConfig,
+  type TimeFieldProps,
+} from "./components/form/fields/time-field";
+export {
+  TagsField,
+  type TagsFieldConfig,
+  type TagsFieldProps,
+} from "./components/form/fields/tags-field";
 export {
   SelectField,
   type SelectFieldConfig,

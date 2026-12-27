@@ -2,9 +2,10 @@ import {
   Accordion,
   AppBar,
   Button,
+  CallToAction,
   Chip,
-  Container,
   Feature,
+  Footer,
   Grid,
   Hero,
   Marquee,
@@ -17,7 +18,16 @@ import {
 } from "@geminexus/reactify";
 import { ArrowRightIcon, StoreIcon } from "lucide-react";
 
-import { brands, features, navigation, numbers, plans, questions, testimonials } from "./conteudo";
+import {
+  brands,
+  features,
+  footerColumns,
+  navigation,
+  numbers,
+  plans,
+  questions,
+  testimonials,
+} from "./conteudo";
 import { SalesPanel } from "./painel";
 
 function Brand() {
@@ -190,26 +200,32 @@ export default function LandingPage() {
         </Section>
 
         {/* #region chamada */}
-        <Section
-          tone="inverse"
-          align="center"
+        <CallToAction
+          color="primary"
           title="Pronto para fechar o mês mais cedo?"
           description="Crie a conta em dois minutos e importe o catálogo hoje."
-          actions={
-            <Button variant="flat" color="primary" size="lg" href="#precos">
-              Começar grátis
-            </Button>
-          }
+          actions={[
+            { label: "Começar grátis", href: "#precos" },
+            { label: "Falar com vendas", href: "#duvidas" },
+          ]}
+          note="14 dias grátis. Sem cartão de crédito."
         />
         {/* #endregion */}
       </main>
 
-      <footer className="border-t border-border">
-        <Container className="flex flex-wrap items-center justify-between gap-4 py-8 text-meta text-muted-foreground">
-          <Brand />
-          <span>© 2026 Balcão Sistemas. Todos os direitos reservados.</span>
-        </Container>
-      </footer>
+      {/* #region rodape */}
+      <Footer
+        brand={<Brand />}
+        brandHref="#inicio"
+        description="Pedidos, estoque e faturas da sua loja num só lugar."
+        columns={footerColumns}
+        copyright="© 2026 Balcão Sistemas. Todos os direitos reservados."
+        legal={[
+          { label: "Termos", href: "#termos" },
+          { label: "Privacidade", href: "#privacidade" },
+        ]}
+      />
+      {/* #endregion */}
     </div>
   );
 }
