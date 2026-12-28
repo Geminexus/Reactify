@@ -122,7 +122,7 @@ export default defineComponentDoc({
       },
       {
         title: "Slide no centro",
-        text: '`align="center"` para o slide no meio; com `slidesPerView` em fração, os vizinhos espiam dos dois lados. `classNames.slide` aceita função do estado: aqui, o slide fora da vista fica um pouco menor.',
+        text: '`align="center"` para o slide no meio; com `slidesPerView` em fração, os vizinhos espiam dos dois lados, e o primeiro e o último slide também param no meio (sobra espaço na ponta). `classNames.slide` aceita função do estado: aqui, o slide fora da vista fica um pouco menor.',
         example: exampleRef(
           "carousel-vitrine",
           { "vitrine.tsx": vitrine, "slides.ts": slidesFonte },
