@@ -115,18 +115,15 @@ function resolveLinkProps(options: LinkRendererOptions): (href: string) => Recor
  * Chame uma vez, fora do componente: a função devolvida é estável.
  *
  * @example
- * // React Router
- * import { Link } from "react-router";
+ * // React Router: o `Link` do pacote do router.
  * const linkRenderer = createLinkRenderer(Link);
  *
  * @example
- * // Next.js
- * import Link from "next/link";
+ * // Next.js: o `Link` padrão do Next.
  * const linkRenderer = createLinkRenderer(Link, { router: "next" });
  *
  * @example
- * // TanStack Router
- * import { Link } from "@tanstack/react-router";
+ * // TanStack Router: o `Link` do pacote do router.
  * const linkRenderer = createLinkRenderer(Link, { router: "tanstack" });
  */
 export function createLinkRenderer(
