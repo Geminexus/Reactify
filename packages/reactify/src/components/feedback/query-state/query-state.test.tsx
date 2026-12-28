@@ -828,3 +828,55 @@ describe("QueryState vazio inline", () => {
     );
   });
 });
+
+describe("QueryState vazio filtrado e recarga esmaecida", () => {
+  const list = (data: string[]) => <ul aria-label="Contatos">{data.map((name) => name)}</ul>;
+
+  it("com filtered, o vazio é o da busca e Limpar filtros chama o onClearFilters", async () => {
+    const onClearFilters = vi.fn();
+    render(
+      <QueryState
+        query={{ status: "success", data: [] as string[] }}
+        empty={empty}
+        filtered
+        onClearFilters={onClearFilters}
+      >
+        {list}
+      </QueryState>,
+    );
+    expect(screen.getByText("Nada encontrado com esses filtros")).toBeInTheDocument();
+    expect(screen.queryByText("Nenhum contato ainda")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Limpar filtros" }));
+    expect(onClearFilters).toHaveBeenCalledTimes(1);
+  });
+
+  it("sem filtered, o emptyFiltered não entra e o vazio é o da coleção", () => {
+    render(
+      <QueryState
+        query={{ status: "success", data: [] as string[] }}
+        empty={empty}
+        emptyFiltered={{ title: "Nenhum contato com esse nome" }}
+        onClearFilters={() => {}}
+      >
+        {list}
+      </QueryState>,
+    );
+    expect(screen.getByText("Nenhum contato ainda")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Limpar filtros" })).not.toBeInTheDocument();
+  });
+
+  it("refreshing fade mantém o conteúdo, sem a marca, e marca a região como ocupada", () => {
+    render(
+      <QueryState
+        query={{ status: "success", data: ["Ana Ribeiro"], isFetching: true }}
+        refreshing="fade"
+      >
+        {list}
+      </QueryState>,
+    );
+    const root = screen.getByRole("list", { name: "Contatos" }).closest("[data-slot=query-state]");
+    expect(root).toHaveAttribute("data-refreshing", "fade");
+    expect(root).toHaveAttribute("aria-busy", "true");
+    expect(screen.queryByText("Atualizando")).not.toBeInTheDocument();
+  });
+});

@@ -9,6 +9,8 @@ import { FileTextIcon, PlusIcon } from "lucide-react";
 
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
 import atualizando from "../../../examples/query-state/atualizando.example.tsx?raw";
+import atualizandoEsmaecido from "../../../examples/query-state/atualizando-esmaecido.example.tsx?raw";
+import buscaSemResultado from "../../../examples/query-state/busca-sem-resultado.example.tsx?raw";
 import erro from "../../../examples/query-state/erro.example.tsx?raw";
 import erroPorTipo from "../../../examples/query-state/erro-por-tipo.example.tsx?raw";
 import erroPorSlot from "../../../examples/query-state/erro-por-slot.example.tsx?raw";
@@ -137,6 +139,15 @@ export default defineComponentDoc({
         example: exampleRef("query-state-vazio", { "vazio.tsx": vazio, "faturas.ts": faturas }),
       },
       {
+        title: "Busca sem resultado",
+        text: "Vazio porque a busca ou o filtro não achou nada é outro caso: a saída é limpar, não criar. Com `filtered`, o vazio passa a ser o `emptyFiltered` (sem ele, o texto do idioma), e o `onClearFilters` põe o Limpar filtros. Apague a busca para ver o vazio da coleção.",
+        example: exampleRef("query-state-busca-sem-resultado", {
+          "busca-sem-resultado.tsx": buscaSemResultado,
+          "faturas.ts": faturas,
+          "lista-de-faturas.tsx": listaDeFaturas,
+        }),
+      },
+      {
         title: "Esqueleto",
         text: 'Na primeira busca (`status: "pending"`), o `skeleton` toma o lugar do conteúdo: o objeto de um preset do **Skeleton** (`{ preset: "list" }`) ou um nó. Sem ele, um bloco genérico; com `null`, nada.',
         example: exampleRef("query-state-esqueleto", {
@@ -187,6 +198,15 @@ export default defineComponentDoc({
           "lista-de-faturas.tsx": listaDeFaturas,
         }),
       },
+      {
+        title: "Atualizando com o conteúdo esmaecido",
+        text: '`refreshing="fade"` troca a marca pelo conteúdo esmaecido até a resposta chegar: serve ao filtro e à busca, que trocam a lista inteira (com o `placeholderData` do TanStack Query, a lista de antes fica no lugar). `"none"` não mostra nada. Troque o vencimento.',
+        example: exampleRef("query-state-atualizando-esmaecido", {
+          "atualizando-esmaecido.tsx": atualizandoEsmaecido,
+          "faturas.ts": faturas,
+          "lista-de-faturas.tsx": listaDeFaturas,
+        }),
+      },
     ],
     slots: [
       {
@@ -219,10 +239,10 @@ export default defineComponentDoc({
     notes: [
       "O esqueleto fica numa região que anuncia “Carregando”.",
       'O erro e o sem acesso são anunciados na hora (`role="alert"`).',
-      "A marca “Atualizando” é anunciada por uma região que já existe antes da nova busca, e por isso o leitor de tela a lê.",
+      'A marca “Atualizando” é anunciada por uma região que já existe antes da nova busca, e por isso o leitor de tela a lê. O anúncio sai também com `refreshing="fade"` e `"none"`, e o conteúdo fica com `aria-busy` durante a busca.',
     ],
   },
   related: ["Skeleton", "Alert"],
   whenToUse:
-    "Use em toda lista ou página que lê dados do servidor: a tela não repete a mesma árvore de `if` para carregando, vazio e erro.\n\n- Numa ação que a pessoa dispara (salvar, excluir), use o `loading` do **Button** e o `toast()`.\n- A `List` e a `DataTable` já leem a busca pela `query` delas.",
+    "Use em toda lista ou página que lê dados do servidor: a tela não repete a mesma árvore de `if` para carregando, vazio e erro.\n\n- Numa ação que a pessoa dispara (salvar, excluir), use o `loading` do **Button** e o `toast()`.\n- A `List` e a `DataTable` já leem a busca pela `query` delas; a `DataTable` já troca o vazio pelo de filtro sozinha.",
 });

@@ -219,6 +219,8 @@ const valueKeys: ValueKeys = {
   Progress: { type: false, size: false, color: false },
   QueryState: {
     empty: false,
+    emptyFiltered: false,
+    refreshing: false,
     error: false,
     errorMessage: false,
     frame: false,

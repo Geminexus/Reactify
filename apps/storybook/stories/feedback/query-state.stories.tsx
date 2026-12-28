@@ -233,6 +233,30 @@ export const AtualizandoSemEmpurrar = meta.story({
   },
 });
 
+export const VazioFiltrado = meta.story({
+  name: "Vazio filtrado",
+  args: { query: query({ data: [] }), filtered: true, onClearFilters: fn() },
+  parameters: {
+    docs: {
+      description: {
+        story: "Com `filtered`, o vazio é o de busca sem resultado, com Limpar filtros.",
+      },
+    },
+  },
+});
+
+export const AtualizandoEsmaecido = meta.story({
+  name: "Atualizando esmaecido",
+  args: { query: query({ isFetching: true }), refreshing: "fade" },
+  parameters: {
+    docs: {
+      description: {
+        story: '`refreshing="fade"`: o conteúdo esmaece durante a nova busca, sem a marca.',
+      },
+    },
+  },
+});
+
 export const Carregando = meta.story({
   args: { query: query({ status: "pending", data: undefined }) },
   render: (args) => <QueryState {...args} skeleton={orderSkeleton} />,

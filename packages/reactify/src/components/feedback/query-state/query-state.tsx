@@ -101,12 +101,12 @@ export type SkeletonPreset = DistributiveOmit<
 /**
  * Conteúdo de cada estado, por slot. `loading` troca o esqueleto (o
  * `renderDefault` dele é o esqueleto já resolvido de `skeleton`); `empty`, o
- * vazio; `error`, o erro sem dado em tela (com dado, o aviso e o conteúdo
- * ficam), com o tipo da falha em `kind`; `forbidden`, o 403 (vence o `error`).
+ * vazio (com `filtered`, a `config` já é a do vazio de busca); `error`, o erro
+ * sem dado em tela (com dado, o aviso e o conteúdo ficam), com o tipo da falha em `kind`; `forbidden`, o 403 (vence o `error`).
  */
 export type QueryStateSlots = Slots<{
   loading: Record<string, never>;
-  empty: { config: EmptyConfig };
+  empty: { config: EmptyConfig; filtered: boolean };
   error: { error: unknown; detail?: string; refetch?: () => unknown; kind: ErrorKind };
   forbidden: { error: unknown };
 }>;
@@ -129,6 +129,31 @@ export interface QueryStateProps<T>
   isEmpty?: (data: T) => boolean;
   /** O que o vazio mostra. Padrão: o `emptyTitle` das mensagens. */
   empty?: EmptyConfig | undefined;
+  /**
+   * Há busca ou filtro em vigor: o vazio passa a dizer que nada foi encontrado
+   * (o `emptyFiltered`), e não que a coleção está vazia (o `empty`). Padrão:
+   * `false`.
+   */
+  filtered?: boolean;
+  /**
+   * O que o vazio mostra com `filtered`. Padrão: o `filteredEmptyTitle` e o
+   * `filteredEmptyDescription` das mensagens.
+   */
+  emptyFiltered?: EmptyConfig | undefined;
+  /**
+   * Limpa a busca e os filtros do app. Com ela, o vazio de `filtered` oferece
+   * "Limpar filtros" (no lugar da ação do `emptyFiltered`, como na
+   * `DataTable`).
+   */
+  onClearFilters?: () => void;
+  /**
+   * Como a nova busca aparece com o dado em tela (`isFetching`): `mark`, a
+   * marca "Atualizando" no canto; `fade`, o conteúdo esmaece até a resposta
+   * chegar, sem marca (filtro e busca que trocam a lista inteira); `none`,
+   * nada (o app mostra por conta própria). O anúncio ao leitor de tela sai
+   * nos três. Padrão: `"mark"`.
+   */
+  refreshing?: "mark" | "fade" | "none";
   /**
    * O que o erro mostra, por cima do padrão do tipo da falha (título, dica,
    * ícone e ação por `ErrorKind`). Objeto vale para todo erro; função decide
@@ -199,6 +224,17 @@ export const queryStateStates = [
     part: "root",
     attr: "data-fetching",
     when: "Nova busca em andamento com o conteúdo em tela (`isFetching`).",
+  },
+  {
+    part: "root",
+    attr: "data-refreshing",
+    values: ["mark", "fade", "none"],
+    when: "Como a nova busca aparece (`refreshing`), no envoltório do conteúdo, junto do `data-fetching`.",
+  },
+  {
+    part: "root",
+    attr: "data-filtered",
+    when: "O vazio é o de busca ou filtro sem resultado (`filtered`), na raiz do vazio.",
   },
   {
     part: "root",
@@ -358,6 +394,22 @@ function isPresetElement(
   );
 }
 
+// O vazio de busca ou filtro: o da tela ou o do kit; com `onClearFilters`,
+// sempre oferece "Limpar filtros", como a `DataTable`.
+function filteredEmptyConfig(
+  config: EmptyConfig | undefined,
+  messages: KitMessages,
+  icon: ReactNode,
+  clear: (() => void) | undefined,
+): EmptyConfig {
+  const base = config ?? {
+    title: messages.filteredEmptyTitle,
+    description: messages.filteredEmptyDescription,
+  };
+  if (clear === undefined) return base;
+  return { ...base, action: { label: messages.clearFilters, icon, onSelect: clear } };
+}
+
 function defaultIsEmpty(data: unknown): boolean {
   return data === null || data === undefined || (Array.isArray(data) && data.length === 0);
 }
@@ -407,7 +459,9 @@ function withSlotRoot(
  * `icons`; "Tentar de novo" (com `refetch`) só onde buscar de novo pode
  * mudar a resposta. Com dado em tela e nova busca em andamento, o conteúdo
  * fica e aparece a marca "Atualizando" (anunciada por uma região que já
- * existe antes).
+ * existe antes); `refreshing="fade"` troca a marca pelo conteúdo esmaecido.
+ * Com `filtered`, o vazio é o de busca sem resultado (`emptyFiltered`), com
+ * "Limpar filtros" quando há `onClearFilters`.
  *
  * @example
  * <QueryState query={ordersQuery}>{(orders) => <OrderList orders={orders} />}</QueryState>
@@ -446,6 +500,10 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
     query,
     isEmpty = defaultIsEmpty,
     empty,
+    filtered = false,
+    emptyFiltered,
+    onClearFilters,
+    refreshing = "mark",
     error: errorConfig,
     errorMessage,
     frame,
@@ -610,16 +668,21 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
 
   const value = data as T;
   if (isEmpty(value)) {
-    const config = empty ?? { title: messages.emptyTitle };
+    const config = filtered
+      ? filteredEmptyConfig(emptyFiltered, messages, icons.clearFilters, onClearFilters)
+      : (empty ?? { title: messages.emptyTitle });
     return bySlot(
       slots?.empty,
       "empty",
-      renderSlot(slots?.empty, { config }, () => (
+      renderSlot(slots?.empty, { config, filtered }, () => (
         <EmptyStateView
           {...root("empty", slots?.empty)}
+          data-filtered={filtered ? "" : undefined}
           {...stateProps}
           {...config}
           rootSlot="query-state"
+          // Limpar a busca é saída, não criação: o mesmo peso da ação do erro.
+          actionLook={filtered && onClearFilters ? errorActionLook : undefined}
           classNames={{
             icon: classNames?.icon,
             title: classNames?.title,
@@ -637,10 +700,20 @@ export function QueryState<T>(allProps: QueryStateProps<T>) {
     <div
       {...root("success")}
       data-fetching={isFetching || undefined}
+      data-refreshing={refreshing}
       data-placeholder={query.isPlaceholderData || undefined}
-      className={cn("motion-fade-in relative flex flex-col gap-2", className, classNames?.content)}
+      aria-busy={isFetching || undefined}
+      className={cn(
+        "motion-fade-in relative flex flex-col gap-2",
+        // O dado de antes esmaece e volta com a resposta; a altura não muda.
+        refreshing === "fade" &&
+          "transition-opacity duration-(--duration-base) ease-enter motion-reduce:transition-none",
+        refreshing === "fade" && isFetching && "opacity-50",
+        className,
+        classNames?.content,
+      )}
     >
-      {isFetching && (
+      {isFetching && refreshing === "mark" && (
         <RefreshingMark label={messages.refreshing} className={classNames?.refreshing} />
       )}
       {children(value)}
