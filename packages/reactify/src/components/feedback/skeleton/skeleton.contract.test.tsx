@@ -35,5 +35,7 @@ describePieceContract({
     ),
     () => <Skeleton preset="table" rows={1} columns={3} />,
     () => <Skeleton preset="avatar" />,
+    () => <Skeleton preset="metric" delta sparkline />,
+    () => <Skeleton preset="form" fields={2} columns={2} />,
   ],
 });

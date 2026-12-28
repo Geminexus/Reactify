@@ -4,12 +4,14 @@ import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
 import blocoSimples from "../../../examples/skeleton/bloco-simples.example.tsx?raw";
 import entregas from "../../../examples/skeleton/entregas.ts?raw";
 import entregasDoDia from "../../../examples/skeleton/entregas-do-dia.example.tsx?raw";
+import formulario from "../../../examples/skeleton/formulario.example.tsx?raw";
+import metricas from "../../../examples/skeleton/metricas.example.tsx?raw";
 import envoltorio from "../../../examples/skeleton/envoltorio.example.tsx?raw";
 import presets from "../../../examples/skeleton/presets.example.tsx?raw";
 import tabela from "../../../examples/skeleton/tabela.example.tsx?raw";
 import variosBlocos from "../../../examples/skeleton/varios-blocos.example.tsx?raw";
 
-type Preset = "list" | "card" | "text" | "table" | "avatar";
+type Preset = "list" | "card" | "text" | "table" | "avatar" | "metric" | "form";
 
 // O Uso desenha o preset escolhido numa largura de conteúdo; só `list` e
 // `card` levam o avatar.
@@ -30,7 +32,7 @@ export default defineComponentDoc({
   slug: "skeleton",
   category: "feedback",
   summary:
-    "O lugar do conteúdo enquanto ele carrega, com a forma dele: texto, lista, cartão, tabela ou avatar.",
+    "O lugar do conteúdo enquanto ele carrega, com a forma dele: texto, lista, cartão, tabela, avatar, métrica ou formulário.",
   thumbnail: (
     <div className="w-80">
       <Skeleton preset="card" avatar lines={2} />
@@ -43,7 +45,7 @@ export default defineComponentDoc({
       {
         prop: "preset",
         kind: "segment",
-        options: ["list", "card", "text", "table", "avatar"],
+        options: ["list", "card", "text", "table", "avatar", "metric", "form"],
         initial: "list",
       },
       { prop: "avatar", kind: "switch", label: "avatar (list e card)" },
@@ -70,6 +72,16 @@ export default defineComponentDoc({
         title: "Tabela com as colunas reais",
         text: 'Em `columns`, a descrição das colunas da tabela (cabeçalho e largura) dá ao esqueleto a forma dela; `align: "end"` encosta o traço à direita e `height` dá a altura de um controle. Abaixo do `cardBelow` (padrão `md`, 768px de contêiner), vira cartões, como a `DataTable`; a `density` aceita valor por breakpoint.',
         example: exampleRef("skeleton-tabela", { "tabela.tsx": tabela }, "wide"),
+      },
+      {
+        title: "Métrica",
+        text: "`metric` tem a caixa da **Metric**: o rótulo e o valor nas mesmas linhas de texto. `delta` e `sparkline` guardam o lugar do selo e do gráfico que a métrica real mostra; `size` e `layout` são os dela. Use quando o rótulo também vem da busca; com o rótulo já conhecido, o `loading` da própria `Metric` basta.",
+        example: exampleRef("skeleton-metricas", { "metricas.tsx": metricas }, "wide"),
+      },
+      {
+        title: "Formulário",
+        text: "`form` desenha `fields` pares de rótulo e campo e a linha de ações (`actions` botões; `0` tira). O campo tem a altura do campo real na densidade em vigor. `columns` põe os campos lado a lado a partir de `md` (768px da tela ou, dentro de uma `Drawer` ou de um painel do `SplitLayout`, do contêiner); abaixo disso, um por linha, como o `FormBuilder`.",
+        example: exampleRef("skeleton-formulario", { "formulario.tsx": formulario }, "wide"),
       },
       {
         title: "Envoltório",
@@ -106,5 +118,5 @@ export default defineComponentDoc({
   },
   related: ["QueryState", "Progress"],
   whenToUse:
-    "Use quando se conhece a forma do conteúdo que vem: o esqueleto copia essa forma, e a tela não salta quando ele chega.\n\n- Para a ação em andamento de um botão, use o `loading` do **Button**.\n- Para uma tarefa longa com porcentagem, use o **Progress**.\n- Para uma busca com vazio e erro, o **QueryState** já desenha o esqueleto.",
+    "Use quando se conhece a forma do conteúdo que vem: o esqueleto copia essa forma, e a tela não salta quando ele chega.\n\n- Para a ação em andamento de um botão, use o `loading` do **Button**.\n- Para uma tarefa longa com porcentagem, use o **Progress**.\n- Para uma busca com vazio e erro, o **QueryState** já desenha o esqueleto.\n- O `FormBuilder` com `loadDefaults` e a `Metric` com `loading` já trazem o próprio esqueleto; os presets `form` e `metric` servem à tela que ainda não montou a peça.",
 });

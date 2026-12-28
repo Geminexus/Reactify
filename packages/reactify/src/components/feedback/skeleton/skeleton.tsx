@@ -5,6 +5,7 @@ import type { KitBreakpoint, Responsive } from "../../../lib/breakpoints";
 import { SUBTREE_DENSITY, useDensityClass } from "../../../lib/use-density-class";
 import { listRowDensityTables } from "../../../lib/density-tables";
 import { useResponsiveClasses } from "../../../lib/responsive-classes";
+import { useResponsiveScope } from "../../../lib/responsive-scope";
 import { cardBelowAttribute } from "../../data/data-table/card-below";
 import { hasContent, type ClassNames, type StateAttribute } from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
@@ -71,7 +72,7 @@ export const skeletonStates = [
   {
     part: "root",
     attr: "data-preset",
-    values: ["text", "table", "list", "card", "avatar"],
+    values: ["text", "table", "list", "card", "avatar", "metric", "form"],
     when: "O preset em vigor (`preset`); o bloco simples não o tem.",
   },
   {
@@ -181,6 +182,40 @@ export type SkeletonProps =
   | (PresetBase & {
       /** Avatar: o círculo de 40px. */
       preset: "avatar";
+    })
+  | (PresetBase & {
+      /**
+       * Métrica: o rótulo e o valor, na caixa da `Metric` real (as mesmas
+       * linhas de texto), para o número chegar sem deslocar a grade. Liga a
+       * variação e o gráfico que a métrica real mostra.
+       */
+      preset: "metric";
+      /** Guarda o lugar do selo de variação (`delta` da `Metric`). Padrão: `false`. */
+      delta?: boolean;
+      /** Guarda o lugar do gráfico de tendência (`sparkline` da `Metric`). Padrão: `false`. */
+      sparkline?: boolean;
+      /** O tamanho do valor, o mesmo `size` da `Metric`. Padrão: `"md"`. */
+      size?: "md" | "lg";
+      /** A ordem visual, o mesmo `layout` da `Metric`. Padrão: `"label-first"`. */
+      layout?: "label-first" | "value-first";
+    })
+  | (PresetBase & {
+      /**
+       * Formulário: `fields` pares de rótulo e campo, na grade do
+       * `FormBuilder`, e a linha de ações no fim. O campo tem a altura do campo
+       * real na densidade da subárvore.
+       */
+      preset: "form";
+      /** Quantidade de campos. Padrão: 3. */
+      fields?: number;
+      /**
+       * Campos por linha a partir de `md` (768px da tela ou, num escopo de
+       * contêiner como a `Drawer`, dele); abaixo, um por linha, como a grade do
+       * `FormBuilder`. Padrão: 1.
+       */
+      columns?: 1 | 2 | 3 | 4;
+      /** Botões na linha de ações, à direita; `0` tira a linha. Padrão: 1. */
+      actions?: number;
     });
 
 /**
@@ -380,6 +415,57 @@ export function Skeleton(allProps: SkeletonProps) {
         </LoadingRegion>
       );
     }
+    case "metric": {
+      const {
+        preset: _preset,
+        delta = false,
+        sparkline = false,
+        size = "md",
+        layout = "label-first",
+        classNames: _cn,
+        loading: _loading,
+        children: _children,
+        ...regionProps
+      } = props;
+      return (
+        <LoadingRegion
+          data-slot="skeleton"
+          data-preset={props.preset}
+          {...regionProps}
+          className={className}
+        >
+          <MetricShape
+            delta={delta}
+            sparkline={sparkline}
+            size={size}
+            layout={layout}
+            block={block}
+          />
+        </LoadingRegion>
+      );
+    }
+    case "form": {
+      const {
+        preset: _preset,
+        fields = 3,
+        columns = 1,
+        actions = 1,
+        classNames: _cn,
+        loading: _loading,
+        children: _children,
+        ...regionProps
+      } = props;
+      return (
+        <LoadingRegion
+          data-slot="skeleton"
+          data-preset={props.preset}
+          {...regionProps}
+          className={className}
+        >
+          <FormShape fields={fields} columns={columns} actions={actions} block={block} />
+        </LoadingRegion>
+      );
+    }
   }
 }
 
@@ -564,4 +650,101 @@ function barWidth(column: SkeletonColumn, row: number): string {
   const width = column.width ?? "100%";
   if (column.align === "end") return width;
   return `calc(${width} * ${lineFactors[row % lineFactors.length]})`;
+}
+
+// A caixa da `Metric`: rótulo (`text-meta`), valor (`text-heading` ou
+// `text-display`), selo de variação e gráfico, com os mesmos vãos. Cada traço
+// fica na caixa da linha de texto real (`h-lh` na família do texto).
+function MetricShape({
+  delta,
+  sparkline,
+  size,
+  layout,
+  block,
+}: {
+  delta: boolean;
+  sparkline: boolean;
+  size: "md" | "lg";
+  layout: "label-first" | "value-first";
+  block?: string;
+}) {
+  return (
+    <div className={cn("flex gap-1", layout === "value-first" ? "flex-col-reverse" : "flex-col")}>
+      <div className="flex h-lh items-center text-meta">
+        <Block className={cn("h-3 w-24 max-w-full", block)} />
+      </div>
+      <div className="flex flex-col gap-1">
+        <div
+          className={cn("flex h-lh items-center", size === "lg" ? "text-display" : "text-heading")}
+        >
+          <Block className={cn("h-[0.8lh] w-28 max-w-full", block)} />
+        </div>
+        {/* O selo real tem 1px de respiro em cima e embaixo da linha. */}
+        {delta && (
+          <div className="flex h-lh items-center py-px text-meta box-content">
+            <Block className={cn("h-full w-16 rounded-full", block)} />
+          </div>
+        )}
+        {/* A altura do gráfico é fixa em px na `Metric`: não segue o tamanho da interface. */}
+        {sparkline && (
+          <Block className={cn("mt-1 w-full", block)} style={{ height: size === "lg" ? 44 : 32 }} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+// Campos por linha a partir de `md`, como o `colSpan` do `FormBuilder`: da
+// tela ou, num escopo de contêiner (`Drawer`, painel do `SplitLayout`), dele.
+const formColumnClasses = {
+  screen: { 1: "", 2: "md:grid-cols-2", 3: "md:grid-cols-3", 4: "md:grid-cols-4" },
+  container: {
+    1: "",
+    2: "@kit-md:grid-cols-2",
+    3: "@kit-md:grid-cols-3",
+    4: "@kit-md:grid-cols-4",
+  },
+} as const;
+
+// Larguras do rótulo que se alternam: lê como rótulos diferentes, não como grade.
+const labelWidths = ["w-24", "w-32", "w-20", "w-28"];
+
+// A caixa do `FormBuilder`: `gap-6` entre os campos e as ações, `gap-x-4` na
+// grade, o vão de 20px entre as linhas de campos e o de 8px entre o rótulo e
+// o campo.
+function FormShape({
+  fields,
+  columns,
+  actions,
+  block,
+}: {
+  fields: number;
+  columns: 1 | 2 | 3 | 4;
+  actions: number;
+  block?: string;
+}) {
+  const scope = useResponsiveScope();
+  return (
+    <div className="flex flex-col gap-6">
+      {fields > 0 && (
+        <div className={cn("grid grid-cols-1 gap-x-4 gap-y-5", formColumnClasses[scope][columns])}>
+          {Array.from({ length: fields }, (_, index) => (
+            <div key={index} className="flex min-w-0 flex-col gap-2">
+              <div className="flex h-lh items-center text-ui">
+                <Block className={cn("h-3.5 max-w-full", labelWidths[index % 4], block)} />
+              </div>
+              <Block className={cn("h-(--density-field-height) w-full", block)} />
+            </div>
+          ))}
+        </div>
+      )}
+      {actions > 0 && (
+        <div className="flex flex-wrap justify-end gap-2">
+          {Array.from({ length: actions }, (_, index) => (
+            <Block key={index} className={cn("h-(--density-control-height) w-24", block)} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
