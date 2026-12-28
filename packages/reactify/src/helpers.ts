@@ -98,6 +98,8 @@ export { findActiveNavId } from "./components/shell/nav/nav";
 export { isExternalHref, matchActivePath } from "./lib/active-path";
 export { useCurrentPath } from "./lib/current-path";
 export type { PathCandidate } from "./lib/active-path";
+export { createLinkRenderer, splitHref } from "./lib/link-renderer";
+export type { HrefParts, LinkRendererOptions, LinkRouter } from "./lib/link-renderer";
 export { errorStatus, errorDetail, errorKind } from "./lib/error-detail";
 export type { ErrorKind } from "./lib/error-detail";
 export { useControllableState } from "./lib/use-controllable-state";

@@ -1,8 +1,8 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import type { ReactElement, ReactNode } from "react";
+import type { ReactElement } from "react";
 import { Link, Outlet, useLocation } from "react-router";
 
-import { isExternalHref, KitProvider, type LinkRenderProps } from "@geminexus/reactify";
+import { createLinkRenderer, KitProvider } from "@geminexus/reactify";
 
 import { queryClient } from "../core/query/query-client";
 import { blankKit } from "../kit";
@@ -10,20 +10,7 @@ import { CodeSystemProvider } from "../modules/music";
 
 // O link das peças do kit: endereço interno vai pelo `Link` do React Router,
 // externo fica no `<a>`. Função estável, fora do componente.
-function linkRenderer(href: string, children: ReactNode, props: LinkRenderProps): ReactElement {
-  if (isExternalHref(href)) {
-    return (
-      <a {...props} href={href}>
-        {children}
-      </a>
-    );
-  }
-  return (
-    <Link {...props} to={href}>
-      {children}
-    </Link>
-  );
-}
+const linkRenderer = createLinkRenderer(Link);
 
 const toaster = { duration: 3000, actionDuration: 5000 };
 

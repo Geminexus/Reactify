@@ -1,5 +1,6 @@
 import { MDXProvider } from "@mdx-js/react";
-import { KitProvider, type LinkRenderer } from "@geminexus/reactify/lib/kit-provider";
+import { createLinkRenderer } from "@geminexus/reactify/helpers";
+import { KitProvider } from "@geminexus/reactify/lib/kit-provider";
 import { KitScript } from "@geminexus/reactify/lib/theme";
 import { useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
 import {
@@ -34,11 +35,7 @@ export const links: Route.LinksFunction = () => [
 
 // Estável, fora do componente: o kit desenha os links (menu, botões com
 // `href`) pelo `Link` do router, que soma o `basename`.
-const linkRenderer: LinkRenderer = (href, children, props) => (
-  <Link to={href} {...props}>
-    {children}
-  </Link>
-);
+const linkRenderer = createLinkRenderer(Link);
 
 export function Layout({ children }: { children: ReactNode }) {
   const { pathname, search } = useLocation();
