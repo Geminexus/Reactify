@@ -249,6 +249,9 @@ export const AtualizandoEsmaecido = meta.story({
   name: "Atualizando esmaecido",
   args: { query: query({ isFetching: true }), refreshing: "fade" },
   parameters: {
+    // O esmaecido é passageiro e marcado com `aria-busy`: o contraste cheio
+    // volta com a resposta. A story congela esse meio do caminho.
+    a11y: { config: { rules: [{ id: "color-contrast", enabled: false }] } },
     docs: {
       description: {
         story: '`refreshing="fade"`: o conteúdo esmaece durante a nova busca, sem a marca.',
