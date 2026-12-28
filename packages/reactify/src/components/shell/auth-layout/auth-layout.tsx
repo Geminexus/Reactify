@@ -146,6 +146,157 @@ const sizeClasses: Record<AuthLayoutSize, string> = {
   lg: "max-w-lg",
 };
 
+// O desenho de fundo da tela: o conteúdo do app (`background`) ou um dos
+// padrões do kit (`backdrop`).
+function AuthBackdrop({
+  background,
+  backdrop,
+  className,
+}: {
+  background: ReactNode;
+  backdrop: NonNullable<AuthLayoutProps["backdrop"]>;
+  className: string | undefined;
+}) {
+  if (hasContent(background)) {
+    return (
+      <div
+        aria-hidden
+        data-slot="auth-layout-backdrop"
+        className={cn(
+          "pointer-events-none absolute inset-0 -z-10 overflow-clip *:size-full *:object-cover",
+          className,
+        )}
+      >
+        {background}
+      </div>
+    );
+  }
+  if (backdrop === "none") return null;
+  return (
+    <div
+      aria-hidden
+      data-slot="auth-layout-backdrop"
+      className={cn(
+        "pointer-events-none absolute inset-0 -z-10",
+        backdropClasses[backdrop],
+        className,
+      )}
+    />
+  );
+}
+
+interface AuthPanelProps extends Pick<
+  AuthLayoutProps,
+  "title" | "description" | "children" | "brand" | "brandHref" | "footer" | "classNames"
+> {
+  size: AuthLayoutSize;
+  variant: "card" | "plain";
+  centered: boolean;
+  headingLevel: 1 | 2 | 3;
+  titleId: string;
+}
+
+// A coluna do formulário: marca, título, descrição, conteúdo e a linha de troca.
+function AuthPanel({
+  title,
+  description,
+  children,
+  brand,
+  brandHref,
+  footer,
+  size,
+  variant,
+  centered,
+  headingLevel,
+  titleId,
+  classNames,
+}: AuthPanelProps) {
+  const { linkRenderer: renderLink } = useKit();
+  const Heading = `h${headingLevel}` as const;
+  const brandClass = cn(
+    "flex w-fit max-w-full items-center gap-2 text-title font-semibold text-foreground",
+    centered && "mx-auto",
+    classNames?.brand,
+  );
+  return (
+    <>
+      {/* As margens automáticas centram o painel na altura que sobra e, com
+        formulário longo, deixam a tela rolar desde o topo, sem cortar. */}
+      <div
+        data-slot="auth-layout-panel"
+        className={cn(
+          "my-auto flex w-full flex-col gap-6",
+          sizeClasses[size],
+          variant === "card" &&
+            "rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-sm [--surface:var(--card)] sm:p-8",
+          classNames?.panel,
+        )}
+      >
+        {hasContent(brand) &&
+          (brandHref === undefined ? (
+            <div data-slot="auth-layout-brand" className={brandClass}>
+              {brand}
+            </div>
+          ) : (
+            renderLink(brandHref, brand, {
+              "data-slot": "auth-layout-brand",
+              className: cn(brandClass, "rounded-sm focus-visible:focus-outline"),
+            })
+          ))}
+        <div
+          data-slot="auth-layout-header"
+          className={cn(
+            "flex min-w-0 flex-col gap-2",
+            centered && "items-center text-center",
+            classNames?.header,
+          )}
+        >
+          <Heading
+            id={titleId}
+            data-slot="auth-layout-title"
+            className={cn("text-heading text-balance text-foreground", classNames?.title)}
+          >
+            {title}
+          </Heading>
+          {hasContent(description) && (
+            <p
+              data-slot="auth-layout-description"
+              className={cn(
+                "text-body text-pretty text-muted-foreground",
+                inlineLinks,
+                classNames?.description,
+              )}
+            >
+              {description}
+            </p>
+          )}
+        </div>
+        {hasContent(children) && (
+          <div
+            data-slot="auth-layout-content"
+            className={cn("flex min-w-0 flex-col gap-4", inlineLinks, classNames?.content)}
+          >
+            {children}
+          </div>
+        )}
+        {hasContent(footer) && (
+          <div
+            data-slot="auth-layout-footer"
+            className={cn(
+              "text-ui text-muted-foreground",
+              inlineLinks,
+              centered && "text-center",
+              classNames?.footer,
+            )}
+          >
+            {footer}
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
 /**
  * A tela centrada fora do `AppShell`: entrar, criar conta, recuperar senha,
  * aceitar um convite, confirmar um código. Marca, título (o `h1`), descrição,
@@ -182,17 +333,11 @@ export function AuthLayout(props: AuthLayoutProps) {
     classNames,
     ...rest
   } = useKitDefaults("AuthLayout", props);
-  const { linkRenderer: renderLink, display } = useKit();
+  const { display } = useKit();
   const titleId = useId();
-  const Heading = `h${headingLevel}` as const;
   const hasAside = hasContent(aside);
   const variant = givenVariant ?? (hasAside ? "plain" : "card");
   const centered = align === "center";
-  const brandClass = cn(
-    "flex w-fit max-w-full items-center gap-2 text-title font-semibold text-foreground",
-    centered && "mx-auto",
-    classNames?.brand,
-  );
   // A tela é do aparelho: o painel lateral segue a largura da tela, não a de
   // um contêiner em volta.
   const asideClass = hideClass(asideHide, {
@@ -225,30 +370,7 @@ export function AuthLayout(props: AuthLayoutProps) {
         className,
       )}
     >
-      {hasContent(background) ? (
-        <div
-          aria-hidden
-          data-slot="auth-layout-backdrop"
-          className={cn(
-            "pointer-events-none absolute inset-0 -z-10 overflow-clip *:size-full *:object-cover",
-            classNames?.backdrop,
-          )}
-        >
-          {background}
-        </div>
-      ) : (
-        backdrop !== "none" && (
-          <div
-            aria-hidden
-            data-slot="auth-layout-backdrop"
-            className={cn(
-              "pointer-events-none absolute inset-0 -z-10",
-              backdropClasses[backdrop],
-              classNames?.backdrop,
-            )}
-          />
-        )
-      )}
+      <AuthBackdrop background={background} backdrop={backdrop} className={classNames?.backdrop} />
       {asidePosition === "start" && sidePanel}
       <main
         aria-labelledby={titleId}
@@ -275,79 +397,21 @@ export function AuthLayout(props: AuthLayoutProps) {
             {actions}
           </div>
         )}
-        {/* As margens automáticas centram o painel na altura que sobra e, com
-            formulário longo, deixam a tela rolar desde o topo, sem cortar. */}
-        <div
-          data-slot="auth-layout-panel"
-          className={cn(
-            "my-auto flex w-full flex-col gap-6",
-            sizeClasses[size],
-            variant === "card" &&
-              "rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-sm [--surface:var(--card)] sm:p-8",
-            classNames?.panel,
-          )}
+        <AuthPanel
+          title={title}
+          description={description}
+          brand={brand}
+          brandHref={brandHref}
+          footer={footer}
+          size={size}
+          variant={variant}
+          centered={centered}
+          headingLevel={headingLevel}
+          titleId={titleId}
+          classNames={classNames}
         >
-          {hasContent(brand) &&
-            (brandHref === undefined ? (
-              <div data-slot="auth-layout-brand" className={brandClass}>
-                {brand}
-              </div>
-            ) : (
-              renderLink(brandHref, brand, {
-                "data-slot": "auth-layout-brand",
-                className: cn(brandClass, "rounded-sm focus-visible:focus-outline"),
-              })
-            ))}
-          <div
-            data-slot="auth-layout-header"
-            className={cn(
-              "flex min-w-0 flex-col gap-2",
-              centered && "items-center text-center",
-              classNames?.header,
-            )}
-          >
-            <Heading
-              id={titleId}
-              data-slot="auth-layout-title"
-              className={cn("text-heading text-balance text-foreground", classNames?.title)}
-            >
-              {title}
-            </Heading>
-            {hasContent(description) && (
-              <p
-                data-slot="auth-layout-description"
-                className={cn(
-                  "text-body text-pretty text-muted-foreground",
-                  inlineLinks,
-                  classNames?.description,
-                )}
-              >
-                {description}
-              </p>
-            )}
-          </div>
-          {hasContent(children) && (
-            <div
-              data-slot="auth-layout-content"
-              className={cn("flex min-w-0 flex-col gap-4", inlineLinks, classNames?.content)}
-            >
-              {children}
-            </div>
-          )}
-          {hasContent(footer) && (
-            <div
-              data-slot="auth-layout-footer"
-              className={cn(
-                "text-ui text-muted-foreground",
-                inlineLinks,
-                centered && "text-center",
-                classNames?.footer,
-              )}
-            >
-              {footer}
-            </div>
-          )}
-        </div>
+          {children}
+        </AuthPanel>
         {hasContent(legal) && (
           <footer
             data-slot="auth-layout-legal"

@@ -13,6 +13,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { assignRef } from "../../../lib/assign-ref";
 import type { KitBreakpoint } from "../../../lib/breakpoints";
 import { resolveCssLength } from "../../../lib/css-length";
 import type { ClassNames, StateAttribute } from "../../../lib/customization";
@@ -28,6 +29,13 @@ import { ResponsiveScopeProvider, useScopeElement } from "../../../lib/responsiv
 import { useElementSize } from "../../../lib/use-container-display";
 import { useControllableState } from "../../../lib/use-controllable-state";
 import { cn } from "../../../lib/utils";
+import {
+  DEFAULT_MIN_SIZE,
+  SplitLayoutHandle,
+  useSplitResize,
+  useStoredSplit,
+  WIDTH_VAR,
+} from "./split-layout-handle";
 
 /** Lado que fica preso ao rolar: `start` é o conteúdo; `end`, a lateral. */
 export type SplitLayoutSticky = "start" | "end";
@@ -165,7 +173,6 @@ const DEFAULT_OFFSET = "calc(var(--page-header-height, 0px) + var(--spacing) * 4
 const DEFAULT_ASIDE_WIDTH = "80";
 const DEFAULT_STACK_BELOW: KitBreakpoint = "lg";
 const OFFSET_VAR = "--split-sticky-offset";
-const WIDTH_VAR = "--split-aside-width";
 
 /** Folga de 1px na medida: arredondamento de subpixel não conta como estouro. */
 const OVERFLOW_TOLERANCE_PX = 1;
@@ -261,26 +268,12 @@ export const splitLayoutStates = [
 
 // A divisa e o recolhido só existem com os painéis lado a lado: empilhada, a
 // lateral segue à vista e não há o que redimensionar.
-const handleShowClass = {
-  sm: "sm:block",
-  md: "md:block",
-  lg: "lg:block",
-  xl: "xl:block",
-} as const;
-
 const collapsedAsideClass = {
   sm: "sm:hidden",
   md: "md:hidden",
   lg: "lg:hidden",
   xl: "xl:hidden",
 } as const;
-
-const DEFAULT_MIN_SIZE = 200;
-const MAX_SHARE = 0.6;
-const KEY_STEP = 16;
-const KEY_STEP_LARGE = 64;
-// Metade do vão entre os painéis (`gap-8`, 2rem): a divisa fica no meio dele.
-const HALF_GAP_PX = 16;
 
 /** O que o `useSplitLayout()` entrega ao conteúdo de dentro. */
 export interface SplitLayoutApi {
@@ -309,35 +302,127 @@ export function useSplitLayout(): SplitLayoutApi | null {
   return useContext(SplitLayoutContext);
 }
 
-interface StoredSplit {
-  size?: number;
-  collapsed?: boolean;
+interface SplitPanelProps {
+  as: "div" | "aside";
+  slot: string;
+  setElement: (node: HTMLElement | null) => void;
+  element: HTMLElement | null;
+  /** O painel rola por conta própria (`fill` ou o lado preso). */
+  scrolling: boolean;
+  /** O nome da região quando o painel rola e não tem papel próprio. */
+  regionLabel?: string | undefined;
+  breakpointsOf: SplitLayoutProps["breakpointsOf"];
+  id?: string | undefined;
+  "aria-label"?: string | undefined;
+  className: string;
+  style: CSSProperties | undefined;
+  children: ReactNode;
 }
 
-function readStored(key: string | undefined): StoredSplit | null {
-  if (!key) return null;
-  try {
-    const raw = window.localStorage.getItem(key);
-    if (!raw) return null;
-    const parsed: unknown = JSON.parse(raw);
-    if (typeof parsed !== "object" || parsed === null) return null;
-    const { size, collapsed } = parsed as StoredSplit;
-    return {
-      size: typeof size === "number" && Number.isFinite(size) ? size : undefined,
-      collapsed: typeof collapsed === "boolean" ? collapsed : undefined,
-    };
-  } catch {
-    return null;
-  }
+// Um painel: o contêiner dos breakpoints do conteúdo dele. Quando rola, é
+// focável; o `div` vira então uma região com nome, para o foco não cair num
+// genérico mudo.
+function SplitPanel({
+  as: Tag,
+  slot,
+  setElement,
+  element,
+  scrolling,
+  regionLabel,
+  breakpointsOf,
+  className,
+  children,
+  ...rest
+}: SplitPanelProps) {
+  const scrolls = useScrollsBlock(scrolling ? element : null);
+  const named = scrolls && regionLabel !== undefined;
+  return (
+    <Tag
+      ref={setElement}
+      data-slot={slot}
+      tabIndex={scrolls ? 0 : undefined}
+      role={named ? "region" : undefined}
+      {...(named ? { "aria-label": regionLabel } : {})}
+      {...rest}
+      className={cn(
+        "min-w-0",
+        breakpointsOf !== "screen" && "@container",
+        scrolling && SCROLL_FOCUS,
+        className,
+      )}
+    >
+      <ResponsiveScopeProvider scope="container" breakpointsOf={breakpointsOf} container={element}>
+        {children}
+      </ResponsiveScopeProvider>
+    </Tag>
+  );
 }
 
-function writeStored(key: string | undefined, value: StoredSplit): void {
-  if (!key) return;
-  try {
-    window.localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Sem `localStorage` (modo privado, cota): a largura só não é lembrada.
-  }
+type SplitStateOptions = Pick<
+  SplitLayoutProps,
+  | "asideSize"
+  | "defaultAsideSize"
+  | "onAsideSizeChange"
+  | "collapsed"
+  | "onCollapsedChange"
+  | "storageKey"
+> & { collapsible: boolean; defaultCollapsed: boolean };
+
+// O estado da lateral: a largura e o recolhido (controlados ou não, lembrados
+// em `storageKey`) e o que o `useSplitLayout()` entrega ao conteúdo.
+function useSplitState({
+  asideSize,
+  defaultAsideSize,
+  onAsideSizeChange,
+  collapsible,
+  collapsed: collapsedProp,
+  defaultCollapsed,
+  onCollapsedChange,
+  storageKey,
+}: SplitStateOptions) {
+  // `null`: a pessoa ainda não mexeu, e a largura é a do `asideWidth`.
+  const [size, setSize] = useControllableState<number | null>({
+    value: asideSize,
+    defaultValue: defaultAsideSize ?? null,
+    onChange: (next) => {
+      if (next !== null) onAsideSizeChange?.(next);
+    },
+    name: "SplitLayout.asideSize",
+  });
+  const [collapsedState, setCollapsed] = useControllableState({
+    value: collapsedProp,
+    defaultValue: defaultCollapsed,
+    onChange: onCollapsedChange,
+    name: "SplitLayout.collapsed",
+  });
+  const collapsed = collapsible && collapsedState;
+  useStoredSplit({
+    storageKey,
+    size,
+    collapsed: collapsedState,
+    restoreSize: asideSize === undefined ? setSize : undefined,
+    restoreCollapsed: collapsedProp === undefined ? setCollapsed : undefined,
+  });
+  const api = useMemo<SplitLayoutApi>(
+    () => ({
+      collapsible,
+      collapsed,
+      setCollapsed: (next) => setCollapsed(next),
+      toggle: () => setCollapsed((current) => !current),
+    }),
+    [collapsible, collapsed, setCollapsed],
+  );
+  return { size, setSize, collapsed, setCollapsed, api };
+}
+
+// A distância do topo em que o painel preso para (`stickyOffset`).
+function stickyOffsetStyle(stickyOffset: SplitLayoutProps["stickyOffset"]): CSSProperties {
+  return {
+    [OFFSET_VAR]:
+      stickyOffset === undefined
+        ? DEFAULT_OFFSET
+        : resolveCssLength(stickyOffset, "SplitLayout: stickyOffset"),
+  } as CSSProperties;
 }
 
 /**
@@ -395,101 +480,34 @@ export function SplitLayout(allProps: SplitLayoutProps) {
   const setRoot = useCallback(
     (node: HTMLDivElement | null) => {
       setRootElement(node);
-      if (typeof forwardedRef === "function") forwardedRef(node);
-      else if (forwardedRef) forwardedRef.current = node;
+      assignRef(forwardedRef, node);
     },
     [forwardedRef],
   );
 
-  // `null`: a pessoa ainda não mexeu, e a largura é a do `asideWidth`.
-  const [size, setSize] = useControllableState<number | null>({
-    value: asideSize,
-    defaultValue: defaultAsideSize ?? null,
-    onChange: (next) => {
-      if (next !== null) onAsideSizeChange?.(next);
-    },
-    name: "SplitLayout.asideSize",
+  const { size, setSize, collapsed, setCollapsed, api } = useSplitState({
+    asideSize,
+    defaultAsideSize,
+    onAsideSizeChange,
+    collapsible,
+    collapsed: collapsedProp,
+    defaultCollapsed,
+    onCollapsedChange,
+    storageKey,
   });
-  const [collapsedState, setCollapsed] = useControllableState({
-    value: collapsedProp,
-    defaultValue: defaultCollapsed,
-    onChange: onCollapsedChange,
-    name: "SplitLayout.collapsed",
-  });
-  const collapsed = collapsible && collapsedState;
-
-  // O lembrado entra depois de montar (no servidor e na hidratação vale o
-  // padrão) e só no modo não controlado.
-  const restored = useRef(false);
-  useEffect(() => {
-    const stored = readStored(storageKey);
-    restored.current = true;
-    if (!stored) return;
-    if (asideSize === undefined && stored.size !== undefined) setSize(stored.size);
-    if (collapsedProp === undefined && stored.collapsed !== undefined) {
-      setCollapsed(stored.collapsed);
-    }
-    // Só na montagem: depois, quem manda é a pessoa.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  useEffect(() => {
-    if (!restored.current || !storageKey) return;
-    writeStored(storageKey, { size: size ?? undefined, collapsed: collapsedState });
-  }, [storageKey, size, collapsedState]);
 
   // Cada painel é o contêiner dos breakpoints do conteúdo dele.
-  const [mainElement, setMainElement] = useScopeElement<HTMLDivElement>();
+  const [mainElement, setMainElement] = useScopeElement<HTMLElement>();
   const [asideElement, setAsideElement] = useScopeElement<HTMLElement>();
-  const mainScrolling = sticky === "start" || fill;
-  const asideScrolling = sticky === "end" || fill;
-  const mainScrolls = useScrollsBlock(mainScrolling ? mainElement : null);
-  const asideScrolls = useScrollsBlock(asideScrolling ? asideElement : null);
-  const panelContainer = breakpointsOf !== "screen" && "@container";
-
-  // Os limites e a largura atual, em px, para a alça: só medidos com `resizable`.
-  const rootSize = useElementSize(resizable ? root : null);
-  const measuredAside = useElementSize(resizable ? asideElement : null);
-  const maxSize = Math.max(
-    asideMinSize,
-    asideMaxSize ?? (rootSize ? Math.round(rootSize.width * MAX_SHARE) : Number.MAX_SAFE_INTEGER),
-  );
-  const clampSize = useCallback(
-    (value: number) => Math.round(Math.min(Math.max(value, asideMinSize), maxSize)),
-    [asideMinSize, maxSize],
-  );
-  const currentSize =
-    size !== null ? clampSize(size) : Math.round(measuredAside?.width ?? asideMinSize);
-
-  const [resizing, setResizing] = useState(false);
-  // Durante o arraste, o cursor e a seleção de texto valem para a página
-  // inteira: o ponteiro sai de cima da alça sem trocar de cursor nem marcar texto.
-  useEffect(() => {
-    if (!resizing) return;
-    const { cursor, userSelect } = document.body.style;
-    document.body.style.cursor = "col-resize";
-    document.body.style.userSelect = "none";
-    return () => {
-      document.body.style.cursor = cursor;
-      document.body.style.userSelect = userSelect;
-    };
-  }, [resizing]);
-  const sizeAt = (clientX: number) => {
-    if (!root) return currentSize;
-    const box = root.getBoundingClientRect();
-    return clampSize(
-      asideSide === "end" ? box.right - clientX - HALF_GAP_PX : clientX - box.left - HALF_GAP_PX,
-    );
-  };
-
-  const api = useMemo<SplitLayoutApi>(
-    () => ({
-      collapsible,
-      collapsed,
-      setCollapsed: (next) => setCollapsed(next),
-      toggle: () => setCollapsed((current) => !current),
-    }),
-    [collapsible, collapsed, setCollapsed],
-  );
+  const resize = useSplitResize({
+    root: resizable ? root : null,
+    aside: resizable ? asideElement : null,
+    asideSide,
+    size,
+    minSize: asideMinSize,
+    maxSize: asideMaxSize,
+  });
+  const { clampSize, resizing } = resize;
 
   const width = collapsed
     ? "0px"
@@ -497,22 +515,8 @@ export function SplitLayout(allProps: SplitLayoutProps) {
       ? `${clampSize(size)}px`
       : resolveCssLength(asideWidth, "SplitLayout: asideWidth");
   const rootStyle = { ...styleProp, [WIDTH_VAR]: width } as CSSProperties;
-  const stickyStyle: CSSProperties | undefined = sticky
-    ? ({
-        [OFFSET_VAR]:
-          stickyOffset === undefined
-            ? DEFAULT_OFFSET
-            : resolveCssLength(stickyOffset, "SplitLayout: stickyOffset"),
-      } as CSSProperties)
-    : undefined;
+  const stickyStyle = sticky ? stickyOffsetStyle(stickyOffset) : undefined;
   const hasHandle = resizable || collapsible;
-  // A divisa fica no meio do vão, do lado da lateral.
-  const handleStyle = {
-    [asideSide === "end" ? "insetInlineEnd" : "insetInlineStart"]:
-      `calc(var(${WIDTH_VAR}) + ${HALF_GAP_PX}px - 6px)`,
-  } as CSSProperties;
-  // Para onde aponta a seta do botão: fechar empurra para o lado da lateral.
-  const pointsToEnd = (asideSide === "end") !== collapsed;
 
   return (
     <div
@@ -533,42 +537,33 @@ export function SplitLayout(allProps: SplitLayoutProps) {
       )}
     >
       <SplitLayoutContext.Provider value={api}>
-        {/* Focável, o conteúdo vira uma região com nome: o foco não cai num
-            genérico mudo. */}
-        <div
-          ref={setMainElement}
-          data-slot="split-layout-main"
-          tabIndex={mainScrolls ? 0 : undefined}
-          role={mainScrolls ? "region" : undefined}
-          aria-label={mainScrolls ? (mainLabel ?? messages.splitLayoutMain) : undefined}
+        <SplitPanel
+          as="div"
+          slot="split-layout-main"
+          setElement={setMainElement}
+          element={mainElement}
+          scrolling={sticky === "start" || fill}
+          regionLabel={mainLabel ?? messages.splitLayoutMain}
+          breakpointsOf={breakpointsOf}
           className={cn(
-            "min-w-0",
-            panelContainer,
-            mainScrolling && SCROLL_FOCUS,
             sticky === "start" && stickyClass[stackBelow],
             fill && fillPanelClass[stackBelow],
             classNames?.main,
           )}
           style={sticky === "start" ? stickyStyle : undefined}
         >
-          <ResponsiveScopeProvider
-            scope="container"
-            breakpointsOf={breakpointsOf}
-            container={mainElement}
-          >
-            {children}
-          </ResponsiveScopeProvider>
-        </div>
-        <aside
-          ref={setAsideElement}
+          {children}
+        </SplitPanel>
+        <SplitPanel
+          as="aside"
+          slot="split-layout-aside"
           id={asideId}
-          data-slot="split-layout-aside"
           aria-label={asideLabel}
-          tabIndex={asideScrolls ? 0 : undefined}
+          setElement={setAsideElement}
+          element={asideElement}
+          scrolling={sticky === "end" || fill}
+          breakpointsOf={breakpointsOf}
           className={cn(
-            "min-w-0",
-            panelContainer,
-            asideScrolling && SCROLL_FOCUS,
             asideSide === "start" && asideStartClass[stackBelow],
             sticky === "end" && stickyClass[stackBelow],
             fill && fillPanelClass[stackBelow],
@@ -577,100 +572,24 @@ export function SplitLayout(allProps: SplitLayoutProps) {
           )}
           style={sticky === "end" ? stickyStyle : undefined}
         >
-          <ResponsiveScopeProvider
-            scope="container"
-            breakpointsOf={breakpointsOf}
-            container={asideElement}
-          >
-            {aside}
-          </ResponsiveScopeProvider>
-        </aside>
+          {aside}
+        </SplitPanel>
       </SplitLayoutContext.Provider>
       {hasHandle && (
-        <div
-          data-slot="split-layout-handle"
-          style={handleStyle}
-          className={cn(
-            "absolute inset-y-0 z-10 hidden w-3",
-            handleShowClass[stackBelow],
-            classNames?.handle,
-          )}
-        >
-          {resizable && !collapsed && (
-            <div
-              role="separator"
-              tabIndex={0}
-              aria-orientation="vertical"
-              aria-label={messages.splitLayoutResize}
-              aria-controls={asideId}
-              aria-valuenow={currentSize}
-              aria-valuemin={asideMinSize}
-              aria-valuemax={maxSize === Number.MAX_SAFE_INTEGER ? undefined : maxSize}
-              data-slot="split-layout-separator"
-              onPointerDown={(event) => {
-                if (event.button !== 0) return;
-                event.currentTarget.setPointerCapture(event.pointerId);
-                setResizing(true);
-              }}
-              onPointerMove={(event) => {
-                if (resizing) setSize(sizeAt(event.clientX));
-              }}
-              onPointerUp={() => setResizing(false)}
-              onPointerCancel={() => setResizing(false)}
-              onLostPointerCapture={() => setResizing(false)}
-              // Duplo clique volta à largura padrão.
-              onDoubleClick={() => setSize(defaultAsideSize ?? null)}
-              onKeyDown={(event) => {
-                const step = event.shiftKey ? KEY_STEP_LARGE : KEY_STEP;
-                // A seta leva a divisa: para o lado da lateral, ela encolhe.
-                const grow = asideSide === "end" ? "ArrowLeft" : "ArrowRight";
-                const shrink = asideSide === "end" ? "ArrowRight" : "ArrowLeft";
-                if (event.key === grow) setSize(clampSize(currentSize + step));
-                else if (event.key === shrink) setSize(clampSize(currentSize - step));
-                else if (event.key === "Home") setSize(asideMinSize);
-                else if (event.key === "End") setSize(maxSize);
-                else if (event.key === "Enter" && collapsible) setCollapsed(true);
-                else return;
-                event.preventDefault();
-              }}
-              className={cn(
-                "group/separator absolute inset-0 cursor-col-resize touch-none outline-none",
-                // No toque, o alvo cresce para 44px sem mudar o desenho.
-                "after:absolute after:inset-y-0 after:-inset-x-1 pointer-coarse:after:-inset-x-4",
-                classNames?.separator,
-              )}
-            >
-              {/* O fio: discreto em repouso, na cor da marca no hover, no foco e no arraste. */}
-              <span
-                aria-hidden
-                className={cn(
-                  "mx-auto block h-full w-px bg-border transition-[background-color,width] duration-(--duration-fast) ease-enter",
-                  "group-hover/separator:w-0.5 group-hover/separator:bg-primary group-focus-visible/separator:w-0.5 group-focus-visible/separator:bg-primary",
-                  resizing && "w-0.5 bg-primary",
-                )}
-              />
-            </div>
-          )}
-          {collapsible && (
-            <button
-              type="button"
-              data-slot="split-layout-toggle"
-              aria-label={collapsed ? messages.splitLayoutExpand : messages.splitLayoutCollapse}
-              aria-expanded={!collapsed}
-              aria-controls={asideId}
-              onClick={() => setCollapsed((current) => !current)}
-              className={cn(
-                "absolute top-2 left-1/2 flex size-6 -translate-x-1/2 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-sm",
-                "transition-colors duration-(--duration-fast) ease-enter hover:text-foreground focus-visible:focus-outline",
-                // No toque, o alvo é de 44px.
-                "after:absolute after:-inset-1 pointer-coarse:after:-inset-2.5",
-                classNames?.toggle,
-              )}
-            >
-              <KitIcon name={pointsToEnd ? "next" : "prev"} className="size-3.5" />
-            </button>
-          )}
-        </div>
+        <SplitLayoutHandle
+          asideId={asideId}
+          asideSide={asideSide}
+          stackBelow={stackBelow}
+          resizable={resizable}
+          collapsible={collapsible}
+          collapsed={collapsed}
+          resize={resize}
+          minSize={asideMinSize}
+          defaultSize={defaultAsideSize ?? null}
+          onSizeChange={setSize}
+          onCollapsedChange={setCollapsed}
+          classNames={classNames}
+        />
       )}
     </div>
   );
