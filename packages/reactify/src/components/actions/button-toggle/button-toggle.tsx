@@ -42,6 +42,7 @@ import { disabledReasonText } from "../../../lib/disabled-reason";
 import { useToggleGroupValue } from "../../../lib/use-toggle-group-value";
 import { useFormat } from "../../../lib/use-format";
 import { useScrollRegion } from "../../../lib/use-scroll-region";
+import { useSlidingIndicator, type SlidingIndicator } from "./use-sliding-indicator";
 import {
   roundedClass,
   type KitColor,
@@ -80,9 +81,17 @@ export interface ButtonToggleItem {
  * As partes do ButtonToggle que aceitam classe em `classNames`. A raiz (a
  * moldura, com a borda e o raio) é o `className`; `track` é o trilho de dentro,
  * que rola e esmaece as pontas; `pressed` soma ao item marcado (sem
- * `data-pressed:` à mão).
+ * `data-pressed:` à mão); `indicator` é a marca que desliza até o item
+ * marcado no trilho (`tonal` e `solo`, sem `multiple`).
  */
-export const buttonToggleParts = ["track", "item", "pressed", "icon", "count"] as const;
+export const buttonToggleParts = [
+  "track",
+  "item",
+  "pressed",
+  "indicator",
+  "icon",
+  "count",
+] as const;
 export type ButtonTogglePart = (typeof buttonToggleParts)[number];
 
 /** Os atributos `data-*` estáveis do ButtonToggle (`StateAttribute`), do Base UI. */
@@ -282,9 +291,63 @@ const tonalItemRadius: Record<KitRounded, string> = {
   full: "rounded-full",
 };
 
+// A marca deslizante do trilho: o mesmo relevo do item marcado, atrás dos
+// itens. A posição e o tamanho vêm da medida; só a troca do marcado desliza
+// (os tokens de duração zeram no movimento reduzido).
+const indicatorClass = "pointer-events-none absolute top-0 left-0 -z-10 bg-card shadow-xs";
+const indicatorMotionClass =
+  "transition-[transform,width,height] duration-(--duration-base) ease-enter";
+
+function IndicatorMark({
+  indicator: { box, animate },
+  className,
+}: {
+  indicator: SlidingIndicator;
+  className: string;
+}) {
+  if (!box) return null;
+  return (
+    <span
+      aria-hidden
+      data-slot="button-toggle-indicator"
+      style={{
+        width: box.width,
+        height: box.height,
+        transform: `translate(${box.x}px, ${box.y}px)`,
+      }}
+      className={cn(indicatorClass, animate && indicatorMotionClass, className)}
+    />
+  );
+}
+
+// Prop do `Button` que o grupo não tem não vaza para o DOM: avisa e some.
+function withoutUnsupported(props: object): Record<string, unknown> {
+  const rest: Record<string, unknown> = { ...props };
+  for (const key of unsupportedProps) {
+    if (!(key in rest)) continue;
+    delete rest[key];
+    warnOnce(
+      `ButtonToggle: \`${key}\` não existe no grupo e foi ignorada` +
+        (key === "size" ? "; a altura segue `density`." : "; veja as props do ButtonToggle."),
+    );
+  }
+  return rest;
+}
+
+function warnMissingIcons(items: ReadonlyArray<ButtonToggleItem>) {
+  for (const item of items) {
+    if (item.icon) continue;
+    warnOnce(
+      `ButtonToggle: o item "${item.value}" não tem \`icon\` e o grupo é \`iconOnly\`; passe o ícone do item ou tire o \`iconOnly\`.`,
+    );
+  }
+}
+
 interface ButtonToggleButtonProps {
   item: ButtonToggleItem;
   pressed: boolean;
+  /** A marca deslizante do trilho já cobre este item: ele não desenha o próprio fundo. */
+  indicated: boolean;
   groupDisabled: boolean;
   iconOnly: boolean;
   variant: ButtonToggleVariant;
@@ -308,6 +371,7 @@ const itemOwnedKeys = ["type", "aria-pressed", "data-color", "data-pressed"] as 
 function ButtonToggleButton({
   item,
   pressed,
+  indicated,
   groupDisabled,
   iconOnly,
   variant,
@@ -361,7 +425,10 @@ function ButtonToggleButton({
       // breakpoint viriam depois: o quadrado do só-ícone precisa vencê-los.
       iconOnly && (sizeClassName ? "aspect-square! px-0!" : "aspect-square px-0"),
       reason !== undefined && reasonItemClass(pressed),
-      pressed && railed && "bg-card shadow-xs hover:not-data-disabled:bg-card",
+      // Sem a marca deslizante (servidor, antes da medida, `multiple`), o
+      // marcado desenha o próprio relevo; com ela, fica transparente por cima.
+      pressed && railed && !indicated && "bg-card shadow-xs hover:not-data-disabled:bg-card",
+      pressed && railed && indicated && "hover:not-data-disabled:bg-transparent",
       growClassName,
       classNames?.item,
       pressed && classNames?.pressed,
@@ -422,7 +489,9 @@ function ButtonToggleButton({
  * Quando os itens não cabem na largura, o trilho de dentro rola na horizontal
  * e esmaece a ponta que esconde itens (`data-scroll-start`, `data-scroll-end`,
  * na raiz e no trilho), sem apagar a borda da moldura; o
- * item marcado entra à vista ao montar e a cada troca.
+ * item marcado entra à vista ao montar e a cada troca. No trilho (`tonal` e
+ * `solo`), sem `multiple`, a marca do item escolhido desliza até o novo
+ * (parte `indicator`); no movimento reduzido, troca de uma vez.
  *
  * `variant`, `color`, `rounded` e `density` aceitam padrão pelo `KitProvider`
  * e pelo `KitDefaults` (chave `ButtonToggle`); `className` e `classNames`
@@ -456,16 +525,7 @@ export function ButtonToggle(allProps: ButtonToggleProps) {
     onScroll,
     ...restWithUnsupported
   } = useKitDefaults("ButtonToggle", allProps, { density: SUBTREE_DENSITY });
-  // Prop do `Button` que o grupo não tem não vaza para o DOM: avisa e some.
-  const rest: Record<string, unknown> = { ...restWithUnsupported };
-  for (const key of unsupportedProps) {
-    if (!(key in rest)) continue;
-    delete rest[key];
-    warnOnce(
-      `ButtonToggle: \`${key}\` não existe no grupo e foi ignorada` +
-        (key === "size" ? "; a altura segue `density`." : "; veja as props do ButtonToggle."),
-    );
-  }
+  const rest = withoutUnsupported(restWithUnsupported);
   const blockClassName = useResponsiveClasses(
     block,
     buttonBlockTables,
@@ -515,13 +575,7 @@ export function ButtonToggle(allProps: ButtonToggleProps) {
     items,
     name: "ButtonToggle.value",
   });
-  for (const item of items) {
-    if (iconSomewhere && !item.icon) {
-      warnOnce(
-        `ButtonToggle: o item "${item.value}" não tem \`icon\` e o grupo é \`iconOnly\`; passe o ícone do item ou tire o \`iconOnly\`.`,
-      );
-    }
-  }
+  if (iconSomewhere) warnMissingIcons(items);
 
   // O marcado entra à vista rolando só o trilho, nunca a página: na primeira
   // vez com estouro, de uma vez (`instant`) e, a cada troca, com a rolagem do
@@ -535,6 +589,14 @@ export function ButtonToggle(allProps: ButtonToggleProps) {
     reveal(pressed, { instant: !revealed.current });
     if (overflows) revealed.current = true;
   }, [track, pressedKey, reveal, overflows]);
+
+  // A marca que desliza até o marcado: só no trilho e com um marcado só.
+  const railed = variant === "tonal" || variant === "solo";
+  const indicator = useSlidingIndicator(
+    track,
+    railed && !multiple && selected.length === 1 ? selected[0] : undefined,
+    `${items.map((item) => item.value).join("\n")}\n${iconOnly}`,
+  );
 
   return (
     <ToggleGroup
@@ -568,16 +630,23 @@ export function ButtonToggle(allProps: ButtonToggleProps) {
           regionClass,
           scrollClass,
           "rounded-[inherit]",
+          // A marca deslizante fica atrás dos itens, dentro do trilho.
+          railed && "relative isolate",
           growClassName,
           trackGapClasses[variant],
           classNames?.track,
         )}
       >
+        <IndicatorMark
+          indicator={indicator}
+          className={cn(tonalItemRadius[rounded ?? "md"], classNames?.indicator)}
+        />
         {items.map((item) => (
           <ButtonToggleButton
             key={item.value}
             item={item}
             pressed={selected.includes(item.value)}
+            indicated={indicator.value === item.value}
             groupDisabled={disabled}
             iconOnly={iconOnly}
             variant={variant}
