@@ -634,3 +634,29 @@ export const SoComCarimbo = meta.story({
     render: (order) => ({ ...toItem(order), actions: undefined }),
   },
 });
+
+export const Reordenar = meta.story({
+  name: "Reordenar pelo teclado",
+  args: { reorderable: true, divider: "line", onReorder: fn() },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`reorderable`: a alça de cada linha arrasta e, pelo teclado, pega (espaço), anda (setas) e solta (espaço).",
+      },
+    },
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    const first = () => canvas.getAllByRole("button", { name: /^Reordenar/ })[0] as HTMLElement;
+    const handle = first();
+    handle.focus();
+    await userEvent.keyboard(" ");
+    await expect(handle).toHaveAttribute("aria-pressed", "true");
+    await userEvent.keyboard("{ArrowDown}");
+    // A alça segue a linha, com o foco.
+    await expect(handle).toHaveFocus();
+    await userEvent.keyboard(" ");
+    await expect(args.onReorder).toHaveBeenCalledWith(expect.objectContaining({ from: 0, to: 1 }));
+    await expect(first()).not.toBe(handle);
+  },
+});

@@ -224,9 +224,9 @@ export function kitScript(options: KitScriptOptions = {}): string {
     // não se serializam (e engordariam o HTML).
     // A densidade global dos `defaults` vira a densidade visual, como no
     // provider da raiz; a `density` da config vence.
-    const { brand, brandAccent, radius, font, scale } = config;
+    const { brand, brandAccent, neutral, radius, font, scale } = config;
     const density = config.density ?? config.defaults?.global?.density;
-    clean.config = { brand, brandAccent, radius, font, scale, density };
+    clean.config = { brand, brandAccent, neutral, radius, font, scale, density };
   }
   // O texto entra num `<script>` inline: `<` (de `</script>`) e os separadores de
   // linha do JS viram escape, que o JS lê como o mesmo caractere.

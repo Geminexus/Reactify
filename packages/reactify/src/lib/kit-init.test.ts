@@ -100,12 +100,14 @@ describe("resolveRootState", () => {
       config: {
         brand: "#e11d48",
         brandAccent: "#0ea5e9",
+        neutral: "oklch(0.55 0.1 150)",
         font: { sans: "A", mono: "B", display: "C" },
       },
     });
     expect(state.vars).toMatchObject({
       "--brand": "#e11d48",
       "--brand-accent": "#0ea5e9",
+      "--neutral": "oklch(0.55 0.1 150)",
       "--font-sans": "A",
       "--font-mono": "B",
       "--font-display": "C",

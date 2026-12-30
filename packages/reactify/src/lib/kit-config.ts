@@ -38,7 +38,8 @@ export interface KitPreferencesConfig {
 
 /**
  * A configuração do kit do app, escrita uma vez. Estende a config visual
- * (`brand`, `brandAccent`, `radius`, `font`, `scale`, `density`) com as chaves
+ * (`brand`, `brandAccent`, `neutral`, `radius`, `font`, `scale`, `density`) com
+ * as chaves
  * do provider.
  */
 export interface KitConfig extends KitVisualConfig {
@@ -186,7 +187,7 @@ function warnBrandHue(label: string, brand: string): void {
 export function validateKitConfig(config: KitConfig, label: string): KitConfig {
   const result: KitConfig = { ...config };
 
-  for (const key of ["brand", "brandAccent"] as const) {
+  for (const key of ["brand", "brandAccent", "neutral"] as const) {
     if (result[key] !== undefined && !isCssColor(result[key])) {
       warnOnce(`${label}: \`${key}\` precisa ser uma cor CSS (recebeu "${show(result[key])}").`);
       delete result[key];
@@ -306,7 +307,7 @@ export function validateKitConfig(config: KitConfig, label: string): KitConfig {
  * Declara a configuração do kit do app, com tipos e validação em dev.
  * Devolve a própria config (sem as chaves inválidas) para passar ao provider.
  * Uma prop solta do `KitProvider` vence a chave de mesmo nome daqui.
- * As chaves: `brand`, `brandAccent`, `radius`, `font`, `scale`, `density`,
+ * As chaves: `brand`, `brandAccent`, `neutral`, `radius`, `font`, `scale`, `density`,
  * `locale`, `dateLocale`, `currency`, `messages`, `icons`, `defaults`,
  * `display`, `toaster` e `preferences`.
  *

@@ -45,6 +45,7 @@ import {
   type ListItemMetaLayout,
   type ListItemPartName,
 } from "./list-item-parts";
+import { ListItemHandle, reorderItemClass } from "./list-item-handle";
 
 // Dentro da `List` em linhas, a densidade do item fala a escala da célula,
 // como a do `ul`: a classe redefine o `--density-row-padding-y` no próprio
@@ -199,6 +200,7 @@ export interface ListItemClassState {
 
 /** As partes do ListItem que aceitam classe em `classNames`. */
 export const listItemParts = [
+  "handle",
   "position",
   "cover",
   "media",
@@ -216,6 +218,22 @@ export type ListItemPart = (typeof listItemParts)[number];
 export const listItemStates = [
   { part: "root", attr: "data-selected", when: "Item escolhido (`selected`)." },
   { part: "root", attr: "data-disabled", when: "Item indisponível (`disabled`)." },
+  {
+    part: "root",
+    attr: "data-grabbed",
+    when: "Na `List reorderable`: a linha pega pela alça, pelo teclado, até soltar ou cancelar.",
+  },
+  {
+    part: "root",
+    attr: "data-dragging",
+    when: "Na `List reorderable`: a linha que está sendo arrastada pelo ponteiro.",
+  },
+  {
+    part: "root",
+    attr: "data-drop",
+    values: ["before", "after"],
+    when: "Na `List reorderable`: a linha vizinha do lugar onde a arrastada cai, e de que lado.",
+  },
   {
     part: "root",
     attr: "data-meta-layout",
@@ -364,6 +382,7 @@ export function ListItem(allProps: ListItemProps) {
       row.layout !== "grid" &&
       "before:pointer-events-none before:absolute before:inset-x-0 before:bottom-0 before:col-start-3 before:border-b before:border-border before:content-[''] last:before:hidden",
     row?.rowClassName?.({ selected, interactive }),
+    row?.reorder && reorderItemClass,
     densityClassName,
     row?.classNames?.item,
     rootProps.className,
@@ -375,6 +394,8 @@ export function ListItem(allProps: ListItemProps) {
       <ListItemContext value={context}>
         {composed ? children : <ListItemPropsBody {...allProps} selected={selected} />}
         {reason ? <ListItemReason>{reason}</ListItemReason> : null}
+        {/* O item desabilitado não move: guarda o lugar da alça, sem ela. */}
+        {row?.reorder && !disabled ? <ListItemHandle reorder={row.reorder} /> : null}
       </ListItemContext>
     </ListRowContext>
   );
@@ -391,6 +412,7 @@ export function ListItem(allProps: ListItemProps) {
     return (
       <li
         {...(common as ComponentProps<"li">)}
+        {...row.reorder?.itemAttrs}
         {...presence}
         aria-current={selected ? "true" : undefined}
       >

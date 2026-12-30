@@ -23,6 +23,8 @@ export type ThemePresetName = (typeof themePresetNames)[number];
 export interface ThemePresetConfig {
   brand: string;
   brandAccent: string;
+  /** De onde saem os neutros: o fundo, o cartão e a borda puxam para a marca do tema. */
+  neutral: string;
   radius: KitRadius;
   /** Só pilhas de fonte do sistema: o tema não pede fonte que o app não carregou. */
   font: KitFontConfig;
@@ -34,8 +36,15 @@ export interface ThemePreset {
   config: ThemePresetConfig;
 }
 
-// Título em serifa, só com fontes do sistema.
-const SERIF_DISPLAY = 'ui-serif, Georgia, Cambria, "Times New Roman", serif';
+// Título em serifa, só com fontes do sistema. A pilha tem uma serifa em cada
+// plataforma: `ui-serif` e Iowan (macOS e iOS), Georgia e Cambria (Windows),
+// Noto Serif (Android e Linux) e, por fim, a serifa padrão do navegador.
+const SERIF_DISPLAY =
+  'ui-serif, "Iowan Old Style", Georgia, Cambria, "Noto Serif", "Times New Roman", serif';
+
+// O neutro do tema padrão é o literal do `tokens.css`: com ele, os neutros
+// ficam exatamente os do kit sem tema.
+const DEFAULT_NEUTRAL = "oklch(0.5965 0.1962 255.42)";
 
 /**
  * Os temas prontos do kit, na ordem da galeria: `default` (o azul do kit),
@@ -52,29 +61,61 @@ const SERIF_DISPLAY = 'ui-serif, Georgia, Cambria, "Times New Roman", serif';
 export const themePresets: readonly ThemePreset[] = [
   {
     name: "default",
-    config: { brand: "#087cf0", brandAccent: "#00cbb9", radius: "md", font: {} },
+    config: {
+      brand: "#087cf0",
+      brandAccent: "#00cbb9",
+      neutral: DEFAULT_NEUTRAL,
+      radius: "md",
+      font: {},
+    },
   },
   {
     name: "graphite",
-    config: { brand: "#64748b", brandAccent: "#0ea5e9", radius: "sm", font: {} },
+    // Azul-aço com croma: o primário de uma marca quase cinza lia como desabilitado.
+    config: {
+      brand: "#4a6fa5",
+      brandAccent: "#0ea5e9",
+      neutral: "oklch(0.55 0.03 257)",
+      radius: "sm",
+      font: {},
+    },
   },
   {
     name: "forest",
-    config: { brand: "#15803d", brandAccent: "#eab308", radius: "md", font: {} },
+    config: {
+      brand: "#15803d",
+      brandAccent: "#eab308",
+      neutral: "oklch(0.55 0.1 150)",
+      radius: "md",
+      font: {},
+    },
   },
   {
     name: "lagoon",
-    config: { brand: "#0d9488", brandAccent: "#6366f1", radius: "lg", font: {} },
+    config: {
+      brand: "#0d9488",
+      brandAccent: "#6366f1",
+      neutral: "oklch(0.6 0.09 190)",
+      radius: "lg",
+      font: {},
+    },
   },
   {
     name: "iris",
-    config: { brand: "#8b5cf6", brandAccent: "#ec4899", radius: "lg", font: {} },
+    config: {
+      brand: "#8b5cf6",
+      brandAccent: "#ec4899",
+      neutral: "oklch(0.6 0.12 290)",
+      radius: "lg",
+      font: {},
+    },
   },
   {
     name: "honey",
     config: {
       brand: "#b7791f",
       brandAccent: "#0d9488",
+      neutral: "oklch(0.62 0.09 70)",
       radius: "none",
       font: { display: SERIF_DISPLAY },
     },
@@ -84,6 +125,7 @@ export const themePresets: readonly ThemePreset[] = [
     config: {
       brand: "#d6268a",
       brandAccent: "#f59e0b",
+      neutral: "oklch(0.59 0.1 352)",
       radius: "full",
       font: {},
     },

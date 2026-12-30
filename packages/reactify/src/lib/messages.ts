@@ -159,6 +159,14 @@ export const defaultMessages: KitMessages = {
   splitLayoutResize: "Redimensionar a lateral",
   splitLayoutCollapse: "Recolher a lateral",
   splitLayoutExpand: "Mostrar a lateral",
+  listReorderHandle: (item) => (item ? `Reordenar ${item}` : "Reordenar o item"),
+  listReorderGrabbed: (item, position, total) =>
+    `${item} pego. Posição ${ptBR(position)} de ${ptBR(total)}. Use as setas para mover, espaço para soltar e Esc para cancelar.`,
+  listReorderMoved: (item, position, total) =>
+    `${item}: posição ${ptBR(position)} de ${ptBR(total)}.`,
+  listReorderDropped: (item, position, total) =>
+    `${item} solto na posição ${ptBR(position)} de ${ptBR(total)}.`,
+  listReorderCanceled: (item) => `Movimento cancelado. ${item} voltou ao lugar.`,
   kanbanInstructions: "Aperte espaço para pegar o cartão e mover com as setas.",
   kanbanGrabbed: (card, column, position, total) =>
     `${card} pego. Coluna ${column}, posição ${ptBR(position)} de ${ptBR(total)}. Use as setas para mover, espaço para soltar e Esc para cancelar.`,

@@ -25,6 +25,13 @@ export interface KitFontConfig {
 export interface KitVisualConfig {
   brand?: string;
   brandAccent?: string;
+  /**
+   * A cor de onde saem os neutros (fundo, cartão, borda, texto apagado e
+   * sombra), nos dois temas. O kit usa o matiz dela e reduz a croma: uma cor
+   * viva dá um tingido leve, uma apagada dá um neutro mais cinza, e croma 0,
+   * cinza puro. Sem ela, os neutros ficam no azul frio do kit.
+   */
+  neutral?: string;
   radius?: KitRadius;
   font?: KitFontConfig;
   scale?: Responsive<number>;
@@ -127,6 +134,7 @@ export function resolveRootState(input: RootStateInput): RootState {
 
   if (isColor(config.brand)) vars["--brand"] = config.brand as string;
   if (isColor(config.brandAccent)) vars["--brand-accent"] = config.brandAccent as string;
+  if (isColor(config.neutral)) vars["--neutral"] = config.neutral as string;
   if (config.font?.sans !== undefined) vars["--font-sans"] = config.font.sans;
   if (config.font?.mono !== undefined) vars["--font-mono"] = config.font.mono;
   if (config.font?.display !== undefined) vars["--font-display"] = config.font.display;

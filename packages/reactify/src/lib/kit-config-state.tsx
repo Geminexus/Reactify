@@ -38,6 +38,7 @@ type Dict = Record<string, unknown>;
 const configKeys = [
   "brand",
   "brandAccent",
+  "neutral",
   "radius",
   "font",
   "scale",
@@ -56,6 +57,7 @@ const configKeys = [
 const visualKeys = [
   "brand",
   "brandAccent",
+  "neutral",
   "radius",
   "font",
   "scale",

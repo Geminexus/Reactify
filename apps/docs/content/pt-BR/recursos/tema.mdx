@@ -58,7 +58,7 @@ O `KitScript` aplica também o tamanho e a densidade da pessoa e a marca do app 
 
 ## Temas prontos
 
-Para não partir do zero, o kit traz sete temas prontos. Cada um é só um conjunto de valores do `createKit` (marca, acento, raio e fonte do título), sem CSS próprio: `themePreset(nome)` devolve os valores, e o que vier depois no objeto vence.
+Para não partir do zero, o kit traz sete temas prontos. Cada um é só um conjunto de valores do `createKit` (marca, acento, neutro, raio e fonte do título), sem CSS próprio: `themePreset(nome)` devolve os valores, e o que vier depois no objeto vence.
 
 ```tsx
 import { createKit, themePreset } from "@geminexus/reactify";
@@ -78,15 +78,15 @@ Escolha um tema na galeria: o quadro mostra as mesmas peças no claro e no escur
   )}
 />
 
-| Tema       | Marca     | Acento    | Raio   | Título            | Para                                         |
-| ---------- | --------- | --------- | ------ | ----------------- | -------------------------------------------- |
-| `default`  | `#087cf0` | `#00cbb9` | `md`   | a fonte do kit    | O azul do kit, escrito por extenso.          |
-| `graphite` | `#64748b` | `#0ea5e9` | `sm`   | a fonte do kit    | Painel denso e sóbrio, a cor fica nos dados. |
-| `forest`   | `#15803d` | `#eab308` | `md`   | a fonte do kit    | Produto de operação, finanças, agro.         |
-| `lagoon`   | `#0d9488` | `#6366f1` | `lg`   | a fonte do kit    | SaaS leve, saúde, bem-estar.                 |
-| `iris`     | `#8b5cf6` | `#ec4899` | `lg`   | a fonte do kit    | Produto criativo, página de apresentação.    |
-| `honey`    | `#b7791f` | `#0d9488` | `none` | serifa do sistema | Editorial, loja, marca artesanal.            |
-| `rose`     | `#d6268a` | `#f59e0b` | `full` | a fonte do kit    | Consumo, comunidade, página de campanha.     |
+| Tema       | Marca     | Acento    | Neutro                        | Raio   | Título            | Para                                         |
+| ---------- | --------- | --------- | ----------------------------- | ------ | ----------------- | -------------------------------------------- |
+| `default`  | `#087cf0` | `#00cbb9` | `oklch(0.5965 0.1962 255.42)` | `md`   | a fonte do kit    | O azul do kit, escrito por extenso.          |
+| `graphite` | `#4a6fa5` | `#0ea5e9` | `oklch(0.55 0.03 257)`        | `sm`   | a fonte do kit    | Painel denso e sóbrio, a cor fica nos dados. |
+| `forest`   | `#15803d` | `#eab308` | `oklch(0.55 0.1 150)`         | `md`   | a fonte do kit    | Produto de operação, finanças, agro.         |
+| `lagoon`   | `#0d9488` | `#6366f1` | `oklch(0.6 0.09 190)`         | `lg`   | a fonte do kit    | SaaS leve, saúde, bem-estar.                 |
+| `iris`     | `#8b5cf6` | `#ec4899` | `oklch(0.6 0.12 290)`         | `lg`   | a fonte do kit    | Produto criativo, página de apresentação.    |
+| `honey`    | `#b7791f` | `#0d9488` | `oklch(0.62 0.09 70)`         | `none` | serifa do sistema | Editorial, loja, marca artesanal.            |
+| `rose`     | `#d6268a` | `#f59e0b` | `oklch(0.59 0.1 352)`         | `full` | a fonte do kit    | Consumo, comunidade, página de campanha.     |
 
 Os nomes e os valores saem também como dado, em `themePresets` (`{ name, config }`, na ordem da galeria), para o app montar o próprio seletor; os rótulos ficam com o app, no idioma dele. Para trocar com o app rodando, passe o tema ao `updateConfig` do `useKitConfig()`:
 
@@ -95,7 +95,8 @@ Os nomes e os valores saem também como dado, em `themePresets` (`{ name, config
 ```
 
 - **Contraste.** Nos sete temas, a marca e tudo que deriva dela (a primária, o texto sobre ela, o contorno e o anel de foco) passam os pares de contraste do kit no claro e no escuro; um teste do kit percorre todos.
-- **Fonte.** Só o `honey` troca fonte, e só a do título (`font.display`), por uma pilha de serifas do sistema: nenhum tema pede fonte que o app não carregou. Para a fonte da marca, passe `font` depois do tema.
+- **Neutro.** Cada tema traz o `neutral` dele: o fundo, o cartão, a borda e o texto apagado puxam de leve para a marca, no claro e no escuro (no escuro é onde mais se vê). O kit usa o matiz da cor e reduz a croma, então o resultado é um tingido, não uma cor; o do `graphite` é quase cinza, e o do `default` é o azul frio do kit. Para um tema com os neutros do kit, passe depois dele o neutro do `default`: `neutral: themePreset("default").neutral`.
+- **Fonte.** Só o `honey` troca fonte, e só a do título (`font.display`), por uma pilha de serifas do sistema (uma para cada plataforma: macOS e iOS, Windows, Android e Linux): nenhum tema pede fonte que o app não carregou. Para a fonte da marca, passe `font` depois do tema.
 - **Primeira pintura.** O tema entra pela config, então o `KitScript` com `config={kit}` já pinta com ele (veja [Configuração](/recursos/configuracao#primeira-pintura-sem-piscar)).
 - **Densidade e escala** ficam fora do tema: são do app e da pessoa.
 
