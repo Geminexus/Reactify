@@ -26,6 +26,8 @@ import type { ListItemProps } from "../components/data/list/list-item";
 import type { ExpandableTextProps } from "../components/content/expandable-text/expandable-text";
 import type { AccordionProps } from "../components/content/accordion/accordion";
 import type { RelativeTimeProps } from "../components/content/relative-time/relative-time";
+import type { CountdownProps } from "../components/content/countdown/countdown";
+import type { CountUpProps } from "../components/content/count-up/count-up";
 import type { RevealProps } from "../components/content/reveal/reveal";
 import type { StatusDotProps } from "../components/content/status-dot/status-dot";
 import type { PersonProps } from "../components/content/person/person";
@@ -35,6 +37,7 @@ import type { CarouselProps } from "../components/content/carousel/carousel";
 import type { RatingProps } from "../components/content/rating/rating";
 import type { TimelineProps } from "../components/data/timeline/timeline";
 import type { TreeViewProps } from "../components/data/tree-view/tree-view";
+import type { KanbanProps } from "../components/data/kanban/kanban";
 import type { HeroProps } from "../components/marketing/hero/hero";
 import type { AuthLayoutProps } from "../components/shell/auth-layout/auth-layout";
 import type { FeatureProps } from "../components/marketing/feature/feature";
@@ -622,6 +625,22 @@ export interface KitComponentDefaults {
     | "className"
     | "classNames"
   >;
+  Countdown: PickDefaults<
+    CountdownProps,
+    | "units"
+    | "layout"
+    | "size"
+    | "variant"
+    | "color"
+    | "length"
+    | "announce"
+    | "className"
+    | "classNames"
+  >;
+  CountUp: PickDefaults<
+    CountUpProps,
+    "format" | "duration" | "animate" | "className" | "classNames"
+  >;
   RelativeTime: PickDefaults<
     RelativeTimeProps,
     "length" | "format" | "absoluteAfter" | "interval" | "tooltip" | "className"
@@ -672,6 +691,10 @@ export interface KitComponentDefaults {
     | "classNames"
     | "slotProps"
     | "slots"
+  >;
+  Kanban: PickDefaults<
+    KanbanProps,
+    "readonly" | "headingLevel" | "className" | "classNames" | "slots"
   >;
   TreeView: PickDefaults<
     TreeViewProps,

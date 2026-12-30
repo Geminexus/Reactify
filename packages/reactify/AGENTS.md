@@ -487,6 +487,8 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `Container` | Limita e centra o conteúdo: `full` ocupa tudo, `contained` (padrão) vai até 1152px e `narrow` até 768px, com as calhas laterais do kit (16px abaixo de `md`, 32px dele para cima). | `@geminexus/reactify` |
 | `ContextMenu` | As ações de uma área pelo clique direito ou pelo toque longo, com as mesmas `ActionConfig` do `ActionMenu`. É atalho: as ações seguem à vista. | `@geminexus/reactify` |
 | `CopyButton` | Botão que copia um texto e confirma ali mesmo: o ícone vira ✓ por um instante e o leitor de tela ouve a confirmação. Só ícone, ou com rótulo. | `@geminexus/reactify` |
+| `Countdown` | Contagem regressiva até uma data: o fim da promoção, a abertura das inscrições, a validade de um código. Em caixas ou numa linha de texto. | `@geminexus/reactify` |
+| `CountUp` | O número que conta até o valor quando entra na tela: pedidos entregues, lojas atendidas, a prova social de uma página de apresentação. | `@geminexus/reactify` |
 | `CurrencyField` | Dinheiro no formato do `locale`, com a moeda do `KitProvider`; o valor vai como número puro, e vazio vai como `undefined`. | `@geminexus/reactify` |
 | `DataTable` | Tabela por configuração de colunas: ordena, filtra, busca e pagina sozinha ou pelo servidor, marca linhas para ações em lote e vira cartões no celular. | `@geminexus/reactify` |
 | `DateField` | Data fora do `FormBuilder`, com a mesma máscara do `locale` do `KitProvider` e o mesmo calendário do campo `date` do formulário. | `@geminexus/reactify` |
@@ -508,6 +510,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `Hero` | A abertura de uma página de apresentação: rótulo, título grande, descrição, ações e a mídia, centrados ou lado a lado, com um desenho de fundo opcional. | `@geminexus/reactify` |
 | `Highlight` | O termo em destaque fora do campo, sem caixa nem acento: “cafe” marca “Café”. | `@geminexus/reactify` |
 | `Image` | Imagem com a caixa reservada antes de carregar, entrada suave e uma reserva no mesmo tamanho quando não há foto ou ela falha. | `@geminexus/reactify` |
+| `Kanban` | Quadro de colunas com cartões que mudam de coluna e de ordem: funil de vendas, pedidos por etapa, tarefas por status. Arrasto com mouse e toque, e o mesmo pelo teclado. | `@geminexus/reactify` |
 | `Kbd` | Tecla ou atalho de teclado como a pessoa o vê no teclado dela: ⌘K no Mac, Ctrl K no resto. O mesmo texto liga o atalho à ação, com o `useShortcut`. | `@geminexus/reactify` |
 | `KitDefaults` | Padrões de props para uma área da tela: uma barra de ações compacta, um formulário com campos `outlined`. | `@geminexus/reactify` |
 | `KitProvider` | A fronteira do kit com o app: idioma, moeda, link do router, rota ativa, tela do celular e padrões de props, num provider só na raiz. | `@geminexus/reactify` |
@@ -568,6 +571,8 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `TreeView` | Árvore de itens aninhados: categorias, pastas, plano de contas, permissões. Abre e fecha, seleciona, busca os filhos sob demanda e filtra pela busca. | `@geminexus/reactify` |
 | `TruncatedText` | Texto que corta com reticências quando não cabe, em uma linha ou em várias. Cortado, abre o texto inteiro num tooltip no mouse e no foco. | `@geminexus/reactify` |
 | `TruncatedTextGroup` | Envolve vários textos cortados na mesma área (as células de uma tabela): os tooltips dividem o atraso, e passar de um nome ao outro abre na hora. | `@geminexus/reactify` |
+| `useCountdown` | Os números da contagem regressiva sem a peça: `useCountdown(data, { units?, now?, onComplete? })` devolve `days`, `hours`, `minutes`, `seconds`, `remaining` (ms), `done` e `pending`. Um temporizador só, que troca na virada da menor unidade, para com a aba escondida e ao chegar a zero. No servidor e antes de hidratar, `pending` é `true` e os números valem 0. | `@geminexus/reactify` |
+| `useCountUp` | O número que conta até o valor, sem a peça: `useCountUp(valor, { duration?, from?, enabled?, paused? })` devolve o número de cada passo, desacelerando no fim. Sem `from`, o primeiro valor já aparece pronto e só as mudanças contam; `paused` segura no `from` (para começar quando entra na tela, com `useInView`). No movimento reduzido e no servidor, devolve o valor direto. Mostre o valor final ao leitor de tela e o número animado com `aria-hidden`. | `@geminexus/reactify` |
 | `useNow` | O instante atual em milissegundos, atualizado a cada `interval` (padrão 30000): para contagem regressiva ou “aberto agora”. Componentes com o mesmo intervalo dividem um temporizador. No servidor e antes de hidratar devolve `undefined`: desenhe o valor absoluto nesse caso. | `@geminexus/reactify` |
 | `UserMenu` | O menu da conta: o avatar (ou a pessoa inteira) abre a pessoa, as ações da conta e o sair. Para o canto da AppBar e o pé da barra lateral. | `@geminexus/reactify` |
 | `useShellGeometry` | Devolve `scroller` (o `main` que rola, ou `null` quando é o documento), `scrollMode`, `insets` (o que a app bar, a `BottomNav` e a área segura cobrem, em px), `inShell` e `scrollToTop()` (suave; instantâneo com movimento reduzido). Serve a quem rola ou posiciona algo por conta própria: rolar ao topo, medir o que a casca cobre. | `@geminexus/reactify` |
@@ -848,6 +853,22 @@ import { CopyButton } from "@geminexus/reactify";
 <CopyButton value={order.trackingCode} aria-label="Copiar código de rastreio" />
 ```
 
+#### Countdown
+
+```tsx
+import { Countdown } from "@geminexus/reactify";
+
+<Countdown to={promotion.endsAt} length="short" />
+```
+
+#### CountUp
+
+```tsx
+import { CountUp } from "@geminexus/reactify";
+
+<CountUp value={12480} />
+```
+
 #### DataTable
 
 ```tsx
@@ -1061,6 +1082,14 @@ import { Image } from "@geminexus/reactify";
   aspect="square"
   rounded="xl"
 />
+```
+
+#### Kanban
+
+```tsx
+import { Kanban } from "@geminexus/reactify";
+
+<Kanban label="Pedidos por etapa" columns={etapas} items={pedidos} />
 ```
 
 #### Kbd
@@ -1506,6 +1535,24 @@ import { TreeView } from "@geminexus/reactify";
 import { TruncatedText } from "@geminexus/reactify";
 
 <TruncatedText text={cliente.nome} className="max-w-64 text-ui" />
+```
+
+#### useCountdown
+
+```tsx
+import { useCountdown } from "@geminexus/reactify";
+
+const { days, hours, minutes, seconds, done } = useCountdown(promotion.endsAt);
+const hoursOnly = useCountdown(code.expiresAt, { units: ["hours", "minutes"] });
+```
+
+#### useCountUp
+
+```tsx
+import { useCountUp } from "@geminexus/reactify";
+
+const shown = useCountUp(total);
+<span aria-hidden>{formatNumber("integer", shown)}</span>
 ```
 
 #### useNow
