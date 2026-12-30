@@ -16,7 +16,6 @@ import type { KitDensity } from "../../../foundations/vocabulary";
 import { QueryState, type EmptyConfig } from "../../feedback/query-state/query-state";
 import type { DataStateInput } from "../../../lib/data-state";
 import { useKit } from "../../../lib/kit-provider";
-import type { KitMessages } from "../../../lib/messages";
 import { cn } from "../../../lib/utils";
 import {
   mergeSlotProps,
@@ -678,11 +677,7 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
   });
   const { summary, pageInfo } = tableTexts(slots, textVars, messages);
   const filtersActive = textVars.filters > 0;
-  const emptyConfig = filtersActive
-    ? withClearFilters(emptyFiltered, messages, icons.clearFilters, () =>
-        changeState({ ...state, page: 1, filters: {}, search: undefined }),
-      )
-    : empty;
+  const clearFilters = () => changeState({ ...state, page: 1, filters: {}, search: undefined });
   const viewProps = {
     table,
     columns,
@@ -761,7 +756,12 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
           // empurra a lista; por isso o `isFetching` não chega ao `QueryState`.
           query={{ ...query, isFetching: false }}
           isEmpty={() => filteredCount === 0}
-          empty={emptyConfig}
+          empty={empty}
+          // O vazio por filtro é o do `QueryState`: o mesmo texto e o mesmo
+          // "Limpar filtros" (contorno neutro) em toda peça de dados.
+          filtered={filtersActive}
+          emptyFiltered={emptyFiltered}
+          onClearFilters={clearFilters}
           // A instância vence; depois o `slotProps.queryState` e, por fim, o padrão.
           errorMessage={
             allProps.errorMessage ?? slotProps?.queryState?.errorMessage ?? errorMessage
@@ -868,25 +868,4 @@ function assertPageSizeOption(pageSize: number, options: readonly number[]) {
       `DataTable: o tamanho de página ${pageSize} não está nas opções (${options.join(", ")}).`,
     );
   }
-}
-
-/** O vazio por filtro (o da tela ou o do kit) sempre oferece "Limpar filtros". */
-function withClearFilters(
-  config: EmptyConfig | undefined,
-  messages: KitMessages,
-  icon: ReactNode,
-  clear: () => void,
-): EmptyConfig {
-  return {
-    ...(config ?? {
-      title: messages.filteredEmptyTitle,
-      description: messages.filteredEmptyDescription,
-    }),
-    action: {
-      id: "clear-filters",
-      label: messages.clearFilters,
-      icon,
-      onSelect: clear,
-    },
-  };
 }
