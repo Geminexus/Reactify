@@ -62,6 +62,7 @@ import type { MetricProps } from "../components/data/metric/metric";
 import type { TableFiltersProps } from "../components/data/table-filters";
 import type { AlertProps } from "../components/feedback/alert/alert";
 import type { BannerProps } from "../components/feedback/banner/banner";
+import type { CalendarProps } from "../components/data/calendar/calendar";
 import type { EmptyStateProps } from "../components/feedback/empty-state/empty-state";
 import type { ErrorPageProps } from "../components/feedback/error-page/error-page";
 import type { ProgressProps } from "../components/feedback/progress/progress";
@@ -186,6 +187,10 @@ export interface KitComponentDefaults {
   AppBar: PickDefaults<
     AppBarProps,
     "variant" | "menuButton" | "mobileMenu" | "className" | "classNames" | "slots"
+  >;
+  Calendar: PickDefaults<
+    CalendarProps,
+    "size" | "fullWidth" | "numberOfMonths" | "showOutsideDays" | "className" | "classNames"
   >;
   Banner: PickDefaults<
     BannerProps,

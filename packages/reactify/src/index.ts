@@ -81,6 +81,7 @@ export * from "./components/data/bar-chart/bar-chart";
 export * from "./components/data/line-chart/line-chart";
 export * from "./components/data/donut-chart/donut-chart";
 export * from "./components/data/timeline/timeline";
+export * from "./components/data/calendar/calendar";
 export * from "./components/data/tree-view/tree-view";
 
 // Página de apresentação.

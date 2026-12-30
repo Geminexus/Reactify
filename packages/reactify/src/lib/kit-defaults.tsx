@@ -80,6 +80,7 @@ const valueKeys: ValueKeys = {
     closable: false,
   },
   AppBar: { variant: false, menuButton: false, mobileMenu: false },
+  Calendar: { size: false, fullWidth: false, numberOfMonths: false, showOutsideDays: false },
   Banner: {
     color: false,
     variant: ["flat", "tonal"],

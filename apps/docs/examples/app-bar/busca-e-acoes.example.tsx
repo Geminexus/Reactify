@@ -1,4 +1,4 @@
-import { AppBar, Button, hideClass } from "@geminexus/reactify";
+import { AppBar, Avatar, Button, hideClass } from "@geminexus/reactify";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@geminexus/reactify/primitives";
 import { PlusIcon, SearchIcon, StoreIcon } from "lucide-react";
 
@@ -25,13 +25,7 @@ export default function BuscaEAcoes() {
               Novo pedido
             </Button>
             {/* No celular, o avatar sai (`hideClass`): mais espaço para a busca. */}
-            <span
-              role="img"
-              aria-label="Marina Alves"
-              className={`${hideClass("mobile")} flex size-8 items-center justify-center rounded-full bg-secondary text-meta font-semibold text-secondary-foreground`}
-            >
-              MA
-            </span>
+            <Avatar name="Marina Alves" size="sm" className={hideClass("mobile")} />
           </>
         }
       >

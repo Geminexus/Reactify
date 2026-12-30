@@ -6,6 +6,7 @@ import { SUBTREE_DENSITY } from "../../../lib/use-density-class";
 import { cardBelowAttribute } from "../../data/data-table/card-below";
 import { hasContent, type ClassNames, type StateAttribute } from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
+import type { DistributiveOmit } from "../../../lib/distributive-omit";
 import { LoadingRegion } from "./loading-region";
 import {
   Block,
@@ -218,6 +219,181 @@ export type SkeletonProps =
       actions?: number;
     });
 
+// As props do `Skeleton` sem o que a peça já resolveu (`hide` e `animation`).
+type SkeletonRest = DistributiveOmit<SkeletonProps, "hide" | "animation">;
+type BlockRest = Extract<SkeletonRest, { preset?: undefined }>;
+type PresetRest = Exclude<SkeletonRest, { preset?: undefined }>;
+
+// O bloco simples, repetido `count` vezes.
+function simpleBlocks(props: BlockRest, className: string | undefined, block: string | undefined) {
+  const { preset: _preset, classNames: _classNames, count = 1, ...blockProps } = props;
+  const total = Number.isInteger(count) && count >= 1 ? count : 1;
+  if (total !== count) {
+    warnOnce(
+      `Skeleton: \`count\` deve ser um inteiro a partir de 1 (recebeu ${String(count)}). Usando 1.`,
+    );
+  }
+  if (total === 1) return <SkeletonBlock {...blockProps} className={cn(className, block)} />;
+  // O `ref` e o `id` são de um elemento só: ficam no primeiro bloco.
+  const { ref, id, ...repeated } = blockProps;
+  return (
+    <>
+      {Array.from({ length: total }, (_, index) => (
+        <SkeletonBlock
+          key={index}
+          {...repeated}
+          {...(index === 0 && { ref, id })}
+          className={cn(className, block)}
+        />
+      ))}
+    </>
+  );
+}
+
+/** Um preset partido: o que vai à região que anuncia e a forma de dentro. */
+interface PresetView {
+  /** As props nativas, já sem as do preset: nada dele vaza para o DOM. */
+  regionProps: Omit<ComponentProps<"div">, "children">;
+  /** Atributos do kit que o app pode trocar (vêm antes das props nativas). */
+  attrs?: { "data-card-below": ReturnType<typeof cardBelowAttribute> };
+  shape: ReactNode;
+}
+
+// Cada preset tira as props dele e escolhe a forma; o resto segue para a região.
+function presetView(
+  props: PresetRest,
+  {
+    block,
+    density,
+    cardBelow,
+  }: {
+    block: string | undefined;
+    density: Responsive<KitDensity> | undefined;
+    cardBelow: Parameters<typeof cardBelowAttribute>[0];
+  },
+): PresetView {
+  switch (props.preset) {
+    case "text": {
+      const {
+        preset: _preset,
+        lines = 3,
+        classNames: _cn,
+        loading: _loading,
+        children: _children,
+        ...regionProps
+      } = props;
+      return {
+        regionProps,
+        shape: <TextShape lines={lines} block={block} />,
+      };
+    }
+    case "table": {
+      const {
+        preset: _preset,
+        rows = 5,
+        columns = 4,
+        cardBelow: _cardBelow,
+        density: _density,
+        classNames: _cn,
+        loading: _loading,
+        children: _children,
+        ...regionProps
+      } = props;
+      return {
+        regionProps,
+        attrs: { "data-card-below": cardBelowAttribute(cardBelow) },
+        shape: <TableShape rows={rows} columns={columns} density={density} block={block} />,
+      };
+    }
+    case "list": {
+      const {
+        preset: _preset,
+        rows = 4,
+        avatar = false,
+        density: _density,
+        classNames: _cn,
+        loading: _loading,
+        children: _children,
+        ...regionProps
+      } = props;
+      return {
+        regionProps,
+        shape: <ListShape rows={rows} avatar={avatar} density={density} block={block} />,
+      };
+    }
+    case "card": {
+      const {
+        preset: _preset,
+        lines = 3,
+        avatar = false,
+        density: _density,
+        classNames: _cn,
+        loading: _loading,
+        children: _children,
+        ...regionProps
+      } = props;
+      return {
+        regionProps,
+        shape: <CardShape lines={lines} avatar={avatar} density={density} block={block} />,
+      };
+    }
+    case "avatar": {
+      const {
+        preset: _preset,
+        classNames: _cn,
+        loading: _loading,
+        children: _children,
+        ...regionProps
+      } = props;
+      return {
+        regionProps,
+        shape: <Block className={cn("size-10 rounded-full", block)} />,
+      };
+    }
+    case "metric": {
+      const {
+        preset: _preset,
+        delta = false,
+        sparkline = false,
+        size = "md",
+        layout = "label-first",
+        classNames: _cn,
+        loading: _loading,
+        children: _children,
+        ...regionProps
+      } = props;
+      return {
+        regionProps,
+        shape: (
+          <MetricShape
+            delta={delta}
+            sparkline={sparkline}
+            size={size}
+            layout={layout}
+            block={block}
+          />
+        ),
+      };
+    }
+    case "form": {
+      const {
+        preset: _preset,
+        fields = 3,
+        columns = 1,
+        actions = 1,
+        classNames: _cn,
+        loading: _loading,
+        children: _children,
+        ...regionProps
+      } = props;
+      return {
+        regionProps,
+        shape: <FormShape fields={fields} columns={columns} actions={actions} block={block} />,
+      };
+    }
+  }
+}
+
 /**
  * Lugar do conteúdo enquanto ele carrega. O bloco simples (sem `preset`) é
  * decorativo; os presets são o placeholder de uma região inteira e anunciam o
@@ -283,188 +459,17 @@ export function Skeleton(allProps: SkeletonProps) {
     }
     return <>{props.children}</>;
   }
-  switch (props.preset) {
-    case undefined: {
-      const { preset: _preset, classNames: _classNames, count = 1, ...blockProps } = props;
-      const total = Number.isInteger(count) && count >= 1 ? count : 1;
-      if (total !== count) {
-        warnOnce(
-          `Skeleton: \`count\` deve ser um inteiro a partir de 1 (recebeu ${String(count)}). Usando 1.`,
-        );
-      }
-      if (total === 1) return <SkeletonBlock {...blockProps} className={cn(className, block)} />;
-      // O `ref` e o `id` são de um elemento só: ficam no primeiro bloco.
-      const { ref, id, ...repeated } = blockProps;
-      return (
-        <>
-          {Array.from({ length: total }, (_, index) => (
-            <SkeletonBlock
-              key={index}
-              {...repeated}
-              {...(index === 0 && { ref, id })}
-              className={cn(className, block)}
-            />
-          ))}
-        </>
-      );
-    }
-    case "text": {
-      const {
-        preset: _preset,
-        lines = 3,
-        classNames: _cn,
-        loading: _loading,
-        children: _children,
-        ...regionProps
-      } = props;
-      return (
-        <LoadingRegion
-          data-slot="skeleton"
-          data-preset={props.preset}
-          {...regionProps}
-          className={className}
-        >
-          <TextShape lines={lines} block={block} />
-        </LoadingRegion>
-      );
-    }
-    case "table": {
-      const {
-        preset: _preset,
-        rows = 5,
-        columns = 4,
-        cardBelow: _cardBelow,
-        density: _density,
-        classNames: _cn,
-        loading: _loading,
-        children: _children,
-        ...regionProps
-      } = props;
-      return (
-        <LoadingRegion
-          data-slot="skeleton"
-          data-preset={props.preset}
-          data-card-below={cardBelowAttribute(cardBelow)}
-          {...regionProps}
-          className={className}
-        >
-          <TableShape rows={rows} columns={columns} density={density} block={block} />
-        </LoadingRegion>
-      );
-    }
-    case "list": {
-      const {
-        preset: _preset,
-        rows = 4,
-        avatar = false,
-        density: _density,
-        classNames: _cn,
-        loading: _loading,
-        children: _children,
-        ...regionProps
-      } = props;
-      return (
-        <LoadingRegion
-          data-slot="skeleton"
-          data-preset={props.preset}
-          {...regionProps}
-          className={className}
-        >
-          <ListShape rows={rows} avatar={avatar} density={density} block={block} />
-        </LoadingRegion>
-      );
-    }
-    case "card": {
-      const {
-        preset: _preset,
-        lines = 3,
-        avatar = false,
-        density: _density,
-        classNames: _cn,
-        loading: _loading,
-        children: _children,
-        ...regionProps
-      } = props;
-      return (
-        <LoadingRegion
-          data-slot="skeleton"
-          data-preset={props.preset}
-          {...regionProps}
-          className={className}
-        >
-          <CardShape lines={lines} avatar={avatar} density={density} block={block} />
-        </LoadingRegion>
-      );
-    }
-    case "avatar": {
-      const {
-        preset: _preset,
-        classNames: _cn,
-        loading: _loading,
-        children: _children,
-        ...regionProps
-      } = props;
-      return (
-        <LoadingRegion
-          data-slot="skeleton"
-          data-preset={props.preset}
-          {...regionProps}
-          className={className}
-        >
-          <Block className={cn("size-10 rounded-full", block)} />
-        </LoadingRegion>
-      );
-    }
-    case "metric": {
-      const {
-        preset: _preset,
-        delta = false,
-        sparkline = false,
-        size = "md",
-        layout = "label-first",
-        classNames: _cn,
-        loading: _loading,
-        children: _children,
-        ...regionProps
-      } = props;
-      return (
-        <LoadingRegion
-          data-slot="skeleton"
-          data-preset={props.preset}
-          {...regionProps}
-          className={className}
-        >
-          <MetricShape
-            delta={delta}
-            sparkline={sparkline}
-            size={size}
-            layout={layout}
-            block={block}
-          />
-        </LoadingRegion>
-      );
-    }
-    case "form": {
-      const {
-        preset: _preset,
-        fields = 3,
-        columns = 1,
-        actions = 1,
-        classNames: _cn,
-        loading: _loading,
-        children: _children,
-        ...regionProps
-      } = props;
-      return (
-        <LoadingRegion
-          data-slot="skeleton"
-          data-preset={props.preset}
-          {...regionProps}
-          className={className}
-        >
-          <FormShape fields={fields} columns={columns} actions={actions} block={block} />
-        </LoadingRegion>
-      );
-    }
-  }
+  if (props.preset === undefined) return simpleBlocks(props, className, block);
+  const view = presetView(props, { block, density, cardBelow });
+  return (
+    <LoadingRegion
+      data-slot="skeleton"
+      data-preset={props.preset}
+      {...view.attrs}
+      {...view.regionProps}
+      className={className}
+    >
+      {view.shape}
+    </LoadingRegion>
+  );
 }

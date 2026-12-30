@@ -29,6 +29,7 @@ import {
   actionMenuParts,
   alertParts,
   bannerParts,
+  calendarParts,
   appBarParts,
   appShellParts,
   autocompleteFieldParts,
@@ -128,6 +129,7 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
   ActionMenu: { where: "ActionMenu", parts: actionMenuParts, root: true, slots: false },
   Alert: { where: "Alert", parts: alertParts, root: true, slots: true },
   Banner: { where: "Banner", parts: bannerParts, root: true, slots: true },
+  Calendar: { where: "Calendar", parts: calendarParts, root: true, slots: false },
   AppBar: { where: "AppBar", parts: appBarParts, root: true, slots: true },
   AppShell: { where: "AppShell", parts: appShellParts, root: true, slots: false },
   AutocompleteField: {

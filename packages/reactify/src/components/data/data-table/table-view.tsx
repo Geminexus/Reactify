@@ -1,17 +1,9 @@
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type MouseEvent,
-  type ReactNode,
-} from "react";
+import { useId, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import type { RowData } from "@tanstack/react-table";
 
-import { cellValue, columnHideClass, type ColumnConfig } from "./columns";
+import { cellValue, type ColumnConfig } from "./columns";
 import { visibleActions } from "../../actions/action-menu/action-config";
-import { RowClickHint, followItemLink } from "./row-expansion";
+import { followItemLink } from "./row-expansion";
 import { useRowFocus } from "./use-row-focus";
 import type { DataTableModel, SelectFiltered } from "./use-data-table-model";
 import type { RowSelection } from "./use-row-selection";
@@ -25,18 +17,16 @@ import {
 } from "./row-card";
 import type { CardBelow } from "./card-below";
 import type { CellDensity } from "./cell-density";
+import { StickyBottom } from "./table-parts";
 import {
-  ExpandHeader,
-  HeaderCell,
-  SelectAllHeader,
-  SelectFilteredButton,
-  SelectionHeader,
-  StickyBottom,
-  cardHeadClass,
-} from "./table-parts";
+  RowClickHints,
+  SummaryStrip,
+  TableColumns,
+  TableHead,
+  type PageSelection,
+} from "./table-view-parts";
 import { LoadingRows } from "./loading-rows";
-import { Skeleton as SkeletonBlock } from "../../../primitives/skeleton";
-import { LazyColumnMenu, LazyProgress } from "./lazy-table-parts";
+import { LazyProgress } from "./lazy-table-parts";
 import { useAnnounceWhenSlow } from "../../../lib/announcer";
 import { useScrollRegion } from "../../../lib/use-scroll-region";
 import { useKit } from "../../../lib/kit-provider";
@@ -81,9 +71,6 @@ const refreshBarClass = cn(
  */
 const stickyScrollClass =
   "max-h-[var(--data-table-max-height,calc(var(--shell-main-height,100dvh)*0.7))] overflow-y-auto table-card:max-h-none table-card:overflow-y-visible";
-const stickyHeadClass =
-  "sticky top-0 z-10 bg-surface [&_th]:shadow-[inset_0_-1px_0_var(--color-border)] table-card:static table-card:[&_th]:shadow-none";
-
 /**
  * A coluna do nome da linha: a de prioridade 1, senão a primeira de texto. Dá
  * o nome para leitor de tela e leva o link do item (`itemHref`).
@@ -99,13 +86,6 @@ function rowLabel<R>(columns: readonly ColumnConfig<R>[], id: string, item: R): 
   const column = nameColumnOf(columns);
   const value = column ? cellValue(column, item) : undefined;
   return value === undefined || value === null || value === "" ? id : String(value);
-}
-
-/** O "marcar a página": o estado da caixa e a troca. */
-interface PageSelection {
-  checked: boolean;
-  indeterminate: boolean;
-  onCheckedChange: (checked: boolean) => void;
 }
 
 /** O "marcar a página" do cabeçalho, a partir da página do TanStack. */
@@ -258,36 +238,22 @@ export interface TableViewProps<R extends RowData> {
   region?: { label?: string; labelledBy?: string };
 }
 
-export function TableView<R extends RowData>({
+/**
+ * O estado e as contas da tabela com dado: as colunas à vista, o que cada
+ * linha faz ao clicar, o foco itinerante, as linhas expandidas e a rolagem.
+ */
+function useTableViewModel<R extends RowData>({
   table,
   columns,
   summary,
   refreshing,
-  density,
   selection,
   selectOnRowClick,
-  stickyHeader,
-  columnVisibility,
-  renderExpanded,
   onItemClick,
   itemHref,
-  rowClassName,
-  selectFiltered,
-  bulkBar,
   hidden,
-  onHiddenChange,
-  pagination,
-  listProps,
-  before,
-  after,
-  totalsItems,
   loadingRows,
-  classNames,
-  rowProps,
-  headerCellSlot,
-  slotProps,
   cardBelow,
-  divider,
   region,
 }: TableViewProps<R>) {
   const { messages } = useKit();
@@ -351,46 +317,222 @@ export function TableView<R extends RowData>({
   const hasSummary =
     summary !== null && summary !== undefined && summary !== false && summary !== "";
 
+  return {
+    messages,
+    expanded,
+    setRowExpanded,
+    hintIdOf,
+    loading,
+    selectable,
+    opens,
+    nameColumnId,
+    lockedId,
+    visibleColumns,
+    selectingFor,
+    fixedLayout,
+    minLayout,
+    openOf,
+    rows,
+    rowHasActions,
+    hasActions,
+    focus,
+    pageSelection,
+    setView,
+    card,
+    scroll,
+    hasSummary,
+  };
+}
+
+type TableViewModel<R extends RowData> = ReturnType<typeof useTableViewModel<R>>;
+
+/** A área que rola com a tabela: as larguras, o cabeçalho, as linhas (ou o esqueleto) e os totais. */
+function TableGrid<R extends RowData>({
+  model,
+  table,
+  columns,
+  refreshing,
+  density,
+  selection,
+  stickyHeader,
+  renderExpanded,
+  itemHref,
+  rowClassName,
+  listProps,
+  totalsItems,
+  loadingRows,
+  classNames,
+  rowProps,
+  headerCellSlot,
+  slotProps,
+  divider,
+}: TableViewProps<R> & { model: TableViewModel<R> }) {
+  const {
+    expanded,
+    setRowExpanded,
+    hintIdOf,
+    loading,
+    selectable,
+    nameColumnId,
+    visibleColumns,
+    selectingFor,
+    fixedLayout,
+    minLayout,
+    openOf,
+    rows,
+    rowHasActions,
+    focus,
+    pageSelection,
+    card,
+    scroll,
+  } = model;
   return (
-    <div ref={setView} className="flex flex-col gap-3">
-      {(opens || selectable || hasActions) &&
-        // A linha que não abre (item sem destino) só marca: a pista sem o Enter.
-        (opens ? [true, false] : [false]).flatMap((rowOpens) =>
-          (hasActions ? [true, false] : [false]).map((rowActions) => (
-            <RowClickHint
-              key={hintIdOf(rowOpens, rowActions)}
-              id={hintIdOf(rowOpens, rowActions)}
-              open={rowOpens}
-              select={selectable}
-              actions={rowActions}
-            />
-          )),
+    <div
+      {...scroll.regionProps}
+      aria-busy={refreshing || loading || undefined}
+      className={cn(
+        scroll.regionProps.className,
+        "overflow-x-auto table-card:overflow-visible",
+        stickyHeader && stickyScrollClass,
+      )}
+    >
+      <table
+        className={cn(
+          "w-full border-collapse text-ui",
+          fixedLayout && !minLayout && "table-fixed",
+          minLayout && minLayoutClass,
+          cardTableClass,
+          classNames?.table,
         )}
+      >
+        <TableColumns
+          columns={visibleColumns}
+          selectable={selectable}
+          expandable={!!renderExpanded}
+        />
+        <TableHead
+          table={table}
+          columns={visibleColumns}
+          selection={selection}
+          pageSelection={pageSelection}
+          expandable={!!renderExpanded}
+          sticky={stickyHeader}
+          card={card}
+          loading={loading}
+          classNames={classNames}
+          slot={headerCellSlot}
+        />
+        {/* O mesmo que `loading`, escrito assim para o tipo do `count` estreitar. */}
+        {loadingRows !== undefined ? (
+          <tbody aria-hidden className={cardBodyClass}>
+            <LoadingRows
+              count={loadingRows}
+              columns={visibleColumns}
+              density={density}
+              selectable={selectable}
+              expandable={!!renderExpanded}
+              divider={divider}
+            />
+          </tbody>
+        ) : (
+          <tbody
+            {...listProps}
+            className={cn(
+              cardBodyClass,
+              listProps && "outline-none focus-visible:focus-outline-inset",
+            )}
+          >
+            {rows.map((row, index) => {
+              const onOpen = openOf(row.original);
+              return (
+                <RowCard
+                  key={row.id}
+                  rowId={row.id}
+                  focus={focus}
+                  row={row.original}
+                  columns={visibleColumns}
+                  label={rowLabel(columns, row.id, row.original)}
+                  density={density}
+                  selectionMode={selection.mode ?? undefined}
+                  selected={row.getIsSelected()}
+                  locked={!!selection.mode && !row.getCanSelect()}
+                  onToggleSelected={() => selection.toggle(row.id)}
+                  rowClassName={rowClassName?.(row.original)}
+                  selecting={selectingFor(!!onOpen)}
+                  renderExpanded={renderExpanded}
+                  expanded={expanded.has(row.id)}
+                  onExpandedChange={(open) => setRowExpanded(row.id, open)}
+                  onOpen={onOpen}
+                  itemHref={itemHref?.(row.original)}
+                  nameColumnId={nameColumnId}
+                  clickHintId={hintIdOf(!!onOpen, rowHasActions(row.original))}
+                  hasActions={rowHasActions(row.original)}
+                  fixedLayout={fixedLayout}
+                  classNames={classNames}
+                  index={index}
+                  rowProps={rowProps}
+                  slotProps={slotProps}
+                  divider={divider}
+                />
+              );
+            })}
+          </tbody>
+        )}
+        {!loading && totalsItems && hasTotals(visibleColumns) && (
+          <TotalsRow
+            hintClassName={classNames?.hint}
+            columns={visibleColumns}
+            items={totalsItems}
+            density={density}
+            selectable={selectable}
+            expandable={!!renderExpanded}
+            className={classNames?.totals}
+          />
+        )}
+      </table>
+    </div>
+  );
+}
+
+export function TableView<R extends RowData>(props: TableViewProps<R>) {
+  const {
+    columns,
+    summary,
+    refreshing,
+    columnVisibility,
+    selectFiltered,
+    bulkBar,
+    hidden,
+    onHiddenChange,
+    pagination,
+    before,
+    after,
+    classNames,
+    slotProps,
+  } = props;
+  const model = useTableViewModel(props);
+  const { messages, loading, hasSummary, lockedId } = model;
+  return (
+    <div ref={model.setView} className="flex flex-col gap-3">
+      <RowClickHints
+        idOf={model.hintIdOf}
+        opens={model.opens}
+        selectable={model.selectable}
+        hasActions={model.hasActions}
+      />
       {/* Sem resumo, sem "selecionar todos" e sem menu de colunas, a faixa não monta. */}
       {(loading || hasSummary || selectFiltered || columnVisibility) && (
-        <div
-          className={cn(
-            "flex min-h-8 flex-wrap items-center justify-between gap-2",
-            classNames?.summary,
-          )}
-        >
-          {loading ? (
-            <SkeletonBlock aria-hidden className="h-4 w-24" />
-          ) : (
-            <div className="flex flex-wrap items-center gap-x-1">
-              <div className="text-meta text-muted-foreground tabular-nums">{summary}</div>
-              {selectFiltered && <SelectFilteredButton {...selectFiltered} />}
-            </div>
-          )}
-          {columnVisibility && (
-            <LazyColumnMenu
-              columns={columns}
-              hidden={hidden}
-              onHiddenChange={onHiddenChange}
-              lockedId={lockedId}
-            />
-          )}
-        </div>
+        <SummaryStrip
+          loading={loading}
+          summary={summary}
+          selectFiltered={selectFiltered}
+          columnVisibility={columnVisibility}
+          columns={columns}
+          hidden={hidden}
+          onHiddenChange={onHiddenChange}
+          lockedId={lockedId}
+          className={classNames?.summary}
+        />
       )}
       {/* A barra fica fora da rolagem para cobrir a largura visível, e em
           posição absoluta: aparecer e sumir não muda a altura de nada. */}
@@ -406,216 +548,10 @@ export function TableView<R extends RowData>({
             hideLabel
           />
         )}
-        <div
-          {...scroll.regionProps}
-          aria-busy={refreshing || loading || undefined}
-          className={cn(
-            scroll.regionProps.className,
-            "overflow-x-auto table-card:overflow-visible",
-            stickyHeader && stickyScrollClass,
-          )}
-        >
-          <table
-            className={cn(
-              "w-full border-collapse text-ui",
-              fixedLayout && !minLayout && "table-fixed",
-              minLayout && minLayoutClass,
-              cardTableClass,
-              classNames?.table,
-            )}
-          >
-            {/* As larguras declaradas valem para a tabela com dados e para a da
-                primeira carga; no cartão não há colunas. */}
-            <colgroup className="table-card:hidden">
-              {selectable && <col />}
-              {renderExpanded && <col />}
-              {visibleColumns.map((column) => (
-                <col
-                  key={column.id}
-                  className={columnHideClass(column)}
-                  style={column.width === undefined ? undefined : { width: column.width }}
-                />
-              ))}
-            </colgroup>
-            <TableHead
-              table={table}
-              columns={visibleColumns}
-              selection={selection}
-              pageSelection={pageSelection}
-              expandable={!!renderExpanded}
-              sticky={stickyHeader}
-              card={card}
-              loading={loading}
-              classNames={classNames}
-              slot={headerCellSlot}
-            />
-            {loading ? (
-              <tbody aria-hidden className={cardBodyClass}>
-                <LoadingRows
-                  count={loadingRows}
-                  columns={visibleColumns}
-                  density={density}
-                  selectable={selectable}
-                  expandable={!!renderExpanded}
-                  divider={divider}
-                />
-              </tbody>
-            ) : (
-              <tbody
-                {...listProps}
-                className={cn(
-                  cardBodyClass,
-                  listProps && "outline-none focus-visible:focus-outline-inset",
-                )}
-              >
-                {rows.map((row, index) => {
-                  const onOpen = openOf(row.original);
-                  return (
-                    <RowCard
-                      key={row.id}
-                      rowId={row.id}
-                      focus={focus}
-                      row={row.original}
-                      columns={visibleColumns}
-                      label={rowLabel(columns, row.id, row.original)}
-                      density={density}
-                      selectionMode={selection.mode ?? undefined}
-                      selected={row.getIsSelected()}
-                      locked={!!selection.mode && !row.getCanSelect()}
-                      onToggleSelected={() => selection.toggle(row.id)}
-                      rowClassName={rowClassName?.(row.original)}
-                      selecting={selectingFor(!!onOpen)}
-                      renderExpanded={renderExpanded}
-                      expanded={expanded.has(row.id)}
-                      onExpandedChange={(open) => setRowExpanded(row.id, open)}
-                      onOpen={onOpen}
-                      itemHref={itemHref?.(row.original)}
-                      nameColumnId={nameColumnId}
-                      clickHintId={hintIdOf(!!onOpen, rowHasActions(row.original))}
-                      hasActions={rowHasActions(row.original)}
-                      fixedLayout={fixedLayout}
-                      classNames={classNames}
-                      index={index}
-                      rowProps={rowProps}
-                      slotProps={slotProps}
-                      divider={divider}
-                    />
-                  );
-                })}
-              </tbody>
-            )}
-            {!loading && totalsItems && hasTotals(visibleColumns) && (
-              <TotalsRow
-                hintClassName={classNames?.hint}
-                columns={visibleColumns}
-                items={totalsItems}
-                density={density}
-                selectable={selectable}
-                expandable={!!renderExpanded}
-                className={classNames?.totals}
-              />
-            )}
-          </table>
-        </div>
+        <TableGrid {...props} model={model} />
       </div>
       {after}
       <StickyBottom bulkBar={bulkBar} footer={pagination} className={classNames?.bottom} />
     </div>
-  );
-}
-
-/**
- * O cabeçalho, montado uma vez só: na tabela larga, marcar a página e as
- * colunas, com a ordenação; no cartão (abaixo do `cardBelow`), a barra acima da
- * lista, com a caixa de "marcar a página" e os botões de ordenar (parte
- * `cardSort`, no `<thead>`).
- */
-function TableHead<R extends RowData>({
-  table,
-  columns,
-  selection,
-  pageSelection,
-  expandable,
-  sticky,
-  card,
-  loading,
-  classNames,
-  slot,
-}: {
-  table: DataTableModel<R>["table"];
-  columns: readonly ColumnConfig<R>[];
-  selection: RowSelection;
-  /** O "marcar a página". */
-  pageSelection: PageSelection;
-  expandable: boolean;
-  sticky: boolean;
-  /**
-   * Modo cartão (`useCardLayout`): o cabeçalho vira a barra e deixa de ser
-   * linha de cabeçalho. Sem isso, a linha parcial (só o que ordena) ficaria fora
-   * de passo com as células, e cada célula ouviria o rótulo duas vezes.
-   */
-  card: boolean;
-  /** Primeira carga: sem linhas, a caixa da página fica desabilitada. */
-  loading: boolean;
-  /** As partes `headerCell` (toda célula), `hint`, `cardSort` e `cardSelectAll`. */
-  classNames?: ClassNames<DataTablePart>;
-  /** O slot `headerCell`. */
-  slot?: Slot<DataTableHeaderCellVars>;
-}) {
-  const { messages } = useKit();
-  const tableColumnOf = (column: ColumnConfig<R>) =>
-    column.type === "actions" ? undefined : table.getColumn(column.id);
-  // O "Ordenar por" do cartão vai na primeira coluna que ordena.
-  const firstSortable = columns.find((column) => !!tableColumnOf(column)?.getCanSort());
-  const hasBar = selection.mode === "multiple" || firstSortable !== undefined;
-  // A barra do cartão rola na horizontal quando os botões não cabem numa linha.
-  const { regionProps } = useScrollRegion<HTMLTableSectionElement>({
-    content: columns.length,
-    fade: card,
-  });
-  return (
-    <thead
-      {...regionProps}
-      data-slot="data-table-card-sort"
-      role={card ? "none" : undefined}
-      className={cn(
-        regionProps.className,
-        cardHeadClass(hasBar),
-        sticky && stickyHeadClass,
-        classNames?.cardSort,
-      )}
-    >
-      <tr role={card ? "group" : undefined} className="border-b border-border">
-        {selection.mode === "multiple" && (
-          <SelectAllHeader
-            {...pageSelection}
-            disabled={loading}
-            card={card}
-            className={classNames?.headerCell}
-            labelClassName={classNames?.cardSelectAll}
-          />
-        )}
-        {/* No cartão, as duas somem (`display: none`): saem também da árvore. */}
-        {selection.mode === "single" && <SelectionHeader className={classNames?.headerCell} />}
-        {expandable && <ExpandHeader className={classNames?.headerCell} />}
-        {columns.map((column) => {
-          const tableColumn = tableColumnOf(column);
-          return (
-            <HeaderCell
-              key={column.id}
-              column={column}
-              canSort={!!tableColumn?.getCanSort()}
-              sorted={tableColumn?.getIsSorted() ?? false}
-              onToggleSort={tableColumn?.getToggleSortingHandler()}
-              sortLabel={column === firstSortable ? messages.sortBy : undefined}
-              card={card}
-              className={classNames?.headerCell}
-              hintClassName={classNames?.hint}
-              slot={slot}
-            />
-          );
-        })}
-      </tr>
-    </thead>
   );
 }

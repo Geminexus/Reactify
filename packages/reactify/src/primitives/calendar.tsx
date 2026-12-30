@@ -67,6 +67,10 @@ export type CalendarProps = DistributiveOmit<
   buttonVariant?: React.ComponentProps<typeof Button>["variant"];
   /** Dias marcados com o nome em tooltip e no nome acessível; seguem escolhíveis. */
   holidays?: readonly CalendarHoliday[];
+  /** O mês à vista, controlado; sem ele, o calendário guarda o mês (abre no `defaultMonth`). */
+  month?: Date;
+  /** Chamado quando o mês à vista muda (setas, teclado, grades de meses e anos). */
+  onMonthChange?: (month: Date) => void;
 };
 
 /** O que o calendário mostra: os dias de um mês, os 12 meses de um ano ou 12 anos. */
@@ -106,6 +110,8 @@ function Calendar({
   modifiers,
   holidays,
   defaultMonth,
+  month: monthProp,
+  onMonthChange,
   startMonth,
   endMonth,
   autoFocus,
@@ -114,9 +120,15 @@ function Calendar({
   const { locale: kitLocale, dateLocale } = useKit();
   const locale = dateLocale ?? calendarLocale(kitLocale);
   const [view, setView] = React.useState<CalendarView>("days");
-  const [month, setMonth] = React.useState(() =>
+  const [ownMonth, setOwnMonth] = React.useState(() =>
     clampMonth(defaultMonth ?? new Date(), startMonth, endMonth),
   );
+  // Com `month`, quem manda é o app: o estado próprio só acompanha.
+  const month = monthProp ? clampMonth(monthProp, startMonth, endMonth) : ownMonth;
+  const setMonth = (next: Date) => {
+    setOwnMonth(next);
+    onMonthChange?.(next);
+  };
   // Voltar das grades para os dias leva o foco ao dia (o botão clicado some).
   const [focusDays, setFocusDays] = React.useState(false);
 
@@ -527,7 +539,9 @@ function CalendarDayButton({
         // Hoje: contorno fixo na cor do texto, que segue à vista no dia escolhido.
         "data-today:font-semibold data-today:ring-1 data-today:ring-current data-today:ring-inset",
         // Feriado: ponto da marca sob o número (na cor do texto no dia escolhido).
-        "data-holiday:after:absolute data-holiday:after:bottom-1 data-holiday:after:left-1/2 data-holiday:after:size-1 data-holiday:after:-translate-x-1/2 data-holiday:after:rounded-full data-holiday:after:bg-brand data-[range-end=true]:after:bg-current data-[range-start=true]:after:bg-current data-[selected-single=true]:after:bg-current",
+        // As três últimas levam `data-holiday`: sem ele, o `after:` criava um
+        // pseudo-elemento vazio em todo dia escolhido, que subia o número 2px.
+        "data-holiday:after:absolute data-holiday:after:bottom-1 data-holiday:after:left-1/2 data-holiday:after:size-1 data-holiday:after:-translate-x-1/2 data-holiday:after:rounded-full data-holiday:after:bg-brand data-holiday:data-[range-end=true]:after:bg-current data-holiday:data-[range-start=true]:after:bg-current data-holiday:data-[selected-single=true]:after:bg-current",
         defaultClassNames.day,
         className,
       )}

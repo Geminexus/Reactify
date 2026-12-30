@@ -336,6 +336,79 @@ export function TotalsRow<R>({
   );
 }
 
+/** Uma célula de dado (ou a das ações) de uma linha; no cartão, um campo dele. */
+function DataCell<R>({
+  column,
+  row,
+  rowLabel,
+  itemHref,
+  menuColumn,
+  fixedLayout,
+  density,
+  className,
+  hintClassName,
+  slotProps,
+}: {
+  column: ColumnConfig<R>;
+  row: R;
+  rowLabel: string;
+  /** O destino do item, só na coluna do nome (a que leva o link). */
+  itemHref: string | undefined;
+  /** A coluna que divide a linha com o menu no cartão (`cardMenuColumn`). */
+  menuColumn: boolean;
+  fixedLayout: boolean | undefined;
+  density: CellDensity;
+  /** A parte `cell`. */
+  className: string | undefined;
+  /** A parte `hint`. */
+  hintClassName: string | undefined;
+  slotProps:
+    SlotProps<Pick<DataTableSlotProps, "actionMenu" | "statusChip" | "truncatedText">> | undefined;
+}) {
+  // Prioridade 2: o cartão mostra o rótulo da coluna antes do valor.
+  const labeled = (column.priority ?? 3) === 2 && column.type !== "actions";
+  return (
+    <td
+      data-row-click={column.type === "actions" ? "ignore" : undefined}
+      data-label={labeled ? columnText(column) : undefined}
+      // A célula do nome leva o link do item: o clique na linha e o Enter o seguem.
+      data-item-link={itemHref !== undefined ? "" : undefined}
+      className={cn(
+        "px-3 align-middle",
+        alignClass[columnAlign(column)],
+        // O selo de estado não quebra na tabela larga: a coluna fica com o rótulo
+        // inteiro e a tabela rola. No cartão, sem espaço ao lado do rótulo da
+        // coluna, o selo desce para a linha de baixo e, se ainda não couber,
+        // o texto dele quebra (nunca passa da borda do cartão).
+        column.type === "status" &&
+          "whitespace-nowrap table-card:flex-wrap table-card:whitespace-normal",
+        // Texto para em 13rem e corta com tooltip: sem teto, a coluna cresce até o
+        // texto inteiro e empurra as outras para fora do quadro. No layout fixo a
+        // coluna já tem largura: o texto usa a coluna inteira e corta só no fim dela.
+        (column.type ?? "text") === "text" &&
+          (fixedLayout
+            ? "[&_[data-slot=truncated-text]]:max-w-full"
+            : "[&_[data-slot=truncated-text]]:max-w-52 table-card:[&_[data-slot=truncated-text]]:max-w-none"),
+        column.type === "actions"
+          ? cn("w-12", density.actions, cardActionsCellClass)
+          : cn(density.cell, cardDataCellClass(column, menuColumn)),
+        labeled && cardLabelClass,
+        className,
+        columnCellClass(column, row),
+      )}
+    >
+      {labeled && <CardHint column={column} className={hintClassName} />}
+      <CellContent
+        column={column}
+        row={row}
+        rowLabel={rowLabel}
+        itemHref={itemHref}
+        slotProps={slotProps}
+      />
+    </td>
+  );
+}
+
 /**
  * Uma linha da tabela; abaixo do `cardBelow`, o mesmo `<tr>` vira o cartão
  * (classes acima).
@@ -487,51 +560,21 @@ export function RowCard<R>({
             className={cn(density.cell, classNames?.cell)}
           />
         )}
-        {columns.map((column) => {
-          // Prioridade 2: o cartão mostra o rótulo da coluna antes do valor.
-          const labeled = (column.priority ?? 3) === 2 && column.type !== "actions";
-          return (
-            <td
-              key={column.id}
-              data-row-click={column.type === "actions" ? "ignore" : undefined}
-              data-label={labeled ? columnText(column) : undefined}
-              // A célula do nome leva o link do item: o clique na linha e o Enter o seguem.
-              data-item-link={itemHref !== undefined && column.id === nameColumnId ? "" : undefined}
-              className={cn(
-                "px-3 align-middle",
-                alignClass[columnAlign(column)],
-                // O selo de estado não quebra na tabela larga: a coluna fica com o rótulo
-                // inteiro e a tabela rola. No cartão, sem espaço ao lado do rótulo da
-                // coluna, o selo desce para a linha de baixo e, se ainda não couber,
-                // o texto dele quebra (nunca passa da borda do cartão).
-                column.type === "status" &&
-                  "whitespace-nowrap table-card:flex-wrap table-card:whitespace-normal",
-                // Texto para em 13rem e corta com tooltip: sem teto, a coluna cresce até o
-                // texto inteiro e empurra as outras para fora do quadro. No layout fixo a
-                // coluna já tem largura: o texto usa a coluna inteira e corta só no fim dela.
-                (column.type ?? "text") === "text" &&
-                  (fixedLayout
-                    ? "[&_[data-slot=truncated-text]]:max-w-full"
-                    : "[&_[data-slot=truncated-text]]:max-w-52 table-card:[&_[data-slot=truncated-text]]:max-w-none"),
-                column.type === "actions"
-                  ? cn("w-12", density.actions, cardActionsCellClass)
-                  : cn(density.cell, cardDataCellClass(column, column === menuColumn)),
-                labeled && cardLabelClass,
-                classNames?.cell,
-                columnCellClass(column, row),
-              )}
-            >
-              {labeled && <CardHint column={column} className={classNames?.hint} />}
-              <CellContent
-                column={column}
-                row={row}
-                rowLabel={label}
-                itemHref={column.id === nameColumnId ? itemHref : undefined}
-                slotProps={slotProps}
-              />
-            </td>
-          );
-        })}
+        {columns.map((column) => (
+          <DataCell
+            key={column.id}
+            column={column}
+            row={row}
+            rowLabel={label}
+            itemHref={column.id === nameColumnId ? itemHref : undefined}
+            menuColumn={column === menuColumn}
+            fixedLayout={fixedLayout}
+            density={density}
+            className={classNames?.cell}
+            hintClassName={classNames?.hint}
+            slotProps={slotProps}
+          />
+        ))}
       </tr>
       {isExpanded && (
         <ExpandedRow

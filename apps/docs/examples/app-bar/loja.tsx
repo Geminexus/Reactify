@@ -1,8 +1,10 @@
 import {
+  Avatar,
   Button,
   Chip,
   KitProvider,
   Page,
+  Person,
   type LinkRenderer,
   type NavConfig,
 } from "@geminexus/reactify";
@@ -71,18 +73,12 @@ export function Marca({ compacta = false }: { compacta?: boolean }) {
 /** Quem está logado: as iniciais e, aberta, o nome e o cargo. */
 export function Conta({ compacta = false }: { compacta?: boolean }) {
   return (
-    <span className="flex min-w-0 items-center gap-2">
-      <span
-        aria-hidden
-        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-meta font-semibold text-secondary-foreground"
-      >
-        MA
-      </span>
-      <span className={compacta ? "sr-only" : "flex min-w-0 flex-col"}>
-        <span className="break-words text-ui text-foreground">Marina Alves</span>
-        <span className="break-words text-meta text-muted-foreground">Gerente</span>
-      </span>
-    </span>
+    // Recolhida, só o avatar, que guarda o nome para o leitor de tela.
+    compacta ? (
+      <Avatar name="Marina Alves" size="sm" />
+    ) : (
+      <Person name="Marina Alves" description="Gerente" size="sm" />
+    )
   );
 }
 
@@ -93,13 +89,7 @@ export function AcoesDaBarra() {
       <Button variant="text" size="icon" aria-label="Avisos">
         <BellIcon aria-hidden />
       </Button>
-      <span
-        role="img"
-        aria-label="Marina Alves"
-        className="flex size-8 items-center justify-center rounded-full bg-secondary text-meta font-semibold text-secondary-foreground"
-      >
-        MA
-      </span>
+      <Avatar name="Marina Alves" size="sm" />
     </>
   );
 }

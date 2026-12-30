@@ -109,6 +109,7 @@ export const componentCategories: Readonly<Record<string, ComponentGroupId>> = {
   Badge: "dados",
   Timeline: "dados",
   TreeView: "dados",
+  Calendar: "dados",
   Kanban: "dados",
   // Página de apresentação.
   Hero: "apresentacao",
