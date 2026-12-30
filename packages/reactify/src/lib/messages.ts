@@ -159,6 +159,19 @@ export const defaultMessages: KitMessages = {
   splitLayoutResize: "Redimensionar a lateral",
   splitLayoutCollapse: "Recolher a lateral",
   splitLayoutExpand: "Mostrar a lateral",
+  kanbanInstructions: "Aperte espaço para pegar o cartão e mover com as setas.",
+  kanbanGrabbed: (card, column, position, total) =>
+    `${card} pego. Coluna ${column}, posição ${ptBR(position)} de ${ptBR(total)}. Use as setas para mover, espaço para soltar e Esc para cancelar.`,
+  kanbanMoved: (card, column, position, total) =>
+    `${card}: coluna ${column}, posição ${ptBR(position)} de ${ptBR(total)}.`,
+  kanbanDropped: (card, column, position, total) =>
+    `${card} solto na coluna ${column}, posição ${ptBR(position)} de ${ptBR(total)}.`,
+  kanbanCanceled: (card) => `Movimento cancelado. ${card} voltou ao lugar.`,
+  kanbanColumnEmpty: "Nenhum cartão",
+  kanbanColumnCount: (count, limit) =>
+    limit === undefined
+      ? `Cartões: ${ptBR(count)}`
+      : `Cartões: ${ptBR(count)}, limite de ${ptBR(limit)}`,
   zoomImage: (alt) => (alt ? `Ampliar: ${alt}` : "Ampliar a imagem"),
   tagsPlaceholder: "Digite e pressione Enter",
   tagAdded: (tag) => `${tag} adicionada`,
@@ -430,6 +443,35 @@ export const defaultMessages: KitMessages = {
   questionnaireProgress: (current, total) => `Pergunta ${ptBR(current)} de ${ptBR(total)}`,
   questionnaireAnswerRequired: "Escolha uma resposta para continuar.",
   questionnaireAnswerOrSkip: "Escolha uma resposta ou pule a pergunta.",
+
+  countdownUnit: (unit, count) =>
+    formatPlural(
+      count,
+      {
+        days: { 0: "dias", one: "dia", other: "dias" },
+        hours: { 0: "horas", one: "hora", other: "horas" },
+        minutes: { 0: "minutos", one: "minuto", other: "minutos" },
+        seconds: { 0: "segundos", one: "segundo", other: "segundos" },
+      }[unit],
+      "pt-BR",
+    ),
+  countdownUnitShort: (unit, count) =>
+    formatPlural(
+      count,
+      {
+        days: { 0: "dias", one: "dia", other: "dias" },
+        hours: { 0: "horas", one: "hora", other: "horas" },
+        minutes: { other: "min" },
+        seconds: { other: "seg" },
+      }[unit],
+      "pt-BR",
+    ),
+  countdownUnitNarrow: (unit) => ({ days: "d", hours: "h", minutes: "min", seconds: "s" })[unit],
+  countdownRemaining: (parts) =>
+    parts.length === 1 && /^1 /.test(parts[0] ?? "")
+      ? `Falta ${parts[0]}`
+      : `Faltam ${parts.length > 1 ? `${parts.slice(0, -1).join(", ")} e ${parts.at(-1)}` : parts[0]}`,
+  countdownDone: "Tempo esgotado",
 
   // O mapa do Zod em português só carrega com o `createKitErrorMap`: página
   // que não valida não paga pelos locales do Zod.

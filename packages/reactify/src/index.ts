@@ -35,6 +35,8 @@ export * from "./components/content/divider/divider";
 export * from "./components/content/kbd/kbd";
 export * from "./components/content/rating/rating";
 export * from "./components/content/relative-time/relative-time";
+export * from "./components/content/countdown/countdown";
+export * from "./components/content/count-up/count-up";
 export * from "./components/content/status-dot/status-dot";
 export * from "./components/content/person/person";
 export * from "./components/content/badge/badge";
@@ -95,6 +97,7 @@ export * from "./components/shell/section/section";
 // Retorno
 export * from "./components/feedback/alert/alert";
 export * from "./components/feedback/banner/banner";
+export * from "./components/data/kanban/kanban";
 export * from "./components/feedback/empty-state/empty-state";
 export * from "./components/feedback/error-page/error-page";
 // `ConfirmHost` é interno (o `KitProvider` o monta): fica nos subcaminhos.

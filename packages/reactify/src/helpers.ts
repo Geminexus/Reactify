@@ -143,6 +143,8 @@ export { useNow } from "./lib/use-now";
 export { useHydrated } from "./lib/use-hydrated";
 export { useCountUp } from "./lib/use-count-up";
 export type { CountUpOptions } from "./lib/use-count-up";
+export { useCountdown } from "./lib/use-countdown";
+export type { CountdownOptions, CountdownState, CountdownUnit } from "./lib/use-countdown";
 export { useShortcut } from "./lib/use-shortcut";
 export type { ShortcutOptions } from "./lib/use-shortcut";
 export { matchShortcut, parseShortcut, shortcutKeys, isApplePlatform } from "./lib/shortcut";

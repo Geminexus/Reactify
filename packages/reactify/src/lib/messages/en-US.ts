@@ -150,6 +150,19 @@ export const enUSMessages: KitMessages = {
   splitLayoutResize: "Resize the side panel",
   splitLayoutCollapse: "Collapse the side panel",
   splitLayoutExpand: "Show the side panel",
+  kanbanInstructions: "Press space to pick up the card and move it with the arrow keys.",
+  kanbanGrabbed: (card, column, position, total) =>
+    `${card} picked up. Column ${column}, position ${enUS(position)} of ${enUS(total)}. Use the arrow keys to move, space to drop and Esc to cancel.`,
+  kanbanMoved: (card, column, position, total) =>
+    `${card}: column ${column}, position ${enUS(position)} of ${enUS(total)}.`,
+  kanbanDropped: (card, column, position, total) =>
+    `${card} dropped in column ${column}, position ${enUS(position)} of ${enUS(total)}.`,
+  kanbanCanceled: (card) => `Move canceled. ${card} is back in place.`,
+  kanbanColumnEmpty: "No cards",
+  kanbanColumnCount: (count, limit) =>
+    limit === undefined
+      ? `Cards: ${enUS(count)}`
+      : `Cards: ${enUS(count)}, limit of ${enUS(limit)}`,
   zoomImage: (alt) => (alt ? `Enlarge: ${alt}` : "Enlarge image"),
   tagsPlaceholder: "Type and press Enter",
   tagAdded: (tag) => `${tag} added`,
@@ -380,6 +393,33 @@ export const enUSMessages: KitMessages = {
   questionnaireProgress: (current, total) => `Question ${enUS(current)} of ${enUS(total)}`,
   questionnaireAnswerRequired: "Choose an answer to continue.",
   questionnaireAnswerOrSkip: "Choose an answer or skip this question.",
+
+  countdownUnit: (unit, count) =>
+    formatPlural(
+      count,
+      {
+        days: { one: "day", other: "days" },
+        hours: { one: "hour", other: "hours" },
+        minutes: { one: "minute", other: "minutes" },
+        seconds: { one: "second", other: "seconds" },
+      }[unit],
+      "en-US",
+    ),
+  countdownUnitShort: (unit, count) =>
+    formatPlural(
+      count,
+      {
+        days: { one: "day", other: "days" },
+        hours: { one: "hr", other: "hrs" },
+        minutes: { other: "min" },
+        seconds: { other: "sec" },
+      }[unit],
+      "en-US",
+    ),
+  countdownUnitNarrow: (unit) => ({ days: "d", hours: "h", minutes: "min", seconds: "s" })[unit],
+  countdownRemaining: (parts) =>
+    `${parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0]} left`,
+  countdownDone: "Time is up",
 
   // Como no pt-BR: o mapa do Zod em inglês só carrega com o `createKitErrorMap`.
   zodFallback: builtInZodFallback("en"),

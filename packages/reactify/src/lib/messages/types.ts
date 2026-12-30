@@ -180,6 +180,20 @@ export interface KitMessages {
   splitLayoutCollapse: string;
   /** O nome do botão que mostra a lateral recolhida do `SplitLayout`. */
   splitLayoutExpand: string;
+  /** `Kanban`: a dica de teclado lida junto de cada cartão que pode ser movido. */
+  kanbanInstructions: string;
+  /** `Kanban`: o cartão foi pego pelo teclado. Recebe o nome dele, o da coluna, a posição e o total da coluna. */
+  kanbanGrabbed: (card: string, column: string, position: number, total: number) => string;
+  /** `Kanban`: o cartão pego mudou de lugar. */
+  kanbanMoved: (card: string, column: string, position: number, total: number) => string;
+  /** `Kanban`: o cartão foi solto no lugar novo. */
+  kanbanDropped: (card: string, column: string, position: number, total: number) => string;
+  /** `Kanban`: o movimento foi cancelado e o cartão voltou ao lugar. */
+  kanbanCanceled: (card: string) => string;
+  /** `Kanban`: o texto da coluna sem cartões. */
+  kanbanColumnEmpty: string;
+  /** `Kanban`: o nome acessível da contagem da coluna; `limit` vem quando a coluna tem limite. */
+  kanbanColumnCount: (count: number, limit: number | undefined) => string;
   /** O nome do botão que amplia a `Image` com `zoom`; recebe o `alt` (vazio na decorativa). */
   zoomImage: (alt: string) => string;
   /** Texto do campo de etiquetas vazio. */
@@ -528,6 +542,24 @@ export interface KitMessages {
   questionnaireAnswerRequired: string;
   /** Erro da pergunta opcional sem resposta, que pode ser pulada. */
   questionnaireAnswerOrSkip: string;
+
+  // Contagem regressiva (`Countdown`).
+  /**
+   * O nome de uma unidade para a contagem dada, sem o número: "dia" ou
+   * "dias", "hora" ou "horas".
+   */
+  countdownUnit: (unit: "days" | "hours" | "minutes" | "seconds", count: number) => string;
+  /** O nome abreviado de uma unidade para a contagem dada: "dias", "horas", "min", "seg". */
+  countdownUnitShort: (unit: "days" | "hours" | "minutes" | "seconds", count: number) => string;
+  /** O nome mínimo de uma unidade: "d", "h", "min", "s". */
+  countdownUnitNarrow: (unit: "days" | "hours" | "minutes" | "seconds") => string;
+  /**
+   * O que o leitor de tela lê: o tempo que falta, com as partes já escritas
+   * ("2 dias", "3 horas") na ordem.
+   */
+  countdownRemaining: (parts: readonly string[]) => string;
+  /** O que o leitor de tela lê, e ouve, quando a contagem chega a zero. */
+  countdownDone: string;
 
   // Validação: o que o mapa de erros do kit não trata.
   /**

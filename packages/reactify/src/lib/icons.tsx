@@ -26,6 +26,7 @@ import {
   FileIcon,
   FilterXIcon,
   FunnelIcon,
+  GripVerticalIcon,
   ImageIcon,
   InfoIcon,
   Loader2Icon,
@@ -153,6 +154,8 @@ export const kitIconNames = [
   "sortDescending",
   /** Coluna que ordena, ainda sem ordem. */
   "sortable",
+  /** A alça que arrasta o cartão do Kanban no toque. */
+  "dragHandle",
   /** Menu de colunas da DataTable. */
   "columns",
   /** Limpar os filtros (vazio por filtro da DataTable). */
@@ -244,6 +247,7 @@ export const defaultIcons: KitIcons = {
   sortAscending: <ArrowUpIcon aria-hidden />,
   sortDescending: <ArrowDownIcon aria-hidden />,
   sortable: <ArrowUpDownIcon aria-hidden />,
+  dragHandle: <GripVerticalIcon aria-hidden />,
   columns: <Columns3Icon aria-hidden />,
   clearFilters: <FilterXIcon aria-hidden />,
   filter: <FunnelIcon aria-hidden />,

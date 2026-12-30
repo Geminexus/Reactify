@@ -301,6 +301,7 @@ const valueKeys: ValueKeys = {
     arrows: false,
     indicators: false,
   },
+  Kanban: { readonly: false, headingLevel: false },
   TreeView: {
     expandOn: false,
     guides: false,
@@ -381,6 +382,16 @@ const valueKeys: ValueKeys = {
     legendValues: false,
     animate: false,
   },
+  Countdown: {
+    units: false,
+    layout: false,
+    size: false,
+    variant: ["flat", "tonal", "outlined", "plain"],
+    color: false,
+    length: false,
+    announce: false,
+  },
+  CountUp: { format: false, duration: false, animate: false },
   RelativeTime: {
     length: false,
     format: false,

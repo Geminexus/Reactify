@@ -100,6 +100,8 @@ export const componentCategories: Readonly<Record<string, ComponentGroupId>> = {
   TruncatedText: "dados",
   ExpandableText: "dados",
   RelativeTime: "dados",
+  Countdown: "dados",
+  CountUp: "dados",
   Reveal: "dados",
   StatusDot: "dados",
   Person: "dados",
@@ -107,6 +109,7 @@ export const componentCategories: Readonly<Record<string, ComponentGroupId>> = {
   Badge: "dados",
   Timeline: "dados",
   TreeView: "dados",
+  Kanban: "dados",
   // Página de apresentação.
   Hero: "apresentacao",
   Feature: "apresentacao",

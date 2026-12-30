@@ -64,6 +64,7 @@ describe("fronteira pública de helpers", () => {
       "useControllableState",
       "useCopy",
       "useCountUp",
+      "useCountdown",
       "useCurrentPath",
       "useDebouncedCallback",
       "useDebouncedValue",

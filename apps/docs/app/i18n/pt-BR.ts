@@ -498,6 +498,7 @@ export const ptBR: SiteMessages = {
         sortAscending: "Coluna em ordem crescente.",
         sortDescending: "Coluna em ordem decrescente.",
         sortable: "Coluna que ordena, ainda sem ordem.",
+        dragHandle: "Alça que arrasta o cartão do Kanban no toque.",
         columns: "Menu de colunas da tabela.",
         clearFilters: "Limpar os filtros.",
         filter: "Abrir o painel de filtros.",
