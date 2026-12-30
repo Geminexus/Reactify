@@ -73,8 +73,8 @@ sem os dois `@import` delas, o texto usa a fonte do sistema.
 ### Configuração do kit (`createKit`)
 
 O caminho principal: um objeto tipado, criado uma vez e passado ao provider.
-Ele junta o visual (`brand`, `brandAccent`, `radius`, `font`, `scale`,
-`density`) e o que o provider já aceita (`locale`, `currency`, `messages`,
+Ele junta o visual (`brand`, `brandAccent`, `neutral`, `radius`, `font`,
+`scale`, `density`) e o que o provider já aceita (`locale`, `currency`, `messages`,
 `icons`, `defaults`, `display`, `toaster`) mais `preferences`.
 
 ```tsx
@@ -83,6 +83,7 @@ import { KitProvider, createKit } from "@geminexus/reactify";
 const kit = createKit({
   brand: "#16a34a", // qualquer cor CSS; primária, contorno e foco derivam dela
   brandAccent: "#0ea5e9",
+  neutral: "#16a34a", // de onde saem fundo, cartão e borda: o matiz, com pouca croma
   radius: "md", // "none" | "sm" | "md" | "lg" | "full"
   font: { sans: "'Geist Variable', sans-serif" },
   scale: { mobile: 1.0667 }, // número ou valor por breakpoint (padrão: este)
@@ -103,7 +104,7 @@ A prop solta do `KitProvider` vence a mesma chave do `kit`. Valor inválido
 da raiz (o aninhado avisa e ignora).
 
 - **Temas prontos**: `themePreset(nome)` devolve `brand`, `brandAccent`,
-  `radius` e `font` de um dos sete temas do kit (`default`, `graphite`,
+  `neutral`, `radius` e `font` de um dos sete temas do kit (`default`, `graphite`,
   `forest`, `lagoon`, `iris`, `honey`, `rose`); espalhe no `createKit` e
   sobrescreva por chave (`createKit({ ...themePreset("forest"), brand:
 "#166534" })`) ou passe ao `updateConfig`. `themePresets` (`{ name, config
