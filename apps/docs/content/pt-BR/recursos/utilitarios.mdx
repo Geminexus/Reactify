@@ -25,7 +25,7 @@ O que o kit usa por dentro e serve ao app sai de um lugar só: `@geminexus/react
 | Motor de dados                                        | `useCollection` e as funções puras (`queryItems`, `sortItems`…)                                                                     |
 | Estado e edição                                       | `useControllableState`, `useDraft`, `useUnsavedChanges`, `useSingleValue`                                                           |
 | Interação                                             | `useCopy`, `useAnnounce`, `useDebouncedValue`, `useDebouncedCallback`, `useHaptic`, `haptic`                                        |
-| Medida e rota                                         | `useElementMeasure`, `useHideClass`, `matchActivePath`, `isExternalHref`                                                            |
+| Medida e rota                                         | `useElementMeasure`, `useHideClass`, `matchActivePath`, `isExternalHref`, `createLinkRenderer`, `splitHref`                         |
 | Erro e navegação                                      | `errorStatus`, `errorDetail`, `findActiveNavId`                                                                                     |
 | Classes e movimento                                   | `cn`, `listItemPresence`                                                                                                            |
 | Rolagem e casca                                       | `useInView`, `useShellGeometry`                                                                                                     |
@@ -94,6 +94,8 @@ As funções do [ColorField](/componentes/campos-de-escolha), puras e sem DOM.
 - **`useHideClass(hide, rótulo)`**: a classe do `hide` (`true` ou `{ base, sm, md, lg, xl, mobile }`) no escopo de breakpoint em vigor (tela ou contêiner) e com o breakpoint de celular do provider. É o que a prop `hide` das peças usa; para a função pura, sem React, há `hideClass`.
 - **`matchActivePath(candidatos, caminho)`**: o `id` do destino da página aberta entre `{ id, href, exact, disabled }` (`PathCandidate`): o `href` mais longo igual ao caminho ou prefixo dele por segmento inteiro (`/pedidos` casa `/pedidos/42`, não `/pedidos-antigos`). Desabilitado e link externo ficam de fora. É o cálculo do item ativo da navegação e das abas.
 - **`isExternalHref(href)`**: o destino sai do app (`https:`, `mailto:`, `//host`)? Decide pela forma do texto, igual no servidor e no cliente. Use este em vez de outra regex.
+- **`createLinkRenderer(Link, { router, parseSearch, linkProps })`**: o `linkRenderer` do `KitProvider` feito do `Link` do router, criado uma vez fora do componente. Destino interno vai pelo `Link`; o externo fica num `<a>`; as props do kit (classe, `aria-current`, `data-*`) chegam aos dois. `router` diz como o destino vira props: `react-router` (padrão, em `to`), `next` (em `href`) ou `tanstack` (`to`, `search` como objeto e `hash`; `parseSearch` troca a leitura da busca pela do seu router). Para outro router ou rota tipada, `linkProps(href)` devolve as props do destino.
+- **`splitHref(href)`**: parte um destino interno em `{ path, search, hash }` (a busca com o `?`, a âncora sem o `#`), sem ler a página. É o que o `createLinkRenderer` usa no `tanstack`.
 
 ## Erro, navegação, classes
 

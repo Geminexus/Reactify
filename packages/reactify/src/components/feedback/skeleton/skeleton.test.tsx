@@ -245,3 +245,20 @@ it("o cardBelow do KitDefaults.Skeleton chega ao preset table", () => {
   );
   expect(screen.getByRole("status")).toHaveAttribute("data-card-below", "lg");
 });
+
+describe("Skeleton presets metric e form", () => {
+  it("metric desenha o selo e o gráfico só quando pedidos", () => {
+    const { container, rerender } = render(<Skeleton preset="metric" />);
+    expect(screen.getByRole("status", { name: "Carregando" })).toBeInTheDocument();
+    expect(container.querySelectorAll("[data-slot=skeleton-block]")).toHaveLength(2);
+    rerender(<Skeleton preset="metric" delta sparkline />);
+    expect(container.querySelectorAll("[data-slot=skeleton-block]")).toHaveLength(4);
+  });
+
+  it("form desenha rótulo e campo por campo, mais os botões das ações", () => {
+    const { container, rerender } = render(<Skeleton preset="form" fields={4} actions={2} />);
+    expect(container.querySelectorAll("[data-slot=skeleton-block]")).toHaveLength(4 * 2 + 2);
+    rerender(<Skeleton preset="form" fields={2} actions={0} />);
+    expect(container.querySelectorAll("[data-slot=skeleton-block]")).toHaveLength(4);
+  });
+});

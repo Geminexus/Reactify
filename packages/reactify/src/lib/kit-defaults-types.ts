@@ -466,6 +466,8 @@ export interface KitComponentDefaults {
   QueryState: PickDefaults<
     QueryStateProps<never>,
     | "empty"
+    | "emptyFiltered"
+    | "refreshing"
     | "error"
     | "errorMessage"
     | "frame"

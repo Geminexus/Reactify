@@ -222,6 +222,27 @@ export const Celular = meta.story({
   ),
 });
 
+export const MetricaEFormulario = meta.story({
+  name: "Métrica e formulário",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`metric` (com o selo e o gráfico) e `form` (dois campos por linha a partir de `md`).",
+      },
+    },
+  },
+  render: () => (
+    <div className="flex w-full max-w-2xl flex-col gap-6">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-4">
+        <Skeleton preset="metric" />
+        <Skeleton preset="metric" delta sparkline />
+      </div>
+      <Skeleton preset="form" fields={4} columns={2} actions={2} />
+    </div>
+  ),
+});
+
 export const Customizado = meta.story({
   parameters: {
     docs: {

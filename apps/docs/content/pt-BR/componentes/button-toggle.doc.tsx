@@ -59,7 +59,12 @@ export default defineComponentDoc({
   api: ["ButtonToggle"],
   anatomy: {
     parts: buttonToggleParts,
-    labels: { track: "Trilho que rola", item: "Item", icon: "Ícone do item" },
+    labels: {
+      track: "Trilho que rola",
+      item: "Item",
+      indicator: "Marca deslizante",
+      icon: "Ícone do item",
+    },
     render: (classNames) => (
       // Largura menor que a dos itens: o trilho estoura, esmaece a ponta e se
       // distingue da moldura (o fundo tonal deixa o trilho recuado dentro dela).
@@ -79,7 +84,7 @@ export default defineComponentDoc({
     props: [
       {
         title: "Variante",
-        text: 'O padrão, <ApiDefault of="ButtonToggle.variant" />, junta os itens num fio só; `tonal` põe o marcado em relevo sobre um trilho, para a barra de filtros; `text` deixa só os botões.',
+        text: 'O padrão, <ApiDefault of="ButtonToggle.variant" />, junta os itens num fio só; `tonal` põe o marcado em relevo sobre um trilho, para a barra de filtros, e a marca desliza até o item escolhido (no movimento reduzido, troca de uma vez; `classNames.indicator` a estiliza); `text` deixa só os botões.',
         example: exampleRef("button-toggle-variantes", {
           "variantes.tsx": variantes,
           "periodos.ts": periodosSource,

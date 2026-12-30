@@ -121,7 +121,7 @@ export default defineComponentDoc({
       },
       {
         title: "Link do router",
-        text: "O `linkRenderer` desenha todo link do kit com o `<Link>` do router, sem recarregar a página. Espalhe as `props` no elemento e passe a função estável (`useCallback` ou fora do componente).",
+        text: 'O `linkRenderer` desenha todo link do kit com o `<Link>` do router, sem recarregar a página. Crie com `createLinkRenderer(Link)`, uma vez, fora do componente: destino interno vai pelo `Link`, e o externo (`https:`, `mailto:`) fica num `<a>` comum. No Next, `createLinkRenderer(Link, { router: "next" })`; no TanStack Router, `{ router: "tanstack" }`, que parte o destino em `to`, `search` e `hash`. Para outro router, `linkProps(href)` devolve as props do destino.',
         example: exampleRef(
           "kit-provider-link-do-router",
           { "link-do-router.tsx": linkDoRouter, "pedido.ts": pedido },
@@ -162,7 +162,7 @@ export default defineComponentDoc({
       "O provider não desenha nada nem recebe foco: só configura as peças de dentro.",
       'O `locale` não põe `lang` na página: ponha no `<html>` o idioma do app e, num quadro aninhado em outro idioma, `lang` no contêiner dele (`<div lang="en-US">`), para o leitor de tela pronunciar certo.',
       "Os textos que o leitor de tela ouve (fechar, carregando, paginação, o calendário) vêm de `messages` e seguem o `locale`.",
-      "No `linkRenderer`, espalhe as `props`: elas trazem o `aria-current` da página aberta e o `aria-label` do item só de ícone. Sem elas, o link perde o estado e o nome acessível.",
+      "O `createLinkRenderer` já repassa as `props` do kit ao link. Num `linkRenderer` escrito à mão, espalhe as `props`: elas trazem o `aria-current` da página aberta e o `aria-label` do item só de ícone. Sem elas, o link perde o estado e o nome acessível.",
     ],
   },
   whenToUse:

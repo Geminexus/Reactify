@@ -48,16 +48,12 @@ A marca é uma variável só; sem ela, vale o azul do kit. Veja [Cor](/estilos/c
 Ponha o `KitProvider` uma vez na raiz, dentro do router. Ele leva o idioma, a moeda, os links do router e o tema a todas as peças, e monta o que é global (os avisos e o `confirm()`).
 
 ```tsx
-import { KitProvider, type LinkRenderer } from "@geminexus/reactify";
+import { KitProvider, createLinkRenderer } from "@geminexus/reactify";
 import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 
 // Fora do componente: o mesmo `linkRenderer` a cada render.
-const linkRenderer: LinkRenderer = (href, children, props) => (
-  <Link to={href} {...props}>
-    {children}
-  </Link>
-);
+const linkRenderer = createLinkRenderer(Link);
 
 export function Root({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
@@ -68,6 +64,14 @@ export function Root({ children }: { children: ReactNode }) {
   );
 }
 ```
+
+O `createLinkRenderer` liga os links do kit ao `Link` do seu router: destino interno troca de tela sem recarregar, e o externo (`https:`, `mailto:`) fica num `<a>` comum. Em outro router, muda o `Link`, a opção `router` e de onde vem o caminho:
+
+| Router          | `linkRenderer`                                     | `currentPath`                                            |
+| --------------- | -------------------------------------------------- | -------------------------------------------------------- |
+| React Router    | `createLinkRenderer(Link)`                         | `useLocation().pathname`                                 |
+| Next.js         | `createLinkRenderer(Link, { router: "next" })`     | `usePathname()` (num componente com `"use client"`)      |
+| TanStack Router | `createLinkRenderer(Link, { router: "tanstack" })` | `useRouterState({ select: (s) => s.location.pathname })` |
 
 O `currentPath` marca sozinho o item ativo da navegação. Os outros ajustes do provider (textos, padrões por peça, ícones) estão no [KitProvider](/componentes/kit-provider).
 

@@ -436,4 +436,63 @@ describe("ButtonToggle por breakpoint", () => {
     await user.hover(screen.getByRole("button", { name: "Lista" }));
     expect(await screen.findByText("Lista", { selector: ".dica-do-app" })).toBeInTheDocument();
   });
+
+  // A marca deslizante do trilho, com a medida simulada (o jsdom não tem layout).
+  describe("marca deslizante", () => {
+    const boxes: Record<string, { left: number; width: number }> = {
+      Dia: { left: 2, width: 40 },
+      Semana: { left: 44, width: 70 },
+    };
+    const stubLayout = () => {
+      const spy = vi
+        .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+        .mockImplementation(function (this: HTMLElement) {
+          const box = boxes[this.textContent ?? ""] ?? { left: 0, width: 200 };
+          return new DOMRect(box.left, 0, box.width, 32);
+        });
+      onTestFinished(() => spy.mockRestore());
+    };
+    const periods = [
+      { value: "dia", label: "Dia" },
+      { value: "semana", label: "Semana" },
+    ];
+    const mark = () => document.querySelector<HTMLElement>("[data-slot=button-toggle-indicator]");
+
+    it("cobre o item marcado, que deixa de desenhar o próprio fundo, e desliza na troca", async () => {
+      stubLayout();
+      const user = userEvent.setup();
+      render(
+        <ButtonToggle label="Período" variant="tonal" items={periods} defaultValue={["dia"]} />,
+      );
+      expect(mark()).toHaveStyle({ width: "40px", transform: "translate(2px, 0px)" });
+      // A primeira medida não anima: a marca nasce no lugar.
+      expect(mark()?.className).not.toContain("transition");
+      expect(screen.getByRole("button", { name: "Dia" })).not.toHaveClass("bg-card");
+
+      await user.click(screen.getByRole("button", { name: "Semana" }));
+      expect(mark()).toHaveStyle({ width: "70px", transform: "translate(44px, 0px)" });
+      expect(mark()?.className).toContain("transition");
+      expect(screen.getByRole("button", { name: "Semana" })).not.toHaveClass("bg-card");
+    });
+
+    it("sem medida (servidor) ou com `multiple`, o item marcado desenha o próprio relevo", () => {
+      render(
+        <ButtonToggle label="Período" variant="tonal" items={periods} defaultValue={["dia"]} />,
+      );
+      expect(mark()).toBeNull();
+      expect(screen.getByRole("button", { name: "Dia" })).toHaveClass("bg-card");
+
+      stubLayout();
+      render(
+        <ButtonToggle
+          label="Dias"
+          variant="tonal"
+          multiple
+          items={periods}
+          defaultValue={["dia", "semana"]}
+        />,
+      );
+      expect(mark()).toBeNull();
+    });
+  });
 });

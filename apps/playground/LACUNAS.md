@@ -18,7 +18,9 @@ com o ícone do item):
 | Mapa dos bares                     | Onde cantar (`#/onde`)                                              |
 | QR Code da sala                    | Administração, máquina em festa (`#/admin/maquinas/m1`)             |
 | Reordenar a fila por arrasto       | Administração, controle da máquina (`#/admin/maquinas/m1/controle`) |
-| Campo de cor livre                 | Administração, Aparência (`#/admin/aparencia`)                      |
+
+O "campo de cor livre" da Aparência (`#/admin/aparencia`) saiu desta tabela:
+o kit tem o `ColorField`. A tela ainda não o usa.
 
 Abrir: `make playground:up` e `http://localhost:16107/lista.html#/`. Rotas:
 `#/`, `#/explorar`, `#/onde`, `#/favoritos`, `#/perfil`, `#/busca?q=rock`,
@@ -38,13 +40,9 @@ ainda não usam as portas novas: a troca fica para a sessão guiada.
 
 ## Alto impacto
 
-1. **O botão tem 40 px no desktop.** Classe B. Todas as telas.
-   - Canvas: botões de 48 a 56 px e campos de 54 px.
-   - Kit: o `Button` `lg` (padrão do app) dá 48 px no celular e 40 px a
-     partir de `sm`, e o botão não segue a densidade. O campo já tem a
-     altura de cada densidade por token (`--density-<densidade>-field-height`),
-     que o tema troca no CSS.
-   - Porta: tamanho `xl` no botão (ou a altura do botão por token).
+1. **O botão tem 40 px no desktop.** Resolvida no kit: o `Button` tem o
+   tamanho `xl` (56 px no toque, 48 px a partir de `sm`), também por
+   breakpoint. As telas ainda usam o `lg`.
 
 ## Médio impacto
 

@@ -51,7 +51,26 @@ export const listClass = "flex items-stretch gap-x-(--carousel-gap)";
 export const slideClass =
   "flex min-w-0 flex-none basis-[calc((100%-(var(--carousel-per-view)-1)*var(--carousel-gap))/var(--carousel-per-view))] flex-col *:min-h-0 *:min-w-0 *:grow [&>img]:w-full [&>img]:object-cover";
 
-export const slideSnapClass = { start: "snap-start", center: "snap-center" } as const;
+/**
+ * A parada do slide. No centro, o primeiro slide ganha no início a margem que
+ * falta para parar no meio da viewport (metade da largura que sobra ao lado
+ * de um slide); com um slide inteiro por vez, a margem é zero.
+ */
+export const slideSnapClass = {
+  start: "snap-start",
+  center:
+    "snap-center first:ms-[calc((100%-(100%-(var(--carousel-per-view)-1)*var(--carousel-gap))/var(--carousel-per-view))/2)]",
+} as const;
+
+/**
+ * No centro, o fim da lista ganha o mesmo espaço do início, para o último
+ * slide também parar no meio. É uma caixa (e não margem no último slide):
+ * margem depois do conteúdo que estoura não entra na área de rolagem, nem a
+ * folga do fim da viewport (`--carousel-edge`), que por isso entra na conta.
+ * A margem negativa desfaz o `gap` antes dela.
+ */
+export const listCenterClass =
+  "after:flex-none after:basis-[calc((100%-(100%-(var(--carousel-per-view)-1)*var(--carousel-gap))/var(--carousel-per-view))/2+var(--carousel-edge))] after:-ms-(--carousel-gap) after:content-['']";
 
 /**
  * A seta: redonda e de superfície sólida. A linha, a coluna e o recuo saem

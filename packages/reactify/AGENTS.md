@@ -252,13 +252,18 @@ Monte uma vez, na raiz, dentro do router (para ler a rota). Ele já monta o
 ```tsx
 import { KitProvider } from "@geminexus/reactify/lib/kit-provider";
 
-// React Router
+// React Router. Fora do componente: a função é estável.
+const linkRenderer = createLinkRenderer(Link);
+// Next.js: createLinkRenderer(Link, { router: "next" }), com usePathname().
+// TanStack Router: createLinkRenderer(Link, { router: "tanstack" }), com
+// useRouterState({ select: (s) => s.location.pathname }).
+
 const { pathname } = useLocation();
 
 <KitProvider
   locale="pt-BR"
   currency="BRL"
-  linkRenderer={linkRenderer} // função estável (useCallback ou fora do componente)
+  linkRenderer={linkRenderer}
   currentPath={pathname}
   display={{ mobileBreakpoint: "md" }}
   toaster={{ position: "top-right" }}
@@ -285,9 +290,15 @@ shell, ponha o `Page` direto no corpo da rota. Props:
 - `dateLocale`: locale do calendário (`react-day-picker/locale`) para uma
   língua que o kit não traz (ele conhece pt-BR, pt-PT, en-US, en e es);
 - `currency`: moeda ISO 4217 (padrão `BRL`);
-- `linkRenderer`: o link do router, `(href, children, props) => ReactElement`;
-  espalhe `props` no elemento. **Tem de ser função estável**: uma nova a cada
-  render recria o contexto e redesenha tudo que o lê;
+- `linkRenderer`: o link do router. Crie com `createLinkRenderer(Link, opções)`
+  (de `helpers`), uma vez, fora do componente: destino interno vai pelo `Link`
+  e o externo fica num `<a>`. `router` diz como o destino vira props:
+  `"react-router"` (padrão, `to`), `"next"` (`href`) ou `"tanstack"` (`to`,
+  `search` em objeto e `hash`; `parseSearch` quando o router tem leitura de
+  busca própria); `linkProps(href)` monta as props para outro router ou rota
+  tipada. À mão, é `(href, children, props) => ReactElement`: espalhe `props`
+  no elemento. **Tem de ser função estável**: uma nova a cada render recria o
+  contexto e redesenha tudo que o lê;
 - `currentPath`: o caminho da página aberta (a query e o hash são ignorados).
   `Drawer`, `BottomNav`, `NavList` e `Tabs` por `href` marcam o item ativo
   sozinhos: vale o `href` mais longo que é o caminho ou um prefixo dele
@@ -525,7 +536,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `Section` | Faixa de página com rótulo, título, descrição, ações e conteúdo, no respiro e na largura certos: o bloco de uma página de apresentação ou de uma página longa de app. | `@geminexus/reactify` |
 | `SelectField` | Uma opção (ou várias, com `multiple`) de uma lista curta fora do `FormBuilder`. | `@geminexus/reactify` |
 | `shortcutKeys` | As teclas de um atalho como a pessoa as vê, para desenhar fora do `Kbd`: uma lista de `{ label, spoken? }` (`spoken` é o nome por extenso do símbolo). O segundo argumento diz se o aparelho é da Apple; sem ele, vale o `isApplePlatform()`, que no servidor é `false`. | `@geminexus/reactify` |
-| `Skeleton` | O lugar do conteúdo enquanto ele carrega, com a forma dele: texto, lista, cartão, tabela ou avatar. | `@geminexus/reactify` |
+| `Skeleton` | O lugar do conteúdo enquanto ele carrega, com a forma dele: texto, lista, cartão, tabela, avatar, métrica ou formulário. | `@geminexus/reactify` |
 | `SliderField` | Um número numa faixa, arrastando ou pelas setas, com marcas e o valor no balão. | `@geminexus/reactify` |
 | `Sparkline` | Gráfico pequeno, sem eixos, que mostra a tendência de um número: em linha, área ou barras, na largura do contêiner. | `@geminexus/reactify` |
 | `SplitLayout` | Conteúdo e uma lateral, lado a lado a partir de um breakpoint e empilhados abaixo dele, com um lado preso ao rolar e, se quiser, a divisa que redimensiona e recolhe a lateral. | `@geminexus/reactify` |
@@ -2443,6 +2454,10 @@ false` desliga); `haptic(padrão?, { patterns?, enabled? })` é a função
   lista de `{ id, href, exact?, disabled? }` (`PathCandidate`), e
   `isExternalHref(href)` diz se o destino sai do app (para o `linkRenderer`
   escolher entre o roteador e o `<a>`);
+- `createLinkRenderer(Link, { router?, parseSearch?, linkProps? })`: o
+  `linkRenderer` do `KitProvider` a partir do `Link` do router (ver
+  "`KitProvider`"); `splitHref(href)` parte um destino interno em
+  `{ path, search, hash }`;
 - `useHideClass(hide, rótulo?)`: a classe do `hide` no escopo em vigor, para a
   peça própria esconder como as do kit;
 - `useElementMeasure(alvo, medir, inicial)`: uma medida do elemento refeita a
