@@ -1,4 +1,4 @@
-import { Suspense, useMemo, useRef, type ComponentPropsWithRef, type ReactNode } from "react";
+import { useMemo, useRef, type ComponentPropsWithRef, type ReactNode } from "react";
 import type { RowData } from "@tanstack/react-table";
 import type { FieldValues } from "react-hook-form";
 
@@ -7,16 +7,15 @@ import { useDataTableModel } from "./use-data-table-model";
 import { useTableSource } from "./use-table-source";
 import { useCellDensity } from "./cell-density";
 import type { KitBreakpoint, Responsive } from "../../../lib/breakpoints";
-import { cardBelowAttribute } from "./card-below";
-import { TableView, nameColumnOf } from "./table-view";
+import { nameColumnOf } from "./table-view";
+import { DataTableLayout } from "./data-table-layout";
 import { warnOnce } from "../../../lib/dev-warning";
 import type { FilterFieldConfig, TableFiltersProps } from "../table-filters";
-import { LazyTableFilters } from "./lazy-table-filters";
 import type { KitDensity } from "../../../foundations/vocabulary";
-import { QueryState, type EmptyConfig } from "../../feedback/query-state/query-state";
+import type { EmptyConfig } from "../../feedback/query-state/query-state";
 import type { DataStateInput } from "../../../lib/data-state";
 import { useKit } from "../../../lib/kit-provider";
-import { cn } from "../../../lib/utils";
+import type { KitMessages } from "../../../lib/messages";
 import {
   mergeSlotProps,
   type ClassNames,
@@ -26,13 +25,11 @@ import {
 } from "../../../lib/customization";
 import { tableTextVars, tableTexts, type TableTextVars } from "./table-texts";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
-import { BulkBar, PageFooter, StickyBottom } from "./table-parts";
-import { TruncatedTextGroup } from "../../content/truncated-text/truncated-text";
 import type { QueryContext } from "../../../lib/collection";
 import { useCollectionCore } from "../../../lib/use-collection";
 import { useShallowStable } from "../../../lib/use-shallow-stable";
 import { useHiddenColumns } from "./use-hidden-columns";
-import { ListEnd, ListStart, useListEnd, type ListEndProps } from "../list/list-end";
+import { useListEnd, type ListEndProps } from "../list/list-end";
 import type {
   DataTableFilterField,
   DataTableRowState,
@@ -417,6 +414,162 @@ function skeletonRowsOf(rows: number | undefined, pageSize: number): number {
   return fallback;
 }
 
+// O que o estado da tabela lê das props (a forma achatada) e o que a peça já resolveu.
+interface TableStateInput<R> {
+  /** A tabela pagina (não há rolagem infinita nem `pagination={false}`). */
+  paginate: boolean;
+  /** O `onItemClick` em vigor (sem ele quando há `itemHref`). */
+  onItemClick: ((item: R) => void) | undefined;
+}
+
+/**
+ * O estado da tabela: a busca dos itens, o motor de dados (ordem, filtro,
+ * página), o modelo do TanStack com a seleção e as colunas escondidas.
+ */
+function useDataTableState<R extends RowData>(
+  props: FlatDataTableProps<R>,
+  { paginate, onItemClick }: TableStateInput<R>,
+) {
+  const {
+    mode = "client",
+    items,
+    columns,
+    total,
+    selection,
+    filterFields,
+    search,
+    pageSizeOptions = defaultPageSizeOptions,
+    itemHref,
+  } = props;
+  const { messages, icons, locale } = useKit();
+  const isClient = mode === "client";
+  const empty = props.empty ?? { title: messages.emptyTitle };
+  const { query, getItemId } = useTableSource({
+    items,
+    query: props.query,
+    loading: props.loading,
+    getItemId: props.getItemId,
+  });
+  const loaded = query.status === "success";
+  // O `filter` de cada campo vira o `filterBy` do motor; `keys` e `match` da
+  // busca vão ao motor. Comparados por conteúdo: objeto novo a cada render
+  // não refaz a lista.
+  const filterBy = useShallowStable(filterByOf(filterFields));
+  const searchOptions = useShallowStable(
+    typeof search === "object" ? { keys: search.keys, match: search.match } : undefined,
+  );
+  // Uma camada de estado só: o motor guarda (ou recebe) o estado e devolve a
+  // página. No cliente, ele ordena, filtra e pagina; no servidor, só guarda.
+  // Sem `state`, a tabela começa na página 1, com a primeira opção de tamanho.
+  // Na tabela, a coluna é o contrato: filtro (com aviso) e ordem sem coluna são ignorados.
+  const collection = useCollectionCore(
+    items,
+    {
+      fields: columns,
+      filterBy,
+      search: searchOptions,
+      // Sem paginação, uma página só com tudo (o estado do app segue com a
+      // ordem e os filtros).
+      state:
+        props.state && !paginate ? { ...props.state, page: 1, pageSize: ALL_ROWS } : props.state,
+      defaultState: {
+        pageSize: pageSizeOptions[0],
+        ...props.defaultState,
+        ...(paginate ? {} : { page: 1, pageSize: ALL_ROWS }),
+      },
+      onStateChange: props.onStateChange,
+      manual: !isClient,
+      total,
+      name: "DataTable.state",
+    },
+    { unknownKeys: "ignore" },
+  );
+  const { state } = collection;
+  const context = useMemo<QueryContext<R>>(
+    () => ({ fields: columns, filterBy, search: searchOptions, locale }),
+    [columns, filterBy, searchOptions, locale],
+  );
+  const model = useDataTableModel({
+    mode,
+    items,
+    columns,
+    collection,
+    context,
+    getItemId,
+    selection,
+  });
+  // Fica aqui, acima do vazio e do erro: a escolha sobrevive a um filtro sem resultado.
+  const { hidden: hiddenColumns, setHidden: setHiddenColumns } = useHiddenColumns({
+    columns,
+    hiddenColumns: props.hiddenColumns,
+    defaultHiddenColumns: props.defaultHiddenColumns,
+    onHiddenColumnsChange: props.onHiddenColumnsChange,
+    opens: !!itemHref || !!onItemClick,
+  });
+  // Tamanho desconhecido falha explícito: o seletor não teria opção marcada.
+  if (paginate) assertPageSizeOption(state.pageSize, pageSizeOptions);
+  return {
+    messages,
+    icons,
+    empty,
+    query,
+    loaded,
+    collection,
+    model,
+    hiddenColumns,
+    setHiddenColumns,
+  };
+}
+
+interface FilterStripInput<R> {
+  search: FlatDataTableProps<R>["search"];
+  filterFields: FlatDataTableProps<R>["filterFields"];
+  state: TableState;
+  changeState: (state: TableState) => void;
+  messages: KitMessages;
+  searchIcon: ReactNode;
+}
+
+/** A faixa de filtros: os campos (com a busca na frente), os valores e a troca. */
+function filterStripOf<R>({
+  search,
+  filterFields,
+  state,
+  changeState,
+  messages,
+  searchIcon,
+}: FilterStripInput<R>) {
+  // O campo de busca vive entre os filtros, com a chave interna; no estado, o
+  // texto vai a `state.search`.
+  const setFilters = ({ [SEARCH_KEY]: text, ...filters }: Record<string, unknown>) =>
+    changeState({
+      ...state,
+      page: 1,
+      filters,
+      // Sem o campo, a busca que veio de fora (URL) fica como está.
+      search: !search ? state.search : typeof text === "string" && text !== "" ? text : undefined,
+    });
+  const searchField: FilterFieldConfig | undefined = search
+    ? {
+        type: "text",
+        name: SEARCH_KEY,
+        label: messages.search,
+        placeholder: typeof search === "object" ? search.placeholder : undefined,
+        prependIcon: searchIcon,
+        inline: true,
+      }
+    : undefined;
+  // O `filter` das linhas não chega ao campo (no autocomplete, seria o das opções).
+  const stripFields: FilterFieldConfig[] = [
+    ...(searchField ? [searchField] : []),
+    ...(filterFields ?? []).map(({ filter: _rows, ...field }) => field as FilterFieldConfig),
+  ];
+  const stripValues = searchField
+    ? { ...state.filters, [SEARCH_KEY]: state.search }
+    : state.filters;
+  return { fields: stripFields, values: stripValues, onChange: setFilters };
+}
+
 /**
  * Tabela de dados sobre `@tanstack/react-table`, por configuração de colunas.
  *
@@ -562,124 +715,30 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
   }
   const onItemClick = itemHref ? undefined : props.onItemClick;
   if (itemHref) warnItemLinkColumn(columns);
-  const { messages, icons, locale } = useKit();
-  const isClient = mode === "client";
-  const empty = props.empty ?? { title: messages.emptyTitle };
-  const { query, getItemId } = useTableSource({
-    items,
-    query: props.query,
-    loading: props.loading,
-    getItemId: props.getItemId,
+  const data = useDataTableState(props, { paginate, onItemClick });
+  const { messages, query, collection, model } = data;
+  const strip = filterStripOf({
+    search,
+    filterFields,
+    state: collection.state,
+    changeState: model.changeState,
+    messages,
+    searchIcon: data.icons.search,
   });
-  const loaded = query.status === "success";
-  // O `filter` de cada campo vira o `filterBy` do motor; `keys` e `match` da
-  // busca vão ao motor. Comparados por conteúdo: objeto novo a cada render
-  // não refaz a lista.
-  const filterBy = useShallowStable(filterByOf(filterFields));
-  const searchOptions = useShallowStable(
-    typeof search === "object" ? { keys: search.keys, match: search.match } : undefined,
-  );
-  // Uma camada de estado só: o motor guarda (ou recebe) o estado e devolve a
-  // página. No cliente, ele ordena, filtra e pagina; no servidor, só guarda.
-  // Sem `state`, a tabela começa na página 1, com a primeira opção de tamanho.
-  // Na tabela, a coluna é o contrato: filtro (com aviso) e ordem sem coluna são ignorados.
-  const collection = useCollectionCore(
-    items,
-    {
-      fields: columns,
-      filterBy,
-      search: searchOptions,
-      // Sem paginação, uma página só com tudo (o estado do app segue com a
-      // ordem e os filtros).
-      state:
-        props.state && !paginate ? { ...props.state, page: 1, pageSize: ALL_ROWS } : props.state,
-      defaultState: {
-        pageSize: pageSizeOptions[0],
-        ...props.defaultState,
-        ...(paginate ? {} : { page: 1, pageSize: ALL_ROWS }),
-      },
-      onStateChange: props.onStateChange,
-      manual: !isClient,
-      total,
-      name: "DataTable.state",
-    },
-    { unknownKeys: "ignore" },
-  );
-  const { state } = collection;
-  const context = useMemo<QueryContext<R>>(
-    () => ({ fields: columns, filterBy, search: searchOptions, locale }),
-    [columns, filterBy, searchOptions, locale],
-  );
-  const model = useDataTableModel({
-    mode,
-    items,
-    columns,
-    collection,
-    context,
-    getItemId,
-    selection,
-  });
-  const { table, changeState } = model;
-  const filteredCount = collection.total;
-  const pageCount = collection.pageCount;
-  const { selectedIds } = model.selection;
-  const clearSelection = () => model.selection.replace([]);
-  // Fica aqui, acima do vazio e do erro: a escolha sobrevive a um filtro sem resultado.
-  const { hidden: hiddenColumns, setHidden: setHiddenColumns } = useHiddenColumns({
-    columns,
-    hiddenColumns: props.hiddenColumns,
-    defaultHiddenColumns: props.defaultHiddenColumns,
-    onHiddenColumnsChange: props.onHiddenColumnsChange,
-    opens: !!itemHref || !!onItemClick,
-  });
-  // Tamanho desconhecido falha explícito: o seletor não teria opção marcada.
-  if (paginate) assertPageSizeOption(state.pageSize, pageSizeOptions);
-
-  // O campo de busca vive entre os filtros, com a chave interna; no estado, o
-  // texto vai a `state.search`.
-  const setFilters = ({ [SEARCH_KEY]: text, ...filters }: Record<string, unknown>) =>
-    changeState({
-      ...state,
-      page: 1,
-      filters,
-      // Sem o campo, a busca que veio de fora (URL) fica como está.
-      search: !search ? state.search : typeof text === "string" && text !== "" ? text : undefined,
-    });
-  const searchField: FilterFieldConfig | undefined = search
-    ? {
-        type: "text",
-        name: SEARCH_KEY,
-        label: messages.search,
-        placeholder: typeof search === "object" ? search.placeholder : undefined,
-        prependIcon: icons.search,
-        inline: true,
-      }
-    : undefined;
-  // O `filter` das linhas não chega ao campo (no autocomplete, seria o das opções).
-  const stripFields: FilterFieldConfig[] = [
-    ...(searchField ? [searchField] : []),
-    ...(filterFields ?? []).map(({ filter: _rows, ...field }) => field as FilterFieldConfig),
-  ];
-  const stripValues = searchField
-    ? { ...state.filters, [SEARCH_KEY]: state.search }
-    : state.filters;
-
   // Vazio, vazio por filtro ou erro sem itens: sem tabela na tela.
   const nothingShown =
-    (loaded && filteredCount === 0) || (query.status === "error" && items.length === 0);
+    (data.loaded && collection.total === 0) || (query.status === "error" && items.length === 0);
   const textVars = tableTextVars({
     // A página mostrada: além do fim, a última, até o motor corrigir o estado.
-    state: { ...state, page: collection.page },
+    state: { ...collection.state, page: collection.page },
     pageRowCount: collection.items.length,
-    total: filteredCount,
-    pageCount,
-    selected: selectedIds.length,
+    total: collection.total,
+    pageCount: collection.pageCount,
+    selected: model.selection.selectedIds.length,
   });
   const { summary, pageInfo } = tableTexts(slots, textVars, messages);
-  const filtersActive = textVars.filters > 0;
-  const clearFilters = () => changeState({ ...state, page: 1, filters: {}, search: undefined });
   const viewProps = {
-    table,
+    table: model.table,
     columns,
     summary,
     density: cellDensity,
@@ -698,150 +757,44 @@ export function DataTable<R extends RowData>(allProps: DataTableProps<R>) {
     divider: divider === "line",
     // A região que rola na tabela larga leva o nome da tabela, quando há.
     region: { label: rest["aria-label"], labelledBy: rest["aria-labelledby"] },
-    hidden: hiddenColumns,
-    onHiddenChange: setHiddenColumns,
+    hidden: data.hiddenColumns,
+    onHiddenChange: data.setHiddenColumns,
     classNames,
   };
-  // A faixa de lote é o sinal da seleção que persiste entre páginas: fica com a
-  // tabela, com o esqueleto (no servidor, a página nova carregando) e com o
-  // erro ou o vazio, desenhada fora do `QueryState`.
-  const bulkBar = selection?.bulkActions && selectedIds.length > 0 && (
-    <BulkBar
-      count={selectedIds.length}
-      actions={selection.bulkActions(selectedIds, { clear: clearSelection })}
-      onClear={() => clearSelection()}
-      className={classNames?.bulkBar}
-      countClassName={classNames?.bulkCount}
-      actionBar={slotProps?.bulkBar}
-    />
-  );
-  // Primeira carga: a mesma tabela, com o cabeçalho real (e a ordenação) e as
-  // larguras declaradas, sobre linhas de esqueleto na altura da densidade; no
-  // contêiner estreito, as linhas viram cartões como os reais.
-  const skeleton = (
-    <TableView
-      {...viewProps}
-      refreshing={false}
-      loadingRows={skeletonRowsOf(skeletonRows, paginate ? state.pageSize : 8)}
-      bulkBar={bulkBar}
-    />
-  );
-
   return (
-    // Um grupo por tabela: os tooltips dos textos cortados dividem o atraso.
-    <TruncatedTextGroup>
-      <div
-        {...rest}
-        ref={mergeRootRef(rest.ref, rootRef)}
-        data-slot="data-table"
-        data-card-below={cardBelowAttribute(cardBelow)}
-        className={cn("@container flex w-full min-w-0 flex-col gap-3", className)}
-      >
-        {stripFields.length > 0 && (
-          <Suspense fallback={null}>
-            <LazyTableFilters
-              {...tableFiltersProps}
-              fields={stripFields}
-              values={stripValues}
-              onChange={setFilters}
-              // O vazio por filtro já traz "Limpar filtros"; um botão só.
-              showClearAll={!(loaded && filtersActive && filteredCount === 0)}
-            />
-          </Suspense>
-        )}
-
-        <QueryState
-          {...slotProps?.queryState}
-          // O "atualizando" da tabela é a barra sob o cabeçalho, sem linha extra que
-          // empurra a lista; por isso o `isFetching` não chega ao `QueryState`.
-          query={{ ...query, isFetching: false }}
-          isEmpty={() => filteredCount === 0}
-          empty={empty}
-          // O vazio por filtro é o do `QueryState`: o mesmo texto e o mesmo
-          // "Limpar filtros" (contorno neutro) em toda peça de dados.
-          filtered={filtersActive}
-          emptyFiltered={emptyFiltered}
-          onClearFilters={clearFilters}
-          // A instância vence; depois o `slotProps.queryState` e, por fim, o padrão.
-          errorMessage={
-            allProps.errorMessage ?? slotProps?.queryState?.errorMessage ?? errorMessage
-          }
-          skeleton={slotProps?.queryState?.skeleton ?? skeleton}
-        >
-          {() => (
-            <TableView
-              {...viewProps}
-              // A parte de uma borda carregando não é "Atualizando".
-              refreshing={(query.isFetching ?? false) && !end.loadingMore && !end.loadingPrevious}
-              selectFiltered={model.selectFiltered}
-              bulkBar={bulkBar}
-              totalsItems={collection.filtered}
-              listProps={end.paged || end.twoWay ? end.listProps : undefined}
-              before={<ListStart end={end} layout="simple" />}
-              after={
-                <ListEnd
-                  end={end}
-                  layout="simple"
-                  gridClassName={undefined}
-                  className={classNames?.end}
-                  slot={slots?.end}
-                  slotProps={slotProps?.end}
-                />
-              }
-              pagination={
-                paginate && (
-                  <PageFooter
-                    pageInfo={pageInfo}
-                    page={collection.page}
-                    pageCount={pageCount}
-                    onPageChange={(page) => {
-                      changeState({ ...state, page });
-                      if (scrollToTopOnPageChange) scrollTableIntoView(rootRef.current);
-                    }}
-                    pageSize={state.pageSize}
-                    // Mais de uma opção e mais itens que a menor: só então
-                    // trocar o tamanho muda algo.
-                    pageSizeOptions={
-                      pageSizeOptions.length > 1 && filteredCount > Math.min(...pageSizeOptions)
-                        ? pageSizeOptions
-                        : []
-                    }
-                    onPageSizeChange={(pageSize) => changeState({ ...state, page: 1, pageSize })}
-                    className={classNames?.footer}
-                    pagination={slotProps?.pagination}
-                  />
-                )
-              }
-            />
-          )}
-        </QueryState>
-        {nothingShown && bulkBar && (
-          <StickyBottom bulkBar={bulkBar} className={classNames?.bottom} />
-        )}
-      </div>
-    </TruncatedTextGroup>
+    <DataTableLayout
+      rest={rest}
+      rootRef={rootRef}
+      className={className}
+      classNames={classNames}
+      slots={slots}
+      slotProps={slotProps}
+      cardBelow={cardBelow}
+      tableFiltersProps={tableFiltersProps}
+      strip={strip}
+      query={query}
+      empty={data.empty}
+      emptyFiltered={emptyFiltered}
+      filtersActive={textVars.filters > 0}
+      // A instância vence; depois o `slotProps.queryState` e, por fim, o padrão.
+      errorMessage={allProps.errorMessage ?? slotProps?.queryState?.errorMessage ?? errorMessage}
+      viewProps={viewProps}
+      loadingRows={skeletonRowsOf(skeletonRows, paginate ? collection.state.pageSize : 8)}
+      nothingShown={nothingShown}
+      bulkActions={selection?.bulkActions}
+      model={model}
+      collection={collection}
+      end={end}
+      paginate={paginate}
+      pageInfo={pageInfo}
+      pageSizeOptions={pageSizeOptions}
+      scrollToTopOnPageChange={scrollToTopOnPageChange}
+    />
   );
 }
 
 // O tamanho de página da tabela sem paginação: todas as linhas numa página.
 const ALL_ROWS = Number.MAX_SAFE_INTEGER;
-
-// Leva o topo da tabela à vista quando ele ficou acima da área visível.
-function scrollTableIntoView(root: HTMLElement | null) {
-  if (root && root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: "start" });
-}
-
-// A `ref` da raiz: a do app e a interna, no mesmo nó.
-function mergeRootRef(
-  outer: DataTableRootProps<unknown>["ref"],
-  inner: { current: HTMLDivElement | null },
-) {
-  return (node: HTMLDivElement | null) => {
-    inner.current = node;
-    if (typeof outer === "function") outer(node);
-    else if (outer) outer.current = node;
-  };
-}
 
 /** Os `filter` dos campos pela chave: o `filterBy` do motor. */
 function filterByOf<R>(
