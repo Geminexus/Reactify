@@ -1,6 +1,6 @@
 ---
 title: Tema
-description: Claro, escuro ou o do sistema, com troca ao vivo, primeira pintura sem piscar, tema numa subárvore e tema próprio com o contraste conferido.
+description: Claro, escuro ou o do sistema, com troca ao vivo, primeira pintura sem piscar, temas prontos com galeria, tema numa subárvore e tema próprio com o contraste conferido.
 section: recursos
 order: 2
 ---
@@ -8,6 +8,8 @@ order: 2
 import { exampleRef } from "../../../app/doc/define";
 import { Details, Summary } from "../../../app/site/details";
 import { DocExample } from "../../../app/site/doc-example";
+import galeria from "../../../examples/tema/galeria.example.tsx?raw";
+import vitrine from "../../../examples/tema/vitrine.tsx?raw";
 import orderCard from "../../../examples/tema/order-card.tsx?raw";
 import subarvore from "../../../examples/tema/subarvore.example.tsx?raw";
 import oceanCss from "../../../examples/tema/ocean.css?raw";
@@ -53,6 +55,49 @@ O provider aplica a classe quando o React monta; até lá, a página pinta no cl
 ```
 
 O `KitScript` aplica também o tamanho e a densidade da pessoa e a marca do app (veja [Configuração](/recursos/configuracao#primeira-pintura-sem-piscar)), e aceita o `nonce` da CSP. Sem opções, usa a chave `"kit-theme"` e o tema `"system"`, os mesmos padrões do provider; `defaultTheme` muda o tema de quando não há escolha gravada. O `themeScript()` segue funcionando: é o mesmo script só com a chave e o tema. Com renderização no servidor, marque o `<html>` com `suppressHydrationWarning`: o script troca a classe antes de o React hidratar.
+
+## Temas prontos
+
+Para não partir do zero, o kit traz sete temas prontos. Cada um é só um conjunto de valores do `createKit` (marca, acento, raio e fonte do título), sem CSS próprio: `themePreset(nome)` devolve os valores, e o que vier depois no objeto vence.
+
+```tsx
+import { createKit, themePreset } from "@geminexus/reactify";
+
+// O tema como ponto de partida; a marca do app por cima.
+export const kit = createKit({ ...themePreset("forest"), brand: "#166534", locale: "pt-BR" });
+```
+
+Escolha um tema na galeria: o quadro mostra as mesmas peças no claro e no escuro, e a linha de código é a do tema em vigor.
+
+<DocExample
+  title="Galeria de temas"
+  example={exampleRef(
+    "tema-galeria",
+    { "galeria.tsx": galeria, "vitrine.tsx": vitrine },
+    { layout: "app", height: "content" },
+  )}
+/>
+
+| Tema       | Marca     | Acento    | Raio   | Título            | Para                                         |
+| ---------- | --------- | --------- | ------ | ----------------- | -------------------------------------------- |
+| `default`  | `#087cf0` | `#00cbb9` | `md`   | a fonte do kit    | O azul do kit, escrito por extenso.          |
+| `graphite` | `#64748b` | `#0ea5e9` | `sm`   | a fonte do kit    | Painel denso e sóbrio, a cor fica nos dados. |
+| `forest`   | `#15803d` | `#eab308` | `md`   | a fonte do kit    | Produto de operação, finanças, agro.         |
+| `lagoon`   | `#0d9488` | `#6366f1` | `lg`   | a fonte do kit    | SaaS leve, saúde, bem-estar.                 |
+| `iris`     | `#8b5cf6` | `#ec4899` | `lg`   | a fonte do kit    | Produto criativo, página de apresentação.    |
+| `honey`    | `#b7791f` | `#0d9488` | `none` | serifa do sistema | Editorial, loja, marca artesanal.            |
+| `rose`     | `#d6268a` | `#f59e0b` | `full` | a fonte do kit    | Consumo, comunidade, página de campanha.     |
+
+Os nomes e os valores saem também como dado, em `themePresets` (`{ name, config }`, na ordem da galeria), para o app montar o próprio seletor; os rótulos ficam com o app, no idioma dele. Para trocar com o app rodando, passe o tema ao `updateConfig` do `useKitConfig()`:
+
+```tsx file=examples/tema/galeria.example.tsx#apply
+
+```
+
+- **Contraste.** Nos sete temas, a marca e tudo que deriva dela (a primária, o texto sobre ela, o contorno e o anel de foco) passam os pares de contraste do kit no claro e no escuro; um teste do kit percorre todos.
+- **Fonte.** Só o `honey` troca fonte, e só a do título (`font.display`), por uma pilha de serifas do sistema: nenhum tema pede fonte que o app não carregou. Para a fonte da marca, passe `font` depois do tema.
+- **Primeira pintura.** O tema entra pela config, então o `KitScript` com `config={kit}` já pinta com ele (veja [Configuração](/recursos/configuracao#primeira-pintura-sem-piscar)).
+- **Densidade e escala** ficam fora do tema: são do app e da pessoa.
 
 ## Tema numa subárvore
 

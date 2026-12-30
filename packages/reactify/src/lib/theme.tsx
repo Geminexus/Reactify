@@ -28,6 +28,9 @@ import { runThemeTransition, type ThemeTransitionOptions } from "./theme-transit
 
 // Opções do script de inicialização (o `kitScript` e o `KitScript` as aceitam).
 export type { KitInitOptions } from "./kit-init";
+// Os temas prontos saem pelo mesmo subcaminho do tema (e pela raiz).
+export { themePreset, themePresetNames, themePresets } from "./theme-presets";
+export type { ThemePreset, ThemePresetConfig, ThemePresetName } from "./theme-presets";
 
 /** Escolha de tema: claro, escuro ou o do sistema (`prefers-color-scheme`). */
 export const kitThemes = ["light", "dark", "system"] as const;

@@ -34,6 +34,8 @@ A configuração do kit mora num objeto, criado por `createKit` e passado ao `Ki
 | `density`     | `default`, `comfortable` ou `compact`, também por breakpoint.        |
 | `preferences` | Onde gravar as escolhas da pessoa e os padrões de quem não escolheu. |
 
+Para um ponto de partida pronto, `themePreset("forest")` devolve a marca, o acento, o raio e a fonte de um dos sete [temas prontos](/recursos/tema#temas-prontos): espalhe no `createKit` e sobrescreva a chave que quiser (`createKit({ ...themePreset("forest"), brand: "#166534" })`).
+
 Só o provider da raiz aplica as chaves visuais; um `KitProvider` aninhado com elas avisa e as ignora.
 
 ## Preferências da pessoa
