@@ -12,15 +12,16 @@ no título da `Page`, pela parte `title` de `KitDefaults.Page.classNames`.
 Ficam no app, cada um marcado na tela com o cartão "No app: …" (`AppOnly`,
 com o ícone do item):
 
-| Item                               | Onde está o marcador                                                |
-| ---------------------------------- | ------------------------------------------------------------------- |
-| Botão flutuante arrastável da sala | Lista, Início (`#/`)                                                |
-| Mapa dos bares                     | Onde cantar (`#/onde`)                                              |
-| QR Code da sala                    | Administração, máquina em festa (`#/admin/maquinas/m1`)             |
-| Reordenar a fila por arrasto       | Administração, controle da máquina (`#/admin/maquinas/m1/controle`) |
+| Item                               | Onde está o marcador                                    |
+| ---------------------------------- | ------------------------------------------------------- |
+| Botão flutuante arrastável da sala | Lista, Início (`#/`)                                    |
+| Mapa dos bares                     | Onde cantar (`#/onde`)                                  |
+| QR Code da sala                    | Administração, máquina em festa (`#/admin/maquinas/m1`) |
 
 O "campo de cor livre" da Aparência (`#/admin/aparencia`) saiu desta tabela:
-o kit tem o `ColorField`. A tela ainda não o usa.
+o kit tem o `ColorField`. "Reordenar a fila por arrasto" (controle da
+máquina, `#/admin/maquinas/m1/controle`) também: a `List` tem `reorderable`,
+com alça, arrasto e teclado. As telas ainda não usam os dois.
 
 Abrir: `make playground:up` e `http://localhost:16107/lista.html#/`. Rotas:
 `#/`, `#/explorar`, `#/onde`, `#/favoritos`, `#/perfil`, `#/busca?q=rock`,
