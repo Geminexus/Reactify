@@ -102,6 +102,13 @@ A prop solta do `KitProvider` vence a mesma chave do `kit`. Valor inválido
 `console.error` em dev e cai no padrão. As chaves visuais só valem no provider
 da raiz (o aninhado avisa e ignora).
 
+- **Temas prontos**: `themePreset(nome)` devolve `brand`, `brandAccent`,
+  `radius` e `font` de um dos sete temas do kit (`default`, `graphite`,
+  `forest`, `lagoon`, `iris`, `honey`, `rose`); espalhe no `createKit` e
+  sobrescreva por chave (`createKit({ ...themePreset("forest"), brand:
+"#166534" })`) ou passe ao `updateConfig`. `themePresets` (`{ name, config
+}[]`) alimenta o seletor do app; os rótulos são do app. Todos passam o
+  contraste no claro e no escuro e só usam fontes do sistema (no título).
 - **Trocar com o app rodando**: `const { config, updateConfig, resetConfig } =
 useKitConfig()`; `updateConfig({ brand: tenant.color, radius: "lg" })`
   mescla por chave, vale até o valor-base efetivo da chave mudar (a prop solta ou, sem prop, o
@@ -459,6 +466,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `Avatar` | Foto de uma pessoa ou marca, com as iniciais do nome de reserva sem imagem, enquanto carrega e se falhar. Tem anel, marca no canto e o grupo com +N. | `@geminexus/reactify` |
 | `AvatarGroup` | Avatares lado a lado, cada um entrando um quarto do lado sobre o anterior. | `@geminexus/reactify` |
 | `Badge` | Selo sobre o canto de um ícone, botão ou avatar: a contagem do que espera a pessoa, ou um ponto de novidade. | `@geminexus/reactify` |
+| `Banner` | Faixa de anúncio de borda a borda: a novidade no topo da página de apresentação ou o aviso de sistema no topo do app. | `@geminexus/reactify` |
 | `BarChart` | Gráfico de barras para o painel: em pé ou deitadas, lado a lado ou empilhadas, com eixo formatado, legenda, dica e a tabela de dados para o leitor de tela. | `@geminexus/reactify` |
 | `BottomNav` | A navegação do celular: uma pílula fixa no pé da tela com os links, ações e grupos `mobile` da mesma config da Drawer. | `@geminexus/reactify` |
 | `Breadcrumbs` | A trilha até a página atual, a partir de links prontos. Recolhe o meio num menu quando é longa e mostra o nome inteiro do nível cortado. | `@geminexus/reactify` |
@@ -662,6 +670,16 @@ import { Badge, Button } from "@geminexus/reactify";
 <Badge content={3}>
   <Button size="icon" variant="outlined" color="neutral" aria-label="Notificações"><BellIcon aria-hidden /></Button>
 </Badge>
+```
+
+#### Banner
+
+```tsx
+import { Banner } from "@geminexus/reactify";
+
+<Banner>
+  Frete grátis em pedidos acima de R$ 200 até domingo.
+</Banner>
 ```
 
 #### BarChart
