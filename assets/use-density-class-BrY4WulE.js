@@ -1,0 +1,1 @@
+import{p as e}from"./i18n-By0H2G2G.js";import{r as t}from"./responsive-scope-Cin7sNZt.js";import{t as n}from"./vocabulary-Ba4PL6-2.js";var r=`inherit`;function i(r,i,a,o){let s=t(),{mobileBreakpoint:c}=e().display;return n(r,i,{scope:s,mobileBreakpoint:c,label:a,fallback:o})}export{i as n,r as t};

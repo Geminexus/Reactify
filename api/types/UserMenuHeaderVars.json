@@ -1,0 +1,19 @@
+{
+  "id": "UserMenuHeaderVars",
+  "name": "UserMenuHeaderVars",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O que o slot `header` recebe.",
+  "definition": "interface UserMenuHeaderVars {\n  name: string;\n  /** A linha de apoio em vigor (`description`, senão o `email`). */\n  description: ReactNode;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "UserMenu",
+      "members": [
+        "slots",
+        "slots.header"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

@@ -1,0 +1,22 @@
+{
+  "id": "PersonSlotProps",
+  "name": "PersonSlotProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As subpeças do kit que a `Person` desenha, para o `slotProps`.",
+  "definition": "interface PersonSlotProps {\n  /**\n   * O `Avatar`: `variant`, `rounded` (`md` para o logo de uma empresa),\n   * `ring`, `fallback`, `srcSet`, `className`, `classNames` e as do `<img>`\n   * (`slotProps.image`). O nome, a foto, a cor, o tamanho e o `badge` são da\n   * `Person`.\n   */\n  avatar: Omit<AvatarProps, \"name\" | \"src\" | \"size\" | \"color\" | \"badge\" | \"href\" | \"alt\">;\n}",
+  "types": [
+    "AvatarProps"
+  ],
+  "usedIn": [
+    {
+      "path": "Person",
+      "members": [
+        "slotProps"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "PersonProps"
+  ]
+}

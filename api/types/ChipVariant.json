@@ -28,6 +28,7 @@
     "ChipGroupSlotProps",
     "ChipStatic",
     "DataTableSlotProps",
-    "TableFiltersSlotProps"
+    "TableFiltersSlotProps",
+    "TagsFieldSlotProps"
   ]
 }

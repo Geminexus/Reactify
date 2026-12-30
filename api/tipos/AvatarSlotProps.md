@@ -19,4 +19,8 @@ interface AvatarSlotProps {
 
 - [Avatar](https://geminexus.github.io/Reactify/api/Avatar.md): `slotProps`
 
+## Citado pelos tipos
+
+[AvatarProps](https://geminexus.github.io/Reactify/api/tipos/AvatarProps.md)
+
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/AvatarSlotProps.json](https://geminexus.github.io/Reactify/api/types/AvatarSlotProps.json).

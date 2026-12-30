@@ -29,6 +29,7 @@ Tipos do kit citados: [ActionConfig](https://geminexus.github.io/Reactify/api/ti
 - [ActionMenu](https://geminexus.github.io/Reactify/api/ActionMenu.md): `itemProps`
 - [CommandPalette](https://geminexus.github.io/Reactify/api/CommandPalette.md): `itemProps`
 - [ContextMenu](https://geminexus.github.io/Reactify/api/ContextMenu.md): `itemProps`
+- [UserMenu](https://geminexus.github.io/Reactify/api/UserMenu.md): `itemProps`
 
 ## Citado pelos tipos
 

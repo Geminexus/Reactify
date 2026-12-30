@@ -16,4 +16,8 @@ type DrawerLocation = "start" | "end";
 
 - [Drawer](https://geminexus.github.io/Reactify/api/Drawer.md): `location`
 
+## Citado pelos tipos
+
+[DrawerProps](https://geminexus.github.io/Reactify/api/tipos/DrawerProps.md)
+
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/DrawerLocation.json](https://geminexus.github.io/Reactify/api/types/DrawerLocation.json).

@@ -1,0 +1,84 @@
+{
+  "name": "Grid",
+  "description": "Grade que se ajusta sozinha à largura: quantas colunas couberem com a\nlargura mínima pedida, sem breakpoint e seguindo o contêiner (dentro de um\ncartão ou de uma coluna, ela se ajusta ao espaço que tem). Para colunas\ncom proporção fixa (8 + 4), use `Row` e `Col`.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "description": "Os itens da grade.",
+      "required": true
+    },
+    {
+      "name": "minItemWidth",
+      "type": "number | string",
+      "default": "16",
+      "description": "A menor largura de um item: a grade põe quantas colunas couberem com ao\nmenos essa largura, sem breakpoint. Número é rem; texto, qualquer\ncomprimento CSS. Padrão: 16 (rem).",
+      "required": false
+    },
+    {
+      "name": "maxColumns",
+      "type": "number",
+      "description": "O máximo de colunas, por mais larga que a grade fique. Sem ele, quantas couberem.",
+      "required": false
+    },
+    {
+      "name": "gap",
+      "type": "SpaceToken | { x?: SpaceToken; y?: SpaceToken; }",
+      "resolvedType": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"none\" | \"xs\" | { x?: \"sm\" | \"md\" | \"lg\" | \"xl\" | \"none\" | \"xs\" | undefined; y?: \"sm\" | \"md\" | \"lg\" | \"xl\" | \"none\" | \"xs\" | undefined; }",
+      "default": "\"md\"",
+      "description": "O espaço entre os itens: um token, ou um por eixo. Padrão: `\"md\"`.",
+      "required": false
+    },
+    {
+      "name": "fit",
+      "type": "\"fit\" | \"fill\"",
+      "default": "\"fit\"",
+      "description": "`fit` (padrão) estica os itens para ocupar a linha toda; `fill` mantém a\nlargura das colunas mesmo com poucos itens (dois cartões não viram duas\nmetades da tela).",
+      "required": false
+    },
+    {
+      "name": "reveal",
+      "type": "boolean | RevealEffect",
+      "default": "false",
+      "description": "Os itens entram em cascata quando a rolagem chega na grade (o `Reveal`\ncom `stagger`): `true` usa o efeito padrão, ou escolha o efeito. O que já\nestá à vista ao carregar não anima. Padrão: `false`.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes da raiz.",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-fit",
+      "values": [
+        "fit",
+        "fill"
+      ],
+      "when": "O modo de encaixe (`fit`)."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "HideValue",
+    "RevealEffect",
+    "SpaceToken"
+  ]
+}

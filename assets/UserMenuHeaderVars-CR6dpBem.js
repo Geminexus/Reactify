@@ -1,0 +1,5 @@
+var e={id:`UserMenuHeaderVars`,name:`UserMenuHeaderVars`,kind:`interface`,import:`@geminexus/reactify`,description:"O que o slot `header` recebe.",definition:`interface UserMenuHeaderVars {
+  name: string;
+  /** A linha de apoio em vigor (\`description\`, senão o \`email\`). */
+  description: ReactNode;
+}`,types:[],usedIn:[{path:`UserMenu`,members:[`slots`,`slots.header`]}],usedByTypes:[],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`UserMenuHeaderVars`,light:`#702C00`,dark:`#FFA657`},{text:` {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`name`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`string`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:"/** A linha de apoio em vigor (`description`, senão o `email`). */",light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`description`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ReactNode`,light:`#702C00`,dark:`#FFA657`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

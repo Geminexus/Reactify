@@ -1,0 +1,18 @@
+{
+  "id": "CarouselArrows",
+  "name": "CarouselArrows",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Onde as setas ficam: por cima das pontas, na linha de baixo, ou sem setas.",
+  "definition": "type CarouselArrows = \"overlay\" | \"below\" | \"none\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Carousel",
+      "members": [
+        "arrows"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

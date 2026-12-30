@@ -1,0 +1,114 @@
+{
+  "name": "Lightbox",
+  "description": "Galeria em tela cheia: uma imagem por vez sobre o fundo escuro, com setas,\ngesto de arrastar, teclado (← e →, Home e End), contador e legenda. Fecha\nno X, no Esc e no clique fora da imagem; o foco fica preso na galeria e\nvolta a quem a abriu. Com uma imagem só, é o \"ampliar\": sem setas nem\ncontador.\n\nAbre por `open` (controlado), por `trigger` ou, sem estado nenhum no app,\npor `<Image zoom />` dentro de um `LightboxGroup`. A imagem à vista é o\n`index`, também controlado ou não. A galeria é baixada na primeira\nabertura: não pesa em quem só desenha as miniaturas.\n\n`loop`, `className` e `classNames` aceitam padrão pelo `KitDefaults`\n(chave `Lightbox`).",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "items",
+      "type": "readonly LightboxItem[]",
+      "description": "As imagens da galeria, na ordem. Uma só vira o \"ampliar\" de uma imagem.",
+      "required": true
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "description": "Aberto (controlado).",
+      "required": false
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "default": "false",
+      "description": "Começa aberto (não controlado). Padrão `false`.",
+      "required": false
+    },
+    {
+      "name": "index",
+      "type": "number",
+      "description": "A imagem à vista, de 0 (controlado).",
+      "required": false
+    },
+    {
+      "name": "defaultIndex",
+      "type": "number",
+      "default": "0",
+      "description": "A imagem à vista ao abrir (não controlado). Padrão `0`.",
+      "required": false
+    },
+    {
+      "name": "trigger",
+      "type": "TriggerElement",
+      "description": "O elemento que abre a galeria (um `Button`, uma miniatura em botão): o\n`onClick` dele é preservado e o foco volta a ele ao fechar. Para abrir\npelas próprias imagens, use `<Image zoom />` dentro de um `LightboxGroup`.",
+      "required": false
+    },
+    {
+      "name": "loop",
+      "type": "boolean",
+      "default": "false",
+      "description": "Depois da última imagem, a seta volta à primeira (e o contrário). Padrão `false`.",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "Nome acessível da galeria (\"Fotos da mochila de lona\"). Sem ele, vale o\ndas mensagens (\"Imagem ampliada\").",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes do painel de tela cheia.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<LightboxPart>",
+      "resolvedType": "{ backdrop?: string | undefined; counter?: string | undefined; caption?: string | undefined; header?: string | undefined; image?: string | undefined; close?: string | undefined; slide?: string | undefined; }",
+      "description": "Classes por parte (`lightboxParts`); somam às do kit.",
+      "required": false
+    }
+  ],
+  "events": [
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "description": "Pedido de abrir ou fechar (o X, Esc, o clique fora da imagem)."
+    },
+    {
+      "name": "onIndexChange",
+      "type": "(index: number) => void",
+      "description": "Chamado com a posição da imagem à vista (setas, gesto, teclado)."
+    }
+  ],
+  "slots": [],
+  "parts": [
+    "backdrop",
+    "header",
+    "counter",
+    "close",
+    "slide",
+    "image",
+    "caption"
+  ],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-single",
+      "when": "A galeria tem uma imagem só: sem setas nem contador."
+    },
+    {
+      "part": "slide",
+      "attr": "data-active",
+      "when": "A imagem à vista."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "ClassNames",
+    "LightboxItem",
+    "LightboxPart",
+    "TriggerElement"
+  ]
+}

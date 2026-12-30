@@ -20,6 +20,12 @@
       ]
     },
     {
+      "path": "ColorField",
+      "members": [
+        "labelPlacement"
+      ]
+    },
+    {
       "path": "CurrencyField",
       "members": [
         "labelPlacement"
@@ -86,6 +92,12 @@
       ]
     },
     {
+      "path": "TagsField",
+      "members": [
+        "labelPlacement"
+      ]
+    },
+    {
       "path": "TextareaField",
       "members": [
         "labelPlacement"
@@ -93,6 +105,12 @@
     },
     {
       "path": "TextField",
+      "members": [
+        "labelPlacement"
+      ]
+    },
+    {
+      "path": "TimeField",
       "members": [
         "labelPlacement"
       ]

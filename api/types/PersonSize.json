@@ -1,0 +1,20 @@
+{
+  "id": "PersonSize",
+  "name": "PersonSize",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Tamanho da `Person`: o avatar e os papéis de texto mudam juntos.",
+  "definition": "type PersonSize = \"sm\" | \"md\" | \"lg\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Person",
+      "members": [
+        "size"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "PersonProps"
+  ]
+}

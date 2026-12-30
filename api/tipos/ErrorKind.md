@@ -33,6 +33,6 @@ type ErrorKind =
 
 ## Citado pelos tipos
 
-[ErrorInfo](https://geminexus.github.io/Reactify/api/tipos/ErrorInfo.md), [QueryStateSlots](https://geminexus.github.io/Reactify/api/tipos/QueryStateSlots.md)
+[ErrorInfo](https://geminexus.github.io/Reactify/api/tipos/ErrorInfo.md), [ErrorPageKind](https://geminexus.github.io/Reactify/api/tipos/ErrorPageKind.md), [QueryStateSlots](https://geminexus.github.io/Reactify/api/tipos/QueryStateSlots.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/ErrorKind.json](https://geminexus.github.io/Reactify/api/types/ErrorKind.json).

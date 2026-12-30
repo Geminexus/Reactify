@@ -1,0 +1,1 @@
+import{r as e}from"./shell-geometry-DWc8IsSG.js";import{Nn as t}from"./base-ui-DhyQ_J3G.js";var n=t();function r({value:t,children:r}){let i=e();return(0,n.jsx)(n.Fragment,{children:r(t??i)})}export{r as t};

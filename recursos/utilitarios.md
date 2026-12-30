@@ -12,13 +12,14 @@ O que o kit usa por dentro e serve ao app sai de um lugar só: `@geminexus/react
 | Datas digitadas                                                                              | `dateInputFormat`, `formatDateInput`, `parseDateInput`, `toLocalDate`                                                               |
 | [Breakpoints](https://geminexus.github.io/Reactify/recursos/breakpoints-e-responsividade.md) | `useDisplay`, `useBreakpoint`, `useContainerDisplay`, `useResponsiveValue`, `useResponsiveClasses`, `hideClass`…                    |
 | Motor de dados                                                                               | `useCollection` e as funções puras (`queryItems`, `sortItems`…)                                                                     |
-| Estado e edição                                                                              | `useControllableState`, `useDraft`                                                                                                  |
+| Estado e edição                                                                              | `useControllableState`, `useDraft`, `useUnsavedChanges`, `useSingleValue`                                                           |
 | Interação                                                                                    | `useCopy`, `useAnnounce`, `useDebouncedValue`, `useDebouncedCallback`, `useHaptic`, `haptic`                                        |
-| Medida e rota                                                                                | `useElementMeasure`, `useHideClass`, `matchActivePath`, `isExternalHref`                                                            |
+| Medida e rota                                                                                | `useElementMeasure`, `useHideClass`, `matchActivePath`, `isExternalHref`, `createLinkRenderer`, `splitHref`                         |
 | Erro e navegação                                                                             | `errorStatus`, `errorDetail`, `findActiveNavId`                                                                                     |
 | Classes e movimento                                                                          | `cn`, `listItemPresence`                                                                                                            |
 | Rolagem e casca                                                                              | `useInView`, `useShellGeometry`                                                                                                     |
 | Nome e rede                                                                                  | `initials`, `useOnline`                                                                                                             |
+| Cor                                                                                          | `parseColor`, `formatColor`, `colorContrast`                                                                                        |
 
 ## Máscaras
 
@@ -219,6 +220,8 @@ Sem React
 
 - **`useControllableState({ value, defaultValue, onChange, name })`**: o estado que aceita os dois modos, controlado por `value` ou não controlado por `defaultValue`. É o contrato de toda peça do kit; use na peça própria.
 - **`useDraft(valorSalvo)`**: o rascunho de um valor salvo para editar fora do `FormBuilder`, com a `SaveBar`. Devolve `draft`, `setDraft`, `dirty`, `reset()` e `commit(enviado)`; o valor salvo novo vira a base, e o rascunho o segue só sem alteração pendente.
+- **`useSingleValue(valor, setValor)`**: a seleção única em valor simples para os grupos que marcam em lista (`ButtonToggle`, `ChipGroup`). Devolve o `value` e o `onValueChange` prontos para espalhar na peça; o app guarda um valor só, com o tipo do próprio estado (uma união de textos volta tipada), e desmarcar entrega `undefined`.
+- **`useUnsavedChanges(dirty, { warnOnUnload, confirm })`**: protege alterações não salvas. Enquanto `dirty` vale, o navegador pergunta antes de fechar ou recarregar a aba, e `confirmLeave()` abre a confirmação do kit antes de uma saída dentro do app (sem alteração, resolve `true` na hora). O kit não conhece o roteador: chame o `confirmLeave` no bloqueador dele (`useBlocker` do React Router, `useBlocker` do TanStack Router) e no botão de voltar. A [SaveBar](https://geminexus.github.io/Reactify/componentes/save-bar.md) já liga o aviso do navegador sozinha.
 
 ## Interação
 
@@ -227,12 +230,22 @@ Sem React
 - **`useDebouncedValue(valor, delay)`** e **`useDebouncedCallback(fn, delay)`**: a espera da digitação. O valor só muda, e a função só roda, depois da pausa; cada chamada reinicia a espera. A função tem identidade estável, `cancel()` e `flush()`, e a espera cai ao desmontar. Sem `delay`, vale o `Timing.debounce` (300 ms), o mesmo da busca do `SearchField`, do `Autocomplete` e do filtro de texto da `DataTable`.
 - **`useHaptic()`** e **`haptic(padrão, { patterns, enabled })`**: vibram o aparelho. O padrão é um nome (`tap`, o padrão; `double`, `triple`, `long`; os do app em `KitDefaults.Haptics.patterns`) ou a série crua da Vibration API (`20`, `[30, 40, 30]`: vibra, pausa, vibra). Chame dentro do tratador de um gesto (`onClick`): o navegador ignora a vibração sem gesto recente. No Android, vai ao `navigator.vibrate`; no iOS 18+, que não tem essa API, o kit clica num switch escondido que dá o toque do sistema, um toque por trecho de vibração (`long` é um toque só, e os toques depois do primeiro podem ser ignorados); no desktop, não faz nada. Nunca lança, e o movimento reduzido não a desliga (`Haptics.enabled: false` desliga). O `useHaptic` liga a função ao `KitDefaults.Haptics`; o `haptic` puro recebe os nomes por argumento. Para o retorno de um botão, use o `feedback` do [Button](https://geminexus.github.io/Reactify/componentes/button.md).
 
+## Cor
+
+As funções do [ColorField](https://geminexus.github.io/Reactify/componentes/campos-de-escolha.md), puras e sem DOM.
+
+- **`parseColor(texto)`**: lê hex (`#1d4ed8`, `#18f`, com alfa em `#1d4ed880`), `rgb()` e `hsl()`, com vírgulas ou espaços, e devolve `{ r, g, b, a }`; texto que não é uma dessas notações devolve `undefined`. Nome de cor, `oklch()` e `var()` são do navegador, não desta função.
+- **`formatColor(cor, formato, { alpha })`**: escreve a cor em `hex` (maiúsculo, o padrão), `rgb` ou `hsl`. O alfa só entra com `alpha: true` e quando é menor que 1.
+- **`colorContrast(a, b)`**: o contraste WCAG 2 entre duas cores opacas, de 1 a 21, em partes ou em texto. 4,5 é o AA do texto comum e 3, o do texto grande e dos controles: serve para avisar, numa tela de aparência, que a cor da marca escolhida não dá leitura.
+
 ## Medida e rota
 
 - **`useElementMeasure(alvo, medir, inicial, deps)`**: uma medida do elemento, refeita a cada mudança de tamanho dele, com um observer dividido entre todos os usos. O estado só muda quando o valor muda: uma medida que devolve um nome ou um booleano não renderiza a cada pixel. É a base do `useElementSize` e do `useContainerDisplay`.
 - **`useHideClass(hide, rótulo)`**: a classe do `hide` (`true` ou `{ base, sm, md, lg, xl, mobile }`) no escopo de breakpoint em vigor (tela ou contêiner) e com o breakpoint de celular do provider. É o que a prop `hide` das peças usa; para a função pura, sem React, há `hideClass`.
 - **`matchActivePath(candidatos, caminho)`**: o `id` do destino da página aberta entre `{ id, href, exact, disabled }` (`PathCandidate`): o `href` mais longo igual ao caminho ou prefixo dele por segmento inteiro (`/pedidos` casa `/pedidos/42`, não `/pedidos-antigos`). Desabilitado e link externo ficam de fora. É o cálculo do item ativo da navegação e das abas.
 - **`isExternalHref(href)`**: o destino sai do app (`https:`, `mailto:`, `//host`)? Decide pela forma do texto, igual no servidor e no cliente. Use este em vez de outra regex.
+- **`createLinkRenderer(Link, { router, parseSearch, linkProps })`**: o `linkRenderer` do `KitProvider` feito do `Link` do router, criado uma vez fora do componente. Destino interno vai pelo `Link`; o externo fica num `<a>`; as props do kit (classe, `aria-current`, `data-*`) chegam aos dois. `router` diz como o destino vira props: `react-router` (padrão, em `to`), `next` (em `href`) ou `tanstack` (`to`, `search` como objeto e `hash`; `parseSearch` troca a leitura da busca pela do seu router). Para outro router ou rota tipada, `linkProps(href)` devolve as props do destino.
+- **`splitHref(href)`**: parte um destino interno em `{ path, search, hash }` (a busca com o `?`, a âncora sem o `#`), sem ler a página. É o que o `createLinkRenderer` usa no `tanstack`.
 
 ## Erro, navegação, classes
 

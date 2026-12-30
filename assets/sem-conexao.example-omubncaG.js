@@ -1,0 +1,1 @@
+import{t as e}from"./error-page-DWShvtA8.js";import{Nn as t}from"./base-ui-DhyQ_J3G.js";var n=t();function r(){return new Promise(e=>setTimeout(e,1500))}function i(){return(0,n.jsx)(e,{status:`offline`,onRetry:r,homeHref:!1})}export{i as default};

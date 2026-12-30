@@ -1,0 +1,18 @@
+{
+  "id": "TreeViewPart",
+  "name": "TreeViewPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type TreeViewPart =\n  | \"group\"\n  | \"empty\"\n  | \"label\"\n  | \"meta\"\n  | \"checkbox\"\n  | \"row\"\n  | \"toggle\"\n  | \"icon\"\n  | \"item\"\n  | \"reason\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "TreeView",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

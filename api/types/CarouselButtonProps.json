@@ -1,0 +1,15 @@
+{
+  "id": "CarouselButtonProps",
+  "name": "CarouselButtonProps",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "As props do `Button` que a seta e o botão de pausa aceitam: as de estilo e\nas nativas do `button`. O carrossel guarda `size` (\"icon\"), `onClick`, o\nnome acessível, o `aria-controls` e o ícone.",
+  "definition": "type CarouselButtonProps = Partial<\n  Pick<ButtonProps, \"variant\" | \"color\" | \"rounded\" | \"className\" | \"classNames\">\n> &\n  Omit<\n    ComponentProps<\"button\">,\n    \"onClick\" | \"children\" | \"aria-label\" | \"aria-controls\" | \"color\" | \"disabled\"\n  >;",
+  "types": [
+    "ButtonProps"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "CarouselSlotProps"
+  ]
+}

@@ -14,7 +14,19 @@
       ]
     },
     {
+      "path": "CopyButton",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
       "path": "primitives/AlertDialogAction",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "ThemeToggle",
       "members": [
         "classNames"
       ]

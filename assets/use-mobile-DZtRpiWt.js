@@ -1,0 +1,1 @@
+import{f as e}from"./root-layers-D71vfbQe.js";import{y as t}from"./i18n-By0H2G2G.js";function n(t=`md`){return!e(t)}function r(e=`md`){return!t(e)}export{r as n,n as t};

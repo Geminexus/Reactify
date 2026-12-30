@@ -1,0 +1,26 @@
+{
+  "id": "ChartSeries",
+  "name": "ChartSeries",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Uma série dos gráficos de barras e de linha.",
+  "definition": "interface ChartSeries<T> {\n  /**\n   * Chave estável da série. Sem `getValue`, é também o nome do campo do item\n   * que guarda o valor (`{ key: \"receita\" }` lê `item.receita`).\n   */\n  key: string;\n  /** O nome da série na legenda, na dica e na tabela. */\n  label: string;\n  /** Um tom do kit ou uma cor CSS. Padrão: a próxima da paleta do kit. */\n  color?: KitColor | undefined;\n  /** O valor da série no item, quando não é um campo com o nome da `key`. */\n  getValue?: ((item: T) => number | null | undefined) | undefined;\n}",
+  "types": [
+    "KitColor"
+  ],
+  "usedIn": [
+    {
+      "path": "BarChart",
+      "members": [
+        "series"
+      ]
+    },
+    {
+      "path": "LineChart",
+      "members": [
+        "series"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

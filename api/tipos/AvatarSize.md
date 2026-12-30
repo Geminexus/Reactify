@@ -18,4 +18,8 @@ type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl";
 - [Avatar](https://geminexus.github.io/Reactify/api/Avatar.md): `size`
 - [AvatarGroup](https://geminexus.github.io/Reactify/api/AvatarGroup.md): `size`
 
+## Citado pelos tipos
+
+[AvatarProps](https://geminexus.github.io/Reactify/api/tipos/AvatarProps.md)
+
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/AvatarSize.json](https://geminexus.github.io/Reactify/api/types/AvatarSize.json).

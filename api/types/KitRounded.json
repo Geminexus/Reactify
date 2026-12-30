@@ -44,6 +44,18 @@
       ]
     },
     {
+      "path": "ColorField",
+      "members": [
+        "rounded"
+      ]
+    },
+    {
+      "path": "CopyButton",
+      "members": [
+        "rounded"
+      ]
+    },
+    {
       "path": "CurrencyField",
       "members": [
         "rounded"
@@ -116,6 +128,12 @@
       ]
     },
     {
+      "path": "TagsField",
+      "members": [
+        "rounded"
+      ]
+    },
+    {
       "path": "TextareaField",
       "members": [
         "rounded"
@@ -126,13 +144,28 @@
       "members": [
         "rounded"
       ]
+    },
+    {
+      "path": "ThemeToggle",
+      "members": [
+        "rounded"
+      ]
+    },
+    {
+      "path": "TimeField",
+      "members": [
+        "rounded"
+      ]
     }
   ],
   "usedByTypes": [
     "ActionMenuProps",
     "AlertProps",
+    "AvatarProps",
     "ButtonOwnProps",
+    "DrawerProps",
     "FieldBoxStyle",
+    "NavListProps",
     "PaginationProps"
   ]
 }

@@ -1,0 +1,1 @@
+import{t as e}from"./product-card-DIhCTg6C.js";import{t}from"./products-n_Cxybfy.js";import{Nn as n}from"./base-ui-DhyQ_J3G.js";var r=n();function i(){return(0,r.jsx)(`div`,{className:`w-full max-w-80`,children:(0,r.jsx)(e,{product:t[1]})})}export{i as default};

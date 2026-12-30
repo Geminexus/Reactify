@@ -21,6 +21,6 @@ Tipos do kit citados: [ChipBaseProps](https://geminexus.github.io/Reactify/api/t
 
 ## Citado pelos tipos
 
-[AutocompleteFieldSlotProps](https://geminexus.github.io/Reactify/api/tipos/AutocompleteFieldSlotProps.md), [DataTableSlotProps](https://geminexus.github.io/Reactify/api/tipos/DataTableSlotProps.md), [TableFiltersSlotProps](https://geminexus.github.io/Reactify/api/tipos/TableFiltersSlotProps.md)
+[AutocompleteFieldSlotProps](https://geminexus.github.io/Reactify/api/tipos/AutocompleteFieldSlotProps.md), [DataTableSlotProps](https://geminexus.github.io/Reactify/api/tipos/DataTableSlotProps.md), [TableFiltersSlotProps](https://geminexus.github.io/Reactify/api/tipos/TableFiltersSlotProps.md), [TagsFieldSlotProps](https://geminexus.github.io/Reactify/api/tipos/TagsFieldSlotProps.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/ChipProps.json](https://geminexus.github.io/Reactify/api/types/ChipProps.json).

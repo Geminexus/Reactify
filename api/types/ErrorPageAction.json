@@ -1,0 +1,20 @@
+{
+  "id": "ErrorPageAction",
+  "name": "ErrorPageAction",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "A ação da `ErrorPage`: uma `ActionConfig` sem `id` obrigatório.",
+  "definition": "type ErrorPageAction = IdlessAction;",
+  "types": [
+    "IdlessAction"
+  ],
+  "usedIn": [
+    {
+      "path": "ErrorPage",
+      "members": [
+        "actions"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

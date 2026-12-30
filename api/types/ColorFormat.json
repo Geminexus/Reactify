@@ -1,0 +1,20 @@
+{
+  "id": "ColorFormat",
+  "name": "ColorFormat",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "A notação em que a cor é escrita.",
+  "definition": "type ColorFormat = \"hex\" | \"rgb\" | \"hsl\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "ColorField",
+      "members": [
+        "format"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

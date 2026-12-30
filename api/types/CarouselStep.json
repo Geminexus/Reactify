@@ -1,0 +1,18 @@
+{
+  "id": "CarouselStep",
+  "name": "CarouselStep",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Quanto cada seta (e a troca automática) anda: a página à vista, ou um slide.",
+  "definition": "type CarouselStep = \"page\" | \"slide\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Carousel",
+      "members": [
+        "step"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

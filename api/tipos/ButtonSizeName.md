@@ -1,13 +1,13 @@
 # ButtonSizeName
 
-Os tamanhos do botão: `sm`, `md` e `lg` com texto; `icon`, só o ícone.
+Os tamanhos do botão: `sm`, `md`, `lg` e `xl` com texto; `icon`, só o ícone.
 
 Tipo interno: o kit não o exporta. Aparece aqui porque um tipo público é feito dele.
 
 ## Definição
 
 ```ts
-type ButtonSizeName = "sm" | "md" | "lg" | "icon";
+type ButtonSizeName = "sm" | "md" | "lg" | "xl" | "icon";
 ```
 
 ## Usado em

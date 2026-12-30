@@ -26,6 +26,9 @@ import { Image } from "@geminexus/reactify";
 | `rounded` | `KitRounded` | `"none"` | Raio. Quem contém a imagem (o `Card`) já recorta. |
 | `fallback` | `Slot<ImageFallbackVars>` | — | O que aparece sem `src` ou se a imagem falhar, na caixa da imagem. Padrão: a placa neutra com o ícone `image` do `KitProvider`. Em função, recebe o `alt` e o `renderDefault` (para somar um texto ao ícone). O nome acessível continua o `alt`. |
 | `fallbackColor` | `KitColor` | — | Cor da placa de reserva: um tom do kit ou uma cor livre, na superfície cheia (`flat`), com o ícone em preto ou branco pelo contraste. Pinta a caixa inteira (a capa de um álbum sem foto). Padrão: a placa neutra. |
+| `zoom` | `boolean` | `false` | Ampliar: clicar na imagem (ou Enter nela) a abre em tela cheia, no `Lightbox` do kit, que só é baixado na primeira abertura. Dentro de um `LightboxGroup`, as imagens com `zoom` viram uma galeria só, com setas entre elas. A imagem que falhou não amplia. Padrão `false`. @example <Image src={foto.miniatura} zoomSrc={foto.original} alt={foto.nome} zoom /> |
+| `zoomSrc` | `string` | — | A imagem que o `zoom` abre (a versão em alta). Sem ela, o próprio `src`. |
+| `caption` | `ReactNode` | — | Legenda da imagem ampliada (o nome do produto, o crédito da foto). |
 | `classNames` | `ClassNames<ImagePart, ImageClassState>` | — | Classes por parte (`imageParts`): `image` (o `<img>`) e `fallback` (a placa de reserva). Cada parte aceita texto ou função do estado (`ImageClassState`). A raiz (a caixa) segue no `className`. |
 | `slotProps` | `SlotProps<ImageSlotProps>` | — | Props das subpeças (`ImageSlotProps`): o `<img>` em `image`. |
 | `hide` (aceita breakpoint) | `HideValue` | — | Quando esconder a peça, só por CSS (segura na pré-renderização): `true` sempre; um breakpoint (`"md"`, o mesmo que `{ md: true }`) dele para cima; `"mobile"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto por breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a peça fica com o display dela. Num cartão ou diálogo com `breakpointsOf="container"`, painel ou drawer, os breakpoints são os do contêiner (ver `breakpointsOf`); o `"mobile"` segue sempre a tela. Valor inválido gera `console.error` em dev e não esconde. É só visual: o campo escondido segue validando no formulário; para tirá-lo, não o renderize. |
@@ -47,6 +50,7 @@ Sem slots: o conteúdo entra por children e pelas props.
   - `data-error`: Sem `src`, ou o carregamento falhou: a reserva está à vista.
 - `classNames.image`
 - `classNames.fallback`
+- `classNames.zoom`
 
 Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [ImageAspect](https://geminexus.github.io/Reactify/api/tipos/ImageAspect.md), [ImageClassState](https://geminexus.github.io/Reactify/api/tipos/ImageClassState.md), [ImageFallbackVars](https://geminexus.github.io/Reactify/api/tipos/ImageFallbackVars.md), [ImagePart](https://geminexus.github.io/Reactify/api/tipos/ImagePart.md), [ImageSlotProps](https://geminexus.github.io/Reactify/api/tipos/ImageSlotProps.md), [KitColor](https://geminexus.github.io/Reactify/api/tipos/KitColor.md), [KitRounded](https://geminexus.github.io/Reactify/api/tipos/KitRounded.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [Slot](https://geminexus.github.io/Reactify/api/tipos/Slot.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md).
 

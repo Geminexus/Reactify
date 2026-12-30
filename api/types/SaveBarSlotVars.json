@@ -1,0 +1,24 @@
+{
+  "id": "SaveBarSlotVars",
+  "name": "SaveBarSlotVars",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O que cada slot da SaveBar recebe.",
+  "definition": "interface SaveBarSlotVars {\n  /** Gravando. */\n  saving: boolean;\n  /** Sem alteração pendente (a confirmação depois de salvar, ou o repouso do `persistent`). */\n  saved: boolean;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "SaveBar",
+      "members": [
+        "slots",
+        "slots.indicator",
+        "slots.text",
+        "slots.discard",
+        "slots.save"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "SaveBarProps"
+  ]
+}

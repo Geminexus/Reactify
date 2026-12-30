@@ -22,6 +22,11 @@ interface ButtonToggleItem {
   /** Ícone antes do rótulo (decorativo). Obrigatório com `iconOnly`. */
   icon?: ReactNode;
   /**
+   * Contagem ao lado do rótulo (quantos itens o filtro tem), em número
+   * tabular. Entra no nome acessível ("Pendentes 12").
+   */
+  count?: number;
+  /**
    * Bloqueia o item. `true` o tira das setas. Texto não vazio é o motivo: o
    * item segue nas setas e não tem `aria-disabled` (o grupo o pularia); o
    * motivo abre num tooltip (mouse, foco e toque) e a descrição acessível

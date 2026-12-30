@@ -1,1 +1,0 @@
-import{Wt as e}from"./i18n-ZHmQ7Wpb.js";function t(t){return e(`SaveBar`,{placement:t}).placement??`bottom`}export{t};

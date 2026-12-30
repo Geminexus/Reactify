@@ -1,0 +1,1 @@
+var e=[{id:`cafes`,label:`Cafés`,value:21480},{id:`mercearia`,label:`Mercearia`,value:14260},{id:`laticinios`,label:`Laticínios`,value:8920},{id:`limpeza`,label:`Limpeza`,value:4870},{id:`outros`,label:`Outros`,value:2170}],t=[{label:`Loja`,value:412},{label:`Site`,value:286},{label:`WhatsApp`,value:148},{label:`Telefone`,value:39}];export{e as n,t};

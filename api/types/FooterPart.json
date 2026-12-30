@@ -1,0 +1,18 @@
+{
+  "id": "FooterPart",
+  "name": "FooterPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type FooterPart =\n  | \"content\"\n  | \"link\"\n  | \"main\"\n  | \"nav\"\n  | \"actions\"\n  | \"description\"\n  | \"container\"\n  | \"bottom\"\n  | \"badge\"\n  | \"column\"\n  | \"intro\"\n  | \"brand\"\n  | \"social\"\n  | \"socialLink\"\n  | \"columnTitle\"\n  | \"links\"\n  | \"copyright\"\n  | \"legal\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Footer",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

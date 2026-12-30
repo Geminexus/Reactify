@@ -28,6 +28,12 @@
       ]
     },
     {
+      "path": "BarChart",
+      "members": [
+        "slots"
+      ]
+    },
+    {
       "path": "Breadcrumbs",
       "members": [
         "slots"
@@ -46,6 +52,12 @@
       ]
     },
     {
+      "path": "Carousel",
+      "members": [
+        "slots"
+      ]
+    },
+    {
       "path": "ChipGroup",
       "members": [
         "slots"
@@ -58,6 +70,12 @@
       ]
     },
     {
+      "path": "CopyButton",
+      "members": [
+        "slots"
+      ]
+    },
+    {
       "path": "DescriptionList",
       "members": [
         "slots"
@@ -65,6 +83,24 @@
     },
     {
       "path": "Dialog",
+      "members": [
+        "slots"
+      ]
+    },
+    {
+      "path": "DonutChart",
+      "members": [
+        "slots"
+      ]
+    },
+    {
+      "path": "ErrorPage",
+      "members": [
+        "slots"
+      ]
+    },
+    {
+      "path": "LineChart",
       "members": [
         "slots"
       ]
@@ -131,6 +167,30 @@
     },
     {
       "path": "Tabs",
+      "members": [
+        "slots"
+      ]
+    },
+    {
+      "path": "ThemeToggle",
+      "members": [
+        "slots"
+      ]
+    },
+    {
+      "path": "Tour",
+      "members": [
+        "slots"
+      ]
+    },
+    {
+      "path": "TreeView",
+      "members": [
+        "slots"
+      ]
+    },
+    {
+      "path": "UserMenu",
       "members": [
         "slots"
       ]

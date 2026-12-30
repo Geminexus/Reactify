@@ -1,0 +1,18 @@
+{
+  "id": "BarChartPart",
+  "name": "BarChartPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type BarChartPart =\n  | \"empty\"\n  | \"legend\"\n  | \"table\"\n  | \"grid\"\n  | \"tooltip\"\n  | \"bar\"\n  | \"plot\"\n  | \"axis\"\n  | \"axisLabel\"\n  | \"valueLabel\"\n  | \"legendItem\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "BarChart",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

@@ -1,0 +1,13 @@
+{
+  "id": "LegendEntry",
+  "name": "LegendEntry",
+  "kind": "interface",
+  "internal": true,
+  "description": "Um item da legenda.",
+  "definition": "interface LegendEntry {\n  key: string;\n  label: string;\n  color: string;\n  /** Escondida pelo clique na legenda. */\n  hidden?: boolean;\n  /** O valor ao lado do rótulo (na rosca). */\n  detail?: string | undefined;\n}",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "ChartLegendSlotVars"
+  ]
+}

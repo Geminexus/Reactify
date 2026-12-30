@@ -1,0 +1,1 @@
+import{t as e}from"./donut-chart-D88hfAO0.js";import{n as t}from"./dados-w2JucRqZ.js";import{Nn as n}from"./base-ui-DhyQ_J3G.js";var r=n();function i(){return(0,r.jsx)(`div`,{className:`w-full max-w-md`,children:(0,r.jsx)(e,{label:`Vendas do mês por categoria`,items:t,format:`currency`,centerLabel:`Vendas no mês`,valueLabel:`Vendas`})})}export{i as default};

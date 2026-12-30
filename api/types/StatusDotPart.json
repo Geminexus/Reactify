@@ -1,0 +1,18 @@
+{
+  "id": "StatusDotPart",
+  "name": "StatusDotPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type StatusDotPart = \"label\" | \"dot\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "StatusDot",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

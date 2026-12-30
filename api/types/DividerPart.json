@@ -1,0 +1,18 @@
+{
+  "id": "DividerPart",
+  "name": "DividerPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type DividerPart = \"label\" | \"line\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Divider",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

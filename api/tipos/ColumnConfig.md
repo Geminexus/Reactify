@@ -41,6 +41,16 @@ type ColumnConfig<R> =
       type: "number";
       /** Formato do número (padrão `integer`). */
       format?: NumberFormat;
+      /**
+       * A moeda da coluna em `format: "currency"` (código ISO), quando difere
+       * da `currency` do `KitProvider`. Em função, a moeda de cada linha: a
+       * tabela de faturas em várias moedas. O total do `footer` usa a moeda
+       * fixa; com função, sai na do provider (some as linhas por moeda no app).
+       *
+       * @example
+       * { id: "amount", header: "Valor", type: "number", format: "currency", currency: (invoice) => invoice.currency }
+       */
+      currency?: string | ((row: R) => string | undefined);
       /** Casas fixas em `decimal` e `percent`: um inteiro de 0 a 20. */
       fractionDigits?: number;
     })

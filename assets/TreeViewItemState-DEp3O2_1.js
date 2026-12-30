@@ -1,0 +1,18 @@
+var e={id:`TreeViewItemState`,name:`TreeViewItemState`,kind:`interface`,import:`@geminexus/reactify`,description:"O estado de um nó, para o `renderItem` e os `item…` em função.",definition:`interface TreeViewItemState {
+  /** Profundidade, de 1 (raiz). */
+  level: number;
+  expanded: boolean;
+  /** Escolhido (\`single\`, \`multiple\`) ou marcado (\`checkbox\`). */
+  selected: boolean;
+  /** No \`checkbox\`: só parte dos filhos está marcada. */
+  indeterminate: boolean;
+  /** A página aberta (\`itemHref\` e a rota). */
+  active: boolean;
+  disabled: boolean;
+  /** Buscando os filhos. */
+  loading: boolean;
+  /** Sem filhos. */
+  leaf: boolean;
+  /** O termo da busca em vigor (\`query\`), para destacar no desenho próprio. */
+  query: string;
+}`,types:[],usedIn:[{path:`TreeView`,members:[`itemIcon`,`itemMeta`,`renderItem`]}],usedByTypes:[],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`TreeViewItemState`,light:`#702C00`,dark:`#FFA657`},{text:` {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** Profundidade, de 1 (raiz). */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`level`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`number`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`expanded`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:"/** Escolhido (`single`, `multiple`) ou marcado (`checkbox`). */",light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`selected`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:"/** No `checkbox`: só parte dos filhos está marcada. */",light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`indeterminate`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:"/** A página aberta (`itemHref` e a rota). */",light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`active`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`disabled`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** Buscando os filhos. */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`loading`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** Sem filhos. */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`leaf`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:"/** O termo da busca em vigor (`query`), para destacar no desenho próprio. */",light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`query`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`string`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

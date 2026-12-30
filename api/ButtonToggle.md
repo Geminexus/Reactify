@@ -13,7 +13,9 @@ nome e dica.
 Quando os itens não cabem na largura, o trilho de dentro rola na horizontal
 e esmaece a ponta que esconde itens (`data-scroll-start`, `data-scroll-end`,
 na raiz e no trilho), sem apagar a borda da moldura; o
-item marcado entra à vista ao montar e a cada troca.
+item marcado entra à vista ao montar e a cada troca. No trilho (`tonal` e
+`solo`), sem `multiple`, a marca do item escolhido desliza até o novo
+(parte `indicator`); no movimento reduzido, troca de uma vez.
 
 `variant`, `color`, `rounded` e `density` aceitam padrão pelo `KitProvider`
 e pelo `KitDefaults` (chave `ButtonToggle`); `className` e `classNames`
@@ -75,7 +77,9 @@ Sem slots: o conteúdo entra por children e pelas props.
   - `data-pressed`: Item escolhido.
   - `data-disabled`: Item bloqueado (`disabled` do item ou do grupo).
 - `classNames.pressed`
+- `classNames.indicator`
 - `classNames.icon`
+- `classNames.count`
 
 Tipos do kit citados: [ButtonToggleItem](https://geminexus.github.io/Reactify/api/tipos/ButtonToggleItem.md), [ButtonToggleItemState](https://geminexus.github.io/Reactify/api/tipos/ButtonToggleItemState.md), [ButtonTogglePart](https://geminexus.github.io/Reactify/api/tipos/ButtonTogglePart.md), [ButtonToggleSlotProps](https://geminexus.github.io/Reactify/api/tipos/ButtonToggleSlotProps.md), [ButtonToggleVariant](https://geminexus.github.io/Reactify/api/tipos/ButtonToggleVariant.md), [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [ItemDomProps](https://geminexus.github.io/Reactify/api/tipos/ItemDomProps.md), [KitColor](https://geminexus.github.io/Reactify/api/tipos/KitColor.md), [KitDensity](https://geminexus.github.io/Reactify/api/tipos/KitDensity.md), [KitRounded](https://geminexus.github.io/Reactify/api/tipos/KitRounded.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md).
 

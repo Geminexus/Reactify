@@ -1,0 +1,6 @@
+var e={id:`DonutChartCenterSlotVars`,name:`DonutChartCenterSlotVars`,kind:`interface`,import:`@geminexus/reactify`,description:"O que o slot `center` recebe.",definition:`interface DonutChartCenterSlotVars {
+  /** A soma dos valores. */
+  total: number;
+  /** O total já formatado. */
+  text: string;
+}`,types:[],usedIn:[{path:`DonutChart`,members:[`slots`,`slots.center`]}],usedByTypes:[],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`DonutChartCenterSlotVars`,light:`#702C00`,dark:`#FFA657`},{text:` {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** A soma dos valores. */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`total`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`number`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** O total já formatado. */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`text`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`string`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

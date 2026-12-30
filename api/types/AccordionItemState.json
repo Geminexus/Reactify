@@ -1,0 +1,20 @@
+{
+  "id": "AccordionItemState",
+  "name": "AccordionItemState",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O que o conteúdo em função recebe para agir no próprio item.",
+  "definition": "interface AccordionItemState {\n  /** Se o item está aberto. */\n  open: boolean;\n  /** Fecha o item (o botão \"Concluir\" de dentro do painel, por exemplo). */\n  close: () => void;\n  /** Abre ou fecha o item. */\n  toggle: () => void;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "AccordionItem",
+      "members": [
+        "children"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "AccordionItemConfig"
+  ]
+}

@@ -6,7 +6,7 @@ Tipo interno: o kit não o exporta. Aparece aqui porque um tipo público é feit
 
 ```ts
 type ItemFieldConfig<C> = C extends unknown
-  ? Omit<C, "show" | "disabled"> & { disabled?: boolean }
+  ? Omit<C, "show" | "disabled" | "required"> & { disabled?: boolean; required?: boolean | string }
   : never;
 ```
 

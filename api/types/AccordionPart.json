@@ -1,0 +1,18 @@
+{
+  "id": "AccordionPart",
+  "name": "AccordionPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type AccordionPart =\n  | \"title\"\n  | \"content\"\n  | \"panel\"\n  | \"header\"\n  | \"text\"\n  | \"description\"\n  | \"trigger\"\n  | \"icon\"\n  | \"item\"\n  | \"append\"\n  | \"chevron\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Accordion",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

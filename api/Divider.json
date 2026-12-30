@@ -1,0 +1,94 @@
+{
+  "name": "Divider",
+  "description": "Fio que separa blocos de conteúdo, deitado ou em pé, com um rótulo\nopcional no meio (\"ou\", \"Hoje\"). É um separador para o leitor de tela;\ncom `decorative`, só enfeite.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "description": "Texto ou nó no meio do fio (\"ou\", \"Hoje\", um `Chip`). Só no fio horizontal.",
+      "required": false
+    },
+    {
+      "name": "labelPosition",
+      "type": "\"start\" | \"center\" | \"end\"",
+      "default": "\"center\"",
+      "description": "Onde o rótulo fica no fio. Padrão: `\"center\"`.",
+      "required": false
+    },
+    {
+      "name": "orientation",
+      "type": "\"horizontal\" | \"vertical\"",
+      "default": "\"horizontal\"",
+      "description": "Fio deitado (entre blocos) ou em pé (entre itens de uma linha). Padrão: `\"horizontal\"`.",
+      "required": false
+    },
+    {
+      "name": "line",
+      "type": "\"solid\" | \"dashed\"",
+      "default": "\"solid\"",
+      "description": "O traço: contínuo ou tracejado. Padrão: `\"solid\"`.",
+      "required": false
+    },
+    {
+      "name": "spacing",
+      "type": "\"none\" | \"sm\" | \"md\" | \"lg\"",
+      "default": "\"none\"",
+      "description": "O espaço em volta do fio (antes e depois, na direção em que ele separa).\nPadrão: `\"none\"` (o `gap` do contêiner já dá o espaço).",
+      "required": false
+    },
+    {
+      "name": "decorative",
+      "type": "boolean",
+      "default": "false",
+      "description": "`true` quando o fio só enfeita: sai da árvore de acessibilidade. Padrão:\n`false` (é um separador de verdade, que o leitor de tela anuncia).",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes da raiz.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<DividerPart>",
+      "resolvedType": "{ label?: string | undefined; line?: string | undefined; }",
+      "description": "Classes por parte (`dividerParts`): `line` (cada trecho do fio) e `label`.",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [
+    "line",
+    "label"
+  ],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-orientation",
+      "values": [
+        "horizontal",
+        "vertical"
+      ],
+      "when": "A direção do fio (`orientation`)."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "ClassNames",
+    "DividerPart",
+    "HideValue"
+  ]
+}

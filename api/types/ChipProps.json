@@ -15,6 +15,7 @@
   "usedByTypes": [
     "AutocompleteFieldSlotProps",
     "DataTableSlotProps",
-    "TableFiltersSlotProps"
+    "TableFiltersSlotProps",
+    "TagsFieldSlotProps"
   ]
 }

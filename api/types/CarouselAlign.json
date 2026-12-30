@@ -1,0 +1,18 @@
+{
+  "id": "CarouselAlign",
+  "name": "CarouselAlign",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Onde o slide para ao fim do gesto.",
+  "definition": "type CarouselAlign = \"start\" | \"center\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Carousel",
+      "members": [
+        "align"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

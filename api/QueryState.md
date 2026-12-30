@@ -7,7 +7,9 @@ rede, servidor, sessão expirada (401), sem acesso (403), não encontrado
 `icons`; "Tentar de novo" (com `refetch`) só onde buscar de novo pode
 mudar a resposta. Com dado em tela e nova busca em andamento, o conteúdo
 fica e aparece a marca "Atualizando" (anunciada por uma região que já
-existe antes).
+existe antes); `refreshing="fade"` troca a marca pelo conteúdo esmaecido.
+Com `filtered`, o vazio é o de busca sem resultado (`emptyFiltered`), com
+"Limpar filtros" quando há `onClearFilters`.
 
 ```tsx
 import { QueryState } from "@geminexus/reactify";
@@ -20,6 +22,9 @@ import { QueryState } from "@geminexus/reactify";
 | `query` (obrigatória) | `DataStateInput<T>` | — | Estado da busca (`DataStateInput`): o resultado do TanStack Query serve direto. Só `status` é obrigatório; sem `refetch`, o erro não oferece "Tentar de novo". |
 | `isEmpty` | `(data: T) => boolean` | — | Diz se o dado, já carregado, conta como vazio. Padrão: lista vazia, `null` ou `undefined`. |
 | `empty` | `EmptyConfig` | — | O que o vazio mostra. Padrão: o `emptyTitle` das mensagens. |
+| `filtered` | `boolean` | `false` | Há busca ou filtro em vigor: o vazio passa a dizer que nada foi encontrado (o `emptyFiltered`), e não que a coleção está vazia (o `empty`). Padrão: `false`. |
+| `emptyFiltered` | `EmptyConfig` | — | O que o vazio mostra com `filtered`. Padrão: o `filteredEmptyTitle` e o `filteredEmptyDescription` das mensagens. |
+| `refreshing` | `"mark" \| "fade" \| "none"` | `"mark"` | Como a nova busca aparece com o dado em tela (`isFetching`): `mark`, a marca "Atualizando" no canto; `fade`, o conteúdo esmaece até a resposta chegar, sem marca (filtro e busca que trocam a lista inteira); `none`, nada (o app mostra por conta própria). O anúncio ao leitor de tela sai nos três. Padrão: `"mark"`. |
 | `error` | `ErrorStateConfig \| ((info: ErrorInfo) => ErrorStateConfig \| undefined)` | — | O que o erro mostra, por cima do padrão do tipo da falha (título, dica, ícone e ação por `ErrorKind`). Objeto vale para todo erro; função decide por tipo e devolve `undefined` para ficar no padrão: `error={({ kind }) => kind === "unauthorized" ? { action: { label: "Entrar", href: "/entrar" } } : undefined}`. |
 | `errorMessage` | `string` | — | Texto do erro genérico (rede, servidor e desconhecido); sem ele, o `loadError` das mensagens do kit. @deprecated Use `error.title`. Continua valendo até a 1.0. |
 | `frame` | `EmptyFrame` | — | Moldura do vazio e do erro (`EmptyFrame`; ver `EmptyState.frame`). |
@@ -35,12 +40,14 @@ Repassa também as props nativas do elemento.
 
 ## Eventos
 
-Sem eventos próprios.
+| Nome | Tipo | Descrição |
+| --- | --- | --- |
+| `onClearFilters` | `() => void` | Limpa a busca e os filtros do app. Com ela, o vazio de `filtered` oferece "Limpar filtros" (no lugar da ação do `emptyFiltered`, como na `DataTable`). |
 
 ## Slots
 
 - `slots.loading`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode> \| SlotRender<Record<string, never>>`
-- `slots.empty`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode> \| SlotRender<{ config: EmptyConfig; }>`
+- `slots.empty`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode> \| SlotRender<{ config: EmptyConfig; filtered: boolean; }>`
 - `slots.error`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode> \| (SlotRender<{ error: unknown; detail?: string \| undefined; refetch?: (() => unknown) \| undefined; kind: ErrorKind; }>)`
 - `slots.forbidden`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode> \| SlotRender<{ error: unknown; }>`
 
@@ -49,6 +56,8 @@ Sem eventos próprios.
 - `className`
   - `data-status` (`"pending" | "error" | "forbidden" | "empty" | "success"`): O estado em tela: carregando, erro, sem acesso (403), vazio ou o conteúdo. Com `skeleton` de preset, o carregando é o `Skeleton` (com o `data-preset` dele), sem este atributo.
   - `data-fetching`: Nova busca em andamento com o conteúdo em tela (`isFetching`).
+  - `data-refreshing` (`"mark" | "fade" | "none"`): Como a nova busca aparece (`refreshing`), no envoltório do conteúdo, junto do `data-fetching`.
+  - `data-filtered`: O vazio é o de busca ou filtro sem resultado (`filtered`), na raiz do vazio.
   - `data-placeholder`: O conteúdo em tela é o dado de antes, à espera do novo (`isPlaceholderData`).
   - `data-error-kind` (`"offline" | "network" | "server" | "unauthorized" | "forbidden" | "notFound" | "unknown"`): O tipo da falha (`errorKind`), na raiz do erro e do sem acesso: o quadro, o invólucro do erro com o dado antigo em tela e o do estado desenhado por slot.
 - `classNames.state`

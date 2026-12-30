@@ -17,4 +17,8 @@ type AvatarVariant = "tonal" | "flat" | "solo";
 
 - [Avatar](https://geminexus.github.io/Reactify/api/Avatar.md): `variant`
 
+## Citado pelos tipos
+
+[AvatarProps](https://geminexus.github.io/Reactify/api/tipos/AvatarProps.md)
+
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/AvatarVariant.json](https://geminexus.github.io/Reactify/api/types/AvatarVariant.json).

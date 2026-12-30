@@ -23,6 +23,7 @@
     }
   ],
   "usedByTypes": [
+    "AvatarProps",
     "Slots"
   ]
 }

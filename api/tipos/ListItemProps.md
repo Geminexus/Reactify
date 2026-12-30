@@ -121,6 +121,6 @@ Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipo
 
 ## Citado pelos tipos
 
-[AutocompleteFieldSlotProps](https://geminexus.github.io/Reactify/api/tipos/AutocompleteFieldSlotProps.md), [CommandPaletteSlotProps](https://geminexus.github.io/Reactify/api/tipos/CommandPaletteSlotProps.md), [SearchFieldSlotProps](https://geminexus.github.io/Reactify/api/tipos/SearchFieldSlotProps.md), [SelectFieldSlotProps](https://geminexus.github.io/Reactify/api/tipos/SelectFieldSlotProps.md)
+[AutocompleteFieldSlotProps](https://geminexus.github.io/Reactify/api/tipos/AutocompleteFieldSlotProps.md), [CommandPaletteSlotProps](https://geminexus.github.io/Reactify/api/tipos/CommandPaletteSlotProps.md), [SearchFieldSlotProps](https://geminexus.github.io/Reactify/api/tipos/SearchFieldSlotProps.md), [SelectFieldSlotProps](https://geminexus.github.io/Reactify/api/tipos/SelectFieldSlotProps.md), [TagsFieldSlotProps](https://geminexus.github.io/Reactify/api/tipos/TagsFieldSlotProps.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/ListItemProps.json](https://geminexus.github.io/Reactify/api/types/ListItemProps.json).

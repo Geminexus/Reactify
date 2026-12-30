@@ -7,7 +7,7 @@ import type { ScrollRowPart } from "@geminexus/reactify";
 ## Definição
 
 ```ts
-type ScrollRowPart = "list" | "item" | "scrollButton" | "viewport";
+type ScrollRowPart = "list" | "item" | "viewport" | "scrollButton";
 ```
 
 ## Usado em

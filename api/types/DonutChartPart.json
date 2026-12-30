@@ -1,0 +1,18 @@
+{
+  "id": "DonutChartPart",
+  "name": "DonutChartPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type DonutChartPart =\n  | \"empty\"\n  | \"center\"\n  | \"legend\"\n  | \"table\"\n  | \"tooltip\"\n  | \"slice\"\n  | \"plot\"\n  | \"legendItem\"\n  | \"centerValue\"\n  | \"centerLabel\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "DonutChart",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

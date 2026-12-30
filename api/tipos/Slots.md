@@ -20,13 +20,19 @@ Tipos do kit citados: [Slot](https://geminexus.github.io/Reactify/api/tipos/Slot
 - [Alert](https://geminexus.github.io/Reactify/api/Alert.md): `slots`
 - [AppBar](https://geminexus.github.io/Reactify/api/AppBar.md): `slots`
 - [AvatarGroup](https://geminexus.github.io/Reactify/api/AvatarGroup.md): `slots`
+- [BarChart](https://geminexus.github.io/Reactify/api/BarChart.md): `slots`
 - [Breadcrumbs](https://geminexus.github.io/Reactify/api/Breadcrumbs.md): `slots`
 - [Button](https://geminexus.github.io/Reactify/api/Button.md): `slots`
 - [Card](https://geminexus.github.io/Reactify/api/Card.md): `slots`
+- [Carousel](https://geminexus.github.io/Reactify/api/Carousel.md): `slots`
 - [ChipGroup](https://geminexus.github.io/Reactify/api/ChipGroup.md): `slots`
 - [CommandPalette](https://geminexus.github.io/Reactify/api/CommandPalette.md): `slots`
+- [CopyButton](https://geminexus.github.io/Reactify/api/CopyButton.md): `slots`
 - [DescriptionList](https://geminexus.github.io/Reactify/api/DescriptionList.md): `slots`
 - [Dialog](https://geminexus.github.io/Reactify/api/Dialog.md): `slots`
+- [DonutChart](https://geminexus.github.io/Reactify/api/DonutChart.md): `slots`
+- [ErrorPage](https://geminexus.github.io/Reactify/api/ErrorPage.md): `slots`
+- [LineChart](https://geminexus.github.io/Reactify/api/LineChart.md): `slots`
 - [Markdown](https://geminexus.github.io/Reactify/api/Markdown.md): `slots`
 - [Metric](https://geminexus.github.io/Reactify/api/Metric.md): `slots`
 - [Page](https://geminexus.github.io/Reactify/api/Page.md): `slots`
@@ -38,6 +44,10 @@ Tipos do kit citados: [Slot](https://geminexus.github.io/Reactify/api/tipos/Slot
 - [ScrollRow](https://geminexus.github.io/Reactify/api/ScrollRow.md): `slots`
 - [TableFilters](https://geminexus.github.io/Reactify/api/TableFilters.md): `slots`
 - [Tabs](https://geminexus.github.io/Reactify/api/Tabs.md): `slots`
+- [ThemeToggle](https://geminexus.github.io/Reactify/api/ThemeToggle.md): `slots`
+- [Tour](https://geminexus.github.io/Reactify/api/Tour.md): `slots`
+- [TreeView](https://geminexus.github.io/Reactify/api/TreeView.md): `slots`
+- [UserMenu](https://geminexus.github.io/Reactify/api/UserMenu.md): `slots`
 
 ## Citado pelos tipos
 

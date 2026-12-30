@@ -17,7 +17,11 @@ type NumberFormat = "integer" | "decimal" | "percent" | "currency" | "duration" 
 
 ## Usado em
 
+- [BarChart](https://geminexus.github.io/Reactify/api/BarChart.md): `tickFormat`, `format`
+- [DonutChart](https://geminexus.github.io/Reactify/api/DonutChart.md): `format`
+- [LineChart](https://geminexus.github.io/Reactify/api/LineChart.md): `tickFormat`, `format`
 - [Metric](https://geminexus.github.io/Reactify/api/Metric.md): `format`
+- [Sparkline](https://geminexus.github.io/Reactify/api/Sparkline.md): `format`
 
 ## Citado pelos tipos
 

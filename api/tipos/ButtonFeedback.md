@@ -43,7 +43,9 @@ Tipos do kit citados: [HapticPattern](https://geminexus.github.io/Reactify/api/t
 ## Usado em
 
 - [Button](https://geminexus.github.io/Reactify/api/Button.md): `feedback`
+- [CopyButton](https://geminexus.github.io/Reactify/api/CopyButton.md): `feedback`
 - [AlertDialogAction (primitivo)](https://geminexus.github.io/Reactify/primitivos/sobreposicao.md): `feedback`
+- [ThemeToggle](https://geminexus.github.io/Reactify/api/ThemeToggle.md): `feedback`
 
 ## Citado pelos tipos
 

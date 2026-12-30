@@ -1,0 +1,1 @@
+import{Nn as e}from"./base-ui-DhyQ_J3G.js";var t=e();function n(e=``){return({title:n})=>(0,t.jsx)(`p`,{className:`m-0 text-heading text-balance [overflow-wrap:anywhere] text-foreground ${e}`,children:n})}var r={Page:{slots:{title:n()}}};export{r as n,n as t};

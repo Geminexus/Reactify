@@ -1,0 +1,18 @@
+{
+  "id": "UserMenuPart",
+  "name": "UserMenuPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type UserMenuPart =\n  | \"content\"\n  | \"popup\"\n  | \"header\"\n  | \"separator\"\n  | \"icon\"\n  | \"item\"\n  | \"reason\"\n  | \"sectionLabel\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "UserMenu",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

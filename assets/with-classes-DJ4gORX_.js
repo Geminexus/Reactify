@@ -1,0 +1,1 @@
+import{t as e}from"./utils-BWW3PF_J.js";import{Nn as t}from"./base-ui-DhyQ_J3G.js";var n=t();function r(t,r){let i=t;function a({className:t,...a}){return(0,n.jsx)(i,{...a,className:e(r,t)})}return a.displayName=t.name||`WithClasses`,a}export{r as t};

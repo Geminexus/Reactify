@@ -1,6 +1,6 @@
 {
   "name": "QueryState",
-  "description": "Decide o que a tela de uma query mostra: carregando (esqueleto), erro, vazio\nou o conteúdo. O erro é dito pelo tipo da falha (`errorKind`): sem conexão,\nrede, servidor, sessão expirada (401), sem acesso (403), não encontrado\n(404) ou desconhecido, cada um com título, dica e ícone das `messages` e dos\n`icons`; \"Tentar de novo\" (com `refetch`) só onde buscar de novo pode\nmudar a resposta. Com dado em tela e nova busca em andamento, o conteúdo\nfica e aparece a marca \"Atualizando\" (anunciada por uma região que já\nexiste antes).",
+  "description": "Decide o que a tela de uma query mostra: carregando (esqueleto), erro, vazio\nou o conteúdo. O erro é dito pelo tipo da falha (`errorKind`): sem conexão,\nrede, servidor, sessão expirada (401), sem acesso (403), não encontrado\n(404) ou desconhecido, cada um com título, dica e ícone das `messages` e dos\n`icons`; \"Tentar de novo\" (com `refetch`) só onde buscar de novo pode\nmudar a resposta. Com dado em tela e nova busca em andamento, o conteúdo\nfica e aparece a marca \"Atualizando\" (anunciada por uma região que já\nexiste antes); `refreshing=\"fade\"` troca a marca pelo conteúdo esmaecido.\nCom `filtered`, o vazio é o de busca sem resultado (`emptyFiltered`), com\n\"Limpar filtros\" quando há `onClearFilters`.",
   "import": "@geminexus/reactify",
   "props": [
     {
@@ -19,6 +19,26 @@
       "name": "empty",
       "type": "EmptyConfig",
       "description": "O que o vazio mostra. Padrão: o `emptyTitle` das mensagens.",
+      "required": false
+    },
+    {
+      "name": "filtered",
+      "type": "boolean",
+      "default": "false",
+      "description": "Há busca ou filtro em vigor: o vazio passa a dizer que nada foi encontrado\n(o `emptyFiltered`), e não que a coleção está vazia (o `empty`). Padrão:\n`false`.",
+      "required": false
+    },
+    {
+      "name": "emptyFiltered",
+      "type": "EmptyConfig",
+      "description": "O que o vazio mostra com `filtered`. Padrão: o `filteredEmptyTitle` e o\n`filteredEmptyDescription` das mensagens.",
+      "required": false
+    },
+    {
+      "name": "refreshing",
+      "type": "\"mark\" | \"fade\" | \"none\"",
+      "default": "\"mark\"",
+      "description": "Como a nova busca aparece com o dado em tela (`isFetching`): `mark`, a\nmarca \"Atualizando\" no canto; `fade`, o conteúdo esmaece até a resposta\nchegar, sem marca (filtro e busca que trocam a lista inteira); `none`,\nnada (o app mostra por conta própria). O anúncio ao leitor de tela sai\nnos três. Padrão: `\"mark\"`.",
       "required": false
     },
     {
@@ -87,7 +107,13 @@
       "responsive": true
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "name": "onClearFilters",
+      "type": "() => void",
+      "description": "Limpa a busca e os filtros do app. Com ela, o vazio de `filtered` oferece\n\"Limpar filtros\" (no lugar da ação do `emptyFiltered`, como na\n`DataTable`)."
+    }
+  ],
   "slots": [
     "loading",
     "empty",
@@ -96,7 +122,7 @@
   ],
   "slotTypes": {
     "loading": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<Record<string, never>>",
-    "empty": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ config: EmptyConfig; }>",
+    "empty": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ config: EmptyConfig; filtered: boolean; }>",
     "error": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | (SlotRender<{ error: unknown; detail?: string | undefined; refetch?: (() => unknown) | undefined; kind: ErrorKind; }>)",
     "forbidden": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ error: unknown; }>"
   },
@@ -126,6 +152,21 @@
       "part": "root",
       "attr": "data-fetching",
       "when": "Nova busca em andamento com o conteúdo em tela (`isFetching`)."
+    },
+    {
+      "part": "root",
+      "attr": "data-refreshing",
+      "values": [
+        "mark",
+        "fade",
+        "none"
+      ],
+      "when": "Como a nova busca aparece (`refreshing`), no envoltório do conteúdo, junto do `data-fetching`."
+    },
+    {
+      "part": "root",
+      "attr": "data-filtered",
+      "when": "O vazio é o de busca ou filtro sem resultado (`filtered`), na raiz do vazio."
     },
     {
       "part": "root",

@@ -15,9 +15,12 @@ type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 ## Usado em
 
 - [Alert](https://geminexus.github.io/Reactify/api/Alert.md): `headingLevel`
+- [CallToAction](https://geminexus.github.io/Reactify/api/CallToAction.md): `headingLevel`
 - [Card](https://geminexus.github.io/Reactify/api/Card.md): `headingLevel`
 - [Dialog](https://geminexus.github.io/Reactify/api/Dialog.md): `headingLevel`
 - [EmptyState](https://geminexus.github.io/Reactify/api/EmptyState.md): `headingLevel`
+- [ErrorPage](https://geminexus.github.io/Reactify/api/ErrorPage.md): `headingLevel`
+- [Footer](https://geminexus.github.io/Reactify/api/Footer.md): `headingLevel`
 - [Page](https://geminexus.github.io/Reactify/api/Page.md): `headingLevel`
 - [PageHeader](https://geminexus.github.io/Reactify/api/PageHeader.md): `headingLevel`
 - [Popover](https://geminexus.github.io/Reactify/api/Popover.md): `headingLevel`

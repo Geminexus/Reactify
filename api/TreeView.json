@@ -1,0 +1,313 @@
+{
+  "name": "TreeView",
+  "description": "Árvore de itens aninhados: categorias de produto, pastas e arquivos, plano\nde contas, permissões por módulo. Abre e fecha os nós, seleciona um ou\nvários (com caixa e pai em traço no `checkbox`), busca os filhos sob\ndemanda (`loadChildren`), vira navegação com `href` no nó e filtra pela\nbusca (`query`). É uma árvore de verdade para o teclado e o leitor de\ntela: uma parada de Tab, ↑ e ↓ entre os nós à vista, → abre ou desce, ←\nfecha ou sobe, Home e End, `*` abre os irmãos e digitar acha pelo nome.\n\nOs filhos de um nó fechado não são desenhados. `expandOn`, `guides`,\n`density`, `className`, `classNames` e `slots` aceitam padrão pelo\n`KitDefaults` (chave `TreeView`).\n\nPara uma lista sem níveis, use a `List`; para o menu do app, a `Nav`.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "items",
+      "type": "readonly T[]",
+      "description": "Os nós da raiz. No formato padrão (`TreeViewItem`), cada um traz os `children`.",
+      "required": true
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "Nome acessível da árvore.",
+      "required": false
+    },
+    {
+      "name": "getItemId",
+      "type": "(item: T) => string",
+      "description": "O id do nó. Padrão: `item.id`.",
+      "required": false
+    },
+    {
+      "name": "getItemLabel",
+      "type": "(item: T) => ReactNode",
+      "description": "O nome do nó. Padrão: `item.label`.",
+      "required": false
+    },
+    {
+      "name": "getItemText",
+      "type": "(item: T) => string",
+      "description": "O texto do nome, quando ele é nó. Padrão: `item.textValue`.",
+      "required": false
+    },
+    {
+      "name": "getItemChildren",
+      "type": "(item: T) => readonly T[]",
+      "description": "Os filhos do nó. Padrão: `item.children`.",
+      "required": false
+    },
+    {
+      "name": "hasItemChildren",
+      "type": "(item: T) => boolean",
+      "description": "Se o nó tem filhos por buscar (`loadChildren`). Padrão: `item.hasChildren`.",
+      "required": false
+    },
+    {
+      "name": "itemIcon",
+      "type": "(item: T, state: TreeViewItemState) => ReactNode",
+      "description": "O ícone do nó, pelo estado (aberto, folha). Padrão: `item.icon` e `item.expandedIcon`.",
+      "required": false
+    },
+    {
+      "name": "itemMeta",
+      "type": "(item: T, state: TreeViewItemState) => ReactNode",
+      "description": "O fim da linha do nó. Padrão: `item.meta`.",
+      "required": false
+    },
+    {
+      "name": "isItemDisabled",
+      "type": "(item: T) => string | boolean",
+      "description": "Se o nó está desabilitado; um texto diz o porquê. Padrão: `item.disabled`.",
+      "required": false
+    },
+    {
+      "name": "itemHref",
+      "type": "(item: T) => string",
+      "description": "O destino do nó: ele vira um link de verdade (o `linkRenderer` do\n`KitProvider`), e o nó da página aberta sai da rota (`currentPath`), com\nos ancestrais dele abertos no início. Padrão: `item.href`.",
+      "required": false
+    },
+    {
+      "name": "renderItem",
+      "type": "(item: T, state: TreeViewItemState) => ReactNode",
+      "description": "Desenha o conteúdo do nome no lugar do `label` (a seta, a caixa e o ícone seguem do kit).",
+      "required": false
+    },
+    {
+      "name": "expanded",
+      "type": "readonly string[]",
+      "description": "Os nós abertos (controlado), por id.",
+      "required": false
+    },
+    {
+      "name": "defaultExpanded",
+      "type": "readonly string[] | \"all\"",
+      "description": "Os nós abertos no início (não controlado); `\"all\"` abre todos. Padrão: nenhum.",
+      "required": false
+    },
+    {
+      "name": "expandOn",
+      "type": "\"row\" | \"toggle\"",
+      "description": "O que abre e fecha o nó com filhos: `row`, o clique na linha inteira, ou\n`toggle`, só a seta (a linha fica para escolher). Padrão: `row` sem\nseleção e sem link; `toggle` com seleção ou com `href` no nó.",
+      "required": false
+    },
+    {
+      "name": "loadChildren",
+      "type": "(item: T) => Promise<readonly T[]>",
+      "description": "Busca os filhos de um nó na primeira vez que ele abre (o nó precisa\ndizer que os tem: `hasChildren`). Enquanto a promessa não termina, a\nseta vira o indicador; se rejeitar, a linha diz que falhou e abrir de\nnovo tenta outra vez. Sem estado no app.\n@example <TreeView items={folders} loadChildren={(folder) => api.listFolder(folder.id)} />",
+      "required": false
+    },
+    {
+      "name": "query",
+      "type": "string",
+      "description": "O termo da busca: ficam os nós que casam (sem caixa nem acento) e os\nancestrais deles, já abertos, com o trecho em destaque. Vazio mostra a\nárvore inteira. O campo de busca é do app (o `SearchField`).",
+      "required": false
+    },
+    {
+      "name": "guides",
+      "type": "boolean",
+      "default": "false",
+      "description": "Linhas verticais que ligam os filhos ao pai. Padrão: `false`.",
+      "required": false
+    },
+    {
+      "name": "density",
+      "type": "KitDensity",
+      "resolvedType": "\"default\" | \"comfortable\" | \"compact\"",
+      "description": "A altura das linhas: `compact`, `default` ou `comfortable`. Sem ela, segue a do ancestral.",
+      "required": false
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "description": "Carregando os itens da raiz: desenha linhas de esqueleto.",
+      "required": false
+    },
+    {
+      "name": "empty",
+      "type": "ReactNode",
+      "description": "O que mostrar sem nenhum item (fora da busca). Padrão: nada.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes da raiz.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<TreeViewPart>",
+      "resolvedType": "{ group?: string | undefined; empty?: string | undefined; label?: string | undefined; meta?: string | undefined; checkbox?: string | undefined; row?: string | undefined; toggle?: string | undefined; icon?: string | undefined; item?: string | undefined; reason?: string | undefined; }",
+      "description": "Classes por parte (`treeViewParts`); somam às do kit.",
+      "required": false
+    },
+    {
+      "name": "slots",
+      "type": "Slots<{ toggle: { expanded: boolean; loading: boolean; }; empty: { query: string; }; }>",
+      "resolvedType": "{ toggle?: Slot<{ expanded: boolean; loading: boolean; }>; empty?: Slot<{ query: string; }>; }",
+      "description": "Conteúdo das partes: `toggle` (a seta) recebe `{ expanded, loading }` e\no padrão; `empty`, o que aparece quando a busca não acha nada.",
+      "required": false
+    },
+    {
+      "name": "selection",
+      "type": "\"checkbox\" | \"none\" | \"multiple\" | \"single\"",
+      "description": "O que a árvore seleciona. `none` (padrão): nada, o clique abre o nó\ne chama o `onItemClick`. `single`: um nó por vez. `multiple`: vários,\no clique alterna. `checkbox`: caixa em cada nó; marcar o pai marca\nos filhos, e o pai com só parte marcada fica em traço.",
+      "required": false
+    },
+    {
+      "name": "value",
+      "type": "string | readonly string[] | null",
+      "description": "O nó escolhido (controlado). `null`: nenhum.\nOs nós escolhidos (controlado), por id. No `checkbox`, traz as\nfolhas marcadas e os pais com todas as folhas marcadas.",
+      "required": false
+    },
+    {
+      "name": "defaultValue",
+      "type": "string | readonly string[] | null",
+      "default": "null",
+      "description": "O nó escolhido no início (não controlado). Padrão: `null`.\nOs nós escolhidos no início (não controlado). Padrão: nenhum.",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [
+    {
+      "name": "onItemClick",
+      "type": "(item: T) => void",
+      "description": "Chamado ao ativar um nó (clique, Enter). Não roda no desabilitado."
+    },
+    {
+      "name": "onExpandedChange",
+      "type": "(expanded: string[]) => void",
+      "description": "Chamado com os ids abertos a cada mudança."
+    },
+    {
+      "name": "onValueChange",
+      "type": "((value: string | null) => void) | ((value: string[]) => void)",
+      "description": "Chamado com o id do nó escolhido.\nChamado com os ids escolhidos, na ordem da árvore."
+    }
+  ],
+  "slots": [
+    "toggle",
+    "empty"
+  ],
+  "slotTypes": {
+    "toggle": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ expanded: boolean; loading: boolean; }>",
+    "empty": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ query: string; }>"
+  },
+  "parts": [
+    "item",
+    "row",
+    "toggle",
+    "checkbox",
+    "icon",
+    "label",
+    "reason",
+    "meta",
+    "group",
+    "empty"
+  ],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-selection",
+      "values": [
+        "none",
+        "single",
+        "multiple",
+        "checkbox"
+      ],
+      "when": "O modo de seleção em vigor (`selection`)."
+    },
+    {
+      "part": "root",
+      "attr": "data-guides",
+      "when": "Com as linhas-guia dos níveis (`guides`)."
+    },
+    {
+      "part": "root",
+      "attr": "data-density",
+      "values": [
+        "compact",
+        "default",
+        "comfortable"
+      ],
+      "when": "A densidade pedida (`density`); sem ela, segue a do ancestral."
+    },
+    {
+      "part": "root",
+      "attr": "data-loading",
+      "when": "Carregando os itens (`loading`)."
+    },
+    {
+      "part": "row",
+      "attr": "data-level",
+      "when": "A profundidade do nó, de 1 (raiz)."
+    },
+    {
+      "part": "row",
+      "attr": "data-expanded",
+      "when": "O nó está aberto."
+    },
+    {
+      "part": "row",
+      "attr": "data-leaf",
+      "when": "O nó não tem filhos."
+    },
+    {
+      "part": "row",
+      "attr": "data-selected",
+      "when": "O nó está escolhido (`single`, `multiple`)."
+    },
+    {
+      "part": "row",
+      "attr": "data-checked",
+      "values": [
+        "true",
+        "mixed"
+      ],
+      "when": "A caixa do nó: marcada, ou `mixed` com só parte dos filhos marcada."
+    },
+    {
+      "part": "row",
+      "attr": "data-active",
+      "when": "O nó é a página aberta (`itemHref` e a rota)."
+    },
+    {
+      "part": "row",
+      "attr": "data-disabled",
+      "when": "O nó está desabilitado."
+    },
+    {
+      "part": "row",
+      "attr": "data-loading",
+      "when": "Buscando os filhos do nó (`loadChildren`)."
+    },
+    {
+      "part": "row",
+      "attr": "data-load-error",
+      "when": "A busca dos filhos do nó falhou."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "ClassNames",
+    "HideValue",
+    "KitDensity",
+    "SlotRender",
+    "Slots",
+    "TreeViewItemState",
+    "TreeViewPart"
+  ]
+}

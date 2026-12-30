@@ -17,6 +17,8 @@ interface KitMessages {
   loadingData: string;
   refreshing: string;
   retry: string;
+  /** `TreeView`: a busca dos filhos de um nó falhou (na linha e no anúncio). */
+  treeLoadFailed: string;
   loadError: string;
   /** Título do erro de uma ação que falhou (ex.: a confirmação assíncrona). */
   actionFailed: string;
@@ -38,6 +40,18 @@ interface KitMessages {
   notFoundTitle: string;
   /** Dica do erro de item não encontrado. */
   notFoundHint: string;
+  /** `ErrorPage`: o título da página que não existe (404). */
+  pageNotFoundTitle: string;
+  /** `ErrorPage`: a descrição da página que não existe (404). */
+  pageNotFoundDescription: string;
+  /** `ErrorPage`: o título da falha sem tipo próprio (servidor, rede, desconhecida). */
+  pageErrorTitle: string;
+  /** `ErrorPage`: o título da manutenção. */
+  maintenanceTitle: string;
+  /** `ErrorPage`: a descrição da manutenção. */
+  maintenanceDescription: string;
+  /** `ErrorPage`: a ação que leva ao início (`homeHref`). */
+  backToHome: string;
   /** Título do vazio quando o `QueryState` não recebe `empty`. */
   emptyTitle: string;
   /** Rolagem infinita da `List`: o anúncio e o esqueleto enquanto carrega a próxima parte. */
@@ -65,6 +79,8 @@ interface KitMessages {
   saved: string;
   moreActions: string;
   actionsOf: (name: string) => string;
+  /** O nome acessível do gatilho do `UserMenu`: "Conta de Renata Souza". */
+  accountOf: (name: string) => string;
   noValue: string;
   yes: string;
 
@@ -83,6 +99,8 @@ interface KitMessages {
   // Alterações não salvas e formulário.
   unsavedChangesLabel: string;
   unsavedChanges: string;
+  /** O texto da `SaveBar` sem alteração pendente (depois de salvar, ou no repouso do `persistent`). */
+  changesSaved: string;
   discardChangesTitle: string;
   discardChangesDescription: string;
   keepEditing: string;
@@ -129,6 +147,59 @@ interface KitMessages {
   dateMax: (max: string) => string;
   dateUnavailable: string;
   openCalendar: string;
+  /** As letras de cada parte no padrão de digitação da hora ("hh:mm"). */
+  timePartLetters: (part: "hour" | "minute" | "second") => string;
+  timeInvalid: (pattern: string) => string;
+  timeMin: (min: string) => string;
+  timeMax: (max: string) => string;
+  /** Nome do botão que abre a lista de horários do campo de hora. */
+  openTimeOptions: string;
+  /** O erro do texto que não é uma cor, no campo de cor. */
+  colorInvalid: string;
+  /** O erro do texto fora da paleta, no campo de cor com `swatchesOnly`. */
+  colorNotInSwatches: string;
+  /** O nome do botão (a amostra) que abre o seletor de cor. */
+  openColorPicker: string;
+  /** O nome da área de saturação e brilho do seletor de cor. */
+  colorArea: string;
+  /** O valor da área lido pelo leitor de tela, com as duas porcentagens. */
+  colorAreaValue: (saturation: number, brightness: number) => string;
+  /** O nome do trilho de matiz. */
+  colorHue: string;
+  /** O nome do trilho de transparência. */
+  colorAlpha: string;
+  /** O nome da paleta de cores sugeridas. */
+  colorSwatches: string;
+  /** O nome do botão do conta-gotas. */
+  colorEyeDropper: string;
+  /** O nome do `Lightbox` sem `label`. */
+  lightbox: string;
+  /** O nome do `Tour` quando o título do passo não é texto. */
+  tour: string;
+  /** O contador do `Tour`, à vista e no anúncio de cada passo: "2 de 5". */
+  tourCounter: (current: number, total: number) => string;
+  /** O botão que conclui o `Tour` no último passo. */
+  tourFinish: string;
+  /** O nome da alça que redimensiona a lateral do `SplitLayout`. */
+  splitLayoutResize: string;
+  /** O nome do botão que recolhe a lateral do `SplitLayout`. */
+  splitLayoutCollapse: string;
+  /** O nome do botão que mostra a lateral recolhida do `SplitLayout`. */
+  splitLayoutExpand: string;
+  /** O nome do botão que amplia a `Image` com `zoom`; recebe o `alt` (vazio na decorativa). */
+  zoomImage: (alt: string) => string;
+  /** Texto do campo de etiquetas vazio. */
+  tagsPlaceholder: string;
+  /** Anúncio ao leitor de tela quando uma etiqueta entra ou sai. */
+  tagAdded: (tag: string) => string;
+  tagRemoved: (tag: string) => string;
+  tagDuplicate: (tag: string) => string;
+  /** Etiqueta recusada pelo `validate` do campo sem mensagem própria. */
+  tagInvalid: (tag: string) => string;
+  /** Etiqueta fora das sugestões, com `allowCustom: false`. */
+  tagNotAllowed: (tag: string) => string;
+  /** Limite de etiquetas atingido: o número formatado e a contagem crua. */
+  tagsMax: (max: string, count: number) => string;
   calendarMonths: (year: string) => string;
   calendarYears: (from: string, to: string) => string;
   calendarPreviousYear: string;
@@ -295,6 +366,65 @@ interface KitMessages {
   codeCopied: string;
   /** Anúncio do `useCopy` ao copiar. */
   copied: string;
+  /** Nome do `CopyButton` só ícone. */
+  copy: string;
+  /** Nomes do `ThemeToggle`: a ação que o clique faz. */
+  /** Nome do `ThemeToggle` antes de o navegador assumir (ainda sem saber o tema). */
+  themeToggle: string;
+  themeToLight: string;
+  themeToDark: string;
+  themeToSystem: string;
+  /** Nome do grupo do `Rating` sem `label`. */
+  rating: string;
+  /** A nota lida no `Rating` só de leitura: "4,5 de 5". */
+  ratingValue: (value: string, max: number) => string;
+  /** O nome de cada estrela do `Rating`: "4 estrelas". */
+  ratingOption: (count: number) => string;
+  /** O papel do `Carousel` lido pelo leitor de tela (`aria-roledescription`). */
+  carouselRole: string;
+  /** O papel de cada slide do `Carousel` (`aria-roledescription`). */
+  carouselSlideRole: string;
+  /** A posição de um slide do `Carousel`, o nome dele: "2 de 5". */
+  carouselSlide: (index: number, count: number) => string;
+  /**
+   * Os slides à vista no `Carousel`: o nome de cada ponto, o texto do contador
+   * para o leitor de tela e o anúncio da troca. "Slide 2 de 5" ou "Slides 4 a 6 de 12".
+   */
+  carouselPosition: (first: number, last: number, count: number) => string;
+  /** O contador à vista do `Carousel`: "2 / 5". */
+  carouselCounter: (page: number, count: number) => string;
+  /** Nome da seta do `Carousel` que volta. */
+  carouselPrevious: string;
+  /** Nome da seta do `Carousel` que avança. */
+  carouselNext: string;
+  /** Nome da caixa de slides do `Carousel` quando ela vira parada de Tab (sem nada focável nos slides). */
+  carouselSlides: string;
+  /** Nome do grupo de pontos do `Carousel`. */
+  carouselPages: string;
+  /** Nome do botão que pausa a troca automática do `Carousel`. */
+  carouselPause: string;
+  /** Nome do botão que retoma a troca automática do `Carousel`. */
+  carouselPlay: string;
+  /** O texto do gráfico sem dados (`BarChart`, `LineChart`, `DonutChart`). */
+  chartEmpty: string;
+  /** O cabeçalho da coluna de categorias na tabela de dados do gráfico. */
+  chartCategory: string;
+  /** O cabeçalho da coluna de valores, no gráfico de uma série só sem nome. */
+  chartValue: string;
+  /** O rótulo do total no centro da rosca e na tabela dela. */
+  chartTotal: string;
+  /** O cabeçalho da coluna de participação (a fatia em porcentagem) na tabela da rosca. */
+  chartShare: string;
+  /** A instrução de teclado lida junto com o nome do gráfico. */
+  chartKeyboardHint: string;
+  /** O preço zero do `PricingCard`. */
+  pricingFree: string;
+  /** O selo do plano em destaque do `PricingCard`. */
+  pricingFeatured: string;
+  /** Prefixo lido do item que o plano não inclui (`PricingCard`). */
+  pricingNotIncluded: string;
+  /** Prefixo lido do preço riscado do `PricingCard` ("De R$ 99"). */
+  pricingPreviousPrice: string;
   /** Anúncio do `useCopy` quando a área de transferência recusa. */
   copyFailed: string;
   /** Nome do bloco de código rolável, com a linguagem quando o bloco a declara. */
@@ -348,6 +478,10 @@ interface KitMessages {
 
   // Moldura do app.
   mainNavigation: string;
+  /** Nome da navegação do `Footer` (as colunas de links). */
+  footerNavigation: string;
+  /** Aviso ao leitor de tela no link que sai do site, depois do texto e de uma vírgula. */
+  opensInNewTab: string;
   openMenu: string;
   /** Alça e botão que recolhem o `Sidebar` (primitivo). */
   toggleSidebar: string;

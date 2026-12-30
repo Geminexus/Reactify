@@ -7,10 +7,12 @@ Tipo interno: o kit não o exporta. Aparece aqui porque um tipo público é feit
 ```ts
 interface TextButtonProps extends ButtonOwnProps {
   /**
-   * `sm` para listas densas; `lg` para a ação de uma tela vazia. Padrão: `md`.
+   * `sm` para listas densas; `lg` para a ação de uma tela vazia; `xl` para a
+   * chamada principal de uma página de apresentação ou de entrada (56px no
+   * toque, 48px a partir de `sm`). Padrão: `md`.
    * Aceita valor por breakpoint (`{ base: "sm", md: "md" }`), resolvido por CSS.
    */
-  size?: Responsive<"sm" | "md" | "lg">;
+  size?: Responsive<"sm" | "md" | "lg" | "xl">;
 }
 ```
 

@@ -1,0 +1,25 @@
+{
+  "id": "TagsFieldSlotProps",
+  "name": "TagsFieldSlotProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As subpeças do `tags`, além das da moldura: o `Chip` de cada etiqueta e o\n`ListItem` de cada sugestão.",
+  "definition": "interface TagsFieldSlotProps extends InputSlotProps {\n  /** O `ListItem` de cada sugestão: `density`, `className`, `classNames`. */\n  listItem: Pick<ListItemProps, \"density\" | \"className\" | \"classNames\">;\n  /** O `Chip` de cada etiqueta: `variant`, `color`, `density`, `className`, `classNames`. */\n  chip: Pick<ChipProps, \"color\" | \"density\" | \"className\" | \"classNames\"> & {\n    /** O chip da etiqueta fecha: `plain` (sem fundo nem fio) não vale nele. */\n    variant?: Exclude<ChipVariant, \"plain\">;\n  };\n}",
+  "types": [
+    "ChipProps",
+    "ChipVariant",
+    "InputSlotProps",
+    "ListItemProps"
+  ],
+  "usedIn": [
+    {
+      "path": "TagsField",
+      "members": [
+        "slotProps"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

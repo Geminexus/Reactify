@@ -1,0 +1,149 @@
+{
+  "name": "Sparkline",
+  "description": "Gráfico pequeno, sem eixos, para mostrar a tendência de um número: ao lado\nde uma métrica, numa célula de tabela, num cartão. Linha, área ou barras,\nna largura do contêiner. Com `label`, é uma imagem com o resumo da série\npara o leitor de tela; sem ele, é decorativa.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "data",
+      "type": "readonly number[]",
+      "description": "A série, do mais antigo ao mais novo. Valor que não é número finito é pulado.",
+      "required": true
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "O que a série mede (\"Pedidos nos últimos 7 dias\"): o nome que o leitor de\ntela ouve, seguido do resumo (primeiro, último, mínimo e máximo). Sem\nele, o gráfico é decorativo (`aria-hidden`): use quando o número ao lado\njá diz tudo.",
+      "required": false
+    },
+    {
+      "name": "type",
+      "type": "\"line\" | \"area\" | \"bar\"",
+      "default": "\"line\"",
+      "description": "O desenho: linha, linha com área preenchida ou barras. Padrão: `\"line\"`.",
+      "required": false
+    },
+    {
+      "name": "color",
+      "type": "KitColor",
+      "resolvedType": "KitCssColor | \"progress\" | \"success\" | \"destructive\" | \"primary\" | \"neutral\" | \"info\" | \"warning\" | \"danger\"",
+      "default": "\"primary\"",
+      "description": "Um tom do kit ou uma cor CSS. Padrão: `\"primary\"`.",
+      "required": false
+    },
+    {
+      "name": "smooth",
+      "type": "boolean",
+      "default": "true",
+      "description": "Linha arredondada entre os pontos (`true`) ou reta. Padrão: `true`.",
+      "required": false
+    },
+    {
+      "name": "height",
+      "type": "number",
+      "default": "32",
+      "description": "A altura, em px. A largura é a do contêiner. Padrão: 32.",
+      "required": false
+    },
+    {
+      "name": "min",
+      "type": "number",
+      "description": "O piso do eixo. Padrão: o menor valor da série (nas barras, o menor entre ele e 0).",
+      "required": false
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "description": "O teto do eixo. Padrão: o maior valor da série.",
+      "required": false
+    },
+    {
+      "name": "showLast",
+      "type": "boolean",
+      "default": "false",
+      "description": "Marca o último ponto com um disco (linha e área). Padrão: `false`.",
+      "required": false
+    },
+    {
+      "name": "format",
+      "type": "NumberFormat",
+      "resolvedType": "\"integer\" | \"decimal\" | \"percent\" | \"currency\" | \"duration\" | \"compact\"",
+      "default": "\"decimal\"",
+      "description": "O formato dos números no resumo lido. Padrão: `\"decimal\"`.",
+      "required": false
+    },
+    {
+      "name": "animate",
+      "type": "boolean",
+      "default": "true",
+      "description": "A linha se desenha ao aparecer (320 ms, uma vez). Padrão: `true`.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes da raiz.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<SparklinePart>",
+      "resolvedType": "{ area?: string | undefined; line?: string | undefined; bar?: string | undefined; dot?: string | undefined; chart?: string | undefined; }",
+      "description": "Classes por parte (`sparklineParts`).",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [
+    "chart",
+    "line",
+    "area",
+    "bar",
+    "dot"
+  ],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-type",
+      "values": [
+        "line",
+        "area",
+        "bar"
+      ],
+      "when": "O desenho em vigor (`type`)."
+    },
+    {
+      "part": "root",
+      "attr": "data-trend",
+      "values": [
+        "up",
+        "down",
+        "flat"
+      ],
+      "when": "O último valor comparado ao primeiro."
+    },
+    {
+      "part": "root",
+      "attr": "data-empty",
+      "when": "Menos de dois valores: não há o que desenhar."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "ClassNames",
+    "HideValue",
+    "KitColor",
+    "NumberFormat",
+    "SparklinePart"
+  ]
+}

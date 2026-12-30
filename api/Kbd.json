@@ -1,0 +1,68 @@
+{
+  "name": "Kbd",
+  "description": "Tecla ou atalho de teclado, como a pessoa o vê no teclado dela. Com\n`keys`, o atalho é o mesmo texto do `useShortcut` e se adapta ao sistema\n(⌘K no Mac, Ctrl K no resto); os símbolos levam o nome por extenso para o\nleitor de tela. Com `children`, é uma tecla escrita à mão.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "keys",
+      "type": "string",
+      "description": "O atalho, no mesmo texto do `useShortcut`: `\"mod+k\"`, `\"shift+?\"`,\n`\"escape\"`. `mod` aparece como ⌘ no Mac e Ctrl no resto. Alternativa a\n`children`.",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "description": "O texto de uma tecla só, escrito à mão (`<Kbd>Esc</Kbd>`). Alternativa a `keys`.",
+      "required": false
+    },
+    {
+      "name": "size",
+      "type": "\"sm\" | \"md\"",
+      "default": "\"md\"",
+      "description": "O tamanho da tecla. Padrão: `\"md\"`.",
+      "required": false
+    },
+    {
+      "name": "separator",
+      "type": "ReactNode",
+      "description": "O que vai entre as teclas de `keys` (um \"+\", por exemplo). Padrão: nada, só o espaço.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes da raiz.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<KbdPart>",
+      "resolvedType": "{ key?: string | undefined; separator?: string | undefined; }",
+      "description": "Classes por parte (`kbdParts`): `key` (cada tecla) e `separator`.",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [
+    "key",
+    "separator"
+  ],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "ClassNames",
+    "HideValue",
+    "KbdPart"
+  ]
+}

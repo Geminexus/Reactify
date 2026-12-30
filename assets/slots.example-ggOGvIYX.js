@@ -1,0 +1,1 @@
+import{t as e}from"./tela-nJdXm-Qt.js";import{Nn as t}from"./base-ui-DhyQ_J3G.js";var n=t();function r(){return(0,n.jsx)(e,{pagination:{pageSize:3,slots:{summary:(e,t)=>(0,n.jsxs)(n.Fragment,{children:[t(),` · 3 por página`]})}}})}export{r as default};

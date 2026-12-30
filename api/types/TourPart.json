@@ -1,0 +1,18 @@
+{
+  "id": "TourPart",
+  "name": "TourPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type TourPart =\n  | \"title\"\n  | \"content\"\n  | \"backdrop\"\n  | \"counter\"\n  | \"footer\"\n  | \"actions\"\n  | \"description\"\n  | \"highlight\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Tour",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

@@ -56,6 +56,12 @@
       ]
     },
     {
+      "path": "Carousel",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
       "path": "CheckboxField",
       "members": [
         "slotProps"
@@ -80,6 +86,12 @@
       ]
     },
     {
+      "path": "ColorField",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
       "path": "CommandPalette",
       "members": [
         "slotProps"
@@ -87,6 +99,12 @@
     },
     {
       "path": "Confirmation",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "CopyButton",
       "members": [
         "slotProps"
       ]
@@ -188,6 +206,12 @@
       ]
     },
     {
+      "path": "Person",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
       "path": "primitives/AlertDialogAction",
       "members": [
         "slotProps"
@@ -254,6 +278,12 @@
       ]
     },
     {
+      "path": "TagsField",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
       "path": "TextareaField",
       "members": [
         "slotProps"
@@ -266,7 +296,25 @@
       ]
     },
     {
+      "path": "ThemeToggle",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "TimeField",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
       "path": "TruncatedText",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
+      "path": "UserMenu",
       "members": [
         "slotProps"
       ]
@@ -275,12 +323,14 @@
   "usedByTypes": [
     "ActionBarProps",
     "ActionMenuProps",
+    "AvatarProps",
     "ButtonOwnProps",
     "CardProps",
     "ChipBaseProps",
     "ConfirmationOwnProps",
     "EmptyStateProps",
     "FieldBase",
+    "PersonProps",
     "StepperProps",
     "TableFiltersProps",
     "TabsOwnProps",

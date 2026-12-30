@@ -60,9 +60,28 @@
       "required": false
     },
     {
+      "name": "zoom",
+      "type": "boolean",
+      "default": "false",
+      "description": "Ampliar: clicar na imagem (ou Enter nela) a abre em tela cheia, no\n`Lightbox` do kit, que só é baixado na primeira abertura. Dentro de um\n`LightboxGroup`, as imagens com `zoom` viram uma galeria só, com setas\nentre elas. A imagem que falhou não amplia. Padrão `false`.\n@example <Image src={foto.miniatura} zoomSrc={foto.original} alt={foto.nome} zoom />",
+      "required": false
+    },
+    {
+      "name": "zoomSrc",
+      "type": "string",
+      "description": "A imagem que o `zoom` abre (a versão em alta). Sem ela, o próprio `src`.",
+      "required": false
+    },
+    {
+      "name": "caption",
+      "type": "ReactNode",
+      "description": "Legenda da imagem ampliada (o nome do produto, o crédito da foto).",
+      "required": false
+    },
+    {
       "name": "classNames",
       "type": "ClassNames<ImagePart, ImageClassState>",
-      "resolvedType": "{ image?: ClassNameValue<ImageClassState> | undefined; fallback?: ClassNameValue<ImageClassState> | undefined; }",
+      "resolvedType": "{ image?: ClassNameValue<ImageClassState> | undefined; fallback?: ClassNameValue<ImageClassState> | undefined; zoom?: ClassNameValue<ImageClassState> | undefined; }",
       "description": "Classes por parte (`imageParts`): `image` (o `<img>`) e `fallback` (a\nplaca de reserva). Cada parte aceita texto ou função do estado\n(`ImageClassState`). A raiz (a caixa) segue no `className`.",
       "required": false
     },
@@ -85,7 +104,8 @@
   "slots": [],
   "parts": [
     "image",
-    "fallback"
+    "fallback",
+    "zoom"
   ],
   "states": [
     {

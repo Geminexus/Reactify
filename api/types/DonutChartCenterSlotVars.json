@@ -1,0 +1,19 @@
+{
+  "id": "DonutChartCenterSlotVars",
+  "name": "DonutChartCenterSlotVars",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O que o slot `center` recebe.",
+  "definition": "interface DonutChartCenterSlotVars {\n  /** A soma dos valores. */\n  total: number;\n  /** O total já formatado. */\n  text: string;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "DonutChart",
+      "members": [
+        "slots",
+        "slots.center"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

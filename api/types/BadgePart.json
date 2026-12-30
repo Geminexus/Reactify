@@ -1,0 +1,18 @@
+{
+  "id": "BadgePart",
+  "name": "BadgePart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type BadgePart = \"content\" | \"indicator\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Badge",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

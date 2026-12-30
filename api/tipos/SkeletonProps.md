@@ -18,6 +18,18 @@ type SkeletonProps =
       KitCommonProps & {
         preset?: undefined;
         /**
+         * Como o bloco se move enquanto carrega: `pulse` (a opacidade vai e
+         * volta) ou `shimmer` (um brilho atravessa o bloco). Aceita padrão
+         * pelo `KitDefaults` (chave `Skeleton`). Padrão: `"pulse"`.
+         */
+        animation?: "pulse" | "shimmer";
+        /**
+         * Quantos blocos iguais desenhar, um depois do outro, como irmãos (o
+         * contêiner de fora dá o espaço entre eles): seis cartões de uma grade,
+         * oito linhas de uma lista própria. Padrão: 1.
+         */
+        count?: number;
+        /**
          * Classes por parte: `block` é cada forma que pulsa (as do preset e o
          * próprio bloco simples). `className` é a região (no bloco simples, o
          * próprio bloco).
@@ -88,6 +100,40 @@ type SkeletonProps =
   | (PresetBase & {
       /** Avatar: o círculo de 40px. */
       preset: "avatar";
+    })
+  | (PresetBase & {
+      /**
+       * Métrica: o rótulo e o valor, na caixa da `Metric` real (as mesmas
+       * linhas de texto), para o número chegar sem deslocar a grade. Liga a
+       * variação e o gráfico que a métrica real mostra.
+       */
+      preset: "metric";
+      /** Guarda o lugar do selo de variação (`delta` da `Metric`). Padrão: `false`. */
+      delta?: boolean;
+      /** Guarda o lugar do gráfico de tendência (`sparkline` da `Metric`). Padrão: `false`. */
+      sparkline?: boolean;
+      /** O tamanho do valor, o mesmo `size` da `Metric`. Padrão: `"md"`. */
+      size?: "md" | "lg";
+      /** A ordem visual, o mesmo `layout` da `Metric`. Padrão: `"label-first"`. */
+      layout?: "label-first" | "value-first";
+    })
+  | (PresetBase & {
+      /**
+       * Formulário: `fields` pares de rótulo e campo, na grade do
+       * `FormBuilder`, e a linha de ações no fim. O campo tem a altura do campo
+       * real na densidade da subárvore.
+       */
+      preset: "form";
+      /** Quantidade de campos. Padrão: 3. */
+      fields?: number;
+      /**
+       * Campos por linha a partir de `md` (768px da tela ou, num escopo de
+       * contêiner como a `Drawer`, dele); abaixo, um por linha, como a grade do
+       * `FormBuilder`. Padrão: 1.
+       */
+      columns?: 1 | 2 | 3 | 4;
+      /** Botões na linha de ações, à direita; `0` tira a linha. Padrão: 1. */
+      actions?: number;
     });
 ```
 

@@ -23,8 +23,10 @@ type KitVariant = "flat" | "tonal" | "outlined" | "text" | "plain" | "solo";
 
 - [ActionMenu](https://geminexus.github.io/Reactify/api/ActionMenu.md): `variant`
 - [Button](https://geminexus.github.io/Reactify/api/Button.md): `variant`
+- [CopyButton](https://geminexus.github.io/Reactify/api/CopyButton.md): `variant`
 - [AlertDialogAction (primitivo)](https://geminexus.github.io/Reactify/primitivos/sobreposicao.md): `variant`
 - [AlertDialogCancel (primitivo)](https://geminexus.github.io/Reactify/primitivos/sobreposicao.md): `variant`
+- [ThemeToggle](https://geminexus.github.io/Reactify/api/ThemeToggle.md): `variant`
 
 ## Citado pelos tipos
 

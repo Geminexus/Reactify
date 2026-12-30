@@ -52,6 +52,7 @@ Repassa também as props nativas do elemento.
   - `data-pressed`: Chip escolhido.
   - `data-selected`: Chip escolhido num grupo `filter` (com o ✓).
   - `data-disabled`: Chip bloqueado (`disabled` do item ou do grupo).
+- `classNames.count`
 
 Tipos do kit citados: [ChipGroupChipSlotVars](https://geminexus.github.io/Reactify/api/tipos/ChipGroupChipSlotVars.md), [ChipGroupItem](https://geminexus.github.io/Reactify/api/tipos/ChipGroupItem.md), [ChipGroupItemState](https://geminexus.github.io/Reactify/api/tipos/ChipGroupItemState.md), [ChipGroupPart](https://geminexus.github.io/Reactify/api/tipos/ChipGroupPart.md), [ChipGroupSlotProps](https://geminexus.github.io/Reactify/api/tipos/ChipGroupSlotProps.md), [ChipSize](https://geminexus.github.io/Reactify/api/tipos/ChipSize.md), [ChipVariant](https://geminexus.github.io/Reactify/api/tipos/ChipVariant.md), [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [ItemDomProps](https://geminexus.github.io/Reactify/api/tipos/ItemDomProps.md), [KitColor](https://geminexus.github.io/Reactify/api/tipos/KitColor.md), [KitDensity](https://geminexus.github.io/Reactify/api/tipos/KitDensity.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md), [SlotRender](https://geminexus.github.io/Reactify/api/tipos/SlotRender.md), [Slots](https://geminexus.github.io/Reactify/api/tipos/Slots.md).
 
@@ -59,6 +60,7 @@ Tipos do kit citados: [ChipGroupChipSlotVars](https://geminexus.github.io/Reacti
 
 - `className`: Raiz
 - `classNames.chip`: Chip
+- `classNames.count`
 
 ## Guia
 
@@ -120,7 +122,7 @@ export const pedidos: Pedido[] = [
 
 #### Um por vez, com motivo
 
-Sem `multiple`, marcar um desmarca o outro; `mandatory` não deixa desmarcar o último. O chip com texto em `disabled` segue nas setas e mostra o motivo no mouse, no foco e no toque.
+Sem `multiple`, marcar um desmarca o outro; `mandatory` não deixa desmarcar o último. Para a escolha de um só, o helper `useSingleValue(valor, setValor)` devolve o `value` e o `onValueChange` prontos para espalhar: o app guarda um valor simples, sem lista. O chip com texto em `disabled` segue nas setas e mostra o motivo no mouse, no foco e no toque.
 
 ```tsx title="tamanho.tsx"
 import { ChipGroup, type ChipGroupItem } from "@geminexus/reactify";

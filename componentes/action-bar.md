@@ -366,6 +366,57 @@ function EmitirNotas() {
 }
 ```
 
+#### Ação assíncrona
+
+O `onSelect` que devolve uma promessa põe a ação em andamento sozinha, sem `useState` no app: fica desabilitada, com o indicador, até a promessa terminar (na barra e em “Mais ações”). No fim bom, o `successMessage` vira aviso. Se a promessa rejeitar, o kit avisa o erro: o `errorMessage` da ação, senão o detalhe que o erro traz (`detail` ou `problem.detail`), senão o texto genérico; nunca a `message` crua. Quem trata a falha no próprio `onSelect` (com `catch`) não recebe aviso. Exporte e depois fature.
+
+```tsx title="acao-assincrona.tsx"
+import { ActionBar } from "@geminexus/reactify";
+import { FileSpreadsheetIcon, SendIcon } from "lucide-react";
+
+// O servidor de mentira: responde em 1,2 s.
+const esperar = () => new Promise<void>((resolve) => setTimeout(resolve, 1200));
+
+async function exportarPedidos() {
+  await esperar();
+}
+
+async function faturarPedidos() {
+  await esperar();
+  // O erro traz o detalhe do servidor (`detail`): é ele que vai ao aviso.
+  throw Object.assign(new Error("Request failed with status code 409"), {
+    detail: "O pedido PED-1042 já foi faturado.",
+  });
+}
+
+function AcoesDosPedidos() {
+  return (
+    // Nenhum `useState`: a promessa do `onSelect` põe a ação em andamento.
+    <ActionBar
+      variant="bar"
+      overflowBelow={false}
+      primaryAction={{
+        id: "faturar",
+        label: "Faturar pedidos",
+        icon: <SendIcon aria-hidden />,
+        onSelect: faturarPedidos,
+      }}
+      actions={[
+        {
+          id: "exportar",
+          label: "Exportar CSV",
+          icon: <FileSpreadsheetIcon aria-hidden />,
+          onSelect: exportarPedidos,
+          successMessage: "Exportação pronta",
+        },
+      ]}
+    >
+      3 pedidos marcados
+    </ActionBar>
+  );
+}
+```
+
 #### Abrir um diálogo
 
 Com `dialog` (as props do `Dialog`), a ação abre o diálogo do kit, sem `open` nem `useState` de aberto no app. O diálogo fica na barra: lê as props atuais da ação (o `loading` do envio) e o contexto do app. O corpo e as `actions` em função recebem `{ close }`. Crie um cliente.

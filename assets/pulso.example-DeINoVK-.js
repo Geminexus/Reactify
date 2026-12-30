@@ -1,0 +1,1 @@
+import{t as e}from"./stack-B8ALBvzG.js";import{t}from"./status-dot-D7cEJGDq.js";import{Nn as n}from"./base-ui-DhyQ_J3G.js";var r=n();function i(){return(0,r.jsxs)(e,{gap:`sm`,children:[(0,r.jsx)(t,{label:`Sincronizando estoque`,color:`progress`,pulse:!0}),(0,r.jsx)(t,{label:`Ao vivo`,color:`danger`,pulse:!0,size:`lg`})]})}export{i as default};

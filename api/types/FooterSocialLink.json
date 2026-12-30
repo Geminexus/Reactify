@@ -1,0 +1,18 @@
+{
+  "id": "FooterSocialLink",
+  "name": "FooterSocialLink",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Um link de rede social: só o ícone à vista, com o nome para o leitor de tela.",
+  "definition": "interface FooterSocialLink {\n  /** O nome acessível do link (\"Instagram da Loja Aurora\"). Obrigatório: o ícone não fala. */\n  label: string;\n  href: string;\n  /** O ícone (elemento de qualquer biblioteca). */\n  icon: ReactNode;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Footer",
+      "members": [
+        "social"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

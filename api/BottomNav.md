@@ -10,7 +10,8 @@ itens têm a mesma largura (uma coluna igual por item). O rótulo (o
 `shortLabel` do item, quando há) fica numa linha e corta com reticências
 quando não cabe; segue a escala do breakpoint, mas não cresce com o degrau
 de tamanho da pessoa (`large` e `x-large` não o aumentam; `small` ainda o
-reduz). Com `more={false}`, não há o "Mais". O espaçamento da barra
+reduz). O "Mais" soma as pendências (`badge`) dos
+itens que ficam nele. Com `more={false}`, não há o "Mais". O espaçamento da barra
 (margem, respiro lateral, vão e distância do fim da tela) segue a mesma
 regra.
 `className` e `classNames` aceitam padrão pelo `KitDefaults`

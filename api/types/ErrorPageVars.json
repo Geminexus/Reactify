@@ -1,0 +1,24 @@
+{
+  "id": "ErrorPageVars",
+  "name": "ErrorPageVars",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O que os slots da `ErrorPage` recebem: a falha já lida.",
+  "definition": "interface ErrorPageVars {\n  /** O tipo em vigor. */\n  kind: ErrorPageKind;\n  /** O status HTTP: o do `status` numérico, o do `error` ou o do tipo (404, 403, 500…). */\n  status?: number;\n  /** O detalhe do servidor (`errorDetail`), quando o `error` o tem. */\n  detail?: string;\n}",
+  "types": [
+    "ErrorPageKind"
+  ],
+  "usedIn": [
+    {
+      "path": "ErrorPage",
+      "members": [
+        "slots",
+        "slots.media",
+        "slots.code",
+        "slots.icon",
+        "slots.actions"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

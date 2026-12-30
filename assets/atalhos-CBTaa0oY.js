@@ -1,0 +1,1 @@
+var e=[{keys:`/`,action:`Buscar pedido`},{keys:`n`,action:`Novo pedido`},{keys:`mod+k`,action:`Abrir a paleta de comandos`},{keys:`mod+shift+p`,action:`Imprimir a etiqueta`},{keys:`alt+up`,action:`Subir o pedido na fila`},{keys:`mod+enter`,action:`Enviar para a separação`},{keys:`shift+?`,action:`Ver os atalhos`}];export{e as t};

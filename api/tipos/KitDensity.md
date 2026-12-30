@@ -30,12 +30,14 @@ type KitDensity = "default" | "comfortable" | "compact";
 
 ## Usado em
 
+- [Accordion](https://geminexus.github.io/Reactify/api/Accordion.md): `density`
 - [Alert](https://geminexus.github.io/Reactify/api/Alert.md): `density`
 - [AutocompleteField](https://geminexus.github.io/Reactify/api/AutocompleteField.md): `density`
 - [ButtonToggle](https://geminexus.github.io/Reactify/api/ButtonToggle.md): `density`
 - [Card](https://geminexus.github.io/Reactify/api/Card.md): `density`
 - [Chip](https://geminexus.github.io/Reactify/api/Chip.md): `density`
 - [ChipGroup](https://geminexus.github.io/Reactify/api/ChipGroup.md): `density`
+- [ColorField](https://geminexus.github.io/Reactify/api/ColorField.md): `density`
 - [CurrencyField](https://geminexus.github.io/Reactify/api/CurrencyField.md): `density`
 - [DataTable](https://geminexus.github.io/Reactify/api/DataTable.md): `density`
 - [DateField](https://geminexus.github.io/Reactify/api/DateField.md): `density`
@@ -50,8 +52,12 @@ type KitDensity = "default" | "comfortable" | "compact";
 - [SelectField](https://geminexus.github.io/Reactify/api/SelectField.md): `density`
 - [Skeleton](https://geminexus.github.io/Reactify/api/Skeleton.md): `density`
 - [TableFilters](https://geminexus.github.io/Reactify/api/TableFilters.md): `density`
+- [TagsField](https://geminexus.github.io/Reactify/api/TagsField.md): `density`
 - [TextareaField](https://geminexus.github.io/Reactify/api/TextareaField.md): `density`
 - [TextField](https://geminexus.github.io/Reactify/api/TextField.md): `density`
+- [TimeField](https://geminexus.github.io/Reactify/api/TimeField.md): `density`
+- [Timeline](https://geminexus.github.io/Reactify/api/Timeline.md): `density`
+- [TreeView](https://geminexus.github.io/Reactify/api/TreeView.md): `density`
 
 ## Citado pelos tipos
 

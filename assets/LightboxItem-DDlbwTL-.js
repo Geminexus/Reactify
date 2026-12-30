@@ -1,0 +1,12 @@
+var e={id:`LightboxItem`,name:`LightboxItem`,kind:`interface`,import:`@geminexus/reactify`,description:`Um item da galeria: a imagem grande, o texto dela e a legenda.`,definition:`interface LightboxItem {
+  /** A imagem em tela cheia (a versão em alta, quando há). */
+  src: string;
+  /** O texto da imagem, como no \`<img>\`; \`""\` quando a legenda já a descreve. */
+  alt: string;
+  /** Candidatos por densidade ou largura, como no \`<img>\`. */
+  srcSet?: string;
+  /** As larguras em que a imagem aparece, como no \`<img>\`. */
+  sizes?: string;
+  /** Legenda sob a imagem: o nome do produto, o crédito da foto. */
+  caption?: ReactNode;
+}`,types:[],usedIn:[{path:`Lightbox`,members:[`items`]}],usedByTypes:[],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`LightboxItem`,light:`#702C00`,dark:`#FFA657`},{text:` {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** A imagem em tela cheia (a versão em alta, quando há). */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`src`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`string`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:'/** O texto da imagem, como no `<img>`; `""` quando a legenda já a descreve. */',light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`alt`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`string`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:"/** Candidatos por densidade ou largura, como no `<img>`. */",light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`srcSet`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`string`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:"/** As larguras em que a imagem aparece, como no `<img>`. */",light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`sizes`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`string`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** Legenda sob a imagem: o nome do produto, o crédito da foto. */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`caption`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ReactNode`,light:`#702C00`,dark:`#FFA657`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

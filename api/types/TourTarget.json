@@ -1,0 +1,13 @@
+{
+  "id": "TourTarget",
+  "name": "TourTarget",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "O alvo de um passo: seletor CSS, `ref` ou função que devolve o elemento.",
+  "definition": "type TourTarget = string | RefObject<Element | null> | (() => Element | null | undefined);",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "TourStep"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "KitBackdrop",
+  "name": "KitBackdrop",
+  "kind": "type",
+  "internal": true,
+  "description": "Os desenhos de fundo decorativos do kit (`foundations/patterns.css`): `grid`\n(malha de fios), `dots` (pontos) e `glow` (um clarão suave da cor primária\nno topo). Só tokens; somem para as bordas por máscara.",
+  "definition": "type KitBackdrop = \"none\" | \"grid\" | \"dots\" | \"glow\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "CallToAction",
+      "members": [
+        "backdrop"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

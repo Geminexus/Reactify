@@ -1,0 +1,21 @@
+{
+  "id": "TourCardVars",
+  "name": "TourCardVars",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O que o slot `card` recebe: o passo, a posição e o que anda pelo passeio.",
+  "definition": "interface TourCardVars {\n  step: TourStep;\n  /** A posição do passo, de 0. */\n  index: number;\n  /** Quantos passos o passeio tem. */\n  count: number;\n  isFirst: boolean;\n  isLast: boolean;\n  /** Vai ao passo anterior; no primeiro, não faz nada. */\n  previous: () => void;\n  /** Vai ao passo seguinte; no último, conclui. */\n  next: () => void;\n  /** Vai a um passo pela posição. */\n  goTo: (index: number) => void;\n  /** Fecha sem concluir (`onSkip`). */\n  skip: () => void;\n  /** Fecha concluindo (`onFinish`). */\n  finish: () => void;\n}",
+  "types": [
+    "TourStep"
+  ],
+  "usedIn": [
+    {
+      "path": "Tour",
+      "members": [
+        "slots",
+        "slots.card"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

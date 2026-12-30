@@ -1,0 +1,18 @@
+{
+  "id": "CallToActionPart",
+  "name": "CallToActionPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type CallToActionPart =\n  | \"title\"\n  | \"content\"\n  | \"media\"\n  | \"backdrop\"\n  | \"panel\"\n  | \"body\"\n  | \"note\"\n  | \"actions\"\n  | \"action\"\n  | \"description\"\n  | \"container\"\n  | \"eyebrow\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "CallToAction",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

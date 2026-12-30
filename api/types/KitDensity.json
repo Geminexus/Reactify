@@ -8,6 +8,12 @@
   "types": [],
   "usedIn": [
     {
+      "path": "Accordion",
+      "members": [
+        "density"
+      ]
+    },
+    {
       "path": "Alert",
       "members": [
         "density"
@@ -39,6 +45,12 @@
     },
     {
       "path": "ChipGroup",
+      "members": [
+        "density"
+      ]
+    },
+    {
+      "path": "ColorField",
       "members": [
         "density"
       ]
@@ -128,6 +140,12 @@
       ]
     },
     {
+      "path": "TagsField",
+      "members": [
+        "density"
+      ]
+    },
+    {
       "path": "TextareaField",
       "members": [
         "density"
@@ -135,6 +153,24 @@
     },
     {
       "path": "TextField",
+      "members": [
+        "density"
+      ]
+    },
+    {
+      "path": "TimeField",
+      "members": [
+        "density"
+      ]
+    },
+    {
+      "path": "Timeline",
+      "members": [
+        "density"
+      ]
+    },
+    {
+      "path": "TreeView",
       "members": [
         "density"
       ]

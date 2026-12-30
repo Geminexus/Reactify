@@ -1,0 +1,1 @@
+import{i as e,n as t,t as n}from"./input-group-BgLZFbuo.js";import{q as r}from"./i18n-By0H2G2G.js";import{Nn as i}from"./base-ui-DhyQ_J3G.js";var a=i();function o(){return(0,a.jsxs)(n,{className:`w-full max-w-xs`,children:[(0,a.jsx)(t,{children:(0,a.jsx)(r,{"aria-hidden":!0})}),(0,a.jsx)(e,{"aria-label":`Buscar pedidos`,placeholder:`Buscar pedidos`})]})}export{o as default};

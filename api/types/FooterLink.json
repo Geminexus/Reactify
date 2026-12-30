@@ -1,0 +1,20 @@
+{
+  "id": "FooterLink",
+  "name": "FooterLink",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Um link do rodapé.",
+  "definition": "interface FooterLink {\n  /** O texto do link. */\n  label: ReactNode;\n  /** O destino. Passa pelo `linkRenderer` do `KitProvider`. */\n  href: string;\n  /**\n   * O link sai do site: abre em nova aba e o leitor de tela é avisado. Sem\n   * valor, o kit decide pelo `href` (`isExternalHref`: outro host ou esquema).\n   */\n  external?: boolean | undefined;\n  /** Selo ao lado do texto (\"Novo\", \"Contratando\"). */\n  badge?: ReactNode | undefined;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Footer",
+      "members": [
+        "legal"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "FooterColumn"
+  ]
+}

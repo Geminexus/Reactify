@@ -3,7 +3,7 @@
 Digitar texto, senha, código, número e dinheiro, com máscara, contador e formato do `locale`. Cada campo serve solto, com `value` e `onChange`, ou no `FormBuilder`, pelo `type`.
 
 ```tsx
-import { TextField, TextareaField, SecretField, OtpField, NumberField, CurrencyField } from "@geminexus/reactify";
+import { TextField, TextareaField, SecretField, OtpField, TagsField, NumberField, CurrencyField } from "@geminexus/reactify";
 ```
 
 ## API
@@ -103,6 +103,7 @@ Tipos do kit citados: [FieldLabelPlacement](https://geminexus.github.io/Reactify
 | `clearable` | `boolean` | — | Botão "Limpar" dentro da moldura, antes do `appendIcon`, só quando há valor (e o campo não é `readonly`). Limpa pelo formulário (validação e estado de alterado acompanham) e devolve o foco ao controle. O padrão do app vem da chave `Field` do `KitDefaults` (`clearable`); a config do campo vence, inclusive com `false`. |
 | `rows` | `number` | — | Altura mínima, em linhas. Sem `rows`, a área começa com 96px. |
 | `maxRows` | `number` | — | Altura máxima, em linhas; o texto rola depois dela. Sem ela, a área cresce sem limite. |
+| `submitOnEnter` | `boolean \| ((value: string) => void)` | `false` | Enter envia em vez de quebrar a linha (Shift+Enter quebra): o campo de comentário, de nota, de mensagem. `true` envia o formulário em volta (`requestSubmit`, com a validação dele); uma função recebe o texto e decide. A tecla que confirma uma composição de teclado (IME) não envia. Padrão: `false`. |
 | `slotProps` | `SlotProps<InputSlotProps>` | — | Props das subpeças do kit que o campo desenha (`FieldSlotProps`; no `autocomplete`, `AutocompleteFieldSlotProps`). Somam às do kit; no conflito, vence a da config. @example slotProps: { popover: { align: "start" } } |
 | `labelPlacement` | `Responsive<FieldLabelPlacement>` | — | Onde fica o rótulo: `top` (padrão) acima do controle; `hidden` só para o leitor de tela (a busca em pílula, o campo de uma barra), e o controle segue com o nome; `inline` ao lado do controle, na mesma linha (barra de filtros). A ajuda e o erro seguem embaixo. Por breakpoint (`{ base: "hidden", md: "inline" }`), resolvido por CSS no escopo em vigor (tela ou contêiner); o `data-label-placement` leva o valor do `base`. Padrão do app pela chave `Field` do `KitDefaults`. @example <SearchField label="Buscar músicas" labelPlacement="hidden" /> |
 | `placeholder` | `string` | — |  |
@@ -286,6 +287,78 @@ Sem slots: o conteúdo entra por children e pelas props.
 - `classNames.error`
 
 Tipos do kit citados: [FieldLabelPlacement](https://geminexus.github.io/Reactify/api/tipos/FieldLabelPlacement.md), [FieldSlotProps](https://geminexus.github.io/Reactify/api/tipos/FieldSlotProps.md), [FieldVariant](https://geminexus.github.io/Reactify/api/tipos/FieldVariant.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [KitDensity](https://geminexus.github.io/Reactify/api/tipos/KitDensity.md), [KitRounded](https://geminexus.github.io/Reactify/api/tipos/KitRounded.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md).
+
+### TagsField
+
+#### Props
+
+| Nome | Tipo | Padrão | Descrição |
+| --- | --- | --- | --- |
+| `variant` | `FieldVariant` | `"outlined"` | Estilo da moldura: `outlined` tem o fio em volta; `filled`, fundo tingido e o fio só embaixo; `tonal`, fundo tingido, fio apagado em volta e o raio inteiro (`rounded: "full"` dá a pílula preenchida); `solo`, fundo tingido sem fio (a borda só no foco e no erro); `underlined`, só o fio de baixo (sem fundo, sombra nem raio: o `rounded` é ignorado, com aviso em dev). |
+| `density` | `Responsive<KitDensity>` | — | Altura da moldura; `default` é 44px no celular e 36px a partir de `md`. Sem a prop nem padrão (`KitDefaults`, chave `Field`), segue a densidade da subárvore (`data-density` num ancestral; `default` sem nenhum). Aceita valor por breakpoint (`{ base: "compact", md: "default" }`), resolvido por CSS no escopo em vigor (tela ou contêiner). A altura de cada densidade é token (`--density-<densidade>-field-height`): o tema do app a troca no CSS, sem prop (um campo de toque também na tela larga). @example <TextField name="sku" label="SKU" density={{ base: "compact", md: "default" }} /> |
+| `rounded` | `KitRounded` | — | Raio no lugar do raio do papel do campo (`sm`); no `filled`, só nos cantos de cima. |
+| `classNames` | `Partial<Record<"prefix" \| "popup" \| "option" \| "chip" \| "empty" \| "control" \| "counter" \| "label" \| "hint" \| "box" \| "suffix" \| "error", string>>` | — | Classes por parte: as da moldura (`fieldParts`, chave `Field` nos padrões) e as próprias do tipo (`selectFieldParts` e afins, com a chave do campo). Somam às do kit e às dos padrões; no conflito, vence a da config. |
+| `label` (obrigatória) | `ReactNode` | — | Rótulo do campo; aceita componente (ícone, ênfase, link). Continua ligado ao controle: o nome acessível é o texto que ele renderiza. |
+| `hint` | `ReactNode` | — | Texto de apoio sob o campo; entra na descrição acessível do controle. |
+| `prependIcon` | `ReactNode` | — | Ícone antes do controle, dentro da moldura. Decorativo. |
+| `appendIcon` | `ReactNode` | — | Ícone depois do controle, dentro da moldura. Decorativo. |
+| `slots` | `{ prependInner?: ReactNode; appendInner?: ReactNode; }` | — | Conteúdo interativo dentro da moldura (um botão "Copiar" ou "Buscar CEP", um seletor de unidade). `prependInner` fica depois do `prependIcon`, antes do controle; `appendInner` fica depois do controle (e do "Limpar"), antes do `appendIcon`. Clicar num botão ou campo deles não move o foco para o controle. Diferente dos ícones, não é decorativo: dê nome acessível ao que for interativo. |
+| `loading` | `boolean` | — | Carregando (opções, validação no servidor): um traço percorre a borda da moldura e o controle fica `aria-busy`. O campo segue editável. |
+| `clearable` | `boolean` | — | Botão "Limpar" dentro da moldura, antes do `appendIcon`, só quando há valor (e o campo não é `readonly`). Limpa pelo formulário (validação e estado de alterado acompanham) e devolve o foco ao controle. O padrão do app vem da chave `Field` do `KitDefaults` (`clearable`); a config do campo vence, inclusive com `false`. |
+| `max` | `number` | — | Quantas etiquetas cabem. No limite, o campo não cria mais e avisa; o limite como regra do envio é do schema (`.max()`). |
+| `suggestions` | `readonly string[]` | — | Sugestões: abrem numa lista filtrada pelo texto digitado (sem caixa nem acento), sem as que já entraram. Escolher uma a acrescenta. |
+| `allowCustom` | `boolean` | `true` | Aceita texto fora das `suggestions`. Com `false`, só as sugestões entram (o texto igual a uma delas a escolhe). Padrão `true`. |
+| `unique` | `boolean` | `true` | Sem etiqueta repetida, comparando sem caixa nem acento ("Café" e "cafe" são a mesma). Padrão `true`. |
+| `separators` | `readonly string[]` | `[","]` | Os caracteres que fecham a etiqueta ao digitar e que separam o texto colado, além do Enter e da quebra de linha. Padrão `[","]`; para e-mails, `[",", ";", " "]`. |
+| `transform` | `(tag: string) => string` | — | Ajusta o texto antes de virar etiqueta (minúsculas, sem espaços); roda depois do corte dos espaços das pontas e antes do `validate`. @example transform: (tag) => tag.toLowerCase() |
+| `validate` | `(tag: string, tags: readonly string[]) => boolean \| string` | — | Decide se o texto vira etiqueta: `false` recusa com a mensagem do kit; um texto recusa com ele como mensagem. A etiqueta recusada fica no campo, para a pessoa corrigir. Recebe as etiquetas atuais. @example validate: (tag) => /^\S+@\S+\.\S+$/.test(tag) \|\| "Digite um e-mail válido." |
+| `slotProps` | `SlotProps<TagsFieldSlotProps>` | — | Props das subpeças do kit que o campo desenha (`FieldSlotProps`; no `autocomplete`, `AutocompleteFieldSlotProps`). Somam às do kit; no conflito, vence a da config. @example slotProps: { popover: { align: "start" } } |
+| `labelPlacement` | `Responsive<FieldLabelPlacement>` | — | Onde fica o rótulo: `top` (padrão) acima do controle; `hidden` só para o leitor de tela (a busca em pílula, o campo de uma barra), e o controle segue com o nome; `inline` ao lado do controle, na mesma linha (barra de filtros). A ajuda e o erro seguem embaixo. Por breakpoint (`{ base: "hidden", md: "inline" }`), resolvido por CSS no escopo em vigor (tela ou contêiner); o `data-label-placement` leva o valor do `base`. Padrão do app pela chave `Field` do `KitDefaults`. @example <SearchField label="Buscar músicas" labelPlacement="hidden" /> |
+| `placeholder` | `string` | — |  |
+| `hide` (aceita breakpoint) | `HideValue` | — | Quando esconder a peça, só por CSS (segura na pré-renderização): `true` sempre; um breakpoint (`"md"`, o mesmo que `{ md: true }`) dele para cima; `"mobile"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto por breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a peça fica com o display dela. Num cartão ou diálogo com `breakpointsOf="container"`, painel ou drawer, os breakpoints são os do contêiner (ver `breakpointsOf`); o `"mobile"` segue sempre a tela. Valor inválido gera `console.error` em dev e não esconde. É só visual: o campo escondido segue validando no formulário; para tirá-lo, não o renderize. |
+| `id` | `string` | — | `id` do controle; sem ele, um gerado (`useId`). |
+| `name` | `string` | — | `name` do controle; sem ele, o `id`. |
+| `value` | `string[] \| null` | — | Valor controlado. A presença da prop decide o modo; `null` e `undefined` valem como vazio. |
+| `defaultValue` | `string[] \| null` | — | Valor inicial do modo não controlado; `null` e `undefined` valem como vazio. |
+| `error` | `string \| readonly string[]` | — | Erro à vista; `""` e `[]` contam como sem erro. Com lista, o primeiro aparece e os demais vão ao selo "+N". |
+| `disabled` | `boolean` | — |  |
+| `readonly` | `boolean` | — |  |
+| `required` | `boolean` | — | Liga o `aria-required` e a marca do rótulo; não valida nada sozinho. |
+| `className` | `string` | — | Classes da raiz do campo. |
+| `width` | `Responsive<string>` | — | Largura do campo (rótulo, moldura, ajuda e erro): `"full"` (padrão, a linha toda), `"auto"` (o tamanho natural do controle, para uma fileira ou barra), um token de espaço (`"64"`, 64 × `--spacing`) ou um valor CSS (`"16rem"`, `"40%"`, `"var(--busca)"`). Por breakpoint (`{ base: "full", md: "auto" }`), no escopo em vigor (tela ou contêiner); abaixo do primeiro breakpoint dado, a linha toda. No `FormBuilder`, a largura é a do `colSpan`. @example <SelectField label="Ver como" labelPlacement="inline" width="auto" options={papeis} /> |
+| `ref` | `Ref<HTMLElement>` | — | Chega ao controle: o foco no primeiro erro (`Controller`) usa. |
+
+Repassa também as props nativas do elemento.
+
+#### Eventos
+
+| Nome | Tipo | Descrição |
+| --- | --- | --- |
+| `onChange` | `(value: string[]) => void` | Chamado a cada mudança, com o valor novo (nos dois modos). Nos campos que podem esvaziar (número, moeda, escolha), limpar entrega `undefined`, como o `FormBuilder` e o `.optional()` do schema esperam. |
+| `onBlur` | `() => void` |  |
+
+#### Slots
+
+- `slots.prependInner`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode>`
+- `slots.appendInner`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode>`
+
+#### Partes
+
+- `classNames.chip`
+- `classNames.popup`
+- `classNames.option`
+- `classNames.empty`
+- `classNames.prefix`
+- `classNames.control`
+- `classNames.counter`
+- `classNames.label`
+- `classNames.hint`
+- `classNames.box`
+  - `data-open`: O painel de sugestões está aberto.
+- `classNames.suffix`
+- `classNames.error`
+
+Tipos do kit citados: [FieldLabelPlacement](https://geminexus.github.io/Reactify/api/tipos/FieldLabelPlacement.md), [FieldVariant](https://geminexus.github.io/Reactify/api/tipos/FieldVariant.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [KitDensity](https://geminexus.github.io/Reactify/api/tipos/KitDensity.md), [KitRounded](https://geminexus.github.io/Reactify/api/tipos/KitRounded.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md), [TagsFieldSlotProps](https://geminexus.github.io/Reactify/api/tipos/TagsFieldSlotProps.md).
 
 ### NumberField
 
@@ -620,6 +693,68 @@ export default function DeliveryCodeForm() {
 
 [API do OtpField](https://geminexus.github.io/Reactify/api/OtpField.md)
 
+### TagsField
+
+Uma lista de textos livres: etiquetas, palavras-chave, e-mails. Enter ou vírgula criam a etiqueta, Backspace no campo vazio tira a última, e colar uma lista cria várias de uma vez. O valor é `string[]`; sem etiqueta, `undefined` no formulário.
+
+```tsx title="convencional.tsx"
+import { TagsField, toast } from "@geminexus/reactify";
+
+// As etiquetas mais usadas na loja; texto fora da lista também entra.
+const commonTags = ["Frágil", "Urgente", "Presente", "Retirada na loja", "Pago na entrega"];
+
+function OrderTags() {
+  return (
+    <TagsField
+      className="w-full max-w-sm"
+      label="Etiquetas do pedido"
+      hint="Enter ou vírgula criam a etiqueta; Backspace tira a última."
+      suggestions={commonTags}
+      defaultValue={["Frágil"]}
+      clearable
+      onChange={(tags) => {
+        toast.success(tags.length > 0 ? `Etiquetas: ${tags.join(", ")}` : "Pedido sem etiquetas");
+      }}
+    />
+  );
+}
+```
+
+```tsx title="schema.tsx"
+import { FormBuilder, toast } from "@geminexus/reactify";
+import { z } from "zod";
+
+const schema = z.object({
+  // Sem etiqueta, o campo entrega `undefined`; o limite do envio é regra do schema.
+  tags: z.array(z.string()).max(5, { error: "Use no máximo 5 etiquetas." }).optional(),
+});
+
+export default function OrderTagsForm() {
+  return (
+    <FormBuilder
+      className="w-full max-w-sm"
+      schema={schema}
+      defaultValues={{ tags: ["Frágil"] }}
+      fields={[
+        {
+          name: "tags",
+          type: "tags",
+          label: "Etiquetas do pedido",
+          suggestions: ["Frágil", "Urgente", "Presente", "Retirada na loja", "Pago na entrega"],
+          max: 5,
+        },
+      ]}
+      submitLabel="Salvar etiquetas"
+      onSubmit={(values) => {
+        toast.success(`${values.tags?.length ?? 0} etiqueta(s) salva(s)`);
+      }}
+    />
+  );
+}
+```
+
+[API do TagsField](https://geminexus.github.io/Reactify/api/TagsField.md)
+
 ### NumberField
 
 Um número exato, com − e + nas pontas e as setas do teclado, parando em `min` e `max`. Para peso e preço, `controls="hidden"` e `precision`.
@@ -946,6 +1081,73 @@ function SupplierContact() {
 }
 ```
 
+#### Etiquetas: validar, ajustar e colar
+
+`validate` decide se o texto vira etiqueta (`false` ou a mensagem do erro) e `transform` o ajusta antes; o recusado fica no campo, com o motivo, para a pessoa corrigir. `separators` diz o que fecha a etiqueta ao digitar e o que separa o texto colado (aqui, vírgula, ponto e vírgula e espaço). Repetida não entra, sem caixa nem acento (`unique`). Cole “ana@loja.com; bruno@loja.com carla”.
+
+```tsx title="convidar-por-email.tsx"
+import { TagsField } from "@geminexus/reactify";
+import { useState } from "react";
+
+const isEmail = (text: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text);
+
+function InviteByEmail() {
+  const [emails, setEmails] = useState<string[]>(["compras@bompreco.com.br"]);
+  return (
+    <TagsField
+      className="w-full max-w-md"
+      label="Convidar para a loja"
+      placeholder="nome@empresa.com.br"
+      hint="Cole uma lista: vírgula, ponto e vírgula, espaço e quebra de linha separam os e-mails."
+      value={emails}
+      onChange={setEmails}
+      // E-mail não tem espaço: ele fecha a etiqueta, como a vírgula.
+      separators={[",", ";", " "]}
+      // Ajusta antes de validar; o recusado fica no campo, com o motivo.
+      transform={(email) => email.toLowerCase()}
+      validate={(email) => isEmail(email) || "Digite um e-mail válido."}
+      slotProps={{ input: { inputMode: "email", autoCapitalize: "none", spellCheck: false } }}
+    />
+  );
+}
+```
+
+#### Etiquetas: só as sugestões e limite
+
+`suggestions` abre uma lista filtrada pelo texto, sem as que já entraram. Com `allowCustom={false}`, só elas entram: o texto igual a uma sugestão a escolhe, com a grafia dela. `max` é quantas cabem; no limite, o campo avisa e a lista não abre. Para escolher entre opções com valor e rótulo diferentes, use o **AutocompleteField** com `multiple`.
+
+```tsx title="categorias-do-produto.tsx"
+import { TagsField } from "@geminexus/reactify";
+import { useState } from "react";
+
+const categories = [
+  "Bebidas",
+  "Café e chá",
+  "Mercearia",
+  "Limpeza",
+  "Higiene",
+  "Pet",
+  "Utilidades",
+];
+
+function ProductCategories() {
+  const [chosen, setChosen] = useState<string[]>(["Bebidas", "Café e chá"]);
+  return (
+    <TagsField
+      className="w-full max-w-sm"
+      label="Categorias do produto"
+      // Só as categorias da loja entram ("cafe" escolhe "Café e chá"), até três.
+      suggestions={categories}
+      allowCustom={false}
+      max={3}
+      value={chosen}
+      onChange={setChosen}
+      hint={`${chosen.length} de 3 categorias`}
+    />
+  );
+}
+```
+
 #### Somente leitura
 
 Com `readonly`, o valor fica visível, focável e selecionável, sem edição: a moldura fica tracejada e o botão de limpar some.
@@ -1092,16 +1294,18 @@ function InvoiceWithErrors() {
 | --- | --- |
 | `↑` `↓` | No número, soma ou tira um passo, parando em `min` e `max`. |
 | `←` `→` | No código, anda entre as casas. |
-| `Backspace` | No código, apaga a casa; numa casa vazia, apaga a anterior. |
+| `Backspace` | No código, apaga a casa; numa casa vazia, apaga a anterior. Nas etiquetas, com o campo vazio, tira a última. |
 
 - Cada campo liga o rótulo, a ajuda, o contador e o erro ao controle; o erro entra na descrição acessível.
 - O `prefix` e o `suffix` entram na descrição acessível: “R$” e “kg” são lidos junto do valor.
 - O botão de mostrar a senha diz o estado (`aria-pressed`); o de limpar devolve o foco ao campo.
+- Nas etiquetas, ← e → andam do campo para as etiquetas, e Backspace ou Delete tiram a que está em foco; cada entrada e saída é anunciada ao leitor de tela, e o motivo da recusada também.
 
 ## Quando usar e quando não usar
 
 - Uma linha de texto: **TextField**; várias linhas: **TextareaField**.
 - Senha ou chave: **SecretField**; código enviado por SMS ou e-mail: **OtpField**.
+- Lista de textos livres (etiquetas, e-mails de convite): **TagsField**.
 - Quantidade ou medida: **NumberField**; dinheiro: **CurrencyField**.
 - Data: o **DateField**; uma opção de uma lista: o **SelectField**.
 

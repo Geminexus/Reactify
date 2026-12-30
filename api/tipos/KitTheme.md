@@ -13,6 +13,7 @@ type KitTheme = "light" | "dark" | "system";
 ## Usado em
 
 - [KitProvider](https://geminexus.github.io/Reactify/api/KitProvider.md): `theme`
+- [ThemeToggle](https://geminexus.github.io/Reactify/api/ThemeToggle.md): `onThemeChange`
 
 ## Citado pelos tipos
 

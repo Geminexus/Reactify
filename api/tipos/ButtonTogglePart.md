@@ -7,7 +7,13 @@ import type { ButtonTogglePart } from "@geminexus/reactify";
 ## Definição
 
 ```ts
-type ButtonTogglePart = "track" | "icon" | "item" | "pressed";
+type ButtonTogglePart =
+  | "track"
+  | "indicator"
+  | "icon"
+  | "item"
+  | "pressed"
+  | "count";
 ```
 
 ## Usado em

@@ -21,6 +21,6 @@ type NavListPart =
 
 ## Citado pelos tipos
 
-[DrawerClassNames](https://geminexus.github.io/Reactify/api/tipos/DrawerClassNames.md)
+[DrawerClassNames](https://geminexus.github.io/Reactify/api/tipos/DrawerClassNames.md), [NavListProps](https://geminexus.github.io/Reactify/api/tipos/NavListProps.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/NavListPart.json](https://geminexus.github.io/Reactify/api/types/NavListPart.json).

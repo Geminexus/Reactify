@@ -1,0 +1,19 @@
+{
+  "id": "CarouselArrowSlot",
+  "name": "CarouselArrowSlot",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As variáveis do slot `arrow` (cada seta).",
+  "definition": "interface CarouselArrowSlot {\n  side: \"start\" | \"end\";\n  /** Na ponta, sem `loop`: nada a mostrar desse lado (`aria-disabled` na seta do kit). */\n  atEdge: boolean;\n  /** O nome acessível da seta (\"Slide anterior\", \"Próximo slide\"). */\n  label: string;\n  /** O id da viewport, para o `aria-controls`. */\n  controls: string;\n  /** A posição da seta no modo em vigor (`arrows`). */\n  className: string;\n  /** Anda um passo (`step`) para este lado; sem efeito na ponta. */\n  go: () => void;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Carousel",
+      "members": [
+        "slots",
+        "slots.arrow"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

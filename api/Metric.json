@@ -37,6 +37,12 @@
       "required": false
     },
     {
+      "name": "currency",
+      "type": "string",
+      "description": "A moeda deste valor (código ISO: `\"USD\"`, `\"EUR\"`), quando difere da\n`currency` do `KitProvider`: a métrica em dólar num painel em real. Vale\nno `format=\"currency\"` e na variação que usa o mesmo formato.\n@example <Metric label=\"Receita no exterior\" value={12800} format=\"currency\" currency=\"USD\" />",
+      "required": false
+    },
+    {
       "name": "delta",
       "type": "MetricDelta",
       "description": "Variação contra um período anterior: `value`, `label` (\"vs. mês\nanterior\"), `goodWhen` (`up` ou `down`), que pinta a seta de bom ou ruim,\ne `format`/`fractionDigits` próprios (padrão: os da métrica).",
@@ -76,6 +82,26 @@
       "required": false
     },
     {
+      "name": "size",
+      "type": "\"md\" | \"lg\"",
+      "default": "\"md\"",
+      "description": "O tamanho do número: `md` (o título de seção, para a métrica dentro de\num texto ou de uma lista) ou `lg` (o destaque de um painel). Padrão: `\"md\"`.",
+      "required": false
+    },
+    {
+      "name": "sparkline",
+      "type": "readonly number[]",
+      "description": "A série por trás do número, do mais antigo ao mais novo: desenha um\n`Sparkline` de área sob o valor, na cor da variação (verde na direção\nboa, vermelho na ruim, a primária sem `delta.goodWhen`). Decorativo: o\nnúmero e a variação já dizem o essencial ao leitor de tela.",
+      "required": false
+    },
+    {
+      "name": "animate",
+      "type": "boolean | { from?: number; duration?: number; }",
+      "default": "false",
+      "description": "O número conta até o valor quando ele muda (o total de um painel que se\natualiza). `true` usa 400 ms; o objeto ajusta: `from` faz a contagem já\nna entrada, a partir dele (`{ from: 0 }`), quando a métrica aparece na\ntela, e `duration` troca o tempo. O\nleitor de tela lê sempre o valor final. Padrão: `false`.",
+      "required": false
+    },
+    {
       "name": "className",
       "type": "string",
       "description": "Classes extras na raiz da métrica (o `dl`); num cartão, a borda e o espaço.",
@@ -84,7 +110,7 @@
     {
       "name": "classNames",
       "type": "ClassNames<MetricPart>",
-      "resolvedType": "{ label?: string | undefined; value?: string | undefined; icon?: string | undefined; trend?: string | undefined; chevron?: string | undefined; }",
+      "resolvedType": "{ label?: string | undefined; value?: string | undefined; icon?: string | undefined; chevron?: string | undefined; trend?: string | undefined; sparkline?: string | undefined; }",
       "description": "Classes por parte (`metricParts`): `label` (o nome), `value` (o número),\n`trend` (o selo da variação, com a seta) e `icon` (o `prependIcon`). Sem\n`delta`, `trend` não aparece.",
       "required": false
     },
@@ -130,7 +156,8 @@
     "value",
     "trend",
     "icon",
-    "chevron"
+    "chevron",
+    "sparkline"
   ],
   "states": [
     {

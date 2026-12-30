@@ -23,4 +23,8 @@ Tipos do kit citados: [NavSection](https://geminexus.github.io/Reactify/api/tipo
 - [Drawer](https://geminexus.github.io/Reactify/api/Drawer.md): `nav`
 - [NavList](https://geminexus.github.io/Reactify/api/NavList.md): `nav`
 
+## Citado pelos tipos
+
+[DrawerProps](https://geminexus.github.io/Reactify/api/tipos/DrawerProps.md), [NavListProps](https://geminexus.github.io/Reactify/api/tipos/NavListProps.md)
+
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/NavConfig.json](https://geminexus.github.io/Reactify/api/types/NavConfig.json).

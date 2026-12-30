@@ -1,0 +1,106 @@
+{
+  "name": "Marquee",
+  "description": "Faixa que anda sozinha, em laço: logos de clientes, selos, depoimentos\ncurtos. A lista é desenhada duas vezes para o laço não ter emenda; a\nsegunda cópia fica fora do leitor de tela e do Tab. No movimento reduzido\na faixa não anda: os itens quebram de linha, todos à vista.\n\nÉ enfeite: nada que a pessoa precise ler ou clicar com pressa vai aqui.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "description": "Os itens da faixa (logos, depoimentos curtos, selos).",
+      "required": true
+    },
+    {
+      "name": "duration",
+      "type": "number",
+      "default": "40",
+      "description": "Quanto uma volta completa leva, em segundos. Padrão: 40.",
+      "required": false
+    },
+    {
+      "name": "direction",
+      "type": "\"left\" | \"right\"",
+      "default": "\"left\"",
+      "description": "Para onde a faixa anda. Padrão: `\"left\"`.",
+      "required": false
+    },
+    {
+      "name": "pauseOnHover",
+      "type": "boolean",
+      "default": "true",
+      "description": "Para enquanto o mouse ou o foco estão em cima. Padrão: `true`.",
+      "required": false
+    },
+    {
+      "name": "fade",
+      "type": "boolean",
+      "default": "true",
+      "description": "Esmaece as duas pontas, para os itens entrarem e saírem aos poucos. Padrão: `true`.",
+      "required": false
+    },
+    {
+      "name": "align",
+      "type": "\"center\" | \"stretch\"",
+      "default": "\"center\"",
+      "description": "O alinhamento dos itens na altura da faixa: `center`, ou `stretch` para\ncartões de mesma altura. Padrão: `\"center\"`.",
+      "required": false
+    },
+    {
+      "name": "gap",
+      "type": "number",
+      "default": "3",
+      "description": "O espaço entre os itens, em rem. Padrão: 3.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes da raiz.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<MarqueePart>",
+      "resolvedType": "{ track?: string | undefined; item?: string | undefined; }",
+      "description": "Classes por parte (`marqueeParts`): `track` (a faixa que anda) e `item`.",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [
+    "track",
+    "item"
+  ],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-direction",
+      "values": [
+        "left",
+        "right"
+      ],
+      "when": "O sentido (`direction`)."
+    },
+    {
+      "part": "root",
+      "attr": "data-pause-on-hover",
+      "when": "Para com o mouse ou o foco em cima (`pauseOnHover`)."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "ClassNames",
+    "HideValue",
+    "MarqueePart"
+  ]
+}

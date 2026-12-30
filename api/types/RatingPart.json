@@ -1,0 +1,18 @@
+{
+  "id": "RatingPart",
+  "name": "RatingPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type RatingPart = \"icon\" | \"item\" | \"fill\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Rating",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

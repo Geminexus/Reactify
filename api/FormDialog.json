@@ -6,7 +6,7 @@
     {
       "name": "slotProps",
       "type": "SlotProps<FormDialogSlotProps>",
-      "resolvedType": "{ dialog?: Partial<Pick<DialogProps, \"className\" | \"size\" | \"mobile\" | \"fullscreen\" | \"classNames\" | \"breakpointsOf\" | \"closable\" | \"persistent\">> | undefined; cancelButton?: Partial<FormButtonSlotProps> | undefined; stepper?: Partial<Pick<StepperProps, \"className\" | \"classNames\" | \"label\" | \"slots\" | \"layout\">> | undefined; card?: Partial<Pick<CardProps, \"variant\" | \"density\" | \"className\" | \"classNames\" | \"slots\">> | undefined; repeatItemCard?: Partial<Pick<CardProps, \"variant\" | \"density\" | \"className\" | \"classNames\" | \"slots\">> | undefined; submitButton?: Partial<FormButtonSlotProps> | undefined; saveErrorAlert?: Partial<Pick<AlertProps, \"variant\" | \"density\" | \"className\" | \"classNames\">> | undefined; loadErrorAlert?: Partial<Pick<AlertProps, \"variant\" | \"density\" | \"className\" | \"classNames\">> | undefined; }",
+      "resolvedType": "{ dialog?: Partial<Pick<DialogProps, \"className\" | \"size\" | \"mobile\" | \"fullscreen\" | \"classNames\" | \"persistent\" | \"breakpointsOf\" | \"closable\">> | undefined; cancelButton?: Partial<FormButtonSlotProps> | undefined; stepper?: Partial<Pick<StepperProps, \"className\" | \"classNames\" | \"label\" | \"slots\" | \"layout\">> | undefined; card?: Partial<Pick<CardProps, \"variant\" | \"density\" | \"className\" | \"classNames\" | \"slots\">> | undefined; repeatItemCard?: Partial<Pick<CardProps, \"variant\" | \"density\" | \"className\" | \"classNames\" | \"slots\">> | undefined; submitButton?: Partial<FormButtonSlotProps> | undefined; saveErrorAlert?: Partial<Pick<AlertProps, \"variant\" | \"density\" | \"className\" | \"classNames\">> | undefined; loadErrorAlert?: Partial<Pick<AlertProps, \"variant\" | \"density\" | \"className\" | \"classNames\">> | undefined; }",
       "description": "Props das subpeças do kit (`FormDialogSlotProps`): `dialog`, `stepper`,\n`cancelButton`, `submitButton` (o Próximo e o envio do rodapé), `card`,\n`repeatItemCard`, `saveErrorAlert` e `loadErrorAlert`. Aceita padrão pelo\n`KitDefaults` (chave `FormDialog`).\n@example <FormDialog title=\"Novo contato\" submitLabel=\"Salvar\" schema={schema} fields={fields} onSubmit={save}\n  slotProps={{ dialog: { size: \"md\" } }} />",
       "required": false
     },
@@ -190,6 +190,11 @@
       "description": "Pedido de abrir ou fechar (gatilho, Cancelar, Esc, envio bem-sucedido)."
     },
     {
+      "name": "onOpenChangeComplete",
+      "type": "(open: boolean) => void",
+      "description": "Chamado quando a animação de abrir ou de fechar termina (o `onOpenChangeComplete` do `Dialog`)."
+    },
+    {
       "name": "onSubmit",
       "type": "((values: output<S>) => void) | Promise<void>",
       "description": "Envia os valores já validados (síncrono ou `async`). Para mostrar erro do\nservidor no campo, lance `FormSubmitError`; o que não tem campo vai para\no erro geral. Outro erro vai ao console em dev e o topo mostra a mensagem\ndo `onSubmitError` (ou a do kit)."
@@ -197,7 +202,7 @@
     {
       "name": "onSubmitError",
       "type": "(error: unknown) => string | void",
-      "description": "Erro do `onSubmit` que não é `FormSubmitError` (rede, falha inesperada).\nDevolva um texto para trocar a mensagem do topo; sem texto, fica a do\nkit (`messages.formSubmitError`)."
+      "description": "Erro do `onSubmit` que não é `FormSubmitError` (rede, falha inesperada).\nDevolva um texto para trocar a mensagem do topo. Sem texto, o topo mostra\no detalhe do servidor quando o erro o traz (`error.detail` ou\n`error.problem.detail`, como no `QueryState`) e, sem ele, a mensagem do\nkit (`messages.formSubmitError`)."
     },
     {
       "name": "onDirtyChange",

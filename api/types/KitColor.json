@@ -30,6 +30,18 @@
       ]
     },
     {
+      "path": "Badge",
+      "members": [
+        "color"
+      ]
+    },
+    {
+      "path": "BarChart",
+      "members": [
+        "color"
+      ]
+    },
+    {
       "path": "Button",
       "members": [
         "color"
@@ -60,9 +72,39 @@
       ]
     },
     {
+      "path": "CopyButton",
+      "members": [
+        "color"
+      ]
+    },
+    {
+      "path": "DonutChart",
+      "members": [
+        "getItemColor"
+      ]
+    },
+    {
+      "path": "Feature",
+      "members": [
+        "color"
+      ]
+    },
+    {
       "path": "Image",
       "members": [
         "fallbackColor"
+      ]
+    },
+    {
+      "path": "LineChart",
+      "members": [
+        "color"
+      ]
+    },
+    {
+      "path": "Person",
+      "members": [
+        "color"
       ]
     },
     {
@@ -84,7 +126,43 @@
       ]
     },
     {
+      "path": "Rating",
+      "members": [
+        "color"
+      ]
+    },
+    {
+      "path": "Sparkline",
+      "members": [
+        "color"
+      ]
+    },
+    {
+      "path": "StatusDot",
+      "members": [
+        "color"
+      ]
+    },
+    {
       "path": "Tabs",
+      "members": [
+        "color"
+      ]
+    },
+    {
+      "path": "ThemeToggle",
+      "members": [
+        "color"
+      ]
+    },
+    {
+      "path": "Timeline",
+      "members": [
+        "color"
+      ]
+    },
+    {
+      "path": "UserMenu",
       "members": [
         "color"
       ]
@@ -92,14 +170,18 @@
   ],
   "usedByTypes": [
     "AlertProps",
+    "AvatarProps",
     "ButtonOwnProps",
     "CardProps",
     "CardSlotProps",
+    "ChartSeries",
     "ChipAppearance",
     "ChipBaseProps",
     "ChipGroupItem",
     "ChipGroupSlotProps",
+    "PersonProps",
     "ProgressProps",
-    "TabsOwnProps"
+    "TabsOwnProps",
+    "TimelineItem"
   ]
 }

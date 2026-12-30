@@ -25,7 +25,7 @@ import { FormBuilder } from "@geminexus/reactify";
 | `submitLabel` | `string` | — | Rótulo do botão de enviar no fim do formulário; sem ele, o botão fica de fora. |
 | `className` | `string` | — | Classes do `<form>`. |
 | `classNames` | `ClassNames<FormBuilderPart>` | — | Classes por parte (`formBuilderParts`), somadas às do kit e às dos padrões (chave `FormBuilder`); no conflito, vence a da instância. |
-| `saveBar` | `boolean \| Pick<SaveBarProps, "placement" \| "slots" \| "className" \| "classNames">` | — | Barra de salvar (`SaveBar`) ligada ao formulário: aparece com alteração pendente (`isDirty`), Salvar envia pelo fluxo normal (valida e chama o `onSubmit`) e Descartar volta ao que estava salvo. Todo envio que dá certo (com ou sem `saveBar`) faz dos valores enviados a nova base, e o `onDirtyChange(false)` chega. `true` usa a posição padrão; o objeto aceita `placement`, `slots`, `className` e `classNames`. Os botões de envio do formulário (`submitLabel`) seguem como estão. |
+| `saveBar` | `boolean \| Pick<SaveBarProps, "placement" \| "persistent" \| "warnOnUnload" \| "slots" \| "className" \| "classNames">` | — | Barra de salvar (`SaveBar`) ligada ao formulário: aparece com alteração pendente (`isDirty`), Salvar envia pelo fluxo normal (valida e chama o `onSubmit`) e Descartar volta ao que estava salvo. Todo envio que dá certo (com ou sem `saveBar`) faz dos valores enviados a nova base, e o `onDirtyChange(false)` chega. `true` usa a posição padrão; o objeto aceita `placement`, `slots`, `className` e `classNames`. Os botões de envio do formulário (`submitLabel`) seguem como estão. |
 | `slotProps` | `SlotProps<FormBuilderSlotProps>` | — | Props das subpeças do kit (`FormBuilderSlotProps`): `card` (a seção), `saveErrorAlert` e `loadErrorAlert`. Aceita padrão pelo `KitDefaults` (chave `FormBuilder`). @example <FormBuilder schema={schema} fields={fields} onSubmit={save} slotProps={{ card: { variant: "outlined" } }} /> |
 | `disabled` | `boolean` | `false` | Formulário todo desabilitado: os campos esmaecem e não recebem edição, o botão de enviar fica desabilitado e o envio é ignorado (também o Enter). Os valores seguem no formulário. Cada campo também aceita o próprio `disabled`, inclusive como função dos valores. |
 | `readonly` | `boolean` | `false` | Formulário só para ler: os campos viram só leitura (valor visível, selecionável e focável, sem edição), o botão de enviar e a `saveBar` não aparecem e o envio é ignorado. |
@@ -38,7 +38,7 @@ Repassa também as props nativas do elemento.
 | Nome | Tipo | Descrição |
 | --- | --- | --- |
 | `onSubmit` | `((values: output<S>) => void) \| Promise<void>` | Envia os valores já validados (síncrono ou `async`). Para mostrar erro do servidor no campo, lance `FormSubmitError`; o que não tem campo vai para o erro geral. Outro erro vai ao console em dev e o topo mostra a mensagem do `onSubmitError` (ou a do kit). |
-| `onSubmitError` | `(error: unknown) => string \| void` | Erro do `onSubmit` que não é `FormSubmitError` (rede, falha inesperada). Devolva um texto para trocar a mensagem do topo; sem texto, fica a do kit (`messages.formSubmitError`). |
+| `onSubmitError` | `(error: unknown) => string \| void` | Erro do `onSubmit` que não é `FormSubmitError` (rede, falha inesperada). Devolva um texto para trocar a mensagem do topo. Sem texto, o topo mostra o detalhe do servidor quando o erro o traz (`error.detail` ou `error.problem.detail`, como no `QueryState`) e, sem ele, a mensagem do kit (`messages.formSubmitError`). |
 | `onDirtyChange` | `(dirty: boolean) => void` | Avisa quando o formulário passa a ter (ou deixa de ter) alteração pendente. |
 
 ### Slots
@@ -340,6 +340,71 @@ function BranchInvoice() {
         );
       }}
     />
+  );
+}
+```
+
+#### Obrigatório por condição
+
+`required` na config do campo é uma função pura dos valores, como o `show`: quando devolve `true` (ou a mensagem do erro, em texto), o campo ganha o `aria-required` (e a marca no rótulo, com `Field.requiredMark` nos padrões do app), e o envio reprova o vazio, sem `refine` no schema. O campo fica `.optional()` no schema; o obrigatório fixo continua vindo dele. Não vale em campo de seção repetível. Troque para Empresa e envie sem o CNPJ.
+
+```tsx title="obrigatorio-por-condicao.tsx"
+import { FormBuilder, KitDefaults, toast } from "@geminexus/reactify";
+import { z } from "zod";
+
+// O CNPJ e a razão social ficam opcionais no schema: quem os exige, só para
+// empresa, é o `required` da config.
+const customerSchema = z.object({
+  kind: z.enum(["person", "company"]),
+  name: z.string().min(1, "Informe o nome."),
+  taxId: z.string().optional(),
+  legalName: z.string().optional(),
+});
+
+// A marca do obrigatório é um padrão do app (`Field.requiredMark`); sem ela, o
+// campo leva só o `aria-required`. Constante de módulo, como o `KitDefaults` pede.
+const withRequiredMark: KitDefaults = { Field: { requiredMark: "required" } };
+
+function CustomerKind() {
+  return (
+    <KitDefaults value={withRequiredMark}>
+      <FormBuilder
+        className="w-full max-w-md"
+        schema={customerSchema}
+        defaultValues={{ kind: "person" }}
+        fields={[
+          {
+            name: "kind",
+            type: "radio",
+            label: "Tipo de cliente",
+            options: [
+              { value: "person", label: "Pessoa física" },
+              { value: "company", label: "Empresa" },
+            ],
+          },
+          { name: "name", type: "text", label: "Nome" },
+          {
+            name: "taxId",
+            type: "text",
+            label: "CNPJ",
+            mask: "cnpj",
+            // O texto devolvido é a mensagem do erro.
+            required: (values) => values.kind === "company" && "Informe o CNPJ da empresa.",
+          },
+          {
+            name: "legalName",
+            type: "text",
+            label: "Razão social",
+            // Com `true`, vale a mensagem do kit.
+            required: (values) => values.kind === "company",
+          },
+        ]}
+        submitLabel="Cadastrar cliente"
+        onSubmit={(values) => {
+          toast.success(`${values.name} entrou nos clientes`);
+        }}
+      />
+    </KitDefaults>
   );
 }
 ```

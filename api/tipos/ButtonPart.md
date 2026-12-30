@@ -19,7 +19,9 @@ type ButtonPart =
 ## Usado em
 
 - [Button](https://geminexus.github.io/Reactify/api/Button.md): `classNames`
+- [CopyButton](https://geminexus.github.io/Reactify/api/CopyButton.md): `classNames`
 - [AlertDialogAction (primitivo)](https://geminexus.github.io/Reactify/primitivos/sobreposicao.md): `classNames`
+- [ThemeToggle](https://geminexus.github.io/Reactify/api/ThemeToggle.md): `classNames`
 
 ## Citado pelos tipos
 

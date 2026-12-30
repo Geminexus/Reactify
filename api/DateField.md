@@ -58,7 +58,7 @@ Repassa também as props nativas do elemento.
 
 | Nome | Tipo | Descrição |
 | --- | --- | --- |
-| `onChange` | `((value: Date) => void) \| ((value: DateRangeValue \| undefined) => void) \| ((value: string \| undefined) => void) \| ((value: IsoDateRangeValue \| undefined) => void)` | Chamado a cada mudança, com o valor novo (nos dois modos). Nos campos que podem esvaziar (número, moeda, escolha), limpar entrega `undefined`, como o `FormBuilder` e o `.optional()` do schema esperam. |
+| `onChange` | `((value: string) => void) \| ((value: Date \| undefined) => void) \| ((value: DateRangeValue \| undefined) => void) \| ((value: IsoDateRangeValue \| undefined) => void)` | Chamado a cada mudança, com o valor novo (nos dois modos). Nos campos que podem esvaziar (número, moeda, escolha), limpar entrega `undefined`, como o `FormBuilder` e o `.optional()` do schema esperam. |
 | `onBlur` | `() => void` |  |
 
 ## Slots

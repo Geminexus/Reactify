@@ -1,0 +1,13 @@
+{
+  "id": "TagsFieldPart",
+  "name": "TagsFieldPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type TagsFieldPart = \"popup\" | \"option\" | \"chip\" | \"empty\";",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

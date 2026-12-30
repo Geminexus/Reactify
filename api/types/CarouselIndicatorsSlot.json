@@ -1,0 +1,19 @@
+{
+  "id": "CarouselIndicatorsSlot",
+  "name": "CarouselIndicatorsSlot",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As variáveis do slot `indicators` (o grupo inteiro, pontos ou contador).",
+  "definition": "interface CarouselIndicatorsSlot {\n  /** A página à vista, a partir de 0. */\n  page: number;\n  pageCount: number;\n  /** Vai à página dada. */\n  goToPage: (page: number) => void;\n  /** A posição do grupo na linha de baixo. */\n  className: string;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Carousel",
+      "members": [
+        "slots",
+        "slots.indicators"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

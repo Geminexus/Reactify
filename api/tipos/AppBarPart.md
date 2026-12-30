@@ -12,8 +12,8 @@ type AppBarPart =
   | "content"
   | "nav"
   | "actions"
-  | "menuButton"
   | "brand"
+  | "menuButton"
   | "navItem"
   | "navMenu"
   | "endButton";

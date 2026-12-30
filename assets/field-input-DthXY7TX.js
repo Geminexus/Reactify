@@ -1,0 +1,1 @@
+import{Rt as e}from"./i18n-By0H2G2G.js";function t(t){return e(`Field`,{slotProps:t}).slotProps?.input??{}}export{t};

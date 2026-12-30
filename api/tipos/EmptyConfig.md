@@ -23,7 +23,7 @@ Tipos do kit citados: [EmptyStateProps](https://geminexus.github.io/Reactify/api
 
 - [DataTable](https://geminexus.github.io/Reactify/api/DataTable.md): `empty`, `emptyFiltered`
 - [List](https://geminexus.github.io/Reactify/api/List.md): `empty`
-- [QueryState](https://geminexus.github.io/Reactify/api/QueryState.md): `empty`, `slots.empty`
+- [QueryState](https://geminexus.github.io/Reactify/api/QueryState.md): `empty`, `emptyFiltered`, `slots.empty`
 
 ## Citado pelos tipos
 

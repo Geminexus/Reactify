@@ -10,6 +10,12 @@
   ],
   "usedIn": [
     {
+      "path": "Accordion",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
       "path": "ActionBar",
       "members": [
         "classNames"
@@ -40,6 +46,12 @@
       ]
     },
     {
+      "path": "AuthLayout",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
       "path": "Avatar",
       "members": [
         "classNames"
@@ -47,6 +59,18 @@
     },
     {
       "path": "AvatarGroup",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "Badge",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "BarChart",
       "members": [
         "classNames"
       ]
@@ -76,7 +100,19 @@
       ]
     },
     {
+      "path": "CallToAction",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
       "path": "Card",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "Carousel",
       "members": [
         "classNames"
       ]
@@ -118,6 +154,12 @@
       ]
     },
     {
+      "path": "CopyButton",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
       "path": "DataTable",
       "members": [
         "classNames"
@@ -136,13 +178,43 @@
       ]
     },
     {
+      "path": "Divider",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "DonutChart",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
       "path": "EmptyState",
       "members": [
         "classNames"
       ]
     },
     {
+      "path": "ErrorPage",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
       "path": "ExpandableText",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "Feature",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "Footer",
       "members": [
         "classNames"
       ]
@@ -167,6 +239,12 @@
       ]
     },
     {
+      "path": "Hero",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
       "path": "Highlight",
       "members": [
         "classNames"
@@ -174,6 +252,30 @@
     },
     {
       "path": "Image",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "Kbd",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "Lightbox",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "LightboxGroup",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "LineChart",
       "members": [
         "classNames"
       ]
@@ -192,6 +294,12 @@
     },
     {
       "path": "Markdown",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "Marquee",
       "members": [
         "classNames"
       ]
@@ -227,7 +335,19 @@
       ]
     },
     {
+      "path": "Person",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
       "path": "Popover",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "PricingCard",
       "members": [
         "classNames"
       ]
@@ -281,6 +401,12 @@
       ]
     },
     {
+      "path": "Rating",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
       "path": "SaveBar",
       "members": [
         "classNames"
@@ -299,13 +425,31 @@
       ]
     },
     {
+      "path": "Section",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
       "path": "Skeleton",
       "members": [
         "classNames"
       ]
     },
     {
+      "path": "Sparkline",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
       "path": "SplitLayout",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "StatusDot",
       "members": [
         "classNames"
       ]
@@ -329,7 +473,37 @@
       ]
     },
     {
+      "path": "Testimonial",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "ThemeToggle",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "Timeline",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
       "path": "Tooltip",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "Tour",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "TreeView",
       "members": [
         "classNames"
       ]
@@ -339,12 +513,19 @@
       "members": [
         "classNames"
       ]
+    },
+    {
+      "path": "UserMenu",
+      "members": [
+        "classNames"
+      ]
     }
   ],
   "usedByTypes": [
     "ActionBarProps",
     "ActionMenuProps",
     "AlertProps",
+    "AvatarProps",
     "ButtonOwnProps",
     "CardProps",
     "CardSlotProps",
@@ -357,7 +538,9 @@
     "FieldBase",
     "ListItemProps",
     "MarkdownSlotProps",
+    "NavListProps",
     "PaginationProps",
+    "PersonProps",
     "PopoverOwnProps",
     "PresetBase",
     "ProgressProps",

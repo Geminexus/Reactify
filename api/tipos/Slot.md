@@ -23,6 +23,6 @@ Tipos do kit citados: [SlotRender](https://geminexus.github.io/Reactify/api/tipo
 
 ## Citado pelos tipos
 
-[Slots](https://geminexus.github.io/Reactify/api/tipos/Slots.md)
+[AvatarProps](https://geminexus.github.io/Reactify/api/tipos/AvatarProps.md), [Slots](https://geminexus.github.io/Reactify/api/tipos/Slots.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/Slot.json](https://geminexus.github.io/Reactify/api/types/Slot.json).

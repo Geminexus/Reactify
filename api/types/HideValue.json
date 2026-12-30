@@ -11,6 +11,12 @@
   ],
   "usedIn": [
     {
+      "path": "Accordion",
+      "members": [
+        "hide"
+      ]
+    },
+    {
       "path": "ActionBar",
       "members": [
         "hide"
@@ -41,6 +47,13 @@
       ]
     },
     {
+      "path": "AuthLayout",
+      "members": [
+        "asideHide",
+        "hide"
+      ]
+    },
+    {
       "path": "AutocompleteField",
       "members": [
         "hide"
@@ -54,6 +67,18 @@
     },
     {
       "path": "AvatarGroup",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "Badge",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "BarChart",
       "members": [
         "hide"
       ]
@@ -83,7 +108,19 @@
       ]
     },
     {
+      "path": "CallToAction",
+      "members": [
+        "hide"
+      ]
+    },
+    {
       "path": "Card",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "Carousel",
       "members": [
         "hide"
       ]
@@ -119,6 +156,12 @@
       ]
     },
     {
+      "path": "ColorField",
+      "members": [
+        "hide"
+      ]
+    },
+    {
       "path": "Container",
       "members": [
         "hide"
@@ -126,6 +169,12 @@
     },
     {
       "path": "ContextMenu",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "CopyButton",
       "members": [
         "hide"
       ]
@@ -155,6 +204,18 @@
       ]
     },
     {
+      "path": "Divider",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "DonutChart",
+      "members": [
+        "hide"
+      ]
+    },
+    {
       "path": "Drawer",
       "members": [
         "hide"
@@ -167,13 +228,31 @@
       ]
     },
     {
+      "path": "ErrorPage",
+      "members": [
+        "hide"
+      ]
+    },
+    {
       "path": "ExpandableText",
       "members": [
         "hide"
       ]
     },
     {
+      "path": "Feature",
+      "members": [
+        "hide"
+      ]
+    },
+    {
       "path": "FileField",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "Footer",
       "members": [
         "hide"
       ]
@@ -191,7 +270,31 @@
       ]
     },
     {
+      "path": "Grid",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "Hero",
+      "members": [
+        "hide"
+      ]
+    },
+    {
       "path": "Image",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "Kbd",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "LineChart",
       "members": [
         "hide"
       ]
@@ -210,6 +313,12 @@
     },
     {
       "path": "Markdown",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "Marquee",
       "members": [
         "hide"
       ]
@@ -251,6 +360,18 @@
       ]
     },
     {
+      "path": "Person",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "PricingCard",
+      "members": [
+        "hide"
+      ]
+    },
+    {
       "path": "primitives/AlertDialogAction",
       "members": [
         "hide"
@@ -270,6 +391,24 @@
     },
     {
       "path": "RadioField",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "Rating",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "RelativeTime",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "Reveal",
       "members": [
         "hide"
       ]
@@ -311,6 +450,12 @@
       ]
     },
     {
+      "path": "Section",
+      "members": [
+        "hide"
+      ]
+    },
+    {
       "path": "SelectField",
       "members": [
         "hide"
@@ -329,6 +474,12 @@
       ]
     },
     {
+      "path": "Sparkline",
+      "members": [
+        "hide"
+      ]
+    },
+    {
       "path": "SplitLayout",
       "members": [
         "hide"
@@ -336,6 +487,12 @@
     },
     {
       "path": "Stack",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "StatusDot",
       "members": [
         "hide"
       ]
@@ -365,6 +522,18 @@
       ]
     },
     {
+      "path": "TagsField",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "Testimonial",
+      "members": [
+        "hide"
+      ]
+    },
+    {
       "path": "TextareaField",
       "members": [
         "hide"
@@ -377,7 +546,43 @@
       ]
     },
     {
+      "path": "ThemeToggle",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "TimeField",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "Timeline",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "Tour",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "TreeView",
+      "members": [
+        "hide"
+      ]
+    },
+    {
       "path": "TruncatedText",
+      "members": [
+        "hide"
+      ]
+    },
+    {
+      "path": "UserMenu",
       "members": [
         "hide"
       ]

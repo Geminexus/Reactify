@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import{Fn as t}from"./base-ui-DhyQ_J3G.js";var n=e(t(),1);function r(e,t,r){return(0,n.cloneElement)(e,{onClick:n=>{e.props.onClick?.(n),n.defaultPrevented||t()},...r===void 0?{}:{"aria-haspopup":e.props[`aria-haspopup`]??`dialog`,"aria-expanded":r}})}export{r as t};

@@ -1,0 +1,20 @@
+{
+  "id": "CallToActionAction",
+  "name": "CallToActionAction",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Uma ação da chamada: a `ActionConfig` do kit, sem `id` obrigatório.",
+  "definition": "type CallToActionAction = IdlessAction;",
+  "types": [
+    "IdlessAction"
+  ],
+  "usedIn": [
+    {
+      "path": "CallToAction",
+      "members": [
+        "actions"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

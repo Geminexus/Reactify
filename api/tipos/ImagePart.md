@@ -7,7 +7,7 @@ import type { ImagePart } from "@geminexus/reactify";
 ## Definição
 
 ```ts
-type ImagePart = "image" | "fallback";
+type ImagePart = "image" | "fallback" | "zoom";
 ```
 
 ## Usado em

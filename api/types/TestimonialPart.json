@@ -1,0 +1,18 @@
+{
+  "id": "TestimonialPart",
+  "name": "TestimonialPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type TestimonialPart =\n  | \"role\"\n  | \"name\"\n  | \"avatar\"\n  | \"quote\"\n  | \"author\"\n  | \"rating\"\n  | \"logo\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Testimonial",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

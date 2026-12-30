@@ -88,8 +88,8 @@
     },
     {
       "name": "saveBar",
-      "type": "boolean | Pick<SaveBarProps, \"placement\" | \"slots\" | \"className\" | \"classNames\">",
-      "resolvedType": "boolean | Pick<SaveBarProps, \"className\" | \"classNames\" | \"slots\" | \"placement\">",
+      "type": "boolean | Pick<SaveBarProps, \"placement\" | \"persistent\" | \"warnOnUnload\" | \"slots\" | \"className\" | \"classNames\">",
+      "resolvedType": "boolean | Pick<SaveBarProps, \"className\" | \"classNames\" | \"slots\" | \"placement\" | \"persistent\" | \"warnOnUnload\">",
       "description": "Barra de salvar (`SaveBar`) ligada ao formulário: aparece com alteração\npendente (`isDirty`), Salvar envia pelo fluxo normal (valida e chama o\n`onSubmit`) e Descartar volta ao que estava salvo. Todo envio que dá certo\n(com ou sem `saveBar`) faz dos valores enviados a nova base, e o\n`onDirtyChange(false)` chega. `true` usa a posição padrão; o\nobjeto aceita `placement`, `slots`, `className` e `classNames`. Os botões\nde envio do formulário (`submitLabel`) seguem como estão.",
       "required": false
     },
@@ -132,7 +132,7 @@
     {
       "name": "onSubmitError",
       "type": "(error: unknown) => string | void",
-      "description": "Erro do `onSubmit` que não é `FormSubmitError` (rede, falha inesperada).\nDevolva um texto para trocar a mensagem do topo; sem texto, fica a do\nkit (`messages.formSubmitError`)."
+      "description": "Erro do `onSubmit` que não é `FormSubmitError` (rede, falha inesperada).\nDevolva um texto para trocar a mensagem do topo. Sem texto, o topo mostra\no detalhe do servidor quando o erro o traz (`error.detail` ou\n`error.problem.detail`, como no `QueryState`) e, sem ele, a mensagem do\nkit (`messages.formSubmitError`)."
     },
     {
       "name": "onDirtyChange",

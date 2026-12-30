@@ -20,6 +20,7 @@ type TriggerElement = ReactElement<{
 - [Confirmation](https://geminexus.github.io/Reactify/api/Confirmation.md): `trigger`
 - [Dialog](https://geminexus.github.io/Reactify/api/Dialog.md): `trigger`
 - [FormDialog](https://geminexus.github.io/Reactify/api/FormDialog.md): `trigger`
+- [Lightbox](https://geminexus.github.io/Reactify/api/Lightbox.md): `trigger`
 
 ## Citado pelos tipos
 

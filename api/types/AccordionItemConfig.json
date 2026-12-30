@@ -1,0 +1,20 @@
+{
+  "id": "AccordionItemConfig",
+  "name": "AccordionItemConfig",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Um item do acordeão: o cabeçalho que se clica e o conteúdo que abre.",
+  "definition": "interface AccordionItemConfig {\n  /** Chave estável do item: é o que `value` e `defaultValue` guardam. */\n  id: string;\n  /** O título, sempre à vista. */\n  title: ReactNode;\n  /** Linha de apoio abaixo do título, também sempre à vista. */\n  description?: ReactNode | undefined;\n  /** Ícone antes do título. */\n  prependIcon?: ReactNode | undefined;\n  /**\n   * Conteúdo depois do título, antes da seta (um `Chip` de status, uma\n   * contagem). Fica dentro do botão do cabeçalho: não ponha nada clicável.\n   */\n  append?: ReactNode | undefined;\n  /** Não abre nem fecha. */\n  disabled?: boolean | undefined;\n  /**\n   * O conteúdo do painel. Em função, recebe `{ open, close, toggle }` para\n   * agir no item de dentro dele.\n   */\n  content: ReactNode | ((state: AccordionItemState) => ReactNode);\n  /** Classes do item (a raiz dele), só nesta instância. */\n  className?: string | undefined;\n}",
+  "types": [
+    "AccordionItemState"
+  ],
+  "usedIn": [
+    {
+      "path": "Accordion",
+      "members": [
+        "items"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

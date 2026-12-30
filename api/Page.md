@@ -14,6 +14,8 @@ import { Page } from "@geminexus/reactify";
 | --- | --- | --- | --- |
 | `breadcrumbs` | `ReactNode` | — | Trilha até a página (o `Breadcrumbs` do kit): acima do cabeçalho ou, com `breadcrumbsPlacement="bottom"`, dentro dele. |
 | `title` | `ReactNode` | — | Nome da página ou do recurso aberto; título longo quebra em vez de estourar. Sem título (nem descrição, meta, ícone, ações e trilha embaixo), a página não tem cabeçalho. |
+| `eyebrow` | `ReactNode` | — | Linha curta acima do título: a categoria ou o tipo do que está aberto ("Pedido", "Configurações", "Relatório mensal"). Dá contexto sem virar trilha; para o caminho inteiro, use `breadcrumbs`. @example <Page eyebrow="Pedido" title="PED-1042" /> |
+| `back` | `string \| { href: string; label?: ReactNode; }` | — | O voltar da página de detalhe: um link acima do título para a lista de onde a pessoa veio. Um texto é o destino (o rótulo é "Voltar", das mensagens); o objeto dá o rótulo próprio, que diz para onde volta. É navegação de verdade (o `linkRenderer` do `KitProvider`): abre em nova aba e o leitor de tela o anuncia como link. No celular, substitui bem a trilha, que ocupa a linha inteira. @example <Page back={{ href: "/pedidos", label: "Pedidos" }} title="PED-1042" /> |
 | `actionsPlacement` | `"title" \| "below"` | `"title"` | Onde ficam as ações: ao lado do título ou abaixo da descrição, à direita. Ao lado do título (a partir de `sm`), a barra não recolhe pela largura (`overflowBelow: false`, que o `slotProps.actionBar` troca): a caixa dela mede o conteúdo. Esse `false` vem na instância da barra e vence o `KitDefaults.ActionBar.overflowBelow`; para mudá-lo, use o `slotProps.actionBar` (ou `KitDefaults.Page.slotProps`). No celular, ela ocupa a linha e recolhe como sempre. |
 | `breadcrumbsPlacement` | `"top" \| "bottom"` | `"top"` | Onde fica a trilha: acima do cabeçalho ou dentro dele, depois de um separador. |
 | `headerVariant` | `"plain" \| "surface"` | — | Aparência do cabeçalho: solto com um fio, ou numa superfície de cartão. |
@@ -58,6 +60,8 @@ Sem eventos próprios.
   - `data-header-variant` (`"plain" | "surface"`): A aparência do cabeçalho (`headerVariant`).
   - `data-stuck`: Com `stickyHeader`, o cabeçalho está preso no topo agora (o conteúdo rolou por baixo dele).
 - `classNames.breadcrumbs`
+- `classNames.back`
+- `classNames.eyebrow`
 - `classNames.icon`
 - `classNames.title`
 - `classNames.meta`

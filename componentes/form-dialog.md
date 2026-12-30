@@ -48,8 +48,9 @@ Repassa também as props nativas do elemento.
 | Nome | Tipo | Descrição |
 | --- | --- | --- |
 | `onOpenChange` | `(open: boolean) => void` | Pedido de abrir ou fechar (gatilho, Cancelar, Esc, envio bem-sucedido). |
+| `onOpenChangeComplete` | `(open: boolean) => void` | Chamado quando a animação de abrir ou de fechar termina (o `onOpenChangeComplete` do `Dialog`). |
 | `onSubmit` | `((values: output<S>) => void) \| Promise<void>` | Envia os valores já validados (síncrono ou `async`). Para mostrar erro do servidor no campo, lance `FormSubmitError`; o que não tem campo vai para o erro geral. Outro erro vai ao console em dev e o topo mostra a mensagem do `onSubmitError` (ou a do kit). |
-| `onSubmitError` | `(error: unknown) => string \| void` | Erro do `onSubmit` que não é `FormSubmitError` (rede, falha inesperada). Devolva um texto para trocar a mensagem do topo; sem texto, fica a do kit (`messages.formSubmitError`). |
+| `onSubmitError` | `(error: unknown) => string \| void` | Erro do `onSubmit` que não é `FormSubmitError` (rede, falha inesperada). Devolva um texto para trocar a mensagem do topo. Sem texto, o topo mostra o detalhe do servidor quando o erro o traz (`error.detail` ou `error.problem.detail`, como no `QueryState`) e, sem ele, a mensagem do kit (`messages.formSubmitError`). |
 | `onDirtyChange` | `(dirty: boolean) => void` | Avisa quando o formulário passa a ter (ou deixa de ter) alteração pendente. |
 
 ### Slots
@@ -80,6 +81,101 @@ Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipo
 ## Guia
 
 ### Props
+
+#### Abrir por função
+
+`openFormDialog(opções)` é o `confirm()` dos formulários: abre o diálogo sem `open`, sem `useState` e sem `<FormDialog>` na árvore, e resolve com os valores enviados (ou `undefined` se a pessoa cancelar). Serve ao `onSelect` de uma ação, a um atalho, a qualquer função; as opções são as props do `FormDialog`, e o tipo dos valores sai do `schema`. Com `onSubmit`, a gravação acontece com o diálogo aberto e um `FormSubmitError` mostra o erro do servidor nos campos; sem ele, o diálogo fecha ao validar e você grava depois. O host vem com o `KitProvider` da raiz; como as opções são as da chamada, um formulário que acompanha estado do app ou lê contexto próprio segue no `<FormDialog>`.
+
+```tsx title="abrir-por-funcao.tsx"
+import { ActionBar, List, ListItem, openFormDialog, useFormat } from "@geminexus/reactify";
+import { PlusIcon } from "lucide-react";
+import { useState } from "react";
+
+import { taskFields, taskSchema, type Task } from "./tarefa";
+
+// No app, a chamada à API; aqui, a resposta chega em 0,8 s.
+async function createTask(task: Task) {
+  await new Promise((resolve) => setTimeout(resolve, 800));
+  return task;
+}
+
+function TasksByFunction() {
+  const { formatDate } = useFormat();
+  const [tasks, setTasks] = useState<Task[]>([]);
+  return (
+    <div className="flex w-full max-w-lg flex-col gap-4">
+      <ActionBar
+        primaryAction={{
+          id: "new-task",
+          label: "Nova tarefa",
+          icon: <PlusIcon aria-hidden />,
+          // Sem `open`, sem `useState` e sem `<FormDialog>` na árvore: a
+          // função abre o formulário e devolve os valores (ou `undefined`
+          // se a pessoa cancelar). A ação fica em andamento enquanto isso.
+          onSelect: async () => {
+            const task = await openFormDialog({
+              title: "Nova tarefa",
+              submitLabel: "Criar tarefa",
+              schema: taskSchema,
+              fields: taskFields,
+              // Grava com o diálogo aberto: o botão gira e o erro do
+              // servidor aparece nos campos.
+              onSubmit: async (values) => {
+                await createTask(values);
+              },
+            });
+            if (task) setTasks((current) => [...current, task]);
+          },
+        }}
+      />
+      {tasks.length === 0 ? (
+        <p className="text-body text-muted-foreground">Nenhuma tarefa ainda. Crie a primeira.</p>
+      ) : (
+        <List
+          label="Tarefas criadas"
+          items={tasks}
+          getItemId={(task) => `${task.title}-${task.dueDate.getTime()}`}
+          renderItem={(task) => (
+            <ListItem
+              title={task.title}
+              description={`${task.assignee}, até ${formatDate(task.dueDate, "date")}`}
+            />
+          )}
+        />
+      )}
+    </div>
+  );
+}
+```
+
+```ts title="tarefa.ts"
+import type { FormEntry } from "@geminexus/reactify";
+import { z } from "zod";
+
+export const taskSchema = z.object({
+  title: z.string().min(3, "Dê um título à tarefa."),
+  assignee: z.string({ error: "Escolha quem faz." }),
+  dueDate: z.date({ error: "Escolha o prazo." }),
+  notes: z.string().max(200, "Use até 200 caracteres.").optional(),
+});
+
+export type Task = z.infer<typeof taskSchema>;
+
+export const people = ["Renata Souza", "Diego Martins", "Lúcia Andrade"];
+
+export const taskFields: FormEntry<Task>[] = [
+  { name: "title", type: "text", label: "Título" },
+  {
+    name: "assignee",
+    type: "select",
+    label: "Responsável",
+    options: people,
+    colSpan: { base: 12, md: 6 },
+  },
+  { name: "dueDate", type: "date", label: "Prazo", colSpan: { base: 12, md: 6 } },
+  { name: "notes", type: "textarea", label: "Observações", rows: 2 },
+];
+```
 
 #### Etapas
 

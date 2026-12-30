@@ -1,0 +1,1 @@
+import{t as e}from"./utils-BWW3PF_J.js";import{Nn as t}from"./base-ui-DhyQ_J3G.js";var n=t();function r({children:t,className:r,slot:i=`icon-slot`}){return(0,n.jsx)(`span`,{"data-slot":i,"aria-hidden":!0,className:e(`inline-flex shrink-0 items-center [&_svg:not([class*='size-'])]:size-4`,r),children:t})}export{r as t};

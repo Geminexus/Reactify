@@ -4,7 +4,7 @@
   "kind": "type",
   "import": "@geminexus/reactify",
   "description": "",
-  "definition": "type ScrollRowPart = \"list\" | \"item\" | \"scrollButton\" | \"viewport\";",
+  "definition": "type ScrollRowPart = \"list\" | \"item\" | \"viewport\" | \"scrollButton\";",
   "types": [],
   "usedIn": [
     {

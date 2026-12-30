@@ -1,0 +1,13 @@
+{
+  "id": "TimeFieldPart",
+  "name": "TimeFieldPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type TimeFieldPart = \"popup\" | \"option\";",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

@@ -1,0 +1,1 @@
+import{t as e}from"./metric-Tm5_CXHi.js";import{Nn as t}from"./base-ui-DhyQ_J3G.js";var n=t();function r(){return(0,n.jsx)(`div`,{className:`grid w-full grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-6`,children:[0,1,37].map(t=>(0,n.jsx)(e,{label:{0:`nenhum pedido em aberto`,one:`pedido em aberto`,other:`pedidos em aberto`},value:t},t))})}export{r as default};

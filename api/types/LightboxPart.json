@@ -1,0 +1,24 @@
+{
+  "id": "LightboxPart",
+  "name": "LightboxPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type LightboxPart =\n  | \"backdrop\"\n  | \"counter\"\n  | \"caption\"\n  | \"header\"\n  | \"image\"\n  | \"close\"\n  | \"slide\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Lightbox",
+      "members": [
+        "classNames"
+      ]
+    },
+    {
+      "path": "LightboxGroup",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

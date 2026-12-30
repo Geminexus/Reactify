@@ -8,6 +8,18 @@
   "types": [],
   "usedIn": [
     {
+      "path": "Carousel",
+      "members": [
+        "gap"
+      ]
+    },
+    {
+      "path": "Grid",
+      "members": [
+        "gap"
+      ]
+    },
+    {
       "path": "ScrollRow",
       "members": [
         "gap"

@@ -1,0 +1,1 @@
+import{S as e,a as t,i as n,x as r}from"./schemas-CHUbeL1R.js";function i(e){return r(n,e)}function a(n){return e(t,n)}export{a as n,i as t};

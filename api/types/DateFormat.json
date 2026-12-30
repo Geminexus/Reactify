@@ -6,7 +6,14 @@
   "description": "O que a data mostra: só o dia, dia e hora, ou só a hora.",
   "definition": "type DateFormat = \"time\" | \"date\" | \"datetime\";",
   "types": [],
-  "usedIn": [],
+  "usedIn": [
+    {
+      "path": "RelativeTime",
+      "members": [
+        "format"
+      ]
+    }
+  ],
   "usedByTypes": [
     "ColumnConfig"
   ]

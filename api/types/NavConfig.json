@@ -40,5 +40,8 @@
       ]
     }
   ],
-  "usedByTypes": []
+  "usedByTypes": [
+    "DrawerProps",
+    "NavListProps"
+  ]
 }

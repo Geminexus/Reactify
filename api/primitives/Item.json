@@ -5,7 +5,7 @@
   "props": [
     {
       "name": "variant",
-      "type": "\"default\" | \"outline\" | \"muted\" | null",
+      "type": "\"default\" | \"muted\" | \"outline\" | null",
       "default": "\"default\"",
       "description": "",
       "required": false

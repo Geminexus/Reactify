@@ -1,0 +1,1 @@
+import{t as e}from"./line-chart-DS0VGu24.js";import{n as t}from"./dados-C1xMHSQh.js";import{Nn as n}from"./base-ui-DhyQ_J3G.js";var r=n();function i(){return(0,r.jsx)(`div`,{className:`w-full max-w-2xl`,children:(0,r.jsx)(e,{label:`Pedidos por semana`,items:t,getItemValue:e=>e.pedidos,valueLabel:`Pedidos`,categoryLabel:`Semana`})})}export{i as default};

@@ -1,0 +1,1 @@
+import{$t as e,Nn as t}from"./base-ui-DhyQ_J3G.js";import{t as n}from"./utils-BWW3PF_J.js";var r=t();function i({className:t,orientation:i=`horizontal`,...a}){return(0,r.jsx)(e,{"data-slot":`separator`,orientation:i,className:n(`shrink-0 bg-border data-horizontal:h-px data-horizontal:w-full data-vertical:w-px data-vertical:self-stretch`,t),...a})}var a=i;export{a as t};

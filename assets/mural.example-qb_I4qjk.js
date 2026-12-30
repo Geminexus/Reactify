@@ -1,0 +1,1 @@
+import{t as e}from"./grid-D6CjHtzW.js";import{t}from"./testimonial-BAscp9nk.js";import{t as n}from"./depoimentos-CAbDSNnJ.js";import{Nn as r}from"./base-ui-DhyQ_J3G.js";var i=r();function a(){return(0,i.jsx)(e,{minItemWidth:17,maxColumns:3,className:`w-full`,children:n.map(e=>(0,i.jsx)(t,{...e},e.name))})}export{a as default};

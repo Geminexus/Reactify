@@ -19,4 +19,8 @@ interface AvatarClassState {
 
 - [Avatar](https://geminexus.github.io/Reactify/api/Avatar.md): `classNames`
 
+## Citado pelos tipos
+
+[AvatarProps](https://geminexus.github.io/Reactify/api/tipos/AvatarProps.md)
+
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/AvatarClassState.json](https://geminexus.github.io/Reactify/api/types/AvatarClassState.json).

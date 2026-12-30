@@ -1,0 +1,1 @@
+import{p as e}from"./i18n-By0H2G2G.js";import{t}from"./utils-BWW3PF_J.js";import{Nn as n}from"./base-ui-DhyQ_J3G.js";var r=n();function i({name:n,className:i,...a}){let{icons:o}=e();return(0,r.jsx)(`span`,{"aria-hidden":!0,...a,className:t(`inline-flex shrink-0 items-center justify-center`,i),children:o[n]})}export{i as t};

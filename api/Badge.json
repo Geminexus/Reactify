@@ -1,0 +1,176 @@
+{
+  "name": "Badge",
+  "description": "Selo sobre o canto de qualquer conteúdo: a contagem do que espera a pessoa\n(notificações no sino, itens no carrinho, pendências numa aba) ou só um\nponto de novidade. O número segue o `locale`, para no `max` (\"99+\") e some\nno zero; o selo entra e sai animado e ganha um anel na cor da superfície,\npara se destacar do que cobre. Sem `children`, vai em linha.\n\nPara o rótulo em linha com mais peso (situação, filtro, etiqueta), use o\n`Chip`; para o estado de algo com texto ao lado, o `StatusDot`.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "description": "O conteúdo que recebe o selo no canto: um botão de ícone, um avatar, uma\naba. Sem ele, o selo vai em linha, no fluxo do texto (ao lado de um\nrótulo de menu, num título).",
+      "required": false
+    },
+    {
+      "name": "content",
+      "type": "ReactNode",
+      "description": "O que o selo mostra. Número é contagem: passa pelo `max`, é formatado\npelo `locale` e some no zero (salvo `showZero`). Texto ou nó (\"novo\", um\nícone) aparece como veio. Sem `content` e sem `dot`, não há selo.",
+      "required": false
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "default": "99",
+      "description": "O teto da contagem visível: acima dele, o selo mostra \"99+\". Padrão: `99`.",
+      "required": false
+    },
+    {
+      "name": "dot",
+      "type": "boolean",
+      "default": "false",
+      "description": "Só um ponto, sem texto: há novidade, sem dizer quanta. Padrão: `false`.",
+      "required": false
+    },
+    {
+      "name": "showZero",
+      "type": "boolean",
+      "default": "false",
+      "description": "Mostra o selo com a contagem em zero. Padrão: `false` (o zero some).",
+      "required": false
+    },
+    {
+      "name": "invisible",
+      "type": "boolean",
+      "default": "false",
+      "description": "Esconde o selo (animado), sem tirar o conteúdo. Padrão: `false`.",
+      "required": false
+    },
+    {
+      "name": "color",
+      "type": "KitColor",
+      "resolvedType": "KitCssColor | \"progress\" | \"success\" | \"destructive\" | \"primary\" | \"neutral\" | \"info\" | \"warning\" | \"danger\"",
+      "default": "\"primary\"",
+      "description": "Um tom do kit ou uma cor CSS. Padrão: `\"primary\"`.",
+      "required": false
+    },
+    {
+      "name": "variant",
+      "type": "\"flat\" | \"tonal\" | \"outlined\"",
+      "default": "\"flat\"",
+      "description": "O estilo do selo. Padrão: `\"flat\"` (cheio).",
+      "required": false
+    },
+    {
+      "name": "size",
+      "type": "\"sm\" | \"md\" | \"lg\"",
+      "default": "\"md\"",
+      "description": "O tamanho do selo. Padrão: `\"md\"`.",
+      "required": false
+    },
+    {
+      "name": "placement",
+      "type": "BadgePlacement",
+      "resolvedType": "\"top-end\" | \"top-start\" | \"bottom-end\" | \"bottom-start\"",
+      "default": "\"top-end\"",
+      "description": "O canto do conteúdo em que o selo fica. Padrão: `\"top-end\"`.",
+      "required": false
+    },
+    {
+      "name": "overlap",
+      "type": "BadgeOverlap",
+      "resolvedType": "\"rectangular\" | \"circular\"",
+      "default": "\"rectangular\"",
+      "description": "A forma do conteúdo: `\"circular\"` leva o selo para cima da borda do\ncírculo (avatar redondo, botão de ícone redondo), em vez do canto da\ncaixa. Padrão: `\"rectangular\"`.",
+      "required": false
+    },
+    {
+      "name": "offset",
+      "type": "number | readonly [ number, number ]",
+      "description": "Ajuste fino da posição, em px: um número vale para os dois eixos, o par\né `[horizontal, vertical]`. Positivo leva o selo para dentro do conteúdo;\nnegativo, para fora.",
+      "required": false
+    },
+    {
+      "name": "pulse",
+      "type": "boolean",
+      "default": "false",
+      "description": "Uma onda sai do selo, em laço: use só para a novidade que pede atenção\nagora. Parada no movimento reduzido. Padrão: `false`.",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | PluralForms",
+      "description": "O que o leitor de tela lê no lugar do texto do selo. Um texto (\"Novas\nmensagens\") ou as formas do plural da contagem (`#` vira o número exato,\nsem o teto do `max`). Sem ele, o texto do selo é lido como está, depois\ndo conteúdo; o ponto (`dot`) sem `label` é só visual.\n@example label={{ one: \"# notificação\", other: \"# notificações\" }}",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes da raiz.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<BadgePart>",
+      "resolvedType": "{ content?: string | undefined; indicator?: string | undefined; }",
+      "description": "Classes por parte (`badgeParts`).",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [
+    "indicator",
+    "content"
+  ],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-inline",
+      "when": "Sem `children`: o selo vai em linha, no fluxo."
+    },
+    {
+      "part": "indicator",
+      "attr": "data-invisible",
+      "when": "O selo está escondido: `invisible`, ou a contagem é zero sem `showZero`."
+    },
+    {
+      "part": "indicator",
+      "attr": "data-dot",
+      "when": "O selo é um ponto (`dot`), sem texto."
+    },
+    {
+      "part": "indicator",
+      "attr": "data-placement",
+      "values": [
+        "top-end",
+        "top-start",
+        "bottom-end",
+        "bottom-start"
+      ],
+      "when": "O canto do conteúdo em que o selo fica (`placement`)."
+    },
+    {
+      "part": "content",
+      "attr": "data-pulse",
+      "when": "O selo pulsa (`pulse`): há novidade agora."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "BadgeOverlap",
+    "BadgePart",
+    "BadgePlacement",
+    "ClassNames",
+    "HideValue",
+    "KitColor",
+    "PluralForms"
+  ]
+}

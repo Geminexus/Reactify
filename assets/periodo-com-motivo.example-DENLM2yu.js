@@ -1,0 +1,1 @@
+import{t as e}from"./button-toggle-CHnHzqo5.js";import{n as t}from"./periodos-CV5nM3N_.js";import{Nn as n}from"./base-ui-DhyQ_J3G.js";var r=n(),i=t.filter(e=>e.value!==`90`);function a(){return(0,r.jsx)(e,{label:`Período do relatório`,variant:`tonal`,items:i,defaultValue:[`30`],mandatory:!0})}export{a as default};

@@ -1,6 +1,6 @@
 {
   "name": "TextareaField",
-  "description": "Texto de várias linhas fora do `FormBuilder`, com o desenho do campo `textarea` do formulário. Controlado com `value`, não controlado com `defaultValue`; o `onChange` recebe a string.",
+  "description": "Texto de várias linhas fora do `FormBuilder`, com o desenho do campo `textarea` do formulário. Controlado com `value`, não controlado com `defaultValue`; o `onChange` recebe a string.\n\nCom `submitOnEnter`, Enter envia e Shift+Enter quebra a linha.",
   "import": "@geminexus/reactify",
   "props": [
     {
@@ -89,6 +89,13 @@
       "name": "maxRows",
       "type": "number",
       "description": "Altura máxima, em linhas; o texto rola depois dela. Sem ela, a área cresce sem limite.",
+      "required": false
+    },
+    {
+      "name": "submitOnEnter",
+      "type": "boolean | ((value: string) => void)",
+      "default": "false",
+      "description": "Enter envia em vez de quebrar a linha (Shift+Enter quebra): o campo\nde comentário, de nota, de mensagem. `true` envia o formulário em\nvolta (`requestSubmit`, com a validação dele); uma função recebe o\ntexto e decide. A tecla que confirma uma composição de teclado\n(IME) não envia. Padrão: `false`.",
       "required": false
     },
     {

@@ -1,0 +1,13 @@
+{
+  "id": "TourPlacement",
+  "name": "TourPlacement",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "O lado do alvo em que o cartão fica; `center` é o meio da tela, sem alvo.",
+  "definition": "type TourPlacement = \"top\" | \"bottom\" | \"start\" | \"end\";",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "TourStep"
+  ]
+}

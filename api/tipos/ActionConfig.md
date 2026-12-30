@@ -15,7 +15,20 @@ import type { ActionConfig } from "@geminexus/reactify";
 ```ts
 type ActionConfig = ActionBase &
   (
-    | { onSelect: () => void; href?: undefined; dialog?: undefined }
+    | {
+        /**
+         * O que a ação faz. Devolvendo uma promessa, a ação fica em andamento
+         * (desabilitada, com o indicador) até ela terminar, sem `useState` no
+         * app; se rejeitar, o kit avisa o erro num toast (`errorMessage`).
+         *
+         * @example
+         * { id: "export", label: "Exportar", onSelect: () => api.export() }
+         */
+        // União de funções, não de retornos: `() => lista.push(x)` segue valendo.
+        onSelect: (() => void) | (() => Promise<unknown>);
+        href?: undefined;
+        dialog?: undefined;
+      }
     | {
         /** Destino da navegação. */
         href: string;
@@ -62,9 +75,10 @@ Tipos do kit citados: [ActionBase](https://geminexus.github.io/Reactify/api/tipo
 - [ListItemActions](https://geminexus.github.io/Reactify/api/ListItemActions.md): `actions`
 - [Page](https://geminexus.github.io/Reactify/api/Page.md): `actions`, `primaryAction`
 - [PageHeader](https://geminexus.github.io/Reactify/api/PageHeader.md): `actions`, `primaryAction`
+- [UserMenu](https://geminexus.github.io/Reactify/api/UserMenu.md): `actions`
 
 ## Citado pelos tipos
 
-[ActionBarProps](https://geminexus.github.io/Reactify/api/tipos/ActionBarProps.md), [ActionItemPropsFn](https://geminexus.github.io/Reactify/api/tipos/ActionItemPropsFn.md), [ActionMenuProps](https://geminexus.github.io/Reactify/api/tipos/ActionMenuProps.md), [ColumnConfig](https://geminexus.github.io/Reactify/api/tipos/ColumnConfig.md), [CommandItemConfig](https://geminexus.github.io/Reactify/api/tipos/CommandItemConfig.md), [DataTableSelection](https://geminexus.github.io/Reactify/api/tipos/DataTableSelection.md), [IdlessAction](https://geminexus.github.io/Reactify/api/tipos/IdlessAction.md), [ListItemContent](https://geminexus.github.io/Reactify/api/tipos/ListItemContent.md)
+[ActionBarProps](https://geminexus.github.io/Reactify/api/tipos/ActionBarProps.md), [ActionItemPropsFn](https://geminexus.github.io/Reactify/api/tipos/ActionItemPropsFn.md), [ActionMenuProps](https://geminexus.github.io/Reactify/api/tipos/ActionMenuProps.md), [ColumnConfig](https://geminexus.github.io/Reactify/api/tipos/ColumnConfig.md), [CommandItemConfig](https://geminexus.github.io/Reactify/api/tipos/CommandItemConfig.md), [DataTableSelection](https://geminexus.github.io/Reactify/api/tipos/DataTableSelection.md), [IdlessAction](https://geminexus.github.io/Reactify/api/tipos/IdlessAction.md), [ListItemContent](https://geminexus.github.io/Reactify/api/tipos/ListItemContent.md), [UserMenuSection](https://geminexus.github.io/Reactify/api/tipos/UserMenuSection.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/ActionConfig.json](https://geminexus.github.io/Reactify/api/types/ActionConfig.json).

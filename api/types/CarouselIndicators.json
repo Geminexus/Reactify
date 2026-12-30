@@ -1,0 +1,18 @@
+{
+  "id": "CarouselIndicators",
+  "name": "CarouselIndicators",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "O que diz em que slide a pessoa está: pontos, contador (\"2 / 5\") ou nada.",
+  "definition": "type CarouselIndicators = \"dots\" | \"counter\" | \"none\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Carousel",
+      "members": [
+        "indicators"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

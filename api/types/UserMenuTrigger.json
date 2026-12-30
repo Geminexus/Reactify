@@ -1,0 +1,18 @@
+{
+  "id": "UserMenuTrigger",
+  "name": "UserMenuTrigger",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "O gatilho do `UserMenu`: só o avatar, ou a pessoa inteira (avatar, nome e e-mail).",
+  "definition": "type UserMenuTrigger = \"avatar\" | \"person\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "UserMenu",
+      "members": [
+        "trigger"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

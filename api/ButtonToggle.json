@@ -1,6 +1,6 @@
 {
   "name": "ButtonToggle",
-  "description": "Grupo de botões de alternância: a exibição em lista ou grade, o período de\num relatório, a formatação do texto. Uma parada de Tab no grupo e as setas\nentre os itens; o marcado tem `aria-pressed`. Sem `multiple`, marcar um\ndesmarca o outro; com `mandatory`, o último marcado não desmarca.\n\nCada item é desenhado pelo `buttonStyle` do kit (o mesmo do `Button`): 44px\nde altura no celular. O item com `disabled` em texto mostra o motivo como o\n`Button`. `iconOnly` mostra só os ícones, com o `label` de cada item como\nnome e dica.\n\nQuando os itens não cabem na largura, o trilho de dentro rola na horizontal\ne esmaece a ponta que esconde itens (`data-scroll-start`, `data-scroll-end`,\nna raiz e no trilho), sem apagar a borda da moldura; o\nitem marcado entra à vista ao montar e a cada troca.\n\n`variant`, `color`, `rounded` e `density` aceitam padrão pelo `KitProvider`\ne pelo `KitDefaults` (chave `ButtonToggle`); `className` e `classNames`\nsomam às da instância. `density` e `iconOnly` aceitam valor por breakpoint\n(`buttonToggleResponsiveProps`).",
+  "description": "Grupo de botões de alternância: a exibição em lista ou grade, o período de\num relatório, a formatação do texto. Uma parada de Tab no grupo e as setas\nentre os itens; o marcado tem `aria-pressed`. Sem `multiple`, marcar um\ndesmarca o outro; com `mandatory`, o último marcado não desmarca.\n\nCada item é desenhado pelo `buttonStyle` do kit (o mesmo do `Button`): 44px\nde altura no celular. O item com `disabled` em texto mostra o motivo como o\n`Button`. `iconOnly` mostra só os ícones, com o `label` de cada item como\nnome e dica.\n\nQuando os itens não cabem na largura, o trilho de dentro rola na horizontal\ne esmaece a ponta que esconde itens (`data-scroll-start`, `data-scroll-end`,\nna raiz e no trilho), sem apagar a borda da moldura; o\nitem marcado entra à vista ao montar e a cada troca. No trilho (`tonal` e\n`solo`), sem `multiple`, a marca do item escolhido desliza até o novo\n(parte `indicator`); no movimento reduzido, troca de uma vez.\n\n`variant`, `color`, `rounded` e `density` aceitam padrão pelo `KitProvider`\ne pelo `KitDefaults` (chave `ButtonToggle`); `className` e `classNames`\nsomam às da instância. `density` e `iconOnly` aceitam valor por breakpoint\n(`buttonToggleResponsiveProps`).",
   "import": "@geminexus/reactify",
   "props": [
     {
@@ -125,7 +125,7 @@
     {
       "name": "classNames",
       "type": "ClassNames<ButtonTogglePart>",
-      "resolvedType": "{ track?: string | undefined; icon?: string | undefined; item?: string | undefined; pressed?: string | undefined; }",
+      "resolvedType": "{ track?: string | undefined; indicator?: string | undefined; icon?: string | undefined; item?: string | undefined; pressed?: string | undefined; count?: string | undefined; }",
       "description": "Classes por parte (`buttonToggleParts`): `item` (cada botão), `pressed`\n(só o item marcado) e `icon` (a casa do ícone).",
       "required": false
     },
@@ -155,7 +155,9 @@
     "track",
     "item",
     "pressed",
-    "icon"
+    "indicator",
+    "icon",
+    "count"
   ],
   "states": [
     {

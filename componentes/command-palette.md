@@ -163,7 +163,7 @@ export const commands: CommandGroupConfig[] = [
 
 #### Descrição, sinônimos e motivo
 
-Cada comando é uma `ActionConfig`. `description` é a segunda linha e entra na busca; `keywords` são sinônimos nunca mostrados ("apagar" acha Excluir). O `disabled` com texto mostra o motivo no lugar da descrição, e o `confirm` pergunta antes de rodar. O `destructive` pinta o comando no tom de erro e o leva para o fim do grupo (e dos Recentes). Com o `label` em nó, o `textValue` é o texto da busca e o nome do comando; o título do grupo também aceita nó. `itemProps` põe eventos e `data-*` em cada comando, `slotProps.listItem` ajusta o conteúdo dele, `slots.item` o troca (com `renderDefault`), e props nativas e `ref` vão ao quadro do diálogo. Busque "boleto" ou "apagar".
+Cada comando é uma `ActionConfig`. `description` é a segunda linha e entra na busca; `keywords` são sinônimos nunca mostrados ("apagar" acha Excluir). O `disabled` com texto mostra o motivo no lugar da descrição, e o `confirm` pergunta antes de rodar. O `onSelect` que devolve uma promessa deixa o comando em andamento até ela terminar e, se rejeitar, o kit avisa o erro (`successMessage` avisa o fim bom). O `destructive` pinta o comando no tom de erro e o leva para o fim do grupo (e dos Recentes). Com o `label` em nó, o `textValue` é o texto da busca e o nome do comando; o título do grupo também aceita nó. `itemProps` põe eventos e `data-*` em cada comando, `slotProps.listItem` ajusta o conteúdo dele, `slots.item` o troca (com `renderDefault`), e props nativas e `ref` vão ao quadro do diálogo. Busque "boleto" ou "apagar".
 
 ```tsx title="descricao-e-motivo.tsx"
 import { Button, CommandPalette, toast } from "@geminexus/reactify";

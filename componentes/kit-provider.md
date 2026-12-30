@@ -563,22 +563,20 @@ export const pedido: Pedido = {
 
 #### Link do router
 
-O `linkRenderer` desenha todo link do kit com o `<Link>` do router, sem recarregar a página. Espalhe as `props` no elemento e passe a função estável (`useCallback` ou fora do componente).
+O `linkRenderer` desenha todo link do kit com o `<Link>` do router, sem recarregar a página. Crie com `createLinkRenderer(Link)`, uma vez, fora do componente: destino interno vai pelo `Link`, e o externo (`https:`, `mailto:`) fica num `<a>` comum. No Next, `createLinkRenderer(Link, { router: "next" })`; no TanStack Router, `{ router: "tanstack" }`, que parte o destino em `to`, `search` e `hash`. Para outro router, `linkProps(href)` devolve as props do destino.
 
 ```tsx title="link-do-router.tsx"
-import { Breadcrumbs, Button, Chip, KitProvider, type LinkRenderer } from "@geminexus/reactify";
+import { Breadcrumbs, Button, Chip, KitProvider, createLinkRenderer } from "@geminexus/reactify";
 import { FileTextIcon, UserIcon } from "lucide-react";
-import { useCallback, useState, type ComponentProps } from "react";
+import { createContext, useCallback, useContext, useState, type ComponentProps } from "react";
 
 import { pedido } from "./pedido";
 
-// Faz o papel do `<Link>` do router do app: navega sem recarregar a página.
-function RouterLink({
-  to,
-  onNavigate,
-  onClick,
-  ...props
-}: ComponentProps<"a"> & { to: string; onNavigate: (to: string) => void }) {
+// Faz o papel do router do app: o `<Link>` dele navega sem recarregar a página.
+const NavigateContext = createContext<(to: string) => void>(() => {});
+
+function RouterLink({ to, onClick, ...props }: ComponentProps<"a"> & { to: string }) {
+  const navigate = useContext(NavigateContext);
   return (
     <a
       href={to}
@@ -588,53 +586,55 @@ function RouterLink({
         onClick?.(event);
         if (event.defaultPrevented) return;
         event.preventDefault();
-        onNavigate(to);
+        navigate(to);
       }}
     />
   );
 }
 
-function LinkDoRouter() {
+// Uma vez, fora do componente: a função é estável. Com o React Router é
+// `createLinkRenderer(Link)`; no Next e no TanStack Router, a opção `router`.
+const linkRenderer = createLinkRenderer(RouterLink);
+
+function useVisitas() {
   const [visitas, setVisitas] = useState<string[]>([]);
   const navegar = useCallback(
     (to: string) => setVisitas((atuais) => [to, ...atuais].slice(0, 3)),
     [],
   );
-  // Espalhe `props`: elas trazem a classe, o `aria-current` e o nome acessível.
-  const linkRenderer = useCallback<LinkRenderer>(
-    (href, children, props) => (
-      <RouterLink to={href} onNavigate={navegar} {...props}>
-        {children}
-      </RouterLink>
-    ),
-    [navegar],
-  );
+  return { visitas, navegar };
+}
+
+function LinkDoRouter() {
+  const { visitas, navegar } = useVisitas();
   return (
-    <KitProvider linkRenderer={linkRenderer}>
-      <div className="flex w-full flex-col gap-4">
-        <Breadcrumbs
-          items={[{ label: "Pedidos", href: "/pedidos" }, { label: `Pedido ${pedido.codigo}` }]}
-        />
-        <div className="flex flex-wrap items-center gap-3">
-          <Button href={`/faturas/${pedido.codigo}`} prependIcon={<FileTextIcon aria-hidden />}>
-            Abrir a fatura
-          </Button>
-          <Chip href="/clientes/88" variant="tonal" prependIcon={<UserIcon aria-hidden />}>
-            {pedido.cliente}
-          </Chip>
+    <NavigateContext value={navegar}>
+      <KitProvider linkRenderer={linkRenderer}>
+        <div className="flex w-full flex-col gap-4">
+          <Breadcrumbs
+            items={[{ label: "Pedidos", href: "/pedidos" }, { label: `Pedido ${pedido.codigo}` }]}
+          />
+          <div className="flex flex-wrap items-center gap-3">
+            <Button href={`/faturas/${pedido.codigo}`} prependIcon={<FileTextIcon aria-hidden />}>
+              Abrir a fatura
+            </Button>
+            <Chip href="/clientes/88" variant="tonal" prependIcon={<UserIcon aria-hidden />}>
+              {pedido.cliente}
+            </Chip>
+          </div>
+          <div aria-live="polite" className="text-meta text-muted-foreground">
+            {visitas.length === 0 ? (
+              "Clique num link: o router navega, sem recarregar."
+            ) : (
+              <>
+                Navegou para <code className="font-mono">{visitas[0]}</code>
+                {visitas.length > 1 && ` (antes: ${visitas.slice(1).join(", ")})`}
+              </>
+            )}
+          </div>
         </div>
-        <div aria-live="polite" className="text-meta text-muted-foreground">
-          {visitas.length === 0 ? (
-            "Clique num link: o router navega, sem recarregar."
-          ) : (
-            <>
-              Navegou para <code className="font-mono">{visitas[0]}</code>
-              {visitas.length > 1 && ` (antes: ${visitas.slice(1).join(", ")})`}
-            </>
-          )}
-        </div>
-      </div>
-    </KitProvider>
+      </KitProvider>
+    </NavigateContext>
   );
 }
 ```
@@ -890,7 +890,7 @@ function FaturaEmOutroIdioma() {
 - O provider não desenha nada nem recebe foco: só configura as peças de dentro.
 - O `locale` não põe `lang` na página: ponha no `<html>` o idioma do app e, num quadro aninhado em outro idioma, `lang` no contêiner dele (`<div lang="en-US">`), para o leitor de tela pronunciar certo.
 - Os textos que o leitor de tela ouve (fechar, carregando, paginação, o calendário) vêm de `messages` e seguem o `locale`.
-- No `linkRenderer`, espalhe as `props`: elas trazem o `aria-current` da página aberta e o `aria-label` do item só de ícone. Sem elas, o link perde o estado e o nome acessível.
+- O `createLinkRenderer` já repassa as `props` do kit ao link. Num `linkRenderer` escrito à mão, espalhe as `props`: elas trazem o `aria-current` da página aberta e o `aria-label` do item só de ícone. Sem elas, o link perde o estado e o nome acessível.
 
 ## Quando usar e quando não usar
 

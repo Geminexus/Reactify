@@ -30,6 +30,12 @@
       "members": [
         "trigger"
       ]
+    },
+    {
+      "path": "Lightbox",
+      "members": [
+        "trigger"
+      ]
     }
   ],
   "usedByTypes": [

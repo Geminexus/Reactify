@@ -8,7 +8,33 @@
   "types": [],
   "usedIn": [
     {
+      "path": "BarChart",
+      "members": [
+        "tickFormat",
+        "format"
+      ]
+    },
+    {
+      "path": "DonutChart",
+      "members": [
+        "format"
+      ]
+    },
+    {
+      "path": "LineChart",
+      "members": [
+        "tickFormat",
+        "format"
+      ]
+    },
+    {
       "path": "Metric",
+      "members": [
+        "format"
+      ]
+    },
+    {
+      "path": "Sparkline",
       "members": [
         "format"
       ]

@@ -1,0 +1,248 @@
+{
+  "name": "DonutChart",
+  "description": "Gráfico de rosca (ou de pizza) para o painel: a participação de cada parte\nnum total (vendas por categoria, pedidos por canal). O total fica no miolo\ne a legenda traz a porcentagem de cada fatia; dica no ponteiro e no teclado\n(setas percorrem as fatias) e a tabela de dados equivalente para o leitor\nde tela. Para comparar muitos itens ou valores próximos, prefira o\n`BarChart`.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "description": "O que o gráfico mostra (\"Vendas por categoria\"): o nome que o leitor de\ntela ouve, o da área do desenho e a legenda da tabela de dados.",
+      "required": true
+    },
+    {
+      "name": "items",
+      "type": "readonly T[]",
+      "description": "As fatias, na ordem em que aparecem (do topo, no sentido horário).",
+      "required": true
+    },
+    {
+      "name": "getItemId",
+      "type": "(item: T) => string",
+      "description": "A chave estável do item. Padrão: `item.id`, senão o rótulo.",
+      "required": false
+    },
+    {
+      "name": "getItemLabel",
+      "type": "(item: T) => string",
+      "description": "O nome da fatia na legenda, na dica e na tabela. Padrão: `item.label`.",
+      "required": false
+    },
+    {
+      "name": "getItemValue",
+      "type": "(item: T) => number | null",
+      "description": "O valor da fatia. Padrão: `item.value`. Zero, negativo ou ausente não desenha fatia.",
+      "required": false
+    },
+    {
+      "name": "getItemColor",
+      "type": "(item: T, index: number) => KitColor",
+      "description": "A cor da fatia. Padrão: `item.color`, senão a próxima da paleta do kit.",
+      "required": false
+    },
+    {
+      "name": "type",
+      "type": "\"donut\" | \"pie\"",
+      "default": "\"donut\"",
+      "description": "O desenho: rosca (com o total no miolo) ou pizza cheia. Padrão: `\"donut\"`.",
+      "required": false
+    },
+    {
+      "name": "size",
+      "type": "number",
+      "description": "O diâmetro do desenho, em px. Padrão: 180.",
+      "required": false
+    },
+    {
+      "name": "thickness",
+      "type": "number",
+      "description": "A espessura do anel da rosca, em px. Padrão: 15% do diâmetro.",
+      "required": false
+    },
+    {
+      "name": "centerValue",
+      "type": "ReactNode",
+      "description": "O número no miolo da rosca. Padrão: a soma dos valores, no `format`.\n`null` tira.",
+      "required": false
+    },
+    {
+      "name": "centerLabel",
+      "type": "ReactNode",
+      "description": "O texto sob o número do miolo. Padrão: \"Total\". `null` tira.",
+      "required": false
+    },
+    {
+      "name": "legend",
+      "type": "\"end\" | \"bottom\" | false",
+      "default": "\"end\"",
+      "description": "Onde fica a legenda: ao lado do desenho (`\"end\"`, que desce sozinha\nquando falta largura) ou embaixo. Padrão: `\"end\"`.",
+      "required": false
+    },
+    {
+      "name": "legendValues",
+      "type": "\"percent\" | \"value\" | false",
+      "default": "\"percent\"",
+      "description": "O que a legenda mostra ao lado de cada nome: a participação (`\"percent\"`),\no valor (`\"value\"`) ou nada (`false`). Padrão: `\"percent\"`.",
+      "required": false
+    },
+    {
+      "name": "valueLabel",
+      "type": "string",
+      "description": "O cabeçalho da coluna de valores na tabela de dados. Padrão: \"Valor\".",
+      "required": false
+    },
+    {
+      "name": "categoryLabel",
+      "type": "string",
+      "description": "O cabeçalho da coluna de categorias na tabela de dados. Padrão: \"Categoria\".",
+      "required": false
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "description": "Carregando: um esqueleto no lugar do desenho, numa região que anuncia.",
+      "required": false
+    },
+    {
+      "name": "empty",
+      "type": "ReactNode",
+      "description": "O que mostrar sem itens ou sem nenhum valor acima de zero. Padrão: o texto do kit.",
+      "required": false
+    },
+    {
+      "name": "showTable",
+      "type": "boolean",
+      "description": "Mostra a tabela de dados abaixo do desenho; sem ela, a tabela é só do leitor de tela.",
+      "required": false
+    },
+    {
+      "name": "itemHref",
+      "type": "(item: T) => string",
+      "description": "O destino da fatia: clicar (ou Enter) segue o link do `KitProvider`.",
+      "required": false
+    },
+    {
+      "name": "animate",
+      "type": "boolean",
+      "default": "true",
+      "description": "O desenho aparece com a entrada do kit (uma vez). Padrão: `true`.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes da raiz.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<DonutChartPart>",
+      "resolvedType": "{ empty?: string | undefined; center?: string | undefined; legend?: string | undefined; table?: string | undefined; tooltip?: string | undefined; slice?: string | undefined; plot?: string | undefined; legendItem?: string | undefined; centerValue?: string | undefined; centerLabel?: string | undefined; }",
+      "description": "Classes por parte (`donutChartParts`).",
+      "required": false
+    },
+    {
+      "name": "slots",
+      "type": "Slots<{ tooltip: ChartTooltipSlotVars<T>; legend: ChartLegendSlotVars; center: DonutChartCenterSlotVars; }>",
+      "description": "Conteúdo das partes: `tooltip` recebe `{ item, label, rows }`; `legend`,\n`{ entries }`; e `center`, `{ total, text }`. Todos recebem o padrão\n(`renderDefault`).",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    },
+    {
+      "name": "format",
+      "type": "NumberFormat",
+      "resolvedType": "\"integer\" | \"decimal\" | \"percent\" | \"currency\" | \"duration\" | \"compact\"",
+      "default": "\"integer\"",
+      "description": "O formato dos valores na dica, na tabela e no eixo: os mesmos do `Metric`\n(`integer`, `decimal`, `percent`, `currency`, `duration`, `compact`), no\n`locale` e na `currency` do `KitProvider`. Padrão: `\"integer\"`.",
+      "required": false
+    },
+    {
+      "name": "currency",
+      "type": "string",
+      "description": "A moeda dos valores (código ISO), quando difere da do `KitProvider`.",
+      "required": false
+    },
+    {
+      "name": "fractionDigits",
+      "type": "number",
+      "description": "Casas fixas em `decimal` e `percent` (de 0 a 20).",
+      "required": false
+    }
+  ],
+  "events": [
+    {
+      "name": "onItemClick",
+      "type": "(item: T) => void",
+      "description": "Chamado ao clicar numa fatia, ou com Enter nela pelo teclado."
+    }
+  ],
+  "slots": [
+    "tooltip",
+    "legend",
+    "center"
+  ],
+  "slotTypes": {
+    "tooltip": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<ChartTooltipSlotVars<T>>",
+    "legend": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<ChartLegendSlotVars>",
+    "center": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<DonutChartCenterSlotVars>"
+  },
+  "parts": [
+    "plot",
+    "slice",
+    "center",
+    "centerValue",
+    "centerLabel",
+    "legend",
+    "legendItem",
+    "tooltip",
+    "table",
+    "empty"
+  ],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-type",
+      "values": [
+        "donut",
+        "pie"
+      ],
+      "when": "O desenho em vigor (`type`)."
+    },
+    {
+      "part": "root",
+      "attr": "data-loading",
+      "when": "Carregando (`loading`)."
+    },
+    {
+      "part": "root",
+      "attr": "data-empty",
+      "when": "Sem itens ou sem nenhum valor acima de zero."
+    },
+    {
+      "part": "slice",
+      "attr": "data-active",
+      "when": "A fatia sob o ponteiro ou o foco."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "ChartLegendSlotVars",
+    "ChartTooltipSlotVars",
+    "ClassNames",
+    "DonutChartCenterSlotVars",
+    "DonutChartPart",
+    "HideValue",
+    "KitColor",
+    "NumberFormat",
+    "SlotRender",
+    "Slots"
+  ]
+}

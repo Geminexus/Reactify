@@ -1,0 +1,215 @@
+{
+  "name": "UserMenu",
+  "description": "O menu da conta: o avatar (ou a pessoa inteira) abre um menu com o\ncabeçalho da pessoa e as ações da conta. As ações são as de todo o kit\n(`ActionConfig`): link, confirmação, diálogo e andamento automático valem\naqui como no `ActionMenu`. Vai nas `actions` da `AppBar` ou no `footer` da\n`Drawer`.\n\n`trigger`, `size`, `color`, `className`, `classNames`, `slots` e\n`slotProps` aceitam padrão pelo `KitDefaults` (chave `UserMenu`).",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "name",
+      "type": "string",
+      "description": "Nome da pessoa: as iniciais do avatar, o cabeçalho do menu e o nome acessível do gatilho.",
+      "required": true
+    },
+    {
+      "name": "email",
+      "type": "string",
+      "description": "E-mail da conta: a linha de apoio do cabeçalho e do gatilho `person`.",
+      "required": false
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "description": "A linha de apoio no lugar do e-mail (o cargo, a organização atual).",
+      "required": false
+    },
+    {
+      "name": "src",
+      "type": "string",
+      "description": "URL da foto. Sem ela, as iniciais do `name`.",
+      "required": false
+    },
+    {
+      "name": "color",
+      "type": "KitColor",
+      "resolvedType": "KitCssColor | \"progress\" | \"success\" | \"destructive\" | \"primary\" | \"neutral\" | \"info\" | \"warning\" | \"danger\"",
+      "default": "\"neutral\"",
+      "description": "Tom do fundo das iniciais. Padrão: `\"neutral\"`.",
+      "required": false
+    },
+    {
+      "name": "actions",
+      "type": "ReadonlyArray<ActionConfig>",
+      "description": "As ações da conta, na forma de toda ação do kit (`ActionConfig`): `href`\nvira link, `confirm` pergunta, `dialog` abre o diálogo, `onSelect`\nassíncrono fica em andamento. As `destructive` (sair da conta) vão para\no fim, separadas.",
+      "required": true
+    },
+    {
+      "name": "sections",
+      "type": "ReadonlyArray<UserMenuSection>",
+      "description": "Grupos de ações antes das `actions`, cada um com título opcional: as\norganizações para trocar, os atalhos de ajuda.\n@example sections={[{ id: \"orgs\", label: \"Organizações\", actions: orgs.map(toAction) }]}",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "description": "Conteúdo próprio entre o cabeçalho e as ações: o plano da conta, o uso\ndo mês. Não é item de menu: as setas pulam por ele, então ação que a\npessoa precisa alcançar vai em `actions` ou `sections`.",
+      "required": false
+    },
+    {
+      "name": "trigger",
+      "type": "UserMenuTrigger",
+      "resolvedType": "\"avatar\" | \"person\"",
+      "default": "\"avatar\"",
+      "description": "A forma do gatilho. `avatar` (padrão): só o avatar, para o canto da\n`AppBar`. `person`: avatar, nome e linha de apoio na largura do\ncontêiner, para o rodapé da barra lateral.",
+      "required": false
+    },
+    {
+      "name": "collapsed",
+      "type": "boolean",
+      "default": "false",
+      "description": "Com `trigger=\"person\"`, recolhe o gatilho para só o avatar: o rail\nrecolhido da `Drawer` (`footer={({ collapsed }) => <UserMenu collapsed={collapsed} … />}`).",
+      "required": false
+    },
+    {
+      "name": "size",
+      "type": "\"sm\" | \"md\"",
+      "default": "\"md\"",
+      "description": "Lado do avatar do gatilho: `sm` 32px ou `md` 40px. O alvo de toque fica\nem 44px nos dois.",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "Nome acessível do gatilho. No avatar, o padrão é o `accountOf` das\nmensagens (\"Conta de Renata Souza\"). No `trigger=\"person\"`, o nome à\nvista já nomeia o botão, e o `label` passa por cima dele: inclua o nome\nda pessoa no texto.",
+      "required": false
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "description": "Menu aberto (controlado). Sem ele, o menu guarda o próprio estado.",
+      "required": false
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "default": "false",
+      "description": "Começa aberto (não controlado). Padrão: `false`.",
+      "required": false
+    },
+    {
+      "name": "itemProps",
+      "type": "ActionItemPropsFn",
+      "description": "Props do elemento de cada item (`ActionItemPropsFn`), como no `ActionMenu`.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes do gatilho.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<UserMenuPart>",
+      "resolvedType": "{ content?: string | undefined; popup?: string | undefined; header?: string | undefined; separator?: string | undefined; icon?: string | undefined; item?: string | undefined; reason?: string | undefined; sectionLabel?: string | undefined; }",
+      "description": "Classes por parte (`userMenuParts`); somam às do kit e às dos padrões.",
+      "required": false
+    },
+    {
+      "name": "slots",
+      "type": "Slots<{ header: UserMenuHeaderVars; }>",
+      "resolvedType": "{ header?: Slot<UserMenuHeaderVars>; }",
+      "description": "Conteúdo das partes. `header` em função recebe `{ name, description }` e\no padrão (`renderDefault`); `null` tira o cabeçalho.",
+      "required": false
+    },
+    {
+      "name": "slotProps",
+      "type": "SlotProps<UserMenuSlotProps>",
+      "description": "Props das subpeças (`UserMenuSlotProps`): `popup`, `avatar` e `header`.",
+      "required": false
+    },
+    {
+      "name": "ref",
+      "type": "Ref<HTMLButtonElement>",
+      "description": "Allows getting a ref to the component instance.\nOnce the component unmounts, React will set `ref.current` to `null`\n(or call the ref with `null` if you passed a callback ref).",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "description": "Pedido de abrir ou fechar (o gatilho, um item escolhido, Esc, clique fora)."
+    }
+  ],
+  "slots": [
+    "header"
+  ],
+  "slotTypes": {
+    "header": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<UserMenuHeaderVars>"
+  },
+  "parts": [
+    "popup",
+    "header",
+    "content",
+    "sectionLabel",
+    "item",
+    "icon",
+    "reason",
+    "separator"
+  ],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-trigger",
+      "values": [
+        "avatar",
+        "person"
+      ],
+      "when": "A forma do gatilho em vigor (`trigger`; `avatar` também com `collapsed`)."
+    },
+    {
+      "part": "root",
+      "attr": "data-popup-open",
+      "when": "O menu está aberto (vem do Base UI)."
+    },
+    {
+      "part": "item",
+      "attr": "data-variant",
+      "values": [
+        "default",
+        "destructive"
+      ],
+      "when": "`destructive`: a ação apaga ou interrompe (sair da conta); `default`: as demais."
+    },
+    {
+      "part": "item",
+      "attr": "data-disabled",
+      "when": "A ação não roda: `disabled` (com ou sem motivo) ou `loading`."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "ActionConfig",
+    "ActionItemPropsFn",
+    "ClassNames",
+    "HideValue",
+    "KitColor",
+    "SlotProps",
+    "SlotRender",
+    "Slots",
+    "UserMenuHeaderVars",
+    "UserMenuPart",
+    "UserMenuSection",
+    "UserMenuSlotProps",
+    "UserMenuTrigger"
+  ]
+}

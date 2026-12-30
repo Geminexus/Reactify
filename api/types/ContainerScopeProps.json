@@ -1,0 +1,13 @@
+{
+  "id": "ContainerScopeProps",
+  "name": "ContainerScopeProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As props das peças que são contêiner de breakpoint (os painéis do\n`SplitLayout` e `Drawer`): o conteúdo delas segue a largura da peça, não a\nda tela. O `Card` e o `Dialog` aceitam os mesmos dois valores, mas são\ncontêiner só por opt-in (padrão da tela ou do escopo de fora).",
+  "definition": "interface ContainerScopeProps {\n  /**\n   * De onde vêm os breakpoints do conteúdo (`hide`, valores por breakpoint).\n   * `\"container\"` (o padrão aqui) é a largura desta peça: o elemento ganha\n   * `@container`, e as variantes `@kit-md:` do conteúdo a consultam;\n   * `\"screen\"` faz o conteúdo seguir a tela, como fora dela. O `mobile` segue\n   * sempre a tela. O `hide` da própria peça segue o escopo de fora.\n   */\n  breakpointsOf?: \"screen\" | \"container\";\n}",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "DrawerProps"
+  ]
+}

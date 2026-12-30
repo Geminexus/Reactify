@@ -1,0 +1,35 @@
+{
+  "id": "ChartTooltipSlotVars",
+  "name": "ChartTooltipSlotVars",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O que o slot `tooltip` recebe.",
+  "definition": "interface ChartTooltipSlotVars<T> {\n  /** O item (a categoria ou a fatia) sob o ponteiro ou o foco. */\n  item: T;\n  /** O rótulo da categoria. */\n  label: string;\n  /** As séries visíveis no item, com o valor formatado. */\n  rows: readonly TooltipRow[];\n}",
+  "types": [
+    "TooltipRow"
+  ],
+  "usedIn": [
+    {
+      "path": "BarChart",
+      "members": [
+        "slots",
+        "slots.tooltip"
+      ]
+    },
+    {
+      "path": "DonutChart",
+      "members": [
+        "slots",
+        "slots.tooltip"
+      ]
+    },
+    {
+      "path": "LineChart",
+      "members": [
+        "slots",
+        "slots.tooltip"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

@@ -1,0 +1,6 @@
+var e={id:`SaveBarSlotVars`,name:`SaveBarSlotVars`,kind:`interface`,import:`@geminexus/reactify`,description:`O que cada slot da SaveBar recebe.`,definition:`interface SaveBarSlotVars {
+  /** Gravando. */
+  saving: boolean;
+  /** Sem alteração pendente (a confirmação depois de salvar, ou o repouso do \`persistent\`). */
+  saved: boolean;
+}`,types:[],usedIn:[{path:`SaveBar`,members:[`slots`,`slots.indicator`,`slots.text`,`slots.discard`,`slots.save`]}],usedByTypes:[`SaveBarProps`],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`SaveBarSlotVars`,light:`#702C00`,dark:`#FFA657`},{text:` {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** Gravando. */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`saving`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:"/** Sem alteração pendente (a confirmação depois de salvar, ou o repouso do `persistent`). */",light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`saved`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

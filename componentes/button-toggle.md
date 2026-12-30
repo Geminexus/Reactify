@@ -59,7 +59,9 @@ Sem slots: o conteúdo entra por children e pelas props.
   - `data-pressed`: Item escolhido.
   - `data-disabled`: Item bloqueado (`disabled` do item ou do grupo).
 - `classNames.pressed`
+- `classNames.indicator`
 - `classNames.icon`
+- `classNames.count`
 
 Tipos do kit citados: [ButtonToggleItem](https://geminexus.github.io/Reactify/api/tipos/ButtonToggleItem.md), [ButtonToggleItemState](https://geminexus.github.io/Reactify/api/tipos/ButtonToggleItemState.md), [ButtonTogglePart](https://geminexus.github.io/Reactify/api/tipos/ButtonTogglePart.md), [ButtonToggleSlotProps](https://geminexus.github.io/Reactify/api/tipos/ButtonToggleSlotProps.md), [ButtonToggleVariant](https://geminexus.github.io/Reactify/api/tipos/ButtonToggleVariant.md), [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [ItemDomProps](https://geminexus.github.io/Reactify/api/tipos/ItemDomProps.md), [KitColor](https://geminexus.github.io/Reactify/api/tipos/KitColor.md), [KitDensity](https://geminexus.github.io/Reactify/api/tipos/KitDensity.md), [KitRounded](https://geminexus.github.io/Reactify/api/tipos/KitRounded.md), [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md), [SlotProps](https://geminexus.github.io/Reactify/api/tipos/SlotProps.md).
 
@@ -69,7 +71,9 @@ Tipos do kit citados: [ButtonToggleItem](https://geminexus.github.io/Reactify/ap
 - `classNames.track`: Trilho que rola
 - `classNames.item`: Item
 - `classNames.pressed`
+- `classNames.indicator`: Marca deslizante
 - `classNames.icon`: Ícone do item
+- `classNames.count`
 
 ## Guia
 
@@ -77,7 +81,7 @@ Tipos do kit citados: [ButtonToggleItem](https://geminexus.github.io/Reactify/ap
 
 #### Variante
 
-O padrão, `"outlined"`, junta os itens num fio só; `tonal` põe o marcado em relevo sobre um trilho, para a barra de filtros; `text` deixa só os botões.
+O padrão, `"outlined"`, junta os itens num fio só; `tonal` põe o marcado em relevo sobre um trilho, para a barra de filtros, e a marca desliza até o item escolhido (no movimento reduzido, troca de uma vez; `classNames.indicator` a estiliza); `text` deixa só os botões.
 
 ```tsx title="variantes.tsx"
 import { ButtonToggle } from "@geminexus/reactify";
@@ -128,7 +132,7 @@ export const faturamento: Record<string, { total: number; pedidos: number }> = {
 
 #### Um, vários ou sempre um
 
-Sem `multiple`, marcar um desmarca o outro; com ele, cada item liga e desliga sozinho. `mandatory` não deixa desmarcar o último: o alinhamento sempre tem um valor.
+Sem `multiple`, marcar um desmarca o outro; com ele, cada item liga e desliga sozinho. `mandatory` não deixa desmarcar o último: o alinhamento sempre tem um valor. Para a escolha de um só, o helper `useSingleValue(valor, setValor)` devolve o `value` e o `onValueChange` prontos para espalhar na peça: o app guarda um valor simples, sem lista nem `valor[0]`.
 
 ```tsx title="formatacao.tsx"
 import { ButtonToggle, type ButtonToggleItem } from "@geminexus/reactify";
@@ -341,7 +345,7 @@ export const faturamento: Record<string, { total: number; pedidos: number }> = {
 Com `mandatory` e `iconOnly`, troca entre lista e cartões; cada item tem a dica com o rótulo. A `List` troca o `layout`; em cartões, `columns` dá duas colunas a partir de 640px de lista (`sm`).
 
 ```tsx title="alternar-visualizacao.tsx"
-import { ButtonToggle, List, Stack } from "@geminexus/reactify";
+import { ButtonToggle, List, Stack, useSingleValue } from "@geminexus/reactify";
 import { LayoutGridIcon, ListIcon, TruckIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -353,8 +357,10 @@ const visualizacoes = [
 ];
 
 function EntregasDoDia() {
-  const [visualizacao, setVisualizacao] = useState(["lista"]);
-  const emCartoes = visualizacao[0] === "cartoes";
+  // Um valor só no estado; o `useSingleValue` faz a ponte com a lista do grupo.
+  const [visualizacao, setVisualizacao] = useState("lista");
+  const selecao = useSingleValue(visualizacao, (valor) => setVisualizacao(valor ?? "lista"));
+  const emCartoes = visualizacao === "cartoes";
   return (
     <Stack gap="sm" className="w-full">
       <Stack direction="horizontal" justify="between" align="center" wrap={false}>
@@ -362,8 +368,7 @@ function EntregasDoDia() {
         <ButtonToggle
           label="Visualização das entregas"
           items={visualizacoes}
-          value={visualizacao}
-          onValueChange={setVisualizacao}
+          {...selecao}
           mandatory
           iconOnly
         />

@@ -4,7 +4,7 @@
   "kind": "type",
   "internal": true,
   "description": "",
-  "definition": "type ItemFieldConfig<C> = C extends unknown\n  ? Omit<C, \"show\" | \"disabled\"> & { disabled?: boolean }\n  : never;",
+  "definition": "type ItemFieldConfig<C> = C extends unknown\n  ? Omit<C, \"show\" | \"disabled\" | \"required\"> & { disabled?: boolean; required?: boolean | string }\n  : never;",
   "types": [],
   "usedIn": [],
   "usedByTypes": [

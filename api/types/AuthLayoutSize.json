@@ -1,0 +1,18 @@
+{
+  "id": "AuthLayoutSize",
+  "name": "AuthLayoutSize",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "A largura da coluna do formulário.",
+  "definition": "type AuthLayoutSize = \"sm\" | \"md\" | \"lg\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "AuthLayout",
+      "members": [
+        "size"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

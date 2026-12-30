@@ -1,0 +1,21 @@
+{
+  "id": "NavListProps",
+  "name": "NavListProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "interface NavListProps\n  extends Omit<ComponentPropsWithRef<\"nav\">, \"children\">, KitCommonProps {\n  /** As seções e os itens (`NavConfig`). */\n  nav: NavConfig;\n  /**\n   * `id` do item da página aberta; o grupo que o contém fica marcado. Sem\n   * ele, vale o item cujo `href` casa o `currentPath` do `KitProvider`.\n   */\n  activeId?: string;\n  /**\n   * Como o grupo abre os filhos: menu ao lado (`flyout`) ou painel embaixo\n   * (`accordion`, o padrão). Sem a prop, vale o da chave `NavList` dos padrões.\n   */\n  submenu?: \"flyout\" | \"accordion\";\n  /**\n   * Rail recolhido: só os ícones. O rótulo vira o nome acessível do link (e\n   * dica no hover e no foco), com a contagem do `badge` (ou, sem ela, do\n   * `count`) quando passa de zero (`navItemWithCount`, `navItemTotal`), e o grupo abre sempre como flyout, com o rótulo\n   * dele no topo.\n   */\n  collapsed?: boolean;\n  /** Nome acessível do `<nav>`. Sem ele, o `mainNavigation` das mensagens. */\n  label?: string;\n  /** Classes extras da raiz (o `<nav>`); somam às do kit e às da parte `nav`. */\n  className?: string;\n  /**\n   * Classes por parte (`navListParts`); somam às do kit. Cada parte aceita\n   * texto ou função do estado (`NavListClassState`):\n   * `{ item: ({ active }) => (active ? \"text-primary\" : undefined) }`.\n   */\n  classNames?: ClassNames<NavListPart, NavListClassState>;\n  /**\n   * Props do elemento interativo de cada item (o link, o botão do grupo ou da\n   * ação, o item do flyout): pré-carregar a rota no hover, marcar para teste.\n   * Recebe o item e o estado (`active`, `disabled`, `level`). Ver `NavItemPropsFn`.\n   *\n   * @example\n   * itemProps={(item) => ({ onPointerEnter: () => preload(item.id) })}\n   */\n  itemProps?: NavItemPropsFn;\n  /**\n   * Troca o `icon` pelo `activeIcon` no item ativo (ver `NavItemIcons`).\n   * `false` mantém o ícone normal. Padrão: `true`; sem a prop, vale o da\n   * chave `NavList` dos padrões.\n   *\n   * @example\n   * <NavList nav={nav} activeIcon={false} />\n   */\n  activeIcon?: boolean;\n  /**\n   * Raio dos itens (o fundo do ativo e do hover). Sem a prop, vale o da chave\n   * `NavList` dos padrões e, depois, `sm`. O flyout em portal segue o padrão.\n   *\n   * @example\n   * <NavList nav={nav} itemRounded=\"full\" />\n   */\n  itemRounded?: KitRounded;\n}",
+  "types": [
+    "ClassNames",
+    "KitCommonProps",
+    "KitRounded",
+    "NavConfig",
+    "NavItemPropsFn",
+    "NavListClassState",
+    "NavListPart"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "DrawerProps"
+  ]
+}

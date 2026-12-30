@@ -31,6 +31,7 @@ Tipos do kit citados: [KitBreakpointName](https://geminexus.github.io/Reactify/a
 
 ## Usado em
 
+- [Accordion](https://geminexus.github.io/Reactify/api/Accordion.md): `density`
 - [Alert](https://geminexus.github.io/Reactify/api/Alert.md): `density`
 - [AutocompleteField](https://geminexus.github.io/Reactify/api/AutocompleteField.md): `density`, `width`, `labelPlacement`
 - [Avatar](https://geminexus.github.io/Reactify/api/Avatar.md): `size`
@@ -38,10 +39,13 @@ Tipos do kit citados: [KitBreakpointName](https://geminexus.github.io/Reactify/a
 - [Button](https://geminexus.github.io/Reactify/api/Button.md): `block`
 - [ButtonToggle](https://geminexus.github.io/Reactify/api/ButtonToggle.md): `iconOnly`, `block`, `density`
 - [Card](https://geminexus.github.io/Reactify/api/Card.md): `density`, `layout`
+- [Carousel](https://geminexus.github.io/Reactify/api/Carousel.md): `slidesPerView`, `gap`, `arrows`
 - [CheckboxField](https://geminexus.github.io/Reactify/api/CheckboxField.md): `width`, `labelPlacement`
 - [Chip](https://geminexus.github.io/Reactify/api/Chip.md): `density`, `size`
 - [ChipGroup](https://geminexus.github.io/Reactify/api/ChipGroup.md): `density`, `size`, `wrap`
 - [Col](https://geminexus.github.io/Reactify/api/Col.md): `cols`, `offset`, `order`, `alignSelf`
+- [ColorField](https://geminexus.github.io/Reactify/api/ColorField.md): `density`, `labelPlacement`, `width`
+- [CopyButton](https://geminexus.github.io/Reactify/api/CopyButton.md): `block`
 - [CurrencyField](https://geminexus.github.io/Reactify/api/CurrencyField.md): `density`, `labelPlacement`, `width`
 - [DataTable](https://geminexus.github.io/Reactify/api/DataTable.md): `density`
 - [DateField](https://geminexus.github.io/Reactify/api/DateField.md): `density`, `labelPlacement`, `width`
@@ -71,12 +75,14 @@ Tipos do kit citados: [KitBreakpointName](https://geminexus.github.io/Reactify/a
 - [SwitchField](https://geminexus.github.io/Reactify/api/SwitchField.md): `labelPlacement`, `width`
 - [TableFilters](https://geminexus.github.io/Reactify/api/TableFilters.md): `density`, `fieldColumns`
 - [Tabs](https://geminexus.github.io/Reactify/api/Tabs.md): `direction`
+- [TagsField](https://geminexus.github.io/Reactify/api/TagsField.md): `density`, `labelPlacement`, `width`
 - [TextareaField](https://geminexus.github.io/Reactify/api/TextareaField.md): `density`, `labelPlacement`, `width`
 - [TextField](https://geminexus.github.io/Reactify/api/TextField.md): `density`, `labelPlacement`, `width`
+- [TimeField](https://geminexus.github.io/Reactify/api/TimeField.md): `density`, `labelPlacement`, `width`
 - [Toaster](https://geminexus.github.io/Reactify/api/Toaster.md): `position`
 
 ## Citado pelos tipos
 
-[AlertProps](https://geminexus.github.io/Reactify/api/tipos/AlertProps.md), [ButtonOwnProps](https://geminexus.github.io/Reactify/api/tipos/ButtonOwnProps.md), [CardProps](https://geminexus.github.io/Reactify/api/tipos/CardProps.md), [ChipBaseProps](https://geminexus.github.io/Reactify/api/tipos/ChipBaseProps.md), [ChipGroupSlotProps](https://geminexus.github.io/Reactify/api/tipos/ChipGroupSlotProps.md), [ContentEntry](https://geminexus.github.io/Reactify/api/tipos/ContentEntry.md), [DialogProps](https://geminexus.github.io/Reactify/api/tipos/DialogProps.md), [FieldBase](https://geminexus.github.io/Reactify/api/tipos/FieldBase.md), [FieldBoxStyle](https://geminexus.github.io/Reactify/api/tipos/FieldBoxStyle.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [IconButtonProps](https://geminexus.github.io/Reactify/api/tipos/IconButtonProps.md), [KitVisualConfig](https://geminexus.github.io/Reactify/api/tipos/KitVisualConfig.md), [ListItemProps](https://geminexus.github.io/Reactify/api/tipos/ListItemProps.md), [PaginationProps](https://geminexus.github.io/Reactify/api/tipos/PaginationProps.md), [SkeletonProps](https://geminexus.github.io/Reactify/api/tipos/SkeletonProps.md), [StepperProps](https://geminexus.github.io/Reactify/api/tipos/StepperProps.md), [TableFiltersProps](https://geminexus.github.io/Reactify/api/tipos/TableFiltersProps.md), [TabsOwnProps](https://geminexus.github.io/Reactify/api/tipos/TabsOwnProps.md), [TextButtonProps](https://geminexus.github.io/Reactify/api/tipos/TextButtonProps.md), [ToasterProps](https://geminexus.github.io/Reactify/api/tipos/ToasterProps.md)
+[AlertProps](https://geminexus.github.io/Reactify/api/tipos/AlertProps.md), [AvatarProps](https://geminexus.github.io/Reactify/api/tipos/AvatarProps.md), [ButtonOwnProps](https://geminexus.github.io/Reactify/api/tipos/ButtonOwnProps.md), [CardProps](https://geminexus.github.io/Reactify/api/tipos/CardProps.md), [ChipBaseProps](https://geminexus.github.io/Reactify/api/tipos/ChipBaseProps.md), [ChipGroupSlotProps](https://geminexus.github.io/Reactify/api/tipos/ChipGroupSlotProps.md), [ContentEntry](https://geminexus.github.io/Reactify/api/tipos/ContentEntry.md), [DialogProps](https://geminexus.github.io/Reactify/api/tipos/DialogProps.md), [DrawerProps](https://geminexus.github.io/Reactify/api/tipos/DrawerProps.md), [FieldBase](https://geminexus.github.io/Reactify/api/tipos/FieldBase.md), [FieldBoxStyle](https://geminexus.github.io/Reactify/api/tipos/FieldBoxStyle.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [IconButtonProps](https://geminexus.github.io/Reactify/api/tipos/IconButtonProps.md), [KitVisualConfig](https://geminexus.github.io/Reactify/api/tipos/KitVisualConfig.md), [ListItemProps](https://geminexus.github.io/Reactify/api/tipos/ListItemProps.md), [PaginationProps](https://geminexus.github.io/Reactify/api/tipos/PaginationProps.md), [SkeletonProps](https://geminexus.github.io/Reactify/api/tipos/SkeletonProps.md), [StepperProps](https://geminexus.github.io/Reactify/api/tipos/StepperProps.md), [TableFiltersProps](https://geminexus.github.io/Reactify/api/tipos/TableFiltersProps.md), [TabsOwnProps](https://geminexus.github.io/Reactify/api/tipos/TabsOwnProps.md), [TextButtonProps](https://geminexus.github.io/Reactify/api/tipos/TextButtonProps.md), [ToasterProps](https://geminexus.github.io/Reactify/api/tipos/ToasterProps.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/Responsive.json](https://geminexus.github.io/Reactify/api/types/Responsive.json).

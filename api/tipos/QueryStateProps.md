@@ -25,6 +25,31 @@ interface QueryStateProps<T>
   /** O que o vazio mostra. Padrão: o `emptyTitle` das mensagens. */
   empty?: EmptyConfig | undefined;
   /**
+   * Há busca ou filtro em vigor: o vazio passa a dizer que nada foi encontrado
+   * (o `emptyFiltered`), e não que a coleção está vazia (o `empty`). Padrão:
+   * `false`.
+   */
+  filtered?: boolean;
+  /**
+   * O que o vazio mostra com `filtered`. Padrão: o `filteredEmptyTitle` e o
+   * `filteredEmptyDescription` das mensagens.
+   */
+  emptyFiltered?: EmptyConfig | undefined;
+  /**
+   * Limpa a busca e os filtros do app. Com ela, o vazio de `filtered` oferece
+   * "Limpar filtros" (no lugar da ação do `emptyFiltered`, como na
+   * `DataTable`).
+   */
+  onClearFilters?: () => void;
+  /**
+   * Como a nova busca aparece com o dado em tela (`isFetching`): `mark`, a
+   * marca "Atualizando" no canto; `fade`, o conteúdo esmaece até a resposta
+   * chegar, sem marca (filtro e busca que trocam a lista inteira); `none`,
+   * nada (o app mostra por conta própria). O anúncio ao leitor de tela sai
+   * nos três. Padrão: `"mark"`.
+   */
+  refreshing?: "mark" | "fade" | "none";
+  /**
    * O que o erro mostra, por cima do padrão do tipo da falha (título, dica,
    * ícone e ação por `ErrorKind`). Objeto vale para todo erro; função decide
    * por tipo e devolve `undefined` para ficar no padrão:

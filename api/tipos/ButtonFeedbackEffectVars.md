@@ -27,7 +27,9 @@ interface ButtonFeedbackEffectVars {
 ## Usado em
 
 - [Button](https://geminexus.github.io/Reactify/api/Button.md): `slots.feedbackEffect`
+- [CopyButton](https://geminexus.github.io/Reactify/api/CopyButton.md): `slots.feedbackEffect`
 - [AlertDialogAction (primitivo)](https://geminexus.github.io/Reactify/primitivos/sobreposicao.md): `slots.feedbackEffect`
+- [ThemeToggle](https://geminexus.github.io/Reactify/api/ThemeToggle.md): `slots.feedbackEffect`
 
 ## Citado pelos tipos
 

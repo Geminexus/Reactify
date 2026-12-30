@@ -28,6 +28,13 @@
       ]
     },
     {
+      "path": "BarChart",
+      "members": [
+        "slots.tooltip",
+        "slots.legend"
+      ]
+    },
+    {
       "path": "Breadcrumbs",
       "members": [
         "slots.level",
@@ -48,6 +55,13 @@
         "slots.title",
         "slots.body",
         "slots.actions"
+      ]
+    },
+    {
+      "path": "Carousel",
+      "members": [
+        "slots.arrow",
+        "slots.indicators"
       ]
     },
     {
@@ -76,6 +90,12 @@
       ]
     },
     {
+      "path": "CopyButton",
+      "members": [
+        "slots.feedbackEffect"
+      ]
+    },
+    {
       "path": "DataTable",
       "members": [
         "slots.summary",
@@ -95,6 +115,30 @@
       "path": "Dialog",
       "members": [
         "slots.header"
+      ]
+    },
+    {
+      "path": "DonutChart",
+      "members": [
+        "slots.tooltip",
+        "slots.legend",
+        "slots.center"
+      ]
+    },
+    {
+      "path": "ErrorPage",
+      "members": [
+        "slots.media",
+        "slots.code",
+        "slots.icon",
+        "slots.actions"
+      ]
+    },
+    {
+      "path": "LineChart",
+      "members": [
+        "slots.tooltip",
+        "slots.legend"
       ]
     },
     {
@@ -227,6 +271,31 @@
       "members": [
         "slots.tab",
         "slots.end"
+      ]
+    },
+    {
+      "path": "ThemeToggle",
+      "members": [
+        "slots.feedbackEffect"
+      ]
+    },
+    {
+      "path": "Tour",
+      "members": [
+        "slots.card"
+      ]
+    },
+    {
+      "path": "TreeView",
+      "members": [
+        "slots.toggle",
+        "slots.empty"
+      ]
+    },
+    {
+      "path": "UserMenu",
+      "members": [
+        "slots.header"
       ]
     }
   ],

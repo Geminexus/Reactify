@@ -7,7 +7,7 @@ import type { ChipGroupPart } from "@geminexus/reactify";
 ## Definição
 
 ```ts
-type ChipGroupPart = "chip";
+type ChipGroupPart = "chip" | "count";
 ```
 
 ## Usado em

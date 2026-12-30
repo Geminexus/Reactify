@@ -14,6 +14,6 @@ Tipos do kit citados: [ActionConfig](https://geminexus.github.io/Reactify/api/ti
 
 ## Citado pelos tipos
 
-[EmptyAction](https://geminexus.github.io/Reactify/api/tipos/EmptyAction.md)
+[CallToActionAction](https://geminexus.github.io/Reactify/api/tipos/CallToActionAction.md), [EmptyAction](https://geminexus.github.io/Reactify/api/tipos/EmptyAction.md), [ErrorPageAction](https://geminexus.github.io/Reactify/api/tipos/ErrorPageAction.md), [TourStep](https://geminexus.github.io/Reactify/api/tipos/TourStep.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/IdlessAction.json](https://geminexus.github.io/Reactify/api/types/IdlessAction.json).

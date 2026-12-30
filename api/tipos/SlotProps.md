@@ -24,12 +24,15 @@ type SlotProps<M> = { [K in keyof M]?: Partial<M[K]> | undefined; };
 - [Button](https://geminexus.github.io/Reactify/api/Button.md): `slotProps`
 - [ButtonToggle](https://geminexus.github.io/Reactify/api/ButtonToggle.md): `slotProps`
 - [Card](https://geminexus.github.io/Reactify/api/Card.md): `slotProps`
+- [Carousel](https://geminexus.github.io/Reactify/api/Carousel.md): `slotProps`
 - [CheckboxField](https://geminexus.github.io/Reactify/api/CheckboxField.md): `slotProps`
 - [Chip](https://geminexus.github.io/Reactify/api/Chip.md): `slotProps`
 - [ChipGroup](https://geminexus.github.io/Reactify/api/ChipGroup.md): `slotProps`
 - [CodeBlock](https://geminexus.github.io/Reactify/api/CodeBlock.md): `slotProps`
+- [ColorField](https://geminexus.github.io/Reactify/api/ColorField.md): `slotProps`
 - [CommandPalette](https://geminexus.github.io/Reactify/api/CommandPalette.md): `slotProps`
 - [Confirmation](https://geminexus.github.io/Reactify/api/Confirmation.md): `slotProps`
+- [CopyButton](https://geminexus.github.io/Reactify/api/CopyButton.md): `slotProps`
 - [CurrencyField](https://geminexus.github.io/Reactify/api/CurrencyField.md): `slotProps`
 - [DataTable](https://geminexus.github.io/Reactify/api/DataTable.md): `slotProps`
 - [DateField](https://geminexus.github.io/Reactify/api/DateField.md): `slotProps`
@@ -46,6 +49,7 @@ type SlotProps<M> = { [K in keyof M]?: Partial<M[K]> | undefined; };
 - [OtpField](https://geminexus.github.io/Reactify/api/OtpField.md): `slotProps`
 - [Page](https://geminexus.github.io/Reactify/api/Page.md): `slotProps`
 - [PageHeader](https://geminexus.github.io/Reactify/api/PageHeader.md): `slotProps`
+- [Person](https://geminexus.github.io/Reactify/api/Person.md): `slotProps`
 - [AlertDialogAction (primitivo)](https://geminexus.github.io/Reactify/primitivos/sobreposicao.md): `slotProps`
 - [RadioField](https://geminexus.github.io/Reactify/api/RadioField.md): `slotProps`
 - [ScrollRow](https://geminexus.github.io/Reactify/api/ScrollRow.md): `slotProps`
@@ -57,12 +61,16 @@ type SlotProps<M> = { [K in keyof M]?: Partial<M[K]> | undefined; };
 - [SwitchField](https://geminexus.github.io/Reactify/api/SwitchField.md): `slotProps`
 - [TableFilters](https://geminexus.github.io/Reactify/api/TableFilters.md): `slotProps`
 - [Tabs](https://geminexus.github.io/Reactify/api/Tabs.md): `slotProps`
+- [TagsField](https://geminexus.github.io/Reactify/api/TagsField.md): `slotProps`
 - [TextareaField](https://geminexus.github.io/Reactify/api/TextareaField.md): `slotProps`
 - [TextField](https://geminexus.github.io/Reactify/api/TextField.md): `slotProps`
+- [ThemeToggle](https://geminexus.github.io/Reactify/api/ThemeToggle.md): `slotProps`
+- [TimeField](https://geminexus.github.io/Reactify/api/TimeField.md): `slotProps`
 - [TruncatedText](https://geminexus.github.io/Reactify/api/TruncatedText.md): `slotProps`
+- [UserMenu](https://geminexus.github.io/Reactify/api/UserMenu.md): `slotProps`
 
 ## Citado pelos tipos
 
-[ActionBarProps](https://geminexus.github.io/Reactify/api/tipos/ActionBarProps.md), [ActionMenuProps](https://geminexus.github.io/Reactify/api/tipos/ActionMenuProps.md), [ButtonOwnProps](https://geminexus.github.io/Reactify/api/tipos/ButtonOwnProps.md), [CardProps](https://geminexus.github.io/Reactify/api/tipos/CardProps.md), [ChipBaseProps](https://geminexus.github.io/Reactify/api/tipos/ChipBaseProps.md), [ConfirmationOwnProps](https://geminexus.github.io/Reactify/api/tipos/ConfirmationOwnProps.md), [EmptyStateProps](https://geminexus.github.io/Reactify/api/tipos/EmptyStateProps.md), [FieldBase](https://geminexus.github.io/Reactify/api/tipos/FieldBase.md), [StepperProps](https://geminexus.github.io/Reactify/api/tipos/StepperProps.md), [TableFiltersProps](https://geminexus.github.io/Reactify/api/tipos/TableFiltersProps.md), [TabsOwnProps](https://geminexus.github.io/Reactify/api/tipos/TabsOwnProps.md), [TruncatedTextProps](https://geminexus.github.io/Reactify/api/tipos/TruncatedTextProps.md)
+[ActionBarProps](https://geminexus.github.io/Reactify/api/tipos/ActionBarProps.md), [ActionMenuProps](https://geminexus.github.io/Reactify/api/tipos/ActionMenuProps.md), [AvatarProps](https://geminexus.github.io/Reactify/api/tipos/AvatarProps.md), [ButtonOwnProps](https://geminexus.github.io/Reactify/api/tipos/ButtonOwnProps.md), [CardProps](https://geminexus.github.io/Reactify/api/tipos/CardProps.md), [ChipBaseProps](https://geminexus.github.io/Reactify/api/tipos/ChipBaseProps.md), [ConfirmationOwnProps](https://geminexus.github.io/Reactify/api/tipos/ConfirmationOwnProps.md), [EmptyStateProps](https://geminexus.github.io/Reactify/api/tipos/EmptyStateProps.md), [FieldBase](https://geminexus.github.io/Reactify/api/tipos/FieldBase.md), [PersonProps](https://geminexus.github.io/Reactify/api/tipos/PersonProps.md), [StepperProps](https://geminexus.github.io/Reactify/api/tipos/StepperProps.md), [TableFiltersProps](https://geminexus.github.io/Reactify/api/tipos/TableFiltersProps.md), [TabsOwnProps](https://geminexus.github.io/Reactify/api/tipos/TabsOwnProps.md), [TruncatedTextProps](https://geminexus.github.io/Reactify/api/tipos/TruncatedTextProps.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/SlotProps.json](https://geminexus.github.io/Reactify/api/types/SlotProps.json).

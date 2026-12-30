@@ -1,0 +1,228 @@
+import{t as e}from"./button-CXMxEZHT.js";import{n as t,t as n}from"./pricing-card-3oB6ywfo.js";import{r,t as i}from"./define-C6gg7Qwt.js";import{Nn as a}from"./base-ui-DhyQ_J3G.js";var o=`import { Button, PricingCard, Progress } from "@geminexus/reactify";
+
+export default function CurrentPlan() {
+  return (
+    <PricingCard
+      className="w-full max-w-sm"
+      name="Essencial"
+      description="O plano atual da Loja Aurora."
+      price={49}
+      period="/mês"
+      features={["1 loja", "Até 500 pedidos por mês", "2 usuários"]}
+      action={
+        <Button variant="outlined" color="primary" href="/configuracoes/plano" block>
+          Mudar de plano
+        </Button>
+      }
+      footnote="Próxima cobrança em 12 de janeiro."
+    >
+      {/* O \`children\` entra entre o botão e a lista: aqui, o uso do mês. */}
+      <Progress value={412} max={500} label="Pedidos no mês" showValue />
+    </PricingCard>
+  );
+}
+`,s=`import { Button, Grid, PricingCard } from "@geminexus/reactify";
+
+export default function FreeAndCustom() {
+  return (
+    <Grid minItemWidth={16} maxColumns={2} className="w-full max-w-3xl">
+      <PricingCard
+        name="Inicial"
+        description="Para conhecer o sistema, sem prazo."
+        // O zero vira o texto de \`messages.pricingFree\`, e o período some.
+        price={0}
+        period="/mês"
+        features={["1 loja", "Até 50 pedidos por mês", "1 usuário"]}
+        action={
+          <Button variant="outlined" color="primary" href="/cadastro" block>
+            Criar conta grátis
+          </Button>
+        }
+      />
+      <PricingCard
+        name="Sob medida"
+        description="Para operações com integração própria."
+        price="Sob consulta"
+        features={["Tudo do plano Rede", "Integração com o seu ERP", "Gerente de conta"]}
+        action={
+          <Button variant="outlined" color="primary" href="/contato" block>
+            Falar com vendas
+          </Button>
+        }
+      />
+    </Grid>
+  );
+}
+`,c=`import { Button, ButtonToggle, Grid, PricingCard, Stack } from "@geminexus/reactify";
+import { useState } from "react";
+
+import { plans } from "./planos";
+
+const billing = [
+  { value: "monthly", label: "Mensal" },
+  { value: "yearly", label: "Anual (até 23% a menos)" },
+];
+
+export default function MonthlyOrYearly() {
+  const [cycle, setCycle] = useState("yearly");
+  const yearly = cycle === "yearly";
+  return (
+    <Stack gap="lg" className="w-full items-center">
+      <ButtonToggle
+        label="Ciclo de cobrança"
+        items={billing}
+        value={[cycle]}
+        onValueChange={([next]) => next !== undefined && setCycle(next)}
+        mandatory
+      />
+      <Grid minItemWidth={16} maxColumns={3} className="w-full">
+        {plans.map((plan) => (
+          // #region anual
+          <PricingCard
+            key={plan.id}
+            name={plan.name}
+            description={plan.description}
+            price={yearly ? plan.yearly : plan.monthly}
+            previousPrice={yearly ? plan.monthly : undefined}
+            period="/mês"
+            featured={plan.featured}
+            features={plan.features}
+            footnote={
+              yearly ? "Cobrado uma vez por ano." : "Cobrado todo mês. Cancele quando quiser."
+            }
+            action={
+              <Button
+                variant={plan.featured ? "flat" : "outlined"}
+                color="primary"
+                href={\`/cadastro?plano=\${plan.id}&ciclo=\${cycle}\`}
+                block
+              >
+                {plan.cta}
+              </Button>
+            }
+          />
+          // #endregion
+        ))}
+      </Grid>
+    </Stack>
+  );
+}
+`,l=`import { Button, Grid, PricingCard } from "@geminexus/reactify";
+
+import { plans } from "./planos";
+
+export default function Plans() {
+  return (
+    // #region planos
+    <Grid minItemWidth={16} maxColumns={3} className="w-full">
+      {plans.map((plan) => (
+        <PricingCard
+          key={plan.id}
+          name={plan.name}
+          description={plan.description}
+          price={plan.monthly}
+          period="/mês"
+          features={plan.features}
+          featured={plan.featured}
+          action={
+            <Button
+              variant={plan.featured ? "flat" : "outlined"}
+              color="primary"
+              href={\`/cadastro?plano=\${plan.id}\`}
+              block
+            >
+              {plan.cta}
+            </Button>
+          }
+        />
+      ))}
+    </Grid>
+    // #endregion
+  );
+}
+`,u=`import type { PricingCardProps } from "@geminexus/reactify";
+
+type Plan = Pick<PricingCardProps, "description" | "features" | "featured"> & {
+  id: string;
+  name: string;
+  /** O preço por mês, no plano mensal e no anual (por mês, cobrado de uma vez). */
+  monthly: number;
+  yearly: number;
+  cta: string;
+};
+
+export const plans: Plan[] = [
+  {
+    id: "essencial",
+    name: "Essencial",
+    description: "Para quem está abrindo a primeira loja.",
+    monthly: 49,
+    yearly: 39,
+    cta: "Começar",
+    features: [
+      "1 loja",
+      "Até 500 pedidos por mês",
+      "2 usuários",
+      { label: "Conciliação de faturas", included: false },
+      { label: "Relatórios por e-mail", included: false },
+    ],
+  },
+  {
+    id: "profissional",
+    name: "Profissional",
+    description: "Para a loja que cresce e precisa de controle.",
+    monthly: 129,
+    yearly: 99,
+    cta: "Testar 14 dias grátis",
+    featured: true,
+    features: [
+      "3 lojas",
+      "Pedidos ilimitados",
+      "10 usuários",
+      "Conciliação de faturas",
+      { label: "Relatórios por e-mail", included: false },
+    ],
+  },
+  {
+    id: "rede",
+    name: "Rede",
+    description: "Para redes com várias lojas e depósitos.",
+    monthly: 349,
+    yearly: 279,
+    cta: "Começar",
+    features: [
+      "Lojas ilimitadas",
+      "Pedidos ilimitados",
+      "Usuários ilimitados",
+      "Conciliação de faturas",
+      "Relatórios por e-mail",
+    ],
+  },
+];
+`,d=`import { Button, PricingCard } from "@geminexus/reactify";
+
+export default function Promotion() {
+  return (
+    <PricingCard
+      className="w-full max-w-sm"
+      name="Profissional"
+      description="Para a loja que cresce e precisa de controle."
+      price={99}
+      previousPrice={129}
+      period="/mês"
+      featured="Oferta de lançamento"
+      features={["3 lojas", "Pedidos ilimitados", "10 usuários", "Conciliação de faturas"]}
+      action={
+        <Button variant="flat" color="primary" href="/cadastro?plano=profissional" block>
+          Aproveitar a oferta
+        </Button>
+      }
+      footnote="Preço válido nos 12 primeiros meses. Depois, R$ 129 por mês."
+    />
+  );
+}
+`,f=a(),p=[`3 lojas`,`Pedidos ilimitados`,{label:`Relatórios por e-mail`,included:!1}];function m(t){return(0,f.jsx)(`div`,{className:`w-80 max-w-full pt-3`,children:(0,f.jsx)(n,{...t,name:`Profissional`,description:`Para a loja que cresce.`,price:129,period:`/mês`,features:p,action:(0,f.jsx)(e,{variant:`flat`,color:`primary`,href:`/cadastro?plano=profissional`,block:!0,children:`Assinar`})})})}var h=i({name:`PricingCard`,slug:`pricing-card`,category:`apresentacao`,summary:`Um plano numa tabela de preços: nome, para quem serve, preço na moeda do app, o botão e a lista do que inclui, com destaque para o recomendado.`,thumbnail:(0,f.jsx)(`div`,{className:`w-72 pt-3`,children:(0,f.jsx)(n,{name:`Profissional`,description:`Para a loja que cresce.`,price:129,period:`/mês`,featured:!0,features:[`3 lojas`,`Pedidos ilimitados`],action:(0,f.jsx)(e,{variant:`flat`,color:`primary`,block:!0,children:`Assinar`})})}),thumbnailScale:.4,usage:{component:m,codeProps:{name:`"Profissional"`,description:`"Para a loja que cresce."`,price:`129`,period:`"/mês"`,features:`features`,action:`<Button variant="flat" color="primary" href="/cadastro?plano=profissional" block>Assinar</Button>`},controls:[{prop:`featured`,kind:`switch`,initial:!0},{prop:`previousPrice`,kind:`switch`,on:{value:159,code:`159`}},{prop:`footnote`,kind:`switch`,on:{value:`Cobrado todo mês.`,code:`"Cobrado todo mês."`}}]},api:[`PricingCard`],anatomy:{parts:t,labels:{root:`Raiz (article)`,badge:`Selo do destaque`,header:`Cabeçalho`,name:`Nome do plano (h2 a h6)`,description:`Descrição`,price:`Linha do preço`,amount:`Valor`,period:`Período`,action:`Botão`,features:`Lista`,feature:`Item da lista`,featureIcon:`Ícone do item`,footnote:`Nota do fim`},render:t=>(0,f.jsx)(`div`,{className:`w-80 max-w-full pt-3`,children:(0,f.jsx)(n,{classNames:t,name:`Profissional`,description:`Para a loja que cresce.`,price:129,period:`/mês`,featured:!0,features:p,action:(0,f.jsx)(e,{variant:`flat`,color:`primary`,block:!0,children:`Assinar`}),footnote:`Cobrado todo mês.`})})},guide:{props:[{title:`Planos lado a lado`,text:"Cada plano é um `PricingCard`, e a `Grid` os põe lado a lado enquanto cabem; no celular, um por linha. `featured` destaca o recomendado com o fio primário e o selo. Em `features`, um texto é um item que o plano tem, e `{ label, included: false }` é um que ele não tem: sai apagado, com um ×, e o leitor de tela ouve que não está incluso. Dê o botão preenchido só ao plano em destaque.",example:r(`pricing-card-planos`,{"planos.tsx":l,"planos.ts":u},`wide`)},{title:`Preço cheio e nota`,text:"`previousPrice` mostra o preço cheio riscado ao lado do atual. `featured` com um texto troca o selo, e `footnote` é a linha pequena do fim, para a condição da oferta.",example:r(`pricing-card-promocao`,{"promocao.tsx":d})},{title:`Grátis e sob consulta`,text:"O `price` em número sai na moeda e no idioma do `KitProvider`, sem os centavos quando é redondo; o zero vira o texto de `messages.pricingFree`. Um texto no lugar do número aparece como veio. O `period` só acompanha o preço em número maior que zero.",example:r(`pricing-card-gratis-e-sob-consulta`,{"gratis-e-sob-consulta.tsx":s},`wide`)},{title:`Conteúdo livre`,text:"O `children` entra entre o botão e a lista. Na tela de assinatura de um app, cabe ali o uso do mês.",example:r(`pricing-card-conteudo-livre`,{"conteudo-livre.tsx":o})}],examples:[{title:`Mensal ou anual`,text:"Um `ButtonToggle` troca o ciclo de cobrança, e o app passa o preço do ciclo escolhido. No anual, o preço mensal vira o `previousPrice`, e a `footnote` diz como a cobrança acontece.",example:r(`pricing-card-mensal-ou-anual`,{"mensal-ou-anual.tsx":c,"planos.ts":u},`wide`)}]},a11y:{notes:["Cada plano é um `article` com o nome num heading (`headingLevel`, padrão `3`): dá para pular de plano em plano pelos títulos.","O que o plano inclui é uma lista (`ul`). No item com `included: false`, a cor não é o único sinal: o ícone muda e um texto só para o leitor de tela (`messages.pricingNotIncluded`) vem antes do item.",`O selo do destaque é texto, lido antes do nome do plano.`,'O botão vem do app: dê a ele um rótulo que diga o plano quando os três botões tiverem o mesmo texto (`aria-label="Assinar o plano Rede"`).']},related:[`Grid`,`Section`,`Card`],whenToUse:`Use para mostrar os planos de um produto: na seção de preços de uma página de apresentação e na tela de assinatura de um app.
+
+- Para comparar muitos recursos linha a linha entre os planos, use uma tabela (**DataTable**).
+- Para um cartão de conteúdo qualquer, use o **Card**.
+- Mais de quatro planos lado a lado dificultam a escolha: agrupe ou esconda os menos usados.`});export{h as default};

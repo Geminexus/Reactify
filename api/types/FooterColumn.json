@@ -1,0 +1,20 @@
+{
+  "id": "FooterColumn",
+  "name": "FooterColumn",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Uma coluna de links do rodapé.",
+  "definition": "interface FooterColumn {\n  /** O título da coluna (\"Produto\", \"Empresa\"). */\n  title: ReactNode;\n  links: readonly FooterLink[];\n}",
+  "types": [
+    "FooterLink"
+  ],
+  "usedIn": [
+    {
+      "path": "Footer",
+      "members": [
+        "columns"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

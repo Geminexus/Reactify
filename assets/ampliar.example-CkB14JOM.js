@@ -1,0 +1,1 @@
+import{t as e}from"./image-DiMbIy1x.js";import{r as t}from"./products-CD7IRwvH.js";import{Nn as n}from"./base-ui-DhyQ_J3G.js";var r=n(),i=t[0];function a(){return(0,r.jsx)(`div`,{className:`w-full max-w-xs`,children:(0,r.jsx)(e,{src:i.photo,alt:i.name,caption:i.name,aspect:`square`,rounded:`xl`,zoom:!0})})}export{a as default};

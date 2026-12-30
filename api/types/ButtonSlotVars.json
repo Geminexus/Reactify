@@ -16,7 +16,19 @@
       ]
     },
     {
+      "path": "CopyButton",
+      "members": [
+        "slots"
+      ]
+    },
+    {
       "path": "primitives/AlertDialogAction",
+      "members": [
+        "slots"
+      ]
+    },
+    {
+      "path": "ThemeToggle",
       "members": [
         "slots"
       ]

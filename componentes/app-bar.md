@@ -19,6 +19,7 @@ import { AppBar } from "@geminexus/reactify";
 | `activeId` | `string` | — | `id` do item da página aberta na `nav`. Sem ele, o do `AppShell` (com `nav` em `true`) ou o item cujo `href` casa o `currentPath` do `KitProvider`. |
 | `navItemProps` | `NavItemPropsFn` | — | Props do elemento de cada item da `nav` (pré-carregar a rota no hover, marcar para teste). Sem ela, com `nav` em `true`, vale o `navItemProps` do `AppShell`. Ver `NavItemPropsFn`. |
 | `menuButton` | `"mobile" \| "always"` | `"mobile"` | Quando o botão de menu aparece. `mobile`: só no celular, onde ele abre a drawer temporária. `always`: também no desktop, onde ele alterna a navegação `start` conforme o modo dela (a permanente some, o rail fica fixo expandido, a temporária abre). Só vale dentro de um `AppShell` com drawer `start`; fora disso, avisa no console em desenvolvimento. Padrão: `mobile`. |
+| `mobileMenu` | `boolean` | `true` | Fora de um `AppShell` (página de apresentação, site), com `nav`: onde a fila em linha some (no celular, por padrão), um botão de menu no fim da barra abre a mesma navegação numa gaveta, com a marca no cabeçalho. A gaveta fecha ao escolher um item e quando a rota muda. `false` desliga (a página traz o próprio menu). A gaveta se ajusta por `slotProps.mobileMenu` (lado, rodapé com a chamada da página). Dentro do `AppShell` não vale: lá o menu é a drawer `start` do shell. Padrão: `true`. @example <AppBar brand={<Logo />} brandHref="/" nav={nav} slotProps={{ mobileMenu: { footer: <Button block>Começar agora</Button> } }} /> |
 | `title` | `ReactNode` | — | Título da página aberta. É um `<div data-slot="app-bar-title">`, não heading: o `h1` da tela é o da `Page`. |
 | `children` | `ReactNode` | — | Conteúdo do meio, entre o título e as ações (um campo de busca, filtros). Ocupa o espaço que sobra. |
 | `actions` | `ReactNode` | — | Ações à direita (busca, usuário, novo pedido). |
@@ -456,6 +457,64 @@ export function Tela({ caminho }: { caminho: string }) {
         ))}
       </ul>
     </Page>
+  );
+}
+```
+
+#### Menu de celular fora do AppShell
+
+Numa página de apresentação ou num site, a barra fica solta, sem `AppShell`. Com `nav`, ela traz o próprio menu: abaixo do breakpoint de celular (`md`, 768px), onde a fila em linha some, um botão no fim da barra abre a mesma navegação numa gaveta, com a marca no cabeçalho. A gaveta fecha ao escolher um item e quando a rota muda. `slotProps.mobileMenu` ajusta a gaveta (o lado, o rodapé com a chamada da página) e `mobileMenu={false}` desliga. Veja no Celular.
+
+```tsx title="menu-de-celular.tsx"
+import { AppBar, Button, ThemeToggle, type NavConfig } from "@geminexus/reactify";
+import { StoreIcon } from "lucide-react";
+
+// Os links do site: cada um leva a uma seção da página.
+const secoes: NavConfig = [
+  {
+    id: "site",
+    items: [
+      { id: "recursos", label: "Recursos", href: "#recursos" },
+      { id: "planos", label: "Planos", href: "#planos" },
+      { id: "clientes", label: "Clientes", href: "#clientes" },
+      { id: "ajuda", label: "Ajuda", href: "#ajuda" },
+    ],
+  },
+];
+
+function Marca() {
+  return (
+    <span className="flex items-center gap-2 text-ui font-semibold text-foreground">
+      <StoreIcon aria-hidden className="size-5 text-primary" />
+      Balcão
+    </span>
+  );
+}
+
+function BarraDoSite() {
+  return (
+    <div className="min-h-80 bg-background">
+      {/* Sem `AppShell`: no celular, a fila some e o botão de menu abre a
+          mesma navegação numa gaveta, com a chamada da página no rodapé. */}
+      <AppBar
+        brand={<Marca />}
+        brandHref="#inicio"
+        nav={secoes}
+        actions={<ThemeToggle />}
+        slotProps={{
+          mobileMenu: {
+            footer: (
+              <Button block variant="flat" color="primary" href="#planos">
+                Começar agora
+              </Button>
+            ),
+          },
+        }}
+      />
+      <p className="p-6 text-body text-muted-foreground">
+        Gestão de pedidos, estoque e entregas para lojas de bairro.
+      </p>
+    </div>
   );
 }
 ```

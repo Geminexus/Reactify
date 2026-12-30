@@ -138,7 +138,7 @@ function DeliveryBubbles() {
 
 | Nome | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
-| `variant` | `"default" \| "destructive" \| "outline" \| "secondary" \| "ghost" \| "muted" \| "tinted" \| null` | `"default"` |  |
+| `variant` | `"default" \| "destructive" \| "muted" \| "outline" \| "secondary" \| "ghost" \| "tinted" \| null` | `"default"` |  |
 | `align` | `"start" \| "end"` | `"start"` |  |
 
 Repassa também as props nativas do elemento.

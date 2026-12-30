@@ -1,0 +1,18 @@
+{
+  "id": "PricingFeature",
+  "name": "PricingFeature",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Um item da lista do plano.",
+  "definition": "interface PricingFeature {\n  /** O que o plano inclui (\"5 usuários\", \"Relatórios por e-mail\"). */\n  label: ReactNode;\n  /** `false` mostra o item riscado, com um traço: o plano não o tem. Padrão: `true`. */\n  included?: boolean | undefined;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "PricingCard",
+      "members": [
+        "features"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

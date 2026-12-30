@@ -1,0 +1,18 @@
+{
+  "id": "PricingCardPart",
+  "name": "PricingCardPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type PricingCardPart =\n  | \"header\"\n  | \"name\"\n  | \"action\"\n  | \"description\"\n  | \"badge\"\n  | \"price\"\n  | \"amount\"\n  | \"period\"\n  | \"features\"\n  | \"feature\"\n  | \"featureIcon\"\n  | \"footnote\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "PricingCard",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

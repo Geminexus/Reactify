@@ -16,6 +16,7 @@ type FieldLabelPlacement = "top" | "hidden" | "inline";
 
 - [AutocompleteField](https://geminexus.github.io/Reactify/api/AutocompleteField.md): `labelPlacement`
 - [CheckboxField](https://geminexus.github.io/Reactify/api/CheckboxField.md): `labelPlacement`
+- [ColorField](https://geminexus.github.io/Reactify/api/ColorField.md): `labelPlacement`
 - [CurrencyField](https://geminexus.github.io/Reactify/api/CurrencyField.md): `labelPlacement`
 - [DateField](https://geminexus.github.io/Reactify/api/DateField.md): `labelPlacement`
 - [FileField](https://geminexus.github.io/Reactify/api/FileField.md): `labelPlacement`
@@ -27,8 +28,10 @@ type FieldLabelPlacement = "top" | "hidden" | "inline";
 - [SelectField](https://geminexus.github.io/Reactify/api/SelectField.md): `labelPlacement`
 - [SliderField](https://geminexus.github.io/Reactify/api/SliderField.md): `labelPlacement`
 - [SwitchField](https://geminexus.github.io/Reactify/api/SwitchField.md): `labelPlacement`
+- [TagsField](https://geminexus.github.io/Reactify/api/TagsField.md): `labelPlacement`
 - [TextareaField](https://geminexus.github.io/Reactify/api/TextareaField.md): `labelPlacement`
 - [TextField](https://geminexus.github.io/Reactify/api/TextField.md): `labelPlacement`
+- [TimeField](https://geminexus.github.io/Reactify/api/TimeField.md): `labelPlacement`
 
 ## Citado pelos tipos
 

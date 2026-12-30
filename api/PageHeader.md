@@ -24,6 +24,8 @@ import { PageHeader } from "@geminexus/reactify";
 | `icon` | `ReactNode` | — | Ícone numa placa à esquerda do título. Decorativo. |
 | `divider` | `PageDivider` | `"line"` | O fio sob o cabeçalho `plain`: `line` (padrão) ou `none`, quando o espaço já separa o cabeçalho do conteúdo. O `surface` tem a borda do cartão e não lê esta prop. Aceita padrão pelo `KitDefaults` (chave `Page`). @example <KitDefaults value={{ Page: { divider: "none" } }}>…</KitDefaults> |
 | `stickyHeader` | `boolean` | `false` | Cabeçalho preso ao topo do contêiner que rola (o `main` do `AppShell`). No `headerVariant="plain"`, o fundo preso sangra até as calhas (`--page-gutter`, as mesmas da `Page`): um `className` que mude o `px` muda também o `classNames.header`) e tem respiro no topo. Com a `saveBar` em `placement="top"`, a barra fica por cima do cabeçalho. |
+| `eyebrow` | `ReactNode` | — | Linha curta acima do título: a categoria ou o tipo do que está aberto ("Pedido", "Configurações", "Relatório mensal"). Dá contexto sem virar trilha; para o caminho inteiro, use `breadcrumbs`. @example <Page eyebrow="Pedido" title="PED-1042" /> |
+| `back` | `string \| { href: string; label?: ReactNode; }` | — | O voltar da página de detalhe: um link acima do título para a lista de onde a pessoa veio. Um texto é o destino (o rótulo é "Voltar", das mensagens); o objeto dá o rótulo próprio, que diz para onde volta. É navegação de verdade (o `linkRenderer` do `KitProvider`): abre em nova aba e o leitor de tela o anuncia como link. No celular, substitui bem a trilha, que ocupa a linha inteira. @example <Page back={{ href: "/pedidos", label: "Pedidos" }} title="PED-1042" /> |
 | `breadcrumbs` | `ReactNode` | — | Trilha até a página (o `Breadcrumbs` do kit): acima do cabeçalho ou, com `breadcrumbsPlacement="bottom"`, dentro dele. |
 | `primaryAction` | `ActionConfig` | — | A ação principal da página, sempre à vista no fim da barra. |
 | `actionsPlacement` | `"title" \| "below"` | `"title"` | Onde ficam as ações: ao lado do título ou abaixo da descrição, à direita. Ao lado do título (a partir de `sm`), a barra não recolhe pela largura (`overflowBelow: false`, que o `slotProps.actionBar` troca): a caixa dela mede o conteúdo. Esse `false` vem na instância da barra e vence o `KitDefaults.ActionBar.overflowBelow`; para mudá-lo, use o `slotProps.actionBar` (ou `KitDefaults.Page.slotProps`). No celular, ela ocupa a linha e recolhe como sempre. |
@@ -50,6 +52,8 @@ Sem eventos próprios.
 - `classNames.actions`
 - `classNames.description`
 - `classNames.icon`
+- `classNames.eyebrow`
+- `classNames.back`
 - `classNames.tabs`
 - `classNames.breadcrumbs`
 - `classNames.alerts`

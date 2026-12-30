@@ -5,9 +5,9 @@
   "props": [
     {
       "name": "size",
-      "type": "\"sm\" | \"md\" | \"lg\" | \"icon\" | Partial<Record<\"mobile\" | KitBreakpointName, \"sm\" | \"md\" | \"lg\">> | Partial<Record<\"mobile\" | KitBreakpointName, ButtonSizeName>>",
+      "type": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"icon\" | Partial<Record<\"mobile\" | KitBreakpointName, \"sm\" | \"md\" | \"lg\" | \"xl\">> | Partial<Record<\"mobile\" | KitBreakpointName, ButtonSizeName>>",
       "default": "\"md\"",
-      "description": "`sm` para listas densas; `lg` para a ação de uma tela vazia. Padrão: `md`.\nAceita valor por breakpoint (`{ base: \"sm\", md: \"md\" }`), resolvido por CSS.",
+      "description": "`sm` para listas densas; `lg` para a ação de uma tela vazia; `xl` para a\nchamada principal de uma página de apresentação ou de entrada (56px no\ntoque, 48px a partir de `sm`). Padrão: `md`.\nAceita valor por breakpoint (`{ base: \"sm\", md: \"md\" }`), resolvido por CSS.",
       "required": false,
       "responsive": true
     },

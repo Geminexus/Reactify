@@ -21,6 +21,8 @@ Cada tipo do kit citado tem a definição em JSON em `https://geminexus.github.i
 - [Cadastro](https://geminexus.github.io/Reactify/comecar/receitas/cadastro.md): O cadastro de produto em seções, validado por schema, que leva de volta à lista com o produto novo.
 - [Dashboard](https://geminexus.github.io/Reactify/comecar/receitas/dashboard.md): O painel de vendas com métricas, mais vendidos e canais numa grade Row e Col que muda por breakpoint.
 - [Configurações](https://geminexus.github.io/Reactify/comecar/receitas/configuracoes.md): As configurações da loja em seções, com a barra de salvar que aparece só quando algo muda.
+- [Página de apresentação](https://geminexus.github.io/Reactify/comecar/receitas/pagina-de-apresentacao.md): A landing page de um produto, da barra do topo ao rodapé, só com peças do kit, o tema e a moeda do app.
+- [Tela de entrar](https://geminexus.github.io/Reactify/comecar/receitas/tela-de-entrar.md): A tela de entrar fora do app, com marca, formulário validado, erro do servidor no campo e painel lateral.
 
 ## Conceitos
 
@@ -55,30 +57,39 @@ Cada tipo do kit citado tem a definição em JSON em `https://geminexus.github.i
 - [Todos os componentes](https://geminexus.github.io/Reactify/componentes.md): As peças públicas do kit, por categoria. A marcada com API leva à referência gerada dos tipos.
 - [AppBar](https://geminexus.github.io/Reactify/componentes/app-bar.md): A barra do topo da casca: botão de menu, marca, navegação em linha, título, uma busca no meio e as ações à direita.
 - [AppShell](https://geminexus.github.io/Reactify/componentes/app-shell.md): A casca da tela: barra do topo, painéis laterais, conteúdo e a navegação do celular, numa grade só.
+- [AuthLayout](https://geminexus.github.io/Reactify/componentes/auth-layout.md): A tela centrada fora do app: entrar, criar conta, recuperar senha, convite. Marca, título, formulário e a linha de troca numa coluna estreita, com painel lateral opcional.
 - [BottomNav](https://geminexus.github.io/Reactify/componentes/bottom-nav.md): A navegação do celular: uma pílula fixa no pé da tela com os links, ações e grupos `mobile` da mesma config da Drawer.
 - [Drawer](https://geminexus.github.io/Reactify/componentes/drawer.md): O painel lateral da casca: permanente, rail ou temporário, com a navegação por config ou um conteúdo livre.
+- [Grid](https://geminexus.github.io/Reactify/componentes/grid.md): Grade que põe quantas colunas couberem com a largura mínima pedida, sem breakpoint, seguindo o espaço que tem.
 - [Page](https://geminexus.github.io/Reactify/componentes/page.md): A estrutura de uma página do app: trilha, cabeçalho com título e ações, avisos, abas, conteúdo e a barra de salvar.
 - [Row](https://geminexus.github.io/Reactify/componentes/row.md): Grade de 12 colunas: a `Row` é a linha, cada `Col` diz a largura por breakpoint, e o `Container` limita e centra a página.
 - [ScrollRow](https://geminexus.github.io/Reactify/componentes/scroll-row.md): Fileira que rola na horizontal: chips, avatares, cards e capas, com setas nas pontas, gesto, esmaecimento e seleção opcional.
-- [SplitLayout](https://geminexus.github.io/Reactify/componentes/split-layout.md): Conteúdo e uma lateral de largura fixa, lado a lado a partir de um breakpoint e empilhados abaixo dele, com um lado preso ao rolar.
+- [Section](https://geminexus.github.io/Reactify/componentes/section.md): Faixa de página com rótulo, título, descrição, ações e conteúdo, no respiro e na largura certos: o bloco de uma página de apresentação ou de uma página longa de app.
+- [SplitLayout](https://geminexus.github.io/Reactify/componentes/split-layout.md): Conteúdo e uma lateral, lado a lado a partir de um breakpoint e empilhados abaixo dele, com um lado preso ao rolar e, se quiser, a divisa que redimensiona e recolhe a lateral.
 - [Stack](https://geminexus.github.io/Reactify/componentes/stack.md): Pilha ou fileira com o espaço da escala do kit; a direção, o espaço e o alinhamento podem mudar por breakpoint.
+- [UserMenu](https://geminexus.github.io/Reactify/componentes/user-menu.md): O menu da conta: o avatar (ou a pessoa inteira) abre a pessoa, as ações da conta e o sair. Para o canto da AppBar e o pé da barra lateral.
+- [Accordion](https://geminexus.github.io/Reactify/componentes/accordion.md): Seções que abrem e fecham no lugar, uma embaixo da outra: perguntas frequentes, grupos de configuração, detalhes de uma etapa.
 - [ActionBar](https://geminexus.github.io/Reactify/componentes/action-bar.md): As ações de uma página, de um painel ou de uma seleção: a principal sempre à vista e o resto recolhido em “Mais ações” quando falta largura.
 - [ActionMenu](https://geminexus.github.io/Reactify/componentes/action-menu.md): As ações de uma linha ou de um cartão atrás das reticências (ou de um botão seu). Diz por que a ação está bloqueada e confirma antes de destruir.
 - [Button](https://geminexus.github.io/Reactify/componentes/button.md): Dispara uma ação ou leva a outra página. Diz por que está desabilitado, mostra o carregando e confirma antes de destruir.
 - [Card](https://geminexus.github.io/Reactify/componentes/card.md): Superfície de quadro com mídia, título, conteúdo e ações, empilhados ou lado a lado (`layout`), com cada região trocável por `slots`. Vira link ou botão inteiro (`href`, `onClick`), seção da página com `headingLevel` e contêiner de breakpoint com `breakpointsOf`.
 - [Chip](https://geminexus.github.io/Reactify/componentes/chip.md): Rótulo curto num tom: atributo, etiqueta removível, filtro ligado ou o carimbo de estado de um pedido. O rótulo longo quebra, nunca corta.
 - [ContextMenu](https://geminexus.github.io/Reactify/componentes/context-menu.md): As ações de uma área pelo clique direito ou pelo toque longo, com as mesmas `ActionConfig` do `ActionMenu`. É atalho: as ações seguem à vista.
+- [CopyButton](https://geminexus.github.io/Reactify/componentes/copy-button.md): Botão que copia um texto e confirma ali mesmo: o ícone vira ✓ por um instante e o leitor de tela ouve a confirmação. Só ícone, ou com rótulo.
 - [Dialog](https://geminexus.github.io/Reactify/componentes/dialog.md): Diálogo modal com título, corpo que rola e rodapé de ações. Abre pelo gatilho sem estado no app, vira bottom sheet no celular e pergunta antes de perder o que foi digitado.
+- [Lightbox](https://geminexus.github.io/Reactify/componentes/lightbox.md): A imagem em tela cheia sobre o fundo escuro: uma foto ampliada, ou a galeria com setas, gesto, contador e legenda.
 - [List](https://geminexus.github.io/Reactify/componentes/list.md): Registros em linhas ou em grade de cartões, com mídia, carimbo, ações e destino, os estados de carregando, vazio e erro e a rolagem infinita (`hasMore` e `onEndReached`).
 - [Popover](https://geminexus.github.io/Reactify/componentes/popover.md): Painel flutuante ancorado a um botão, para filtros, ajustes rápidos e um resumo de contexto. Guarda o próprio estado, e o conteúdo fecha o painel por `{ close }`.
+- [ThemeToggle](https://geminexus.github.io/Reactify/componentes/theme-toggle.md): Botão que troca o tema do app entre claro e escuro (ou segue o aparelho) e grava a escolha. A página troca com um fade ou abrindo em círculo a partir do botão.
 - [Tooltip](https://geminexus.github.io/Reactify/componentes/tooltip.md): Dica curta ao passar o mouse ou focar com o teclado: nomeia um botão só de ícone ou mostra o atalho de uma ação.
+- [Tour](https://geminexus.github.io/Reactify/componentes/tour.md): O passeio guiado de boas-vindas: cada passo destaca uma parte da tela e explica o que ela faz, com Voltar, Próximo e Pular.
 - [Breadcrumbs](https://geminexus.github.io/Reactify/componentes/breadcrumbs.md): A trilha até a página atual, a partir de links prontos. Recolhe o meio num menu quando é longa e mostra o nome inteiro do nível cortado.
 - [CommandPalette](https://geminexus.github.io/Reactify/componentes/command-palette.md): Busca e executa ações de qualquer ponto do app, com Ctrl+K (⌘K). Filtra por rótulo e sinônimos, mostra os recentes e busca no servidor.
 - [Pagination](https://geminexus.github.io/Reactify/componentes/pagination.md): Troca a página de uma lista longa. Mostra a janela de números na tela larga e “Página X de Y” no celular, com alvo de toque de 44px.
 - [Stepper](https://geminexus.github.io/Reactify/componentes/stepper.md): As etapas de um processo e onde a pessoa está nele. Com painéis, vira assistente: Voltar, Continuar, validação antes de avançar e Concluir.
 - [Tabs](https://geminexus.github.io/Reactify/componentes/tabs.md): Seções irmãs da mesma tela, uma de cada vez. Rola quando não cabe, guarda o que foi digitado no painel e segue a rota com `href`.
 - [Campo de arquivo](https://geminexus.github.io/Reactify/componentes/campos-de-arquivo.md): Arquivos por arrastar e soltar ou pelo seletor, com tipo, tamanho e quantidade conferidos, o envio de cada um com progresso e os anexos que já estão no servidor. Serve solto ou no `FormBuilder`, pelo `type: "file"`.
-- [Campo de data](https://geminexus.github.io/Reactify/componentes/campos-de-data.md): Uma data ou um intervalo, digitado na máscara do `locale` ou escolhido no calendário, com limites, dias bloqueados e feriados. Serve solto ou no `FormBuilder`, pelo `type: "date"`.
+- [Campos de data e hora](https://geminexus.github.io/Reactify/componentes/campos-de-data.md): Uma data, um intervalo ou uma hora do dia, digitados na máscara do `locale` ou escolhidos no calendário e na lista de horários, com limites, dias bloqueados e feriados. Servem soltos ou no `FormBuilder`, pelo `type: "date"` e `type: "time"`.
 - [Campos de escolha](https://geminexus.github.io/Reactify/componentes/campos-de-escolha.md): Escolher entre opções: lista, busca, botões de opção, caixa de marcar, chave e faixa. Cada campo serve solto, com `value` e `onChange`, ou no `FormBuilder`, pelo `type`.
 - [Campos de texto e número](https://geminexus.github.io/Reactify/componentes/campos-de-texto.md): Digitar texto, senha, código, número e dinheiro, com máscara, contador e formato do `locale`. Cada campo serve solto, com `value` e `onChange`, ou no `FormBuilder`, pelo `type`.
 - [FormBuilder](https://geminexus.github.io/Reactify/componentes/form-builder.md): O formulário inteiro por configuração: seções, colunas, validação pelo schema zod, envio e erro do servidor.
@@ -87,21 +98,44 @@ Cada tipo do kit citado tem a definição em JSON em `https://geminexus.github.i
 - [SaveBar](https://geminexus.github.io/Reactify/componentes/save-bar.md): A barra arredondada de alterações não salvas, com Descartar e Salvar (desce para uma segunda linha quando o texto não cabe), presa ao pé (ou ao topo) da área que rola.
 - [SearchField](https://geminexus.github.io/Reactify/componentes/search-field.md): Busca de texto livre com sugestões: Enter busca o que foi digitado, e as sugestões são atalhos (link, ação ou preencher e buscar).
 - [Avatar](https://geminexus.github.io/Reactify/componentes/avatar.md): Foto de uma pessoa ou marca, com as iniciais do nome de reserva sem imagem, enquanto carrega e se falhar. Tem anel, marca no canto e o grupo com +N.
+- [Badge](https://geminexus.github.io/Reactify/componentes/badge.md): Selo sobre o canto de um ícone, botão ou avatar: a contagem do que espera a pessoa, ou um ponto de novidade.
+- [BarChart](https://geminexus.github.io/Reactify/componentes/bar-chart.md): Gráfico de barras para o painel: em pé ou deitadas, lado a lado ou empilhadas, com eixo formatado, legenda, dica e a tabela de dados para o leitor de tela.
+- [Carousel](https://geminexus.github.io/Reactify/componentes/carousel.md): Carrossel de slides com gesto, setas, pontos ou contador, laço, vários por vez e troca automática com pausa.
 - [CodeBlock](https://geminexus.github.io/Reactify/componentes/code-block.md): Código com destaque de sintaxe e botão de copiar. O realce carrega sob demanda e, em stream, colore só as linhas novas.
 - [DataTable](https://geminexus.github.io/Reactify/componentes/data-table.md): Tabela por configuração de colunas: ordena, filtra, busca e pagina sozinha ou pelo servidor, marca linhas para ações em lote e vira cartões no celular.
 - [DescriptionList](https://geminexus.github.io/Reactify/componentes/description-list.md): Pares de rótulo e valor em texto, como os dados de um pedido ou de um cliente, em linha ou empilhados pela largura da própria lista.
+- [Divider](https://geminexus.github.io/Reactify/componentes/divider.md): Fio que separa blocos de conteúdo, deitado ou em pé, com um rótulo opcional no meio: o “ou” entre dois caminhos, a data de um grupo.
+- [DonutChart](https://geminexus.github.io/Reactify/componentes/donut-chart.md): Gráfico de rosca (ou de pizza) para o painel: a participação de cada parte num total, com o total no miolo, legenda com a porcentagem, dica e a tabela de dados para o leitor de tela.
 - [Image](https://geminexus.github.io/Reactify/componentes/image.md): Imagem com a caixa reservada antes de carregar, entrada suave e uma reserva no mesmo tamanho quando não há foto ou ela falha.
+- [Kbd](https://geminexus.github.io/Reactify/componentes/kbd.md): Tecla ou atalho de teclado como a pessoa o vê no teclado dela: ⌘K no Mac, Ctrl K no resto. O mesmo texto liga o atalho à ação, com o `useShortcut`.
+- [LineChart](https://geminexus.github.io/Reactify/componentes/line-chart.md): Gráfico de linha para o painel: a evolução de um ou mais números no tempo, em linha ou área, com eixo formatado, legenda, dica e a tabela de dados para o leitor de tela.
 - [Markdown](https://geminexus.github.io/Reactify/componentes/markdown.md): O renderizador de Markdown do kit, com tabelas, listas de tarefa e código. Aguenta texto em stream sem piscar e não executa HTML cru.
 - [Metric](https://geminexus.github.io/Reactify/componentes/metric.md): Um número com nome, em algarismos tabulares, com a variação contra o período anterior dita em texto e não só na cor.
+- [Person](https://geminexus.github.io/Reactify/componentes/person.md): Uma pessoa, conta ou empresa em linha: avatar, nome e uma linha de apoio. Para a célula de tabela, a lista de responsáveis e o cartão de perfil.
+- [RelativeTime](https://geminexus.github.io/Reactify/componentes/relative-time.md): Quanto tempo faz, ou falta, desde uma data: "há 5 minutos", "ontem", "em 3 dias". O texto se atualiza sozinho e a data completa fica na dica.
+- [Reveal](https://geminexus.github.io/Reactify/componentes/reveal.md): Conteúdo que entra com movimento quando a rolagem chega nele, inteiro ou em cascata, sem esconder nada no HTML do servidor.
+- [Sparkline](https://geminexus.github.io/Reactify/componentes/sparkline.md): Gráfico pequeno, sem eixos, que mostra a tendência de um número: em linha, área ou barras, na largura do contêiner.
+- [StatusDot](https://geminexus.github.io/Reactify/componentes/status-dot.md): Um ponto colorido com o estado de algo e o texto que o diz: online, ao vivo, sincronizando.
 - [TableFilters](https://geminexus.github.io/Reactify/componentes/table-filters.md): Os filtros de uma lista com os campos do formulário e uma pílula por filtro aplicado; num contêiner estreito, os campos vão para um painel.
+- [Timeline](https://geminexus.github.io/Reactify/componentes/timeline.md): Sequência de acontecimentos no tempo, ligados por uma linha: o histórico de um pedido, a atividade de um cliente, as etapas de uma entrega.
+- [TreeView](https://geminexus.github.io/Reactify/componentes/tree-view.md): Árvore de itens aninhados: categorias, pastas, plano de contas, permissões. Abre e fecha, seleciona, busca os filhos sob demanda e filtra pela busca.
 - [TruncatedText](https://geminexus.github.io/Reactify/componentes/truncated-text.md): Texto que corta com reticências quando não cabe, em uma linha ou em várias. Cortado, abre o texto inteiro num tooltip no mouse e no foco.
 - [ButtonToggle](https://geminexus.github.io/Reactify/componentes/button-toggle.md): Botões que ficam marcados: a forma de ver uma lista, o período de um relatório, o estilo do texto. Um ou vários, com o motivo do item bloqueado.
 - [ChipGroup](https://geminexus.github.io/Reactify/componentes/chip-group.md): Chips que marcam: filtros de status, categorias, tamanhos. Um ou vários, com o ✓ no filtro, e quebram de linha quando não cabem.
+- [Rating](https://geminexus.github.io/Reactify/componentes/rating.md): Nota em estrelas: a pessoa escolhe, com mouse, toque ou teclado, ou a peça só mostra a nota, com fração.
 - [Alert](https://geminexus.github.io/Reactify/componentes/alert.md): Aviso fixo na página, com ícone e texto em cada tom: o que aconteceu, o próximo passo e, se preciso, as ações.
+- [ErrorPage](https://geminexus.github.io/Reactify/componentes/error-page.md): A tela inteira de um estado do app: página que não existe, sem acesso, falha do servidor, sem conexão e manutenção, com texto e ações prontos.
 - [Progress](https://geminexus.github.io/Reactify/componentes/progress.md): O andamento de uma tarefa longa, em barra ou em anel, com a porcentagem ou sem saber quanto falta.
 - [QueryState](https://geminexus.github.io/Reactify/componentes/query-state.md): Decide o que a tela de uma busca mostra: o esqueleto, o vazio com a ação que resolve, o erro com Tentar de novo, o sem acesso ou o conteúdo.
-- [Skeleton](https://geminexus.github.io/Reactify/componentes/skeleton.md): O lugar do conteúdo enquanto ele carrega, com a forma dele: texto, lista, cartão, tabela ou avatar.
+- [Skeleton](https://geminexus.github.io/Reactify/componentes/skeleton.md): O lugar do conteúdo enquanto ele carrega, com a forma dele: texto, lista, cartão, tabela, avatar, métrica ou formulário.
 - [Toaster](https://geminexus.github.io/Reactify/componentes/toaster.md): O host dos avisos passageiros: o `KitProvider` já o monta, e o app chama `toast()` de qualquer lugar.
+- [CallToAction](https://geminexus.github.io/Reactify/componentes/call-to-action.md): A faixa de chamada no fim da página: o convite, uma frase e as ações, num painel destacado ou de ponta a ponta, centrada ou dividida com uma imagem.
+- [Feature](https://geminexus.github.io/Reactify/componentes/feature.md): Um recurso, benefício ou passo: ícone num quadro tonal, título e uma frase. Vários numa grade formam a seção de recursos.
+- [Footer](https://geminexus.github.io/Reactify/componentes/footer.md): O rodapé do site: a marca com a frase dela, as colunas de links, as redes sociais e a faixa de baixo com os direitos e os links legais.
+- [Hero](https://geminexus.github.io/Reactify/componentes/hero.md): A abertura de uma página de apresentação: rótulo, título grande, descrição, ações e a mídia, centrados ou lado a lado, com um desenho de fundo opcional.
+- [Marquee](https://geminexus.github.io/Reactify/componentes/marquee.md): Faixa que anda sozinha, em laço: logos de clientes, selos, depoimentos curtos. Para no hover e no foco, e não anda no movimento reduzido.
+- [PricingCard](https://geminexus.github.io/Reactify/componentes/pricing-card.md): Um plano numa tabela de preços: nome, para quem serve, preço na moeda do app, o botão e a lista do que inclui, com destaque para o recomendado.
+- [Testimonial](https://geminexus.github.io/Reactify/componentes/testimonial.md): Depoimento de um cliente: a citação, quem disse (foto, nome, cargo) e, se quiser, a nota em estrelas e a marca da empresa.
 - [KitProvider](https://geminexus.github.io/Reactify/componentes/kit-provider.md): A fronteira do kit com o app: idioma, moeda, link do router, rota ativa, tela do celular e padrões de props, num provider só na raiz.
 
 ## Primitivos
@@ -123,6 +157,10 @@ Cada tipo do kit citado tem a definição em JSON em `https://geminexus.github.i
 
 ## Tipos
 
+- [AccordionItemConfig](https://geminexus.github.io/Reactify/api/tipos/AccordionItemConfig.md): Um item do acordeão: o cabeçalho que se clica e o conteúdo que abre.
+- [AccordionItemState](https://geminexus.github.io/Reactify/api/tipos/AccordionItemState.md): O que o conteúdo em função recebe para agir no próprio item.
+- [AccordionPart](https://geminexus.github.io/Reactify/api/tipos/AccordionPart.md)
+- [AccordionVariant](https://geminexus.github.io/Reactify/api/tipos/AccordionVariant.md): O estilo do acordeão: só fios, moldura ou fundo tonal.
 - [ActionBarPart](https://geminexus.github.io/Reactify/api/tipos/ActionBarPart.md)
 - [ActionBarProps](https://geminexus.github.io/Reactify/api/tipos/ActionBarProps.md)
 - [ActionBarSlotProps](https://geminexus.github.io/Reactify/api/tipos/ActionBarSlotProps.md): As subpeças do kit que a barra desenha, para o `slotProps`.
@@ -143,6 +181,7 @@ Cada tipo do kit citado tem a definição em JSON em `https://geminexus.github.i
 - [AlertTone](https://geminexus.github.io/Reactify/api/tipos/AlertTone.md)
 - [AlertVariant](https://geminexus.github.io/Reactify/api/tipos/AlertVariant.md): Superfície do aviso (vocabulário do kit, sem tinta de hover: o aviso não é clicável).
 - [AppBarMenuButtonVars](https://geminexus.github.io/Reactify/api/tipos/AppBarMenuButtonVars.md): O que o slot `menuButton` recebe: o estado da drawer `start` do shell.
+- [AppBarMobileMenuProps](https://geminexus.github.io/Reactify/api/tipos/AppBarMobileMenuProps.md): As props da gaveta do menu de celular da barra solta (`slotProps.mobileMenu`): o lado, o cabeçalho e o rodapé (a chamada da página, "Começar agora"), o desenho dos itens e as classes.
 - [AppBarNavProps](https://geminexus.github.io/Reactify/api/tipos/AppBarNavProps.md): As props do `<nav>` da fila (`slotProps.nav`), com o `hide` por breakpoint.
 - [AppBarPart](https://geminexus.github.io/Reactify/api/tipos/AppBarPart.md)
 - [AppBarSlotProps](https://geminexus.github.io/Reactify/api/tipos/AppBarSlotProps.md): As subpeças da AppBar para o `slotProps`: o `<nav>` da navegação em linha.
@@ -151,6 +190,8 @@ Cada tipo do kit citado tem a definição em JSON em `https://geminexus.github.i
 - [AppShellPart](https://geminexus.github.io/Reactify/api/tipos/AppShellPart.md)
 - [AppShellScroll](https://geminexus.github.io/Reactify/api/tipos/AppShellScroll.md): Quem rola no celular: `main` (só o conteúdo; a raiz fica na altura da tela) ou `document` (a página inteira, para a barra de endereço do navegador recolher).
 - [AppShellVariant](https://geminexus.github.io/Reactify/api/tipos/AppShellVariant.md): Acabamento da casca: `flat` (regiões coladas, separadas por filetes) ou `inset` (regiões viram painéis com borda e raio sobre um fundo neutro).
+- [AuthLayoutPart](https://geminexus.github.io/Reactify/api/tipos/AuthLayoutPart.md)
+- [AuthLayoutSize](https://geminexus.github.io/Reactify/api/tipos/AuthLayoutSize.md): A largura da coluna do formulário.
 - [AutocompleteFieldPart](https://geminexus.github.io/Reactify/api/tipos/AutocompleteFieldPart.md)
 - [AutocompleteFieldSlotProps](https://geminexus.github.io/Reactify/api/tipos/AutocompleteFieldSlotProps.md): As subpeças do `autocomplete`, além das da moldura: o `ListItem` da opção padrão (sem `renderItem`) e do item "Criar", e o `Chip` de cada escolha do `multiple`.
 - [AvatarClassState](https://geminexus.github.io/Reactify/api/tipos/AvatarClassState.md): O estado que a função de cada parte em `classNames` recebe, com o nome do `data-*` da raiz (`avatarStates`): a reserva à vista (`fallback`).
@@ -159,9 +200,14 @@ Cada tipo do kit citado tem a definição em JSON em `https://geminexus.github.i
 - [AvatarGroupPart](https://geminexus.github.io/Reactify/api/tipos/AvatarGroupPart.md)
 - [AvatarGroupSlots](https://geminexus.github.io/Reactify/api/tipos/AvatarGroupSlots.md): As partes do AvatarGroup que aceitam conteúdo em `slots`.
 - [AvatarPart](https://geminexus.github.io/Reactify/api/tipos/AvatarPart.md)
+- [AvatarProps](https://geminexus.github.io/Reactify/api/tipos/AvatarProps.md)
 - [AvatarSize](https://geminexus.github.io/Reactify/api/tipos/AvatarSize.md): Lado do avatar: `xs` 24px, `sm` 32, `md` 40, `lg` 64, `xl` 96, `2xl` 128, `3xl` 160 e `4xl` 192 (os de destaque, o topo de um perfil).
 - [AvatarSlotProps](https://geminexus.github.io/Reactify/api/tipos/AvatarSlotProps.md): As subpeças do Avatar, para o `slotProps`.
 - [AvatarVariant](https://geminexus.github.io/Reactify/api/tipos/AvatarVariant.md): A superfície da reserva: `tonal`, o par apagado do tom; `flat`, a cor cheia, com o texto preto ou branco pelo contraste (a amostra de uma cor).
+- [BadgeOverlap](https://geminexus.github.io/Reactify/api/tipos/BadgeOverlap.md): A forma do conteúdo, que decide onde fica o canto: retângulo ou círculo.
+- [BadgePart](https://geminexus.github.io/Reactify/api/tipos/BadgePart.md)
+- [BadgePlacement](https://geminexus.github.io/Reactify/api/tipos/BadgePlacement.md): O canto do conteúdo em que o selo fica.
+- [BarChartPart](https://geminexus.github.io/Reactify/api/tipos/BarChartPart.md)
 - [BottomNavPart](https://geminexus.github.io/Reactify/api/tipos/BottomNavPart.md)
 - [BreadcrumbConfig](https://geminexus.github.io/Reactify/api/tipos/BreadcrumbConfig.md)
 - [BreadcrumbItemPropsFn](https://geminexus.github.io/Reactify/api/tipos/BreadcrumbItemPropsFn.md): Props do elemento do nível (o link, a página atual ou o texto do meio): pré-carregar a rota no hover, marcar para teste.
@@ -181,12 +227,27 @@ Cada tipo do kit citado tem a definição em JSON em `https://geminexus.github.i
 - [ButtonToggleSlotProps](https://geminexus.github.io/Reactify/api/tipos/ButtonToggleSlotProps.md): A subpeça do kit que o grupo desenha, para o `slotProps`.
 - [ButtonToggleVariant](https://geminexus.github.io/Reactify/api/tipos/ButtonToggleVariant.md): Estilo do grupo: fio em volta, trilho tonal, trilho neutro sem fio (`solo`, no `muted`) ou só os botões.
 - [CalendarHoliday](https://geminexus.github.io/Reactify/api/tipos/CalendarHoliday.md): Um feriado: o dia fica marcado e o nome aparece em tooltip e no nome acessível.
+- [CallToActionAction](https://geminexus.github.io/Reactify/api/tipos/CallToActionAction.md): Uma ação da chamada: a `ActionConfig` do kit, sem `id` obrigatório.
+- [CallToActionPart](https://geminexus.github.io/Reactify/api/tipos/CallToActionPart.md)
 - [CardAlign](https://geminexus.github.io/Reactify/api/tipos/CardAlign.md): O alinhamento do conteúdo: `start` (padrão: à esquerda, o cabeçalho em linha) ou `center` (ícone, título, apoio, conteúdo e ações centrados, em coluna: o cartão de destaque, de pessoa ou de artista).
 - [CardLayout](https://geminexus.github.io/Reactify/api/tipos/CardLayout.md): A forma do cartão: `vertical` (mídia no topo, cabeçalho, corpo e rodapé empilhados) ou `horizontal` (mídia à esquerda, cabeçalho e corpo no centro e as ações à direita, uma embaixo da outra).
 - [CardPart](https://geminexus.github.io/Reactify/api/tipos/CardPart.md)
 - [CardProps](https://geminexus.github.io/Reactify/api/tipos/CardProps.md)
 - [CardSlotProps](https://geminexus.github.io/Reactify/api/tipos/CardSlotProps.md): A subpeça do kit que o cartão desenha, para o `slotProps`.
 - [CardVariant](https://geminexus.github.io/Reactify/api/tipos/CardVariant.md)
+- [CarouselAlign](https://geminexus.github.io/Reactify/api/tipos/CarouselAlign.md): Onde o slide para ao fim do gesto.
+- [CarouselArrows](https://geminexus.github.io/Reactify/api/tipos/CarouselArrows.md): Onde as setas ficam: por cima das pontas, na linha de baixo, ou sem setas.
+- [CarouselArrowSlot](https://geminexus.github.io/Reactify/api/tipos/CarouselArrowSlot.md): As variáveis do slot `arrow` (cada seta).
+- [CarouselButtonProps](https://geminexus.github.io/Reactify/api/tipos/CarouselButtonProps.md): As props do `Button` que a seta e o botão de pausa aceitam: as de estilo e as nativas do `button`.
+- [CarouselClassState](https://geminexus.github.io/Reactify/api/tipos/CarouselClassState.md): O estado que as classes recebem (os nomes seguem os `data-*`).
+- [CarouselIndicators](https://geminexus.github.io/Reactify/api/tipos/CarouselIndicators.md): O que diz em que slide a pessoa está: pontos, contador ("2 / 5") ou nada.
+- [CarouselIndicatorsSlot](https://geminexus.github.io/Reactify/api/tipos/CarouselIndicatorsSlot.md): As variáveis do slot `indicators` (o grupo inteiro, pontos ou contador).
+- [CarouselPart](https://geminexus.github.io/Reactify/api/tipos/CarouselPart.md)
+- [CarouselSlotProps](https://geminexus.github.io/Reactify/api/tipos/CarouselSlotProps.md): As subpeças do kit que o carrossel desenha, para o `slotProps`.
+- [CarouselStep](https://geminexus.github.io/Reactify/api/tipos/CarouselStep.md): Quanto cada seta (e a troca automática) anda: a página à vista, ou um slide.
+- [ChartLegendSlotVars](https://geminexus.github.io/Reactify/api/tipos/ChartLegendSlotVars.md): O que o slot `legend` recebe.
+- [ChartSeries](https://geminexus.github.io/Reactify/api/tipos/ChartSeries.md): Uma série dos gráficos de barras e de linha.
+- [ChartTooltipSlotVars](https://geminexus.github.io/Reactify/api/tipos/ChartTooltipSlotVars.md): O que o slot `tooltip` recebe.
 - [CheckboxFieldPart](https://geminexus.github.io/Reactify/api/tipos/CheckboxFieldPart.md)
 - [ChipAppearance](https://geminexus.github.io/Reactify/api/tipos/ChipAppearance.md): Como um estado aparece: rótulo, papel da cor, ícone e se está em andamento.
 - [ChipClassState](https://geminexus.github.io/Reactify/api/tipos/ChipClassState.md): O estado que a função de cada parte em `classNames` recebe, com os mesmos nomes dos `data-*` da raiz (`chipStates`): marcado (`selected`), bloqueado (`disabled`) e em andamento (`loading`).
@@ -209,6 +270,9 @@ Cada tipo do kit citado tem a definição em JSON em `https://geminexus.github.i
 - [CollectionState](https://geminexus.github.io/Reactify/api/tipos/CollectionState.md): O estado de uma coleção (lista ou tabela): página, tamanho, ordem, filtros e busca.
 - [ColOffset](https://geminexus.github.io/Reactify/api/tipos/ColOffset.md): Deslocamento da `Col` em doze avos da `Row`.
 - [ColOrder](https://geminexus.github.io/Reactify/api/tipos/ColOrder.md): Ordem visual da `Col`: um número, `first` (antes de todas) ou `last` (depois de todas).
+- [ColorFieldPart](https://geminexus.github.io/Reactify/api/tipos/ColorFieldPart.md)
+- [ColorFormat](https://geminexus.github.io/Reactify/api/tipos/ColorFormat.md): A notação em que a cor é escrita.
+- [ColorSwatch](https://geminexus.github.io/Reactify/api/tipos/ColorSwatch.md): Uma cor da paleta do `color`: o texto da cor, ou a cor com o nome que o leitor de tela diz.
 - [ColSpan](https://geminexus.github.io/Reactify/api/tipos/ColSpan.md): Largura de uma `Col` num breakpoint: de 1 a 12 doze avos da `Row`, `"auto"` pela largura do conteúdo e `true` para ocupar o que sobra.
 - [ColumnConfig](https://geminexus.github.io/Reactify/api/tipos/ColumnConfig.md): Uma coluna da `DataTable`.
 - [ColumnMinWidth](https://geminexus.github.io/Reactify/api/tipos/ColumnMinWidth.md): Comprimento da `minWidth` de coluna: só unidades que a tabela resolve sem medir.
@@ -226,6 +290,7 @@ Cada tipo do kit citado tem a definição em JSON em `https://geminexus.github.i
 - [ConfirmationSlots](https://geminexus.github.io/Reactify/api/tipos/ConfirmationSlots.md): Conteúdo por parte da confirmação.
 - [ConfirmationVars](https://geminexus.github.io/Reactify/api/tipos/ConfirmationVars.md): O que todo slot da confirmação recebe: o pedido e se ele é destrutivo.
 - [ConfirmOptions](https://geminexus.github.io/Reactify/api/tipos/ConfirmOptions.md)
+- [ContainerScopeProps](https://geminexus.github.io/Reactify/api/tipos/ContainerScopeProps.md): As props das peças que são contêiner de breakpoint (os painéis do `SplitLayout` e `Drawer`): o conteúdo delas segue a largura da peça, não a da tela.
 - [ContainerWidth](https://geminexus.github.io/Reactify/api/tipos/ContainerWidth.md): Largura máxima do `Container`: toda, até `max-w-6xl` ou até `max-w-3xl`.
 - [ContentEntry](https://geminexus.github.io/Reactify/api/tipos/ContentEntry.md): Conteúdo na grade, entre os campos: o total do pedido, um aviso, um divisor.
 - [ContextMenuPart](https://geminexus.github.io/Reactify/api/tipos/ContextMenuPart.md)
@@ -256,12 +321,16 @@ Cada tipo do kit citado tem a definição em JSON em `https://geminexus.github.i
 - [DialogPart](https://geminexus.github.io/Reactify/api/tipos/DialogPart.md)
 - [DialogProps](https://geminexus.github.io/Reactify/api/tipos/DialogProps.md)
 - [DialogSize](https://geminexus.github.io/Reactify/api/tipos/DialogSize.md)
+- [DividerPart](https://geminexus.github.io/Reactify/api/tipos/DividerPart.md)
+- [DonutChartCenterSlotVars](https://geminexus.github.io/Reactify/api/tipos/DonutChartCenterSlotVars.md): O que o slot `center` recebe.
+- [DonutChartPart](https://geminexus.github.io/Reactify/api/tipos/DonutChartPart.md)
 - [DrawerBackdrop](https://geminexus.github.io/Reactify/api/tipos/DrawerBackdrop.md): O fundo da temporária: `screen` escurece e desfoca a tela toda; `content`, só o conteúdo (a `start` permanente ou rail do `AppShell` fica nítida e clicável por cima); `none` não desenha fundo.
 - [DrawerClassNames](https://geminexus.github.io/Reactify/api/tipos/DrawerClassNames.md): As `classNames` da Drawer: texto nas partes próprias e, nas da lista de navegação, texto ou função do estado do item (`NavListClassState`).
 - [DrawerContentPart](https://geminexus.github.io/Reactify/api/tipos/DrawerContentPart.md)
 - [DrawerLocation](https://geminexus.github.io/Reactify/api/tipos/DrawerLocation.md): Lado da tela: `start` (a navegação do app) ou `end` (detalhes, filtros).
 - [DrawerMode](https://geminexus.github.io/Reactify/api/tipos/DrawerMode.md): `permanent` fica na tela; `rail` recolhe para a faixa de ícones e expande no hover, no foco e no botão; `temporary` abre por cima, como diálogo.
 - [DrawerPart](https://geminexus.github.io/Reactify/api/tipos/DrawerPart.md)
+- [DrawerProps](https://geminexus.github.io/Reactify/api/tipos/DrawerProps.md): As props da Drawer.
 - [DrawerRenderState](https://geminexus.github.io/Reactify/api/tipos/DrawerRenderState.md): O que `header` e `footer` recebem quando são função.
 - [EmptyAction](https://geminexus.github.io/Reactify/api/tipos/EmptyAction.md): A ação do vazio é uma `ActionConfig`; o `id` não serve (só há uma ação).
 - [EmptyConfig](https://geminexus.github.io/Reactify/api/tipos/EmptyConfig.md): O vazio de uma busca (`QueryState`, `List`, `DataTable`): o que falta, por quê, a ação e a forma (`layout: "inline"` para uma linha apagada no lugar do quadro).
@@ -272,9 +341,14 @@ Cada tipo do kit citado tem a definição em JSON em `https://geminexus.github.i
 - [EmptyStateSlotProps](https://geminexus.github.io/Reactify/api/tipos/EmptyStateSlotProps.md): As subpeças do kit que o EmptyState desenha, para o `slotProps`.
 - [ErrorInfo](https://geminexus.github.io/Reactify/api/tipos/ErrorInfo.md): A falha já lida, para o `error` em função decidir por tipo.
 - [ErrorKind](https://geminexus.github.io/Reactify/api/tipos/ErrorKind.md): O tipo da falha, que decide título, dica, ícone e "Tentar de novo" do erro mostrado ao usuário (`QueryState`).
+- [ErrorPageAction](https://geminexus.github.io/Reactify/api/tipos/ErrorPageAction.md): A ação da `ErrorPage`: uma `ActionConfig` sem `id` obrigatório.
+- [ErrorPageKind](https://geminexus.github.io/Reactify/api/tipos/ErrorPageKind.md): O que a tela diz: um tipo de falha (`ErrorKind`, o mesmo do `QueryState` e do `errorKind` de `helpers`) ou `maintenance` (o app fora do ar de propósito).
+- [ErrorPagePart](https://geminexus.github.io/Reactify/api/tipos/ErrorPagePart.md)
+- [ErrorPageVars](https://geminexus.github.io/Reactify/api/tipos/ErrorPageVars.md): O que os slots da `ErrorPage` recebem: a falha já lida.
 - [ErrorStateConfig](https://geminexus.github.io/Reactify/api/tipos/ErrorStateConfig.md): O que o erro mostra, por cima do padrão do tipo da falha (`ErrorKind`).
 - [ExistingFile](https://geminexus.github.io/Reactify/api/tipos/ExistingFile.md): Arquivo que já está no servidor (edição de um registro com anexo): o campo de arquivo o lista com link e botão de remover.
 - [ExpandableTextPart](https://geminexus.github.io/Reactify/api/tipos/ExpandableTextPart.md)
+- [FeaturePart](https://geminexus.github.io/Reactify/api/tipos/FeaturePart.md)
 - [FieldBoxStyle](https://geminexus.github.io/Reactify/api/tipos/FieldBoxStyle.md): Aparência da moldura dos campos de texto (vocabulário do kit).
 - [FieldConfig](https://geminexus.github.io/Reactify/api/tipos/FieldConfig.md)
 - [FieldInputProps](https://geminexus.github.io/Reactify/api/tipos/FieldInputProps.md): Os atributos nativos do controle de texto que o kit não decide: limite de caracteres, preenchimento automático, teclado e tecla Enter do celular, correção e `data-*`.
@@ -298,6 +372,10 @@ Cada tipo do kit citado tem a definição em JSON em `https://geminexus.github.i
 - [FlexAlign](https://geminexus.github.io/Reactify/api/tipos/FlexAlign.md): Alinhamento no eixo cruzado de um contêiner flex.
 - [FlexGap](https://geminexus.github.io/Reactify/api/tipos/FlexGap.md): Espaço entre os itens: um token vale para os dois eixos; `{ x, y }` dá um por eixo e o lado omitido herda o do breakpoint anterior.
 - [FlexJustify](https://geminexus.github.io/Reactify/api/tipos/FlexJustify.md): Distribuição no eixo principal de um contêiner flex.
+- [FooterColumn](https://geminexus.github.io/Reactify/api/tipos/FooterColumn.md): Uma coluna de links do rodapé.
+- [FooterLink](https://geminexus.github.io/Reactify/api/tipos/FooterLink.md): Um link do rodapé.
+- [FooterPart](https://geminexus.github.io/Reactify/api/tipos/FooterPart.md)
+- [FooterSocialLink](https://geminexus.github.io/Reactify/api/tipos/FooterSocialLink.md): Um link de rede social: só o ícone à vista, com o nome para o leitor de tela.
 - [FormActions](https://geminexus.github.io/Reactify/api/tipos/FormActions.md): Ações extras na linha do enviar (`FormBuilder`) ou no rodapé (`FormDialog`): um `ReactNode` ou uma função que recebe `{ submitting }`, para desabilitar a ação enquanto o envio corre.
 - [FormBuilderHandle](https://geminexus.github.io/Reactify/api/tipos/FormBuilderHandle.md): O formulário visto de fora, pelo `formRef` do `FormBuilder` (e do `FormDialog`).
 - [FormBuilderPart](https://geminexus.github.io/Reactify/api/tipos/FormBuilderPart.md)
@@ -311,6 +389,7 @@ Cada tipo do kit citado tem a definição em JSON em `https://geminexus.github.i
 - [HapticPattern](https://geminexus.github.io/Reactify/api/tipos/HapticPattern.md): O que o `haptic` aceita: um nome (do kit ou acrescentado em `KitDefaults.Haptics.patterns`) ou a vibração crua (`HapticSequence`).
 - [HapticSequence](https://geminexus.github.io/Reactify/api/tipos/HapticSequence.md): Uma vibração no formato da Vibration API: milissegundos de uma vibração só (`20`) ou uma série que alterna vibração e pausa (`[30, 40, 30]`: vibra 30, para 40, vibra 30).
 - [HeadingLevel](https://geminexus.github.io/Reactify/api/tipos/HeadingLevel.md): Nível de um título: o `h1`…`h6` que a peça desenha.
+- [HeroPart](https://geminexus.github.io/Reactify/api/tipos/HeroPart.md)
 - [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md): Quando esconder: `true` sempre; um breakpoint (`"md"`, o mesmo que `{ md: true }`) dele para cima; `"mobile"` abaixo do breakpoint de celular; ou um objeto por breakpoint (`{ base: true, md: false }`).
 - [HighlightPart](https://geminexus.github.io/Reactify/api/tipos/HighlightPart.md)
 - [ImageAspect](https://geminexus.github.io/Reactify/api/tipos/ImageAspect.md): `square` 1:1 · `video` 16:9 · `photo` 4:3 · `portrait` 3:4 · `auto`: a da própria imagem.
@@ -321,6 +400,7 @@ Cada tipo do kit citado tem a definição em JSON em `https://geminexus.github.i
 - [InputSlotProps](https://geminexus.github.io/Reactify/api/tipos/InputSlotProps.md): As subpeças dos campos de texto (texto, área de texto, número, moeda, segredo, busca e autocomplete), além das da moldura: o `input` (ou o `textarea`), com os atributos nativos de `FieldInputProps`.
 - [IsoDateRangeValue](https://geminexus.github.io/Reactify/api/tipos/IsoDateRangeValue.md): Valor do campo de data com `valueFormat: "iso"` e `range`: as duas pontas em texto `yyyy-MM-dd`.
 - [ItemDomProps](https://geminexus.github.io/Reactify/api/tipos/ItemDomProps.md): Props do elemento interativo de um item (a aba, o item do menu, o botão da barra), que o `itemProps` de uma peça devolve: eventos, `data-*`, `aria-*`, `className` e `style`.
+- [KbdPart](https://geminexus.github.io/Reactify/api/tipos/KbdPart.md)
 - [KitBreakpoint](https://geminexus.github.io/Reactify/api/tipos/KitBreakpoint.md)
 - [KitBreakpointName](https://geminexus.github.io/Reactify/api/tipos/KitBreakpointName.md): Um breakpoint ou `base`, a faixa abaixo de `sm`.
 - [KitColor](https://geminexus.github.io/Reactify/api/tipos/KitColor.md): Um tom do kit ou uma cor CSS livre (`#3366ff`, `oklch(...)`, `var(--x)`, `currentColor`).
@@ -344,6 +424,9 @@ Cada tipo do kit citado tem a definição em JSON em `https://geminexus.github.i
 - [KitTone](https://geminexus.github.io/Reactify/api/tipos/KitTone.md)
 - [KitVariant](https://geminexus.github.io/Reactify/api/tipos/KitVariant.md): Estilo da superfície.
 - [KitVisualConfig](https://geminexus.github.io/Reactify/api/tipos/KitVisualConfig.md): O subconjunto visual da config do app: o que chega ao `<html>`.
+- [LightboxItem](https://geminexus.github.io/Reactify/api/tipos/LightboxItem.md): Um item da galeria: a imagem grande, o texto dela e a legenda.
+- [LightboxPart](https://geminexus.github.io/Reactify/api/tipos/LightboxPart.md)
+- [LineChartPart](https://geminexus.github.io/Reactify/api/tipos/LineChartPart.md)
 - [LinkRenderer](https://geminexus.github.io/Reactify/api/tipos/LinkRenderer.md): Desenha um link com o router do app (o kit não conhece rotas).
 - [LinkRenderProps](https://geminexus.github.io/Reactify/api/tipos/LinkRenderProps.md): O que o kit entrega ao link além do destino: a aparência e o estado.
 - [ListAccent](https://geminexus.github.io/Reactify/api/tipos/ListAccent.md): Via de cor da placa da mídia.
@@ -369,6 +452,7 @@ Cada tipo do kit citado tem a definição em JSON em `https://geminexus.github.i
 - [MarkdownPart](https://geminexus.github.io/Reactify/api/tipos/MarkdownPart.md)
 - [MarkdownSlotProps](https://geminexus.github.io/Reactify/api/tipos/MarkdownSlotProps.md): A subpeça do kit que o `Markdown` desenha, para o `slotProps`.
 - [MarkdownSlotVars](https://geminexus.github.io/Reactify/api/tipos/MarkdownSlotVars.md): Variáveis de cada slot: as props que o react-markdown entrega ao elemento, sem `node`.
+- [MarqueePart](https://geminexus.github.io/Reactify/api/tipos/MarqueePart.md)
 - [MaskPattern](https://geminexus.github.io/Reactify/api/tipos/MaskPattern.md): Máscara de um campo de texto: um preset, um padrão (`#` dígito, `A` letra, `X` qualquer caractere; o resto é fixo) ou uma função que recebe o texto digitado e devolve o padrão a aplicar (máscara que muda com o tamanho).
 - [MaskPreset](https://geminexus.github.io/Reactify/api/tipos/MaskPreset.md)
 - [MetricDelta](https://geminexus.github.io/Reactify/api/tipos/MetricDelta.md)
@@ -390,6 +474,7 @@ Cada tipo do kit citado tem a definição em JSON em `https://geminexus.github.i
 - [NavLink](https://geminexus.github.io/Reactify/api/tipos/NavLink.md): Link de primeiro nível da navegação.
 - [NavListClassState](https://geminexus.github.io/Reactify/api/tipos/NavListClassState.md): O estado que a função de cada parte em `classNames` recebe, com os mesmos nomes dos `data-*` do item (`navListStates`).
 - [NavListPart](https://geminexus.github.io/Reactify/api/tipos/NavListPart.md)
+- [NavListProps](https://geminexus.github.io/Reactify/api/tipos/NavListProps.md)
 - [NavSection](https://geminexus.github.io/Reactify/api/tipos/NavSection.md)
 - [NumberFormat](https://geminexus.github.io/Reactify/api/tipos/NumberFormat.md): Como um número aparece: inteiro com milhar, decimal (até 2 casas), porcentagem (recebe a fração: `0.125` vira "12,5%"), dinheiro na moeda dada, duração em milissegundos ou contagem compacta ("48,2 mil").
 - [OtpFieldPart](https://geminexus.github.io/Reactify/api/tipos/OtpFieldPart.md)
@@ -402,12 +487,19 @@ Cada tipo do kit citado tem a definição em JSON em `https://geminexus.github.i
 - [PaginationLayout](https://geminexus.github.io/Reactify/api/tipos/PaginationLayout.md): O desenho da paginação: ver `PaginationProps.layout`.
 - [PaginationPart](https://geminexus.github.io/Reactify/api/tipos/PaginationPart.md)
 - [PaginationProps](https://geminexus.github.io/Reactify/api/tipos/PaginationProps.md)
+- [PersonLayout](https://geminexus.github.io/Reactify/api/tipos/PersonLayout.md): A forma da `Person`: em linha, ou empilhada e centrada (cartão de perfil).
+- [PersonPart](https://geminexus.github.io/Reactify/api/tipos/PersonPart.md)
+- [PersonProps](https://geminexus.github.io/Reactify/api/tipos/PersonProps.md)
+- [PersonSize](https://geminexus.github.io/Reactify/api/tipos/PersonSize.md): Tamanho da `Person`: o avatar e os papéis de texto mudam juntos.
+- [PersonSlotProps](https://geminexus.github.io/Reactify/api/tipos/PersonSlotProps.md): As subpeças do kit que a `Person` desenha, para o `slotProps`.
 - [PluralForms](https://geminexus.github.io/Reactify/api/tipos/PluralForms.md): As formas de uma mensagem com contagem.
 - [PopoverControls](https://geminexus.github.io/Reactify/api/tipos/PopoverControls.md): O que o conteúdo em função recebe para agir no popover.
 - [PopoverHeaderSlot](https://geminexus.github.io/Reactify/api/tipos/PopoverHeaderSlot.md): O que o `slots.header` recebe: o `title` e a `description` dados e as peças do kit prontas, para reaproveitar uma delas no desenho próprio.
 - [PopoverOwnProps](https://geminexus.github.io/Reactify/api/tipos/PopoverOwnProps.md)
 - [PopoverPart](https://geminexus.github.io/Reactify/api/tipos/PopoverPart.md)
 - [PopoverProps](https://geminexus.github.io/Reactify/api/tipos/PopoverProps.md): As props do `Popover`: as próprias e as nativas de `div`, que vão ao painel (a raiz, em portal), com a `ref`.
+- [PricingCardPart](https://geminexus.github.io/Reactify/api/tipos/PricingCardPart.md)
+- [PricingFeature](https://geminexus.github.io/Reactify/api/tipos/PricingFeature.md): Um item da lista do plano.
 - [ProgressPart](https://geminexus.github.io/Reactify/api/tipos/ProgressPart.md)
 - [ProgressProps](https://geminexus.github.io/Reactify/api/tipos/ProgressProps.md): As props do Progress.
 - [ProgressSize](https://geminexus.github.io/Reactify/api/tipos/ProgressSize.md): Tamanho: `sm`, `md` (padrão) e `lg`, ou um número em px.
@@ -418,14 +510,18 @@ Cada tipo do kit citado tem a definição em JSON em `https://geminexus.github.i
 - [RadioFieldLayoutConfig](https://geminexus.github.io/Reactify/api/tipos/RadioFieldLayoutConfig.md): A forma das opções do `radio`, em união: o `indicatorPlacement` só existe com `layout: "cards"`.
 - [RadioFieldPart](https://geminexus.github.io/Reactify/api/tipos/RadioFieldPart.md)
 - [RadioIndicatorPlacement](https://geminexus.github.io/Reactify/api/tipos/RadioIndicatorPlacement.md): O lado do botão no cartão do `radio`: `start` ou `end` (lógicos, seguem o RTL).
+- [RatingPart](https://geminexus.github.io/Reactify/api/tipos/RatingPart.md)
 - [ReasonTooltipProps](https://geminexus.github.io/Reactify/api/tipos/ReasonTooltipProps.md): As props do tooltip do motivo que quem desenha o item deixa trocar (`slotProps.tooltip`).
+- [RelativeTimeStyle](https://geminexus.github.io/Reactify/api/tipos/RelativeTimeStyle.md): Como o tempo relativo é escrito: por extenso ("há 5 minutos") ou curto ("há 5 min.").
 - [RepeatConfig](https://geminexus.github.io/Reactify/api/tipos/RepeatConfig.md): Seção repetível: um grupo de campos que se repete em itens com adicionar e remover, sobre o `useFieldArray` do react-hook-form.
 - [RepeatItemActions](https://geminexus.github.io/Reactify/api/tipos/RepeatItemActions.md): O contexto do item mais o que as ações dele podem fazer na lista.
 - [RepeatItemContext](https://geminexus.github.io/Reactify/api/tipos/RepeatItemContext.md): O item e a posição dele (de 0), o que o título e as ações do item recebem.
 - [Responsive](https://geminexus.github.io/Reactify/api/tipos/Responsive.md): Valor único ou um valor por breakpoint; `base` vale abaixo de `sm`.
+- [RevealEffect](https://geminexus.github.io/Reactify/api/tipos/RevealEffect.md): Como o conteúdo chega: sobe, só aparece, cresce ou ganha foco.
 - [SaveBarPart](https://geminexus.github.io/Reactify/api/tipos/SaveBarPart.md)
 - [SaveBarPlacement](https://geminexus.github.io/Reactify/api/tipos/SaveBarPlacement.md)
 - [SaveBarProps](https://geminexus.github.io/Reactify/api/tipos/SaveBarProps.md)
+- [SaveBarSlotVars](https://geminexus.github.io/Reactify/api/tipos/SaveBarSlotVars.md): O que cada slot da SaveBar recebe.
 - [ScrollIndexLayout](https://geminexus.github.io/Reactify/api/tipos/ScrollIndexLayout.md): A forma da faixa.
 - [ScrollIndexPart](https://geminexus.github.io/Reactify/api/tipos/ScrollIndexPart.md)
 - [ScrollIndexSection](https://geminexus.github.io/Reactify/api/tipos/ScrollIndexSection.md): Onde uma seção do `ScrollIndex` começa: a posição do primeiro item dela.
@@ -445,6 +541,7 @@ Cada tipo do kit citado tem a definição em JSON em `https://geminexus.github.i
 - [SearchItem](https://geminexus.github.io/Reactify/api/tipos/SearchItem.md): Uma sugestão do `search`.
 - [SearchItemNativeProps](https://geminexus.github.io/Reactify/api/tipos/SearchItemNativeProps.md): Atributos e eventos por sugestão (`itemProps`): os do papel `option` ficam com o kit.
 - [SearchItemState](https://geminexus.github.io/Reactify/api/tipos/SearchItemState.md): O que o `renderItem` do `search` recebe além do item.
+- [SectionPart](https://geminexus.github.io/Reactify/api/tipos/SectionPart.md)
 - [SelectFieldPart](https://geminexus.github.io/Reactify/api/tipos/SelectFieldPart.md)
 - [SelectFieldSlotProps](https://geminexus.github.io/Reactify/api/tipos/SelectFieldSlotProps.md): As subpeças do `select`, além das da moldura: o `ListItem` da opção padrão (sem `renderItem`).
 - [SheetContentPart](https://geminexus.github.io/Reactify/api/tipos/SheetContentPart.md)
@@ -460,10 +557,12 @@ Cada tipo do kit citado tem a definição em JSON em `https://geminexus.github.i
 - [SlotRender](https://geminexus.github.io/Reactify/api/tipos/SlotRender.md): Slot em forma de função: recebe as variáveis da parte e `renderDefault`, que desenha o conteúdo padrão (para embrulhá-lo em vez de trocá-lo).
 - [Slots](https://geminexus.github.io/Reactify/api/tipos/Slots.md): `M` mapeia cada parte às variáveis que o slot dela recebe.
 - [SpaceToken](https://geminexus.github.io/Reactify/api/tipos/SpaceToken.md): Token da escala de espaço do kit: `none`, `xs`, `sm`, `md`, `lg` ou `xl`.
+- [SparklinePart](https://geminexus.github.io/Reactify/api/tipos/SparklinePart.md)
 - [SplitLayoutAsideSide](https://geminexus.github.io/Reactify/api/tipos/SplitLayoutAsideSide.md): Lado em que a lateral aparece: `start` antes do conteúdo, `end` depois.
 - [SplitLayoutPart](https://geminexus.github.io/Reactify/api/tipos/SplitLayoutPart.md)
 - [SplitLayoutSticky](https://geminexus.github.io/Reactify/api/tipos/SplitLayoutSticky.md): Lado que fica preso ao rolar: `start` é o conteúdo; `end`, a lateral.
 - [StackDirection](https://geminexus.github.io/Reactify/api/tipos/StackDirection.md): Direção da `Stack`: `vertical` empilha, `horizontal` enfileira.
+- [StatusDotPart](https://geminexus.github.io/Reactify/api/tipos/StatusDotPart.md)
 - [StepConfig](https://geminexus.github.io/Reactify/api/tipos/StepConfig.md)
 - [StepItemSlotVars](https://geminexus.github.io/Reactify/api/tipos/StepItemSlotVars.md): Variáveis do slot `step`: as da etapa e o clique dela.
 - [StepperButtonSlotProps](https://geminexus.github.io/Reactify/api/tipos/StepperButtonSlotProps.md): As props do botão do assistente que a instância troca (`slotProps.back` e `next`).
@@ -489,13 +588,31 @@ Cada tipo do kit citado tem a definição em JSON em `https://geminexus.github.i
 - [TabsPart](https://geminexus.github.io/Reactify/api/tipos/TabsPart.md)
 - [TabsProps](https://geminexus.github.io/Reactify/api/tipos/TabsProps.md): As props das Tabs: as próprias mais as nativas da raiz (`id`, `data-*`, eventos, `ref`), que chegam ao elemento raiz.
 - [TabsSlotProps](https://geminexus.github.io/Reactify/api/tipos/TabsSlotProps.md): As subpeças do kit que as Tabs desenham, para o `slotProps`.
+- [TagsFieldPart](https://geminexus.github.io/Reactify/api/tipos/TagsFieldPart.md)
+- [TagsFieldSlotProps](https://geminexus.github.io/Reactify/api/tipos/TagsFieldSlotProps.md): As subpeças do `tags`, além das da moldura: o `Chip` de cada etiqueta e o `ListItem` de cada sugestão.
+- [TestimonialPart](https://geminexus.github.io/Reactify/api/tipos/TestimonialPart.md)
+- [TimeFieldPart](https://geminexus.github.io/Reactify/api/tipos/TimeFieldPart.md)
+- [TimelineItem](https://geminexus.github.io/Reactify/api/tipos/TimelineItem.md): Um ponto da linha do tempo.
+- [TimelinePart](https://geminexus.github.io/Reactify/api/tipos/TimelinePart.md)
 - [ToasterProps](https://geminexus.github.io/Reactify/api/tipos/ToasterProps.md)
 - [ToastPosition](https://geminexus.github.io/Reactify/api/tipos/ToastPosition.md)
 - [TooltipContentPart](https://geminexus.github.io/Reactify/api/tipos/TooltipContentPart.md)
 - [TooltipOwnProps](https://geminexus.github.io/Reactify/api/tipos/TooltipOwnProps.md)
 - [TooltipPart](https://geminexus.github.io/Reactify/api/tipos/TooltipPart.md)
 - [TooltipProps](https://geminexus.github.io/Reactify/api/tipos/TooltipProps.md): As props do `Tooltip`: as próprias e as nativas de `div`, que vão ao balão (a raiz, em portal), com a `ref`.
+- [TourCardVars](https://geminexus.github.io/Reactify/api/tipos/TourCardVars.md): O que o slot `card` recebe: o passo, a posição e o que anda pelo passeio.
+- [TourPart](https://geminexus.github.io/Reactify/api/tipos/TourPart.md)
+- [TourPlacement](https://geminexus.github.io/Reactify/api/tipos/TourPlacement.md): O lado do alvo em que o cartão fica; `center` é o meio da tela, sem alvo.
+- [TourStep](https://geminexus.github.io/Reactify/api/tipos/TourStep.md): Um passo do passeio.
+- [TourTarget](https://geminexus.github.io/Reactify/api/tipos/TourTarget.md): O alvo de um passo: seletor CSS, `ref` ou função que devolve o elemento.
+- [TreeViewItemState](https://geminexus.github.io/Reactify/api/tipos/TreeViewItemState.md): O estado de um nó, para o `renderItem` e os `item…` em função.
+- [TreeViewPart](https://geminexus.github.io/Reactify/api/tipos/TreeViewPart.md)
 - [TruncatedTextPart](https://geminexus.github.io/Reactify/api/tipos/TruncatedTextPart.md)
 - [TruncatedTextProps](https://geminexus.github.io/Reactify/api/tipos/TruncatedTextProps.md)
 - [TruncatedTextSlotProps](https://geminexus.github.io/Reactify/api/tipos/TruncatedTextSlotProps.md): A subpeça do kit que o texto desenha, para o `slotProps`.
+- [UserMenuHeaderVars](https://geminexus.github.io/Reactify/api/tipos/UserMenuHeaderVars.md): O que o slot `header` recebe.
+- [UserMenuPart](https://geminexus.github.io/Reactify/api/tipos/UserMenuPart.md)
+- [UserMenuSection](https://geminexus.github.io/Reactify/api/tipos/UserMenuSection.md): Um grupo de ações do `UserMenu`, com título opcional (as organizações, a ajuda).
+- [UserMenuSlotProps](https://geminexus.github.io/Reactify/api/tipos/UserMenuSlotProps.md): As subpeças do kit que o `UserMenu` desenha, para o `slotProps`.
+- [UserMenuTrigger](https://geminexus.github.io/Reactify/api/tipos/UserMenuTrigger.md): O gatilho do `UserMenu`: só o avatar, ou a pessoa inteira (avatar, nome e e-mail).
 - [ValidateOn](https://geminexus.github.io/Reactify/api/tipos/ValidateOn.md): Quando o campo valida: no envio, ao sair do campo ou a cada mudança.

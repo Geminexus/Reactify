@@ -3,8 +3,8 @@
   "name": "ButtonSizeName",
   "kind": "type",
   "internal": true,
-  "description": "Os tamanhos do botão: `sm`, `md` e `lg` com texto; `icon`, só o ícone.",
-  "definition": "type ButtonSizeName = \"sm\" | \"md\" | \"lg\" | \"icon\";",
+  "description": "Os tamanhos do botão: `sm`, `md`, `lg` e `xl` com texto; `icon`, só o ícone.",
+  "definition": "type ButtonSizeName = \"sm\" | \"md\" | \"lg\" | \"xl\" | \"icon\";",
   "types": [],
   "usedIn": [
     {

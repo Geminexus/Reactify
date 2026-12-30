@@ -1,0 +1,18 @@
+{
+  "id": "ThemeTransition",
+  "name": "ThemeTransition",
+  "kind": "type",
+  "internal": true,
+  "description": "Como o tema troca na tela: na hora, com fade ou abrindo em círculo a partir de um ponto.",
+  "definition": "type ThemeTransition = \"none\" | \"fade\" | \"circle\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "ThemeToggle",
+      "members": [
+        "transition"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

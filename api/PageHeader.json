@@ -12,7 +12,7 @@
     {
       "name": "classNames",
       "type": "ClassNames<PagePart>",
-      "resolvedType": "{ title?: string | undefined; content?: string | undefined; header?: string | undefined; meta?: string | undefined; actions?: string | undefined; description?: string | undefined; icon?: string | undefined; tabs?: string | undefined; breadcrumbs?: string | undefined; alerts?: string | undefined; }",
+      "resolvedType": "{ title?: string | undefined; content?: string | undefined; header?: string | undefined; meta?: string | undefined; actions?: string | undefined; description?: string | undefined; icon?: string | undefined; eyebrow?: string | undefined; back?: string | undefined; tabs?: string | undefined; breadcrumbs?: string | undefined; alerts?: string | undefined; }",
       "description": "Classes por parte (`pageParts`); somam às do kit.",
       "required": false
     },
@@ -76,6 +76,18 @@
       "required": false
     },
     {
+      "name": "eyebrow",
+      "type": "ReactNode",
+      "description": "Linha curta acima do título: a categoria ou o tipo do que está aberto\n(\"Pedido\", \"Configurações\", \"Relatório mensal\"). Dá contexto sem virar\ntrilha; para o caminho inteiro, use `breadcrumbs`.\n@example <Page eyebrow=\"Pedido\" title=\"PED-1042\" />",
+      "required": false
+    },
+    {
+      "name": "back",
+      "type": "string | { href: string; label?: ReactNode; }",
+      "description": "O voltar da página de detalhe: um link acima do título para a lista de\nonde a pessoa veio. Um texto é o destino (o rótulo é \"Voltar\", das\nmensagens); o objeto dá o rótulo próprio, que diz para onde volta. É\nnavegação de verdade (o `linkRenderer` do `KitProvider`): abre em nova\naba e o leitor de tela o anuncia como link. No celular, substitui bem a\ntrilha, que ocupa a linha inteira.\n@example <Page back={{ href: \"/pedidos\", label: \"Pedidos\" }} title=\"PED-1042\" />",
+      "required": false
+    },
+    {
       "name": "breadcrumbs",
       "type": "ReactNode",
       "description": "Trilha até a página (o `Breadcrumbs` do kit): acima do cabeçalho ou, com\n`breadcrumbsPlacement=\"bottom\"`, dentro dele.",
@@ -130,6 +142,8 @@
     "actions",
     "description",
     "icon",
+    "eyebrow",
+    "back",
     "tabs",
     "breadcrumbs",
     "alerts"

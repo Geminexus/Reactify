@@ -11,6 +11,12 @@
   ],
   "usedIn": [
     {
+      "path": "ColorField",
+      "members": [
+        "slotProps"
+      ]
+    },
+    {
       "path": "CurrencyField",
       "members": [
         "slotProps"
@@ -39,11 +45,18 @@
       "members": [
         "slotProps"
       ]
+    },
+    {
+      "path": "TimeField",
+      "members": [
+        "slotProps"
+      ]
     }
   ],
   "usedByTypes": [
     "AutocompleteFieldSlotProps",
     "FieldConfig",
-    "SearchFieldSlotProps"
+    "SearchFieldSlotProps",
+    "TagsFieldSlotProps"
   ]
 }

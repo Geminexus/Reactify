@@ -18,4 +18,8 @@ type DrawerBackdrop = "screen" | "content" | "none";
 
 - [Drawer](https://geminexus.github.io/Reactify/api/Drawer.md): `backdrop`
 
+## Citado pelos tipos
+
+[DrawerProps](https://geminexus.github.io/Reactify/api/tipos/DrawerProps.md)
+
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/DrawerBackdrop.json](https://geminexus.github.io/Reactify/api/types/DrawerBackdrop.json).

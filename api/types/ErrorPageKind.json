@@ -1,0 +1,22 @@
+{
+  "id": "ErrorPageKind",
+  "name": "ErrorPageKind",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "O que a tela diz: um tipo de falha (`ErrorKind`, o mesmo do `QueryState` e\ndo `errorKind` de `helpers`) ou `maintenance` (o app fora do ar de propósito).",
+  "definition": "type ErrorPageKind = ErrorKind | \"maintenance\";",
+  "types": [
+    "ErrorKind"
+  ],
+  "usedIn": [
+    {
+      "path": "ErrorPage",
+      "members": [
+        "status"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "ErrorPageVars"
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "name": "Rating",
+  "description": "Nota em estrelas. Por padrão a pessoa escolhe: é um grupo de opções (uma\nparada de Tab, setas para mudar, clicar de novo na mesma estrela limpa),\ncontrolado (`value` + `onValueChange`) ou não (`defaultValue`). Com\n`readonly`, só mostra a nota, com fração, como uma imagem com o texto\n\"4,5 de 5\".",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "value",
+      "type": "number",
+      "description": "A nota, controlada pelo app. Use com `onValueChange`. No `readonly` aceita fração (4.5).",
+      "required": false
+    },
+    {
+      "name": "defaultValue",
+      "type": "number",
+      "default": "0",
+      "description": "A nota de início, sem controlar. Padrão: 0 (nenhuma).",
+      "required": false
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "default": "5",
+      "description": "Quantas estrelas. Padrão: 5.",
+      "required": false
+    },
+    {
+      "name": "readonly",
+      "type": "boolean",
+      "default": "false",
+      "description": "Só mostra a nota, sem escolher: a média de um produto, a nota de um\ndepoimento. A fração aparece (4.5 enche metade da quinta estrela).",
+      "required": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "Não aceita escolha.",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "O nome do grupo (\"Avalie a entrega\"). Sem ele, o leitor de tela ouve só a nota.",
+      "required": false
+    },
+    {
+      "name": "size",
+      "type": "\"sm\" | \"md\" | \"lg\"",
+      "default": "\"md\"",
+      "description": "O tamanho da estrela. Padrão: `\"md\"`.",
+      "required": false
+    },
+    {
+      "name": "color",
+      "type": "KitColor",
+      "resolvedType": "KitCssColor | \"progress\" | \"success\" | \"destructive\" | \"primary\" | \"neutral\" | \"info\" | \"warning\" | \"danger\"",
+      "default": "\"warning\"",
+      "description": "Um tom do kit ou uma cor CSS. Padrão: `\"warning\"` (o âmbar das estrelas).",
+      "required": false
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "description": "O `name` do campo, para enviar a nota num formulário nativo.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes da raiz.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<RatingPart>",
+      "resolvedType": "{ icon?: string | undefined; item?: string | undefined; fill?: string | undefined; }",
+      "description": "Classes por parte (`ratingParts`).",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [
+    {
+      "name": "onValueChange",
+      "type": "(value: number) => void",
+      "description": "Recebe a nota escolhida; clicar de novo na mesma estrela limpa (0)."
+    }
+  ],
+  "slots": [],
+  "parts": [
+    "item",
+    "icon",
+    "fill"
+  ],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-readonly",
+      "when": "Só mostra a nota (`readonly`)."
+    },
+    {
+      "part": "root",
+      "attr": "data-disabled",
+      "when": "Desabilitado (`disabled`)."
+    },
+    {
+      "part": "item",
+      "attr": "data-filled",
+      "when": "A estrela está cheia (até a nota, ou até o hover)."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "ClassNames",
+    "HideValue",
+    "KitColor",
+    "RatingPart"
+  ]
+}

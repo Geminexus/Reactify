@@ -1,0 +1,18 @@
+{
+  "id": "MarqueePart",
+  "name": "MarqueePart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type MarqueePart = \"track\" | \"item\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Marquee",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

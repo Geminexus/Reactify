@@ -246,6 +246,8 @@ import {
   Chip,
   KitProvider,
   Page,
+  UserMenu,
+  type ActionConfig,
   type LinkRenderer,
   type NavConfig,
 } from "@geminexus/reactify";
@@ -254,9 +256,11 @@ import {
   BoxesIcon,
   FileTextIcon,
   HouseIcon,
+  LogOutIcon,
   PackageIcon,
   StoreIcon,
   TruckIcon,
+  UserIcon,
   UsersIcon,
 } from "lucide-react";
 import { useCallback, useState, type ReactNode } from "react";
@@ -361,38 +365,41 @@ export function Marca({ compacta = false }: { compacta?: boolean }) {
   );
 }
 
-/** Quem está logado: as iniciais e, aberta, o nome e o cargo. */
+// As ações da conta, na forma de toda ação do kit.
+const acoesDaConta: ActionConfig[] = [
+  { id: "perfil", label: "Meu perfil", icon: <UserIcon aria-hidden />, href: "/perfil" },
+  {
+    id: "sair",
+    label: "Sair",
+    icon: <LogOutIcon aria-hidden />,
+    destructive: true,
+    onSelect: () => {},
+  },
+];
+
+/** Quem está logado, no pé da barra lateral: recolhida, só o avatar; aberta, o nome e o cargo. */
 export function Conta({ compacta = false }: { compacta?: boolean }) {
   return (
-    <span className="flex min-w-0 items-center gap-2">
-      <span
-        aria-hidden
-        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-meta font-semibold text-secondary-foreground"
-      >
-        MA
-      </span>
-      <span className={compacta ? "sr-only" : "flex min-w-0 flex-col"}>
-        <span className="break-words text-ui text-foreground">Marina Alves</span>
-        <span className="break-words text-meta text-muted-foreground">Gerente</span>
-      </span>
-    </span>
+    <UserMenu
+      trigger="person"
+      collapsed={compacta}
+      size="sm"
+      name="Marina Alves"
+      description="Gerente"
+      actions={acoesDaConta}
+    />
   );
 }
 
-/** As ações da barra do topo: os avisos e as iniciais de quem está logado. */
+/** As ações da barra do topo: os avisos e o menu da conta. */
 export function AcoesDaBarra() {
   return (
     <>
-      <Button variant="text" size="icon" aria-label="Avisos">
+      {/* No celular os avisos saem da barra: o espaço fica para a conta e a ação da tela. */}
+      <Button variant="text" size="icon" aria-label="Avisos" hide="mobile">
         <BellIcon aria-hidden />
       </Button>
-      <span
-        role="img"
-        aria-label="Marina Alves"
-        className="flex size-8 items-center justify-center rounded-full bg-secondary text-meta font-semibold text-secondary-foreground"
-      >
-        MA
-      </span>
+      <UserMenu size="sm" name="Marina Alves" description="Gerente" actions={acoesDaConta} />
     </>
   );
 }
@@ -844,6 +851,8 @@ import {
   Chip,
   KitProvider,
   Page,
+  UserMenu,
+  type ActionConfig,
   type LinkRenderer,
   type NavConfig,
 } from "@geminexus/reactify";
@@ -852,9 +861,11 @@ import {
   BoxesIcon,
   FileTextIcon,
   HouseIcon,
+  LogOutIcon,
   PackageIcon,
   StoreIcon,
   TruckIcon,
+  UserIcon,
   UsersIcon,
 } from "lucide-react";
 import { useCallback, useState, type ReactNode } from "react";
@@ -959,38 +970,41 @@ export function Marca({ compacta = false }: { compacta?: boolean }) {
   );
 }
 
-/** Quem está logado: as iniciais e, aberta, o nome e o cargo. */
+// As ações da conta, na forma de toda ação do kit.
+const acoesDaConta: ActionConfig[] = [
+  { id: "perfil", label: "Meu perfil", icon: <UserIcon aria-hidden />, href: "/perfil" },
+  {
+    id: "sair",
+    label: "Sair",
+    icon: <LogOutIcon aria-hidden />,
+    destructive: true,
+    onSelect: () => {},
+  },
+];
+
+/** Quem está logado, no pé da barra lateral: recolhida, só o avatar; aberta, o nome e o cargo. */
 export function Conta({ compacta = false }: { compacta?: boolean }) {
   return (
-    <span className="flex min-w-0 items-center gap-2">
-      <span
-        aria-hidden
-        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-meta font-semibold text-secondary-foreground"
-      >
-        MA
-      </span>
-      <span className={compacta ? "sr-only" : "flex min-w-0 flex-col"}>
-        <span className="break-words text-ui text-foreground">Marina Alves</span>
-        <span className="break-words text-meta text-muted-foreground">Gerente</span>
-      </span>
-    </span>
+    <UserMenu
+      trigger="person"
+      collapsed={compacta}
+      size="sm"
+      name="Marina Alves"
+      description="Gerente"
+      actions={acoesDaConta}
+    />
   );
 }
 
-/** As ações da barra do topo: os avisos e as iniciais de quem está logado. */
+/** As ações da barra do topo: os avisos e o menu da conta. */
 export function AcoesDaBarra() {
   return (
     <>
-      <Button variant="text" size="icon" aria-label="Avisos">
+      {/* No celular os avisos saem da barra: o espaço fica para a conta e a ação da tela. */}
+      <Button variant="text" size="icon" aria-label="Avisos" hide="mobile">
         <BellIcon aria-hidden />
       </Button>
-      <span
-        role="img"
-        aria-label="Marina Alves"
-        className="flex size-8 items-center justify-center rounded-full bg-secondary text-meta font-semibold text-secondary-foreground"
-      >
-        MA
-      </span>
+      <UserMenu size="sm" name="Marina Alves" description="Gerente" actions={acoesDaConta} />
     </>
   );
 }
@@ -1384,6 +1398,8 @@ import {
   Chip,
   KitProvider,
   Page,
+  UserMenu,
+  type ActionConfig,
   type LinkRenderer,
   type NavConfig,
 } from "@geminexus/reactify";
@@ -1392,9 +1408,11 @@ import {
   BoxesIcon,
   FileTextIcon,
   HouseIcon,
+  LogOutIcon,
   PackageIcon,
   StoreIcon,
   TruckIcon,
+  UserIcon,
   UsersIcon,
 } from "lucide-react";
 import { useCallback, useState, type ReactNode } from "react";
@@ -1499,38 +1517,41 @@ export function Marca({ compacta = false }: { compacta?: boolean }) {
   );
 }
 
-/** Quem está logado: as iniciais e, aberta, o nome e o cargo. */
+// As ações da conta, na forma de toda ação do kit.
+const acoesDaConta: ActionConfig[] = [
+  { id: "perfil", label: "Meu perfil", icon: <UserIcon aria-hidden />, href: "/perfil" },
+  {
+    id: "sair",
+    label: "Sair",
+    icon: <LogOutIcon aria-hidden />,
+    destructive: true,
+    onSelect: () => {},
+  },
+];
+
+/** Quem está logado, no pé da barra lateral: recolhida, só o avatar; aberta, o nome e o cargo. */
 export function Conta({ compacta = false }: { compacta?: boolean }) {
   return (
-    <span className="flex min-w-0 items-center gap-2">
-      <span
-        aria-hidden
-        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-meta font-semibold text-secondary-foreground"
-      >
-        MA
-      </span>
-      <span className={compacta ? "sr-only" : "flex min-w-0 flex-col"}>
-        <span className="break-words text-ui text-foreground">Marina Alves</span>
-        <span className="break-words text-meta text-muted-foreground">Gerente</span>
-      </span>
-    </span>
+    <UserMenu
+      trigger="person"
+      collapsed={compacta}
+      size="sm"
+      name="Marina Alves"
+      description="Gerente"
+      actions={acoesDaConta}
+    />
   );
 }
 
-/** As ações da barra do topo: os avisos e as iniciais de quem está logado. */
+/** As ações da barra do topo: os avisos e o menu da conta. */
 export function AcoesDaBarra() {
   return (
     <>
-      <Button variant="text" size="icon" aria-label="Avisos">
+      {/* No celular os avisos saem da barra: o espaço fica para a conta e a ação da tela. */}
+      <Button variant="text" size="icon" aria-label="Avisos" hide="mobile">
         <BellIcon aria-hidden />
       </Button>
-      <span
-        role="img"
-        aria-label="Marina Alves"
-        className="flex size-8 items-center justify-center rounded-full bg-secondary text-meta font-semibold text-secondary-foreground"
-      >
-        MA
-      </span>
+      <UserMenu size="sm" name="Marina Alves" description="Gerente" actions={acoesDaConta} />
     </>
   );
 }
@@ -1908,6 +1929,8 @@ import {
   Chip,
   KitProvider,
   Page,
+  UserMenu,
+  type ActionConfig,
   type LinkRenderer,
   type NavConfig,
 } from "@geminexus/reactify";
@@ -1916,9 +1939,11 @@ import {
   BoxesIcon,
   FileTextIcon,
   HouseIcon,
+  LogOutIcon,
   PackageIcon,
   StoreIcon,
   TruckIcon,
+  UserIcon,
   UsersIcon,
 } from "lucide-react";
 import { useCallback, useState, type ReactNode } from "react";
@@ -2023,38 +2048,41 @@ export function Marca({ compacta = false }: { compacta?: boolean }) {
   );
 }
 
-/** Quem está logado: as iniciais e, aberta, o nome e o cargo. */
+// As ações da conta, na forma de toda ação do kit.
+const acoesDaConta: ActionConfig[] = [
+  { id: "perfil", label: "Meu perfil", icon: <UserIcon aria-hidden />, href: "/perfil" },
+  {
+    id: "sair",
+    label: "Sair",
+    icon: <LogOutIcon aria-hidden />,
+    destructive: true,
+    onSelect: () => {},
+  },
+];
+
+/** Quem está logado, no pé da barra lateral: recolhida, só o avatar; aberta, o nome e o cargo. */
 export function Conta({ compacta = false }: { compacta?: boolean }) {
   return (
-    <span className="flex min-w-0 items-center gap-2">
-      <span
-        aria-hidden
-        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-meta font-semibold text-secondary-foreground"
-      >
-        MA
-      </span>
-      <span className={compacta ? "sr-only" : "flex min-w-0 flex-col"}>
-        <span className="break-words text-ui text-foreground">Marina Alves</span>
-        <span className="break-words text-meta text-muted-foreground">Gerente</span>
-      </span>
-    </span>
+    <UserMenu
+      trigger="person"
+      collapsed={compacta}
+      size="sm"
+      name="Marina Alves"
+      description="Gerente"
+      actions={acoesDaConta}
+    />
   );
 }
 
-/** As ações da barra do topo: os avisos e as iniciais de quem está logado. */
+/** As ações da barra do topo: os avisos e o menu da conta. */
 export function AcoesDaBarra() {
   return (
     <>
-      <Button variant="text" size="icon" aria-label="Avisos">
+      {/* No celular os avisos saem da barra: o espaço fica para a conta e a ação da tela. */}
+      <Button variant="text" size="icon" aria-label="Avisos" hide="mobile">
         <BellIcon aria-hidden />
       </Button>
-      <span
-        role="img"
-        aria-label="Marina Alves"
-        className="flex size-8 items-center justify-center rounded-full bg-secondary text-meta font-semibold text-secondary-foreground"
-      >
-        MA
-      </span>
+      <UserMenu size="sm" name="Marina Alves" description="Gerente" actions={acoesDaConta} />
     </>
   );
 }
@@ -2424,6 +2452,8 @@ import {
   Chip,
   KitProvider,
   Page,
+  UserMenu,
+  type ActionConfig,
   type LinkRenderer,
   type NavConfig,
 } from "@geminexus/reactify";
@@ -2432,9 +2462,11 @@ import {
   BoxesIcon,
   FileTextIcon,
   HouseIcon,
+  LogOutIcon,
   PackageIcon,
   StoreIcon,
   TruckIcon,
+  UserIcon,
   UsersIcon,
 } from "lucide-react";
 import { useCallback, useState, type ReactNode } from "react";
@@ -2539,38 +2571,41 @@ export function Marca({ compacta = false }: { compacta?: boolean }) {
   );
 }
 
-/** Quem está logado: as iniciais e, aberta, o nome e o cargo. */
+// As ações da conta, na forma de toda ação do kit.
+const acoesDaConta: ActionConfig[] = [
+  { id: "perfil", label: "Meu perfil", icon: <UserIcon aria-hidden />, href: "/perfil" },
+  {
+    id: "sair",
+    label: "Sair",
+    icon: <LogOutIcon aria-hidden />,
+    destructive: true,
+    onSelect: () => {},
+  },
+];
+
+/** Quem está logado, no pé da barra lateral: recolhida, só o avatar; aberta, o nome e o cargo. */
 export function Conta({ compacta = false }: { compacta?: boolean }) {
   return (
-    <span className="flex min-w-0 items-center gap-2">
-      <span
-        aria-hidden
-        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-meta font-semibold text-secondary-foreground"
-      >
-        MA
-      </span>
-      <span className={compacta ? "sr-only" : "flex min-w-0 flex-col"}>
-        <span className="break-words text-ui text-foreground">Marina Alves</span>
-        <span className="break-words text-meta text-muted-foreground">Gerente</span>
-      </span>
-    </span>
+    <UserMenu
+      trigger="person"
+      collapsed={compacta}
+      size="sm"
+      name="Marina Alves"
+      description="Gerente"
+      actions={acoesDaConta}
+    />
   );
 }
 
-/** As ações da barra do topo: os avisos e as iniciais de quem está logado. */
+/** As ações da barra do topo: os avisos e o menu da conta. */
 export function AcoesDaBarra() {
   return (
     <>
-      <Button variant="text" size="icon" aria-label="Avisos">
+      {/* No celular os avisos saem da barra: o espaço fica para a conta e a ação da tela. */}
+      <Button variant="text" size="icon" aria-label="Avisos" hide="mobile">
         <BellIcon aria-hidden />
       </Button>
-      <span
-        role="img"
-        aria-label="Marina Alves"
-        className="flex size-8 items-center justify-center rounded-full bg-secondary text-meta font-semibold text-secondary-foreground"
-      >
-        MA
-      </span>
+      <UserMenu size="sm" name="Marina Alves" description="Gerente" actions={acoesDaConta} />
     </>
   );
 }
@@ -2942,6 +2977,8 @@ import {
   Chip,
   KitProvider,
   Page,
+  UserMenu,
+  type ActionConfig,
   type LinkRenderer,
   type NavConfig,
 } from "@geminexus/reactify";
@@ -2950,9 +2987,11 @@ import {
   BoxesIcon,
   FileTextIcon,
   HouseIcon,
+  LogOutIcon,
   PackageIcon,
   StoreIcon,
   TruckIcon,
+  UserIcon,
   UsersIcon,
 } from "lucide-react";
 import { useCallback, useState, type ReactNode } from "react";
@@ -3057,38 +3096,41 @@ export function Marca({ compacta = false }: { compacta?: boolean }) {
   );
 }
 
-/** Quem está logado: as iniciais e, aberta, o nome e o cargo. */
+// As ações da conta, na forma de toda ação do kit.
+const acoesDaConta: ActionConfig[] = [
+  { id: "perfil", label: "Meu perfil", icon: <UserIcon aria-hidden />, href: "/perfil" },
+  {
+    id: "sair",
+    label: "Sair",
+    icon: <LogOutIcon aria-hidden />,
+    destructive: true,
+    onSelect: () => {},
+  },
+];
+
+/** Quem está logado, no pé da barra lateral: recolhida, só o avatar; aberta, o nome e o cargo. */
 export function Conta({ compacta = false }: { compacta?: boolean }) {
   return (
-    <span className="flex min-w-0 items-center gap-2">
-      <span
-        aria-hidden
-        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-meta font-semibold text-secondary-foreground"
-      >
-        MA
-      </span>
-      <span className={compacta ? "sr-only" : "flex min-w-0 flex-col"}>
-        <span className="break-words text-ui text-foreground">Marina Alves</span>
-        <span className="break-words text-meta text-muted-foreground">Gerente</span>
-      </span>
-    </span>
+    <UserMenu
+      trigger="person"
+      collapsed={compacta}
+      size="sm"
+      name="Marina Alves"
+      description="Gerente"
+      actions={acoesDaConta}
+    />
   );
 }
 
-/** As ações da barra do topo: os avisos e as iniciais de quem está logado. */
+/** As ações da barra do topo: os avisos e o menu da conta. */
 export function AcoesDaBarra() {
   return (
     <>
-      <Button variant="text" size="icon" aria-label="Avisos">
+      {/* No celular os avisos saem da barra: o espaço fica para a conta e a ação da tela. */}
+      <Button variant="text" size="icon" aria-label="Avisos" hide="mobile">
         <BellIcon aria-hidden />
       </Button>
-      <span
-        role="img"
-        aria-label="Marina Alves"
-        className="flex size-8 items-center justify-center rounded-full bg-secondary text-meta font-semibold text-secondary-foreground"
-      >
-        MA
-      </span>
+      <UserMenu size="sm" name="Marina Alves" description="Gerente" actions={acoesDaConta} />
     </>
   );
 }

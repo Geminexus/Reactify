@@ -54,6 +54,25 @@ interface FieldBase<V extends FieldValues, P extends string = never, S = FieldSl
    */
   show?: (values: V) => boolean;
   /**
+   * Obrigatório por condição, sem `superRefine` no schema: uma função pura
+   * dos valores, como o `show` (`(values) => values.tipo === "pj"`). Quando
+   * devolve `true` (ou a mensagem do erro, em texto), o campo ganha o
+   * `aria-required` e a marca do rótulo (onde o `requiredMark` está ligado),
+   * e o envio reprova se ele estiver vazio (sem valor, texto vazio ou lista
+   * vazia) com a mensagem dada ou a do kit ("Preencha
+   * este campo."). No schema, o campo fica `.optional()`: o obrigatório fixo
+   * continua vindo do schema, e as outras regras dele seguem valendo.
+   *
+   * Aceita também `true` ou um texto fixos, para o form do app
+   * (`FormSections`), que não tem schema: lá liga só a marca e o
+   * `aria-required`; a validação é a do app. Não vale em campo de seção
+   * repetível.
+   *
+   * @example
+   * { name: "cnpj", type: "text", label: "CNPJ", required: (v) => v.tipo === "pj" && "Informe o CNPJ da empresa" }
+   */
+  required?: boolean | string | ((values: V) => boolean | string);
+  /**
    * Desabilitado: o controle esmaece e não recebe foco nem edição. Aceita uma
    * função pura dos valores, como o `show` (`(values) => values.tipo === "pf"`).
    * O valor continua no formulário e vai no envio; só esconder (`show`) o tira.

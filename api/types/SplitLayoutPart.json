@@ -4,7 +4,7 @@
   "kind": "type",
   "import": "@geminexus/reactify",
   "description": "",
-  "definition": "type SplitLayoutPart = \"aside\" | \"main\";",
+  "definition": "type SplitLayoutPart =\n  | \"aside\"\n  | \"main\"\n  | \"separator\"\n  | \"toggle\"\n  | \"handle\";",
   "types": [],
   "usedIn": [
     {

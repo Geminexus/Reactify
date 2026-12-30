@@ -1,0 +1,18 @@
+{
+  "id": "CarouselPart",
+  "name": "CarouselPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type CarouselPart =\n  | \"indicator\"\n  | \"counter\"\n  | \"list\"\n  | \"viewport\"\n  | \"slide\"\n  | \"arrow\"\n  | \"indicators\"\n  | \"playButton\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Carousel",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

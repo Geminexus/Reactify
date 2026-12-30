@@ -1,0 +1,1 @@
+import{t as e}from"./stepper-BmTMRkDx.js";import{t}from"./etapas-BahQjvtY.js";import{Nn as n}from"./base-ui-DhyQ_J3G.js";var r=n();function i(){return(0,r.jsx)(e,{label:`Etapas do pedido`,steps:t,defaultValue:`entrega`,slots:{indicator:({index:e,status:t},n)=>t===`done`?n():String.fromCharCode(65+e)}})}export{i as default};

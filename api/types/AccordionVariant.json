@@ -1,0 +1,18 @@
+{
+  "id": "AccordionVariant",
+  "name": "AccordionVariant",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "O estilo do acordeão: só fios, moldura ou fundo tonal.",
+  "definition": "type AccordionVariant = \"plain\" | \"outlined\" | \"tonal\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Accordion",
+      "members": [
+        "variant"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

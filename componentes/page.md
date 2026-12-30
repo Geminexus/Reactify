@@ -16,6 +16,8 @@ import { Page, PageHeader } from "@geminexus/reactify";
 | --- | --- | --- | --- |
 | `breadcrumbs` | `ReactNode` | — | Trilha até a página (o `Breadcrumbs` do kit): acima do cabeçalho ou, com `breadcrumbsPlacement="bottom"`, dentro dele. |
 | `title` | `ReactNode` | — | Nome da página ou do recurso aberto; título longo quebra em vez de estourar. Sem título (nem descrição, meta, ícone, ações e trilha embaixo), a página não tem cabeçalho. |
+| `eyebrow` | `ReactNode` | — | Linha curta acima do título: a categoria ou o tipo do que está aberto ("Pedido", "Configurações", "Relatório mensal"). Dá contexto sem virar trilha; para o caminho inteiro, use `breadcrumbs`. @example <Page eyebrow="Pedido" title="PED-1042" /> |
+| `back` | `string \| { href: string; label?: ReactNode; }` | — | O voltar da página de detalhe: um link acima do título para a lista de onde a pessoa veio. Um texto é o destino (o rótulo é "Voltar", das mensagens); o objeto dá o rótulo próprio, que diz para onde volta. É navegação de verdade (o `linkRenderer` do `KitProvider`): abre em nova aba e o leitor de tela o anuncia como link. No celular, substitui bem a trilha, que ocupa a linha inteira. @example <Page back={{ href: "/pedidos", label: "Pedidos" }} title="PED-1042" /> |
 | `actionsPlacement` | `"title" \| "below"` | `"title"` | Onde ficam as ações: ao lado do título ou abaixo da descrição, à direita. Ao lado do título (a partir de `sm`), a barra não recolhe pela largura (`overflowBelow: false`, que o `slotProps.actionBar` troca): a caixa dela mede o conteúdo. Esse `false` vem na instância da barra e vence o `KitDefaults.ActionBar.overflowBelow`; para mudá-lo, use o `slotProps.actionBar` (ou `KitDefaults.Page.slotProps`). No celular, ela ocupa a linha e recolhe como sempre. |
 | `breadcrumbsPlacement` | `"top" \| "bottom"` | `"top"` | Onde fica a trilha: acima do cabeçalho ou dentro dele, depois de um separador. |
 | `headerVariant` | `"plain" \| "surface"` | — | Aparência do cabeçalho: solto com um fio, ou numa superfície de cartão. |
@@ -60,6 +62,8 @@ Sem eventos próprios.
   - `data-header-variant` (`"plain" | "surface"`): A aparência do cabeçalho (`headerVariant`).
   - `data-stuck`: Com `stickyHeader`, o cabeçalho está preso no topo agora (o conteúdo rolou por baixo dele).
 - `classNames.breadcrumbs`
+- `classNames.back`
+- `classNames.eyebrow`
 - `classNames.icon`
 - `classNames.title`
 - `classNames.meta`
@@ -88,6 +92,8 @@ Tipos do kit citados: [ActionConfig](https://geminexus.github.io/Reactify/api/ti
 | `icon` | `ReactNode` | — | Ícone numa placa à esquerda do título. Decorativo. |
 | `divider` | `PageDivider` | `"line"` | O fio sob o cabeçalho `plain`: `line` (padrão) ou `none`, quando o espaço já separa o cabeçalho do conteúdo. O `surface` tem a borda do cartão e não lê esta prop. Aceita padrão pelo `KitDefaults` (chave `Page`). @example <KitDefaults value={{ Page: { divider: "none" } }}>…</KitDefaults> |
 | `stickyHeader` | `boolean` | `false` | Cabeçalho preso ao topo do contêiner que rola (o `main` do `AppShell`). No `headerVariant="plain"`, o fundo preso sangra até as calhas (`--page-gutter`, as mesmas da `Page`): um `className` que mude o `px` muda também o `classNames.header`) e tem respiro no topo. Com a `saveBar` em `placement="top"`, a barra fica por cima do cabeçalho. |
+| `eyebrow` | `ReactNode` | — | Linha curta acima do título: a categoria ou o tipo do que está aberto ("Pedido", "Configurações", "Relatório mensal"). Dá contexto sem virar trilha; para o caminho inteiro, use `breadcrumbs`. @example <Page eyebrow="Pedido" title="PED-1042" /> |
+| `back` | `string \| { href: string; label?: ReactNode; }` | — | O voltar da página de detalhe: um link acima do título para a lista de onde a pessoa veio. Um texto é o destino (o rótulo é "Voltar", das mensagens); o objeto dá o rótulo próprio, que diz para onde volta. É navegação de verdade (o `linkRenderer` do `KitProvider`): abre em nova aba e o leitor de tela o anuncia como link. No celular, substitui bem a trilha, que ocupa a linha inteira. @example <Page back={{ href: "/pedidos", label: "Pedidos" }} title="PED-1042" /> |
 | `breadcrumbs` | `ReactNode` | — | Trilha até a página (o `Breadcrumbs` do kit): acima do cabeçalho ou, com `breadcrumbsPlacement="bottom"`, dentro dele. |
 | `primaryAction` | `ActionConfig` | — | A ação principal da página, sempre à vista no fim da barra. |
 | `actionsPlacement` | `"title" \| "below"` | `"title"` | Onde ficam as ações: ao lado do título ou abaixo da descrição, à direita. Ao lado do título (a partir de `sm`), a barra não recolhe pela largura (`overflowBelow: false`, que o `slotProps.actionBar` troca): a caixa dela mede o conteúdo. Esse `false` vem na instância da barra e vence o `KitDefaults.ActionBar.overflowBelow`; para mudá-lo, use o `slotProps.actionBar` (ou `KitDefaults.Page.slotProps`). No celular, ela ocupa a linha e recolhe como sempre. |
@@ -114,6 +120,8 @@ Sem eventos próprios.
 - `classNames.actions`
 - `classNames.description`
 - `classNames.icon`
+- `classNames.eyebrow`
+- `classNames.back`
 - `classNames.tabs`
 - `classNames.breadcrumbs`
 - `classNames.alerts`
@@ -125,6 +133,8 @@ Tipos do kit citados: [ActionConfig](https://geminexus.github.io/Reactify/api/ti
 - `className`: Raiz
 - `classNames.header`: Cabeçalho
 - `classNames.breadcrumbs`: Trilha
+- `classNames.back`: Voltar
+- `classNames.eyebrow`: Linha acima do título
 - `classNames.icon`: Placa do ícone
 - `classNames.title`: Título
 - `classNames.meta`: Código e carimbo
@@ -329,6 +339,87 @@ export function ItensDoPedido({ pedido }: { pedido: Pedido }) {
         <span className="tabular-nums">{formatNumber("currency", totalDoPedido(pedido))}</span>
       </p>
     </Card>
+  );
+}
+```
+
+```ts title="pedido.ts"
+export interface ItemDoPedido {
+  sku: string;
+  produto: string;
+  quantidade: number;
+  /** Preço unitário, na moeda do provider. */
+  preco: number;
+}
+
+export interface Pedido {
+  codigo: string;
+  cliente: string;
+  cidade: string;
+  /** Data e hora da compra, em ISO. */
+  criadoEm: string;
+  itens: ItemDoPedido[];
+}
+
+export const pedido: Pedido = {
+  codigo: "4F2A9C",
+  cliente: "Mercado Bom Preço",
+  cidade: "Goiânia, GO",
+  criadoEm: "2026-03-09T14:30:00",
+  itens: [
+    { sku: "ARZ-5KG", produto: "Arroz tipo 1, 5 kg", quantidade: 20, preco: 27.9 },
+    { sku: "FEJ-1KG", produto: "Feijão carioca, 1 kg", quantidade: 30, preco: 8.49 },
+    { sku: "OLE-900", produto: "Óleo de soja, 900 ml", quantidade: 24, preco: 7.99 },
+    { sku: "CAF-500", produto: "Café torrado e moído, 500 g", quantidade: 12, preco: 18.5 },
+    { sku: "ACU-1KG", produto: "Açúcar cristal, 1 kg", quantidade: 25, preco: 4.79 },
+    { sku: "MAC-500", produto: "Macarrão espaguete, 500 g", quantidade: 40, preco: 4.29 },
+  ],
+};
+
+/** Soma dos itens (quantidade × preço). */
+export function totalDoPedido({ itens }: Pedido): number {
+  return itens.reduce((soma, item) => soma + item.quantidade * item.preco, 0);
+}
+```
+
+#### Voltar e linha de contexto
+
+Na página de detalhe, `back` põe acima do título o link para a lista de onde a pessoa veio: um texto é o destino (o rótulo é “Voltar”, das mensagens) e o objeto dá o rótulo que diz para onde volta. É um link de verdade, pelo `linkRenderer`. `eyebrow` é a linha curta acima do título, com a categoria ou o tipo do registro. Os dois são mais leves que a trilha e cabem melhor no celular; a `breadcrumbs` segue sendo o caminho inteiro.
+
+```tsx title="voltar-e-contexto.tsx"
+import { Chip, DescriptionList, Page, useFormat } from "@geminexus/reactify";
+
+import { pedido } from "./pedido";
+
+function OrderDetail() {
+  const { formatDate, formatNumber } = useFormat();
+  const total = pedido.itens.reduce((soma, item) => soma + item.quantidade * item.preco, 0);
+  return (
+    <Page
+      // O voltar leva à lista de onde a pessoa veio; o rótulo diz para onde.
+      back={{ href: "#pedidos", label: "Pedidos" }}
+      // A linha acima do título diz o que é o registro aberto.
+      eyebrow="Pedido"
+      title={pedido.codigo}
+      meta={
+        <>
+          <Chip variant="tonal" color="warning">
+            Em separação
+          </Chip>
+          <span>{formatDate(pedido.criadoEm, "datetime")}</span>
+        </>
+      }
+      primaryAction={{ id: "dispatch", label: "Despachar", onSelect: () => {} }}
+    >
+      <DescriptionList
+        items={[
+          { label: "Cliente", value: pedido.cliente },
+          { label: "Cidade", value: pedido.cidade },
+          { label: "Itens", value: formatNumber("integer", pedido.itens.length) },
+          { label: "Total", value: formatNumber("currency", total) },
+        ]}
+      />
+    </Page>
   );
 }
 ```

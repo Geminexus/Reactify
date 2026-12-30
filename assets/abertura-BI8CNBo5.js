@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import{Fn as t}from"./base-ui-DhyQ_J3G.js";var n=e(t(),1),r=6e4,i=60*r,a=24*i,o,s=()=>()=>{},c=()=>o??=Date.now(),l=()=>void 0;function u(){return(0,n.useSyncExternalStore)(s,c,l)}export{u as i,i as n,r,a as t};

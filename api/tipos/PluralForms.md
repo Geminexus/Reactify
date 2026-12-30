@@ -26,6 +26,7 @@ type PluralForms = {
 
 ## Usado em
 
+- [Badge](https://geminexus.github.io/Reactify/api/Badge.md): `label`
 - [Metric](https://geminexus.github.io/Reactify/api/Metric.md): `label`
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/PluralForms.json](https://geminexus.github.io/Reactify/api/types/PluralForms.json).

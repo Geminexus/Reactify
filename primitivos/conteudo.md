@@ -170,7 +170,7 @@ function LowStock() {
 
 | Nome | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
-| `variant` | `"default" \| "outline" \| "muted" \| null` | `"default"` |  |
+| `variant` | `"default" \| "muted" \| "outline" \| null` | `"default"` |  |
 | `size` | `"sm" \| "default" \| "xs" \| null` | `"default"` |  |
 
 Repassa também as props do @base-ui/react e as props nativas do elemento.

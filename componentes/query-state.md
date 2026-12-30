@@ -17,6 +17,9 @@ import { QueryState, EmptyState } from "@geminexus/reactify";
 | `query` (obrigatória) | `DataStateInput<T>` | — | Estado da busca (`DataStateInput`): o resultado do TanStack Query serve direto. Só `status` é obrigatório; sem `refetch`, o erro não oferece "Tentar de novo". |
 | `isEmpty` | `(data: T) => boolean` | — | Diz se o dado, já carregado, conta como vazio. Padrão: lista vazia, `null` ou `undefined`. |
 | `empty` | `EmptyConfig` | — | O que o vazio mostra. Padrão: o `emptyTitle` das mensagens. |
+| `filtered` | `boolean` | `false` | Há busca ou filtro em vigor: o vazio passa a dizer que nada foi encontrado (o `emptyFiltered`), e não que a coleção está vazia (o `empty`). Padrão: `false`. |
+| `emptyFiltered` | `EmptyConfig` | — | O que o vazio mostra com `filtered`. Padrão: o `filteredEmptyTitle` e o `filteredEmptyDescription` das mensagens. |
+| `refreshing` | `"mark" \| "fade" \| "none"` | `"mark"` | Como a nova busca aparece com o dado em tela (`isFetching`): `mark`, a marca "Atualizando" no canto; `fade`, o conteúdo esmaece até a resposta chegar, sem marca (filtro e busca que trocam a lista inteira); `none`, nada (o app mostra por conta própria). O anúncio ao leitor de tela sai nos três. Padrão: `"mark"`. |
 | `error` | `ErrorStateConfig \| ((info: ErrorInfo) => ErrorStateConfig \| undefined)` | — | O que o erro mostra, por cima do padrão do tipo da falha (título, dica, ícone e ação por `ErrorKind`). Objeto vale para todo erro; função decide por tipo e devolve `undefined` para ficar no padrão: `error={({ kind }) => kind === "unauthorized" ? { action: { label: "Entrar", href: "/entrar" } } : undefined}`. |
 | `errorMessage` | `string` | — | Texto do erro genérico (rede, servidor e desconhecido); sem ele, o `loadError` das mensagens do kit. @deprecated Use `error.title`. Continua valendo até a 1.0. |
 | `frame` | `EmptyFrame` | — | Moldura do vazio e do erro (`EmptyFrame`; ver `EmptyState.frame`). |
@@ -32,12 +35,14 @@ Repassa também as props nativas do elemento.
 
 #### Eventos
 
-Sem eventos próprios.
+| Nome | Tipo | Descrição |
+| --- | --- | --- |
+| `onClearFilters` | `() => void` | Limpa a busca e os filtros do app. Com ela, o vazio de `filtered` oferece "Limpar filtros" (no lugar da ação do `emptyFiltered`, como na `DataTable`). |
 
 #### Slots
 
 - `slots.loading`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode> \| SlotRender<Record<string, never>>`
-- `slots.empty`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode> \| SlotRender<{ config: EmptyConfig; }>`
+- `slots.empty`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode> \| SlotRender<{ config: EmptyConfig; filtered: boolean; }>`
 - `slots.error`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode> \| (SlotRender<{ error: unknown; detail?: string \| undefined; refetch?: (() => unknown) \| undefined; kind: ErrorKind; }>)`
 - `slots.forbidden`: `string \| number \| bigint \| boolean \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| Iterable<ReactNode> \| ReactPortal \| Promise<AwaitedReactNode> \| SlotRender<{ error: unknown; }>`
 
@@ -46,6 +51,8 @@ Sem eventos próprios.
 - `className`
   - `data-status` (`"pending" | "error" | "forbidden" | "empty" | "success"`): O estado em tela: carregando, erro, sem acesso (403), vazio ou o conteúdo. Com `skeleton` de preset, o carregando é o `Skeleton` (com o `data-preset` dele), sem este atributo.
   - `data-fetching`: Nova busca em andamento com o conteúdo em tela (`isFetching`).
+  - `data-refreshing` (`"mark" | "fade" | "none"`): Como a nova busca aparece (`refreshing`), no envoltório do conteúdo, junto do `data-fetching`.
+  - `data-filtered`: O vazio é o de busca ou filtro sem resultado (`filtered`), na raiz do vazio.
   - `data-placeholder`: O conteúdo em tela é o dado de antes, à espera do novo (`isPlaceholderData`).
   - `data-error-kind` (`"offline" | "network" | "server" | "unauthorized" | "forbidden" | "notFound" | "unknown"`): O tipo da falha (`errorKind`), na raiz do erro e do sem acesso: o quadro, o invólucro do erro com o dado antigo em tela e o do estado desenhado por slot.
 - `classNames.state`
@@ -162,6 +169,99 @@ export const invoices: Invoice[] = [
   { id: "1092", customer: "Padaria Trigo Fino", dueDate: "2026-12-12", total: 386 },
   { id: "1090", customer: "Café Serra Azul", dueDate: "2026-12-15", total: 2180.5 },
 ];
+```
+
+#### Busca sem resultado
+
+Vazio porque a busca ou o filtro não achou nada é outro caso: a saída é limpar, não criar. Com `filtered`, o vazio passa a ser o `emptyFiltered` (sem ele, o texto do idioma), e o `onClearFilters` põe o Limpar filtros. Apague a busca para ver o vazio da coleção.
+
+```tsx title="busca-sem-resultado.tsx"
+import { Card, QueryState, SearchField, toast } from "@geminexus/reactify";
+import { FileTextIcon, PlusIcon } from "lucide-react";
+import { useState } from "react";
+
+import { invoices } from "./faturas";
+import { InvoiceList } from "./lista-de-faturas";
+
+function InvoiceSearch() {
+  const [search, setSearch] = useState("Farmácia");
+  const term = search.trim().toLowerCase();
+  const found = invoices.filter((invoice) => invoice.customer.toLowerCase().includes(term));
+  return (
+    <Card title="Faturas em aberto" className="w-full max-w-md">
+      <div className="flex flex-col gap-4">
+        <SearchField
+          label="Buscar faturas"
+          labelPlacement="hidden"
+          placeholder="Nome do cliente"
+          value={search}
+          onChange={(next) => setSearch(next ?? "")}
+        />
+        <QueryState
+          query={{ status: "success", data: found }}
+          // Com busca em vigor, o vazio é o de "nada encontrado", com a saída.
+          filtered={term !== ""}
+          onClearFilters={() => setSearch("")}
+          emptyFiltered={{
+            title: `Nenhuma fatura de “${search.trim()}”`,
+            description: "Confira o nome ou limpe a busca para ver todas.",
+          }}
+          // Sem busca, a coleção está vazia mesmo: a ação cria a primeira.
+          empty={{
+            icon: <FileTextIcon aria-hidden />,
+            title: "Nenhuma fatura em aberto",
+            action: {
+              label: "Emitir fatura",
+              icon: <PlusIcon aria-hidden />,
+              onSelect: () => toast("Abrindo a emissão de fatura"),
+            },
+          }}
+        >
+          {(data) => <InvoiceList invoices={data} />}
+        </QueryState>
+      </div>
+    </Card>
+  );
+}
+```
+
+```ts title="faturas.ts"
+export interface Invoice {
+  id: string;
+  customer: string;
+  dueDate: string;
+  total: number;
+}
+
+export const invoices: Invoice[] = [
+  { id: "1093", customer: "Mercado Bom Preço", dueDate: "2026-12-10", total: 1249.9 },
+  { id: "1092", customer: "Padaria Trigo Fino", dueDate: "2026-12-12", total: 386 },
+  { id: "1090", customer: "Café Serra Azul", dueDate: "2026-12-15", total: 2180.5 },
+];
+```
+
+```tsx title="lista-de-faturas.tsx"
+import { List, useFormat } from "@geminexus/reactify";
+
+import type { Invoice } from "./faturas";
+
+/** A lista que a tela desenha quando as faturas chegam. */
+export function InvoiceList({ invoices }: { invoices: Invoice[] }) {
+  const { formatDate, formatNumber } = useFormat();
+  return (
+    <List
+      label="Faturas em aberto"
+      divider="line"
+      items={invoices}
+      render={(invoice) => ({
+        id: invoice.id,
+        title: invoice.customer,
+        description: `#${invoice.id} · vence em ${formatDate(invoice.dueDate, "date")}`,
+        details: <span className="tabular-nums">{formatNumber("currency", invoice.total)}</span>,
+      })}
+    />
+  );
+}
 ```
 
 #### Esqueleto
@@ -533,6 +633,104 @@ export function InvoiceList({ invoices }: { invoices: Invoice[] }) {
 }
 ```
 
+#### Atualizando com o conteúdo esmaecido
+
+`refreshing="fade"` troca a marca pelo conteúdo esmaecido até a resposta chegar: serve ao filtro e à busca, que trocam a lista inteira (com o `placeholderData` do TanStack Query, a lista de antes fica no lugar). `"none"` não mostra nada. Troque o vencimento.
+
+```tsx title="atualizando-esmaecido.tsx"
+import { Card, ChipGroup, QueryState, type DataStateInput } from "@geminexus/reactify";
+import { useRef, useState } from "react";
+
+import { invoices, type Invoice } from "./faturas";
+import { InvoiceList } from "./lista-de-faturas";
+
+const periods = [
+  { value: "all", label: "Todas" },
+  { value: "week", label: "Vencem esta semana" },
+  { value: "later", label: "Depois" },
+];
+
+function invoicesOf(period: string): Invoice[] {
+  if (period === "week") return invoices.filter((invoice) => invoice.dueDate <= "2026-12-12");
+  if (period === "later") return invoices.filter((invoice) => invoice.dueDate > "2026-12-12");
+  return invoices;
+}
+
+function FadeWhileRefreshing() {
+  const [period, setPeriod] = useState(["all"]);
+  const [query, setQuery] = useState<DataStateInput<Invoice[]>>({
+    status: "success",
+    data: invoices,
+  });
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const changePeriod = (next: string[]) => {
+    setPeriod(next);
+    // A lista de antes fica na tela, esmaecida, até a resposta do novo filtro.
+    setQuery((current) => ({ ...current, isFetching: true, isPlaceholderData: true }));
+    clearTimeout(timer.current);
+    timer.current = setTimeout(
+      () => setQuery({ status: "success", data: invoicesOf(next[0]) }),
+      900,
+    );
+  };
+  return (
+    <Card title="Faturas em aberto" className="w-full max-w-md">
+      <div className="flex flex-col gap-4">
+        <ChipGroup
+          label="Vencimento"
+          items={periods}
+          value={period}
+          onValueChange={changePeriod}
+          mandatory
+        />
+        <QueryState query={query} refreshing="fade">
+          {(data) => <InvoiceList invoices={data} />}
+        </QueryState>
+      </div>
+    </Card>
+  );
+}
+```
+
+```ts title="faturas.ts"
+export interface Invoice {
+  id: string;
+  customer: string;
+  dueDate: string;
+  total: number;
+}
+
+export const invoices: Invoice[] = [
+  { id: "1093", customer: "Mercado Bom Preço", dueDate: "2026-12-10", total: 1249.9 },
+  { id: "1092", customer: "Padaria Trigo Fino", dueDate: "2026-12-12", total: 386 },
+  { id: "1090", customer: "Café Serra Azul", dueDate: "2026-12-15", total: 2180.5 },
+];
+```
+
+```tsx title="lista-de-faturas.tsx"
+import { List, useFormat } from "@geminexus/reactify";
+
+import type { Invoice } from "./faturas";
+
+/** A lista que a tela desenha quando as faturas chegam. */
+export function InvoiceList({ invoices }: { invoices: Invoice[] }) {
+  const { formatDate, formatNumber } = useFormat();
+  return (
+    <List
+      label="Faturas em aberto"
+      divider="line"
+      items={invoices}
+      render={(invoice) => ({
+        id: invoice.id,
+        title: invoice.customer,
+        description: `#${invoice.id} · vence em ${formatDate(invoice.dueDate, "date")}`,
+        details: <span className="tabular-nums">{formatNumber("currency", invoice.total)}</span>,
+      })}
+    />
+  );
+}
+```
+
 ### Slots
 
 #### Erro por slot
@@ -752,14 +950,14 @@ export function InvoiceList({ invoices }: { invoices: Invoice[] }) {
 
 - O esqueleto fica numa região que anuncia “Carregando”.
 - O erro e o sem acesso são anunciados na hora (`role="alert"`).
-- A marca “Atualizando” é anunciada por uma região que já existe antes da nova busca, e por isso o leitor de tela a lê.
+- A marca “Atualizando” é anunciada por uma região que já existe antes da nova busca, e por isso o leitor de tela a lê. O anúncio sai também com `refreshing="fade"` e `"none"`, e o conteúdo fica com `aria-busy` durante a busca.
 
 ## Quando usar e quando não usar
 
 Use em toda lista ou página que lê dados do servidor: a tela não repete a mesma árvore de `if` para carregando, vazio e erro.
 
 - Numa ação que a pessoa dispara (salvar, excluir), use o `loading` do **Button** e o `toast()`.
-- A `List` e a `DataTable` já leem a busca pela `query` delas.
+- A `List` e a `DataTable` já leem a busca pela `query` delas; a `DataTable` já troca o vazio pelo de filtro sozinha.
 
 ## Veja também
 

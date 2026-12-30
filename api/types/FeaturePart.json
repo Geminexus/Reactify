@@ -1,0 +1,18 @@
+{
+  "id": "FeaturePart",
+  "name": "FeaturePart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type FeaturePart = \"title\" | \"body\" | \"link\" | \"description\" | \"icon\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Feature",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

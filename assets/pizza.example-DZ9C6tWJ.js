@@ -1,0 +1,1 @@
+import{t as e}from"./donut-chart-D88hfAO0.js";import{t}from"./dados-w2JucRqZ.js";import{Nn as n}from"./base-ui-DhyQ_J3G.js";var r=n();function i(){return(0,r.jsx)(`div`,{className:`w-full max-w-md`,children:(0,r.jsx)(e,{label:`Pedidos do mês por canal`,type:`pie`,size:160,items:t,valueLabel:`Pedidos`,categoryLabel:`Canal`})})}export{i as default};

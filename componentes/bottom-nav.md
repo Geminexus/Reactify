@@ -47,7 +47,7 @@ Tipos do kit citados: [BottomNavPart](https://geminexus.github.io/Reactify/api/t
 
 #### No AppShell, com o Mais
 
-Na `mobileNav` do `AppShell`, a barra lê a `nav` da casca e aparece só abaixo do `mobileBreakpoint` (768px, `md`). Os links sem `mobile: true` ficam no botão Mais, que abre a drawer `start`. Ação e grupo também entram na barra com `mobile: true`: a ação roda o `onSelect`, e o grupo abre o menu para cima. O item desabilitado com motivo segue focável e diz o motivo (mouse, foco e toque). `itemProps` põe eventos e `data-*` em cada item. O quadro abre na largura Celular.
+Na `mobileNav` do `AppShell`, a barra lê a `nav` da casca e aparece só abaixo do `mobileBreakpoint` (768px, `md`). Os links sem `mobile: true` ficam no botão Mais, que abre a drawer `start` e soma as pendências (`badge`) deles. Ação e grupo também entram na barra com `mobile: true`: a ação roda o `onSelect`, e o grupo abre o menu para cima. O item desabilitado com motivo segue focável e diz o motivo (mouse, foco e toque). `itemProps` põe eventos e `data-*` em cada item. O quadro abre na largura Celular.
 
 ```tsx title="mais-na-casca.tsx"
 import { AppBar, AppShell, BottomNav, Drawer } from "@geminexus/reactify";

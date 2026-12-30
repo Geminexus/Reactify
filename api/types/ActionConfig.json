@@ -4,7 +4,7 @@
   "kind": "type",
   "import": "@geminexus/reactify",
   "description": "Uma ação descrita por configuração; a mesma forma serve ao menu, à barra e à\npaleta de comandos. Com `href`, a ação é navegação e vira um link de verdade\n(pelo `KitProvider`): abre em nova aba, mostra o destino e o leitor de tela\na anuncia como link. Com `dialog`, a ação abre um `Dialog` do kit, sem\nestado no app.",
-  "definition": "type ActionConfig = ActionBase &\n  (\n    | { onSelect: () => void; href?: undefined; dialog?: undefined }\n    | {\n        /** Destino da navegação. */\n        href: string;\n        /** Efeito extra ao seguir o link (registro, fechar um painel). */\n        onSelect?: () => void;\n        /** Link não pede confirmação: confirme no destino. */\n        confirm?: undefined;\n        /** Link não abre diálogo: o destino é outra página. */\n        dialog?: undefined;\n      }\n    | {\n        /**\n         * Abre um `Dialog` do kit com estas props (título, corpo, `actions`,\n         * `onSubmit`, `size`…), sem `open` nem `useState` no app, como o\n         * `confirm`. O corpo e as `actions` em função recebem `{ close }`. Na\n         * `ActionBar`, no `ActionMenu`, no `ContextMenu` e na `CommandPalette`,\n         * o diálogo fica na própria peça (que segue montada quando o menu ou a\n         * paleta fecham): lê as props atuais da ação (um `loading` do envio, um\n         * `title` que muda) e o conteúdo vê o contexto do app e o `KitDefaults`\n         * em volta. Fora delas (a ação do toast, do vazio, do `QueryState`),\n         * cai no host do `KitProvider` da raiz, com as props da abertura e só\n         * o contexto acima do provider. Só em ação sem `href`.\n         *\n         * @example\n         * { id: \"new\", label: \"Novo cliente\", dialog: { title: \"Novo cliente\", children: <ClientForm /> } }\n         */\n        dialog: ActionDialog;\n        /** Efeito extra ao abrir o diálogo (registro, pré-carga). */\n        onSelect?: () => void;\n        href?: undefined;\n        /** O diálogo já é o passo seguinte: confirme dentro dele. */\n        confirm?: undefined;\n      }\n  );",
+  "definition": "type ActionConfig = ActionBase &\n  (\n    | {\n        /**\n         * O que a ação faz. Devolvendo uma promessa, a ação fica em andamento\n         * (desabilitada, com o indicador) até ela terminar, sem `useState` no\n         * app; se rejeitar, o kit avisa o erro num toast (`errorMessage`).\n         *\n         * @example\n         * { id: \"export\", label: \"Exportar\", onSelect: () => api.export() }\n         */\n        // União de funções, não de retornos: `() => lista.push(x)` segue valendo.\n        onSelect: (() => void) | (() => Promise<unknown>);\n        href?: undefined;\n        dialog?: undefined;\n      }\n    | {\n        /** Destino da navegação. */\n        href: string;\n        /** Efeito extra ao seguir o link (registro, fechar um painel). */\n        onSelect?: () => void;\n        /** Link não pede confirmação: confirme no destino. */\n        confirm?: undefined;\n        /** Link não abre diálogo: o destino é outra página. */\n        dialog?: undefined;\n      }\n    | {\n        /**\n         * Abre um `Dialog` do kit com estas props (título, corpo, `actions`,\n         * `onSubmit`, `size`…), sem `open` nem `useState` no app, como o\n         * `confirm`. O corpo e as `actions` em função recebem `{ close }`. Na\n         * `ActionBar`, no `ActionMenu`, no `ContextMenu` e na `CommandPalette`,\n         * o diálogo fica na própria peça (que segue montada quando o menu ou a\n         * paleta fecham): lê as props atuais da ação (um `loading` do envio, um\n         * `title` que muda) e o conteúdo vê o contexto do app e o `KitDefaults`\n         * em volta. Fora delas (a ação do toast, do vazio, do `QueryState`),\n         * cai no host do `KitProvider` da raiz, com as props da abertura e só\n         * o contexto acima do provider. Só em ação sem `href`.\n         *\n         * @example\n         * { id: \"new\", label: \"Novo cliente\", dialog: { title: \"Novo cliente\", children: <ClientForm /> } }\n         */\n        dialog: ActionDialog;\n        /** Efeito extra ao abrir o diálogo (registro, pré-carga). */\n        onSelect?: () => void;\n        href?: undefined;\n        /** O diálogo já é o passo seguinte: confirme dentro dele. */\n        confirm?: undefined;\n      }\n  );",
   "types": [
     "ActionBase",
     "ActionDialog"
@@ -48,6 +48,12 @@
         "actions",
         "primaryAction"
       ]
+    },
+    {
+      "path": "UserMenu",
+      "members": [
+        "actions"
+      ]
     }
   ],
   "usedByTypes": [
@@ -58,6 +64,7 @@
     "CommandItemConfig",
     "DataTableSelection",
     "IdlessAction",
-    "ListItemContent"
+    "ListItemContent",
+    "UserMenuSection"
   ]
 }

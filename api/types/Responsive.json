@@ -10,6 +10,12 @@
   ],
   "usedIn": [
     {
+      "path": "Accordion",
+      "members": [
+        "density"
+      ]
+    },
+    {
       "path": "Alert",
       "members": [
         "density"
@@ -57,6 +63,14 @@
       ]
     },
     {
+      "path": "Carousel",
+      "members": [
+        "slidesPerView",
+        "gap",
+        "arrows"
+      ]
+    },
+    {
       "path": "CheckboxField",
       "members": [
         "width",
@@ -85,6 +99,20 @@
         "offset",
         "order",
         "alignSelf"
+      ]
+    },
+    {
+      "path": "ColorField",
+      "members": [
+        "density",
+        "labelPlacement",
+        "width"
+      ]
+    },
+    {
+      "path": "CopyButton",
+      "members": [
+        "block"
       ]
     },
     {
@@ -298,6 +326,14 @@
       ]
     },
     {
+      "path": "TagsField",
+      "members": [
+        "density",
+        "labelPlacement",
+        "width"
+      ]
+    },
+    {
       "path": "TextareaField",
       "members": [
         "density",
@@ -314,6 +350,14 @@
       ]
     },
     {
+      "path": "TimeField",
+      "members": [
+        "density",
+        "labelPlacement",
+        "width"
+      ]
+    },
+    {
       "path": "Toaster",
       "members": [
         "position"
@@ -322,12 +366,14 @@
   ],
   "usedByTypes": [
     "AlertProps",
+    "AvatarProps",
     "ButtonOwnProps",
     "CardProps",
     "ChipBaseProps",
     "ChipGroupSlotProps",
     "ContentEntry",
     "DialogProps",
+    "DrawerProps",
     "FieldBase",
     "FieldBoxStyle",
     "HideValue",

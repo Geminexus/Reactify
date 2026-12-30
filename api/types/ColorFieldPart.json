@@ -1,0 +1,13 @@
+{
+  "id": "ColorFieldPart",
+  "name": "ColorFieldPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type ColorFieldPart =\n  | \"popup\"\n  | \"thumb\"\n  | \"swatch\"\n  | \"area\"\n  | \"slider\"\n  | \"swatches\"\n  | \"swatchOption\";",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

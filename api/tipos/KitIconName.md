@@ -24,6 +24,7 @@ type KitIconName =
   | "hide"
   | "copy"
   | "loading"
+  | "eyeDropper"
   | "upload"
   | "success"
   | "close"
@@ -35,9 +36,10 @@ type KitIconName =
   | "first"
   | "prev"
   | "last"
-  | "forbidden"
   | "offline"
+  | "forbidden"
   | "notFound"
+  | "maintenance"
   | "expand"
   | "submenu"
   | "user"
@@ -56,13 +58,20 @@ type KitIconName =
   | "delete"
   | "moveUp"
   | "moveDown"
+  | "clock"
   | "sortAscending"
   | "sortDescending"
   | "sortable"
   | "clearFilters"
   | "trendUp"
   | "trendDown"
-  | "trendFlat";
+  | "trendFlat"
+  | "themeLight"
+  | "themeDark"
+  | "themeSystem"
+  | "star"
+  | "play"
+  | "pause";
 ```
 
 ## Citado pelos tipos

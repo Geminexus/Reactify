@@ -1,0 +1,35 @@
+{
+  "id": "ChartLegendSlotVars",
+  "name": "ChartLegendSlotVars",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O que o slot `legend` recebe.",
+  "definition": "interface ChartLegendSlotVars {\n  /** As séries (ou as fatias), com a cor e se estão escondidas. */\n  entries: readonly LegendEntry[];\n  /** Mostra ou esconde a série da chave; `undefined` quando a legenda não alterna. */\n  toggle: ((key: string) => void) | undefined;\n}",
+  "types": [
+    "LegendEntry"
+  ],
+  "usedIn": [
+    {
+      "path": "BarChart",
+      "members": [
+        "slots",
+        "slots.legend"
+      ]
+    },
+    {
+      "path": "DonutChart",
+      "members": [
+        "slots",
+        "slots.legend"
+      ]
+    },
+    {
+      "path": "LineChart",
+      "members": [
+        "slots",
+        "slots.legend"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

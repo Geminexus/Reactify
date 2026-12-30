@@ -12,6 +12,12 @@
       "members": [
         "theme"
       ]
+    },
+    {
+      "path": "ThemeToggle",
+      "members": [
+        "onThemeChange"
+      ]
     }
   ],
   "usedByTypes": [

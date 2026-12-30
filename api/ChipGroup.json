@@ -125,7 +125,7 @@
     {
       "name": "classNames",
       "type": "ClassNames<ChipGroupPart>",
-      "resolvedType": "{ chip?: string | undefined; }",
+      "resolvedType": "{ chip?: string | undefined; count?: string | undefined; }",
       "description": "Classes por parte (`chipGroupParts`): `chip` (cada chip).",
       "required": false
     },
@@ -152,7 +152,8 @@
     "chip": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<ChipGroupChipSlotVars>"
   },
   "parts": [
-    "chip"
+    "chip",
+    "count"
   ],
   "states": [
     {

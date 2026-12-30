@@ -19,6 +19,12 @@ type PresetBase = Omit<ComponentProps<"div">, "children"> &
     loading?: boolean;
     /** O conteúdo que o preset guarda o lugar; aparece quando `loading` é `false`. */
     children?: ReactNode;
+    /**
+     * Como as formas se movem: `pulse` (a opacidade vai e volta) ou `shimmer`
+     * (um brilho atravessa cada forma). Aceita padrão pelo `KitDefaults`
+     * (chave `Skeleton`). Padrão: `"pulse"`.
+     */
+    animation?: "pulse" | "shimmer";
   };
 ```
 

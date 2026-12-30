@@ -1,0 +1,13 @@
+{
+  "id": "TooltipRow",
+  "name": "TooltipRow",
+  "kind": "interface",
+  "internal": true,
+  "description": "Uma linha da dica: a série, a cor e o valor já formatado.",
+  "definition": "interface TooltipRow {\n  key: string;\n  label: string;\n  color: string;\n  value: string;\n}",
+  "types": [],
+  "usedIn": [],
+  "usedByTypes": [
+    "ChartTooltipSlotVars"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "RelativeTimeStyle",
+  "name": "RelativeTimeStyle",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Como o tempo relativo é escrito: por extenso (\"há 5 minutos\") ou curto (\"há 5 min.\").",
+  "definition": "type RelativeTimeStyle = \"long\" | \"short\" | \"narrow\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "RelativeTime",
+      "members": [
+        "length"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

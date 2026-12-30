@@ -1,6 +1,6 @@
 {
   "name": "SaveBar",
-  "description": "Barra de salvar em pílula: indicador, texto e os botões Descartar e Salvar,\nnuma região nomeada que só existe com `dirty`. Fica `sticky` no contêiner\nque rola (o `main` do `AppShell` ou o documento) e, no celular, acima da\n`BottomNav` (a folga que o `main` reserva embaixo vale para ela). A `Page`\n(`saveBar`) e o `FormBuilder` (`saveBar`) a montam; sozinha, ponha-a no fim\ndo conteúdo. Com um rascunho fora do formulário, o `useDraft` (de\n`helpers`) dá o `dirty`, o `onDiscard` (`reset`) e a base depois de salvar\n(`commit` com o que foi enviado).\n`className`, `classNames`, `slots` e `placement` aceitam padrão pelo\n`KitDefaults` (chave `SaveBar`).",
+  "description": "",
   "import": "@geminexus/reactify",
   "props": [
     {
@@ -24,6 +24,20 @@
       "required": false
     },
     {
+      "name": "persistent",
+      "type": "boolean",
+      "default": "false",
+      "description": "Fica à vista também sem alteração pendente, com \"Alterações salvas\" e os\nbotões desabilitados: a pessoa vê o estado o tempo todo (editor,\nconfigurações). Sem ela, a barra só existe com `dirty` e, depois de um\nsalvar que deu certo, confirma \"Alterações salvas\" por `Timing.success`\n(padrão 2000 ms) antes de sair. Padrão: `false`.",
+      "required": false
+    },
+    {
+      "name": "warnOnUnload",
+      "type": "boolean",
+      "default": "true",
+      "description": "Com `dirty`, o navegador pergunta antes de fechar ou recarregar a aba\n(o `useUnsavedChanges`). `false` desliga. Padrão: `true`.",
+      "required": false
+    },
+    {
       "name": "classNames",
       "type": "ClassNames<SaveBarPart>",
       "resolvedType": "{ indicator?: string | undefined; text?: string | undefined; actions?: string | undefined; discard?: string | undefined; save?: string | undefined; }",
@@ -32,9 +46,9 @@
     },
     {
       "name": "slots",
-      "type": "Slots<{ indicator: { saving: boolean; }; text: { saving: boolean; }; discard: { saving: boolean; }; save: { saving: boolean; }; }>",
-      "resolvedType": "{ indicator?: Slot<{ saving: boolean; }>; text?: Slot<{ saving: boolean; }>; discard?: Slot<{ saving: boolean; }>; save?: Slot<{ saving: boolean; }>; }",
-      "description": "Conteúdo das partes. Cada slot recebe `{ saving }` e o padrão\n(`renderDefault`); `actions` não tem slot: troque `discard` e `save`.",
+      "type": "Slots<{ indicator: SaveBarSlotVars; text: SaveBarSlotVars; discard: SaveBarSlotVars; save: SaveBarSlotVars; }>",
+      "resolvedType": "{ indicator?: Slot<SaveBarSlotVars>; text?: Slot<SaveBarSlotVars>; discard?: Slot<SaveBarSlotVars>; save?: Slot<SaveBarSlotVars>; }",
+      "description": "Conteúdo das partes. Cada slot recebe `{ saving, saved }` e o padrão\n(`renderDefault`); `actions` não tem slot: troque `discard` e `save`.\nSem alteração pendente (`saved`), só o slot em função é chamado; o nó\nfixo vale para o aviso de pendência.",
       "required": false
     },
     {
@@ -65,10 +79,10 @@
     "save"
   ],
   "slotTypes": {
-    "indicator": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ saving: boolean; }>",
-    "text": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ saving: boolean; }>",
-    "discard": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ saving: boolean; }>",
-    "save": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<{ saving: boolean; }>"
+    "indicator": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<SaveBarSlotVars>",
+    "text": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<SaveBarSlotVars>",
+    "discard": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<SaveBarSlotVars>",
+    "save": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<SaveBarSlotVars>"
   },
   "parts": [
     "indicator",
@@ -93,6 +107,11 @@
       "part": "root",
       "attr": "data-saving",
       "when": "Gravando (`saving` ou a `Promise` do `onSave`)."
+    },
+    {
+      "part": "root",
+      "attr": "data-saved",
+      "when": "Sem alteração pendente: logo depois de salvar, ou sempre com `persistent`."
     }
   ],
   "inherits": [
@@ -103,6 +122,7 @@
     "HideValue",
     "SaveBarPart",
     "SaveBarPlacement",
+    "SaveBarSlotVars",
     "SlotRender",
     "Slots"
   ]

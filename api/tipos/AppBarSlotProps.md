@@ -12,10 +12,12 @@ import type { AppBarSlotProps } from "@geminexus/reactify";
 interface AppBarSlotProps {
   /** Props nativas do `<nav>` (`aria-label`, `className`) e o `hide` por breakpoint. */
   nav: AppBarNavProps;
+  /** A gaveta do menu de celular da barra solta (`mobileMenu`): lado, cabeçalho, rodapé, classes. */
+  mobileMenu: AppBarMobileMenuProps;
 }
 ```
 
-Tipos do kit citados: [AppBarNavProps](https://geminexus.github.io/Reactify/api/tipos/AppBarNavProps.md).
+Tipos do kit citados: [AppBarMobileMenuProps](https://geminexus.github.io/Reactify/api/tipos/AppBarMobileMenuProps.md), [AppBarNavProps](https://geminexus.github.io/Reactify/api/tipos/AppBarNavProps.md).
 
 ## Usado em
 

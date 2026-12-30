@@ -13,8 +13,21 @@
     },
     {
       "name": "preset",
-      "type": "\"table\" | \"text\" | \"list\" | \"card\" | \"avatar\"",
-      "description": "Parágrafo: `lines` linhas, a última mais curta.\nTabela: cabeçalho e `rows` linhas. `columns` é a quantidade ou a\ndescrição das colunas reais (cabeçalho e largura). Abaixo do\n`cardBelow` (padrão `md`, 48rem do contêiner) vira cartões, como a\n`DataTable`. É contêiner de consulta: a largura vem do pai (num pai\nque encolhe ao conteúdo, dê largura a ele).\nLista: `rows` itens de título e descrição, com ou sem avatar à esquerda.\nCartão: título (com avatar, se pedido) e `lines` linhas de texto.\nAvatar: o círculo de 40px.",
+      "type": "\"form\" | \"table\" | \"text\" | \"list\" | \"card\" | \"avatar\" | \"metric\"",
+      "description": "Parágrafo: `lines` linhas, a última mais curta.\nTabela: cabeçalho e `rows` linhas. `columns` é a quantidade ou a\ndescrição das colunas reais (cabeçalho e largura). Abaixo do\n`cardBelow` (padrão `md`, 48rem do contêiner) vira cartões, como a\n`DataTable`. É contêiner de consulta: a largura vem do pai (num pai\nque encolhe ao conteúdo, dê largura a ele).\nLista: `rows` itens de título e descrição, com ou sem avatar à esquerda.\nCartão: título (com avatar, se pedido) e `lines` linhas de texto.\nAvatar: o círculo de 40px.\nMétrica: o rótulo e o valor, na caixa da `Metric` real (as mesmas\nlinhas de texto), para o número chegar sem deslocar a grade. Liga a\nvariação e o gráfico que a métrica real mostra.\nFormulário: `fields` pares de rótulo e campo, na grade do\n`FormBuilder`, e a linha de ações no fim. O campo tem a altura do campo\nreal na densidade da subárvore.",
+      "required": false
+    },
+    {
+      "name": "animation",
+      "type": "\"pulse\" | \"shimmer\"",
+      "default": "\"pulse\"",
+      "description": "Como o bloco se move enquanto carrega: `pulse` (a opacidade vai e\nvolta) ou `shimmer` (um brilho atravessa o bloco). Aceita padrão\npelo `KitDefaults` (chave `Skeleton`). Padrão: `\"pulse\"`.",
+      "required": false
+    },
+    {
+      "name": "count",
+      "type": "number",
+      "description": "Quantos blocos iguais desenhar, um depois do outro, como irmãos (o\ncontêiner de fora dá o espaço entre eles): seis cartões de uma grade,\noito linhas de uma lista própria. Padrão: 1.",
       "required": false
     },
     {
@@ -52,7 +65,7 @@
     {
       "name": "columns",
       "type": "number | readonly SkeletonColumn[]",
-      "description": "Quantidade de colunas ou a descrição das colunas reais (cabeçalho e\nlargura), para o esqueleto ter a forma da tabela. Padrão: 4.",
+      "description": "Quantidade de colunas ou a descrição das colunas reais (cabeçalho e\nlargura), para o esqueleto ter a forma da tabela. Padrão: 4.\nCampos por linha a partir de `md` (768px da tela ou, num escopo de\ncontêiner como a `Drawer`, dele); abaixo, um por linha, como a grade do\n`FormBuilder`. Padrão: 1.",
       "required": false
     },
     {
@@ -67,6 +80,46 @@
       "type": "boolean",
       "default": "false",
       "description": "Círculo de avatar à esquerda de cada item. Padrão: `false`.\nCírculo de avatar ao lado do título. Padrão: `false`.",
+      "required": false
+    },
+    {
+      "name": "delta",
+      "type": "boolean",
+      "default": "false",
+      "description": "Guarda o lugar do selo de variação (`delta` da `Metric`). Padrão: `false`.",
+      "required": false
+    },
+    {
+      "name": "sparkline",
+      "type": "boolean",
+      "default": "false",
+      "description": "Guarda o lugar do gráfico de tendência (`sparkline` da `Metric`). Padrão: `false`.",
+      "required": false
+    },
+    {
+      "name": "size",
+      "type": "\"md\" | \"lg\"",
+      "default": "\"md\"",
+      "description": "O tamanho do valor, o mesmo `size` da `Metric`. Padrão: `\"md\"`.",
+      "required": false
+    },
+    {
+      "name": "layout",
+      "type": "\"label-first\" | \"value-first\"",
+      "default": "\"label-first\"",
+      "description": "A ordem visual, o mesmo `layout` da `Metric`. Padrão: `\"label-first\"`.",
+      "required": false
+    },
+    {
+      "name": "fields",
+      "type": "number",
+      "description": "Quantidade de campos. Padrão: 3.",
+      "required": false
+    },
+    {
+      "name": "actions",
+      "type": "number",
+      "description": "Botões na linha de ações, à direita; `0` tira a linha. Padrão: 1.",
       "required": false
     }
   ],
@@ -84,7 +137,9 @@
         "table",
         "list",
         "card",
-        "avatar"
+        "avatar",
+        "metric",
+        "form"
       ],
       "when": "O preset em vigor (`preset`); o bloco simples não o tem."
     },

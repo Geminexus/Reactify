@@ -22,6 +22,8 @@ const customerSchema = z.object({
 - **`required: false`:** a regra aceita o vazio (`""` e `undefined`).
 - **`message`:** a mensagem própria vence a do kit.
 
+O obrigatório que depende de outro campo (o CNPJ só para empresa) não precisa de `superRefine`: deixe o campo `.optional()` no schema e ponha `required: (values) => values.kind === "company"` na config dele. Devolver um texto dá a mensagem do erro; veja em [FormBuilder](https://geminexus.github.io/Reactify/componentes/form-builder.md).
+
 Para e-mail, use `z.email()`; o mapa de erros do kit traduz a falha, como as de `min`, `max` e tipo. A máscara do campo (`mask: "cnpj"`) usa o mesmo preset da regra e entrega o valor sem a máscara (com `preserveMask`, mascarado).
 
 ## Quando validar

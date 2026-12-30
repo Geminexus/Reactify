@@ -1,0 +1,223 @@
+{
+  "name": "Carousel",
+  "description": "Carrossel: um slide por vez (ou alguns, com `slidesPerView`), com gesto\n(dedo, trackpad e arraste do mouse), setas, indicadores, laço e troca\nautomática com pausa. Cada filho direto é um slide de mesma altura. A\nrolagem é a nativa do navegador, com `scroll-snap`: funciona sem JS e no\nservidor sai já na largura certa.\n\nSegue o padrão ARIA de carrossel: a raiz e cada slide têm papel e posição\n(\"2 de 5\"), as setas e os pontos são botões com nome, os pontos são uma\nparada de Tab (as setas do teclado andam entre eles) e a troca automática\npara no hover, no foco e por um botão próprio.\n\nPara uma fileira livre de muitos itens (chips, capas, cards que não formam\npáginas), use a `ScrollRow`; para logos que andam sozinhos, o `Marquee`.\n`slidesPerView`, `step`, `gap`, `align`, `loop`, `autoplay`, `arrows` e\n`indicators` aceitam padrão pelo `KitDefaults` (chave `Carousel`).",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "description": "Os slides: cada filho direto é um slide.",
+      "required": true
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "Nome acessível do carrossel (\"Destaques da semana\"). O leitor de tela o\nanuncia com o papel (\"carrossel\"). Com mais de um carrossel na tela, dê\num nome a cada um.",
+      "required": false
+    },
+    {
+      "name": "value",
+      "type": "number",
+      "description": "O primeiro slide à vista, a partir de 0 (controlado).",
+      "required": false
+    },
+    {
+      "name": "defaultValue",
+      "type": "number",
+      "default": "0",
+      "description": "O primeiro slide à vista no início (não controlado). Padrão: `0`.",
+      "required": false
+    },
+    {
+      "name": "slidesPerView",
+      "type": "Responsive<number>",
+      "resolvedType": "number | Partial<Record<\"mobile\" | KitBreakpointName, number>>",
+      "default": "1",
+      "description": "Quantos slides aparecem por vez. Por breakpoint (`{ base: 1, sm: 2, lg: 3 }`).\nCom fração (`1.15`), o próximo slide espia na ponta e convida ao gesto.\nPadrão: `1`.",
+      "required": false,
+      "responsive": true
+    },
+    {
+      "name": "step",
+      "type": "CarouselStep",
+      "resolvedType": "\"page\" | \"slide\"",
+      "default": "\"page\"",
+      "description": "Quanto cada seta (e a troca automática) anda: `page` leva à próxima\npágina de slides inteiros; `slide`, um slide por vez. Padrão: `\"page\"`.",
+      "required": false
+    },
+    {
+      "name": "gap",
+      "type": "Responsive<SpaceToken>",
+      "resolvedType": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"none\" | \"xs\" | Partial<Record<\"mobile\" | KitBreakpointName, \"sm\" | \"md\" | \"lg\" | \"xl\" | \"none\" | \"xs\">>",
+      "default": "\"md\"",
+      "description": "Espaço entre os slides, da escala. Por breakpoint. Padrão: `\"md\"`.",
+      "required": false,
+      "responsive": true
+    },
+    {
+      "name": "align",
+      "type": "CarouselAlign",
+      "resolvedType": "\"start\" | \"center\"",
+      "default": "\"start\"",
+      "description": "Onde o slide para: `start` alinha ao início; `center`, ao meio (com\n`slidesPerView` em fração, os vizinhos espiam dos dois lados). Padrão:\n`\"start\"`.",
+      "required": false
+    },
+    {
+      "name": "loop",
+      "type": "boolean",
+      "default": "false",
+      "description": "Na última página, a seta de avançar volta à primeira (e a de voltar, na\nprimeira, vai à última). Sem ele, a seta da ponta fica desabilitada.\nPadrão: `false`.",
+      "required": false
+    },
+    {
+      "name": "autoplay",
+      "type": "boolean | number",
+      "default": "false",
+      "description": "Troca de página sozinho: `true` a cada 5 s, ou o intervalo em ms. No fim,\nvolta ao começo. Para enquanto o mouse ou o foco estão em cima, fora da\ntela e durante o arraste; um botão de pausar aparece ao lado dos\nindicadores. No movimento reduzido não começa sozinho: fica pausado até\na pessoa retomar. Padrão: `false`.",
+      "required": false
+    },
+    {
+      "name": "arrows",
+      "type": "Responsive<CarouselArrows>",
+      "resolvedType": "CarouselArrows | Partial<Record<\"mobile\" | KitBreakpointName, CarouselArrows>>",
+      "default": "{ mobile: \"none\" }",
+      "description": "As setas: `overlay` por cima das pontas dos slides, `below` na linha de\nbaixo (ao lado dos indicadores, sem cobrir o conteúdo) ou `none`. Por\nbreakpoint. Padrão: `{ mobile: \"none\" }` sobre `overlay` (no celular, o\ngesto e os indicadores bastam).",
+      "required": false,
+      "responsive": true
+    },
+    {
+      "name": "indicators",
+      "type": "CarouselIndicators",
+      "resolvedType": "\"dots\" | \"counter\" | \"none\"",
+      "default": "\"dots\"",
+      "description": "O que diz onde a pessoa está: `dots` (um ponto por página, clicável),\n`counter` (\"2 / 5\") ou `none`. Com mais de 8 páginas, os pontos viram o\ncontador. Padrão: `\"dots\"`.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes da raiz.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<CarouselPart, CarouselClassState>",
+      "resolvedType": "{ indicator?: ClassNameValue<CarouselClassState> | undefined; counter?: ClassNameValue<CarouselClassState> | undefined; list?: ClassNameValue<CarouselClassState> | undefined; viewport?: ClassNameValue<CarouselClassState> | undefined; slide?: ClassNameValue<CarouselClassState> | undefined; arrow?: ClassNameValue<CarouselClassState> | undefined; indicators?: ClassNameValue<CarouselClassState> | undefined; playButton?: ClassNameValue<CarouselClassState> | undefined; }",
+      "description": "Classes por parte (`carouselParts`). Cada parte aceita texto ou função\ndo estado (`CarouselClassState`):\n`{ slide: ({ active }) => (active ? undefined : \"opacity-60\") }`.",
+      "required": false
+    },
+    {
+      "name": "slotProps",
+      "type": "SlotProps<CarouselSlotProps>",
+      "description": "Props das subpeças (`CarouselSlotProps`): `arrow` vai às duas setas e\n`playButton` ao botão de pausar (`variant`, `color`, `rounded`,\n`className`…).\n@example <Carousel slotProps={{ arrow: { variant: \"flat\", color: \"primary\" } }}>…</Carousel>",
+      "required": false
+    },
+    {
+      "name": "slots",
+      "type": "Slots<{ arrow: CarouselArrowSlot; indicators: CarouselIndicatorsSlot; }>",
+      "resolvedType": "{ arrow?: Slot<CarouselArrowSlot>; indicators?: Slot<CarouselIndicatorsSlot>; }",
+      "description": "Conteúdo trocável por parte, com `renderDefault` para embrulhar o do kit:\n`arrow` desenha cada seta (`CarouselArrowSlot`) e `indicators`, o grupo\nde pontos ou o contador (`CarouselIndicatorsSlot`). Aplique o `className`\nrecebido para manter a posição.\n@example slots={{ indicators: ({ page, pageCount, className }) => <Progress className={className} value={page + 1} max={pageCount} /> }}",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [
+    {
+      "name": "onValueChange",
+      "type": "(index: number) => void",
+      "description": "Chamado com o primeiro slide à vista quando ele muda (seta, ponto, gesto, troca automática)."
+    }
+  ],
+  "slots": [
+    "arrow",
+    "indicators"
+  ],
+  "slotTypes": {
+    "arrow": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<CarouselArrowSlot>",
+    "indicators": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<CarouselIndicatorsSlot>"
+  },
+  "parts": [
+    "viewport",
+    "list",
+    "slide",
+    "arrow",
+    "indicators",
+    "indicator",
+    "counter",
+    "playButton"
+  ],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-playing",
+      "when": "A troca automática está ligada e não foi pausada pela pessoa."
+    },
+    {
+      "part": "root",
+      "attr": "data-dragging",
+      "when": "Arraste com o mouse em andamento."
+    },
+    {
+      "part": "root",
+      "attr": "data-single",
+      "when": "Todos os slides cabem à vista: sem setas, indicadores nem troca automática."
+    },
+    {
+      "part": "root",
+      "attr": "data-scroll-start",
+      "when": "Há slides antes da página à vista."
+    },
+    {
+      "part": "root",
+      "attr": "data-scroll-end",
+      "when": "Há slides depois da página à vista."
+    },
+    {
+      "part": "slide",
+      "attr": "data-active",
+      "when": "O slide está na página à vista."
+    },
+    {
+      "part": "indicator",
+      "attr": "data-active",
+      "when": "O ponto da página à vista."
+    },
+    {
+      "part": "arrow",
+      "attr": "data-side",
+      "values": [
+        "start",
+        "end"
+      ],
+      "when": "O lado da seta, no sentido da leitura."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "CarouselAlign",
+    "CarouselArrowSlot",
+    "CarouselArrows",
+    "CarouselClassState",
+    "CarouselIndicators",
+    "CarouselIndicatorsSlot",
+    "CarouselPart",
+    "CarouselSlotProps",
+    "CarouselStep",
+    "ClassNames",
+    "HideValue",
+    "Responsive",
+    "SlotProps",
+    "SlotRender",
+    "Slots",
+    "SpaceToken"
+  ]
+}

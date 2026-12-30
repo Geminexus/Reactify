@@ -12,6 +12,10 @@ import type { DateFormat } from "@geminexus/reactify";
 type DateFormat = "time" | "date" | "datetime";
 ```
 
+## Usado em
+
+- [RelativeTime](https://geminexus.github.io/Reactify/api/RelativeTime.md): `format`
+
 ## Citado pelos tipos
 
 [ColumnConfig](https://geminexus.github.io/Reactify/api/tipos/ColumnConfig.md)

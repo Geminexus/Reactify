@@ -4,8 +4,9 @@
   "kind": "interface",
   "import": "@geminexus/reactify",
   "description": "As subpeças da AppBar para o `slotProps`: o `<nav>` da navegação em linha.",
-  "definition": "interface AppBarSlotProps {\n  /** Props nativas do `<nav>` (`aria-label`, `className`) e o `hide` por breakpoint. */\n  nav: AppBarNavProps;\n}",
+  "definition": "interface AppBarSlotProps {\n  /** Props nativas do `<nav>` (`aria-label`, `className`) e o `hide` por breakpoint. */\n  nav: AppBarNavProps;\n  /** A gaveta do menu de celular da barra solta (`mobileMenu`): lado, cabeçalho, rodapé, classes. */\n  mobileMenu: AppBarMobileMenuProps;\n}",
   "types": [
+    "AppBarMobileMenuProps",
     "AppBarNavProps"
   ],
   "usedIn": [

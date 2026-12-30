@@ -26,7 +26,9 @@ Tipos do kit citados: [ButtonFeedbackEffectVars](https://geminexus.github.io/Rea
 ## Usado em
 
 - [Button](https://geminexus.github.io/Reactify/api/Button.md): `slots`
+- [CopyButton](https://geminexus.github.io/Reactify/api/CopyButton.md): `slots`
 - [AlertDialogAction (primitivo)](https://geminexus.github.io/Reactify/primitivos/sobreposicao.md): `slots`
+- [ThemeToggle](https://geminexus.github.io/Reactify/api/ThemeToggle.md): `slots`
 
 ## Citado pelos tipos
 

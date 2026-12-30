@@ -1,0 +1,1 @@
+import{t as e}from"./progress-CfjqS1wc.js";import{Nn as t}from"./base-ui-DhyQ_J3G.js";var n=t();function r(){return(0,n.jsxs)(`div`,{className:`flex w-full max-w-md flex-col gap-6`,children:[(0,n.jsx)(e,{label:`Gerando relatório de vendas`}),(0,n.jsx)(e,{type:`circular`,label:`Calculando frete`})]})}export{r as default};

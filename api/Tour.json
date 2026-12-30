@@ -1,0 +1,167 @@
+{
+  "name": "Tour",
+  "description": "Passeio guiado: uma sequência de passos que mostram a tela a quem chega,\ncada um com o alvo em destaque (o resto escurece) e um cartão ao lado com\ntítulo, texto, contador e os botões Voltar, Próximo e Pular. Passo sem alvo\nfica no centro, para a abertura e o fim. O cartão troca de lado quando não\ncabe e, em tela estreita, vira folha na borda oposta ao alvo.\n\nO foco fica preso no cartão e volta de onde saiu ao fechar; ← e → andam\npelos passos, Esc pula, e cada passo é anunciado ao leitor de tela. Aberto\ne passo são controlados ou não. Com `storageKey`, o passeio só abre sozinho\npara quem ainda não viu.\n\n`padding`, `interactive`, `className`, `classNames` e `slots` aceitam\npadrão pelo `KitDefaults` (chave `Tour`).",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "steps",
+      "type": "ReadonlyArray<TourStep>",
+      "description": "Os passos, na ordem.",
+      "required": true
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "description": "Passeio aberto (controlado).",
+      "required": false
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "default": "false",
+      "description": "Começa aberto (não controlado). Com `storageKey`, só abre para quem ainda\nnão viu. Padrão: `false`.",
+      "required": false
+    },
+    {
+      "name": "step",
+      "type": "number",
+      "description": "A posição do passo à vista, de 0 (controlado).",
+      "required": false
+    },
+    {
+      "name": "defaultStep",
+      "type": "number",
+      "default": "0",
+      "description": "O passo inicial (não controlado). Padrão: `0`.",
+      "required": false
+    },
+    {
+      "name": "storageKey",
+      "type": "string",
+      "description": "Lembra que a pessoa já viu: ao concluir ou pular, o kit grava esta chave\nno `localStorage`, e o `defaultOpen` deixa de abrir o passeio nas\npróximas visitas. Para mostrar de novo, abra pelo `open` controlado (ou\napague a chave). Sem `localStorage` (servidor, modo privado), não lembra.\n@example <Tour steps={steps} defaultOpen storageKey=\"tour-painel-v1\" />",
+      "required": false
+    },
+    {
+      "name": "interactive",
+      "type": "boolean",
+      "default": "false",
+      "description": "Deixa clicar e digitar no alvo de todos os passos. Padrão: `false` (o\nalvo fica à vista, mas só o cartão recebe clique e foco).",
+      "required": false
+    },
+    {
+      "name": "padding",
+      "type": "number",
+      "default": "6",
+      "description": "A folga, em px, entre o alvo e o contorno do destaque. Padrão: `6`.",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "Nome acessível do passeio quando o título do passo não é texto. Padrão: o das mensagens.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes do cartão.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<TourPart>",
+      "resolvedType": "{ title?: string | undefined; content?: string | undefined; backdrop?: string | undefined; counter?: string | undefined; footer?: string | undefined; actions?: string | undefined; description?: string | undefined; highlight?: string | undefined; }",
+      "description": "Classes por parte (`tourParts`).",
+      "required": false
+    },
+    {
+      "name": "slots",
+      "type": "Slots<{ card: TourCardVars; }>",
+      "description": "`card` troca o conteúdo do cartão inteiro e recebe o passo, a posição e as\nfunções que andam pelo passeio (`TourCardVars`), mais o padrão\n(`renderDefault`). O kit segue cuidando da posição, do destaque, do foco\ne do teclado.",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "description": "Pedido de abrir ou fechar (concluir, pular, Esc)."
+    },
+    {
+      "name": "onStepChange",
+      "type": "(step: number) => void",
+      "description": "Chamado com a posição do passo a cada troca."
+    },
+    {
+      "name": "onFinish",
+      "type": "() => void",
+      "description": "A pessoa chegou ao fim e concluiu."
+    },
+    {
+      "name": "onSkip",
+      "type": "(step: number) => void",
+      "description": "A pessoa saiu antes do fim (Pular ou Esc); recebe a posição em que estava."
+    }
+  ],
+  "slots": [
+    "card"
+  ],
+  "slotTypes": {
+    "card": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<TourCardVars>"
+  },
+  "parts": [
+    "backdrop",
+    "highlight",
+    "title",
+    "description",
+    "content",
+    "footer",
+    "counter",
+    "actions"
+  ],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-placement",
+      "values": [
+        "top",
+        "bottom",
+        "start",
+        "end",
+        "center",
+        "sheet"
+      ],
+      "when": "Onde o cartão ficou: um lado do alvo, o centro (passo sem alvo) ou a folha da tela estreita."
+    },
+    {
+      "part": "root",
+      "attr": "data-step",
+      "when": "A posição do passo à vista, de 1."
+    },
+    {
+      "part": "root",
+      "attr": "data-last",
+      "when": "O último passo: o botão de avançar conclui."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "ClassNames",
+    "HideValue",
+    "SlotRender",
+    "Slots",
+    "TourCardVars",
+    "TourPart",
+    "TourStep"
+  ]
+}

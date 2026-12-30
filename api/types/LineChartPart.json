@@ -1,0 +1,18 @@
+{
+  "id": "LineChartPart",
+  "name": "LineChartPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type LineChartPart =\n  | \"empty\"\n  | \"area\"\n  | \"legend\"\n  | \"table\"\n  | \"line\"\n  | \"grid\"\n  | \"tooltip\"\n  | \"dot\"\n  | \"plot\"\n  | \"axis\"\n  | \"axisLabel\"\n  | \"legendItem\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "LineChart",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

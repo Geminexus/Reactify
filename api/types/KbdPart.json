@@ -1,0 +1,18 @@
+{
+  "id": "KbdPart",
+  "name": "KbdPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type KbdPart = \"key\" | \"separator\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Kbd",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

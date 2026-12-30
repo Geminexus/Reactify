@@ -1,0 +1,20 @@
+{
+  "id": "CarouselSlotProps",
+  "name": "CarouselSlotProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As subpeças do kit que o carrossel desenha, para o `slotProps`.",
+  "definition": "interface CarouselSlotProps {\n  /** As duas setas (`variant`, `color`, `rounded`, `className`…). */\n  arrow: CarouselButtonProps;\n  /** O botão de pausar e retomar a troca automática. */\n  playButton: CarouselButtonProps;\n}",
+  "types": [
+    "CarouselButtonProps"
+  ],
+  "usedIn": [
+    {
+      "path": "Carousel",
+      "members": [
+        "slotProps"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

@@ -8,13 +8,37 @@
   "types": [],
   "usedIn": [
     {
+      "path": "CallToAction",
+      "members": [
+        "width"
+      ]
+    },
+    {
       "path": "Container",
       "members": [
         "width"
       ]
     },
     {
+      "path": "Footer",
+      "members": [
+        "width"
+      ]
+    },
+    {
+      "path": "Hero",
+      "members": [
+        "width"
+      ]
+    },
+    {
       "path": "Page",
+      "members": [
+        "width"
+      ]
+    },
+    {
+      "path": "Section",
       "members": [
         "width"
       ]

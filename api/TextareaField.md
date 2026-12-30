@@ -2,6 +2,8 @@
 
 Texto de várias linhas fora do `FormBuilder`, com o desenho do campo `textarea` do formulário. Controlado com `value`, não controlado com `defaultValue`; o `onChange` recebe a string.
 
+Com `submitOnEnter`, Enter envia e Shift+Enter quebra a linha.
+
 ```tsx
 import { TextareaField } from "@geminexus/reactify";
 ```
@@ -24,6 +26,7 @@ import { TextareaField } from "@geminexus/reactify";
 | `clearable` | `boolean` | — | Botão "Limpar" dentro da moldura, antes do `appendIcon`, só quando há valor (e o campo não é `readonly`). Limpa pelo formulário (validação e estado de alterado acompanham) e devolve o foco ao controle. O padrão do app vem da chave `Field` do `KitDefaults` (`clearable`); a config do campo vence, inclusive com `false`. |
 | `rows` | `number` | — | Altura mínima, em linhas. Sem `rows`, a área começa com 96px. |
 | `maxRows` | `number` | — | Altura máxima, em linhas; o texto rola depois dela. Sem ela, a área cresce sem limite. |
+| `submitOnEnter` | `boolean \| ((value: string) => void)` | `false` | Enter envia em vez de quebrar a linha (Shift+Enter quebra): o campo de comentário, de nota, de mensagem. `true` envia o formulário em volta (`requestSubmit`, com a validação dele); uma função recebe o texto e decide. A tecla que confirma uma composição de teclado (IME) não envia. Padrão: `false`. |
 | `slotProps` | `SlotProps<InputSlotProps>` | — | Props das subpeças do kit que o campo desenha (`FieldSlotProps`; no `autocomplete`, `AutocompleteFieldSlotProps`). Somam às do kit; no conflito, vence a da config. @example slotProps: { popover: { align: "start" } } |
 | `labelPlacement` | `Responsive<FieldLabelPlacement>` | — | Onde fica o rótulo: `top` (padrão) acima do controle; `hidden` só para o leitor de tela (a busca em pílula, o campo de uma barra), e o controle segue com o nome; `inline` ao lado do controle, na mesma linha (barra de filtros). A ajuda e o erro seguem embaixo. Por breakpoint (`{ base: "hidden", md: "inline" }`), resolvido por CSS no escopo em vigor (tela ou contêiner); o `data-label-placement` leva o valor do `base`. Padrão do app pela chave `Field` do `KitDefaults`. @example <SearchField label="Buscar músicas" labelPlacement="hidden" /> |
 | `placeholder` | `string` | — |  |

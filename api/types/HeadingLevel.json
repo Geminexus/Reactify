@@ -14,6 +14,12 @@
       ]
     },
     {
+      "path": "CallToAction",
+      "members": [
+        "headingLevel"
+      ]
+    },
+    {
       "path": "Card",
       "members": [
         "headingLevel"
@@ -27,6 +33,18 @@
     },
     {
       "path": "EmptyState",
+      "members": [
+        "headingLevel"
+      ]
+    },
+    {
+      "path": "ErrorPage",
+      "members": [
+        "headingLevel"
+      ]
+    },
+    {
+      "path": "Footer",
       "members": [
         "headingLevel"
       ]

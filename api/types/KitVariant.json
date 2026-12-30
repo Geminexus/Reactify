@@ -20,6 +20,12 @@
       ]
     },
     {
+      "path": "CopyButton",
+      "members": [
+        "variant"
+      ]
+    },
+    {
       "path": "primitives/AlertDialogAction",
       "members": [
         "variant"
@@ -27,6 +33,12 @@
     },
     {
       "path": "primitives/AlertDialogCancel",
+      "members": [
+        "variant"
+      ]
+    },
+    {
+      "path": "ThemeToggle",
       "members": [
         "variant"
       ]

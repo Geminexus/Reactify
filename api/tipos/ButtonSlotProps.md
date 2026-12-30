@@ -23,7 +23,9 @@ Tipos do kit citados: [ReasonTooltipProps](https://geminexus.github.io/Reactify/
 ## Usado em
 
 - [Button](https://geminexus.github.io/Reactify/api/Button.md): `slotProps`
+- [CopyButton](https://geminexus.github.io/Reactify/api/CopyButton.md): `slotProps`
 - [AlertDialogAction (primitivo)](https://geminexus.github.io/Reactify/primitivos/sobreposicao.md): `slotProps`
+- [ThemeToggle](https://geminexus.github.io/Reactify/api/ThemeToggle.md): `slotProps`
 
 ## Citado pelos tipos
 

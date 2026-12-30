@@ -15,6 +15,8 @@ type PagePart =
   | "actions"
   | "description"
   | "icon"
+  | "eyebrow"
+  | "back"
   | "tabs"
   | "breadcrumbs"
   | "alerts";

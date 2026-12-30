@@ -1,0 +1,1 @@
+import{t as e}from"./store-Dxdjm9I7.js";import{Nn as t}from"./base-ui-DhyQ_J3G.js";var n=t();function r(){return(0,n.jsxs)(n.Fragment,{children:[(0,n.jsx)(`span`,{className:`flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground [&_svg]:size-4`,children:(0,n.jsx)(e,{"aria-hidden":!0})}),`Loja Aurora`]})}export{r as t};

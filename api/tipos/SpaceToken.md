@@ -14,6 +14,8 @@ type SpaceToken = "sm" | "md" | "lg" | "xl" | "none" | "xs";
 
 ## Usado em
 
+- [Carousel](https://geminexus.github.io/Reactify/api/Carousel.md): `gap`
+- [Grid](https://geminexus.github.io/Reactify/api/Grid.md): `gap`
 - [ScrollRow](https://geminexus.github.io/Reactify/api/ScrollRow.md): `gap`
 
 ## Citado pelos tipos

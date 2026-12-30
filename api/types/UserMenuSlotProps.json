@@ -1,0 +1,21 @@
+{
+  "id": "UserMenuSlotProps",
+  "name": "UserMenuSlotProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "As subpeças do kit que o `UserMenu` desenha, para o `slotProps`.",
+  "definition": "interface UserMenuSlotProps {\n  /**\n   * A caixa do menu aberto: lado (`side`) e alinhamento (`align`) em relação\n   * ao gatilho. Padrão: embaixo, alinhada ao fim; com `trigger=\"person\"`,\n   * em cima, alinhada ao início (o rodapé da barra lateral).\n   */\n  popup: Pick<ComponentProps<typeof DropdownMenuContent>, \"side\" | \"align\">;\n  /** O `Avatar` do gatilho e do cabeçalho: `variant`, `rounded`, `ring`, `fallback`, classes. */\n  avatar: Omit<AvatarProps, \"name\" | \"src\" | \"size\" | \"color\" | \"href\" | \"alt\">;\n  /** A `Person` do cabeçalho do menu: `size`, `meta`, `badge`, classes. */\n  header: Partial<Omit<PersonProps, \"name\" | \"src\" | \"color\" | \"href\" | \"loading\">>;\n}",
+  "types": [
+    "AvatarProps",
+    "PersonProps"
+  ],
+  "usedIn": [
+    {
+      "path": "UserMenu",
+      "members": [
+        "slotProps"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

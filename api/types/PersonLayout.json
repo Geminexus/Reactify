@@ -1,0 +1,20 @@
+{
+  "id": "PersonLayout",
+  "name": "PersonLayout",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "A forma da `Person`: em linha, ou empilhada e centrada (cartão de perfil).",
+  "definition": "type PersonLayout = \"horizontal\" | \"vertical\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Person",
+      "members": [
+        "layout"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "PersonProps"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "AppBarMobileMenuProps",
+  "name": "AppBarMobileMenuProps",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "As props da gaveta do menu de celular da barra solta (`slotProps.mobileMenu`):\no lado, o cabeçalho e o rodapé (a chamada da página, \"Começar agora\"), o\ndesenho dos itens e as classes. O estado de aberta e a navegação são da barra.",
+  "definition": "type AppBarMobileMenuProps = Pick<\n  DrawerProps,\n  | \"location\"\n  | \"header\"\n  | \"footer\"\n  | \"submenu\"\n  | \"itemRounded\"\n  | \"activeIcon\"\n  | \"backdrop\"\n  | \"label\"\n  | \"className\"\n  | \"classNames\"\n  | \"children\"\n>;",
+  "types": [
+    "DrawerProps"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "AppBarSlotProps"
+  ]
+}

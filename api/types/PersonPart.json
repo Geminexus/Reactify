@@ -1,0 +1,20 @@
+{
+  "id": "PersonPart",
+  "name": "PersonPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type PersonPart = \"body\" | \"meta\" | \"name\" | \"description\" | \"avatar\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Person",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "PersonProps"
+  ]
+}

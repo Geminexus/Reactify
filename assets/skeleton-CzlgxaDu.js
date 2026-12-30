@@ -1,0 +1,1 @@
+import{t as e}from"./with-classes-DJ4gORX_.js";import{t}from"./utils-BWW3PF_J.js";import{Nn as n}from"./base-ui-DhyQ_J3G.js";var r=n();function i({className:e,...n}){return(0,r.jsx)(`div`,{"data-slot":`skeleton`,className:t(`animate-pulse rounded-md bg-muted`,e),...n})}var a=e(i,`bg-skeleton`);export{a as t};

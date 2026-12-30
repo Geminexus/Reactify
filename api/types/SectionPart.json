@@ -1,0 +1,18 @@
+{
+  "id": "SectionPart",
+  "name": "SectionPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type SectionPart =\n  | \"title\"\n  | \"content\"\n  | \"header\"\n  | \"actions\"\n  | \"description\"\n  | \"container\"\n  | \"eyebrow\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Section",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

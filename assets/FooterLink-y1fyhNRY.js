@@ -1,0 +1,13 @@
+var e={id:`FooterLink`,name:`FooterLink`,kind:`interface`,import:`@geminexus/reactify`,description:`Um link do rodapé.`,definition:`interface FooterLink {
+  /** O texto do link. */
+  label: ReactNode;
+  /** O destino. Passa pelo \`linkRenderer\` do \`KitProvider\`. */
+  href: string;
+  /**
+   * O link sai do site: abre em nova aba e o leitor de tela é avisado. Sem
+   * valor, o kit decide pelo \`href\` (\`isExternalHref\`: outro host ou esquema).
+   */
+  external?: boolean | undefined;
+  /** Selo ao lado do texto ("Novo", "Contratando"). */
+  badge?: ReactNode | undefined;
+}`,types:[],usedIn:[{path:`Footer`,members:[`legal`]}],usedByTypes:[`FooterColumn`],lines:[[{text:`interface`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`FooterLink`,light:`#702C00`,dark:`#FFA657`},{text:` {`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** O texto do link. */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`label`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ReactNode`,light:`#702C00`,dark:`#FFA657`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:"/** O destino. Passa pelo `linkRenderer` do `KitProvider`. */",light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`href`,light:`#702C00`,dark:`#FFA657`},{text:`:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`string`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/**`,light:`#66707B`,dark:`#8B949E`}],[{text:`   * O link sai do site: abre em nova aba e o leitor de tela é avisado. Sem`,light:`#66707B`,dark:`#8B949E`}],[{text:"   * valor, o kit decide pelo `href` (`isExternalHref`: outro host ou esquema).",light:`#66707B`,dark:`#8B949E`}],[{text:`   */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`external`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`boolean`,light:`#023B95`,dark:`#79C0FF`},{text:` `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`undefined`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`  `},{text:`/** Selo ao lado do texto ("Novo", "Contratando"). */`,light:`#66707B`,dark:`#8B949E`}],[{text:`  `},{text:`badge`,light:`#702C00`,dark:`#FFA657`},{text:`?:`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`ReactNode`,light:`#702C00`,dark:`#FFA657`},{text:` `},{text:`|`,light:`#A0111F`,dark:`#FF7B72`},{text:` `},{text:`undefined`,light:`#023B95`,dark:`#79C0FF`},{text:`;`,light:`#0E1116`,dark:`#E6EDF3`}],[{text:`}`,light:`#0E1116`,dark:`#E6EDF3`}]]};export{e as default};

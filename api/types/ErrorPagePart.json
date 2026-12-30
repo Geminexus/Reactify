@@ -1,0 +1,18 @@
+{
+  "id": "ErrorPagePart",
+  "name": "ErrorPagePart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type ErrorPagePart =\n  | \"title\"\n  | \"content\"\n  | \"media\"\n  | \"body\"\n  | \"code\"\n  | \"actions\"\n  | \"action\"\n  | \"description\"\n  | \"icon\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "ErrorPage",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

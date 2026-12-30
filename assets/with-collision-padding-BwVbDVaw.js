@@ -1,1 +1,0 @@
-import{r as e}from"./shell-geometry-C83eCze1.js";import{On as t}from"./base-ui-BfAuwm1M.js";var n=t();function r({value:t,children:r}){let i=e();return(0,n.jsx)(n.Fragment,{children:r(t??i)})}export{r as t};

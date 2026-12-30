@@ -1,0 +1,28 @@
+{
+  "id": "AvatarProps",
+  "name": "AvatarProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "interface AvatarProps\n  extends Omit<ComponentProps<\"span\">, \"children\" | \"color\">, KitCommonProps {\n  /** Nome da pessoa ou da marca: nome acessível e fonte das iniciais. */\n  name?: string;\n  /** URL da foto. Sem ela (ou enquanto carrega, ou se falhar), aparece a reserva. */\n  src?: string;\n  /** As versões da foto por densidade ou largura, como no `<img>`. */\n  srcSet?: string;\n  /** A largura de exibição de cada versão do `srcSet`, como no `<img>`. */\n  sizes?: string;\n  /**\n   * Texto alternativo. Padrão: `name`. `\"\"` deixa o avatar decorativo (fora\n   * do leitor de tela), para quando o nome já está escrito ao lado.\n   */\n  alt?: string;\n  /**\n   * Lado do quadrado (ou do círculo): `xs` 24px, `sm` 32, `md` 40, `lg` 64,\n   * `xl` 96, `2xl` 128, `3xl` 160 e `4xl` 192. Aceita valor por breakpoint\n   * (`{ base: \"xl\", md: \"2xl\" }`). Um número é o lado em px, para o caso\n   * livre (`56`), seguindo a escala do kit como os nomeados; sem breakpoint.\n   * Dentro de um `AvatarGroup`, o do grupo vale quando o avatar não diz o seu.\n   *\n   * @default \"md\"\n   */\n  size?: Responsive<AvatarSize> | number;\n  /**\n   * Destino ao tocar no avatar (o perfil da pessoa): o avatar vira o link,\n   * pelo `linkRenderer` do `KitProvider`, com o nome dele (`alt`/`name`)\n   * como nome do link e o anel de foco no raio do avatar.\n   */\n  href?: string | undefined;\n  /**\n   * Anel em volta, afastado por um fio da cor da superfície. `true`: a cor da\n   * marca (`--brand`); um tom do kit usa o sólido dele, e uma cor livre, ela\n   * mesma.\n   */\n  ring?: boolean | KitColor;\n  /**\n   * Tom do fundo das iniciais: um tom do kit ou uma cor livre, na superfície\n   * do `variant`. No `tonal` com cor livre, o texto sai na própria cor sobre\n   * ela clareada: o AA desse par fica com o app (o `flat` escolhe preto ou\n   * branco pelo contraste).\n   *\n   * @default \"neutral\"\n   */\n  color?: KitColor;\n  /**\n   * Superfície da reserva: `tonal` (o par apagado do `color`), `flat` (a\n   * cor cheia, para a amostra de uma cor da marca) ou `solo` (o fundo neutro\n   * `muted`, com o `color` só nas iniciais).\n   *\n   * @default \"tonal\"\n   */\n  variant?: AvatarVariant;\n  /**\n   * Raio. `md` ou `xl` para o logo de uma marca.\n   *\n   * @default \"full\"\n   */\n  rounded?: KitRounded;\n  /**\n   * O que aparece sem imagem, enquanto ela carrega e se ela falhar. Padrão:\n   * as iniciais de `name`; sem nome, o ícone `user` do `KitProvider`. Em\n   * função, recebe `{ name, initials }` e o `renderDefault` (para somar algo\n   * às iniciais). O nome acessível continua o `alt`.\n   */\n  fallback?: Slot<AvatarFallbackVars>;\n  /**\n   * Marca no canto do fim (presença, contagem), num anel da superfície. O\n   * estado vai em texto, não só na cor (um `sr-only` com \"Online\").\n   * A posição segue a prop `rounded` (na borda do círculo com `full`, no canto\n   * com os outros): com o raio mudado só por `className`, passe também `rounded`.\n   */\n  badge?: ReactNode;\n  /**\n   * Classes por parte (`avatarParts`): `image` (a foto), `fallback` (a\n   * reserva) e `badge` (a casa da marca). Cada parte aceita texto ou função\n   * do estado (`AvatarClassState`). A raiz segue no `className`.\n   */\n  classNames?: ClassNames<AvatarPart, AvatarClassState>;\n  /** Props das subpeças (`AvatarSlotProps`): o `<img>` em `image`. */\n  slotProps?: SlotProps<AvatarSlotProps>;\n}",
+  "types": [
+    "AvatarClassState",
+    "AvatarFallbackVars",
+    "AvatarPart",
+    "AvatarSize",
+    "AvatarSlotProps",
+    "AvatarVariant",
+    "ClassNames",
+    "KitColor",
+    "KitCommonProps",
+    "KitRounded",
+    "Responsive",
+    "Slot",
+    "SlotProps"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "PersonSlotProps",
+    "UserMenuSlotProps"
+  ]
+}

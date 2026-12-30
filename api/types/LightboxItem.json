@@ -1,0 +1,18 @@
+{
+  "id": "LightboxItem",
+  "name": "LightboxItem",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Um item da galeria: a imagem grande, o texto dela e a legenda.",
+  "definition": "interface LightboxItem {\n  /** A imagem em tela cheia (a versão em alta, quando há). */\n  src: string;\n  /** O texto da imagem, como no `<img>`; `\"\"` quando a legenda já a descreve. */\n  alt: string;\n  /** Candidatos por densidade ou largura, como no `<img>`. */\n  srcSet?: string;\n  /** As larguras em que a imagem aparece, como no `<img>`. */\n  sizes?: string;\n  /** Legenda sob a imagem: o nome do produto, o crédito da foto. */\n  caption?: ReactNode;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Lightbox",
+      "members": [
+        "items"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

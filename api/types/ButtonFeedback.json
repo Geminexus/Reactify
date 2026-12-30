@@ -16,7 +16,19 @@
       ]
     },
     {
+      "path": "CopyButton",
+      "members": [
+        "feedback"
+      ]
+    },
+    {
       "path": "primitives/AlertDialogAction",
+      "members": [
+        "feedback"
+      ]
+    },
+    {
+      "path": "ThemeToggle",
       "members": [
         "feedback"
       ]

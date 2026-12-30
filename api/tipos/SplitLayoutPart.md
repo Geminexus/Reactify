@@ -7,7 +7,12 @@ import type { SplitLayoutPart } from "@geminexus/reactify";
 ## Definição
 
 ```ts
-type SplitLayoutPart = "aside" | "main";
+type SplitLayoutPart =
+  | "aside"
+  | "main"
+  | "separator"
+  | "toggle"
+  | "handle";
 ```
 
 ## Usado em

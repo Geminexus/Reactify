@@ -16,6 +16,7 @@
   ],
   "usedByTypes": [
     "ErrorInfo",
+    "ErrorPageKind",
     "QueryStateSlots"
   ]
 }

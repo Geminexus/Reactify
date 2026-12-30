@@ -1,0 +1,1 @@
+import{t as e}from"./skeleton-ujyHw3iN.js";import{Nn as t}from"./base-ui-DhyQ_J3G.js";var n=t();function r(){return(0,n.jsx)(`div`,{role:`status`,"aria-label":`Carregando produtos`,className:`grid w-full max-w-xl grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-4`,children:(0,n.jsx)(e,{count:6,className:`h-32 rounded-lg`})})}export{r as default};

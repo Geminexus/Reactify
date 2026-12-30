@@ -257,6 +257,8 @@ Os papéis, o padrão e onde cada um aparece
 | `moveUp` | Subir um item (seção repetível ordenável). |
 | `moveDown` | Descer um item (seção repetível ordenável). |
 | `calendar` | Abrir o calendário. |
+| `clock` | Abrir a lista de horários. |
+| `eyeDropper` | Pegar uma cor da tela, no campo de cor. |
 | `sortAscending` | Coluna em ordem crescente. |
 | `sortDescending` | Coluna em ordem decrescente. |
 | `sortable` | Coluna que ordena, ainda sem ordem. |
@@ -269,9 +271,16 @@ Os papéis, o padrão e onde cada um aparece
 | `forbidden` | Sem acesso (QueryState). |
 | `offline` | Sem conexão (erro offline do QueryState). |
 | `notFound` | Item não encontrado (erro notFound do QueryState). |
+| `maintenance` | Em manutenção (ErrorPage). |
 | `hint` | Ajuda de um rótulo, num tooltip: hint da coluna da DataTable. |
 | `user` | Reserva do Avatar sem imagem nem nome. |
 | `image` | Reserva da Image sem src ou com erro. |
+| `themeLight` | Tema claro em vigor (ThemeToggle). |
+| `themeDark` | Tema escuro em vigor (ThemeToggle). |
+| `themeSystem` | Tema do aparelho em vigor (ThemeToggle, modo cycle). |
+| `star` | A estrela da nota (Rating). |
+| `play` | Retoma a troca automática (Carousel). |
+| `pause` | Pausa a troca automática (Carousel). |
 
 ## Catálogo
 

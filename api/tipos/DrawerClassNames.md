@@ -20,4 +20,8 @@ Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipo
 
 - [Drawer](https://geminexus.github.io/Reactify/api/Drawer.md): `classNames`
 
+## Citado pelos tipos
+
+[DrawerProps](https://geminexus.github.io/Reactify/api/tipos/DrawerProps.md)
+
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/DrawerClassNames.json](https://geminexus.github.io/Reactify/api/types/DrawerClassNames.json).

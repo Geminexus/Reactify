@@ -1,0 +1,18 @@
+{
+  "id": "BadgeOverlap",
+  "name": "BadgeOverlap",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "A forma do conteúdo, que decide onde fica o canto: retângulo ou círculo.",
+  "definition": "type BadgeOverlap = \"rectangular\" | \"circular\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Badge",
+      "members": [
+        "overlap"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

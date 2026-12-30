@@ -19,6 +19,7 @@
     "AutocompleteFieldSlotProps",
     "CommandPaletteSlotProps",
     "SearchFieldSlotProps",
-    "SelectFieldSlotProps"
+    "SelectFieldSlotProps",
+    "TagsFieldSlotProps"
   ]
 }

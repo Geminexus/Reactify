@@ -1,0 +1,18 @@
+{
+  "id": "TimelinePart",
+  "name": "TimelinePart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type TimelinePart =\n  | \"title\"\n  | \"content\"\n  | \"body\"\n  | \"time\"\n  | \"line\"\n  | \"marker\"\n  | \"description\"\n  | \"item\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Timeline",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

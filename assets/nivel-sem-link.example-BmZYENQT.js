@@ -1,0 +1,1 @@
+import{t as e}from"./breadcrumbs-C8faVhlZ.js";import{Nn as t}from"./base-ui-DhyQ_J3G.js";var n=t();function r(){return(0,n.jsx)(e,{items:[{label:`Estoque`,href:`/estoque`},{label:`Depósito Norte`},{label:`Prateleira B-12`,href:`/estoque/prateleiras/b-12`},{label:`Caixa 0458`}]})}export{r as default};

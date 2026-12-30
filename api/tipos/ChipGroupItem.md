@@ -26,6 +26,11 @@ interface ChipGroupItem {
   /** Ícone antes do rótulo (decorativo). */
   icon?: ReactNode;
   /**
+   * Contagem ao lado do rótulo (quantos itens o filtro tem), em número
+   * tabular. Entra no nome acessível ("Pendentes 12").
+   */
+  count?: number;
+  /**
    * Amostra de cor: um ponto na cor exata antes do rótulo (o sólido do tom,
    * ou a cor livre como veio), também no chip marcado. Decorativo: o rótulo
    * diz a cor.

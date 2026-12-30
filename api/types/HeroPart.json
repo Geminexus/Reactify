@@ -1,0 +1,18 @@
+{
+  "id": "HeroPart",
+  "name": "HeroPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type HeroPart =\n  | \"title\"\n  | \"media\"\n  | \"backdrop\"\n  | \"body\"\n  | \"note\"\n  | \"actions\"\n  | \"description\"\n  | \"container\"\n  | \"eyebrow\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Hero",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

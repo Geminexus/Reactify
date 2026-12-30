@@ -21,14 +21,16 @@ Tipos do kit citados: [FieldInputProps](https://geminexus.github.io/Reactify/api
 
 ## Usado em
 
+- [ColorField](https://geminexus.github.io/Reactify/api/ColorField.md): `slotProps`
 - [CurrencyField](https://geminexus.github.io/Reactify/api/CurrencyField.md): `slotProps`
 - [NumberField](https://geminexus.github.io/Reactify/api/NumberField.md): `slotProps`
 - [SecretField](https://geminexus.github.io/Reactify/api/SecretField.md): `slotProps`
 - [TextareaField](https://geminexus.github.io/Reactify/api/TextareaField.md): `slotProps`
 - [TextField](https://geminexus.github.io/Reactify/api/TextField.md): `slotProps`
+- [TimeField](https://geminexus.github.io/Reactify/api/TimeField.md): `slotProps`
 
 ## Citado pelos tipos
 
-[AutocompleteFieldSlotProps](https://geminexus.github.io/Reactify/api/tipos/AutocompleteFieldSlotProps.md), [FieldConfig](https://geminexus.github.io/Reactify/api/tipos/FieldConfig.md), [SearchFieldSlotProps](https://geminexus.github.io/Reactify/api/tipos/SearchFieldSlotProps.md)
+[AutocompleteFieldSlotProps](https://geminexus.github.io/Reactify/api/tipos/AutocompleteFieldSlotProps.md), [FieldConfig](https://geminexus.github.io/Reactify/api/tipos/FieldConfig.md), [SearchFieldSlotProps](https://geminexus.github.io/Reactify/api/tipos/SearchFieldSlotProps.md), [TagsFieldSlotProps](https://geminexus.github.io/Reactify/api/tipos/TagsFieldSlotProps.md)
 
 A mesma API em JSON: [https://geminexus.github.io/Reactify/api/types/InputSlotProps.json](https://geminexus.github.io/Reactify/api/types/InputSlotProps.json).

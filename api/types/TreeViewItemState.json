@@ -1,0 +1,20 @@
+{
+  "id": "TreeViewItemState",
+  "name": "TreeViewItemState",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O estado de um nó, para o `renderItem` e os `item…` em função.",
+  "definition": "interface TreeViewItemState {\n  /** Profundidade, de 1 (raiz). */\n  level: number;\n  expanded: boolean;\n  /** Escolhido (`single`, `multiple`) ou marcado (`checkbox`). */\n  selected: boolean;\n  /** No `checkbox`: só parte dos filhos está marcada. */\n  indeterminate: boolean;\n  /** A página aberta (`itemHref` e a rota). */\n  active: boolean;\n  disabled: boolean;\n  /** Buscando os filhos. */\n  loading: boolean;\n  /** Sem filhos. */\n  leaf: boolean;\n  /** O termo da busca em vigor (`query`), para destacar no desenho próprio. */\n  query: string;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "TreeView",
+      "members": [
+        "itemIcon",
+        "itemMeta",
+        "renderItem"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

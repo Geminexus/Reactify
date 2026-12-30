@@ -1,6 +1,6 @@
 # SplitLayout
 
-Conteúdo e uma lateral de largura fixa, lado a lado a partir de um breakpoint e empilhados abaixo dele, com um lado preso ao rolar.
+Conteúdo e uma lateral, lado a lado a partir de um breakpoint e empilhados abaixo dele, com um lado preso ao rolar e, se quiser, a divisa que redimensiona e recolhe a lateral.
 
 ```tsx
 import { SplitLayout } from "@geminexus/reactify";
@@ -21,6 +21,15 @@ import { SplitLayout } from "@geminexus/reactify";
 | `mainLabel` | `string` | — | Nome do conteúdo principal quando ele rola por dentro (preso com `sticky="start"` ou com `fill`): aí ele recebe o Tab e vira uma região com este nome. Padrão: a mensagem `splitLayoutMain` do kit ("Conteúdo principal"). |
 | `sticky` | `SplitLayoutSticky` | — | Lado que acompanha a rolagem da página e fica à vista. `end` prende a lateral; `start`, o conteúdo. Vale só a partir do breakpoint `stackBelow` (`lg`, 1024px, por padrão): abaixo dele as colunas empilham e nada fica preso. Um lado preso mais alto que a vista (o `main` do `AppShell`, pela variável `--shell-main-height`; fora dele, a tela) rola por dentro; só então ele entra na ordem do Tab, para rolar pelo teclado (empilhado ou cabendo na tela, não para o Tab). |
 | `stickyOffset` | `string` | — | Distância do topo da tela em que o lado preso para. Dois formatos: - só número (`"4"`, `"1.5"`): token de espaçamento do tema (4 × `--spacing`); - valor CSS (`"4rem"`, `"64px"`, `"var(--header-h)"`, `"calc(...)"`, `"env(...)"`): usado como veio; a função é uma chamada só, com os parênteses balanceados. Qualquer outra coisa lança erro. Padrão: 4 × `--spacing` somados à altura do cabeçalho preso da `Page` (`--page-header-height`, `0` fora dela ou sem `stickyHeader`): a lateral para abaixo dele, não por baixo. Um valor explícito é usado como veio, sem somar o cabeçalho. |
+| `resizable` | `boolean` | `false` | Liga a alça entre os painéis: arrastar muda a largura da lateral. A alça é um separador focável (← e → mudam a largura, Home e End vão aos limites, duplo clique volta ao padrão) e só aparece com os painéis lado a lado (a partir do `stackBelow`); empilhado, não há o que redimensionar. A largura fica entre `asideMinSize` e `asideMaxSize`. Padrão: `false`. @example <SplitLayout resizable storageKey="pedidos-detalhe" aside={<OrderDetail />}>…</SplitLayout> |
+| `asideSize` | `number` | — | A largura da lateral em px (controlada), com `resizable`. |
+| `defaultAsideSize` | `number` | — | A largura inicial da lateral em px (não controlada), com `resizable`. Sem ela, vale o `asideWidth` até a pessoa arrastar. |
+| `asideMinSize` | `number` | `200` | A menor largura da lateral ao redimensionar, em px. Padrão: `200`. |
+| `asideMaxSize` | `number` | — | A maior largura da lateral ao redimensionar, em px. Padrão: 60% da largura do `SplitLayout`. |
+| `collapsible` | `boolean` | `false` | A lateral abre e fecha: um botão na divisa a recolhe e a mostra de novo, e o conteúdo de dentro faz o mesmo pelo `useSplitLayout()`, sem estado no app. Recolhida, o conteúdo ocupa a largura toda. Só vale com os painéis lado a lado: empilhada, a lateral segue à vista. Padrão: `false`. |
+| `collapsed` | `boolean` | — | Lateral recolhida (controlado), com `collapsible`. |
+| `defaultCollapsed` | `boolean` | `false` | Começa recolhida (não controlado). Padrão: `false`. |
+| `storageKey` | `string` | — | Lembra a largura e o recolhido entre visitas: o kit grava esta chave no `localStorage` e a lê ao montar (no modo não controlado). Sem `localStorage` (servidor, modo privado), não lembra. |
 | `className` | `string` | — | Classes extras do contêiner das duas colunas. Para sobrescrever uma classe responsiva do kit (`lg:gap-8`), use o mesmo prefixo de breakpoint. |
 | `classNames` | `ClassNames<SplitLayoutPart>` | — | Classes extras de cada parte: `main` (o conteúdo) e `aside` (a lateral). |
 | `children` (obrigatória) | `ReactNode` | — | Conteúdo principal: antes da lateral no DOM e, empilhado, acima dela. |
@@ -31,7 +40,10 @@ Repassa também as props nativas do elemento.
 
 ### Eventos
 
-Sem eventos próprios.
+| Nome | Tipo | Descrição |
+| --- | --- | --- |
+| `onAsideSizeChange` | `(size: number) => void` | Chamado com a largura nova da lateral, em px, a cada mudança. |
+| `onCollapsedChange` | `(collapsed: boolean) => void` | Chamado quando a lateral é recolhida ou mostrada. |
 
 ### Slots
 
@@ -39,8 +51,15 @@ Sem slots: o conteúdo entra por children e pelas props.
 
 ### Partes
 
+- `className`
+  - `data-resizable`: Com a alça de redimensionar (`resizable`).
+  - `data-resizing`: Arraste da alça em andamento.
+  - `data-collapsed`: Lateral recolhida (`collapsible`).
 - `classNames.main`
 - `classNames.aside`
+- `classNames.handle`
+- `classNames.separator`
+- `classNames.toggle`
 
 Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipos/ClassNames.md), [HideValue](https://geminexus.github.io/Reactify/api/tipos/HideValue.md), [KitBreakpoint](https://geminexus.github.io/Reactify/api/tipos/KitBreakpoint.md), [SplitLayoutAsideSide](https://geminexus.github.io/Reactify/api/tipos/SplitLayoutAsideSide.md), [SplitLayoutPart](https://geminexus.github.io/Reactify/api/tipos/SplitLayoutPart.md), [SplitLayoutSticky](https://geminexus.github.io/Reactify/api/tipos/SplitLayoutSticky.md).
 
@@ -49,6 +68,9 @@ Tipos do kit citados: [ClassNames](https://geminexus.github.io/Reactify/api/tipo
 - `className`: Raiz
 - `classNames.main`: Conteúdo
 - `classNames.aside`: Lateral
+- `classNames.handle`: Divisa
+- `classNames.separator`: Alça de redimensionar
+- `classNames.toggle`: Botão de recolher
 
 ## Guia
 
@@ -354,6 +376,165 @@ function FiltrosAEsquerda() {
 }
 ```
 
+#### Redimensionar a lateral
+
+`resizable` põe uma alça entre os painéis: arrastar muda a largura da lateral, entre `asideMinSize` (padrão 200px) e `asideMaxSize` (padrão 60% do layout). A alça é um separador focável: ← e → mudam a largura de 16 em 16px (64 com Shift), Home e End vão aos limites, e o duplo clique volta ao padrão. `defaultAsideSize` é a largura inicial em px (ou `asideSize` com `onAsideSizeChange`, controlada), e `storageKey` lembra a escolha no `localStorage`. A alça só existe com os painéis lado a lado: empilhado, some. Arraste a divisa ou escolha um pedido.
+
+```tsx title="lista-e-detalhe.tsx"
+import { Card, Chip, DescriptionList, SplitLayout, useFormat } from "@geminexus/reactify";
+import { useState } from "react";
+
+const orders = [
+  { id: "PED-1042", customer: "Mercado Bom Preço", city: "Goiânia, GO", total: 1304.8, items: 6 },
+  { id: "PED-1043", customer: "Padaria Estrela", city: "Anápolis, GO", total: 412.9, items: 3 },
+  { id: "PED-1044", customer: "Farmácia Vida", city: "Goiânia, GO", total: 780.5, items: 9 },
+  { id: "PED-1045", customer: "Hortifrúti Central", city: "Trindade, GO", total: 356.2, items: 4 },
+];
+
+function OrdersWithDetail() {
+  const { formatNumber } = useFormat();
+  const [selectedId, setSelectedId] = useState(orders[0].id);
+  const selected = orders.find((order) => order.id === selectedId) ?? orders[0];
+  return (
+    // `resizable`: a divisa entre a lista e o detalhe arrasta (e anda pelas
+    // setas, com o foco nela). `storageKey` lembra a largura na próxima visita.
+    <SplitLayout
+      resizable
+      storageKey="docs-pedidos-detalhe"
+      stackBelow="md"
+      defaultAsideSize={320}
+      asideMinSize={240}
+      asideMaxSize={480}
+      asideLabel={`Detalhe do pedido ${selected.id}`}
+      aside={
+        <Card headingLevel={2} title={selected.id} subtitle={selected.customer}>
+          <DescriptionList
+            layout="stacked"
+            items={[
+              { label: "Cidade", value: selected.city },
+              { label: "Itens", value: formatNumber("integer", selected.items) },
+              { label: "Total", value: formatNumber("currency", selected.total) },
+            ]}
+          />
+        </Card>
+      }
+    >
+      <Card variant="plain" headingLevel={2} title="Pedidos de hoje">
+        <ul className="m-0 flex list-none flex-col divide-y divide-border p-0">
+          {orders.map((order) => (
+            <li key={order.id}>
+              <button
+                type="button"
+                aria-pressed={order.id === selectedId}
+                onClick={() => setSelectedId(order.id)}
+                className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 rounded-sm py-3 text-start focus-visible:focus-outline aria-pressed:font-semibold"
+              >
+                <span className="font-mono text-meta">{order.id}</span>
+                <span className="min-w-0 flex-1 text-body">{order.customer}</span>
+                {order.id === selectedId && (
+                  <Chip variant="tonal" color="primary" density="compact">
+                    Aberto ao lado
+                  </Chip>
+                )}
+                <span className="tabular-nums">{formatNumber("currency", order.total)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </Card>
+    </SplitLayout>
+  );
+}
+```
+
+#### Lateral que recolhe
+
+`collapsible` põe na divisa um botão que recolhe e mostra a lateral; recolhida, o conteúdo ocupa a largura toda. O conteúdo de dentro faz o mesmo pelo `useSplitLayout()` (`collapsed`, `toggle`, `setCollapsed`), sem estado no app; `collapsed` e `onCollapsedChange` controlam de fora, e o `storageKey` lembra. Empilhada (abaixo do `stackBelow`), a lateral segue sempre à vista.
+
+```tsx title="filtros-que-recolhem.tsx"
+import {
+  Button,
+  Card,
+  CheckboxField,
+  Chip,
+  SplitLayout,
+  useSplitLayout,
+} from "@geminexus/reactify";
+import { SlidersHorizontalIcon } from "lucide-react";
+import { useState } from "react";
+
+const statuses = ["Em rota", "Atrasada", "Entregue"];
+
+const deliveries = [
+  { id: "E-2041", customer: "Mercado Bom Preço", status: "Em rota" },
+  { id: "E-2045", customer: "Padaria Estrela", status: "Atrasada" },
+  { id: "E-2047", customer: "Farmácia Vida", status: "Entregue" },
+  { id: "E-2052", customer: "Oficina Rocha", status: "Atrasada" },
+];
+
+// O botão vive no conteúdo e fala com o `SplitLayout` em volta: nenhum
+// estado de "aberto" no app.
+function FiltersToggle() {
+  const split = useSplitLayout();
+  return (
+    <Button
+      variant="outlined"
+      size="sm"
+      prependIcon={<SlidersHorizontalIcon aria-hidden />}
+      aria-expanded={!split?.collapsed}
+      onClick={split?.toggle}
+    >
+      {split?.collapsed ? "Mostrar filtros" : "Esconder filtros"}
+    </Button>
+  );
+}
+
+function DeliveriesWithFilters() {
+  const [shown, setShown] = useState<string[]>(statuses);
+  const visible = deliveries.filter((delivery) => shown.includes(delivery.status));
+  return (
+    // `collapsible`: a lateral recolhe pelo botão da divisa ou pelo botão do
+    // conteúdo, e a lista ganha a largura toda.
+    <SplitLayout
+      collapsible
+      asideSide="start"
+      asideWidth="64"
+      stackBelow="md"
+      asideLabel="Filtros"
+      aside={
+        <Card headingLevel={2} title="Filtros" density="compact">
+          <CheckboxField
+            label="Situação"
+            options={statuses.map((status) => ({ value: status, label: status }))}
+            value={shown}
+            onChange={(value: string[]) => setShown(value)}
+          />
+        </Card>
+      }
+    >
+      <Card
+        variant="plain"
+        headingLevel={2}
+        title={`${visible.length} entregas`}
+        headerActions={<FiltersToggle />}
+      >
+        <ul className="m-0 flex list-none flex-col divide-y divide-border p-0">
+          {visible.map((delivery) => (
+            <li key={delivery.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
+              <span className="font-mono text-meta">{delivery.id}</span>
+              <span className="min-w-0 flex-1 text-body">{delivery.customer}</span>
+              <Chip variant="tonal" density="compact">
+                {delivery.status}
+              </Chip>
+            </li>
+          ))}
+        </ul>
+      </Card>
+    </SplitLayout>
+  );
+}
+```
+
 #### Preencher a altura
 
 `fill` ocupa a altura do pai e, a partir do `stackBelow` (aqui `md`, 768px), cada painel rola sozinho: rolar o histórico não move os itens. Abaixo dele, empilha e quem rola é a página.
@@ -461,10 +642,15 @@ export const subtotal = pedido.itens.reduce((soma, item) => soma + item.quantida
 | --- | --- |
 | `Tab` | Para no painel que rola por dentro (preso e mais alto que a vista, ou com `fill`), para rolar pelas setas. |
 | `↑` `↓` | Rolam o painel focado. |
+| `←` `→` | Na alça (`resizable`), mudam a largura da lateral de 16 em 16px; com Shift, de 64 em 64. |
+| `Home` `End` | Na alça, levam a lateral à menor e à maior largura. |
+| `Enter` | Na alça, recolhe a lateral (com `collapsible`). |
 
 - A lateral é um `aside` (região complementar) com o nome de `asideLabel`; dê um nome que diga o que ela tem ("Resumo do pedido").
 - O conteúdo vem sempre antes da lateral no código: com `asideSide="start"`, só a posição na tela muda.
 - O conteúdo que rola por dentro vira uma região com o nome de `mainLabel` (padrão: "Conteúdo principal").
+- A alça é um separador com valor (`aria-valuenow`, `min` e `max` em px) e nome (“Redimensionar a lateral”), ligado à lateral; no toque, o alvo tem 44px.
+- O botão da divisa diz o que faz (“Recolher a lateral”, “Mostrar a lateral”) e o estado (`aria-expanded`); a lateral recolhida sai da leitura e do Tab.
 
 ## Quando usar e quando não usar
 

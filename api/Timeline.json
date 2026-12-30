@@ -1,0 +1,97 @@
+{
+  "name": "Timeline",
+  "description": "Uma sequência de acontecimentos no tempo, ligados por uma linha: o\nhistórico de um pedido, a atividade de um cliente, as etapas de uma\nentrega (com `current` no ponto de agora e `pending` no que falta). É uma\nlista ordenada; cada ponto tem título, quando, detalhe e conteúdo livre.\n\nPara etapas que a pessoa percorre e preenche, use o `Stepper`.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "items",
+      "type": "readonly TimelineItem[]",
+      "description": "Os pontos, na ordem em que aparecem.",
+      "required": true
+    },
+    {
+      "name": "color",
+      "type": "KitColor",
+      "resolvedType": "KitCssColor | \"progress\" | \"success\" | \"destructive\" | \"primary\" | \"neutral\" | \"info\" | \"warning\" | \"danger\"",
+      "default": "\"primary\"",
+      "description": "O tom dos marcadores. Padrão: `\"primary\"`.",
+      "required": false
+    },
+    {
+      "name": "size",
+      "type": "\"sm\" | \"md\"",
+      "description": "O tamanho do marcador: `sm` (ponto de 10px, histórico denso) ou `md` (28px, com ícone). Padrão: `\"md\"` com algum ícone, `\"sm\"` sem.",
+      "required": false
+    },
+    {
+      "name": "density",
+      "type": "KitDensity",
+      "resolvedType": "\"default\" | \"comfortable\" | \"compact\"",
+      "default": "\"default\"",
+      "description": "O espaço entre os pontos: `compact` (registro denso), `default` ou\n`comfortable`. Padrão: `\"default\"`.",
+      "required": false
+    },
+    {
+      "name": "headingLevel",
+      "type": "2 | 3 | 4 | 5 | 6",
+      "description": "O nível do título de cada ponto, quando é título de navegação; sem ele, texto.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes da raiz.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<TimelinePart>",
+      "resolvedType": "{ title?: string | undefined; content?: string | undefined; body?: string | undefined; time?: string | undefined; line?: string | undefined; marker?: string | undefined; description?: string | undefined; item?: string | undefined; }",
+      "description": "Classes por parte (`timelineParts`).",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [
+    "item",
+    "marker",
+    "line",
+    "body",
+    "title",
+    "time",
+    "description",
+    "content"
+  ],
+  "states": [
+    {
+      "part": "item",
+      "attr": "data-current",
+      "when": "O ponto em que a história está agora (`current`)."
+    },
+    {
+      "part": "item",
+      "attr": "data-pending",
+      "when": "Ainda não aconteceu (`pending`)."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "ClassNames",
+    "HideValue",
+    "KitColor",
+    "KitDensity",
+    "TimelineItem",
+    "TimelinePart"
+  ]
+}

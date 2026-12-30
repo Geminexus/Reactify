@@ -1,0 +1,18 @@
+{
+  "id": "BadgePlacement",
+  "name": "BadgePlacement",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "O canto do conteúdo em que o selo fica.",
+  "definition": "type BadgePlacement = \"top-end\" | \"top-start\" | \"bottom-end\" | \"bottom-start\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Badge",
+      "members": [
+        "placement"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

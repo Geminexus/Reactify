@@ -38,8 +38,27 @@ interface ActionBase {
   disabled?: boolean | string;
   /** Apaga ou interrompe: tom de erro, ícone e texto, sempre no fim do menu. */
   destructive?: boolean;
-  /** Em andamento: desabilita a ação e, na barra, mostra o indicador no botão. */
+  /**
+   * Em andamento: desabilita a ação e mostra o indicador (no botão da barra,
+   * no lugar do ícone no menu e na paleta). Com `onSelect` assíncrono, o kit
+   * liga sozinho enquanto a promessa não termina.
+   */
   loading?: boolean;
+  /**
+   * Aviso de sucesso (toast) quando o `onSelect` termina bem; com `onSelect`
+   * assíncrono, quando a promessa resolve. Só em ação sem `href` nem `dialog`.
+   *
+   * @example
+   * { id: "archive", label: "Arquivar", onSelect: () => api.archive(id), successMessage: "Pedido arquivado" }
+   */
+  successMessage?: ReactNode;
+  /**
+   * O texto do aviso de erro quando o `onSelect` assíncrono rejeita. Sem ele,
+   * vale o detalhe que o erro expõe (`error.detail` ou `error.problem.detail`)
+   * e, na falta, o texto genérico do kit. Em função, recebe o erro. Quem trata
+   * a falha no próprio `onSelect` (com `catch`) não recebe aviso.
+   */
+  errorMessage?: ReactNode | ((error: unknown) => ReactNode);
   /**
    * Pede confirmação antes do `onSelect` (o `confirm()` do kit): título,
    * descrição e o verbo do botão (`confirmLabel`, que sem valor é o `label`

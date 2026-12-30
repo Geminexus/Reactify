@@ -1,0 +1,18 @@
+{
+  "id": "AuthLayoutPart",
+  "name": "AuthLayoutPart",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "type AuthLayoutPart =\n  | \"title\"\n  | \"content\"\n  | \"backdrop\"\n  | \"panel\"\n  | \"aside\"\n  | \"footer\"\n  | \"header\"\n  | \"main\"\n  | \"actions\"\n  | \"description\"\n  | \"brand\"\n  | \"legal\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "AuthLayout",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

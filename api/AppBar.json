@@ -49,6 +49,13 @@
       "required": false
     },
     {
+      "name": "mobileMenu",
+      "type": "boolean",
+      "default": "true",
+      "description": "Fora de um `AppShell` (página de apresentação, site), com `nav`: onde a\nfila em linha some (no celular, por padrão), um botão de menu no fim da\nbarra abre a mesma navegação numa gaveta, com a marca no cabeçalho. A\ngaveta fecha ao escolher um item e quando a rota muda. `false` desliga\n(a página traz o próprio menu). A gaveta se ajusta por\n`slotProps.mobileMenu` (lado, rodapé com a chamada da página). Dentro do\n`AppShell` não vale: lá o menu é a drawer `start` do shell. Padrão: `true`.\n@example <AppBar brand={<Logo />} brandHref=\"/\" nav={nav} slotProps={{ mobileMenu: { footer: <Button block>Começar agora</Button> } }} />",
+      "required": false
+    },
+    {
       "name": "title",
       "type": "ReactNode",
       "description": "Título da página aberta. É um `<div data-slot=\"app-bar-title\">`, não\nheading: o `h1` da tela é o da `Page`.",
@@ -75,7 +82,7 @@
     {
       "name": "classNames",
       "type": "ClassNames<AppBarPart>",
-      "resolvedType": "{ title?: string | undefined; content?: string | undefined; nav?: string | undefined; actions?: string | undefined; menuButton?: string | undefined; brand?: string | undefined; navItem?: string | undefined; navMenu?: string | undefined; endButton?: string | undefined; }",
+      "resolvedType": "{ title?: string | undefined; content?: string | undefined; nav?: string | undefined; actions?: string | undefined; brand?: string | undefined; menuButton?: string | undefined; navItem?: string | undefined; navMenu?: string | undefined; endButton?: string | undefined; }",
       "description": "Classes por parte (`appBarParts`); somam às do kit.",
       "required": false
     },

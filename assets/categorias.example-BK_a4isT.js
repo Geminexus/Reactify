@@ -1,0 +1,1 @@
+import{t as e}from"./tree-view-BwSes3ui.js";import{t}from"./categorias-Cq1dgYwe.js";import{Nn as n}from"./base-ui-DhyQ_J3G.js";var r=n();function i(){return(0,r.jsx)(`div`,{className:`w-full max-w-sm`,children:(0,r.jsx)(e,{label:`Categorias de produto`,items:t,defaultExpanded:[`bebidas`]})})}export{i as default};

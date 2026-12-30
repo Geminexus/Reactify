@@ -1,0 +1,116 @@
+{
+  "name": "Feature",
+  "description": "Um recurso, benefício ou passo: ícone num quadro tonal, título e uma\nfrase. Vários deles numa `Grid` formam a seção de recursos de uma página\nde apresentação ou o \"como funciona\" de uma tela vazia. Sem moldura: para\no bloco com quadro, ponha-o dentro de um `Card`.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "description": "O ícone do recurso, num quadro tonal.",
+      "required": false
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "description": "O nome do recurso.",
+      "required": true
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "description": "Uma ou duas frases sobre ele.",
+      "required": false
+    },
+    {
+      "name": "href",
+      "type": "string",
+      "description": "Com `href`, o título vira link e o bloco inteiro fica clicável.",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "description": "Conteúdo livre abaixo da descrição (uma lista, um \"Saiba mais\").",
+      "required": false
+    },
+    {
+      "name": "layout",
+      "type": "\"vertical\" | \"horizontal\"",
+      "default": "\"vertical\"",
+      "description": "O ícone em cima (`vertical`) ou ao lado do texto (`horizontal`). Padrão: `\"vertical\"`.",
+      "required": false
+    },
+    {
+      "name": "color",
+      "type": "KitColor",
+      "resolvedType": "KitCssColor | \"progress\" | \"success\" | \"destructive\" | \"primary\" | \"neutral\" | \"info\" | \"warning\" | \"danger\"",
+      "default": "\"primary\"",
+      "description": "O tom do quadro do ícone: um tom do kit ou uma cor CSS. Padrão: `\"primary\"`.",
+      "required": false
+    },
+    {
+      "name": "centered",
+      "type": "boolean",
+      "default": "false",
+      "description": "Texto centrado (só no `vertical`). Padrão: `false`.",
+      "required": false
+    },
+    {
+      "name": "headingLevel",
+      "type": "2 | 3 | 4 | 5 | 6",
+      "default": "3",
+      "description": "O nível do título. Padrão: 3.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes da raiz.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<FeaturePart>",
+      "resolvedType": "{ title?: string | undefined; body?: string | undefined; link?: string | undefined; description?: string | undefined; icon?: string | undefined; }",
+      "description": "Classes por parte (`featureParts`).",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [
+    "icon",
+    "body",
+    "title",
+    "description",
+    "link"
+  ],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-layout",
+      "values": [
+        "vertical",
+        "horizontal"
+      ],
+      "when": "A forma em vigor (`layout`)."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "ClassNames",
+    "FeaturePart",
+    "HideValue",
+    "KitColor"
+  ]
+}

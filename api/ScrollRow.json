@@ -103,7 +103,7 @@
     {
       "name": "classNames",
       "type": "ClassNames<ScrollRowPart, ScrollRowClassState>",
-      "resolvedType": "{ list?: ClassNameValue<ScrollRowClassState> | undefined; item?: ClassNameValue<ScrollRowClassState> | undefined; scrollButton?: ClassNameValue<ScrollRowClassState> | undefined; viewport?: ClassNameValue<ScrollRowClassState> | undefined; }",
+      "resolvedType": "{ list?: ClassNameValue<ScrollRowClassState> | undefined; item?: ClassNameValue<ScrollRowClassState> | undefined; viewport?: ClassNameValue<ScrollRowClassState> | undefined; scrollButton?: ClassNameValue<ScrollRowClassState> | undefined; }",
       "description": "Classes por parte (`scrollRowParts`). Cada parte aceita texto ou função\ndo estado (`ScrollRowClassState`):\n`{ item: ({ selected }) => (selected ? \"font-medium\" : undefined) }`.",
       "required": false
     },

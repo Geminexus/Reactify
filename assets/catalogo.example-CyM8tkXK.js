@@ -1,0 +1,1 @@
+import{t as e}from"./grid-D6CjHtzW.js";import{n as t,t as n}from"./products-BczKn4ob.js";import{Nn as r}from"./base-ui-DhyQ_J3G.js";var i=r();function a(){return(0,i.jsx)(e,{minItemWidth:14,children:n.map(e=>(0,i.jsx)(t,{product:e},e.sku))})}export{a as default};

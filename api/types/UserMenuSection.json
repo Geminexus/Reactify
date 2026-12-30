@@ -1,0 +1,20 @@
+{
+  "id": "UserMenuSection",
+  "name": "UserMenuSection",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Um grupo de ações do `UserMenu`, com título opcional (as organizações, a ajuda).",
+  "definition": "interface UserMenuSection {\n  /** Chave estável da seção. */\n  id: string;\n  /** Título do grupo (\"Organizações\"); sem ele, o grupo só se separa por um fio. */\n  label?: ReactNode;\n  /** As ações do grupo, na forma de toda ação do kit. */\n  actions: ReadonlyArray<ActionConfig>;\n}",
+  "types": [
+    "ActionConfig"
+  ],
+  "usedIn": [
+    {
+      "path": "UserMenu",
+      "members": [
+        "sections"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

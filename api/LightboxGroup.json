@@ -1,0 +1,56 @@
+{
+  "name": "LightboxGroup",
+  "description": "Liga as imagens de dentro numa galeria só: cada `<Image zoom />` abre o\n`Lightbox` nela mesma, e as setas passam pelas outras, na ordem em que\naparecem na página. Não desenha nada em volta: o layout das miniaturas é\ndo app (uma `Grid`, uma `ScrollRow`).",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "description": "O conteúdo com as imagens (`<Image zoom />`), em qualquer profundidade.",
+      "required": true
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes do painel de tela cheia.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<LightboxPart>",
+      "resolvedType": "{ backdrop?: string | undefined; counter?: string | undefined; caption?: string | undefined; header?: string | undefined; image?: string | undefined; close?: string | undefined; slide?: string | undefined; }",
+      "description": "Classes por parte (`lightboxParts`); somam às do kit.",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "Nome acessível da galeria (\"Fotos da mochila de lona\"). Sem ele, vale o\ndas mensagens (\"Imagem ampliada\").",
+      "required": false
+    },
+    {
+      "name": "loop",
+      "type": "boolean",
+      "default": "false",
+      "description": "Depois da última imagem, a seta volta à primeira (e o contrário). Padrão `false`.",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [
+    "backdrop",
+    "counter",
+    "caption",
+    "header",
+    "image",
+    "close",
+    "slide"
+  ],
+  "states": [],
+  "inherits": [],
+  "types": [
+    "ClassNames",
+    "LightboxPart"
+  ]
+}

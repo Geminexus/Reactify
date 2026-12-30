@@ -11,6 +11,9 @@
   ],
   "usedIn": [],
   "usedByTypes": [
-    "EmptyAction"
+    "CallToActionAction",
+    "EmptyAction",
+    "ErrorPageAction",
+    "TourStep"
   ]
 }

@@ -1,0 +1,22 @@
+{
+  "id": "PersonProps",
+  "name": "PersonProps",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "",
+  "definition": "interface PersonProps\n  extends Omit<ComponentProps<\"div\">, \"children\" | \"color\">, KitCommonProps {\n  /** Nome da pessoa, da conta ou da empresa: o texto principal e a fonte das iniciais. */\n  name: string;\n  /**\n   * A linha de apoio sob o nome: e-mail, cargo, cidade. Texto longo corta\n   * com reticências e abre inteiro na dica (`TruncatedText`); um nó (um link,\n   * um `Chip`) só corta.\n   */\n  description?: ReactNode;\n  /** URL da foto. Sem ela (ou se falhar), as iniciais do `name`. */\n  src?: string;\n  /**\n   * O avatar no lugar do padrão (um ícone, o logo já pronto); `false` tira o\n   * avatar e deixa só o texto.\n   */\n  avatar?: ReactNode | false;\n  /**\n   * Marca no canto do avatar (presença, contagem): um `StatusDot`, um\n   * `Badge`. O estado vai em texto para o leitor de tela (o `label` do\n   * `StatusDot`), não só na cor.\n   *\n   * @example\n   * <Person name=\"Renata Souza\" badge={<StatusDot color=\"success\" label=\"Online\" />} />\n   */\n  badge?: ReactNode;\n  /** Tom do fundo das iniciais: um tom do kit ou uma cor livre. Padrão: `\"neutral\"`. */\n  color?: KitColor;\n  /**\n   * `sm`: avatar de 32px, para célula de tabela e linha densa. `md` (padrão):\n   * 40px. `lg`: 48px, para o topo de um painel. No `layout=\"vertical\"`, o\n   * avatar sobe um degrau (48, 64 e 96px).\n   *\n   * @default \"md\"\n   */\n  size?: PersonSize;\n  /**\n   * `horizontal` (padrão): avatar ao lado do texto. `vertical`: avatar em\n   * cima e o texto centrado, para o cartão de perfil.\n   *\n   * @default \"horizontal\"\n   */\n  layout?: PersonLayout;\n  /** O avatar no fim da linha, com o texto alinhado ao fim (a pessoa no canto de um cabeçalho). */\n  reverse?: boolean;\n  /**\n   * Conteúdo no fim da linha, depois do texto: um `Chip` de papel, a data, um\n   * ícone. No `vertical`, fica embaixo.\n   */\n  meta?: ReactNode;\n  /**\n   * Destino ao tocar (o perfil): a pessoa inteira vira um link só, pelo\n   * `linkRenderer` do `KitProvider`, com o nome como nome do link.\n   */\n  href?: string;\n  /** Carregando: o esqueleto com a mesma caixa (avatar e duas linhas), sem salto ao chegar. */\n  loading?: boolean;\n  /** Classes por parte (`personParts`); somam às do kit e às dos padrões. */\n  classNames?: ClassNames<PersonPart>;\n  /** Props das subpeças (`PersonSlotProps`): o `Avatar` em `avatar`. */\n  slotProps?: SlotProps<PersonSlotProps>;\n  ref?: Ref<HTMLDivElement>;\n}",
+  "types": [
+    "ClassNames",
+    "KitColor",
+    "KitCommonProps",
+    "PersonLayout",
+    "PersonPart",
+    "PersonSize",
+    "PersonSlotProps",
+    "SlotProps"
+  ],
+  "usedIn": [],
+  "usedByTypes": [
+    "UserMenuSlotProps"
+  ]
+}

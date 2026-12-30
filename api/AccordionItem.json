@@ -1,0 +1,66 @@
+{
+  "name": "AccordionItem",
+  "description": "Um item do `Accordion`, para escrever os itens como `children` em vez de\n`items`. Só funciona dentro de um `Accordion`.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "children",
+      "type": "ReactNode | ((state: AccordionItemState) => ReactNode)",
+      "resolvedType": "((state: AccordionItemState) => ReactNode) | boolean | string | number | bigint | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | null",
+      "description": "O conteúdo do painel; em função, recebe `{ open, close, toggle }`.",
+      "required": true
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "description": "Chave estável do item: é o que `value` e `defaultValue` guardam.",
+      "required": true
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes do item (a raiz dele), só nesta instância.",
+      "required": false
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "description": "O título, sempre à vista.",
+      "required": true
+    },
+    {
+      "name": "prependIcon",
+      "type": "ReactNode",
+      "description": "Ícone antes do título.",
+      "required": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "description": "Não abre nem fecha.",
+      "required": false
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "description": "Linha de apoio abaixo do título, também sempre à vista.",
+      "required": false
+    },
+    {
+      "name": "append",
+      "type": "ReactNode",
+      "description": "Conteúdo depois do título, antes da seta (um `Chip` de status, uma\ncontagem). Fica dentro do botão do cabeçalho: não ponha nada clicável.",
+      "required": false
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [],
+  "states": [],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "AccordionItemState"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "TimelineItem",
+  "name": "TimelineItem",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Um ponto da linha do tempo.",
+  "definition": "interface TimelineItem {\n  /** Chave estável do ponto. */\n  id: string;\n  /** O que aconteceu (\"Pedido enviado\"). */\n  title: ReactNode;\n  /** Quando: um texto, ou um `RelativeTime`. */\n  time?: ReactNode | undefined;\n  /** O detalhe, em uma ou duas frases. */\n  description?: ReactNode | undefined;\n  /** Conteúdo livre abaixo (um anexo, um cartão, um comentário). */\n  content?: ReactNode | undefined;\n  /** O ícone dentro do marcador; sem ele, um ponto. */\n  icon?: ReactNode | undefined;\n  /** O tom do marcador: um tom do kit ou uma cor CSS. Padrão: o da linha (`color`). */\n  color?: KitColor | undefined;\n  /** O ponto de agora: o marcador ganha um anel e o item, `aria-current`. */\n  current?: boolean | undefined;\n  /** Ainda não aconteceu: marcador vazado e texto apagado (as próximas etapas de uma entrega). */\n  pending?: boolean | undefined;\n}",
+  "types": [
+    "KitColor"
+  ],
+  "usedIn": [
+    {
+      "path": "Timeline",
+      "members": [
+        "items"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

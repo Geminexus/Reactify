@@ -1,0 +1,24 @@
+{
+  "id": "TourStep",
+  "name": "TourStep",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "Um passo do passeio.",
+  "definition": "interface TourStep {\n  /** Chave estável do passo; sem ela, vale a posição. */\n  id?: string;\n  /**\n   * O que o passo mostra: um seletor CSS (`\"#novo-pedido\"`), um `ref` ou uma\n   * função que devolve o elemento. Sem alvo, o cartão fica no centro da tela\n   * (a abertura e o fim do passeio). Alvo que não existe na tela é pulado, com\n   * aviso em dev.\n   */\n  target?: TourTarget;\n  /** O título do cartão; é o nome acessível do passo. */\n  title: ReactNode;\n  /** O texto do `title` quando ele é nó: é o que o leitor de tela anuncia. */\n  textValue?: string;\n  /** A frase que explica o que a pessoa vê. */\n  description?: ReactNode;\n  /** Conteúdo próprio entre o texto e os botões (uma imagem, um atalho). */\n  content?: ReactNode;\n  /** O lado do alvo em que o cartão fica; sem espaço, o kit troca de lado. Padrão: `bottom`. */\n  placement?: TourPlacement;\n  /**\n   * Ações extras do passo, antes de Voltar e Próximo (\"Ver um exemplo\", \"Abrir\n   * a ajuda\"), no formato das ações do kit.\n   */\n  actions?: ReadonlyArray<IdlessAction>;\n  /**\n   * Deixa clicar e digitar no alvo com o passeio aberto (\"clique aqui para\n   * criar o primeiro pedido\"). Vence o `interactive` do `Tour`.\n   */\n  interactive?: boolean;\n}",
+  "types": [
+    "IdlessAction",
+    "TourPlacement",
+    "TourTarget"
+  ],
+  "usedIn": [
+    {
+      "path": "Tour",
+      "members": [
+        "steps"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "TourCardVars"
+  ]
+}

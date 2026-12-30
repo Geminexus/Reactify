@@ -2,8 +2,8 @@
 
 Conteúdo de cada estado, por slot. `loading` troca o esqueleto (o
 `renderDefault` dele é o esqueleto já resolvido de `skeleton`); `empty`, o
-vazio; `error`, o erro sem dado em tela (com dado, o aviso e o conteúdo
-ficam), com o tipo da falha em `kind`; `forbidden`, o 403 (vence o `error`).
+vazio (com `filtered`, a `config` já é a do vazio de busca); `error`, o erro
+sem dado em tela (com dado, o aviso e o conteúdo ficam), com o tipo da falha em `kind`; `forbidden`, o 403 (vence o `error`).
 
 ```tsx
 import type { QueryStateSlots } from "@geminexus/reactify";
@@ -14,7 +14,7 @@ import type { QueryStateSlots } from "@geminexus/reactify";
 ```ts
 type QueryStateSlots = Slots<{
   loading: Record<string, never>;
-  empty: { config: EmptyConfig };
+  empty: { config: EmptyConfig; filtered: boolean };
   error: { error: unknown; detail?: string; refetch?: () => unknown; kind: ErrorKind };
   forbidden: { error: unknown };
 }>;

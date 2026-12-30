@@ -12,7 +12,7 @@ import { Button } from "@geminexus/reactify";
 
 | Nome | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
-| `size` (aceita breakpoint) | `"sm" \| "md" \| "lg" \| "icon" \| Partial<Record<"mobile" \| KitBreakpointName, "sm" \| "md" \| "lg">> \| Partial<Record<"mobile" \| KitBreakpointName, ButtonSizeName>>` | `"md"` | `sm` para listas densas; `lg` para a ação de uma tela vazia. Padrão: `md`. Aceita valor por breakpoint (`{ base: "sm", md: "md" }`), resolvido por CSS. |
+| `size` (aceita breakpoint) | `"sm" \| "md" \| "lg" \| "xl" \| "icon" \| Partial<Record<"mobile" \| KitBreakpointName, "sm" \| "md" \| "lg" \| "xl">> \| Partial<Record<"mobile" \| KitBreakpointName, ButtonSizeName>>` | `"md"` | `sm` para listas densas; `lg` para a ação de uma tela vazia; `xl` para a chamada principal de uma página de apresentação ou de entrada (56px no toque, 48px a partir de `sm`). Padrão: `md`. Aceita valor por breakpoint (`{ base: "sm", md: "md" }`), resolvido por CSS. |
 | `disabled` | `boolean \| string` | — | Bloqueia a ação. Texto não vazio é o motivo: o botão segue desabilitado, mas focável, e o motivo abre num tooltip (mouse, foco e toque) e vira a descrição acessível. Prefira o motivo a um botão mudo sempre que a pessoa puder resolver o bloqueio ("Sem estoque no depósito"). Com motivo, o Button renderiza um irmão `sr-only` (a descrição) ao lado do `<button>`. Evite pais sensíveis à posição dos filhos (`ButtonGroup`, `last:`, `space-x-*`): o irmão conta como filho. |
 | `block` (aceita breakpoint) | `Responsive<boolean>` | — | Ocupa a largura toda do contêiner (`w-full`). Aceita valor por breakpoint, resolvido por CSS (sem esperar a hidratação): `block={{ mobile: true }}` é a largura toda só no celular, como no rodapé de um formulário. |
 | `variant` | `KitVariant` | `"outlined"` | Estilo da superfície (vocabulário do kit). `outlined`: as ações comuns. `flat`: a ação principal da área, uma por vez. `text`: ação discreta em barra ou linha. `tonal`: destaque suave. `plain`: navegação dentro do texto, com o sublinhado da marca. `solo`: fundo neutro sem borda, com o `color` só no texto e no ícone. Padrão: `outlined`. |
@@ -138,6 +138,45 @@ function ConferenciaDaEntrega() {
         </Button>
       </div>
     </div>
+  );
+}
+```
+
+#### Tamanho
+
+`sm` serve a listas densas e barras de filtro; `md` é o padrão e segue a densidade; `lg` é a ação de uma tela vazia; `xl` é a chamada principal de uma página de apresentação ou de entrada (56px no toque, 48px a partir de `sm`). `size` aceita valor por breakpoint, resolvido por CSS.
+
+```tsx title="tamanhos.tsx"
+import { Button, Stack } from "@geminexus/reactify";
+import { ArrowRightIcon } from "lucide-react";
+
+function Sizes() {
+  return (
+    <Stack gap="lg" align="start">
+      <Stack direction="horizontal" gap="sm" align="center">
+        <Button variant="flat" color="primary" size="sm">
+          Filtrar
+        </Button>
+        <Button variant="flat" color="primary">
+          Salvar pedido
+        </Button>
+        <Button variant="flat" color="primary" size="lg">
+          Criar o primeiro pedido
+        </Button>
+        <Button
+          variant="flat"
+          color="primary"
+          size="xl"
+          appendIcon={<ArrowRightIcon aria-hidden />}
+        >
+          Começar grátis
+        </Button>
+      </Stack>
+      {/* Por breakpoint: `lg` no celular e `xl` a partir de 768px. */}
+      <Button variant="outlined" size={{ base: "lg", md: "xl" }}>
+        Falar com vendas
+      </Button>
+    </Stack>
   );
 }
 ```

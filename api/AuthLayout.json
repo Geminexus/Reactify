@@ -1,0 +1,204 @@
+{
+  "name": "AuthLayout",
+  "description": "A tela centrada fora do `AppShell`: entrar, criar conta, recuperar senha,\naceitar um convite, confirmar um código. Marca, título (o `h1`), descrição,\no formulário e a linha de troca numa coluna estreita, centrada na altura\nda tela; com `aside`, um painel lateral divide a tela a partir de `lg`. A\ntela rola inteira quando o formulário é longo, e as bordas respeitam a\nárea segura do aparelho.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "description": "O título da tela (\"Entrar\", \"Criar conta\"): o `h1` da página (`headingLevel`).",
+      "required": true
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "description": "Uma frase de apoio abaixo do título.",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "description": "O formulário: um `FormBuilder`, campos soltos, botões de entrada social.",
+      "required": false
+    },
+    {
+      "name": "brand",
+      "type": "ReactNode",
+      "description": "A marca (logo e nome), acima do título.",
+      "required": false
+    },
+    {
+      "name": "brandHref",
+      "type": "string",
+      "description": "Destino da marca (a página inicial do site): com ele, a marca é um link\ndo app, pelo `linkRenderer` do `KitProvider`.",
+      "required": false
+    },
+    {
+      "name": "footer",
+      "type": "ReactNode",
+      "description": "A linha de troca abaixo do formulário (\"Não tem conta? Criar uma\").",
+      "required": false
+    },
+    {
+      "name": "legal",
+      "type": "ReactNode",
+      "description": "O rodapé da tela: termos de uso, privacidade, ajuda.",
+      "required": false
+    },
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "description": "O canto do topo: `ThemeToggle`, seletor de idioma, \"Voltar ao site\".",
+      "required": false
+    },
+    {
+      "name": "aside",
+      "type": "ReactNode",
+      "description": "O painel lateral: a marca em destaque, um depoimento, uma imagem do\nproduto. Com ele, a tela vira duas colunas; onde o `asideHide` o esconde\n(no celular e no tablet, por padrão), fica só o formulário.",
+      "required": false
+    },
+    {
+      "name": "asidePosition",
+      "type": "\"start\" | \"end\"",
+      "default": "\"end\"",
+      "description": "O lado do painel lateral. Padrão: `\"end\"`.",
+      "required": false
+    },
+    {
+      "name": "asideHide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "default": "{ base: true, lg: false }",
+      "description": "Quando o painel lateral some, no formato do `hide` do kit, pela largura\nda tela. Padrão: `{ base: true, lg: false }` (aparece a partir de `lg`).\n@example asideHide=\"mobile\"",
+      "required": false,
+      "responsive": true
+    },
+    {
+      "name": "variant",
+      "type": "\"card\" | \"plain\"",
+      "description": "A superfície do formulário: `card` (cartão com borda e sombra) ou `plain`\n(direto no fundo da tela). Padrão: `card` sem painel lateral e `plain`\ncom ele (a coluna já delimita o formulário).",
+      "required": false
+    },
+    {
+      "name": "size",
+      "type": "AuthLayoutSize",
+      "resolvedType": "\"sm\" | \"md\" | \"lg\"",
+      "default": "\"sm\"",
+      "description": "A largura da coluna do formulário: 24, 28 ou 32rem. Padrão: `\"sm\"`.",
+      "required": false
+    },
+    {
+      "name": "align",
+      "type": "\"center\" | \"start\"",
+      "default": "\"center\"",
+      "description": "O alinhamento da marca, do título, da linha de troca e do rodapé.\nPadrão: `\"center\"`.",
+      "required": false
+    },
+    {
+      "name": "backdrop",
+      "type": "\"none\" | \"grid\" | \"dots\" | \"glow\"",
+      "default": "\"none\"",
+      "description": "O desenho de fundo, que some para as bordas, como no `Hero`: `grid`,\n`dots` ou `glow`. Decorativo. Padrão: `\"none\"`.",
+      "required": false
+    },
+    {
+      "name": "headingLevel",
+      "type": "1 | 2 | 3",
+      "default": "1",
+      "description": "O nível do título. Padrão: 1 (o título da página).",
+      "required": false
+    },
+    {
+      "name": "background",
+      "type": "ReactNode",
+      "description": "Um fundo próprio atrás de tudo (uma imagem, uma ilustração), no lugar do\n`backdrop`. Decorativo: fica fora da leitura e do foco.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes da raiz.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<AuthLayoutPart>",
+      "resolvedType": "{ title?: string | undefined; content?: string | undefined; backdrop?: string | undefined; panel?: string | undefined; aside?: string | undefined; footer?: string | undefined; header?: string | undefined; main?: string | undefined; actions?: string | undefined; description?: string | undefined; brand?: string | undefined; legal?: string | undefined; }",
+      "description": "Classes por parte (`authLayoutParts`).",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [
+    "backdrop",
+    "actions",
+    "main",
+    "panel",
+    "brand",
+    "header",
+    "title",
+    "description",
+    "content",
+    "footer",
+    "legal",
+    "aside"
+  ],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-variant",
+      "values": [
+        "card",
+        "plain"
+      ],
+      "when": "A superfície do formulário em vigor (`variant`)."
+    },
+    {
+      "part": "root",
+      "attr": "data-align",
+      "values": [
+        "center",
+        "start"
+      ],
+      "when": "O alinhamento da marca, do título e do rodapé (`align`)."
+    },
+    {
+      "part": "root",
+      "attr": "data-aside",
+      "values": [
+        "start",
+        "end"
+      ],
+      "when": "Há painel lateral (`aside`), e de que lado (`asidePosition`)."
+    },
+    {
+      "part": "root",
+      "attr": "data-backdrop",
+      "values": [
+        "none",
+        "grid",
+        "dots",
+        "glow"
+      ],
+      "when": "O desenho de fundo (`backdrop`)."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "AuthLayoutPart",
+    "AuthLayoutSize",
+    "ClassNames",
+    "HideValue"
+  ]
+}

@@ -14,7 +14,19 @@
       ]
     },
     {
+      "path": "CopyButton",
+      "members": [
+        "slots.feedbackEffect"
+      ]
+    },
+    {
       "path": "primitives/AlertDialogAction",
+      "members": [
+        "slots.feedbackEffect"
+      ]
+    },
+    {
+      "path": "ThemeToggle",
       "members": [
         "slots.feedbackEffect"
       ]

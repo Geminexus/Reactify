@@ -1,0 +1,172 @@
+{
+  "name": "ErrorPage",
+  "description": "A tela inteira de um estado do app: página que não existe, sem acesso,\nfalha do servidor, sem conexão, manutenção. O `status` (ou o `error`\ncapturado) decide título, descrição, ícone e ações, com os textos das\n`messages` do `KitProvider`; cada parte se troca por prop. É o desenho de\ntela cheia do erro do `QueryState` (a mesma classificação, `errorKind`):\nnuma área da página, use o `QueryState`; quando a página inteira não tem o\nque mostrar, esta.\n\nCentrada na altura visível (a do `main` do `AppShell` ou a da tela);\n`fill={false}` dentro de uma `Page` ou de um cartão. O título é um `<h1>`\n(`headingLevel`). A raiz é contêiner: abaixo de 28rem do próprio espaço, os\nbotões empilham na largura toda.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "status",
+      "type": "number | ErrorPageKind",
+      "description": "O que aconteceu: o status HTTP (`404`, `403`, `500`, `401`, `503`…) ou o\ntipo (`\"notFound\"`, `\"forbidden\"`, `\"server\"`, `\"offline\"`,\n`\"maintenance\"`…). Decide título, descrição, ícone e ações padrão. Vence\no `error`.",
+      "required": false
+    },
+    {
+      "name": "error",
+      "type": "unknown",
+      "description": "O erro capturado (o do error boundary do roteador, o de uma busca): o\ntipo sai dele por estrutura (`errorKind`: `error.status`, falha de rede,\nsem conexão) e a descrição padrão, do detalhe que ele expõe\n(`errorDetail`), nunca da `message` crua.\n@example // React Router\nexport function ErrorBoundary() {\n  return <ErrorPage error={useRouteError()} onRetry={() => window.location.reload()} />;\n}",
+      "required": false
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "description": "Título no lugar do padrão do tipo. `null` tira.",
+      "required": false
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "description": "Descrição no lugar do detalhe do erro e do padrão do tipo. `null` tira.",
+      "required": false
+    },
+    {
+      "name": "code",
+      "type": "boolean | ReactNode",
+      "default": "false",
+      "description": "O número grande acima do título, no lugar do ícone: `true` mostra o\nstatus HTTP do tipo (404, 403, 500, 503); um nó mostra o que for dado\n(`\"Ops\"`). Sem status conhecido (sem conexão, falha de rede), `true` fica\nno ícone. Padrão: `false`.",
+      "required": false
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "description": "Ícone no lugar do padrão do tipo (dos `icons` do `KitProvider`). `null` tira.",
+      "required": false
+    },
+    {
+      "name": "media",
+      "type": "ReactNode",
+      "description": "Ilustração do app acima de tudo (imagem, SVG), no lugar do ícone e do\nnúmero. Decorativa: o título diz o que houve.",
+      "required": false
+    },
+    {
+      "name": "actions",
+      "type": "readonly ErrorPageAction[]",
+      "description": "As ações, no lugar das padrão: a primeira sai em destaque e as outras,\nem contorno. `[]` tira todas. Sem a prop, valem \"Tentar de novo\" (com\n`onRetry`, nos tipos em que tentar ajuda) e \"Voltar ao início\"\n(`homeHref`).\n@example actions={[{ label: \"Pedir acesso\", onSelect: requestAccess }, { label: \"Trocar de conta\", href: \"/sair\" }]}",
+      "required": false
+    },
+    {
+      "name": "homeHref",
+      "type": "string | false",
+      "default": "\"/\"",
+      "description": "Para onde vai \"Voltar ao início\". `false` tira a ação. Padrão: `\"/\"`.",
+      "required": false
+    },
+    {
+      "name": "fill",
+      "type": "boolean",
+      "default": "true",
+      "description": "Ocupa a altura visível e centra o conteúdo: a do `main` do `AppShell`\nou, fora dele, a da tela. `false` deixa a altura do conteúdo (dentro de\numa `Page`, de um cartão ou de um painel). Padrão: `true`.",
+      "required": false
+    },
+    {
+      "name": "headingLevel",
+      "type": "HeadingLevel",
+      "resolvedType": "1 | 2 | 3 | 4 | 5 | 6",
+      "default": "1",
+      "description": "O nível do título. Padrão: `1` (a tela é a página).",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "description": "Conteúdo extra abaixo das ações: uma busca, links úteis, o contato do suporte.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<ErrorPagePart>",
+      "resolvedType": "{ title?: string | undefined; content?: string | undefined; media?: string | undefined; body?: string | undefined; code?: string | undefined; actions?: string | undefined; action?: string | undefined; description?: string | undefined; icon?: string | undefined; }",
+      "description": "Classes por parte (`errorPageParts`); somam às do kit.",
+      "required": false
+    },
+    {
+      "name": "slots",
+      "type": "Slots<{ media: ErrorPageVars; code: ErrorPageVars; icon: ErrorPageVars; actions: ErrorPageVars; }>",
+      "resolvedType": "{ media?: Slot<ErrorPageVars>; code?: Slot<ErrorPageVars>; icon?: Slot<ErrorPageVars>; actions?: Slot<ErrorPageVars>; }",
+      "description": "Conteúdo das partes, com a falha já lida (`{ kind, status, detail }`) e o\npadrão (`renderDefault`): `media`, `code`, `icon` e `actions`.",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [
+    {
+      "name": "onRetry",
+      "type": "() => void | Promise<unknown>",
+      "description": "Liga o \"Tentar de novo\" nos tipos em que tentar ajuda (servidor, rede,\nsem conexão, manutenção e falha desconhecida; não em 401, 403 e 404).\nDevolvendo uma promessa, o botão fica em andamento até ela terminar."
+    }
+  ],
+  "slots": [
+    "media",
+    "code",
+    "icon",
+    "actions"
+  ],
+  "slotTypes": {
+    "media": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<ErrorPageVars>",
+    "code": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<ErrorPageVars>",
+    "icon": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<ErrorPageVars>",
+    "actions": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | SlotRender<ErrorPageVars>"
+  },
+  "parts": [
+    "body",
+    "media",
+    "code",
+    "icon",
+    "title",
+    "description",
+    "actions",
+    "action",
+    "content"
+  ],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-kind",
+      "values": [
+        "offline",
+        "network",
+        "server",
+        "unauthorized",
+        "forbidden",
+        "notFound",
+        "unknown",
+        "maintenance"
+      ],
+      "when": "O tipo em vigor: o do `status`, senão o do `error` (`errorKind`), senão `unknown`."
+    },
+    {
+      "part": "root",
+      "attr": "data-fill",
+      "when": "A tela ocupa a altura visível (`fill`)."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "ClassNames",
+    "ErrorPageAction",
+    "ErrorPageKind",
+    "ErrorPagePart",
+    "ErrorPageVars",
+    "HeadingLevel",
+    "HideValue",
+    "SlotRender",
+    "Slots"
+  ]
+}

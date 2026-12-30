@@ -1,0 +1,24 @@
+{
+  "id": "RevealEffect",
+  "name": "RevealEffect",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Como o conteúdo chega: sobe, só aparece, cresce ou ganha foco.",
+  "definition": "type RevealEffect = \"rise\" | \"fade\" | \"scale\" | \"blur\";",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Grid",
+      "members": [
+        "reveal"
+      ]
+    },
+    {
+      "path": "Reveal",
+      "members": [
+        "effect"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

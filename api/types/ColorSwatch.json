@@ -1,0 +1,20 @@
+{
+  "id": "ColorSwatch",
+  "name": "ColorSwatch",
+  "kind": "type",
+  "import": "@geminexus/reactify",
+  "description": "Uma cor da paleta do `color`: o texto da cor, ou a cor com o nome que o leitor de tela diz.",
+  "definition": "type ColorSwatch = string | { value: string; label: string };",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "ColorField",
+      "members": [
+        "swatches"
+      ]
+    }
+  ],
+  "usedByTypes": [
+    "FieldConfig"
+  ]
+}

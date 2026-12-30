@@ -8,6 +8,12 @@
   "types": [],
   "usedIn": [
     {
+      "path": "Badge",
+      "members": [
+        "label"
+      ]
+    },
+    {
       "path": "Metric",
       "members": [
         "label"

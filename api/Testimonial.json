@@ -1,0 +1,118 @@
+{
+  "name": "Testimonial",
+  "description": "Depoimento de um cliente: a citação, quem disse (foto, nome, cargo) e,\nse quiser, a nota em estrelas e a marca da empresa. É uma `figure` com a\ncitação em `blockquote` e o autor na legenda.",
+  "import": "@geminexus/reactify",
+  "props": [
+    {
+      "name": "quote",
+      "type": "ReactNode",
+      "description": "O que a pessoa disse, sem as aspas (a peça as desenha).",
+      "required": true
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "description": "Quem disse.",
+      "required": true
+    },
+    {
+      "name": "role",
+      "type": "ReactNode",
+      "description": "O cargo e a empresa (\"Gerente de compras, Mercado Bom Preço\").",
+      "required": false
+    },
+    {
+      "name": "avatar",
+      "type": "string",
+      "description": "A foto de quem disse; sem ela, as iniciais do nome.",
+      "required": false
+    },
+    {
+      "name": "rating",
+      "type": "number",
+      "description": "A nota, de 0 a 5, em estrelas acima da citação.",
+      "required": false
+    },
+    {
+      "name": "logo",
+      "type": "ReactNode",
+      "description": "A marca da empresa, na ponta da linha do autor.",
+      "required": false
+    },
+    {
+      "name": "variant",
+      "type": "\"plain\" | \"outlined\" | \"tonal\"",
+      "default": "\"outlined\"",
+      "description": "O estilo: sem moldura, com fio ou com fundo suave. Padrão: `\"outlined\"`.",
+      "required": false
+    },
+    {
+      "name": "size",
+      "type": "\"md\" | \"lg\"",
+      "default": "\"md\"",
+      "description": "O tamanho da citação: `md` (numa grade) ou `lg` (o depoimento de destaque). Padrão: `\"md\"`.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Classes da raiz.",
+      "required": false
+    },
+    {
+      "name": "classNames",
+      "type": "ClassNames<TestimonialPart>",
+      "resolvedType": "{ role?: string | undefined; name?: string | undefined; avatar?: string | undefined; quote?: string | undefined; author?: string | undefined; rating?: string | undefined; logo?: string | undefined; }",
+      "description": "Classes por parte (`testimonialParts`).",
+      "required": false
+    },
+    {
+      "name": "hide",
+      "type": "HideValue",
+      "resolvedType": "KitBreakpointName | \"mobile\" | Responsive<boolean>",
+      "description": "Quando esconder a peça, só por CSS (segura na pré-renderização): `true`\nsempre; um breakpoint (`\"md\"`, o mesmo que `{ md: true }`) dele para cima;\n`\"mobile\"` abaixo do breakpoint de celular do `KitProvider`; ou um objeto\npor breakpoint (`{ base: true, lg: false }`). Fora da faixa escondida, a\npeça fica com o display dela. Num cartão ou diálogo com\n`breakpointsOf=\"container\"`, painel ou drawer, os breakpoints são os do contêiner (ver\n`breakpointsOf`); o `\"mobile\"` segue sempre a tela. Valor inválido gera\n`console.error` em dev e não esconde. É só visual: o campo escondido\nsegue validando no formulário; para tirá-lo, não o renderize.",
+      "required": false,
+      "responsive": true
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "parts": [
+    "quote",
+    "author",
+    "avatar",
+    "name",
+    "role",
+    "rating",
+    "logo"
+  ],
+  "states": [
+    {
+      "part": "root",
+      "attr": "data-variant",
+      "values": [
+        "plain",
+        "outlined",
+        "tonal"
+      ],
+      "when": "O estilo em vigor (`variant`)."
+    },
+    {
+      "part": "root",
+      "attr": "data-size",
+      "values": [
+        "md",
+        "lg"
+      ],
+      "when": "O tamanho da citação (`size`)."
+    }
+  ],
+  "inherits": [
+    "react"
+  ],
+  "types": [
+    "ClassNames",
+    "HideValue",
+    "TestimonialPart"
+  ]
+}

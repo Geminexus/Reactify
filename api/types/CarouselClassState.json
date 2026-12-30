@@ -1,0 +1,18 @@
+{
+  "id": "CarouselClassState",
+  "name": "CarouselClassState",
+  "kind": "interface",
+  "import": "@geminexus/reactify",
+  "description": "O estado que as classes recebem (os nomes seguem os `data-*`).",
+  "definition": "interface CarouselClassState {\n  /** A troca automática está ligada e não foi pausada pela pessoa. */\n  playing: boolean;\n  /** Arraste com o mouse em andamento. */\n  dragging: boolean;\n  /** Na parte `slide`: o slide está na página à vista. Na `indicator`: é o da página à vista. */\n  active: boolean;\n  /** Só na parte `arrow`. */\n  side: \"start\" | \"end\" | undefined;\n}",
+  "types": [],
+  "usedIn": [
+    {
+      "path": "Carousel",
+      "members": [
+        "classNames"
+      ]
+    }
+  ],
+  "usedByTypes": []
+}

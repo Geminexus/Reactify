@@ -1,1 +1,0 @@
-import{t as e}from"./utils-DZFTGwh7.js";import{On as t}from"./base-ui-BfAuwm1M.js";var n=t();function r(t,r){let i=t;function a({className:t,...a}){return(0,n.jsx)(i,{...a,className:e(r,t)})}return a.displayName=t.name||`WithClasses`,a}export{r as t};
