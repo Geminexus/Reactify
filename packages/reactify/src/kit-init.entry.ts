@@ -48,6 +48,7 @@ function cleanConfig(raw: Record<string, unknown>): KitVisualConfig {
   const config: Record<string, unknown> = {};
   if (isColor(raw.brand)) config.brand = raw.brand;
   if (isColor(raw.brandAccent)) config.brandAccent = raw.brandAccent;
+  if (isColor(raw.neutral)) config.neutral = raw.neutral;
   if (oneOf(radii, raw.radius)) config.radius = raw.radius;
   if (typeof raw.font === "object" && raw.font !== null) {
     const font: Record<string, string> = {};

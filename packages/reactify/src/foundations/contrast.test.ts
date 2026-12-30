@@ -382,9 +382,9 @@ describe("temas prontos (`themePresets`)", () => {
   // Aqui a marca crua também conta: o tema pronto é escolha do kit, não do app.
   it.each(themePresets.map((preset) => ({ ...preset.config, name: preset.name })))(
     "o tema $name passa o contraste nos temas claro e escuro",
-    ({ brand, brandAccent }) => {
+    ({ brand, brandAccent, neutral }) => {
       const failures = THEMES.flatMap((theme) =>
-        checkThemeContrast(themeValues(theme, { brand, brandAccent }), theme).map(
+        checkThemeContrast(themeValues(theme, { brand, brandAccent, neutral }), theme).map(
           ({ pair, ratio }) => `${theme} · ${pair.name}: ${ratio.toFixed(2)} < ${pair.min}`,
         ),
       );
@@ -397,6 +397,30 @@ describe("temas prontos (`themePresets`)", () => {
     ({ brand }) => {
       const collisions = checkThemeHues({ ...kitThemeValues.light, brand });
       expect(collisions.filter(({ token }) => token === "destructive")).toEqual([]);
+    },
+  );
+});
+
+describe("neutro dos temas prontos", () => {
+  it("o neutro do tema `default` reproduz os neutros do kit sem tema", () => {
+    const { neutral } = themePresets[0]!.config;
+    expect(themeValues("light", { neutral })).toEqual(kitThemeValues.light);
+    expect(themeValues("dark", { neutral })).toEqual(kitThemeValues.dark);
+  });
+
+  it.each(themePresets.slice(1).map((preset) => ({ ...preset.config, name: preset.name })))(
+    "o neutro do tema $name leva o fundo, o cartão e a borda ao matiz dele nos dois temas",
+    ({ neutral }) => {
+      const hue = hueOf(neutral);
+      for (const theme of THEMES) {
+        const values = themeValues(theme, { neutral });
+        for (const token of ["background", "card", "border", "muted-foreground"] as const) {
+          // O kit gira o matiz até ~16° em cada neutro (papel frio, tinta quente).
+          const distance = Math.abs(((hueOf(values[token]) - hue + 540) % 360) - 180);
+          expect(distance, `${theme} · ${token}`).toBeLessThanOrEqual(20);
+          expect(values[token], `${theme} · ${token}`).not.toBe(kitThemeValues[theme][token]);
+        }
+      }
     },
   );
 });

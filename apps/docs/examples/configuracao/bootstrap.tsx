@@ -30,10 +30,10 @@ const kit = createKit({
 // #region bootstrap
 // O `onConfigChange` recebe a config inteira (com `icons`, `messages`, funções):
 // grave só as chaves visuais, que viram JSON sem perda.
-function saveVisual({ brand, brandAccent, radius, font, scale, density }: KitConfig) {
+function saveVisual({ brand, brandAccent, neutral, radius, font, scale, density }: KitConfig) {
   localStorage.setItem(
     "app-kit",
-    JSON.stringify({ brand, brandAccent, radius, font, scale, density }),
+    JSON.stringify({ brand, brandAccent, neutral, radius, font, scale, density }),
   );
 }
 
