@@ -150,6 +150,14 @@ export const enUSMessages: KitMessages = {
   splitLayoutResize: "Resize the side panel",
   splitLayoutCollapse: "Collapse the side panel",
   splitLayoutExpand: "Show the side panel",
+  listReorderHandle: (item) => (item ? `Reorder ${item}` : "Reorder the item"),
+  listReorderGrabbed: (item, position, total) =>
+    `${item} picked up. Position ${enUS(position)} of ${enUS(total)}. Use the arrow keys to move, space to drop and Esc to cancel.`,
+  listReorderMoved: (item, position, total) =>
+    `${item}: position ${enUS(position)} of ${enUS(total)}.`,
+  listReorderDropped: (item, position, total) =>
+    `${item} dropped at position ${enUS(position)} of ${enUS(total)}.`,
+  listReorderCanceled: (item) => `Move canceled. ${item} is back in place.`,
   kanbanInstructions: "Press space to pick up the card and move it with the arrow keys.",
   kanbanGrabbed: (card, column, position, total) =>
     `${card} picked up. Column ${column}, position ${enUS(position)} of ${enUS(total)}. Use the arrow keys to move, space to drop and Esc to cancel.`,

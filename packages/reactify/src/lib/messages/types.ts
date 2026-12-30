@@ -180,6 +180,16 @@ export interface KitMessages {
   splitLayoutCollapse: string;
   /** O nome do botão que mostra a lateral recolhida do `SplitLayout`. */
   splitLayoutExpand: string;
+  /** `List reorderable`: o nome da alça que reordena o item; recebe o texto do item (vazio sem ele). */
+  listReorderHandle: (item: string) => string;
+  /** `List reorderable`: o item foi pego pela alça. Recebe o nome dele, a posição e o total. */
+  listReorderGrabbed: (item: string, position: number, total: number) => string;
+  /** `List reorderable`: o item pego mudou de posição. */
+  listReorderMoved: (item: string, position: number, total: number) => string;
+  /** `List reorderable`: o item foi solto na posição nova. */
+  listReorderDropped: (item: string, position: number, total: number) => string;
+  /** `List reorderable`: o movimento foi cancelado e o item voltou ao lugar. */
+  listReorderCanceled: (item: string) => string;
   /** `Kanban`: a dica de teclado lida junto de cada cartão que pode ser movido. */
   kanbanInstructions: string;
   /** `Kanban`: o cartão foi pego pelo teclado. Recebe o nome dele, o da coluna, a posição e o total da coluna. */

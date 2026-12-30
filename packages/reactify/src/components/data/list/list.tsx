@@ -34,6 +34,7 @@ import { useResponsiveClasses } from "../../../lib/responsive-classes";
 import { useResponsiveValue } from "../../../lib/use-container-display";
 import { SUBTREE_DENSITY } from "../../../lib/use-density-class";
 import { ListEnd, ListStart, useListEnd, type ListEndProps } from "./list-end";
+import { useListReorder, type ListReorderChange } from "./use-list-reorder";
 import { ListItem, listItemParts } from "./list-item";
 import {
   ListItemActions,
@@ -190,6 +191,8 @@ export interface ListEndSlotVars {
  */
 export type ListSlots = Slots<{ end: ListEndSlotVars }>;
 
+export type { ListReorderChange } from "./use-list-reorder";
+
 export interface ListBaseProps<R>
   extends
     Omit<ComponentPropsWithRef<"div">, "children" | "className">,
@@ -301,6 +304,29 @@ export interface ListBaseProps<R>
   /** Conteúdo trocável por parte (`ListSlots`): `end`, o fim da rolagem infinita. */
   slots?: ListSlots;
   /**
+   * A pessoa muda a ordem dos itens: cada linha ganha uma alça, que arrasta
+   * com mouse e toque e, pelo teclado, pega a linha (espaço ou Enter), anda
+   * com as setas (Home e End vão às pontas), solta (espaço ou Enter) e
+   * cancela (Esc), com cada passo anunciado. O app é dono dos dados: grave a
+   * ordem no `onReorder`; sem isso, a lista guarda a ordem nova até os
+   * `items` mudarem. Item `disabled` não move.
+   *
+   * Só nas linhas (`simple` e `media`) e com a lista inteira carregada: na
+   * grade e com rolagem infinita a prop é ignorada, com aviso em dev. A
+   * lista não sabe se os `items` vieram filtrados, ordenados ou paginados
+   * (`useCollection`): nesses casos a posição na tela não é a posição real,
+   * então desligue (`reorderable={!busca}`).
+   *
+   * @example
+   * <List label="Fila" items={fila} getItemId={(m) => m.id} render={toItem} reorderable onReorder={({ items }) => setFila(items)} />
+   */
+  reorderable?: boolean | undefined;
+  /**
+   * Chamado ao soltar o item num lugar novo, com o item, a posição de antes
+   * (`from`) e a nova (`to`), de 0, e os `items` na ordem nova.
+   */
+  onReorder?: ((change: ListReorderChange<R>) => void) | undefined;
+  /**
    * O quanto os itens animam ao entrar e sair. `true`: entram com fade,
    * saem com fade e os vizinhos deslizam. `"enter"`: só o fade de entrada do
    * item novo (o removido sai na hora, os vizinhos não deslizam). `false`:
@@ -341,6 +367,15 @@ export type ListPart = (typeof listParts)[number];
 export const listStates = [
   { part: "item", attr: "data-selected", when: "O item atual (`selected`)." },
   { part: "item", attr: "data-disabled", when: "Item indisponível (`disabled`)." },
+  { part: "root", attr: "data-reorderable", when: "A lista reordena (`reorderable` em vigor)." },
+  { part: "item", attr: "data-grabbed", when: "Com `reorderable`: a linha pega pelo teclado." },
+  { part: "item", attr: "data-dragging", when: "Com `reorderable`: a linha em arrasto." },
+  {
+    part: "item",
+    attr: "data-drop",
+    values: ["before", "after"],
+    when: "Com `reorderable`: a vizinha do lugar onde a linha arrastada cai.",
+  },
   { part: "end", attr: "data-loading", when: "Carregando a próxima parte (`loadingMore`)." },
   { part: "end", attr: "data-error", when: "A próxima parte falhou (`loadMoreError`)." },
 ] as const satisfies readonly StateAttribute<ListPart>[];
@@ -353,6 +388,7 @@ const defaultColumns: Responsive<ListColumns> = { base: 1, sm: 2, md: 3 };
 export const listResponsiveProps = ["density", "columns", "layout"] as const;
 
 // A grade separa por cartão; as linhas, pelo `divider`.
+const rootClass = "@container w-full min-w-0";
 const gridClass = "grid w-full min-w-0 gap-3";
 const rowsClass: Record<ListDivider, string> = {
   none: "flex w-full min-w-0 flex-col gap-1",
@@ -505,6 +541,8 @@ export function List<R>(allProps: ListProps<R>) {
     loadMoreSkeleton: _loadMoreSkeleton,
     animate,
     slots,
+    reorderable = false,
+    onReorder,
     ...rest
   } = useKitDefaults("List", allProps, {
     density: SUBTREE_DENSITY,
@@ -520,8 +558,9 @@ export function List<R>(allProps: ListProps<R>) {
       : cn(rowsClass[divider], rowsDensityClass);
   const rowClassName: ListRowContextValue["rowClassName"] = ({ selected, interactive }) =>
     itemVariants({ layout, divider, interactive, selected });
+  const reorder = useListReorder<R>(allProps, { start, layout, reorderable, onReorder });
   const buildRows = () =>
-    items.map((item, index) => {
+    reorder.ordered.map((item, index) => {
       const state: ListItemRenderState = { index, position: start + index, layout };
       const content = render?.(item, state);
       const id = getItemId?.(item) ?? content?.id;
@@ -537,6 +576,7 @@ export function List<R>(allProps: ListProps<R>) {
         rowClassName,
         actionMenu: slotProps?.actionMenu,
         claimed,
+        reorder: reorder.rowAt(index),
       };
       return (
         <ListRowContext key={id ?? index} value={row}>
@@ -566,7 +606,7 @@ export function List<R>(allProps: ListProps<R>) {
   const queryProps = listQueryStateProps<R>(layout, density, slotProps?.queryState);
   return (
     // O contêiner das colunas e do carimbo, em todo estado.
-    <div {...rest} data-slot="list" className={cn("@container w-full min-w-0", className)}>
+    <div {...rest} {...reorder.root} data-slot="list" className={cn(rootClass, className)}>
       <QueryState
         {...queryProps}
         query={resolveDataState({

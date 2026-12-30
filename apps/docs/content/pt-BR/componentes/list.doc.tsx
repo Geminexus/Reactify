@@ -4,6 +4,7 @@ import { ClipboardCheckIcon, FileTextIcon } from "lucide-react";
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
 import entregasDoDia from "../../../examples/list/entregas-do-dia.example.tsx?raw";
 import estados from "../../../examples/list/estados.example.tsx?raw";
+import filaReordenavel from "../../../examples/list/fila-reordenavel.example.tsx?raw";
 import listItem from "../../../examples/list/list-item.example.tsx?raw";
 import metaEmColuna from "../../../examples/list/meta-em-coluna.example.tsx?raw";
 import produtosComCapa from "../../../examples/list/produtos-com-capa.example.tsx?raw";
@@ -90,6 +91,7 @@ export default defineComponentDoc({
     parts: listParts,
     labels: {
       item: "Cada item (linha ou cartão)",
+      handle: "Alça de reordenar (com `reorderable`)",
       media: "Placa da mídia",
       actions: "Menu de ações",
       details: "Linha de dados secundários",
@@ -195,6 +197,15 @@ export default defineComponentDoc({
         ),
       },
       {
+        title: "Reordenar",
+        text: "Com `reorderable`, cada linha ganha uma alça: arraste com o mouse ou o dedo, ou foque a alça, aperte espaço, ande com as setas e solte com espaço (Esc cancela). O `onReorder` entrega os `items` na ordem nova para o app gravar; sem isso, a lista guarda a ordem até os dados mudarem. Item `disabled` fica no lugar. Vale nas linhas (`simple` e `media`) e com a lista inteira carregada: desligue quando os `items` vêm de uma busca, de uma ordenação ou de uma página, porque a posição na tela deixa de ser a posição real.",
+        example: exampleRef(
+          "list-fila-reordenavel",
+          { "fila-reordenavel.tsx": filaReordenavel },
+          "wide",
+        ),
+      },
+      {
         title: "Carregando, vazio e erro",
         text: "`loading` sem itens desenha o esqueleto; com itens, eles ficam e aparece a marca Atualizando. `empty` diz o que falta e a ação que resolve, e a `query` com erro oferece Tentar de novo.",
         example: exampleRef(
@@ -210,11 +221,20 @@ export default defineComponentDoc({
     keys: [
       { keys: ["Tab"], action: "Leva ao título de cada item com destino e ao menu de ações." },
       { keys: ["Enter"], action: "Abre o item (o link ou o `onItemClick`)." },
+      {
+        keys: ["Espaço", "Enter"],
+        action: "Na alça (`reorderable`): pega a linha e, pega, solta no lugar novo.",
+      },
+      { keys: ["↑", "↓"], action: "Com a linha pega: sobe ou desce uma posição." },
+      { keys: ["Home", "End"], action: "Com a linha pega: vai ao começo ou ao fim." },
+      { keys: ["Esc"], action: "Com a linha pega: cancela e devolve a linha ao lugar." },
     ],
     notes: [
       "A lista tem o nome do `label`; cada item é um `li`.",
       "Na `List`, o `ListItem` é o próprio `li`; `ordered` usa `ol`, e a raiz é uma `div` que recebe `className` e as props nativas.",
       'O item atual (`selected`) marca `aria-current="true"`.',
+      "Com `reorderable`, a alça é um botão com o nome do item (“Reordenar Pedido 1042”) e `aria-pressed` enquanto a linha está pega. Pegar, cada passo, soltar e cancelar são anunciados com a posição (“posição 2 de 5”). Sair da alça com a linha pega cancela o movimento.",
+      "A alça é o único caminho do arrasto, com mouse e com toque (44px no toque): o resto da linha segue abrindo o item e rolando a página.",
       'O item desabilitado não abre e o menu dele sai do Tab; passe o motivo em `disabled` (`disabled="Sem estoque"`), mostrado sob a descrição.',
     ],
   },

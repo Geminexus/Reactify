@@ -25,6 +25,7 @@ import { useKit } from "../../../lib/kit-provider";
 import { useFormat } from "../../../lib/use-format";
 import { cn } from "../../../lib/utils";
 import type { ListAccent, ListDivider, ListLayout, ListPart } from "./list";
+import type { ListRowReorder } from "./use-list-reorder";
 
 /** Tamanho da mídia: 32, 40, 56 ou 72px; `auto` segue o conteúdo (coluna de código, sigla). */
 export type ListMediaSize = "sm" | "md" | "lg" | "xl" | "auto";
@@ -65,6 +66,8 @@ export interface ListRowContextValue {
   claimed?: { current: boolean };
   /** Classes da linha ou do cartão (o `li`), pelo estado do item. */
   rowClassName?: (state: { selected: boolean; interactive: boolean }) => string;
+  /** A linha reordenável (`reorderable` da List): os estados do mover e as ações da alça. */
+  reorder?: ListRowReorder | undefined;
 }
 
 /** As props do `ActionMenu` do item que a List deixa trocar (`slotProps.actionMenu`). */
@@ -111,6 +114,7 @@ export interface ListItemContextValue {
 export type ListItemMetaLayout = "inline" | "column";
 
 export type ListItemPartName =
+  | "handle"
   | "position"
   | "cover"
   | "media"
