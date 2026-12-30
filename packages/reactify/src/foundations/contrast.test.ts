@@ -15,6 +15,7 @@ import {
   kitThemeValues,
   type KitThemeValues,
 } from "./theme-contrast";
+import { themePresets } from "../lib/theme-presets";
 
 type Theme = "light" | "dark";
 
@@ -373,6 +374,29 @@ describe("entradas de cor", () => {
           .map(({ pair, ratio }) => `${theme} · ${pair.name}: ${ratio.toFixed(2)} < ${pair.min}`),
       );
       expect(failures).toEqual([]);
+    },
+  );
+});
+
+describe("temas prontos (`themePresets`)", () => {
+  // Aqui a marca crua também conta: o tema pronto é escolha do kit, não do app.
+  it.each(themePresets.map((preset) => ({ ...preset.config, name: preset.name })))(
+    "o tema $name passa o contraste nos temas claro e escuro",
+    ({ brand, brandAccent }) => {
+      const failures = THEMES.flatMap((theme) =>
+        checkThemeContrast(themeValues(theme, { brand, brandAccent }), theme).map(
+          ({ pair, ratio }) => `${theme} · ${pair.name}: ${ratio.toFixed(2)} < ${pair.min}`,
+        ),
+      );
+      expect(failures).toEqual([]);
+    },
+  );
+
+  it.each(themePresets.map((preset) => ({ ...preset.config, name: preset.name })))(
+    "a marca do tema $name não lembra o erro",
+    ({ brand }) => {
+      const collisions = checkThemeHues({ ...kitThemeValues.light, brand });
+      expect(collisions.filter(({ token }) => token === "destructive")).toEqual([]);
     },
   );
 });

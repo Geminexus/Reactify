@@ -25,6 +25,7 @@ import {
   actionBarParts,
   actionMenuParts,
   alertParts,
+  bannerParts,
   appBarParts,
   appShellParts,
   autocompleteFieldParts,
@@ -123,6 +124,7 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
   ActionBar: { where: "ActionBar", parts: actionBarParts, root: true, slots: false },
   ActionMenu: { where: "ActionMenu", parts: actionMenuParts, root: true, slots: false },
   Alert: { where: "Alert", parts: alertParts, root: true, slots: true },
+  Banner: { where: "Banner", parts: bannerParts, root: true, slots: true },
   AppBar: { where: "AppBar", parts: appBarParts, root: true, slots: true },
   AppShell: { where: "AppShell", parts: appShellParts, root: true, slots: false },
   AutocompleteField: {

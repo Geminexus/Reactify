@@ -58,6 +58,7 @@ import type { DescriptionListProps } from "../components/data/description-list/d
 import type { MetricProps } from "../components/data/metric/metric";
 import type { TableFiltersProps } from "../components/data/table-filters";
 import type { AlertProps } from "../components/feedback/alert/alert";
+import type { BannerProps } from "../components/feedback/banner/banner";
 import type { EmptyStateProps } from "../components/feedback/empty-state/empty-state";
 import type { ErrorPageProps } from "../components/feedback/error-page/error-page";
 import type { ProgressProps } from "../components/feedback/progress/progress";
@@ -182,6 +183,10 @@ export interface KitComponentDefaults {
   AppBar: PickDefaults<
     AppBarProps,
     "variant" | "menuButton" | "mobileMenu" | "className" | "classNames" | "slots"
+  >;
+  Banner: PickDefaults<
+    BannerProps,
+    "color" | "variant" | "align" | "sticky" | "closable" | "className" | "classNames" | "slots"
   >;
   AppShell: PickDefaults<
     AppShellProps,

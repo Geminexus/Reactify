@@ -80,6 +80,13 @@ const valueKeys: ValueKeys = {
     closable: false,
   },
   AppBar: { variant: false, menuButton: false, mobileMenu: false },
+  Banner: {
+    color: false,
+    variant: ["flat", "tonal"],
+    align: false,
+    sticky: false,
+    closable: false,
+  },
   AppShell: {
     variant: false,
     layout: false,

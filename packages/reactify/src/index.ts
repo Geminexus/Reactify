@@ -94,6 +94,7 @@ export * from "./components/shell/section/section";
 
 // Retorno
 export * from "./components/feedback/alert/alert";
+export * from "./components/feedback/banner/banner";
 export * from "./components/feedback/empty-state/empty-state";
 export * from "./components/feedback/error-page/error-page";
 // `ConfirmHost` é interno (o `KitProvider` o monta): fica nos subcaminhos.

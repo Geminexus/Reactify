@@ -129,6 +129,7 @@ export const componentCategories: Readonly<Record<string, ComponentGroupId>> = {
   Rating: "selecao",
   // Feedback.
   Alert: "feedback",
+  Banner: "feedback",
   Progress: "feedback",
   EmptyState: "feedback",
   ErrorPage: "feedback",
