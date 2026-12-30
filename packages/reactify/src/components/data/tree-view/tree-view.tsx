@@ -1,42 +1,32 @@
-import {
-  useCallback,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  type ComponentPropsWithRef,
-  type KeyboardEvent,
-  type ReactNode,
-} from "react";
+import { useCallback, useId, useMemo, type ComponentPropsWithRef, type ReactNode } from "react";
 
 import type { KitDensity } from "../../../foundations/vocabulary";
-import { matchActivePath } from "../../../lib/active-path";
-import { useAnnounce } from "../../../lib/announcer";
-import { useCurrentPath } from "../../../lib/current-path";
+import { assignRef } from "../../../lib/assign-ref";
 import {
   renderSlot,
   type ClassNames,
+  type Slot,
   type Slots,
   type StateAttribute,
 } from "../../../lib/customization";
-import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
-import { useControllableState } from "../../../lib/use-controllable-state";
 import { cn } from "../../../lib/utils";
 import { Skeleton } from "../../../primitives/skeleton";
+import type { TreeNode } from "./tree-model";
 import {
-  allNodes,
-  buildTree,
-  checkStateOf,
-  filterTree,
-  foldText,
-  toggleChecked,
-  visibleNodes,
-  type CheckState,
-  type TreeAccessors,
-  type TreeNode,
-} from "./tree-model";
+  itemReaders,
+  nodeState,
+  useActiveNodeId,
+  useExpandOn,
+  useVisibleTree,
+  useTreeExpansion,
+  useTreeFocus,
+  useTreeKeyboard,
+  useTreeLoader,
+  useTreeNodes,
+  useTreeValue,
+} from "./tree-view-hooks";
 import { TreeRow, type TreeRowContext } from "./tree-view-row";
 
 /**
@@ -261,44 +251,54 @@ export type TreeViewProps<T = TreeViewItem> = TreeViewOwnProps<T> &
     keyof TreeViewOwnProps<T> | "children" | "defaultValue" | "onChange"
   >;
 
-const NO_VALUE: readonly string[] = [];
-const NO_LOADED: ReadonlyMap<string, readonly never[]> = new Map();
 const SKELETON_WIDTHS = ["w-40", "w-28", "w-32", "w-24", "w-36"];
 
-function asItem(item: unknown): Partial<TreeViewItem> {
-  return item as Partial<TreeViewItem>;
+// As linhas do esqueleto da primeira carga, com o texto para o leitor de tela.
+function TreeSkeletonRows() {
+  const { messages } = useKit();
+  return (
+    <>
+      {SKELETON_WIDTHS.map((width, position) => (
+        <li
+          key={width}
+          aria-hidden
+          className="flex min-h-(--density-item-height) items-center gap-2 px-2"
+          style={{ paddingInlineStart: position % 3 === 0 ? undefined : "1.75rem" }}
+        >
+          <Skeleton className="size-4 shrink-0 rounded-xs" />
+          <Skeleton className={cn("h-3 rounded-xs", width)} />
+        </li>
+      ))}
+      <li className="sr-only">{messages.loading}</li>
+    </>
+  );
 }
 
-/** Como ler o item: os `getItem…` dados ou, sem eles, os campos do formato padrão. */
-function useAccessors<T>(props: TreeViewOwnProps<T>): TreeAccessors<T> {
-  const {
-    getItemId,
-    getItemLabel,
-    getItemText,
-    getItemChildren,
-    hasItemChildren,
-    isItemDisabled,
-    itemHref,
-  } = props;
-  return useMemo(
-    () => ({
-      id: getItemId ?? ((item) => String(asItem(item).id)),
-      label: getItemLabel ?? ((item) => asItem(item).label),
-      text: getItemText ?? ((item) => asItem(item).textValue),
-      children: getItemChildren ?? ((item) => asItem(item).children as readonly T[] | undefined),
-      hasChildren: hasItemChildren ?? ((item) => asItem(item).hasChildren === true),
-      disabled: isItemDisabled ?? ((item) => asItem(item).disabled),
-      href: itemHref ?? ((item) => asItem(item).href),
-    }),
-    [
-      getItemId,
-      getItemLabel,
-      getItemText,
-      getItemChildren,
-      hasItemChildren,
-      isItemDisabled,
-      itemHref,
-    ],
+// A árvore sem nós: o `empty` do app ou, com busca, o "nada encontrado".
+function TreeEmpty({
+  query,
+  empty,
+  slot,
+  className,
+}: {
+  query: string;
+  empty: ReactNode;
+  slot: Slot<{ query: string }> | undefined;
+  className: string | undefined;
+}) {
+  const { messages } = useKit();
+  const searching = query.trim() !== "";
+  const content = searching ? renderSlot(slot, { query }, () => messages.nothingFound) : empty;
+  if (content === undefined || content === null || content === false) return null;
+  return (
+    <li
+      data-slot="tree-view-empty"
+      // A busca que esvazia a árvore avisa quem não vê a tela.
+      role={searching ? "status" : undefined}
+      className={cn("px-2 py-3 text-body text-muted-foreground", className)}
+    >
+      {content}
+    </li>
   );
 }
 
@@ -361,161 +361,31 @@ export function TreeView<T = TreeViewItem>(allProps: TreeViewProps<T>) {
     slots,
     ...rest
   } = props;
-  const { messages } = useKit();
-  const announce = useAnnounce();
-  const read = useAccessors(props);
   const baseId = useId();
-
-  // Os filhos que chegaram sob demanda e o andamento de cada busca.
-  const [loaded, setLoaded] = useState<ReadonlyMap<string, readonly T[]>>(NO_LOADED);
-  const [loadStatus, setLoadStatus] = useState<ReadonlyMap<string, "loading" | "error">>(
-    () => new Map(),
-  );
-  const roots = useMemo(
-    () => buildTree(items, read, loaded, loadChildren !== undefined),
-    [items, read, loaded, loadChildren],
-  );
-  const index = useMemo(() => new Map(allNodes(roots).map((node) => [node.id, node])), [roots]);
-
+  const loader = useTreeLoader(loadChildren);
+  const { roots, index } = useTreeNodes(props, loader.loaded, loadChildren !== undefined);
   // A página aberta sai da rota; os ancestrais dela abrem no início.
-  const path = useCurrentPath();
-  const activeId = useMemo(() => {
-    if (path === undefined) return undefined;
-    const candidates = [...index.values()].flatMap((node) =>
-      node.href === undefined ? [] : [{ id: node.id, href: node.href, disabled: node.disabled }],
-    );
-    return candidates.length === 0 ? undefined : matchActivePath(candidates, path);
-  }, [index, path]);
-
-  const [expandedIds, setExpandedIds] = useControllableState<readonly string[]>({
-    value: expandedProp,
-    defaultValue: useInitialExpanded(defaultExpanded, index, activeId),
-    onChange: (next) => onExpandedChange?.([...next]),
-    name: "TreeView.expanded",
+  const activeId = useActiveNodeId(index);
+  const { expandedIds, setOpen } = useTreeExpansion({
+    expanded: expandedProp,
+    defaultExpanded,
+    onExpandedChange,
+    index,
+    activeId,
+    loader,
+  });
+  const { valueSet, select } = useTreeValue({
+    selection,
+    value: valueProp,
+    defaultValue,
+    onValueChange,
+    roots,
+    index,
   });
 
-  // O valor, sempre em lista por dentro: o `single` guarda zero ou um id.
-  const controlledValue = useMemo(
-    () =>
-      valueProp === undefined
-        ? undefined
-        : valueProp === null
-          ? NO_VALUE
-          : typeof valueProp === "string"
-            ? [valueProp]
-            : valueProp,
-    [valueProp],
-  );
-  const initialValue = useMemo(
-    () =>
-      defaultValue === undefined || defaultValue === null
-        ? NO_VALUE
-        : typeof defaultValue === "string"
-          ? [defaultValue]
-          : defaultValue,
-    // Só o valor da montagem conta.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
-  );
-  const [value, setValue] = useControllableState<readonly string[]>({
-    value: controlledValue,
-    defaultValue: initialValue,
-    onChange: (next) => {
-      if (selection === "single") {
-        (onValueChange as ((value: string | null) => void) | undefined)?.(next[0] ?? null);
-      } else {
-        (onValueChange as ((value: string[]) => void) | undefined)?.([...next]);
-      }
-    },
-    name: "TreeView.value",
-  });
-  const valueSet = useMemo(() => new Set(value), [value]);
-
-  // A busca filtra a árvore e abre os ancestrais de cada achado.
-  const filtered = useMemo(() => filterTree(roots, query), [roots, query]);
-  const openSet = useMemo(
-    () => new Set([...expandedIds, ...filtered.opened]),
-    [expandedIds, filtered.opened],
-  );
-  const visible = useMemo(() => visibleNodes(filtered.nodes, openSet), [filtered.nodes, openSet]);
-
-  const hasLinks = useMemo(
-    () => [...index.values()].some((node) => node.href !== undefined),
-    [index],
-  );
-  const expandOn = expandOnProp ?? (selection === "none" && !hasLinks ? "row" : "toggle");
-
-  // Uma parada de Tab: o nó com o foco, senão o escolhido, a página aberta ou o primeiro.
-  const [focusedId, setFocusedId] = useState<string | null>(null);
-  const tabStop =
-    visible.find((node) => node.id === focusedId)?.id ??
-    visible.find((node) => valueSet.has(node.id) || node.id === activeId)?.id ??
-    visible[0]?.id;
-  const rootRef = useRef<HTMLUListElement | null>(null);
-  const focusNode = useCallback((id: string) => {
-    setFocusedId(id);
-    // O id é do app e pode ter qualquer caractere: compara o atributo, sem seletor montado.
-    const rows = rootRef.current?.querySelectorAll<HTMLElement>("[data-tree-id]") ?? [];
-    const row = [...rows].find((each) => each.dataset.treeId === id);
-    row?.focus();
-  }, []);
-
-  const load = useCallback(
-    (node: TreeNode<T>) => {
-      if (!loadChildren) return;
-      setLoadStatus((current) => new Map(current).set(node.id, "loading"));
-      loadChildren(node.item).then(
-        (children) => {
-          setLoaded((current) => new Map(current).set(node.id, children));
-          setLoadStatus((current) => {
-            const next = new Map(current);
-            next.delete(node.id);
-            return next;
-          });
-        },
-        (error: unknown) => {
-          console.error(error);
-          setLoadStatus((current) => new Map(current).set(node.id, "error"));
-          // O nó volta a fechado: abrir de novo é tentar outra vez.
-          setExpandedIds((current) => current.filter((id) => id !== node.id));
-          announce(messages.treeLoadFailed, { politeness: "assertive" });
-        },
-      );
-    },
-    [loadChildren, announce, messages.treeLoadFailed, setExpandedIds],
-  );
-
-  const setOpen = useCallback(
-    (node: TreeNode<T>, open: boolean) => {
-      if (!node.expandable) return;
-      const original = index.get(node.id) ?? node;
-      if (open && original.needsLoad && loadStatus.get(node.id) !== "loading") load(original);
-      setExpandedIds((current) => {
-        const has = current.includes(node.id);
-        if (open === has) return current;
-        return open ? [...current, node.id] : current.filter((id) => id !== node.id);
-      });
-    },
-    [index, load, loadStatus, setExpandedIds],
-  );
-
-  const select = useCallback(
-    (node: TreeNode<T>) => {
-      if (selection === "none") return;
-      const original = index.get(node.id) ?? node;
-      if (selection === "single") setValue([node.id]);
-      else if (selection === "multiple") {
-        setValue((current) =>
-          current.includes(node.id)
-            ? current.filter((id) => id !== node.id)
-            : allNodes(roots)
-                .map((each) => each.id)
-                .filter((id) => id === node.id || current.includes(id)),
-        );
-      } else setValue((current) => toggleChecked(roots, original, new Set(current)));
-    },
-    [index, roots, selection, setValue],
-  );
+  const { filtered, openSet, visible } = useVisibleTree(roots, query, expandedIds);
+  const expandOn = useExpandOn(expandOnProp, selection, index);
+  const { tabStop, setFocusedId, focusNode, rootRef } = useTreeFocus(visible, valueSet, activeId);
 
   const activate = useCallback(
     (node: TreeNode<T>) => {
@@ -526,87 +396,16 @@ export function TreeView<T = TreeViewItem>(allProps: TreeViewProps<T>) {
     },
     [expandOn, onItemClick, openSet, select, setOpen],
   );
-
-  const typed = useRef({ text: "", at: 0 });
-  const onKeyDown = (event: KeyboardEvent<HTMLElement>, node: TreeNode<T>) => {
-    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
-    const position = visible.findIndex((each) => each.id === node.id);
-    const open = openSet.has(node.id);
-    const go = (target: TreeNode<T> | undefined) => {
-      event.preventDefault();
-      if (target) focusNode(target.id);
-    };
-    switch (event.key) {
-      case "ArrowDown":
-        return go(visible[position + 1]);
-      case "ArrowUp":
-        return go(visible[position - 1]);
-      case "Home":
-        return go(visible[0]);
-      case "End":
-        return go(visible.at(-1));
-      case "ArrowRight":
-        event.preventDefault();
-        if (node.expandable && !open) setOpen(node, true);
-        else if (open) go(visible[position + 1]);
-        return;
-      case "ArrowLeft":
-        event.preventDefault();
-        if (node.expandable && open) setOpen(node, false);
-        else if (node.parent) focusNode(node.parent.id);
-        return;
-      case "*":
-        event.preventDefault();
-        for (const sibling of node.parent?.children ?? filtered.nodes) setOpen(sibling, true);
-        return;
-      case "Enter":
-        // O link segue o clique nativo do Enter; o resto ativa por aqui.
-        if (node.href !== undefined && !node.disabled) return;
-        event.preventDefault();
-        activate(node);
-        return;
-      case " ":
-        event.preventDefault();
-        if (node.disabled) return;
-        if (selection === "none") activate(node);
-        else select(node);
-        return;
-      default:
-        break;
-    }
-    // Digitar acha o próximo nó à vista que começa com o que foi digitado.
-    if (event.key.length !== 1) return;
-    const now = Date.now();
-    const buffer = now - typed.current.at > 600 ? "" : typed.current.text;
-    typed.current = { text: buffer + foldText(event.key), at: now };
-    const from = buffer === "" ? position + 1 : position;
-    const order = [...visible.slice(from), ...visible.slice(0, from)];
-    const match = order.find((each) => foldText(each.text).startsWith(typed.current.text));
-    if (match) go(match);
-  };
-
-  if (process.env.NODE_ENV !== "production" && selection === "none" && valueProp !== undefined) {
-    warnOnce(
-      'TreeView: `value` sem `selection` não seleciona nada. Passe `selection="single"`, `"multiple"` ou `"checkbox"`.',
-    );
-  }
-
-  const stateOf = (node: TreeNode<T>): TreeViewItemState & { check: CheckState } => {
-    const original = index.get(node.id) ?? node;
-    const check = selection === "checkbox" ? checkStateOf(original, valueSet) : false;
-    return {
-      level: node.level,
-      expanded: node.expandable && openSet.has(node.id),
-      selected: selection === "checkbox" ? check === true : valueSet.has(node.id),
-      indeterminate: check === "mixed",
-      active: node.id === activeId,
-      disabled: node.disabled,
-      loading: loadStatus.get(node.id) === "loading",
-      leaf: !node.expandable,
-      query,
-      check,
-    };
-  };
+  const onKeyDown = useTreeKeyboard({
+    visible,
+    rootNodes: filtered.nodes,
+    openSet,
+    selection,
+    focusNode,
+    setOpen,
+    activate,
+    select,
+  });
 
   const context: TreeRowContext<T> = {
     baseId,
@@ -615,16 +414,18 @@ export function TreeView<T = TreeViewItem>(allProps: TreeViewProps<T>) {
     tabStop,
     classNames,
     toggleSlot: slots?.toggle,
-    stateOf,
-    loadFailed: (node) => loadStatus.get(node.id) === "error",
-    iconOf: (node, state) =>
-      itemIcon
-        ? itemIcon(node.item, state)
-        : state.expanded
-          ? (asItem(node.item).expandedIcon ?? asItem(node.item).icon)
-          : asItem(node.item).icon,
-    metaOf: (node, state) => (itemMeta ? itemMeta(node.item, state) : asItem(node.item).meta),
-    contentOf: renderItem ? (node, state) => renderItem(node.item, state) : undefined,
+    stateOf: (node) =>
+      nodeState(node, {
+        index,
+        selection,
+        valueSet,
+        openSet,
+        activeId,
+        loadStatus: loader.status,
+        query,
+      }),
+    loadFailed: (node) => loader.status.get(node.id) === "error",
+    ...itemReaders({ itemIcon, itemMeta, renderItem }),
     onActivate: activate,
     onToggle: (node) => setOpen(node, !openSet.has(node.id)),
     onSelect: select,
@@ -632,15 +433,12 @@ export function TreeView<T = TreeViewItem>(allProps: TreeViewProps<T>) {
     onFocus: (node) => setFocusedId(node.id),
   };
 
-  const setRoot = (element: HTMLUListElement | null) => {
-    rootRef.current = element;
-    const { ref } = rest;
-    if (typeof ref === "function") ref(element);
-    else if (ref) ref.current = element;
-  };
   const rootProps = {
     ...rest,
-    ref: setRoot,
+    ref: (element: HTMLUListElement | null) => {
+      rootRef.current = element;
+      assignRef(rest.ref, element);
+    },
     "data-slot": "tree-view",
     "data-selection": selection,
     "data-guides": guides || undefined,
@@ -653,88 +451,35 @@ export function TreeView<T = TreeViewItem>(allProps: TreeViewProps<T>) {
     ),
   };
 
-  if (loading && items.length === 0) {
-    return (
-      <ul {...rootProps} aria-label={label} aria-busy data-loading>
-        {SKELETON_WIDTHS.map((width, position) => (
-          <li
-            key={width}
-            aria-hidden
-            className="flex min-h-(--density-item-height) items-center gap-2 px-2"
-            style={{ paddingInlineStart: position % 3 === 0 ? undefined : "1.75rem" }}
-          >
-            <Skeleton className="size-4 shrink-0 rounded-xs" />
-            <Skeleton className={cn("h-3 rounded-xs", width)} />
-          </li>
-        ))}
-        <li className="sr-only">{messages.loading}</li>
-      </ul>
-    );
-  }
-
-  if (filtered.nodes.length === 0) {
-    const searching = query.trim() !== "";
-    const content = searching
-      ? renderSlot(slots?.empty, { query }, () => messages.nothingFound)
-      : empty;
-    return (
-      <ul {...rootProps} aria-label={label}>
-        {content !== undefined && content !== null && content !== false && (
-          <li
-            data-slot="tree-view-empty"
-            // A busca que esvazia a árvore avisa quem não vê a tela.
-            role={searching ? "status" : undefined}
-            className={cn("px-2 py-3 text-body text-muted-foreground", classNames?.empty)}
-          >
-            {content}
-          </li>
-        )}
-      </ul>
-    );
-  }
-
+  const busy = loading && items.length === 0;
+  const blank = !busy && filtered.nodes.length === 0;
+  const multiple = selection === "multiple" || selection === "checkbox";
   return (
     <ul
       {...rootProps}
-      role="tree"
+      role={busy || blank ? undefined : "tree"}
       aria-label={label}
-      aria-multiselectable={selection === "multiple" || selection === "checkbox" ? true : undefined}
+      aria-busy={busy || undefined}
+      data-loading={busy || undefined}
+      aria-multiselectable={!busy && !blank && multiple ? true : undefined}
     >
-      {filtered.nodes.map((node, position) => (
-        <TreeRow
-          key={node.id}
-          node={node}
-          position={position}
-          setSize={filtered.nodes.length}
-          openSet={openSet}
-          guides={guides}
-          context={context}
-        />
-      ))}
+      {busy ? (
+        <TreeSkeletonRows />
+      ) : blank ? (
+        <TreeEmpty query={query} empty={empty} slot={slots?.empty} className={classNames?.empty} />
+      ) : (
+        filtered.nodes.map((node, position) => (
+          <TreeRow
+            key={node.id}
+            node={node}
+            position={position}
+            setSize={filtered.nodes.length}
+            openSet={openSet}
+            guides={guides}
+            context={context}
+          />
+        ))
+      )}
     </ul>
   );
-}
-
-/**
- * Os nós abertos na montagem: os ids dados, todos os que têm filhos
- * (`"all"`) ou, sem nada, os ancestrais da página aberta. Só o primeiro
- * render conta.
- */
-function useInitialExpanded<T>(
-  defaultExpanded: readonly string[] | "all" | undefined,
-  index: ReadonlyMap<string, TreeNode<T>>,
-  activeId: string | undefined,
-): readonly string[] {
-  const [initial] = useState<readonly string[]>(() => {
-    if (defaultExpanded === "all") {
-      return [...index.values()].filter((node) => node.children.length > 0).map((node) => node.id);
-    }
-    if (defaultExpanded !== undefined) return defaultExpanded;
-    const ancestors: string[] = [];
-    for (let node = activeId ? index.get(activeId)?.parent : null; node; node = node.parent) {
-      ancestors.push(node.id);
-    }
-    return ancestors;
-  });
-  return initial;
 }

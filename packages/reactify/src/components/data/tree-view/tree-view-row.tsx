@@ -34,35 +34,20 @@ export interface TreeRowContext<T> {
 
 const has = (node: ReactNode) => node !== undefined && node !== null && node !== false;
 
-/**
- * Um nó: a linha (o item da árvore) e, aberto, a lista dos filhos. A linha
- * é um `div` ou, com `href`, o link do app; os filhos ficam num `ul` ao
- * lado dela, ligado por `aria-owns` (o padrão da árvore de navegação). Os
- * filhos do nó fechado não são desenhados. Interno.
- */
-export function TreeRow<T>({
-  node,
-  position,
-  setSize,
-  openSet,
-  guides,
-  context,
-}: {
+interface TreeRowContentProps<T> {
   node: TreeNode<T>;
-  /** A posição entre os irmãos, de 0. */
-  position: number;
-  setSize: number;
-  openSet: ReadonlySet<string>;
-  guides: boolean;
+  state: RowState;
   context: TreeRowContext<T>;
-}) {
-  const { linkRenderer: renderLink, messages } = useKit();
-  const groupId = useId();
-  const nameId = useId();
+  /** O id do que nomeia a linha (`aria-labelledby`). */
+  nameId: string;
+  failed: boolean;
+}
+
+// O conteúdo da linha: a seta, a caixa do `checkbox` e o que a nomeia (ícone,
+// nome, motivo e fim da linha).
+function TreeRowContent<T>({ node, state, context, nameId, failed }: TreeRowContentProps<T>) {
+  const { messages } = useKit();
   const { classNames, selection } = context;
-  const state = context.stateOf(node);
-  const failed = context.loadFailed(node);
-  const open = state.expanded && node.children.length > 0;
   const icon = context.iconOf(node, state);
   const meta = context.metaOf(node, state);
   // O motivo do desabilitado ou, na falha, o que houve e como tentar de novo.
@@ -71,7 +56,6 @@ export function TreeRow<T>({
     : node.disabled
       ? node.reason
       : undefined;
-  const isLink = node.href !== undefined && !node.disabled;
 
   const label = context.contentOf ? (
     context.contentOf(node, state)
@@ -124,7 +108,7 @@ export function TreeRow<T>({
     </span>
   );
 
-  const content = (
+  return (
     <>
       {toggle}
       {selection === "checkbox" && (
@@ -191,6 +175,41 @@ export function TreeRow<T>({
         )}
       </span>
     </>
+  );
+}
+
+/**
+ * Um nó: a linha (o item da árvore) e, aberto, a lista dos filhos. A linha
+ * é um `div` ou, com `href`, o link do app; os filhos ficam num `ul` ao
+ * lado dela, ligado por `aria-owns` (o padrão da árvore de navegação). Os
+ * filhos do nó fechado não são desenhados. Interno.
+ */
+export function TreeRow<T>({
+  node,
+  position,
+  setSize,
+  openSet,
+  guides,
+  context,
+}: {
+  node: TreeNode<T>;
+  /** A posição entre os irmãos, de 0. */
+  position: number;
+  setSize: number;
+  openSet: ReadonlySet<string>;
+  guides: boolean;
+  context: TreeRowContext<T>;
+}) {
+  const { linkRenderer: renderLink } = useKit();
+  const groupId = useId();
+  const nameId = useId();
+  const { classNames, selection } = context;
+  const state = context.stateOf(node);
+  const failed = context.loadFailed(node);
+  const open = state.expanded && node.children.length > 0;
+  const isLink = node.href !== undefined && !node.disabled;
+  const content = (
+    <TreeRowContent node={node} state={state} context={context} nameId={nameId} failed={failed} />
   );
 
   const checked: boolean | "mixed" | undefined =
