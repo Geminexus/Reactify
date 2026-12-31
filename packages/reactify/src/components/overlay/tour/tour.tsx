@@ -30,6 +30,7 @@ import { useKit } from "../../../lib/kit-provider";
 import { observeResize } from "../../../lib/resize-store";
 import { useShellGeometry } from "../../../lib/shell-geometry";
 import { useControllableState } from "../../../lib/use-controllable-state";
+import { assignRef } from "../../../lib/assign-ref";
 import { cn } from "../../../lib/utils";
 import {
   tourCutout,
@@ -38,6 +39,14 @@ import {
   type TourRect,
   type TourResolvedPlacement,
 } from "./tour-position";
+import {
+  TourBackdrop,
+  TourCardBody,
+  stepKeys,
+  useCardSize,
+  useSkipMissingTarget,
+  useTourState,
+} from "./tour-parts";
 
 export type { TourPlacement, TourResolvedPlacement } from "./tour-position";
 
@@ -208,24 +217,6 @@ function resolveTarget(target: TourTarget | undefined): Element | null {
 
 // Só conta o alvo desenhado: um elemento escondido não tem o que destacar.
 const isShown = (element: Element) => element.getClientRects().length > 0;
-
-function readSeen(key: string | undefined): boolean {
-  if (!key) return false;
-  try {
-    return window.localStorage.getItem(key) !== null;
-  } catch {
-    return false;
-  }
-}
-
-function writeSeen(key: string | undefined): void {
-  if (!key) return;
-  try {
-    window.localStorage.setItem(key, "1");
-  } catch {
-    // Sem `localStorage` (modo privado, cota): o passeio só não é lembrado.
-  }
-}
 
 interface Viewport {
   width: number;
@@ -399,107 +390,29 @@ export function Tour(allProps: TourProps) {
   const titleId = useId();
   const descriptionId = useId();
 
-  // Com `storageKey`, o `defaultOpen` espera a leitura do `localStorage`: no
-  // servidor e na hidratação o passeio nasce fechado.
-  const [open, setOpenState] = useControllableState({
-    value: openProp,
-    defaultValue: defaultOpen && !storageKey,
-    onChange: onOpenChange,
-    name: "Tour.open",
+  const tour = useTourState({
+    steps,
+    open: openProp,
+    defaultOpen,
+    onOpenChange,
+    step: stepProp,
+    defaultStep,
+    onStepChange,
+    onFinish,
+    onSkip,
+    storageKey,
   });
-  const setOpenRef = useRef(setOpenState);
-  setOpenRef.current = setOpenState;
-  useEffect(() => {
-    if (defaultOpen && storageKey && openProp === undefined && !readSeen(storageKey)) {
-      setOpenRef.current(true);
-    }
-    // Só na montagem: a decisão de abrir sozinho é da primeira visita à tela.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const count = steps.length;
-  const [rawIndex, setIndex] = useControllableState({
-    value: stepProp,
-    defaultValue: defaultStep,
-    onChange: onStepChange,
-    name: "Tour.step",
-  });
-  const index = Math.min(Math.max(rawIndex, 0), Math.max(count - 1, 0));
-  const current = steps[index];
-  const isFirst = index === 0;
-  const isLast = index === count - 1;
-  // Para onde a pessoa ia: o passo sem alvo na tela é pulado nessa direção.
-  const direction = useRef<1 | -1>(1);
-
-  const close = useCallback(
-    (how: "finish" | "skip") => {
-      writeSeen(storageKey);
-      setOpenState(false);
-      if (how === "finish") onFinish?.();
-      else onSkip?.(index);
-    },
-    [storageKey, setOpenState, onFinish, onSkip, index],
-  );
-  const finish = useCallback(() => close("finish"), [close]);
-  const skip = useCallback(() => close("skip"), [close]);
-  const goTo = useCallback(
-    (next: number) => {
-      if (next < 0 || next >= count) return;
-      direction.current = next < index ? -1 : 1;
-      setIndex(next);
-    },
-    [count, index, setIndex],
-  );
-  const next = useCallback(
-    () => (isLast ? finish() : goTo(index + 1)),
-    [isLast, finish, goTo, index],
-  );
-  const previous = useCallback(() => goTo(index - 1), [goTo, index]);
+  const { open, index, count, current, isFirst, isLast, finish, skip, goTo, next, previous } = tour;
 
   const active = open && current !== undefined;
   const { status, rect, viewport } = useTargetRect(current?.target, index, active, padding);
 
-  // Alvo que não existe: avisa em dev e segue para o próximo passo com alvo,
-  // na direção em que a pessoa ia; sem nenhum, o passeio termina.
-  useEffect(() => {
-    if (!active || status !== "missing") return;
-    warnOnce(
-      `Tour: o alvo do passo ${index + 1} não está na tela; o passo foi pulado. Confira o \`target\` (seletor, ref ou função) ou tire o passo quando a peça não aparece.`,
-    );
-    const target = index + direction.current;
-    if (target < 0 || target >= count) {
-      // Sem para onde ir nessa direção: tenta a outra uma vez; no fim, fecha.
-      if (direction.current === -1 && index + 1 < count) {
-        direction.current = 1;
-        setIndex(index + 1);
-      } else {
-        finish();
-      }
-      return;
-    }
-    setIndex(target);
-  }, [active, status, index, count, setIndex, finish]);
-
-  // Passeio sem passos não tem o que mostrar: avisa em vez de abrir vazio.
-  useEffect(() => {
-    if (open && count === 0) warnOnce("Tour: `steps` vazio; o passeio não tem o que mostrar.");
-  }, [open, count]);
+  useSkipMissingTarget(tour, active, status);
 
   // O foco entra no botão de avançar: Enter segue o passeio sem caçar o botão.
   const primaryRef = useRef<HTMLButtonElement>(null);
   const [card, setCard] = useState<HTMLDivElement | null>(null);
-  const [cardSize, setCardSize] = useState<{ width: number; height: number } | null>(null);
-  useLayoutEffect(() => {
-    if (!card) return;
-    const measure = () =>
-      setCardSize((size) =>
-        size && size.width === card.offsetWidth && size.height === card.offsetHeight
-          ? size
-          : { width: card.offsetWidth, height: card.offsetHeight },
-      );
-    measure();
-    return observeResize(card, measure);
-  }, [card, index]);
+  const cardSize = useCardSize(card, index);
 
   const shown = active && status === "found";
   const titleText = current ? textOf(current.title, current.textValue, undefined) : undefined;
@@ -548,92 +461,14 @@ export function Tour(allProps: TourProps) {
     finish,
   };
 
-  // ← e → andam pelos passos, fora de um campo (lá, a seta é do texto).
-  const keys = (event: KeyboardEvent<HTMLDivElement>) => {
-    const from = event.target as HTMLElement;
-    if (from.closest("input, textarea, select, [contenteditable=true]")) return;
-    if (event.key === "ArrowRight") {
-      event.preventDefault();
-      next();
-    } else if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      previous();
-    }
-  };
-
   const renderCard = (): ReactNode => (
-    <>
-      <div className="flex flex-col gap-1.5">
-        <DialogPrimitive.Title
-          id={titleId}
-          data-slot="tour-title"
-          className={cn("text-heading text-balance text-foreground", classNames?.title)}
-        >
-          {current.title}
-        </DialogPrimitive.Title>
-        {hasContent(current.description) && (
-          <DialogPrimitive.Description
-            id={descriptionId}
-            data-slot="tour-description"
-            className={cn("text-body text-pretty text-muted-foreground", classNames?.description)}
-          >
-            {current.description}
-          </DialogPrimitive.Description>
-        )}
-      </div>
-      {hasContent(current.content) && (
-        <div data-slot="tour-content" className={classNames?.content}>
-          {current.content}
-        </div>
-      )}
-      <div
-        data-slot="tour-footer"
-        className={cn("flex flex-wrap items-center gap-x-3 gap-y-2", classNames?.footer)}
-      >
-        {count > 1 && (
-          <span
-            data-slot="tour-counter"
-            // O anúncio de cada passo já diz a posição.
-            aria-hidden
-            className={cn("text-meta text-muted-foreground tabular-nums", classNames?.counter)}
-          >
-            {messages.tourCounter(index + 1, count)}
-          </span>
-        )}
-        <div
-          data-slot="tour-actions"
-          className={cn(
-            "ms-auto flex flex-wrap items-center justify-end gap-2",
-            classNames?.actions,
-          )}
-        >
-          {!isLast && (
-            <Button variant="text" color="neutral" size="sm" onClick={skip}>
-              {messages.skip}
-            </Button>
-          )}
-          {current.actions?.map((action, position) =>
-            action.show === false ? null : (
-              <ActionButton
-                key={action.id ?? position}
-                action={action}
-                variant="outlined"
-                color="neutral"
-                size="sm"
-              />
-            ),
-          )}
-          {!isFirst && (
-            <Button variant="outlined" color="neutral" size="sm" onClick={previous}>
-              {messages.back}
-            </Button>
-          )}
-          <Button ref={primaryRef} variant="flat" color="primary" size="sm" onClick={next}>
-            {isLast ? messages.tourFinish : messages.next}
-          </Button>
-        </div>
-      </div>
-    </>
+    <TourCardBody
+      vars={vars}
+      titleId={titleId}
+      descriptionId={descriptionId}
+      primaryRef={primaryRef}
+      classNames={classNames}
+    />
   );
 
   return (
@@ -648,45 +483,18 @@ export function Tour(allProps: TourProps) {
       }}
     >
       <DialogPrimitive.Portal>
-        <div
-          data-slot="tour-backdrop"
-          aria-hidden
-          style={
-            shown
-              ? {
-                  clipPath: `path(evenodd, "${tourCutout(viewport, rect, HIGHLIGHT_RADIUS)}")`,
-                }
-              : undefined
-          }
-          className={cn(
-            "motion-overlay fixed inset-0 z-50 bg-black/55",
-            // O recorte acompanha o alvo sem saltar; parado com movimento reduzido.
-            "transition-[clip-path] duration-(--duration-base) ease-enter motion-reduce:transition-none",
-            classNames?.backdrop,
-          )}
+        <TourBackdrop
+          shown={shown}
+          rect={rect}
+          viewport={viewport}
+          blocking={!stepInteractive}
+          classNames={classNames}
         />
-        {/* Sem `interactive`, uma camada transparente cobre também o buraco:
-            o alvo fica à vista, mas não recebe clique. */}
-        {!stepInteractive && <div aria-hidden className="fixed inset-0 z-50" />}
-        {shown && rect && (
-          <div
-            data-slot="tour-highlight"
-            aria-hidden
-            style={{ top: rect.top, left: rect.left, width: rect.width, height: rect.height }}
-            className={cn(
-              "pointer-events-none fixed z-50 rounded-[10px] ring-2 ring-primary",
-              "transition-[top,left,width,height] duration-(--duration-base) ease-enter motion-reduce:transition-none",
-              classNames?.highlight,
-            )}
-          />
-        )}
         <DialogPrimitive.Popup
           {...rest}
           ref={(node) => {
             setCard(node);
-            const { ref } = rest;
-            if (typeof ref === "function") ref(node);
-            else if (ref) ref.current = node;
+            assignRef(rest.ref, node);
           }}
           data-slot="tour"
           initialFocus={primaryRef}
@@ -696,7 +504,7 @@ export function Tour(allProps: TourProps) {
           aria-label={titleText === undefined ? (label ?? messages.tour) : undefined}
           onKeyDown={(event) => {
             rest.onKeyDown?.(event);
-            if (!event.defaultPrevented) keys(event);
+            if (!event.defaultPrevented) stepKeys(event, next, previous);
           }}
           style={{
             ...style,
