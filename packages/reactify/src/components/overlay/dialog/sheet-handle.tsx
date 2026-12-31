@@ -23,9 +23,10 @@ const FLING_PROJECTION_MS = 300;
 /** Pausa (ms) antes de soltar que zera a velocidade: o dedo parou, não arremessou. */
 const FLING_MAX_AGE_MS = 100;
 
-/** Limites (ms) da saída depois de soltar, os mesmos do arrasto do Drawer do Base UI. */
+/** Limites (ms) da saída depois de soltar: o piso do arrasto do Drawer do Base UI e o teto do kit. */
 const MIN_EXIT_MS = 80;
-const MAX_EXIT_MS = 360;
+// O teto do contrato de movimento (`--duration-slow`); o Base UI iria a 360.
+const MAX_EXIT_MS = 320;
 
 /** Velocidade (px/ms) abaixo da qual soltar não dá ritmo à saída (a do Base UI). */
 const MIN_EXIT_VELOCITY = 0.2;
@@ -146,7 +147,8 @@ const LIVE_PROPERTIES = [
 /**
  * A duração (ms) da saída depois de soltar a alça: o que falta do sheet
  * (`visible`) no ritmo do ponteiro, entre os limites do arrasto do Drawer do
- * Base UI (80 e 360 ms). Ponteiro quase parado sai no limite de cima.
+ * Base UI (a partir de 80 ms) e o teto do kit (320 ms). Ponteiro quase parado
+ * sai no teto.
  */
 function exitDuration(visible: number, velocity: number): number {
   if (velocity <= MIN_EXIT_VELOCITY) return MAX_EXIT_MS;

@@ -5,6 +5,7 @@ import { IconSlot } from "../../../lib/icon-slot";
 import { KitIcon } from "../../../lib/kit-icon";
 import { useKit, type LinkRenderProps } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
+import { Collapsible, CollapsibleContent } from "../../../primitives/collapsible";
 import { Highlight } from "../../content/highlight/highlight";
 import type { CheckState, TreeNode } from "./tree-model";
 import type { TreeViewItemState, TreeViewPart, TreeViewSelection } from "./tree-view";
@@ -94,7 +95,7 @@ function TreeRowContent<T>({ node, state, context, nameId, failed }: TreeRowCont
       {node.expandable &&
         renderSlot(context.toggleSlot, { expanded: state.expanded, loading: state.loading }, () =>
           state.loading ? (
-            <KitIcon name="loading" className="size-4 animate-spin motion-reduce:animate-none" />
+            <KitIcon name="loading" className="size-4 motion-spin" />
           ) : (
             <KitIcon
               name="next"
@@ -182,7 +183,8 @@ function TreeRowContent<T>({ node, state, context, nameId, failed }: TreeRowCont
  * Um nó: a linha (o item da árvore) e, aberto, a lista dos filhos. A linha
  * é um `div` ou, com `href`, o link do app; os filhos ficam num `ul` ao
  * lado dela, ligado por `aria-owns` (o padrão da árvore de navegação). Os
- * filhos do nó fechado não são desenhados. Interno.
+ * filhos do nó fechado não são desenhados: o painel anima a altura ao abrir e
+ * ao fechar e desmonta a lista depois da saída. Interno.
  */
 export function TreeRow<T>({
   node,
@@ -261,46 +263,61 @@ export function TreeRow<T>({
     ),
   };
 
+  const itemClass = cn("min-w-0", classNames?.item);
+  const row = isLink ? (
+    renderLink(node.href as string, content, rowProps as unknown as LinkRenderProps)
+  ) : (
+    <div {...rowProps}>{content}</div>
+  );
+  // A folha não tem o que abrir: fica sem o painel, e a árvore grande segue leve.
+  if (!node.expandable) {
+    return (
+      <li role="none" data-slot="tree-view-item" className={itemClass}>
+        {row}
+      </li>
+    );
+  }
   return (
-    <li role="none" data-slot="tree-view-item" className={cn("min-w-0", classNames?.item)}>
-      {isLink ? (
-        renderLink(node.href as string, content, rowProps as unknown as LinkRenderProps)
-      ) : (
-        <div {...rowProps}>{content}</div>
-      )}
-      {open && (
-        <ul
-          id={groupId}
-          role="group"
-          data-slot="tree-view-group"
-          className={cn(
-            "relative m-0 flex list-none flex-col p-0",
-            // A linha-guia desce do centro da seta do pai até o último filho.
-            guides &&
-              "before:pointer-events-none before:absolute before:inset-y-0 before:start-(--tree-guide) before:w-px before:bg-border",
-            classNames?.group,
-          )}
-          style={
-            guides
-              ? ({
-                  "--tree-guide": `calc(${node.level - 1} * var(--tree-indent) + 0.25rem + var(--tree-toggle) / 2)`,
-                } as Record<string, string>)
-              : undefined
-          }
-        >
-          {node.children.map((child, childPosition) => (
-            <TreeRow
-              key={child.id}
-              node={child}
-              position={childPosition}
-              setSize={node.children.length}
-              openSet={openSet}
-              guides={guides}
-              context={context}
-            />
-          ))}
-        </ul>
-      )}
-    </li>
+    <Collapsible
+      open={open}
+      render={<li role="none" />}
+      data-slot="tree-view-item"
+      className={itemClass}
+    >
+      {row}
+      {/* O painel anima a altura (abre na base, fecha na rápida) e só desmonta
+          os filhos depois da saída: o nó fechado segue sem filhos no DOM. */}
+      <CollapsibleContent
+        id={groupId}
+        render={<ul role="group" />}
+        data-slot="tree-view-group"
+        className={cn(
+          "relative m-0 flex list-none flex-col p-0",
+          // A linha-guia desce do centro da seta do pai até o último filho.
+          guides &&
+            "before:pointer-events-none before:absolute before:inset-y-0 before:start-(--tree-guide) before:w-px before:bg-border",
+          classNames?.group,
+        )}
+        style={
+          guides
+            ? ({
+                "--tree-guide": `calc(${node.level - 1} * var(--tree-indent) + 0.25rem + var(--tree-toggle) / 2)`,
+              } as Record<string, string>)
+            : undefined
+        }
+      >
+        {node.children.map((child, childPosition) => (
+          <TreeRow
+            key={child.id}
+            node={child}
+            position={childPosition}
+            setSize={node.children.length}
+            openSet={openSet}
+            guides={guides}
+            context={context}
+          />
+        ))}
+      </CollapsibleContent>
+    </Collapsible>
   );
 }

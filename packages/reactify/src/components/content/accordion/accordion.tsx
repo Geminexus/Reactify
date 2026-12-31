@@ -383,7 +383,8 @@ export function AccordionItem({
       name="expand"
       data-slot="accordion-chevron"
       className={cn(
-        "text-muted-foreground transition-transform duration-(--duration-base) ease-(--ease-enter) group-data-panel-open/accordion-trigger:rotate-180 motion-reduce:transition-none [&_svg]:size-4",
+        // A seta acompanha o painel: gira na base ao abrir e volta na rápida ao fechar.
+        "text-muted-foreground transition-transform duration-(--duration-fast) ease-(--ease-exit) group-data-panel-open/accordion-trigger:rotate-180 group-data-panel-open/accordion-trigger:duration-(--duration-base) group-data-panel-open/accordion-trigger:ease-(--ease-enter) motion-reduce:transition-none [&_svg]:size-4",
         classNames?.chevron,
       )}
     />
