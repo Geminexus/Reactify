@@ -28,6 +28,18 @@ editar qualquer arquivo:
    Chromium morre com ele, e a bancada não acumula navegador de rodada em
    rodada. Não precisa da bancada de pé.
    Antes de terminar, a suíte inteira: `make test:stories`.
+   Em outro motor, sob pedido (o gate segue só no Chromium):
+   ```sh
+   make storybook:browser BROWSER=firefox ARGS="stories/data"   # ou BROWSER=webkit
+   ```
+   `ARGS` são arquivos ou pastas de story, relativos a `apps/storybook`; sem
+   `ARGS`, todas. Rode ao mexer em arrasto, foco, rolagem, medida de elemento
+   ou CSS recente, que é onde os motores divergem. O projeto
+   `browsers-<motor>` só existe com `STORIES_BROWSER` no ambiente (o alvo o
+   põe), então o `test run` e o `make test:stories` não mudam. Roda um
+   arquivo por vez (a rodada inteira leva de 4 a 6 min); na primeira vez
+   depois de dependência nova, o cache do Vite ainda frio pode reprovar com
+   `error loading dynamically imported module`: rode de novo.
 4. Depois de uma mudança visível, avise a pessoa da skill `/ui-review`: "Use a
    skill /ui-review para ver no Storybook os componentes que mudaram".
 

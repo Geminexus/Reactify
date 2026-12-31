@@ -581,8 +581,13 @@ export const LayoutPorConteiner = meta.story({
     await waitFor(() => expect(wide).toHaveAttribute("data-layout", "horizontal"));
     await expect(narrow).toHaveAttribute("data-layout", "vertical");
     // No largo, a mídia fica ao lado do título; no estreito, acima dele.
-    const wideBox = horizontalRegions(wide);
-    await expect(wideBox.title.left).toBeGreaterThanOrEqual(wideBox.media.right);
+    // O atributo chega antes de o motor refazer o layout do contêiner: no
+    // Firefox, a primeira medida ainda pega o título 24px à esquerda. A
+    // espera acompanha o layout, sem tempo fixo.
+    await waitFor(() => {
+      const box = horizontalRegions(wide);
+      return expect(box.title.left).toBeGreaterThanOrEqual(box.media.right);
+    });
     const narrowBox = horizontalRegions(narrow);
     await expect(narrowBox.title.top).toBeGreaterThanOrEqual(narrowBox.media.bottom);
     await expect(Math.round(narrowBox.media.width)).toBeGreaterThan(

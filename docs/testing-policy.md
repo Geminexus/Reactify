@@ -42,6 +42,13 @@ A revisão barra:
 
 `make gate:full` roda tudo, sem seleção, antes do push.
 
+Fora do gate, sob pedido: `make storybook:browser BROWSER=firefox` (ou
+`webkit`) roda as mesmas stories em outro motor. O gate fica só no Chromium
+para não triplicar a rodada; a passada nos outros motores cabe antes de uma
+versão e ao mexer em arrasto, foco, rolagem ou medida de elemento. Story que
+não roda num motor por limite do ambiente de teste é pulada por story, com o
+motivo escrito ao lado, nunca com timeout maior.
+
 A story não substitui o teste unitário de um componente com lógica. O e2e do
 playground não cresce além de provar que o consumo pelo `dist` funciona e que o
 estilo chega; comportamento de componente se prova nas camadas de baixo. O e2e

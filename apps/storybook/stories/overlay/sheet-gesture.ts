@@ -62,19 +62,32 @@ function pointer(target: Element, type: string, y: number, pointerType: string) 
   );
 }
 
+// O ponto e o evento de toque. O WebKit e o Firefox de mesa não deixam montar
+// `Touch` (construtor ilegal ou ausente): lá vai um evento comum com as
+// listas de toque postas à mão, que é o que a peça lê (`touches[0].clientY`).
+function touchPoint(target: Element, y: number): Touch {
+  const init = { identifier: 11, target, clientX: 195, clientY: y };
+  try {
+    return new Touch(init);
+  } catch {
+    return { ...init, pageX: 195, pageY: y, screenX: 195, screenY: y } as unknown as Touch;
+  }
+}
+
 function touch(target: Element, type: string, y: number) {
-  const point = new Touch({ identifier: 11, target, clientX: 195, clientY: y });
+  const point = touchPoint(target, y);
   const active = type === "touchend" ? [] : [point];
-  target.dispatchEvent(
-    new TouchEvent(type, {
-      bubbles: true,
-      cancelable: true,
-      composed: true,
-      touches: active,
-      targetTouches: active,
-      changedTouches: [point],
-    }),
-  );
+  const lists = { touches: active, targetTouches: active, changedTouches: [point] };
+  let event: Event;
+  try {
+    event = new TouchEvent(type, { bubbles: true, cancelable: true, composed: true, ...lists });
+  } catch {
+    event = new Event(type, { bubbles: true, cancelable: true, composed: true });
+    for (const [name, value] of Object.entries(lists)) {
+      Object.defineProperty(event, name, { value });
+    }
+  }
+  target.dispatchEvent(event);
 }
 
 interface DragOptions {

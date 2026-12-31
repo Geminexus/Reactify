@@ -57,7 +57,7 @@ SB_STATE := -e XDG_STATE_HOME=/repo/.cache/storybook-state
         test\:unit test\:changed test\:stories test\:exports test\:pack test\:types-consumer \
         test\:playground test\:docs test\:scripts \
         gate\:full gate\:forbidden gate\:changeset \
-        storybook\:up storybook\:build storybook\:tools storybook\:skills playground\:up \
+        storybook\:up storybook\:build storybook\:tools storybook\:browser storybook\:skills playground\:up \
         docs\:up docs\:build docs\:publish docs\:publish-build docs\:shots browser\:up browser\:cli browser\:down \
         release\:changeset release\:status release\:version release\:publish \
         primitives\:sync primitives\:check \
@@ -338,6 +338,19 @@ SB_TEST := $(filter test,$(firstword $(ARGS)))
 storybook\:tools: tools-image ## Ferramentas de agente do Storybook (ARGS="docs list"; "test run …" roda sem a bancada)
 	$(if $(SB_TEST),$(HRUN),$(RUN)) --network host $(SB_STATE) $(TOOLS_IMAGE) \
 	  pnpm --filter $(STORYBOOK) exec storybook tools $(if $(SB_TEST),--no-attach) $(ARGS)
+
+# As stories em outro motor, sob pedido: fora do gate, que segue só no Chromium.
+# A imagem de ferramentas (a do Playwright) já traz o Firefox e o WebKit.
+# `ARGS` são arquivos ou pastas de story, relativos a `apps/storybook`
+# (`stories/data`); sem `ARGS`, todas. O `timeout` (15 min) evita pendurar.
+# Um arquivo por vez (`--no-file-parallelism`): no Firefox, arquivos em
+# paralelo disputam o foco da janela, e o Tab de uma story não tira o foco da
+# peça (a `Drawer` em rail ficava aberta). Em série a rodada inteira leva de 4
+# a 6 min e ~3 GB no Firefox, ~6,5 GB no WebKit (medido em 2026-12-30).
+BROWSER ?= firefox
+storybook\:browser: tools-image ## Stories como testes em outro motor (BROWSER=firefox|webkit; ARGS="stories/data")
+	$(HRUN) --memory=$(STORIES_MEMORY) --memory-swap=$(STORIES_MEMORY) $(SB_STATE) -e STORIES_BROWSER=$(BROWSER) $(TOOLS_IMAGE) \
+	  timeout 900 pnpm --filter $(STORYBOOK) exec vitest run --project browsers-$(BROWSER) --no-file-parallelism $(ARGS)
 
 storybook\:skills: tools-image ## Imprime o texto de uma skill do Storybook (ARGS="component-docs")
 	$(PNPM) --filter $(STORYBOOK) exec storybook skills $(ARGS)
