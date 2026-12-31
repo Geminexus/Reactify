@@ -126,6 +126,29 @@ const meta = preview.meta({
       description: "Pontos, contador ou nada. Acima de 8 páginas, os pontos viram contador.",
       table: { defaultValue: { summary: "dots" } },
     },
+    orientation: {
+      control: "inline-radio",
+      options: ["horizontal", "vertical"],
+      description:
+        "O sentido em que os slides andam; na vertical, a altura vem de `--carousel-height`.",
+      table: { defaultValue: { summary: "horizontal" } },
+    },
+    transition: {
+      control: "inline-radio",
+      options: ["slide", "fade"],
+      description: "Como um slide dá lugar ao outro: deslizando ou por opacidade.",
+      table: { defaultValue: { summary: "slide" } },
+    },
+    thumbnails: {
+      control: false,
+      description: "A faixa de miniaturas, uma por slide; texto é o endereço da imagem.",
+    },
+    thumbnailsPosition: {
+      control: "inline-radio",
+      options: ["bottom", "start", "end"],
+      description: "Onde fica a faixa de miniaturas. Aceita valor por breakpoint.",
+      table: { defaultValue: { summary: "bottom" } },
+    },
     classNames: { control: false, description: "Classes por parte (`carouselParts`)." },
     slotProps: { control: false, description: "Props das setas e do botão de pausar." },
     slots: { control: false, description: "Troca o desenho das setas e dos indicadores." },
@@ -423,5 +446,155 @@ export const Customizado = meta.story({
       indicator: ({ active }) => (active ? "[&>span]:bg-foreground" : undefined),
     },
     slotProps: { arrow: { variant: "flat", color: "primary" } },
+  },
+});
+
+export const Miniaturas = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`thumbnails` põe uma miniatura por slide embaixo: clicar leva ao slide, a do slide à vista fica marcada e as setas do teclado andam entre elas (uma parada de Tab). No lugar dos pontos.",
+      },
+    },
+  },
+  args: {
+    loop: true,
+    thumbnails: backpackPhotos.map((photo) => photo.src),
+  },
+  // O crítico: a miniatura troca o slide, e o teclado anda entre elas.
+  play: async ({ canvas, canvasElement }) => {
+    const strip = canvas.getByRole("group", { name: "Escolher slide" });
+    const thumbnails = Array.from(
+      strip.querySelectorAll<HTMLElement>('[data-slot="carousel-thumbnail"]'),
+    );
+    await expect(thumbnails).toHaveLength(backpackPhotos.length);
+    await expect(canvasElement.querySelector('[data-slot="carousel-indicators"]')).toBeNull();
+
+    await userEvent.click(thumbnails[2]);
+    await waitFor(() => expect(activeSlide(canvasElement)).toBe(2));
+    await expect(thumbnails[2]).toHaveAttribute("aria-current", "true");
+    await expect(thumbnails[2]).toHaveAttribute("tabindex", "0");
+    await expect(thumbnails[0]).toHaveAttribute("tabindex", "-1");
+
+    thumbnails[2].focus();
+    await userEvent.keyboard("{ArrowRight}");
+    await waitFor(() => expect(activeSlide(canvasElement)).toBe(3));
+    await expect(thumbnails[3]).toHaveFocus();
+    await userEvent.keyboard("{Home}");
+    await waitFor(() => expect(activeSlide(canvasElement)).toBe(0));
+  },
+});
+
+export const MiniaturasAoLado = meta.story({
+  name: "Miniaturas ao lado",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`thumbnailsPosition="end"` põe a faixa ao lado, na altura dos slides; com muitas fotos, ela rola sozinha para mostrar a do slide à vista. Por breakpoint, `{ base: "bottom", md: "end" }` a deixa embaixo no contêiner estreito.',
+      },
+    },
+  },
+  args: {
+    label: "Galeria da coleção",
+    thumbnailsPosition: "end",
+    children: Array.from({ length: 9 }, (_, position) => {
+      const photo = backpackPhotos[position % backpackPhotos.length];
+      return <Image key={position} src={photo.src} alt={photo.alt} aspect="video" rounded="xl" />;
+    }),
+    thumbnails: Array.from(
+      { length: 9 },
+      (_, position) => backpackPhotos[position % backpackPhotos.length].src,
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const root = canvasElement.querySelector('[data-slot="carousel"]');
+    await expect(root).toHaveAttribute("data-thumbnails", "end");
+    // As setas da faixa em pé são a de cima e a de baixo.
+    const thumbnails = Array.from(
+      canvasElement.querySelectorAll<HTMLElement>('[data-slot="carousel-thumbnail"]'),
+    );
+    thumbnails[0].focus();
+    await userEvent.keyboard("{ArrowDown}");
+    await waitFor(() => expect(activeSlide(canvasElement)).toBe(1));
+  },
+});
+
+export const Vertical = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`orientation="vertical"`: os slides andam de cima para baixo, com os pontos em coluna ao lado. As setas ficam no topo e no pé dos slides ou, com `arrows="below"`, na coluna dos pontos. A altura vem de `--carousel-height`.',
+      },
+    },
+  },
+  args: {
+    label: "Novidades da semana",
+    orientation: "vertical",
+    // O conteúdo é texto: as setas vão para a coluna ao lado, sem cobrir o cartão.
+    arrows: "below",
+    className: "[--carousel-height:calc(var(--spacing)*72)]",
+    children: testimonials.map((testimonial) => (
+      <Testimonial key={testimonial.name} {...testimonial} />
+    )),
+  },
+  // O crítico: a seta de baixo avança e a tecla de baixo anda entre os pontos.
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvasElement.querySelector('[data-slot="carousel"]')).toHaveAttribute(
+      "data-orientation",
+      "vertical",
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Próximo slide" }));
+    await waitFor(() => expect(activeSlide(canvasElement)).toBe(1));
+    const dots = Array.from(
+      canvasElement.querySelectorAll<HTMLElement>('[data-slot="carousel-indicator"]'),
+    );
+    dots[1].focus();
+    await userEvent.keyboard("{ArrowDown}");
+    await waitFor(() => expect(activeSlide(canvasElement)).toBe(2));
+    await expect(dots[2]).toHaveFocus();
+  },
+});
+
+export const Opacidade = meta.story({
+  name: "Troca por opacidade",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`transition="fade"`: os slides ficam no mesmo lugar e trocam por opacidade. O slide fora de vista fica inerte. Com a troca automática, o contador ganha o fio do progresso.',
+      },
+    },
+  },
+  args: {
+    label: "Destaques da loja",
+    transition: "fade",
+    loop: true,
+    autoplay: 8000,
+    indicators: "counter",
+    children: highlights.map((highlight) => (
+      <article
+        key={highlight.id}
+        className="flex flex-col overflow-hidden rounded-xl border border-border bg-card"
+      >
+        <img src={highlight.src} alt="" className="aspect-video w-full object-cover" />
+        <div className="flex flex-col gap-1 p-4">
+          <h3 className="text-title">{highlight.title}</h3>
+          <p className="text-body text-muted-foreground">{highlight.text}</p>
+        </div>
+      </article>
+    )),
+  },
+  // O crítico: a seta troca o slide e só o da vez segue alcançável.
+  play: async ({ canvas, canvasElement }) => {
+    const slides = Array.from(canvasElement.querySelectorAll('[data-slot="carousel-slide"]'));
+    await expect(slides[0]).not.toHaveAttribute("inert");
+    await expect(slides[1]).toHaveAttribute("inert");
+    await userEvent.click(canvas.getByRole("button", { name: "Próximo slide" }));
+    await waitFor(() => expect(activeSlide(canvasElement)).toBe(1));
+    await expect(slides[0]).toHaveAttribute("inert");
+    await expect(slides[1]).not.toHaveAttribute("inert");
   },
 });

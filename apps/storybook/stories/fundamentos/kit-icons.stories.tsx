@@ -84,6 +84,9 @@ const roles = {
   send: "Envia a mensagem (Chat).",
   stop: "Para a resposta em curso (Chat).",
   attach: "Anexa um arquivo à mensagem (Chat).",
+  zoomIn: "Aproxima a imagem (Lightbox).",
+  zoomOut: "Afasta a imagem (Lightbox).",
+  zoomReset: "Volta a imagem ao ajuste à tela (Lightbox).",
 } satisfies Record<KitIconName, string>;
 
 function IconTable() {

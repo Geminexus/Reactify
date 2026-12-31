@@ -473,6 +473,70 @@ export const ClientesComLimite = meta.story({
   },
 });
 
+export const SliderEscalaEVertical = meta.story({
+  name: "Slider com escala logarítmica e régua em pé",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`scale: "log"` dá precisão no começo de uma faixa larga; `orientation: "vertical"` põe a régua em pé, com as marcas ao lado.',
+      },
+    },
+  },
+  render: () => (
+    <FormBuilder
+      schema={z.object({ price: z.number(), volume: z.number() })}
+      sections={[
+        {
+          fields: [
+            {
+              type: "slider",
+              name: "price",
+              label: "Preço máximo",
+              min: 10,
+              max: 10000,
+              step: 10,
+              scale: "log",
+              showValue: "always",
+              formatValue: (value) => `R$ ${value}`,
+              marks: [
+                { value: 10, label: "R$ 10" },
+                { value: 100, label: "R$ 100" },
+                { value: 1000, label: "R$ 1 mil" },
+                { value: 10000, label: "R$ 10 mil" },
+              ],
+            },
+            {
+              type: "slider",
+              name: "volume",
+              label: "Volume do alerta",
+              orientation: "vertical",
+              formatValue: (value) => `${value}%`,
+              marks: [
+                { value: 0, label: "Mudo" },
+                { value: 50, label: "Médio" },
+                { value: 100, label: "Máximo" },
+              ],
+            },
+          ],
+        },
+      ]}
+      defaultValues={{ price: 100, volume: 60 }}
+      onSubmit={fn(async () => {})}
+      submitLabel="Salvar"
+    />
+  ),
+  // O crítico: o leitor de tela ouve o valor da escala, e a régua em pé diz a orientação.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // O polegar só entra na árvore de acessibilidade depois de a régua medir o layout.
+    const price = await canvas.findByRole("slider", { name: "Preço máximo" });
+    await expect(price).toHaveAttribute("aria-valuetext", "R$ 100");
+    const volume = await canvas.findByRole("slider", { name: "Volume do alerta" });
+    await expect(volume).toHaveAttribute("aria-orientation", "vertical");
+  },
+});
+
 export const DescontoEmPorcentagem = meta.story({
   name: "Slider com valor em porcentagem",
   render: () => (
