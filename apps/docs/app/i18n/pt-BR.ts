@@ -502,6 +502,7 @@ export const ptBR: SiteMessages = {
         columns: "Menu de colunas da tabela.",
         clearFilters: "Limpar os filtros.",
         filter: "Abrir o painel de filtros.",
+        external: "Seta do link que abre em nova aba (Link).",
         trendUp: "Variação para cima (Metric).",
         trendDown: "Variação para baixo (Metric).",
         trendFlat: "Sem variação (Metric).",
