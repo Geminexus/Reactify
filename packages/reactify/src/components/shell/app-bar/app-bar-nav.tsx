@@ -1,9 +1,10 @@
-import type { ComponentProps, ReactNode } from "react";
+import { useRef, type ComponentProps, type ReactNode } from "react";
 
 import { useAppShellBase } from "../app-shell/app-shell-context";
 import { ScrollRow } from "../scroll-row/scroll-row";
 import { NavItemLabel } from "../nav/nav-badge";
 import { NavFlyout } from "../nav/nav-flyout";
+import { NavPanelEntry, type NavPanelClassNames } from "../nav/nav-panel";
 import { ActionButton, ItemCount, ItemTip, stateMarks, testId } from "../nav/nav-menu-items";
 import { renderNavLink, withItemProps } from "../nav/render-nav-link";
 import {
@@ -13,6 +14,7 @@ import {
   isNavGroup,
   type NavAction,
   type NavConfig,
+  type NavGroup,
   type NavItem,
   type NavItemPropsFn,
   type NavItemIcons,
@@ -24,6 +26,11 @@ import { KitIcon } from "../../../lib/kit-icon";
 import { useKit } from "../../../lib/kit-provider";
 import { hideClass, type HideValue } from "../../../lib/responsive-classes";
 import { cn } from "../../../lib/utils";
+import {
+  NavigationMenu,
+  NavigationMenuList,
+  NavigationMenuPositioner,
+} from "../../../primitives/navigation-menu";
 
 /*
  * A navegação em linha da `AppBar`: as seções da `NavConfig` numa fila só,
@@ -58,6 +65,15 @@ interface EntryProps {
   itemClassName: string | undefined;
   /** O `classNames.navMenu` da barra (o menu do grupo). */
   menuClassName: string | undefined;
+  /** As partes `navPanel`, `navPanelItem` e `navPanelFeatured` da barra. */
+  panelClassNames: NavPanelClassNames;
+  /** Fecha o painel aberto (a ação de dentro dele). */
+  closePanel: () => void;
+}
+
+/** O grupo abre em painel (`layout: "panel"`)? */
+function isPanelGroup(item: NavItem): boolean {
+  return isNavGroup(item) && item.layout === "panel";
 }
 
 export function AppBarNav({
@@ -66,9 +82,10 @@ export function AppBarNav({
   itemProps,
   itemClassName,
   menuClassName,
+  panelClassNames,
   navClassName,
   navProps,
-}: EntryProps & {
+}: Omit<EntryProps, "closePanel"> & {
   nav: NavConfig;
   /** O `classNames.nav` da barra. */
   navClassName: string | undefined;
@@ -80,36 +97,73 @@ export function AppBarNav({
   const shell = useAppShellBase();
   const mobileBreakpoint = shell?.mobileBreakpoint ?? display.mobileBreakpoint;
   const { hide = "mobile", className, ...rest } = navProps ?? {};
-  const entry = { activeId, itemProps, itemClassName, menuClassName };
+  const actionsRef = useRef<{ unmount: () => void; close: () => void }>(null);
+  const closePanel = () => actionsRef.current?.close();
+  const entry = { activeId, itemProps, itemClassName, menuClassName, panelClassNames, closePanel };
   const items = nav.flatMap((section) => section.items);
+  const navAttributes = {
+    "aria-label": messages.mainNavigation,
+    ...rest,
+    "data-slot": "app-bar-nav",
+    className: cn(
+      "min-w-0",
+      hideClass(hide, {
+        mobileBreakpoint,
+        label: "AppBar.slotProps.nav.hide",
+      }),
+      navClassName,
+      className,
+    ),
+  };
+  const row = (
+    // Um Tab por item (navegação de site, não `toolbar`); sem setas na fila: o
+    // gesto, a roda e o foco a rolam, e o esmaecimento marca a ponta.
+    <ScrollRow arrows="never" gap="xs" step="item">
+      {items.map((item) => (
+        <AppBarNavEntry key={item.id} item={item} {...entry} />
+      ))}
+    </ScrollRow>
+  );
+  // Sem grupo em painel, a fila é a de sempre: o `NavigationMenu` só entra
+  // quando há painel a abrir.
+  if (!items.some(isPanelGroup)) return <nav {...navAttributes}>{row}</nav>;
   return (
-    <nav
-      aria-label={messages.mainNavigation}
-      {...rest}
-      data-slot="app-bar-nav"
-      className={cn(
-        "min-w-0",
-        hideClass(hide, {
-          mobileBreakpoint,
-          label: "AppBar.slotProps.nav.hide",
-        }),
-        navClassName,
-        className,
-      )}
-    >
-      {/* Um Tab por item (navegação de site, não `toolbar`); sem setas: o
-          gesto, a roda e o foco rolam a fila, e o esmaecimento marca a ponta. */}
-      <ScrollRow arrows="never" gap="xs" step="item">
-        {items.map((item) => (
-          <AppBarNavEntry key={item.id} item={item} {...entry} />
-        ))}
-      </ScrollRow>
-    </nav>
+    <NavigationMenu {...navAttributes} actionsRef={actionsRef}>
+      {/* A lista do menu fica em volta da fila (que desenha o próprio `ul`):
+          é ela que fecha o painel no clique fora e na saída do ponteiro. */}
+      <NavigationMenuList render={<div />} className="block min-w-0">
+        {row}
+      </NavigationMenuList>
+      <NavigationMenuPositioner />
+    </NavigationMenu>
   );
 }
 
 function AppBarNavEntry({ item, ...entry }: EntryProps & { item: NavItem }) {
   if (isNavAction(item)) return <ActionEntry action={item} {...entry} />;
+  if (isNavGroup(item) && item.layout === "panel") {
+    return (
+      <NavPanelEntry
+        group={item}
+        activeId={entry.activeId}
+        itemProps={entry.itemProps}
+        slot="app-bar-nav-item"
+        classNames={entry.panelClassNames}
+        onClose={entry.closePanel}
+        triggerClassName={(state) =>
+          cn(
+            "group/app-bar-item",
+            itemClass,
+            "data-popup-open:bg-muted data-popup-open:text-foreground",
+            state.active && activeClass,
+            state.disabled && disabledClass,
+            entry.itemClassName,
+          )
+        }
+        body={<GroupBody group={item} activeId={entry.activeId} />}
+      />
+    );
+  }
   if (isNavGroup(item)) {
     return (
       <NavFlyout
@@ -132,19 +186,25 @@ function AppBarNavEntry({ item, ...entry }: EntryProps & { item: NavItem }) {
             entry.itemClassName,
           )
         }
-        body={
-          <>
-            <ItemBody item={item} active={groupContains(item, entry.activeId)} />
-            <KitIcon
-              name="expand"
-              className="transition-transform duration-(--duration-fast) group-data-popup-open/app-bar-item:rotate-180 motion-reduce:transition-none"
-            />
-          </>
-        }
+        body={<GroupBody group={item} activeId={entry.activeId} />}
       />
     );
   }
   return <LinkEntry link={item} {...entry} />;
+}
+
+// O corpo do botão do grupo (menu ou painel): o item e a seta, que gira com
+// ele aberto.
+function GroupBody({ group, activeId }: { group: NavGroup; activeId: string | undefined }) {
+  return (
+    <>
+      <ItemBody item={group} active={groupContains(group, activeId)} />
+      <KitIcon
+        name="expand"
+        className="transition-transform duration-(--duration-fast) group-data-popup-open/app-bar-item:rotate-180 motion-reduce:transition-none"
+      />
+    </>
+  );
 }
 
 // Ícone opcional (o `activeIcon` no ativo, pelo `navItemIcon`), rótulo (com a

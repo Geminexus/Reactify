@@ -401,6 +401,8 @@ export const enUSMessages: KitMessages = {
   footerNavigation: "Footer",
   opensInNewTab: "opens in a new tab",
   openMenu: "Open menu",
+  menubar: "Menu bar",
+  menubarMenu: "Menu",
   toggleSidebar: "Toggle sidebar",
   sidebarTitle: "Sidebar",
   sidebarDescription: "Shows the sidebar on mobile.",

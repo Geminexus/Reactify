@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 
 import {
   DropdownMenuItem,
@@ -27,7 +27,7 @@ import { useActionRun } from "./action-pending";
 export type ActionMenuItemsPart = "item" | "icon" | "reason" | "separator";
 
 /** O prefixo do `data-slot` dos itens: o da raiz do menu que os desenha. */
-export type ActionMenuItemsSlot = "action-menu" | "context-menu" | "user-menu";
+export type ActionMenuItemsSlot = "action-menu" | "context-menu" | "user-menu" | "menubar";
 
 // Os atributos de estado do item são do kit: o `itemProps` não os troca.
 const actionOwnedKeys = ["aria-busy"] as const;
@@ -69,12 +69,17 @@ export function ActionMenuItems({
   );
 }
 
-function ActionMenuItem({
+/**
+ * Um item de ação. O `end` é o que fica no fim da linha (o atalho, na
+ * `Menubar`). Interno: os menus de ações e a `Menubar` desenham o item por aqui.
+ */
+export function ActionMenuItem({
   action,
   classNames,
   itemProps,
   slot,
-}: ItemsProps & { action: ActionConfig }) {
+  end,
+}: ItemsProps & { action: ActionConfig; end?: ReactNode }) {
   const labelId = useId();
   const reasonId = useId();
   const { linkRenderer: renderLink, icons } = useKit();
@@ -104,6 +109,11 @@ function ActionMenuItem({
           </span>
         )}
       </span>
+      {end !== undefined && end !== null && (
+        <span data-slot={`${slot}-item-end`} className="ms-auto flex shrink-0 items-center ps-6">
+          {end}
+        </span>
+      )}
     </>
   );
   // O motivo precisa ser legível: no lugar da opacidade do primitivo, só o

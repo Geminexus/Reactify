@@ -19,6 +19,7 @@ export * from "./components/actions/button-group/button-group";
 export * from "./components/actions/button-toggle/button-toggle";
 export * from "./components/actions/split-button/split-button";
 export * from "./components/feedback/spinner/spinner";
+export * from "./components/feedback/loading-overlay/loading-overlay";
 export * from "./components/actions/copy-button/copy-button";
 export * from "./components/actions/theme-toggle/theme-toggle";
 
@@ -251,6 +252,7 @@ export * from "./components/navigation/breadcrumbs/breadcrumbs";
 export * from "./components/navigation/command-palette/command-palette";
 export * from "./components/navigation/pagination/pagination";
 export * from "./components/navigation/stepper/stepper";
+export * from "./components/navigation/menubar/menubar";
 export * from "./components/navigation/tabs/tabs";
 
 // Sobreposição

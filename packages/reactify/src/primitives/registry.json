@@ -1,5 +1,5 @@
 {
-  "shadcn": { "cli": "4.23.1", "style": "base-vega", "syncedAt": "2026-12-11" },
+  "shadcn": { "cli": "4.23.1", "style": "base-vega", "syncedAt": "2026-12-31" },
   "primitives": {
     "alert-dialog": { "status": "legacy" },
     "attachment": { "status": "legacy" },
@@ -86,11 +86,27 @@
       "status": "converted",
       "hash": "sha256-4fa32f5f68434f831d1abebf225866d4da1d3b51e1df0dcaa2e8dff1f10f0eda"
     },
+    "menubar": {
+      "status": "converted",
+      "hash": "sha256-cb56ff721564a87e4b35a69dbe077ba29f6dd8fad69fe1093851eefb144a4efe",
+      "remounted": ["Menubar", "MenubarTrigger", "MenubarContent"]
+    },
     "message": {
       "status": "converted",
       "hash": "sha256-f19be4cc946cde691f904b67916cb557a4606cb186cdd3947489b8761fa04ea0"
     },
     "message-scroller": { "status": "legacy" },
+    "navigation-menu": {
+      "status": "converted",
+      "hash": "sha256-9d5c4bcf25a1b6d5d784fb3fb2a14a0d29f2c2d65d98928b31d8616e8fe92401",
+      "remounted": [
+        "NavigationMenu",
+        "NavigationMenuTrigger",
+        "NavigationMenuContent",
+        "NavigationMenuPositioner",
+        "NavigationMenuLink"
+      ]
+    },
     "pagination": { "status": "legacy" },
     "popover": {
       "status": "converted",

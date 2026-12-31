@@ -12,6 +12,7 @@ import type { ButtonGroupProps } from "../components/actions/button-group/button
 import type { ButtonToggleProps } from "../components/actions/button-toggle/button-toggle";
 import type { SplitButtonProps } from "../components/actions/split-button/split-button";
 import type { SpinnerProps } from "../components/feedback/spinner/spinner";
+import type { LoadingOverlayProps } from "../components/feedback/loading-overlay/loading-overlay";
 import type { AvatarProps } from "../components/content/avatar/avatar";
 import type { AvatarGroupProps } from "../components/content/avatar/avatar-group";
 import type { CardProps } from "../components/content/card/card";
@@ -116,6 +117,7 @@ import type { BreadcrumbsProps } from "../components/navigation/breadcrumbs/brea
 import type { CommandPaletteProps } from "../components/navigation/command-palette/command-palette";
 import type { PaginationProps } from "../components/navigation/pagination/pagination";
 import type { StepperProps } from "../components/navigation/stepper/stepper";
+import type { MenubarProps } from "../components/navigation/menubar/menubar";
 import type { TabsProps } from "../components/navigation/tabs/tabs";
 import type { ConfirmationProps } from "../components/overlay/dialog/confirmation";
 import type { DialogProps } from "../components/overlay/dialog/dialog";
@@ -274,6 +276,10 @@ export interface KitComponentDefaults {
     "variant" | "color" | "size" | "rounded" | "className" | "classNames" | "slotProps"
   >;
   Spinner: PickDefaults<SpinnerProps, "size" | "color" | "className" | "classNames">;
+  LoadingOverlay: PickDefaults<
+    LoadingOverlayProps,
+    "delay" | "backdrop" | "className" | "classNames" | "slotProps"
+  >;
   /** A `global.variant` alcança o ButtonToggle só com `outlined`, `tonal`, `solo` e `text`. */
   ButtonToggle: PickDefaults<
     ButtonToggleProps,
@@ -604,6 +610,7 @@ export interface KitComponentDefaults {
     TableFiltersProps<FieldValues>,
     "collapse" | "fieldColumns" | "className" | "classNames" | "slots"
   >;
+  Menubar: PickDefaults<MenubarProps, "collapsed" | "className" | "classNames">;
   Tabs: PickDefaults<
     TabsProps,
     | "variant"

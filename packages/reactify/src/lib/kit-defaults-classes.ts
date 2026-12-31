@@ -25,6 +25,7 @@ export const classStateComponents = new Set<KitComponentName>([
   "Drawer",
   "Image",
   "ListItem",
+  "LoadingOverlay",
   "NavList",
   "ScrollRow",
   "Tabs",

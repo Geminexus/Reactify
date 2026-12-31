@@ -128,6 +128,7 @@ const valueKeys: ValueKeys = {
   },
   SplitButton: { variant: false, color: false, size: false, rounded: false },
   Spinner: { size: false, color: false },
+  LoadingOverlay: { delay: false, backdrop: false },
   ButtonToggle: {
     variant: ["outlined", "tonal", "solo", "text"],
     color: false,
@@ -274,6 +275,7 @@ const valueKeys: ValueKeys = {
   TimeField: {},
   DateTimeField: {},
   TableFilters: { collapse: false, fieldColumns: false },
+  Menubar: { collapsed: false },
   Tabs: { variant: false, color: false, keepMounted: false, direction: false, align: false },
   Timing: { debounce: false, success: false },
   Toast: { headingLevel: false, actionPlacement: false },

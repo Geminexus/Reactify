@@ -451,6 +451,8 @@ export const defaultMessages: KitMessages = {
   footerNavigation: "Rodapé",
   opensInNewTab: "abre em nova aba",
   openMenu: "Abrir menu",
+  menubar: "Barra de menus",
+  menubarMenu: "Menu",
   toggleSidebar: "Alternar menu lateral",
   sidebarTitle: "Menu lateral",
   sidebarDescription: "Mostra o menu lateral no celular.",

@@ -525,6 +525,10 @@ export interface KitMessages {
   /** Aviso ao leitor de tela no link que sai do site, depois do texto e de uma vírgula. */
   opensInNewTab: string;
   openMenu: string;
+  /** O nome da `Menubar` para o leitor de tela, quando o app não dá um `label`. */
+  menubar: string;
+  /** O rótulo do botão da `Menubar` recolhida. */
+  menubarMenu: string;
   /** Alça e botão que recolhem o `Sidebar` (primitivo). */
   toggleSidebar: string;
   /** Título (para leitor de tela) da gaveta do `Sidebar` (primitivo) no celular. */
