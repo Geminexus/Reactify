@@ -115,6 +115,7 @@ export function AutocompleteFieldRenderer({
   const box = useRef<HTMLDivElement>(null);
   const options = useAutocompleteOptions({ config, value });
   const { multiple, values, selected, text, textOfOption } = options;
+  const actions = useRef<ComboboxPrimitive.Root.Actions | null>(null);
   const field = useAutocompleteHandlers({
     config,
     options,
@@ -122,6 +123,7 @@ export function AutocompleteFieldRenderer({
     readonly,
     disabled,
     inputRef,
+    actions,
   });
   const chip = compactChip(own?.chip, slotProps?.chip);
 
@@ -184,7 +186,7 @@ export function AutocompleteFieldRenderer({
         <Combobox<FieldOption, boolean>
           multiple={multiple}
           defaultOpen={field.startOpen}
-          actionsRef={field.actions}
+          actionsRef={actions}
           items={options.items}
           filter={field.filter}
           value={multiple ? selected : (selected[0] ?? null)}

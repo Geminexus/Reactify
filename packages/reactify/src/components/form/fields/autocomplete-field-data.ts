@@ -6,8 +6,8 @@ import {
   useState,
   type KeyboardEvent,
   type Ref,
+  type RefObject,
 } from "react";
-import type { Combobox as ComboboxPrimitive } from "@base-ui/react";
 import type { BaseUIEvent } from "@base-ui/react/types";
 
 import type { FieldOption, FieldOptionValue } from "../field-types";
@@ -362,6 +362,12 @@ interface HandlersInput {
   readonly: boolean | undefined;
   disabled: boolean | undefined;
   inputRef: unknown;
+  /**
+   * As ações do Combobox (fechar a lista). O `ref` nasce no renderizador: o
+   * tipo delas mora num módulo interno do Base UI, e devolvê-lo daqui
+   * impediria gerar a declaração deste arquivo.
+   */
+  actions: RefObject<{ close: () => void } | null>;
 }
 
 /**
@@ -375,6 +381,7 @@ export function useAutocompleteHandlers({
   readonly,
   disabled,
   inputRef,
+  actions,
 }: HandlersInput) {
   const { messages } = useKit();
   const { formatCount } = useFormat();
@@ -408,7 +415,6 @@ export function useAutocompleteHandlers({
     },
     [inputRef],
   );
-  const actions = useRef<ComboboxPrimitive.Root.Actions | null>(null);
   // Marcado enquanto o `clear` do painel apaga o texto: o Base UI zera a
   // escolha com o input vazio, e o `clear` apaga só o texto.
   const clearingText = useRef(false);
@@ -537,7 +543,6 @@ export function useAutocompleteHandlers({
   return {
     startOpen,
     popupOpen,
-    actions,
     localInput,
     setInput,
     onItemHighlighted,
