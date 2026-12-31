@@ -84,7 +84,7 @@ function ActionMenuItem({
   // Em andamento, o indicador do kit (girando; parado com movimento reduzido)
   // ocupa a casa do ícone.
   const icon = loading ? (
-    <KitIcon name="loading" className="animate-spin motion-reduce:animate-none" />
+    <KitIcon name="loading" className="motion-spin" />
   ) : (
     actionIcon(action, icons)
   );

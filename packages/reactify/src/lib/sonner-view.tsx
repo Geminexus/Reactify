@@ -24,12 +24,7 @@ export function SonnerView(props: ToasterProps) {
         info: <KitIcon name="info" className="[&_svg]:size-4" />,
         warning: <KitIcon name="warning" className="[&_svg]:size-4" />,
         error: <KitIcon name="danger" className="[&_svg]:size-4" />,
-        loading: (
-          <KitIcon
-            name="loading"
-            className="animate-spin motion-reduce:animate-none [&_svg]:size-4"
-          />
-        ),
+        loading: <KitIcon name="loading" className="motion-spin [&_svg]:size-4" />,
       }}
       style={
         {

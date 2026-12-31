@@ -1,7 +1,14 @@
-import { useLayoutEffect, type ComponentPropsWithRef, type ReactNode } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentPropsWithRef,
+  type ReactNode,
+} from "react";
 
 import { ActionButton, type IdlessAction } from "../../actions/action-bar/action-button";
 import { Button } from "../../actions/button/button";
+import { EASING, MOTION } from "../../../foundations/motion";
 import { surfaceProps, type KitColor } from "../../../foundations/vocabulary";
 import {
   hasContent,
@@ -45,6 +52,11 @@ export const bannerStates = [
   },
   { part: "root", attr: "data-sticky", when: "A faixa fica presa no topo ao rolar (`sticky`)." },
   { part: "root", attr: "data-urgent", when: "A faixa é anunciada na hora (`urgent`)." },
+  {
+    part: "root",
+    attr: "data-closing",
+    when: "A faixa foi fechada e ainda recolhe (a saída animada); some em seguida.",
+  },
 ] as const satisfies readonly StateAttribute<BannerPart>[];
 
 /** O que cada slot da Banner recebe (`slots`). */
@@ -190,6 +202,48 @@ function useBannerOpen({
   return { open, close };
 }
 
+/**
+ * A saída da faixa: fechada, ela recolhe a altura e some na duração rápida,
+ * com a curva de saída, e só então sai da árvore: o que vem abaixo sobe sem
+ * salto. Com movimento reduzido (duração zero), ou sem a API de animação, a
+ * troca é direta. Reabrir no meio cancela a saída.
+ */
+function useBannerExit(open: boolean) {
+  const [mounted, setMounted] = useState(open);
+  if (open && !mounted) setMounted(true);
+  const surfaceRef = useRef<HTMLDivElement>(null);
+  const closing = mounted && !open;
+  useLayoutEffect(() => {
+    if (!closing) return;
+    const node = surfaceRef.current;
+    const duration = node && typeof node.animate === "function" ? MOTION.fast : 0;
+    if (!node || duration === 0) {
+      setMounted(false);
+      return;
+    }
+    let current = true;
+    const animation = node.animate(
+      [
+        { height: `${node.offsetHeight}px`, opacity: 1 },
+        { height: "0px", opacity: 0 },
+      ],
+      { duration, easing: `cubic-bezier(${EASING.exit.join(", ")})`, fill: "forwards" },
+    );
+    animation.finished.then(
+      () => {
+        if (current) setMounted(false);
+      },
+      // Cancelada (a faixa reabriu): nada a fazer.
+      () => {},
+    );
+    return () => {
+      current = false;
+      animation.cancel();
+    };
+  }, [closing]);
+  return { mounted, closing, surfaceRef };
+}
+
 // O link de dentro herda a cor da faixa: o sublinhado é o que o distingue.
 const inlineLinks =
   "[&_a:not([data-slot])]:rounded-sm [&_a:not([data-slot])]:font-semibold [&_a:not([data-slot])]:underline [&_a:not([data-slot])]:underline-offset-4 [&_a:not([data-slot]):focus-visible]:focus-outline";
@@ -231,7 +285,8 @@ export function Banner(allProps: BannerProps) {
   } = useKitDefaults("Banner", allProps);
   const { messages, icons } = useKit();
   const { open, close } = useBannerOpen({ open: openProp, defaultOpen, onOpenChange, storageKey });
-  if (!open) return null;
+  const { mounted, closing, surfaceRef } = useBannerExit(open);
+  if (!mounted) return null;
 
   const urgent = urgentProp ?? color === "danger";
   const surface = surfaceProps(variant, color, { interactive: false });
@@ -248,6 +303,9 @@ export function Banner(allProps: BannerProps) {
       data-align={align}
       data-sticky={sticky || undefined}
       data-urgent={urgent || undefined}
+      data-closing={closing || undefined}
+      // Recolhendo, a faixa já não recebe foco nem clique.
+      inert={closing || undefined}
       style={style}
       className={cn(
         // O fundo da página por baixo da superfície: o `tonal` é translúcido, e
@@ -258,8 +316,11 @@ export function Banner(allProps: BannerProps) {
       )}
     >
       <div
+        ref={surfaceRef}
         style={surface.style}
         className={cn(
+          // Recolhendo, a altura que encolhe recorta o conteúdo.
+          closing && "overflow-hidden",
           // As bordas respeitam a área segura do aparelho.
           "pr-[env(safe-area-inset-right,0px)] pl-[env(safe-area-inset-left,0px)]",
           sticky && "pt-[env(safe-area-inset-top,0px)]",

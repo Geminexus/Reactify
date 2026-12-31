@@ -33,6 +33,7 @@ const MOTION = [
   "duration-base",
   "duration-slow",
   "duration-loop",
+  "duration-spin",
   "ease-enter",
   "ease-exit",
   "ease-shake",

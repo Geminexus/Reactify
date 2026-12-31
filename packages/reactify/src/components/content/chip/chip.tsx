@@ -239,6 +239,13 @@ export const chipStates = [
  */
 export const chipResponsiveProps = ["density", "size"] as const;
 
+// O movimento do chip clicável: a cor troca na duração rápida e a escala, na
+// de toque (o `motion-press` afunda 3% e não age com movimento reduzido).
+const chipMotionClass = [
+  "motion-press transition-[background-color,border-color,color,scale] ease-enter",
+  "duration-[var(--duration-fast),var(--duration-fast),var(--duration-fast),var(--duration-press)]",
+].join(" ");
+
 /**
  * Rótulo curto num tom: atributo, filtro aplicado, etiqueta, estado. Por
  * padrão é superfície estática (sem tinta no hover); só o botão de fechar é
@@ -316,6 +323,9 @@ export function Chip(allProps: ChipProps) {
     surface.className,
     stamp && "border-current/60",
     clickable && ["cursor-pointer focus-visible:focus-outline", touchTargetClass],
+    // O chip que age troca de cor na duração rápida e afunda no toque, como o
+    // `Button` (a lista repete a duração de toque para a escala).
+    clickable && !disabled && chipMotionClass,
     disabled && "cursor-not-allowed opacity-55",
     className,
   );

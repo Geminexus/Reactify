@@ -9,6 +9,8 @@ import { createCn } from "cn/config";
  * `foundations/focus.css`) disputa com o estilo do contorno: na mesma
  * variante, `outline-none` depois dele o apaga (o controle dentro de uma
  * moldura que já mostra o foco), e ele depois de `outline-none` vence.
+ * O pulso do esqueleto (`motion-skeleton`, em `foundations/motion.css`) entra
+ * no grupo das animações, para trocar o `animate-pulse` no merge.
  * Todo componente do kit importa daqui, nunca de `"cn"` direto.
  */
 // Tipo explícito: o inferido aponta para `cn/dist/types`, que o `.d.ts`
@@ -36,6 +38,9 @@ export const cn: ReturnType<typeof createCn> = createCn({
         },
       ],
       "focus-outline": [{ "focus-outline": ["", "inset", "flush"] }],
+      // O pulso do kit é uma animação: depois do `animate-pulse` da cópia do
+      // shadcn, ele o tira no merge (e um `animate-none` de quem usa o tira).
+      animate: ["motion-skeleton"],
     },
     conflictingClassGroups: {
       "focus-outline": ["outline-style"],

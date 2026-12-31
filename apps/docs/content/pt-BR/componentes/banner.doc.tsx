@@ -75,7 +75,7 @@ export default defineComponentDoc({
       },
       {
         title: "Dispensável e lembrada",
-        text: "Com `closable`, aparece o X, e a faixa fecha sem estado no app (`open` e `onOpenChange` controlam, se preciso). `storageKey` grava no `localStorage` que a pessoa fechou: a faixa não volta nas visitas seguintes, até a chave mudar. Em página renderizada no servidor, a faixa já fechada aparece até o navegador assumir a página; para não aparecer, controle o `open` a partir de um cookie.",
+        text: "Com `closable`, aparece o X, e a faixa fecha sem estado no app (`open` e `onOpenChange` controlam, se preciso). Ao fechar, ela recolhe a altura na duração rápida, e o que vem abaixo sobe junto. `storageKey` grava no `localStorage` que a pessoa fechou: a faixa não volta nas visitas seguintes, até a chave mudar. Em página renderizada no servidor, a faixa já fechada aparece até o navegador assumir a página; para não aparecer, controle o `open` a partir de um cookie.",
         example: exampleRef("banner-dispensavel", { "dispensavel.tsx": dispensavel }, "wide"),
       },
       {

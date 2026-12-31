@@ -181,7 +181,8 @@ export function DrawerRail({
       }}
       className={cn(
         "group/drawer relative h-full w-(--drawer-rail-width) shrink-0",
-        "transition-[width] duration-(--duration-base) ease-enter",
+        // Expande na base, com a curva de entrada; recolhe na rápida, com a de saída.
+        "transition-[width] duration-(--duration-fast) ease-(--ease-exit) data-expanded:duration-(--duration-base) data-expanded:ease-(--ease-enter)",
         openWidthClass[location].pinned,
         className,
       )}
@@ -192,7 +193,7 @@ export function DrawerRail({
         className={cn(
           inset ? insetPanelClass : panelClass,
           "absolute inset-y-0 z-30 w-full overflow-hidden whitespace-nowrap",
-          "transition-[width,box-shadow] duration-(--duration-base) ease-enter",
+          "transition-[width,box-shadow] duration-(--duration-fast) ease-(--ease-exit) group-data-expanded/drawer:duration-(--duration-base) group-data-expanded/drawer:ease-(--ease-enter)",
           openWidthClass[location].expanded,
           // Por cima do conteúdo, a sombra separa o painel do que ficou embaixo.
           expanded && !pinned && "shadow-lg",

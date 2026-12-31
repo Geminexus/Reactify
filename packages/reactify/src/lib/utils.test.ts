@@ -59,3 +59,10 @@ describe("cn do kit — contorno de foco", () => {
     );
   });
 });
+
+describe("cn do kit — pulso do esqueleto", () => {
+  it("o pulso do kit troca o `animate-pulse` da cópia, e `animate-none` de quem usa o tira", () => {
+    expect(cn("animate-pulse rounded-md", "motion-skeleton")).toBe("rounded-md motion-skeleton");
+    expect(cn("motion-skeleton", "animate-none")).toBe("animate-none");
+  });
+});

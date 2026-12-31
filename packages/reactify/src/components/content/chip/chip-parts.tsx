@@ -278,13 +278,7 @@ export function ChipContent({
           <KitIcon name="check" />
         </IconSlot>
       ) : prependIcon || loading ? (
-        <IconSlot
-          className={cn(
-            "h-lh",
-            loading && "animate-spin motion-reduce:animate-none",
-            part("prependIcon"),
-          )}
-        >
+        <IconSlot className={cn("h-lh", loading && "motion-spin", part("prependIcon"))}>
           {prependIcon ?? <KitIcon name="loading" />}
         </IconSlot>
       ) : null}

@@ -555,13 +555,7 @@ function CommandPaletteItem({
     <ListItem
       {...listItem}
       // Em andamento, o indicador do kit (parado com movimento reduzido) no lugar do ícone.
-      icon={
-        loading ? (
-          <KitIcon name="loading" className="animate-spin motion-reduce:animate-none" />
-        ) : (
-          actionIcon(item, icons)
-        )
-      }
+      icon={loading ? <KitIcon name="loading" className="motion-spin" /> : actionIcon(item, icons)}
       title={item.label}
       description={disabledReason(item) ?? item.description}
       disabled={disabled}

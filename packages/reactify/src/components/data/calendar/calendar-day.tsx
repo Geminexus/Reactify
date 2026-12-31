@@ -92,7 +92,7 @@ function PendingMarker({ className }: { className: string | undefined }) {
       data-slot="calendar-marker"
       data-pending=""
       className={cn(
-        "pointer-events-none absolute bottom-1 left-1/2 size-1 -translate-x-1/2 animate-pulse rounded-full bg-muted-foreground/50 opacity-100! motion-reduce:animate-none",
+        "pointer-events-none absolute bottom-1 left-1/2 size-1 -translate-x-1/2 motion-skeleton rounded-full bg-muted-foreground/50 opacity-100!",
         className,
       )}
     />

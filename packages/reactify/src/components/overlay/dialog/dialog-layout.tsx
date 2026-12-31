@@ -185,8 +185,9 @@ const sheetClass = [
   // Saída por gesto: linear, na duração do gesto. Do arrasto do Drawer, a
   // duração física do Base UI (80 a 360 ms, a distância que falta sobre a
   // velocidade), que ele entrega comprimida em `--drawer-swipe-strength`
-  // (0,1 a 1); da alça, a que ela mede (`--sheet-exit-duration`).
-  "data-swipe-dismiss:[--sheet-exit-duration:calc(80ms_+_(var(--drawer-swipe-strength)_-_0.1)_*_311.11ms)]",
+  // (0,1 a 1); da alça, a que ela mede (`--sheet-exit-duration`). Nas duas, o
+  // teto é a duração lenta do kit: o gesto fraco não passa de 320 ms.
+  "data-swipe-dismiss:[--sheet-exit-duration:min(var(--duration-slow),calc(80ms_+_(var(--drawer-swipe-strength)_-_0.1)_*_311.11ms))]",
   "data-ending-style:data-swipe-dismiss:ease-linear data-ending-style:data-swipe-dismiss:duration-(--sheet-exit-duration)",
   "data-ending-style:data-sheet-dismissing:ease-linear data-ending-style:data-sheet-dismissing:duration-(--sheet-exit-duration)",
 ];

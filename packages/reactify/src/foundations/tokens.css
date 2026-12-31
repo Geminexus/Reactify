@@ -234,6 +234,11 @@
   --duration-loop: 1600ms;
   --ease-loop: linear;
 
+  /* Giro do indicador de espera (o ícone `loading`): uma volta inteira, em
+     ritmo constante. Mais curta que o ciclo: num ícone de 16px, uma volta
+     em 1600ms parece travada. */
+  --duration-spin: 1000ms;
+
   /* Larguras da Drawer: aberta e recolhida em rail (a faixa de ícones). A
      `end` lê `--drawer-end-width`, sem valor aqui de propósito: sem ela, vale
      a `--drawer-width` do mesmo elemento (um valor que lesse a
@@ -514,6 +519,7 @@
     --duration-base: 0ms;
     --duration-slow: 0ms;
     --duration-loop: 0ms;
+    --duration-spin: 0ms;
   }
 
   /* Cobre também a animação que não lê os tokens (tw-animate-css, `animate-pulse`,

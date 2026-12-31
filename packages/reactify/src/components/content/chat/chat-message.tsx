@@ -44,7 +44,7 @@ export function ChatDots({ className }: { className?: string | undefined }) {
         <span
           key={dot}
           style={{ animationDelay: `${dot * 160}ms` }}
-          className="size-1.5 animate-pulse rounded-full bg-current opacity-70 motion-reduce:animate-none"
+          className="size-1.5 motion-skeleton rounded-full bg-current opacity-70"
         />
       ))}
     </span>
