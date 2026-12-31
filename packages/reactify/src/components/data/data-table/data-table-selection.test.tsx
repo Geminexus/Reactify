@@ -7,14 +7,14 @@ import { DataTable, type DataTableSelection, type TableState } from "./data-tabl
 import type { ColumnConfig } from "./columns";
 import type { DataTableFilterField } from "./data-table";
 import { preloadTableParts } from "../../../test/preload-table-parts";
+// Estático, e não `import()` no `beforeAll`: em processo frio e com a máquina
+// carregada, transformar o módulo passava dos 10 s do hook.
+import "../table-filters";
 
 // Os filtros da tabela montam por `lazy`: com o módulo já carregado, o
 // `findBy` não esbarra na primeira transformação dele. Os recursos opcionais
 // (seleção, menus, paginação) também: pré-carregados, montam sem `fallback`.
-beforeAll(async () => {
-  await import("../table-filters");
-  await preloadTableParts();
-});
+beforeAll(preloadTableParts);
 
 interface OrderRow {
   id: string;

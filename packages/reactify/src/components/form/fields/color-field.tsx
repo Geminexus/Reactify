@@ -28,6 +28,7 @@ import { useKit } from "../../../lib/kit-provider";
 import { solidColor } from "../../../lib/solid-color";
 import { useHydrated } from "../../../lib/use-hydrated";
 import { cn } from "../../../lib/utils";
+import { capturePointer } from "../../../lib/pointer-capture";
 import { Input } from "../../../primitives/input";
 import { Popover, PopoverContent, PopoverTrigger } from "../../../primitives/popover";
 import {
@@ -143,7 +144,7 @@ function useDrag(onMove: (x: number, y: number) => void, disabled: boolean) {
   return {
     onPointerDown: (event: PointerEvent<HTMLDivElement>) => {
       if (disabled || event.button !== 0) return;
-      event.currentTarget.setPointerCapture?.(event.pointerId);
+      capturePointer(event.currentTarget, event.pointerId);
       event.currentTarget.focus();
       move(event);
     },

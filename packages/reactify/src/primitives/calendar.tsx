@@ -11,9 +11,11 @@ import {
 } from "react-day-picker";
 import { enUS, es, pt, ptBR } from "react-day-picker/locale";
 import { format, isAfter, isBefore, isSameMonth, isSameYear, startOfMonth } from "date-fns";
+import { assignRef } from "../lib/assign-ref";
 import { warnOnce } from "../lib/dev-warning";
 import { KitIcon } from "../lib/kit-icon";
 import { resolveByLocale } from "../lib/locale";
+import { isRtlAround } from "../lib/text-direction";
 
 import { Button, buttonVariants } from "./button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tooltip";
@@ -131,6 +133,8 @@ function Calendar({
   };
   // Voltar das grades para os dias leva o foco ao dia (o botão clicado some).
   const [focusDays, setFocusDays] = React.useState(false);
+  // A direção do texto em volta: em RTL, a seta para a esquerda leva ao dia seguinte.
+  const [rtl, setRtl] = React.useState(false);
 
   const holidayNames = React.useMemo(
     () => new Map((holidays ?? []).map((holiday) => [dayKey(holiday.date), holiday.name])),
@@ -138,12 +142,17 @@ function Calendar({
   );
 
   const openMonths = React.useCallback(() => setView("months"), []);
-  const calendarComponents = useCalendarComponents(components, holidayNames, openMonths);
+  const calendarComponents = useCalendarComponents(components, holidayNames, openMonths, setRtl);
+  // Só em RTL: em LTR o DOM segue sem o atributo. O `dir` de quem usa vence.
+  const dir = props.dir ?? (rtl ? "rtl" : undefined);
+  const flipsChevrons = dir === "rtl" && props.navLayout === "around";
 
   const rootClass = cn(
     "group/calendar bg-background p-3 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(11)] md:[--cell-size:--spacing(8)] in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent",
-    String.raw`rtl:**:[.rdp-button\_next>*]:rotate-180`,
-    String.raw`rtl:**:[.rdp-button\_previous>*]:rotate-180`,
+    // As setas de mês viram pelo CSS. Só com `navLayout="around"` a biblioteca
+    // já as troca em RTL, e virar de novo as deixaria ao contrário.
+    !flipsChevrons && String.raw`rtl:**:[.rdp-button\_next>*]:rotate-180`,
+    !flipsChevrons && String.raw`rtl:**:[.rdp-button\_previous>*]:rotate-180`,
     className,
   );
 
@@ -203,6 +212,7 @@ function Calendar({
       classNames={{ ...dayPickerClassNames(buttonVariant, props.showWeekNumber), ...classNames }}
       components={calendarComponents}
       {...props}
+      dir={dir}
     />
   );
 }
@@ -286,9 +296,10 @@ function useCalendarComponents(
   components: DayPickerProps["components"],
   holidayNames: ReadonlyMap<string, string>,
   onCaptionClick: () => void,
+  onDirection: (rtl: boolean) => void,
 ): DayPickerProps["components"] {
-  return React.useMemo<DayPickerProps["components"]>(
-    () => ({
+  return React.useMemo<DayPickerProps["components"]>(() => {
+    const merged: NonNullable<DayPickerProps["components"]> = {
       Root: ({ className, rootRef, ...rootProps }) => (
         <div data-slot="calendar" ref={rootRef} className={cn(className)} {...rootProps} />
       ),
@@ -326,9 +337,27 @@ function useCalendarComponents(
         </td>
       ),
       ...components,
-    }),
-    [components, holidayNames, onCaptionClick],
-  );
+    };
+    // A raiz (a padrão ou a de quem compõe) avisa a direção do texto em volta:
+    // ao montar e ao focar, porque a direção da página pode mudar depois.
+    const Root = merged.Root;
+    if (Root) {
+      merged.Root = ({ rootRef, onFocusCapture, ...rootProps }) => (
+        <Root
+          {...rootProps}
+          rootRef={(node: HTMLDivElement | null) => {
+            assignRef(rootRef, node);
+            if (node) onDirection(isRtlAround(node));
+          }}
+          onFocusCapture={(event) => {
+            onFocusCapture?.(event);
+            onDirection(isRtlAround(event.currentTarget));
+          }}
+        />
+      );
+    }
+    return merged;
+  }, [components, holidayNames, onCaptionClick, onDirection]);
 }
 interface CalendarGridProps {
   className: string;

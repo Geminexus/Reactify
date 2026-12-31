@@ -77,7 +77,9 @@ dia:
   (unitários do que o diff não commitado afeta; `REF=origin/main` cobre a
   branch), `make test:unit`.
 - `make storybook:up` (bancada em http://localhost:16106),
-  `make storybook:tools ARGS="test run --changed"`, `make test:stories`.
+  `make storybook:tools ARGS="test run --changed"`, `make test:stories`,
+  `make storybook:browser BROWSER=firefox ARGS="stories/data"` (as stories no
+  Firefox ou no WebKit, sob pedido; o gate roda só o Chromium).
 - `make docs:up` (site em http://localhost:16108), `make docs:build`,
   `make test:docs` (build do site e as jornadas e2e; reprova o guia do
   agente fora de sincronia), `make docs:agent-guide` (regrava o guia do

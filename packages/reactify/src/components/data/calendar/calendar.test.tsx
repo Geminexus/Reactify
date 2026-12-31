@@ -122,4 +122,25 @@ describe("Calendar", () => {
     expect(error).toHaveBeenCalledWith(expect.stringContaining("`value` é do modo"));
     error.mockRestore();
   });
+
+  it("em RTL, a seta para a esquerda leva ao dia seguinte e a da direita, ao anterior", async () => {
+    render(
+      <div dir="rtl">
+        <Calendar today={today} defaultMonth={december} />
+      </div>,
+    );
+    dayButton(10).focus();
+    await userEvent.keyboard("{ArrowLeft}");
+    expect(dayButton(11)).toHaveFocus();
+    await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+    expect(dayButton(9)).toHaveFocus();
+  });
+
+  it("em LTR, as setas seguem a leitura e a raiz não ganha `dir`", async () => {
+    const { container } = render(<Calendar today={today} defaultMonth={december} />);
+    dayButton(10).focus();
+    await userEvent.keyboard("{ArrowLeft}");
+    expect(dayButton(9)).toHaveFocus();
+    expect(container.querySelector("[dir]")).toBeNull();
+  });
 });

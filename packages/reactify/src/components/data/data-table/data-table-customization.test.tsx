@@ -6,14 +6,14 @@ import { DataTable } from "./data-table";
 import { KitDefaults } from "../../../lib/kit-defaults";
 import type { ColumnConfig } from "./columns";
 import { preloadTableParts } from "../../../test/preload-table-parts";
+// Estático, e não `import()` no `beforeAll`: em processo frio e com a máquina
+// carregada, transformar o módulo passava dos 10 s do hook.
+import "../table-filters";
 
 // Os filtros da tabela montam por `lazy`: com o módulo já carregado, o
 // `findBy` não esbarra na primeira transformação dele. Os recursos opcionais
 // (seleção, menus, paginação) também: pré-carregados, montam sem `fallback`.
-beforeAll(async () => {
-  await import("../table-filters");
-  await preloadTableParts();
-});
+beforeAll(preloadTableParts);
 
 interface Invoice {
   id: string;

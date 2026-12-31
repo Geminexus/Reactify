@@ -676,13 +676,19 @@ export const AcaoAssincrona = meta.story({
     const exportButton = canvas.getByRole("button", { name: "Exportar CSV" });
     await userEvent.click(exportButton);
     await waitFor(() => expect(exportButton).toHaveAttribute("aria-busy", "true"));
-    await expect(await body.findByText("Exportação pronta", {}, { timeout: 4000 })).toBeVisible();
+    // O aviso entra no DOM transparente e aparece no quadro seguinte: a espera
+    // cobre esse quadro (o WebKit entrega o elemento antes de ele aparecer).
+    const done = await body.findByText("Exportação pronta", {}, { timeout: 4000 });
+    await waitFor(() => expect(done).toBeVisible());
     await waitFor(() => expect(exportButton).not.toHaveAttribute("aria-busy"));
 
     await userEvent.click(canvas.getByRole("button", { name: "Faturar pedidos" }));
-    await expect(
-      await body.findByText("O pedido PED-1042 já foi faturado.", {}, { timeout: 4000 }),
-    ).toBeVisible();
+    const refused = await body.findByText(
+      "O pedido PED-1042 já foi faturado.",
+      {},
+      { timeout: 4000 },
+    );
+    await waitFor(() => expect(refused).toBeVisible());
     await expect(body.queryByText(/Request failed/)).not.toBeInTheDocument();
   },
 });

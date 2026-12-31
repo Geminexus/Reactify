@@ -305,8 +305,9 @@ export const AcaoAssincrona = meta.story({
       "aria-busy",
       "true",
     );
-    await expect(
-      await body.findByText("Fatura 0042 arquivada", {}, { timeout: 4000 }),
-    ).toBeVisible();
+    // O aviso entra no DOM transparente e aparece no quadro seguinte: a espera
+    // cobre esse quadro (o WebKit entrega o elemento antes de ele aparecer).
+    const archived = await body.findByText("Fatura 0042 arquivada", {}, { timeout: 4000 });
+    await waitFor(() => expect(archived).toBeVisible());
   },
 });

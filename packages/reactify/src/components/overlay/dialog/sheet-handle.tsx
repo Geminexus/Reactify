@@ -3,6 +3,7 @@ import { useRef, type MouseEvent, type PointerEvent } from "react";
 
 import { useKit } from "../../../lib/kit-provider";
 import { cn } from "../../../lib/utils";
+import { capturePointer } from "../../../lib/pointer-capture";
 
 /** Distância (px) a partir da qual mexer a alça conta como arrasto, e não toque. */
 const HANDLE_DRAG_THRESHOLD = 24;
@@ -247,7 +248,7 @@ export function SheetHandle({
     };
     dragged.current = false;
     // Captura: o soltar chega à alça mesmo com o dedo já longe dela.
-    event.currentTarget.setPointerCapture(event.pointerId);
+    capturePointer(event.currentTarget, event.pointerId);
   };
 
   const handlePointerMove = (event: PointerEvent<HTMLButtonElement>) => {
