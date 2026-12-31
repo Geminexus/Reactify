@@ -208,7 +208,7 @@ export function ToastCard({
   // `icon` troca o do tom e `false` o tira; o neutro não tem ícone próprio.
   const tonalIcon =
     tone === "loading" ? (
-      <KitIcon name="loading" className="animate-spin motion-reduce:animate-none" />
+      <KitIcon name="loading" className="motion-spin" />
     ) : tone === "neutral" ? undefined : (
       icons[tone]
     );

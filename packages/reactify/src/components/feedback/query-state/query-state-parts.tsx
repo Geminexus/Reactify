@@ -114,10 +114,7 @@ export function RefreshingMark({ label, className }: { label: string; className?
         className,
       )}
     >
-      <KitIcon
-        name="loading"
-        className="animate-spin motion-reduce:animate-none [&_svg]:size-3.5!"
-      />
+      <KitIcon name="loading" className="motion-spin [&_svg]:size-3.5!" />
       {label}
     </p>
   );

@@ -105,7 +105,7 @@ export function Spinner(props: SpinnerProps) {
       <KitIcon
         name="loading"
         data-slot="spinner-icon"
-        className={cn("animate-spin motion-reduce:animate-none", classNames?.icon)}
+        className={cn("motion-spin", classNames?.icon)}
       />
     </span>
   );

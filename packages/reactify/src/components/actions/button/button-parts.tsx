@@ -387,7 +387,7 @@ export function SuccessLayers({
   );
 }
 
-const spinnerClass = "animate-spin motion-reduce:animate-none";
+const spinnerClass = "motion-spin";
 
 /** Um `<svg>` escrito direto (não um componente nem um `<span>` com o rótulo). */
 function isSvgElement(node: ReactNode): boolean {
