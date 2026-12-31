@@ -1,21 +1,9 @@
-import {
-  useRef,
-  useState,
-  type ComponentPropsWithRef,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
 
 import {
   ChartEmpty,
-  ChartLegend,
   ChartLoading,
   ChartTable,
-  ChartTooltip,
-  ChartTooltipBody,
-  chartColor,
-  finite,
-  useChartActive,
   useChartFormat,
   type ChartFormatProps,
   type ChartItem,
@@ -23,19 +11,13 @@ import {
   type ChartTooltipSlotVars,
 } from "../chart/chart-shared";
 import type { KitColor } from "../../../foundations/vocabulary";
-import { arcPath } from "../../../lib/chart-scale";
-import {
-  hasContent,
-  renderSlot,
-  type ClassNames,
-  type Slots,
-  type StateAttribute,
-} from "../../../lib/customization";
+import type { ClassNames, Slots, StateAttribute } from "../../../lib/customization";
 import { warnOnce } from "../../../lib/dev-warning";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import { useFormat } from "../../../lib/use-format";
 import { cn } from "../../../lib/utils";
+import { DonutPlot, donutSlices } from "./donut-parts";
 
 /**
  * As partes do `DonutChart` que aceitam classe em `classNames`: `plot` (a
@@ -161,33 +143,6 @@ export interface DonutChartProps<T = DonutChartItem>
     | undefined;
 }
 
-interface Slice<T> {
-  id: string;
-  label: string;
-  item: T;
-  value: number;
-  color: string;
-  share: number;
-  start: number;
-  end: number;
-}
-
-// A fatia ativa cresce 3px para fora: o desenho reserva esse respiro.
-const GROW = 3;
-
-/**
- * O tamanho do texto do miolo: o papel de texto do kit (`token`) ou, quando o
- * texto é longo para o furo, o que cabe na largura dele (em `cqi`, pela
- * largura média do caractere). Só o texto puro é medido; o nó fica no papel.
- */
-function fitText(content: ReactNode, token: string, charWidth: number): CSSProperties {
-  const chars =
-    typeof content === "string" || typeof content === "number" ? String(content).length : 0;
-  // 92% da largura: as linhas ficam um pouco acima e abaixo do meio do furo.
-  const fit = chars > 0 ? `, ${(92 / (chars * charWidth)).toFixed(2)}cqi` : "";
-  return { fontSize: `min(var(${token})${fit})` };
-}
-
 /**
  * Gráfico de rosca (ou de pizza) para o painel: a participação de cada parte
  * num total (vendas por categoria, pedidos por canal). O total fica no miolo
@@ -233,103 +188,26 @@ export function DonutChart<T = DonutChartItem>(allProps: DonutChartProps<T>) {
     "DonutChart",
     allProps as unknown as DonutChartProps<never>,
   ) as unknown as DonutChartProps<T>;
-  const { messages, linkRenderer: renderLink } = useKit();
+  const { messages } = useKit();
   const { formatNumber } = useFormat();
   const formatValue = useChartFormat({ format, currency, fractionDigits });
-  const linkHost = useRef<HTMLSpanElement>(null);
-  const [hovered, setHovered] = useState<string | null>(null);
   if (typeof label !== "string" || label === "") {
     warnOnce(
       'DonutChart: sem `label`, o gráfico não tem nome para o leitor de tela. Passe o que ele mostra, como `label="Vendas por categoria"`.',
     );
   }
-
-  // Só o valor acima de zero vira fatia: a rosca mostra partes de um todo.
-  const valued = items.flatMap((item, index) => {
-    const own = item as Partial<DonutChartItem>;
-    const value = finite(getItemValue ? getItemValue(item) : own.value);
-    if (value !== null && value < 0) {
-      warnOnce(
-        "DonutChart: valor negativo não tem fatia e foi ignorado; a rosca mostra partes de um total. Para valores com sinal, use o `BarChart`.",
-      );
-    }
-    if (value === null || value <= 0) return [];
-    const text = getItemLabel?.(item) ?? own.label ?? String(index + 1);
-    return [
-      {
-        id: getItemId?.(item) ?? own.id ?? `${text}-${index}`,
-        label: text,
-        item,
-        value,
-        color: chartColor(getItemColor?.(item, index) ?? own.color, index),
-      },
-    ];
-  });
-  const total = valued.reduce((sum, entry) => sum + entry.value, 0);
-  let angle = 0;
-  const slices: Slice<T>[] = valued.map((entry) => {
-    const share = entry.value / total;
-    const start = angle;
-    angle += share * 360;
-    return { ...entry, share, start, end: angle };
+  const { slices, total } = donutSlices({
+    items,
+    getItemId,
+    getItemLabel,
+    getItemValue,
+    getItemColor,
   });
   const isEmpty = slices.length === 0;
   const percent = (share: number) =>
     formatNumber("percent", share, { fractionDigits: share < 0.1 && share > 0 ? 1 : 0 }) ??
     `${Math.round(share * 100)}%`;
-  const clickable = onItemClick !== undefined || itemHref !== undefined;
-  const activate = (index: number) => {
-    const slice = slices[index];
-    if (!slice) return;
-    onItemClick?.(slice.item);
-    linkHost.current?.querySelector("a")?.click();
-  };
-  const { active, setActive, plotProps } = useChartActive({
-    count: slices.length,
-    describe: (index) =>
-      `${slices[index].label}: ${formatValue(slices[index].value)} (${percent(slices[index].share)})`,
-    onActivate: clickable ? activate : undefined,
-  });
-  // A fatia em destaque: a do ponteiro ou do teclado, senão a da legenda.
-  const legendIndex = hovered === null ? -1 : slices.findIndex((slice) => slice.id === hovered);
-  const highlighted = active ?? (legendIndex >= 0 ? legendIndex : null);
-  const activeSlice = active === null ? undefined : slices[active];
-  const activeHref = activeSlice ? itemHref?.(activeSlice.item) : undefined;
-
-  const radius = size / 2 - GROW;
-  const ring = Math.min(radius, thicknessProp ?? Math.round(size * 0.15));
-  const inner = type === "pie" ? 0 : radius - ring;
-  // O vão entre as fatias, em graus; uma fatia só fecha o anel inteiro.
-  const gap = slices.length > 1 ? 1.5 : 0;
-  const center = size / 2;
   const totalText = formatValue(total);
-  const showCenterValue = centerValue !== null;
-  const showCenterLabel = centerLabel !== null;
-  const centerValueText = hasContent(centerValue) ? centerValue : totalText;
-  const centerLabelText = hasContent(centerLabel) ? centerLabel : messages.chartTotal;
-
-  const legendNode =
-    legend === false ? null : (
-      <ChartLegend
-        slot="donut-chart"
-        layout={legend === "end" ? "column" : "row"}
-        entries={slices.map((slice) => ({
-          key: slice.id,
-          label: slice.label,
-          color: slice.color,
-          detail:
-            legendValues === "percent"
-              ? percent(slice.share)
-              : legendValues === "value"
-                ? formatValue(slice.value)
-                : undefined,
-        }))}
-        onHover={setHovered}
-        className={cn(legend === "end" && "min-w-40 flex-1", classNames?.legend)}
-        itemClassName={classNames?.legendItem}
-        slotContent={slots?.legend}
-      />
-    );
 
   return (
     <div
@@ -349,151 +227,25 @@ export function DonutChart<T = DonutChartItem>(allProps: DonutChartProps<T>) {
           {empty}
         </ChartEmpty>
       ) : (
-        <div
-          className={cn(
-            "flex min-w-0 gap-x-6 gap-y-4",
-            legend === "end" ? "flex-wrap items-center" : "flex-col items-center",
-          )}
-        >
-          <div
-            data-slot="donut-chart-plot"
-            role="img"
-            aria-label={`${label}. ${messages.chartKeyboardHint}`}
-            {...plotProps}
-            onClick={clickable ? () => active !== null && activate(active) : undefined}
-            className={cn(
-              "relative mx-auto shrink-0 rounded-full focus-visible:focus-outline",
-              clickable && active !== null && "cursor-pointer",
-              classNames?.plot,
-            )}
-            style={{ width: size, height: size, maxWidth: "100%" }}
-          >
-            <svg
-              aria-hidden
-              focusable="false"
-              viewBox={`0 0 ${size} ${size}`}
-              className={cn("block size-full overflow-visible", animate && "motion-fade-in")}
-            >
-              {slices.map((slice, index) => {
-                const isActive = index === highlighted;
-                return (
-                  <path
-                    key={slice.id}
-                    data-slot="donut-chart-slice"
-                    data-active={isActive || undefined}
-                    d={arcPath(
-                      center,
-                      center,
-                      radius + (isActive ? GROW : 0),
-                      inner,
-                      slice.start + gap / 2,
-                      slice.end - gap / 2,
-                    )}
-                    fill={slice.color}
-                    onPointerEnter={() => setActive(index)}
-                    className={cn(
-                      "transition-opacity duration-(--duration-fast) ease-enter",
-                      highlighted !== null && !isActive && "opacity-50",
-                      classNames?.slice,
-                    )}
-                  />
-                );
-              })}
-            </svg>
-            {type === "donut" &&
-              (showCenterValue || showCenterLabel) &&
-              renderSlot(slots?.center, { total, text: totalText }, () => (
-                <div
-                  data-slot="donut-chart-center"
-                  className={cn(
-                    // A caixa é o furo da rosca e serve de contêiner: o texto
-                    // encolhe para caber nele (`cqi`), em vez de cortar.
-                    "pointer-events-none absolute @container flex flex-col items-center justify-center text-center leading-tight",
-                    classNames?.center,
-                  )}
-                  style={{ inset: ring + GROW + 8 }}
-                >
-                  {showCenterValue && (
-                    <span
-                      data-slot="donut-chart-center-value"
-                      className={cn(
-                        "max-w-full font-semibold whitespace-nowrap text-foreground tabular-nums",
-                        classNames?.centerValue,
-                      )}
-                      style={fitText(centerValueText, "--text-title", 0.62)}
-                    >
-                      {centerValueText}
-                    </span>
-                  )}
-                  {showCenterLabel && (
-                    <span
-                      data-slot="donut-chart-center-label"
-                      className={cn(
-                        "max-w-full whitespace-nowrap text-muted-foreground",
-                        classNames?.centerLabel,
-                      )}
-                      style={fitText(centerLabelText, "--text-meta", 0.56)}
-                    >
-                      {centerLabelText}
-                    </span>
-                  )}
-                </div>
-              ))}
-            {activeSlice && active !== null && (
-              <ChartTooltip
-                slot="donut-chart"
-                // No meio do arco da fatia, a dica sai para o lado de fora do desenho.
-                anchor={(() => {
-                  const middle = (((activeSlice.start + activeSlice.end) / 2 - 90) * Math.PI) / 180;
-                  const reach = (radius + inner) / 2;
-                  return {
-                    x: center + reach * Math.cos(middle),
-                    y: center + reach * Math.sin(middle),
-                  };
-                })()}
-                width={size}
-                className={cn("max-w-none whitespace-nowrap", classNames?.tooltip)}
-              >
-                {renderSlot(
-                  slots?.tooltip,
-                  {
-                    item: activeSlice.item,
-                    label: activeSlice.label,
-                    rows: [
-                      {
-                        key: activeSlice.id,
-                        label: percent(activeSlice.share),
-                        color: activeSlice.color,
-                        value: formatValue(activeSlice.value),
-                      },
-                    ],
-                  },
-                  () => (
-                    <ChartTooltipBody
-                      title={activeSlice.label}
-                      rows={[
-                        {
-                          key: activeSlice.id,
-                          label: percent(activeSlice.share),
-                          color: activeSlice.color,
-                          value: formatValue(activeSlice.value),
-                        },
-                      ]}
-                    />
-                  ),
-                )}
-              </ChartTooltip>
-            )}
-            {/* O link da fatia ativa (`itemHref`): escondido, fora do Tab e da
-                árvore de acessibilidade; Enter ou o clique na fatia o seguem. */}
-            {activeSlice && activeHref !== undefined && (
-              <span ref={linkHost} hidden onClick={(event) => event.stopPropagation()}>
-                {renderLink(activeHref, activeSlice.label, { tabIndex: -1 })}
-              </span>
-            )}
-          </div>
-          {legendNode}
-        </div>
+        <DonutPlot
+          label={label}
+          slices={slices}
+          total={total}
+          type={type}
+          size={size}
+          thickness={thicknessProp}
+          centerValue={centerValue}
+          centerLabel={centerLabel}
+          legend={legend}
+          legendValues={legendValues}
+          onItemClick={onItemClick}
+          itemHref={itemHref}
+          animate={animate}
+          formatValue={formatValue}
+          percent={percent}
+          classNames={classNames}
+          slots={slots}
+        />
       )}
       {!loading && !isEmpty && (
         <ChartTable
