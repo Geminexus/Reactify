@@ -494,6 +494,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `CurrencyField` | Dinheiro no formato do `locale`, com a moeda do `KitProvider`; o valor vai como número puro, e vazio vai como `undefined`. | `@geminexus/reactify` |
 | `DataTable` | Tabela por configuração de colunas: ordena, filtra, busca e pagina sozinha ou pelo servidor, marca linhas para ações em lote e vira cartões no celular. | `@geminexus/reactify` |
 | `DateField` | Data fora do `FormBuilder`, com a mesma máscara do `locale` do `KitProvider` e o mesmo calendário do campo `date` do formulário. | `@geminexus/reactify` |
+| `DateTimeField` | Data e hora num valor só, um `Date`: digitadas na máscara do `locale` (“dd/mm/aaaa hh:mm”) ou escolhidas no painel, com o calendário e a lista de horários do dia lado a lado (um abaixo do outro abaixo de `sm`, 640px de tela). | `@geminexus/reactify` |
 | `DescriptionList` | Pares de rótulo e valor em texto, como os dados de um pedido ou de um cliente, em linha ou empilhados pela largura da própria lista. | `@geminexus/reactify` |
 | `Dialog` | Diálogo modal com título, corpo que rola e rodapé de ações. Abre pelo gatilho sem estado no app, vira bottom sheet no celular e pergunta antes de perder o que foi digitado. | `@geminexus/reactify` |
 | `Divider` | Fio que separa blocos de conteúdo, deitado ou em pé, com um rótulo opcional no meio: o “ou” entre dois caminhos, a data de um grupo. | `@geminexus/reactify` |
@@ -1672,7 +1673,7 @@ ou `{ type: "content", id, render }`. Todo campo leva `type`, `name` (chave
 do schema), `label` e, se quiser, `hint`, `placeholder`, `colSpan`, `show`,
 `disabled` e `readonly`. Os `type` de campo são `text`, `textarea`,
 `number`, `currency`, `secret`, `otp`, `tags`, `select`, `autocomplete`, `search`,
-`checkbox`, `switch`, `radio`, `slider`, `color`, `date`, `time` e `file`; os extras de cada um:
+`checkbox`, `switch`, `radio`, `slider`, `color`, `date`, `time`, `datetime` e `file`; os extras de cada um:
 
 - `text`: `mask`, `preserveMask`, `inputType`, `prefix`/`suffix`, `counter`,
   `clearable`. `textarea`: `rows`, `maxRows`, `counter`.
@@ -1693,9 +1694,14 @@ do schema), `label` e, se quiser, `hint`, `placeholder`, `colSpan`, `show`,
   entram no Tab depois do campo.
 - `variant` de todo campo com moldura: `outlined` (padrão), `filled` ou
   `underlined` (só o fio de baixo; sem `rounded`).
-- `date`: `min`, `max`, `range`, `valueFormat` (`"date"` ou `"iso"`);
+- `date`: `min`, `max`, `range`, `valueFormat` (`"date"` ou `"iso"`) e, com
+  `range`, `presets` (atalhos de período ao lado do calendário: `true` para
+  os do kit ou uma lista `{ id, label, range(hoje) }`);
   `time` (o valor é o texto `"HH:mm"` em 24 horas): `min`, `max`, `step`
   (minutos da lista de horários; `false` a tira), `seconds`, `hourCycle`;
+  `datetime` (o valor é um `Date` com dia e hora, ou o texto local
+  `"yyyy-MM-ddTHH:mm"` com `valueFormat: "iso"`): `min` e `max` (instantes),
+  `isDateDisabled`, `step`, `hourCycle`;
   `tags` (o valor é `string[]`): `suggestions`, `allowCustom`, `max`,
   `unique`, `separators`, `transform`, `validate`;
   `color` (o valor é o texto da cor, `"#1D4ED8"`): `format` (`hex`, `rgb`
@@ -2516,6 +2522,11 @@ false` desliga); `haptic(padrão?, { patterns?, enabled? })` é a função
   compõem, o resto vence a mais forte);
 - dinheiro e data digitados: `formatMoneyInput`, `parseMoney`,
   `dateInputFormat`, `formatDateInput`, `parseDateInput`;
+- `dateRangePreset(id, hoje)`: as duas pontas de um período de calendário
+  (`today`, `yesterday`, `last7Days`, `last30Days`, `thisMonth`, `lastMonth`,
+  `thisYear`; a lista é `dateRangePresetIds`), à meia-noite local e
+  incluídas. O hoje é argumento: a mesma conta dos atalhos do `DateField`
+  serve no servidor e no filtro montado pelo app;
 - breakpoints de tela e de contêiner: `useDisplay`, `useBreakpoint`,
   `useContainerDisplay`, `useElementSize`, `useResponsiveValue`,
   `resolveResponsive`, `normalizeResponsive`, `useMediaQuery`,
