@@ -212,6 +212,30 @@ export interface KitMessages {
   listReorderDropped: (item: string, position: number, total: number) => string;
   /** `List reorderable`: o movimento foi cancelado e o item voltou ao lugar. */
   listReorderCanceled: (item: string) => string;
+  /** `TransferList`: o título padrão da lista do que dá para escolher. */
+  transferAvailable: string;
+  /** `TransferList`: o título padrão da lista do que foi escolhido. */
+  transferChosen: string;
+  /** `TransferList`: o nome da caixa que marca todos de uma lista; recebe o título dela. */
+  transferSelectAll: (title: string) => string;
+  /** `TransferList`: a contagem do cabeçalho ("3 de 12" com marcados; "12 itens" sem). */
+  transferCount: (checked: number, total: number) => string;
+  /** `TransferList`: o nome do botão que move os marcados; recebe o título da lista de destino. */
+  transferMoveTo: (title: string) => string;
+  /** `TransferList`: o anúncio depois de mover ("2 itens movidos para Escolhidos"). */
+  transferMoved: (count: number, title: string) => string;
+  /** `TransferList`: o motivo do botão de mover bloqueado sem nada marcado; recebe o título da lista de origem. */
+  transferNothingChecked: (title: string) => string;
+  /** `TransferList`: o motivo do mover bloqueado pelo `max`. */
+  transferMaxReached: (max: number) => string;
+  /** `TransferList`: o nome do campo de busca de uma lista; recebe o título dela. */
+  transferSearch: (title: string) => string;
+  /** `TransferList`: quantos marcados a busca esconde. */
+  transferHiddenChecked: (count: number) => string;
+  /** `TransferList`: o texto da lista de disponíveis vazia. */
+  transferEmptyAvailable: string;
+  /** `TransferList`: o texto da lista de escolhidos vazia. */
+  transferEmptyChosen: string;
   /** `Kanban`: a dica de teclado lida junto de cada cartão que pode ser movido. */
   kanbanInstructions: string;
   /** `Kanban`: o cartão foi pego pelo teclado. Recebe o nome dele, o da coluna, a posição e o total da coluna. */
@@ -230,6 +254,8 @@ export interface KitMessages {
   zoomImage: (alt: string) => string;
   /** Texto do campo de etiquetas vazio. */
   tagsPlaceholder: string;
+  /** Nome da lista de sugestões do campo de menções, para o leitor de tela. */
+  mentionsSuggestions: string;
   /** Anúncio ao leitor de tela quando uma etiqueta entra ou sai. */
   tagAdded: (tag: string) => string;
   tagRemoved: (tag: string) => string;

@@ -70,6 +70,7 @@ export type KitComponentWithoutHide =
   | "Popover"
   | "RadioField"
   | "SearchField"
+  | "CascadeField"
   | "SelectField"
   | "SliderField"
   | "SwitchField"
