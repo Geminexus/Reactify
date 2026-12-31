@@ -49,11 +49,23 @@ Cada faixa é uma `Section`: rótulo, título, descrição e o conteúdo, com o 
 
 ```
 
-Os números usam a `Metric` com `layout="value-first"` e `animate`, que conta do zero até o valor; o leitor de tela lê sempre o valor final.
+Os números são a [Stats](/componentes/stats): cada item traz o valor, o formato e o que ele conta. A faixa conta do zero até o valor quando entra na tela, se arruma pela largura do contêiner e, para o leitor de tela, é uma lista com o valor final.
+
+```tsx file=examples/receita-apresentacao/pagina.example.tsx#numeros
+
+```
+
+As dúvidas são a [Faq](/componentes/faq): o título de um lado e as perguntas do outro, cada pergunta com link direto (`#faq-<id>`), e `structuredData` escreve os dados `FAQPage` que os buscadores leem.
+
+```tsx file=examples/receita-apresentacao/pagina.example.tsx#duvidas
+
+```
 
 ## 4. Os preços
 
 Três `PricingCard` na mesma `Grid`. O preço é um número: sai na moeda e no idioma do `KitProvider`. `featured` destaca o plano recomendado com o fio primário e o selo, e o botão dele é o único preenchido da fileira.
+
+Para quem quer conferir recurso a recurso, a [PricingComparison](/componentes/pricing-comparison) entra logo abaixo dos cartões, com os mesmos planos nas colunas.
 
 ```tsx file=examples/receita-apresentacao/pagina.example.tsx#precos
 

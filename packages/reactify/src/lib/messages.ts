@@ -303,6 +303,7 @@ export const defaultMessages: KitMessages = {
   removeFilter: (label) => `Remover filtro ${label}`,
   clearFilters: "Limpar filtros",
   search: "Buscar",
+  faqSearch: "Buscar nas perguntas",
   filtersActive: (count) =>
     formatPlural(count, { 0: "ativos", one: "ativo", other: "ativos" }, "pt-BR"),
   filtersClear: "Limpar",
@@ -394,6 +395,10 @@ export const defaultMessages: KitMessages = {
   pricingFeatured: "Mais escolhido",
   pricingNotIncluded: "Não inclui:",
   pricingPreviousPrice: "De",
+  pricingComparisonIncluded: "Incluído",
+  pricingComparisonNotIncluded: "Não incluído",
+  pricingComparisonPlan: "Plano",
+  pricingComparisonFeature: "Recurso",
   copyFailed: "Não foi possível copiar",
   codeBlock: (language) => (language ? `Código ${language}` : "Código"),
   scrollToStart: "Rolar até o começo",

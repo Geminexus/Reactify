@@ -41,7 +41,10 @@ import type { KanbanProps } from "../components/data/kanban/kanban";
 import type { HeroProps } from "../components/marketing/hero/hero";
 import type { AuthLayoutProps } from "../components/shell/auth-layout/auth-layout";
 import type { FeatureProps } from "../components/marketing/feature/feature";
+import type { FaqProps } from "../components/marketing/faq/faq";
+import type { StatsProps } from "../components/marketing/stats/stats";
 import type { PricingCardProps } from "../components/marketing/pricing-card/pricing-card";
+import type { PricingComparisonProps } from "../components/marketing/pricing-comparison/pricing-comparison";
 import type { TestimonialProps } from "../components/marketing/testimonial/testimonial";
 import type { MarqueeProps } from "../components/marketing/marquee/marquee";
 import type { CallToActionProps } from "../components/marketing/call-to-action/call-to-action";
@@ -747,7 +750,27 @@ export interface KitComponentDefaults {
     FeatureProps,
     "layout" | "color" | "centered" | "headingLevel" | "className" | "classNames"
   >;
+  Faq: PickDefaults<
+    FaqProps,
+    | "layout"
+    | "variant"
+    | "searchable"
+    | "anchors"
+    | "anchorPrefix"
+    | "headingLevel"
+    | "className"
+    | "classNames"
+    | "slots"
+  >;
+  Stats: PickDefaults<
+    StatsProps,
+    "columns" | "variant" | "dividers" | "align" | "size" | "animate" | "className" | "classNames"
+  >;
   PricingCard: PickDefaults<PricingCardProps, "headingLevel" | "className" | "classNames">;
+  PricingComparison: PickDefaults<
+    PricingComparisonProps,
+    "stickyHeader" | "className" | "classNames" | "slots"
+  >;
   Testimonial: PickDefaults<TestimonialProps, "variant" | "size" | "className" | "classNames">;
   Marquee: PickDefaults<
     MarqueeProps,

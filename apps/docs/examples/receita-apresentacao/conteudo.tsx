@@ -1,8 +1,9 @@
 import type {
-  AccordionItemConfig,
+  FaqItem,
   FooterColumn,
   NavConfig,
   PricingCardProps,
+  StatsItem,
 } from "@geminexus/reactify";
 import {
   BoxesIcon,
@@ -74,11 +75,11 @@ export const features = [
   },
 ];
 
-export const numbers = [
+export const numbers: StatsItem[] = [
   { label: "lojas ativas", value: 2400 },
   { label: "pedidos por mês", value: 1_800_000, format: "compact" },
   { label: "de disponibilidade", value: 0.999, format: "percent", fractionDigits: 1 },
-] as const;
+];
 
 export const plans: (PricingCardProps & { id: string; name: string; cta: string })[] = [
   {
@@ -134,28 +135,28 @@ export const testimonials = [
   },
 ];
 
-export const questions: AccordionItemConfig[] = [
+export const questions: FaqItem[] = [
   {
     id: "teste",
-    title: "Preciso de cartão de crédito para testar?",
-    content: "Não. O teste dura 14 dias e só pede o cartão se você decidir continuar.",
+    question: "Preciso de cartão de crédito para testar?",
+    answer: "Não. O teste dura 14 dias e só pede o cartão se você decidir continuar.",
   },
   {
     id: "migracao",
-    title: "Consigo trazer os dados do sistema que uso hoje?",
-    content:
+    question: "Consigo trazer os dados do sistema que uso hoje?",
+    answer:
       "Sim. Produtos, clientes e pedidos em aberto entram por planilha, e a nossa equipe ajuda na primeira importação.",
   },
   {
     id: "plano",
-    title: "Posso mudar de plano depois?",
-    content:
+    question: "Posso mudar de plano depois?",
+    answer:
       "A qualquer momento. A diferença é cobrada proporcionalmente aos dias que faltam no mês.",
   },
   {
     id: "cancelamento",
-    title: "Como funciona o cancelamento?",
-    content:
+    question: "Como funciona o cancelamento?",
+    answer:
       "Sem fidelidade nem multa: cancele nas configurações e exporte os seus dados em até 30 dias.",
   },
 ];

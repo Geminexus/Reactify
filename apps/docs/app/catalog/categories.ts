@@ -115,7 +115,10 @@ export const componentCategories: Readonly<Record<string, ComponentGroupId>> = {
   // Página de apresentação.
   Hero: "apresentacao",
   Feature: "apresentacao",
+  Faq: "apresentacao",
+  Stats: "apresentacao",
   PricingCard: "apresentacao",
+  PricingComparison: "apresentacao",
   Testimonial: "apresentacao",
   Marquee: "apresentacao",
   CallToAction: "apresentacao",

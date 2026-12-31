@@ -30,6 +30,7 @@ O que o kit usa por dentro e serve ao app sai de um lugar só: `@geminexus/react
 | Classes e movimento                                   | `cn`, `listItemPresence`                                                                                                            |
 | Rolagem e casca                                       | `useInView`, `useShellGeometry`                                                                                                     |
 | Nome e rede                                           | `initials`, `useOnline`                                                                                                             |
+| Dados estruturados                                    | `faqStructuredData`, `jsonLdScriptText`                                                                                             |
 | Cor                                                   | `parseColor`, `formatColor`, `colorContrast`                                                                                        |
 
 ## Máscaras
@@ -121,3 +122,8 @@ O `Avatar` sem imagem já mostra as iniciais; o `useOnline` cabe no `banner` do 
   title="Iniciais dos clientes e o estado da rede"
   example={exampleRef("utilitarios-nome-e-rede", { "nome-e-rede.tsx": nomeERede })}
 />
+
+## Dados estruturados
+
+- **`faqStructuredData([{ question, answer }])`**: o objeto `FAQPage` do schema.org de uma lista de perguntas, só com texto puro; a entrada sem pergunta ou sem resposta fica de fora. É o que o [Faq](/componentes/faq) escreve com `structuredData`; use a função para pôr os dados no `<head>` por conta própria.
+- **`jsonLdScriptText(dado)`**: o texto de um `<script type="application/ld+json">`: o JSON com `<`, `>` e `&` escapados como `\uXXXX`, para um texto do app com `</script>` não fechar a tag. O dado lido de volta é o mesmo.
