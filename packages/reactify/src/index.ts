@@ -177,6 +177,11 @@ export {
   type TimeFieldProps,
 } from "./components/form/fields/time-field";
 export {
+  DateTimeField,
+  type DateTimeFieldConfig,
+  type DateTimeFieldProps,
+} from "./components/form/fields/date-time-field";
+export {
   TagsField,
   type TagsFieldConfig,
   type TagsFieldProps,

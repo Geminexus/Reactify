@@ -60,6 +60,7 @@ export type KitComponentWithoutHide =
   | "CommandPalette"
   | "Confirmation"
   | "DateField"
+  | "DateTimeField"
   | "Dialog"
   | "Field"
   | "FileField"

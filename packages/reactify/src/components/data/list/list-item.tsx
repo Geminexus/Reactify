@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useContext,
   useRef,
@@ -11,6 +12,7 @@ import {
 
 import type { DensityStep, KitDensity } from "../../../foundations/vocabulary";
 import type { Responsive } from "../../../lib/breakpoints";
+import { assignRef } from "../../../lib/assign-ref";
 import { disabledReasonText } from "../../../lib/disabled-reason";
 import { warnOnce } from "../../../lib/dev-warning";
 import { textOf } from "../../../lib/item-text";
@@ -46,6 +48,8 @@ import {
   type ListItemPartName,
 } from "./list-item-parts";
 import { ListItemHandle, reorderItemClass } from "./list-item-handle";
+import { ListItemSwipe, swipeItemClass } from "./list-item-swipe";
+import { useItemFocusHandoff } from "./use-item-focus-handoff";
 
 // Dentro da `List` em linhas, a densidade do item fala a escala da célula,
 // como a do `ul`: a classe redefine o `--density-row-padding-y` no próprio
@@ -211,6 +215,7 @@ export const listItemParts = [
   "meta",
   "status",
   "actions",
+  "swipe",
 ] as const;
 export type ListItemPart = (typeof listItemParts)[number];
 
@@ -233,6 +238,27 @@ export const listItemStates = [
     attr: "data-drop",
     values: ["before", "after"],
     when: "Na `List reorderable`: a linha vizinha do lugar onde a arrastada cai, e de que lado.",
+  },
+  {
+    part: "root",
+    attr: "data-swiping",
+    when: "Na `List` com `swipeActions`: a linha acompanhando o dedo.",
+  },
+  {
+    part: "root",
+    attr: "data-swipe-side",
+    values: ["start", "end"],
+    when: "Durante o deslize: o lado da ação que aparece.",
+  },
+  {
+    part: "root",
+    attr: "data-swipe-armed",
+    when: "Durante o deslize: passou do limiar, e soltar executa a ação.",
+  },
+  {
+    part: "root",
+    attr: "data-swipe-pending",
+    when: "A ação de deslizar assíncrona em andamento (a linha fica `aria-busy`).",
   },
   {
     part: "root",
@@ -314,7 +340,9 @@ export function ListItem(allProps: ListItemProps) {
   );
   const densityClassName = useItemDensityClass(density, row !== null && row.layout !== "grid");
   // Entrada, saída e deslize dentro da `List` (`PresenceList`); fora dela, só a ref.
-  const presence = usePresenceItem(ref);
+  const node = useRef<HTMLElement | null>(null);
+  const presence = usePresenceItem(useMergedNodeRef(node, ref));
+  useItemFocusHandoff(node, presence["data-presence"] === "exit", row !== null);
   const disabled = Boolean(disabledProp);
   const reason = disabledReasonText(disabledProp);
   const composed = title === undefined;
@@ -383,6 +411,7 @@ export function ListItem(allProps: ListItemProps) {
       "before:pointer-events-none before:absolute before:inset-x-0 before:bottom-0 before:col-start-3 before:border-b before:border-border before:content-[''] last:before:hidden",
     row?.rowClassName?.({ selected, interactive }),
     row?.reorder && reorderItemClass,
+    row?.swipe && swipeItemClass,
     densityClassName,
     row?.classNames?.item,
     rootProps.className,
@@ -396,6 +425,7 @@ export function ListItem(allProps: ListItemProps) {
         {reason ? <ListItemReason>{reason}</ListItemReason> : null}
         {/* O item desabilitado não move: guarda o lugar da alça, sem ela. */}
         {row?.reorder && !disabled ? <ListItemHandle reorder={row.reorder} /> : null}
+        {row?.swipe ? <ListItemSwipe swipe={row.swipe} /> : null}
       </ListItemContext>
     </ListRowContext>
   );
@@ -421,6 +451,20 @@ export function ListItem(allProps: ListItemProps) {
     );
   }
   return <div {...(common as ComponentProps<"div">)}>{body}</div>;
+}
+
+// A `ref` do app somada à do item, que a entrega do foco lê.
+function useMergedNodeRef(
+  node: { current: HTMLElement | null },
+  ref: Ref<HTMLElement> | undefined,
+): (element: HTMLElement | null) => void {
+  return useCallback(
+    (element) => {
+      node.current = element;
+      assignRef(ref, element);
+    },
+    [node, ref],
+  );
 }
 
 // Os avisos de dev, depois de montar: as partes já se registraram em `seen`.

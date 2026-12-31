@@ -86,6 +86,102 @@ export const DataIntervalo = meta.story({
   },
 });
 
+export const IntervaloComAtalhos = meta.story({
+  name: "Intervalo com atalhos",
+  render: () => (
+    <FormBuilder
+      schema={rangeSchema}
+      sections={[
+        {
+          fields: [
+            {
+              type: "date",
+              name: "period",
+              label: "Período das vendas",
+              range: true,
+              presets: true,
+              clearable: true,
+            },
+          ],
+        },
+      ]}
+      onSubmit={fn(async () => {})}
+      submitLabel="Validar"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // O painel vai para um portal no body, fora do canvas da story.
+    const body = within(canvasElement.ownerDocument.body);
+    const input = canvas.getByRole("textbox", { name: "Período das vendas" });
+    await userEvent.click(canvas.getByRole("button", { name: "Abrir calendário" }));
+    const presets = within(await body.findByRole("group", { name: "Atalhos de período" }));
+    await userEvent.click(presets.getByRole("button", { name: "Este mês" }));
+    // O período depende do dia de hoje: confere a forma, não a data.
+    await expect((input as HTMLInputElement).value).toMatch(
+      /^01\/\d{2}\/\d{4} – \d{2}\/\d{2}\/\d{4}$/,
+    );
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`presets` com `range`: atalhos de período ao lado do calendário (acima dele em tela estreita). O atalho do valor fica marcado.",
+      },
+    },
+  },
+});
+
+const dateTimeSchema = z.object({ pickup: z.date().optional() });
+
+export const DataEHora = meta.story({
+  name: "Data e hora",
+  render: () => (
+    <FormBuilder
+      schema={dateTimeSchema}
+      sections={[
+        {
+          fields: [
+            {
+              type: "datetime",
+              name: "pickup",
+              label: "Retirada na loja",
+              min: new Date(2026, 11, 8, 9, 0),
+              max: new Date(2026, 11, 20, 18, 0),
+              step: 15,
+              clearable: true,
+            },
+          ],
+        },
+      ]}
+      defaultValues={{ pickup: new Date(2026, 11, 15, 14, 30) }}
+      onSubmit={fn(async () => {})}
+      submitLabel="Validar"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    const input = canvas.getByRole("textbox", { name: "Retirada na loja" });
+    await expect(input).toHaveValue("15/12/2026 14:30");
+
+    await userEvent.click(canvas.getByRole("button", { name: "Abrir calendário e horários" }));
+    // O dia mantém o painel aberto com a hora que havia; o horário fecha.
+    await userEvent.click(await body.findByRole("button", { name: /16 de dezembro de 2026/ }));
+    await expect(input).toHaveValue("16/12/2026 14:30");
+    await userEvent.click(body.getByRole("option", { name: "09:15" }));
+    await expect(input).toHaveValue("16/12/2026 09:15");
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "O campo `datetime`: um `Date` com dia e hora, digitado com máscara ou escolhido no painel (calendário e horários do dia), com `min`, `max` e `step`.",
+      },
+    },
+  },
+});
+
 /** Alguns feriados nacionais de 2026. */
 const holidays2026 = [
   { date: new Date(2026, 3, 3), name: "Sexta-feira Santa" },

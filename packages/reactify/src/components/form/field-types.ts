@@ -150,9 +150,35 @@ export const searchFieldStates = [
   { part: "backdrop", attr: "data-open", when: "O painel de sugestões está aberto." },
 ] as const satisfies readonly StateAttribute<FieldPart | SearchFieldPart>[];
 
-/** Partes próprias da `date` (chave `DateField`): o popover e o calendário dentro dele. */
-export const dateFieldParts = ["popup", "calendar"] as const;
+/**
+ * Partes próprias da `date` (chave `DateField`): o popover, o calendário
+ * dentro dele e, com `presets`, o grupo de atalhos de período (`presets`) e
+ * cada atalho (`preset`).
+ */
+export const dateFieldParts = ["popup", "calendar", "presets", "preset"] as const;
 export type DateFieldPart = (typeof dateFieldParts)[number];
+
+/** Os atributos `data-*` estáveis da `date`, em cada atalho de período. */
+export const dateFieldStates = [
+  { part: "preset", attr: "data-selected", when: "O período do atalho é o valor do campo." },
+  {
+    part: "preset",
+    attr: "data-disabled",
+    when: "O período do atalho sai de `min` e `max` ou atravessa um dia bloqueado.",
+  },
+] as const satisfies readonly StateAttribute<FieldPart | DateFieldPart>[];
+
+/**
+ * Partes próprias do `datetime` (chave `DateTimeField`): o popover, o
+ * calendário e cada horário da lista ao lado dele.
+ */
+export const dateTimeFieldParts = ["popup", "calendar", "option"] as const;
+export type DateTimeFieldPart = (typeof dateTimeFieldParts)[number];
+
+/** Os atributos `data-*` estáveis do `datetime`, em cada horário da lista. */
+export const dateTimeFieldStates = [
+  { part: "option", attr: "data-selected", when: "O horário é o do valor do campo." },
+] as const satisfies readonly StateAttribute<FieldPart | DateTimeFieldPart>[];
 
 /**
  * Partes próprias do `time` (chave `TimeField`): o painel dos horários
@@ -936,6 +962,21 @@ export interface DateRangeValue {
 }
 
 /**
+ * Um atalho de período do campo de data com `range` ("Últimos 7 dias", "Este
+ * trimestre"): o `id` (único na lista), o rótulo e o período, calculado a
+ * partir do dia de hoje que o campo entrega. Para os períodos que o kit já
+ * conhece, o `range` pode ser o `dateRangePreset` de `helpers`.
+ *
+ * @example
+ * { id: "quinzena", label: "Últimos 15 dias", range: (today) => ({ from: subDays(today, 14), to: today }) }
+ */
+export interface DateRangePreset {
+  id: string;
+  label: string;
+  range: (today: Date) => DateRangeValue;
+}
+
+/**
  * Valor do campo de data com `valueFormat: "iso"` e `range`: as duas pontas
  * em texto `yyyy-MM-dd`.
  */
@@ -1298,6 +1339,17 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
          */
         range?: boolean;
         /**
+         * Atalhos de período ao lado do calendário, só com `range`: `true`
+         * traz os do kit (Hoje, Últimos 7 dias, Últimos 30 dias, Este mês, Mês
+         * passado, Este ano), no idioma do `KitProvider`; uma lista de
+         * `DateRangePreset` traz os do app. Escolher um atalho grava o
+         * período e fecha o calendário; o atalho cujo período é o valor fica
+         * marcado, e o que sai de `min` e `max` ou atravessa um dia de
+         * `isDateDisabled` fica desabilitado. Abaixo de `sm` (640px de tela) os
+         * atalhos ficam acima do calendário, numa fila que rola de lado.
+         */
+        presets?: boolean | readonly DateRangePreset[];
+        /**
          * Feriados: o dia ganha uma marca e o nome aparece em tooltip e no nome
          * acessível do dia. Não bloqueia (para isso, `isDateDisabled`).
          */
@@ -1309,6 +1361,52 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
          * lido e gravado vale para o dia local, sem passar por UTC. Texto
          * digitado que não vira data vai ao valor como o próprio texto, e o
          * `z.iso.date()` do schema o recusa.
+         */
+        valueFormat?: "date" | "iso";
+      })
+  | (FieldBase<V, DateTimeFieldPart> &
+      FieldBoxStyle &
+      ClearableConfig &
+      DefaultOpenConfig & {
+        /**
+         * Data e hora num valor só: um `Date` (o instante local). A pessoa
+         * digita com máscara, no formato do `locale` do `KitProvider`
+         * ("dd/mm/aaaa hh:mm" em pt-BR, "mm/dd/yyyy hh:mm AM" em en-US), ou
+         * escolhe o dia no calendário e o horário na lista ao lado. Vazio é
+         * `undefined`; texto que não é data e hora aceitas vai ao valor como
+         * `Date` inválido, que o `z.date()` do schema recusa.
+         */
+        type: "datetime";
+        /**
+         * Primeiro instante aceito, com a hora: antes dele, o dia fica
+         * desabilitado no calendário, o horário some da lista e o digitado
+         * mostra o limite.
+         */
+        min?: Date;
+        /** Último instante aceito, com as mesmas regras do `min`. */
+        max?: Date;
+        /** Dias que não se escolhem: desabilitados no calendário e com erro se digitados. */
+        isDateDisabled?: (date: Date) => boolean;
+        /** Feriados: o dia ganha uma marca e o nome no tooltip e no nome acessível. Não bloqueia. */
+        holidays?: readonly DateHoliday[];
+        /**
+         * De quantos em quantos minutos a lista de horários anda. Vale só para
+         * a lista: a digitação aceita qualquer minuto.
+         *
+         * @default 30
+         */
+        step?: number;
+        /**
+         * Relógio de 12 horas (com AM/PM) ou de 24. Sem ele, segue o `locale`
+         * do `KitProvider`. Muda só o que a pessoa vê e digita.
+         */
+        hourCycle?: 12 | 24;
+        /**
+         * Como o valor viaja: `"date"` (padrão) é um `Date`; `"iso"` é o texto
+         * local `"yyyy-MM-ddTHH:mm"`, sem fuso (o que o
+         * `z.iso.datetime({ local: true })` aceita): a hora escrita é a que a
+         * pessoa escolheu, sem passar por UTC. Texto digitado que não vira
+         * data e hora vai ao valor como o próprio texto, e o schema o recusa.
          */
         valueFormat?: "date" | "iso";
       })

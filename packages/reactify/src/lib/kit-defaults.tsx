@@ -259,6 +259,7 @@ const valueKeys: ValueKeys = {
   TagsField: {},
   ColorField: {},
   TimeField: {},
+  DateTimeField: {},
   TableFilters: { collapse: false, fieldColumns: false },
   Tabs: { variant: false, color: false, keepMounted: false, direction: false, align: false },
   Timing: { debounce: false, success: false },

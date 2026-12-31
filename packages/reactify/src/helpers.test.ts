@@ -14,6 +14,8 @@ describe("fronteira pública de helpers", () => {
       "createKitErrorMap",
       "createLinkRenderer",
       "dateInputFormat",
+      "dateRangePreset",
+      "dateRangePresetIds",
       "errorDetail",
       "errorKind",
       "errorStatus",

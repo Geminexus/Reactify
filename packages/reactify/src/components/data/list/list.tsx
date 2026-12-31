@@ -1,4 +1,5 @@
 import {
+  useContext,
   useEffect,
   type ComponentPropsWithoutRef,
   type ComponentPropsWithRef,
@@ -36,6 +37,7 @@ import { SUBTREE_DENSITY } from "../../../lib/use-density-class";
 import { ListEnd, ListStart, useListEnd, type ListEndProps } from "./list-end";
 import { useListReorder, type ListReorderChange } from "./use-list-reorder";
 import { ListItem, listItemParts } from "./list-item";
+import { swipeActionList, type ListSwipeActions } from "./list-item-swipe";
 import {
   ListItemActions,
   ListItemCover,
@@ -192,6 +194,7 @@ export interface ListEndSlotVars {
 export type ListSlots = Slots<{ end: ListEndSlotVars }>;
 
 export type { ListReorderChange } from "./use-list-reorder";
+export type { ListSwipeActions } from "./list-item-swipe";
 
 export interface ListBaseProps<R>
   extends
@@ -327,6 +330,24 @@ export interface ListBaseProps<R>
    */
   onReorder?: ((change: ListReorderChange<R>) => void) | undefined;
   /**
+   * Ações de deslizar de cada item, uma por lado (`start` e `end`, que seguem
+   * a direção do texto): no toque, a linha acompanha o dedo, mostra a faixa
+   * da ação e, solta além do limiar (40% da largura, ou um deslize rápido),
+   * a executa; antes dele, volta. É atalho do toque: a mesma ação entra
+   * sozinha no menu do item, onde o mouse, o teclado e o leitor de tela a
+   * acham. Cada ação é uma `ActionConfig` (com `confirm`, `destructive` e
+   * `onSelect` assíncrono, que deixa a linha em andamento).
+   *
+   * Só nas linhas (`simple` e `media`); na grade é ignorada, com aviso em
+   * dev. No `renderItem`, o item precisa de um `ListItemActions` com
+   * `actions` (sem ele o gesto fica desligado, com aviso). O desfazer é do
+   * app: um toast com ação no `onSelect`.
+   *
+   * @example
+   * <List label="Tarefas" items={tasks} render={toItem} swipeActions={(task) => ({ end: { id: "archive", label: "Arquivar", onSelect: () => archive(task) } })} />
+   */
+  swipeActions?: ((item: R) => ListSwipeActions | undefined) | undefined;
+  /**
    * O quanto os itens animam ao entrar e sair. `true`: entram com fade,
    * saem com fade e os vizinhos deslizam. `"enter"`: só o fade de entrada do
    * item novo (o removido sai na hora, os vizinhos não deslizam). `false`:
@@ -376,6 +397,15 @@ export const listStates = [
     values: ["before", "after"],
     when: "Com `reorderable`: a vizinha do lugar onde a linha arrastada cai.",
   },
+  { part: "item", attr: "data-swiping", when: "Com `swipeActions`: a linha acompanhando o dedo." },
+  {
+    part: "item",
+    attr: "data-swipe-side",
+    values: ["start", "end"],
+    when: "Durante o deslize: o lado da ação que aparece.",
+  },
+  { part: "item", attr: "data-swipe-armed", when: "Durante o deslize: soltar executa a ação." },
+  { part: "item", attr: "data-swipe-pending", when: "A ação de deslizar em andamento." },
   { part: "end", attr: "data-loading", when: "Carregando a próxima parte (`loadingMore`)." },
   { part: "end", attr: "data-error", when: "A próxima parte falhou (`loadMoreError`)." },
 ] as const satisfies readonly StateAttribute<ListPart>[];
@@ -543,6 +573,7 @@ export function List<R>(allProps: ListProps<R>) {
     slots,
     reorderable = false,
     onReorder,
+    swipeActions,
     ...rest
   } = useKitDefaults("List", allProps, {
     density: SUBTREE_DENSITY,
@@ -555,7 +586,8 @@ export function List<R>(allProps: ListProps<R>) {
   const listClass =
     layout === "grid"
       ? gridListClass(columns, display.mobileBreakpoint)
-      : cn(rowsClass[divider], rowsDensityClass);
+      : // Com o deslizar, a faixa da ação fica fora da linha: a lista corta o que passa dela.
+        cn(rowsClass[divider], rowsDensityClass, swipeActions && "overflow-x-clip");
   const rowClassName: ListRowContextValue["rowClassName"] = ({ selected, interactive }) =>
     itemVariants({ layout, divider, interactive, selected });
   const reorder = useListReorder<R>(allProps, { start, layout, reorderable, onReorder });
@@ -577,6 +609,7 @@ export function List<R>(allProps: ListProps<R>) {
         actionMenu: slotProps?.actionMenu,
         claimed,
         reorder: reorder.rowAt(index),
+        swipe: layout === "grid" ? undefined : swipeActions?.(item),
       };
       return (
         <ListRowContext key={id ?? index} value={row}>
@@ -631,13 +664,9 @@ export function List<R>(allProps: ListProps<R>) {
           return (
             <>
               <ListStart end={end} layout={layout} />
-              {ordered ? (
-                <ol {...listProps} start={start}>
-                  {presence}
-                </ol>
-              ) : (
-                <ul {...listProps}>{presence}</ul>
-              )}
+              <ListTag {...listProps} start={ordered ? start : undefined}>
+                {presence}
+              </ListTag>
               <ListEnd
                 end={end}
                 layout={layout}
@@ -652,6 +681,11 @@ export function List<R>(allProps: ListProps<R>) {
       </QueryState>
     </div>
   );
+}
+
+// A lista em si: o `ol` numerado (com `start`) ou o `ul`.
+function ListTag({ start, ...props }: ComponentPropsWithoutRef<"ol">) {
+  return start === undefined ? <ul {...props} /> : <ol {...props} start={start} />;
 }
 
 // As props do `QueryState` da lista: o esqueleto que imita os itens, somado
@@ -748,6 +782,11 @@ function warnListMisuse<R>(allProps: ListProps<R>, layout: ListLayout, ordered: 
       `List: \`columns\` só vale com \`layout="grid"\`; com \`layout="${layout}"\` ela é ignorada. Use \`layout="grid"\` ou tire \`columns\`.`,
     );
   }
+  if (allProps.swipeActions !== undefined && layout === "grid") {
+    warnOnce(
+      'List: `swipeActions` só vale nas linhas (`layout="simple"` ou `"media"`); na grade é ignorada. As ações seguem no menu de cada cartão, em `actions`.',
+    );
+  }
   if (allProps.start !== undefined && !ordered) {
     warnOnce("List: `start` só vale com `ordered`; sem ele a lista não é numerada. Use `ordered`.");
   }
@@ -776,6 +815,8 @@ function RenderItemGuard({
   return children;
 }
 
+const NO_ACTIONS: ReadonlyArray<ActionConfig> = [];
+
 // O item montado da config: as partes do `ListItem` na ordem da grade.
 function ListContentItem({
   content,
@@ -790,9 +831,12 @@ function ListContentItem({
   mediaFrame: ListMediaFrame | undefined;
   layout: ListLayout;
 }) {
+  // As ações de deslizar do item entram no menu mesmo sem `actions` na config.
+  const swipe = useContext(ListRowContext)?.swipe;
   const { title, description, media, cover, accent, details, status, actions, selected, disabled } =
     content;
-  const hasActions = actions !== undefined && visibleActions(actions).length > 0;
+  const hasActions =
+    visibleActions(actions ?? NO_ACTIONS).length > 0 || swipeActionList(swipe).length > 0;
   const showMedia = layout !== "simple" && media !== undefined;
   // Na grade, a capa vai ao topo junto com a mídia; nas linhas, só sem mídia.
   const showCover = cover !== undefined && cover !== null && (layout === "grid" || !showMedia);
@@ -819,7 +863,7 @@ function ListContentItem({
       {description ? <ListItemDescription>{description}</ListItemDescription> : null}
       {details ? <ListItemDetails>{details}</ListItemDetails> : null}
       {status ? <ListItemStatus>{status}</ListItemStatus> : null}
-      {hasActions && <ListItemActions actions={actions} />}
+      {hasActions && <ListItemActions actions={actions ?? NO_ACTIONS} />}
     </ListItem>
   );
 }

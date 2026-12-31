@@ -32,7 +32,7 @@ export interface SwipeEnd extends SwipeProgress {
 /** O começo do gesto, entregue a `onStart` quando a direção se decide. */
 export interface SwipeStart {
   event: PointerEvent;
-  /** Movimento reduzido: `onMove` não é chamado, e só o fim decide. */
+  /** Movimento reduzido: `onMove` não é chamado (salvo com `moveOnReducedMotion`), e só o fim decide. */
   reducedMotion: boolean;
 }
 
@@ -63,6 +63,13 @@ export interface SwipeGestureOptions {
   onStart?: (start: SwipeStart) => void;
   /** A cada quadro (`requestAnimationFrame`) enquanto o dedo anda; sem render. */
   onMove?: (progress: SwipeProgress) => void;
+  /**
+   * Chama o `onMove` também com movimento reduzido. Para o gesto em que o que
+   * anda segue o dedo e é o único retorno (a linha que desliza e mostra a
+   * ação): ali, parar de acompanhar esconderia o que soltar vai fazer. Padrão:
+   * `false` (só `onStart` e `onEnd`).
+   */
+  moveOnReducedMotion?: boolean;
   /** O dedo soltou (ou o navegador cancelou) depois de o gesto começar. */
   onEnd?: (end: SwipeEnd) => void;
 }
@@ -244,7 +251,8 @@ export function useSwipeGesture(options: SwipeGestureOptions): void {
         last = along(event);
         lastTime = event.timeStamp;
         offset = Math.max(0, moved - slop);
-        if (!reduced && !frame) frame = requestAnimationFrame(paint);
+        const follows = !reduced || latest.current.moveOnReducedMotion === true;
+        if (follows && !frame) frame = requestAnimationFrame(paint);
       };
       const onUp = (event: PointerEvent) => {
         if (event.pointerId !== down.pointerId) return;

@@ -665,3 +665,80 @@ describe("campo de data com valueFormat iso: valor inválido de fora", () => {
     spy.mockRestore();
   });
 });
+
+describe("campo de data: atalhos de período", () => {
+  it("`presets` lista os atalhos do kit; escolher um grava o período e fecha", async () => {
+    const onChange = vi.fn();
+    render(<DateField label="Período" range presets onChange={onChange} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Abrir calendário" }));
+    const group = await screen.findByRole("group", { name: "Atalhos de período" });
+    expect(
+      within(group)
+        .getAllByRole("button")
+        .map((button) => button.textContent),
+    ).toEqual(["Hoje", "Últimos 7 dias", "Últimos 30 dias", "Este mês", "Mês passado", "Este ano"]);
+
+    await userEvent.click(within(group).getByRole("button", { name: "Últimos 7 dias" }));
+    // "Hoje" é 10/03/2026: de seis dias atrás até hoje.
+    expect(onChange).toHaveBeenLastCalledWith({
+      from: new Date(2026, 2, 4),
+      to: new Date(2026, 2, 10),
+    });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Período" })).toHaveValue("04/03/2026 – 10/03/2026");
+  });
+
+  it("o atalho do valor fica marcado, e o que sai do `max` fica desabilitado", async () => {
+    render(
+      <DateField
+        label="Período"
+        range
+        presets
+        max={new Date(2026, 2, 20)}
+        defaultValue={{ from: new Date(2026, 1, 1), to: new Date(2026, 1, 28) }}
+      />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Abrir calendário" }));
+    const group = await screen.findByRole("group", { name: "Atalhos de período" });
+    expect(within(group).getByRole("button", { name: "Mês passado" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    // "Este mês" vai até 31/03, depois do `max`.
+    expect(within(group).getByRole("button", { name: "Este mês" })).toBeDisabled();
+    expect(within(group).getByRole("button", { name: "Hoje" })).toBeEnabled();
+  });
+
+  it("o grupo é uma parada de Tab e as setas andam entre os atalhos que se escolhem", async () => {
+    render(
+      <DateField
+        label="Período"
+        range
+        presets={[
+          {
+            id: "semana",
+            label: "Esta semana",
+            range: () => ({ from: new Date(2026, 2, 8), to: new Date(2026, 2, 14) }),
+          },
+          {
+            id: "quinzena",
+            label: "Quinzena",
+            range: () => ({ from: new Date(2026, 2, 1), to: new Date(2026, 2, 15) }),
+          },
+        ]}
+      />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Abrir calendário" }));
+    const group = await screen.findByRole("group", { name: "Atalhos de período" });
+    const [week, fortnight] = within(group).getAllByRole("button");
+    expect(week).toHaveAttribute("tabindex", "0");
+    expect(fortnight).toHaveAttribute("tabindex", "-1");
+
+    week!.focus();
+    await userEvent.keyboard("{ArrowDown}");
+    expect(fortnight).toHaveFocus();
+    await userEvent.keyboard("{Home}");
+    expect(week).toHaveFocus();
+  });
+});

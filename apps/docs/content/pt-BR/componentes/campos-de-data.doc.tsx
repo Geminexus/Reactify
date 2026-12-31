@@ -1,4 +1,10 @@
-import { DateField, TimeField, type FieldVariant, type KitDensity } from "@geminexus/reactify";
+import {
+  DateField,
+  DateTimeField,
+  TimeField,
+  type FieldVariant,
+  type KitDensity,
+} from "@geminexus/reactify";
 
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
 import agendamento from "../../../examples/campos-de-data/agendamento.example.tsx?raw";
@@ -10,7 +16,10 @@ import horarioDaEntrega from "../../../examples/campos-de-data/horario-da-entreg
 import horarioDaEntregaFormulario from "../../../examples/campos-de-data/horario-da-entrega-formulario.example.tsx?raw";
 import janelaDeAtendimento from "../../../examples/campos-de-data/janela-de-atendimento.example.tsx?raw";
 import periodo from "../../../examples/campos-de-data/periodo.example.tsx?raw";
+import periodoComAtalhos from "../../../examples/campos-de-data/periodo-com-atalhos.example.tsx?raw";
 import relogioESegundos from "../../../examples/campos-de-data/relogio-e-segundos.example.tsx?raw";
+import retirada from "../../../examples/campos-de-data/retirada.example.tsx?raw";
+import retiradaFormulario from "../../../examples/campos-de-data/retirada-formulario.example.tsx?raw";
 import vencimento from "../../../examples/campos-de-data/vencimento.example.tsx?raw";
 
 const deliveryDate = new Date(2026, 11, 15);
@@ -40,7 +49,7 @@ export default defineComponentDoc({
   slug: "campos-de-data",
   category: "formulario",
   summary:
-    'Uma data, um intervalo ou uma hora do dia, digitados na máscara do `locale` ou escolhidos no calendário e na lista de horários, com limites, dias bloqueados e feriados. Servem soltos ou no `FormBuilder`, pelo `type: "date"` e `type: "time"`.',
+    'Uma data, um intervalo, uma hora do dia ou data e hora juntas, digitados na máscara do `locale` ou escolhidos no calendário e na lista de horários, com limites, dias bloqueados, feriados e atalhos de período. Servem soltos ou no `FormBuilder`, pelo `type: "date"`, `"time"` e `"datetime"`.',
   thumbnail: <DateField className="w-64" label="Data de entrega" defaultValue={deliveryDate} />,
   thumbnailScale: 0.75,
   usage: {
@@ -63,7 +72,7 @@ export default defineComponentDoc({
       { prop: "disabled", kind: "switch" },
     ],
   },
-  api: ["DateField", "TimeField"],
+  api: ["DateField", "TimeField", "DateTimeField"],
   members: [
     {
       name: "TimeField",
@@ -73,6 +82,22 @@ export default defineComponentDoc({
         "schema.tsx": horarioDaEntregaFormulario,
       }),
       thumbnail: <TimeField className="w-56" label="Horário da entrega" defaultValue="14:30" />,
+      thumbnailScale: 0.75,
+    },
+    {
+      name: "DateTimeField",
+      text: 'Data e hora num valor só, um `Date`: digitadas na máscara do `locale` (“dd/mm/aaaa hh:mm”) ou escolhidas no painel, com o calendário e a lista de horários do dia lado a lado (um abaixo do outro abaixo de `sm`, 640px de tela). Com `valueFormat="iso"`, o valor é o texto local `yyyy-MM-ddTHH:mm`, sem fuso. Digite “151220260915” ou abra o painel.',
+      example: exampleRef("campos-de-data-retirada", {
+        "convencional.tsx": retirada,
+        "schema.tsx": retiradaFormulario,
+      }),
+      thumbnail: (
+        <DateTimeField
+          className="w-64"
+          label="Retirada na loja"
+          defaultValue={new Date(2026, 11, 15, 14, 30)}
+        />
+      ),
       thumbnailScale: 0.75,
     },
   ],
@@ -95,6 +120,13 @@ export default defineComponentDoc({
         title: "Intervalo",
         text: "Com `range`, o valor vira `{ from, to }`: o primeiro clique marca uma ponta e o segundo fecha o intervalo e o calendário. O intervalo se escolhe só no calendário.",
         example: exampleRef("campos-de-data-periodo", { "periodo.tsx": periodo }),
+      },
+      {
+        title: "Atalhos de período",
+        text: "No intervalo, `presets` põe atalhos ao lado do calendário (acima dele, numa fila que rola de lado, abaixo de `sm`): `true` traz os do kit (Hoje, Últimos 7 dias, Últimos 30 dias, Este mês, Mês passado, Este ano); uma lista `{ id, label, range(hoje) }` traz os do app. O atalho do valor fica marcado, e o que sai de `min` e `max` ou atravessa um dia bloqueado fica desabilitado. O período é contado do dia em que o calendário abre; o `dateRangePreset(id, hoje)` faz a mesma conta fora do campo (no servidor, num filtro), com o hoje como argumento.",
+        example: exampleRef("campos-de-data-periodo-com-atalhos", {
+          "periodo-com-atalhos.tsx": periodoComAtalhos,
+        }),
       },
       {
         title: "Feriados",
@@ -121,6 +153,14 @@ export default defineComponentDoc({
         }),
       },
       {
+        title: "Data e hora: limites, passo e digitação",
+        text: "No `DateTimeField`, `min` e `max` são instantes: o dia fora deles fica desabilitado, e no dia de cada ponta a lista começa (ou para) na hora dela. `step` é de quantos em quantos minutos a lista anda; a digitação aceita qualquer minuto. Escolher o dia mantém o painel aberto, com a hora que já havia, e escolher o horário fecha. Ao sair, o campo completa o óbvio (“15/12/2026 9” vira 09:00) e mostra o motivo do texto que não serve. O relógio segue o `locale`, ou o `hourCycle`.",
+        example: exampleRef("campos-de-data-retirada", {
+          "convencional.tsx": retirada,
+          "schema.tsx": retiradaFormulario,
+        }),
+      },
+      {
         title: "Somente leitura, desabilitado e erro",
         text: "`readonly` deixa a data à vista e focável, sem abrir o calendário. `disabled` esmaece e tira do Tab: diga o motivo na `hint`. `error` mostra a mensagem com ícone e marca o controle como inválido.",
         example: exampleRef("campos-de-data-estados", { "estados.tsx": estados }),
@@ -138,7 +178,14 @@ export default defineComponentDoc({
         keys: ["↑", "↓"],
         action: "No campo de hora, soma e tira um da parte sob o cursor (hora, minuto, período).",
       },
-      { keys: ["Alt", "↓"], action: "No campo de hora, abre a lista de horários." },
+      {
+        keys: ["Alt", "↓"],
+        action: "No campo de hora e no de data e hora, abre a lista de horários ou o painel.",
+      },
+      {
+        keys: ["↑", "↓", "←", "→"],
+        action: "Nos atalhos de período, anda entre eles; Home e End vão ao primeiro e ao último.",
+      },
       {
         keys: ["Home", "End"],
         action: "Na lista de horários, vai ao primeiro e ao último; as setas andam um a um.",
@@ -148,10 +195,11 @@ export default defineComponentDoc({
       "A data digitada segue a máscara do `locale` (dd/mm/aaaa em pt-BR); o calendário é opcional.",
       "O nome acessível de cada dia traz a data por extenso e, no feriado, o nome dele.",
       "A lista de horários é um `listbox` com o nome do campo: o foco entra no horário do valor, e Enter escolhe e fecha.",
+      "Os atalhos de período são um grupo com nome e uma parada de Tab; o atalho do valor diz que está marcado (`aria-pressed`) e ganha peso e ✓, não só cor.",
       "O rótulo, a ajuda e o erro se ligam ao controle; o erro entra na descrição acessível.",
     ],
   },
   related: ["FormBuilder", "TextField", "SelectField"],
   whenToUse:
-    "Use para um dia (prazo, entrega, vencimento) ou um período de dias. Para a hora do dia (entrega, abertura, lembrete), o **TimeField**; data e hora juntas são os dois campos lado a lado. Para um mês ou ano soltos, um **SelectField**.",
+    "Use para um dia (prazo, entrega, vencimento) ou um período de dias. Para a hora do dia (entrega, abertura, lembrete), o **TimeField**; para data e hora num valor só (agendamento, retirada, prazo com hora), o **DateTimeField**. Para um mês ou ano soltos, um **SelectField**.",
 });

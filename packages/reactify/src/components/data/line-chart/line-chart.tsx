@@ -135,6 +135,104 @@ function segmentsOf(points: ReadonlyArray<Point | null>): Point[][] {
   return segments;
 }
 
+interface LineMarksProps<T> {
+  context: MarksContext<T>;
+  type: "line" | "area";
+  smooth: boolean;
+  dots: boolean;
+  animate: boolean;
+  /** A base do id do degradê de cada série (a área). */
+  gradientId: string;
+  classNames:
+    { area?: string | undefined; line?: string | undefined; dot?: string | undefined } | undefined;
+}
+
+// A linha, a área e os pontos de cada série. Valor ausente abre um buraco.
+function LineMarks<T>({
+  context,
+  type,
+  smooth,
+  dots,
+  animate,
+  gradientId,
+  classNames,
+}: LineMarksProps<T>): ReactNode {
+  const { plot, valueAt, base, band, series: shown, active } = context;
+  return shown.map((entry) => {
+    const points = entry.values.map((value, index) =>
+      value === null ? null : { x: band.center(index), y: valueAt(value), index },
+    );
+    const segments = segmentsOf(points);
+    const fillId = `${gradientId}-${entry.key}`;
+    // A base da área não passa da borda de baixo do desenho.
+    const floor = Math.min(base, plot.y + plot.height);
+    return (
+      <g key={entry.key} style={{ color: entry.color }}>
+        {type === "area" && (
+          <defs>
+            <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="currentColor" stopOpacity="0.24" />
+              <stop offset="100%" stopColor="currentColor" stopOpacity="0.02" />
+            </linearGradient>
+          </defs>
+        )}
+        {segments.map((segment) => {
+          const path = smooth ? smoothPath(segment) : straightPath(segment);
+          const first = segment[0];
+          const last = segment[segment.length - 1];
+          return (
+            <g key={first.index}>
+              {type === "area" && segment.length > 1 && (
+                <path
+                  data-slot="line-chart-area"
+                  d={`${path} L${last.x},${floor} L${first.x},${floor} Z`}
+                  fill={`url(#${fillId})`}
+                  className={cn(animate && "motion-fade-in", classNames?.area)}
+                />
+              )}
+              {segment.length > 1 && (
+                <path
+                  data-slot="line-chart-line"
+                  d={path}
+                  pathLength={1}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className={cn(animate && "motion-draw", classNames?.line)}
+                />
+              )}
+            </g>
+          );
+        })}
+        {points.map((point) => {
+          if (!point) return null;
+          const isActive = point.index === active;
+          // O ponto sozinho entre dois buracos aparece sempre: sem linha, é só ele.
+          const lonely =
+            (points[point.index - 1] ?? null) === null &&
+            (points[point.index + 1] ?? null) === null;
+          if (!dots && !isActive && !lonely) return null;
+          return (
+            <circle
+              key={point.index}
+              data-slot="line-chart-dot"
+              data-active={isActive || undefined}
+              cx={point.x}
+              cy={point.y}
+              r={isActive ? 4.5 : 3}
+              stroke="currentColor"
+              strokeWidth={2}
+              className={cn("fill-background", classNames?.dot)}
+            />
+          );
+        })}
+      </g>
+    );
+  });
+}
+
 /**
  * Gráfico de linha para o painel: a evolução de um ou mais números no tempo
  * (pedidos por semana, receita e despesa por mês). Linha ou área, na largura
@@ -201,80 +299,17 @@ export function LineChart<T = ChartItem>(allProps: LineChartProps<T>) {
   const low = values.length === 0 ? 0 : Math.min(...values, ...(type === "area" ? [0] : []));
   const high = values.length === 0 ? 0 : Math.max(...values, ...(type === "area" ? [0] : []));
 
-  const renderMarks = ({ plot, valueAt, base, band, series: shown, active }: MarksContext<T>) =>
-    shown.map((entry) => {
-      const points = entry.values.map((value, index) =>
-        value === null ? null : { x: band.center(index), y: valueAt(value), index },
-      );
-      const segments = segmentsOf(points);
-      const fillId = `${gradientId}-${entry.key}`;
-      // A base da área não passa da borda de baixo do desenho.
-      const floor = Math.min(base, plot.y + plot.height);
-      return (
-        <g key={entry.key} style={{ color: entry.color }}>
-          {type === "area" && (
-            <defs>
-              <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="currentColor" stopOpacity="0.24" />
-                <stop offset="100%" stopColor="currentColor" stopOpacity="0.02" />
-              </linearGradient>
-            </defs>
-          )}
-          {segments.map((segment) => {
-            const path = smooth ? smoothPath(segment) : straightPath(segment);
-            const first = segment[0];
-            const last = segment[segment.length - 1];
-            return (
-              <g key={first.index}>
-                {type === "area" && segment.length > 1 && (
-                  <path
-                    data-slot="line-chart-area"
-                    d={`${path} L${last.x},${floor} L${first.x},${floor} Z`}
-                    fill={`url(#${fillId})`}
-                    className={cn(animate && "motion-fade-in", classNames?.area)}
-                  />
-                )}
-                {segment.length > 1 && (
-                  <path
-                    data-slot="line-chart-line"
-                    d={path}
-                    pathLength={1}
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className={cn(animate && "motion-draw", classNames?.line)}
-                  />
-                )}
-              </g>
-            );
-          })}
-          {points.map((point) => {
-            if (!point) return null;
-            const isActive = point.index === active;
-            // O ponto sozinho entre dois buracos aparece sempre: sem linha, é só ele.
-            const lonely =
-              (points[point.index - 1] ?? null) === null &&
-              (points[point.index + 1] ?? null) === null;
-            if (!dots && !isActive && !lonely) return null;
-            return (
-              <circle
-                key={point.index}
-                data-slot="line-chart-dot"
-                data-active={isActive || undefined}
-                cx={point.x}
-                cy={point.y}
-                r={isActive ? 4.5 : 3}
-                stroke="currentColor"
-                strokeWidth={2}
-                className={cn("fill-background", classNames?.dot)}
-              />
-            );
-          })}
-        </g>
-      );
-    });
+  const renderMarks = (context: MarksContext<T>) => (
+    <LineMarks
+      context={context}
+      type={type}
+      smooth={smooth}
+      dots={dots}
+      animate={animate}
+      gradientId={gradientId}
+      classNames={classNames}
+    />
+  );
 
   return (
     <CartesianChart
