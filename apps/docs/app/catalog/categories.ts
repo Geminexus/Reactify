@@ -61,6 +61,7 @@ export const componentCategories: Readonly<Record<string, ComponentGroupId>> = {
   ListItemTitle: "contencao",
   // Navegação.
   Breadcrumbs: "navegacao",
+  Menubar: "navegacao",
   Tabs: "navegacao",
   Stepper: "navegacao",
   Pagination: "navegacao",
@@ -149,6 +150,7 @@ export const componentCategories: Readonly<Record<string, ComponentGroupId>> = {
   Banner: "feedback",
   Progress: "feedback",
   Spinner: "feedback",
+  LoadingOverlay: "feedback",
   EmptyState: "feedback",
   ErrorPage: "feedback",
   QueryState: "feedback",

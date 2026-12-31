@@ -1,6 +1,7 @@
 import { exampleRef } from "../../../app/doc/define";
 import { definePrimitiveFamily } from "../../../app/doc/primitive-family";
 import faturas from "../../../examples/navegacao/faturas.example.tsx?raw";
+import menuDoSite from "../../../examples/navegacao/menu-do-site.example.tsx?raw";
 import listaDePedidos from "../../../examples/navegacao/lista-de-pedidos.example.tsx?raw";
 import painelDaLoja from "../../../examples/navegacao/painel-da-loja.example.tsx?raw";
 import pastaDoCatalogo from "../../../examples/navegacao/pasta-do-catalogo.example.tsx?raw";
@@ -41,6 +42,20 @@ export default definePrimitiveFamily({
       example: exampleRef("navegacao-lista-de-pedidos", {
         "lista-de-pedidos.tsx": listaDePedidos,
       }),
+    },
+    {
+      title: "NavigationMenu",
+      text: 'O menu de site em que o item abre um painel de links. O gatilho é um botão que expande (não um menu de ações) e um painel só serve a todos os itens: passar de um item ao outro move e redimensiona o painel aberto. Ponha o `NavigationMenuPositioner` dentro da raiz, depois da lista. Para receber os itens por dados e marcar o ativo pela rota, use a [AppBar](/componentes/app-bar) com um grupo `layout: "panel"`.',
+      api: [
+        "NavigationMenu",
+        "NavigationMenuList",
+        "NavigationMenuItem",
+        "NavigationMenuTrigger",
+        "NavigationMenuContent",
+        "NavigationMenuLink",
+        "NavigationMenuPositioner",
+      ],
+      example: exampleRef("navegacao-menu-do-site", { "menu-do-site.tsx": menuDoSite }),
     },
     {
       title: "Tabs",
