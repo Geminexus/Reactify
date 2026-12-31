@@ -308,7 +308,9 @@ function componentStates(checker, exported, name, parts) {
       );
     }
     const required = literalsOf(checker, familyParts.symbol);
-    return required.every((part) => parts.includes(part))
+    // A lista vazia (peça só de raiz, como o `Text`) não diz quem é da família:
+    // sem isso, o `TruncatedText` herdaria os estados do `Text` só pelo nome.
+    return required.length > 0 && required.every((part) => parts.includes(part))
       ? checkedStates(list.symbol, `${base}States`, name, parts)
       : [];
   }

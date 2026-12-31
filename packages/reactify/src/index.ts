@@ -15,7 +15,10 @@ export * from "./components/actions/button/button";
 export * from "./components/actions/action-menu/action-menu";
 export * from "./components/actions/action-bar/action-bar";
 export * from "./components/actions/context-menu/context-menu";
+export * from "./components/actions/button-group/button-group";
 export * from "./components/actions/button-toggle/button-toggle";
+export * from "./components/actions/split-button/split-button";
+export * from "./components/feedback/spinner/spinner";
 export * from "./components/actions/copy-button/copy-button";
 export * from "./components/actions/theme-toggle/theme-toggle";
 
@@ -33,6 +36,9 @@ export * from "./components/content/image/image";
 export * from "./components/content/markdown/markdown";
 export * from "./components/content/divider/divider";
 export * from "./components/content/kbd/kbd";
+export * from "./components/content/text/text";
+export * from "./components/content/heading/heading";
+export * from "./components/content/link/link";
 export * from "./components/content/rating/rating";
 export * from "./components/content/relative-time/relative-time";
 export * from "./components/content/countdown/countdown";
@@ -46,6 +52,7 @@ export * from "./components/content/truncated-text/truncated-text";
 
 // Dados
 export * from "./components/data/data-table/data-table";
+export * from "./components/data/table/table";
 // `CellContent` é interno (só o cartão de linha o usa): fica nos subcaminhos.
 export {
   cellValue,
@@ -56,6 +63,7 @@ export {
 export * from "./components/data/table-filters";
 export * from "./components/data/list/list";
 export * from "./components/content/expandable-text/expandable-text";
+export * from "./components/content/collapsible/collapsible";
 export type { ListEndProps } from "./components/data/list/list-end";
 export * from "./components/data/scroll-index/scroll-index";
 export * from "./components/data/list/list-item";
@@ -278,6 +286,7 @@ export * from "./components/shell/page/page";
 export * from "./components/shell/page/page-header";
 export * from "./components/shell/row/row";
 export * from "./components/shell/scroll-row/scroll-row";
+export * from "./components/shell/scroll-area/scroll-area";
 export * from "./components/shell/split-layout/split-layout";
 export * from "./components/shell/stack/stack";
 

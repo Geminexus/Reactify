@@ -1,4 +1,5 @@
 import { CameraIcon, PlayIcon, RssIcon, StoreIcon } from "lucide-react";
+import { expect, within } from "storybook/test";
 
 import { Footer } from "@geminexus/reactify/components/marketing/footer/footer";
 import preview from "../../.storybook/preview";
@@ -107,7 +108,15 @@ const meta = preview.meta({
   },
 });
 
-export const Playground = meta.story({});
+export const Playground = meta.story({
+  // O crítico: no navegador, o nome do link de fora sai sem vírgula solta.
+  play: async ({ canvasElement }) => {
+    const outside = within(canvasElement).getByRole("link", {
+      name: "Status do serviço (abre em nova aba)",
+    });
+    expect(outside).toHaveAttribute("target", "_blank");
+  },
+});
 
 export const Simples = meta.story({
   name: "Simples, no tema escuro",

@@ -178,6 +178,22 @@ export function OtherWidget(props: {
   return <div className={props.classNames?.header} />;
 }
 
+/** As partes do Note: só a raiz, lista vazia. */
+export const noteParts = [] as const;
+
+/** Os \`data-*\` do Note. */
+export const noteStates = [{ part: "root", attr: "data-size", when: "O tamanho." }] as const;
+
+/** Peça só de raiz, com estados próprios. */
+export function Note(props: { label?: string }) {
+  return <p>{props.label}</p>;
+}
+
+/** Só o nome lembra o Note: a lista de partes vazia não diz quem é da família. */
+export function SideNote(props: { label?: string }) {
+  return <p>{props.label}</p>;
+}
+
 type PickerProps =
   | {
       /** Id do item. Padrão: \`String(item.id)\`. */
@@ -330,11 +346,13 @@ describe("extractApi", () => {
       "Chooser",
       "Defaults",
       "Kitted",
+      "Note",
       "OtherWidget",
       "Panel",
       "Picker",
       "Provider",
       "Secret",
+      "SideNote",
       "WideWidget",
       "Widget",
     ]);
@@ -465,6 +483,11 @@ describe("extractApi", () => {
     expect(docOf("WideWidget").states).toEqual(docOf("Widget").states);
     expect(docOf("OtherWidget").states).toEqual([]);
     expect(docOf("Panel").states).toEqual([]);
+  });
+
+  it("família de lista de partes vazia não empresta os estados (`SideNote` não é um `Note`)", () => {
+    expect(docOf("Note").states).toEqual([{ part: "root", attr: "data-size", when: "O tamanho." }]);
+    expect(docOf("SideNote").states).toEqual([]);
   });
 
   it("marca `responsive: true` nas props de `<nome>ResponsiveProps` e no `hide`, e só nelas", () => {

@@ -11,9 +11,9 @@ import { cn } from "../lib/utils";
 import { ScrollBar } from "../vendor/shadcn/scroll-area";
 
 /**
- * Primitivo: área com rolagem e barra fina do Base UI (`ScrollBar`). O kit
- * não tem componente equivalente: use o primitivo direto quando a barra
- * nativa não servir.
+ * Primitivo: área com rolagem e barra fina do Base UI (`ScrollBar`). Para o
+ * caso comum (esmaecimento, nome da região, altura máxima), use a peça
+ * `ScrollArea` da raiz do kit; o primitivo fica para montar a área à mão.
  */
 function ScrollArea({ className, children, ...props }: ScrollAreaPrimitive.Root.Props) {
   return (

@@ -8,7 +8,10 @@ import type { ActionBarProps } from "../components/actions/action-bar/action-bar
 import type { ActionMenuProps } from "../components/actions/action-menu/action-menu";
 import type { ContextMenuProps } from "../components/actions/context-menu/context-menu";
 import type { ButtonProps } from "../components/actions/button/button";
+import type { ButtonGroupProps } from "../components/actions/button-group/button-group";
 import type { ButtonToggleProps } from "../components/actions/button-toggle/button-toggle";
+import type { SplitButtonProps } from "../components/actions/split-button/split-button";
+import type { SpinnerProps } from "../components/feedback/spinner/spinner";
 import type { AvatarProps } from "../components/content/avatar/avatar";
 import type { AvatarGroupProps } from "../components/content/avatar/avatar-group";
 import type { CardProps } from "../components/content/card/card";
@@ -24,6 +27,9 @@ import type { DataTableProps } from "../components/data/data-table/data-table";
 import type { ListProps } from "../components/data/list/list";
 import type { ListItemProps } from "../components/data/list/list-item";
 import type { ExpandableTextProps } from "../components/content/expandable-text/expandable-text";
+import type { CollapsibleProps } from "../components/content/collapsible/collapsible";
+import type { ScrollAreaProps } from "../components/shell/scroll-area/scroll-area";
+import type { TableProps } from "../components/data/table/table";
 import type { AccordionProps } from "../components/content/accordion/accordion";
 import type { RelativeTimeProps } from "../components/content/relative-time/relative-time";
 import type { CountdownProps } from "../components/content/countdown/countdown";
@@ -53,6 +59,9 @@ import type { FooterProps } from "../components/marketing/footer/footer";
 import type { GridProps } from "../components/shell/grid/grid";
 import type { SectionProps } from "../components/shell/section/section";
 import type { KbdProps } from "../components/content/kbd/kbd";
+import type { TextProps } from "../components/content/text/text";
+import type { HeadingProps } from "../components/content/heading/heading";
+import type { LinkProps } from "../components/content/link/link";
 import type { DividerProps } from "../components/content/divider/divider";
 import type { CopyButtonProps } from "../components/actions/copy-button/copy-button";
 import type { ThemeToggleProps } from "../components/actions/theme-toggle/theme-toggle";
@@ -253,7 +262,18 @@ export interface KitComponentDefaults {
     "variant" | "color" | "rounded" | "block" | "feedback" | "className" | "classNames" | "slots"
   > & {
     size?: Responsive<"sm" | "md" | "lg" | "xl">;
+    /** Bloqueia os botões da subárvore (é como o `ButtonGroup` aplica o `disabled` dele). */
+    disabled?: boolean | string;
   };
+  ButtonGroup: PickDefaults<
+    ButtonGroupProps,
+    "variant" | "color" | "size" | "rounded" | "orientation" | "block" | "className"
+  >;
+  SplitButton: PickDefaults<
+    SplitButtonProps,
+    "variant" | "color" | "size" | "rounded" | "className" | "classNames" | "slotProps"
+  >;
+  Spinner: PickDefaults<SpinnerProps, "size" | "color" | "className" | "classNames">;
   /** A `global.variant` alcança o ButtonToggle só com `outlined`, `tonal`, `solo` e `text`. */
   ButtonToggle: PickDefaults<
     ButtonToggleProps,
@@ -626,6 +646,18 @@ export interface KitComponentDefaults {
   Tour: PickDefaults<TourProps, "padding" | "interactive" | "className" | "classNames" | "slots">;
   TruncatedText: PickDefaults<TruncatedTextProps, "className" | "classNames">;
   ExpandableText: PickDefaults<ExpandableTextProps, "lines" | "className" | "classNames">;
+  /** O trecho que abre e fecha: o botão em largura toda, a seta e o conteúdo mantido no DOM. */
+  Collapsible: PickDefaults<
+    CollapsibleProps,
+    "block" | "chevron" | "keepMounted" | "className" | "classNames"
+  >;
+  /** A área que rola: o esmaecimento das pontas e quando a barra aparece. */
+  ScrollArea: PickDefaults<ScrollAreaProps, "fade" | "scrollbar" | "className" | "classNames">;
+  /** A tabela simples: densidade, listrado, fio entre linhas e cabeçalho preso. */
+  Table: PickDefaults<
+    TableProps<unknown>,
+    "density" | "striped" | "dividers" | "stickyHeader" | "className" | "classNames"
+  >;
   Accordion: PickDefaults<
     AccordionProps,
     | "variant"
@@ -662,6 +694,12 @@ export interface KitComponentDefaults {
     "length" | "format" | "absoluteAfter" | "interval" | "tooltip" | "className"
   >;
   Kbd: PickDefaults<KbdProps, "size" | "separator" | "className" | "classNames">;
+  Text: PickDefaults<TextProps, "size" | "color" | "wrap" | "className">;
+  Heading: PickDefaults<HeadingProps, "color" | "wrap" | "className">;
+  Link: PickDefaults<
+    LinkProps,
+    "color" | "underline" | "newTab" | "externalIcon" | "className" | "classNames"
+  >;
   Divider: PickDefaults<
     DividerProps,
     "labelPosition" | "line" | "spacing" | "decorative" | "className" | "classNames"

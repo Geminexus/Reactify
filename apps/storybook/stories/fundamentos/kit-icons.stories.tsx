@@ -64,6 +64,7 @@ const roles = {
   dragHandle: "Alça que arrasta o cartão do Kanban no toque.",
   clearFilters: "Limpar os filtros.",
   filter: "Abrir o painel de filtros.",
+  external: "Seta do link que abre em nova aba (Link).",
   trendUp: "Variação para cima (Metric).",
   trendDown: "Variação para baixo (Metric).",
   trendFlat: "Sem variação (Metric).",

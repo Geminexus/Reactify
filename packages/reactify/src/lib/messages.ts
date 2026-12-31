@@ -60,6 +60,7 @@ export const defaultMessages: KitMessages = {
   saved: "Salvo",
   moreActions: "Mais ações",
   actionsOf: (name) => `Ações de ${name}`,
+  moreOptionsOf: (label) => `Mais opções de ${label}`,
   accountOf: (name) => `Conta de ${name}`,
   noValue: "Sem valor",
   yes: "Sim",

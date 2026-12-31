@@ -472,6 +472,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `BottomNav` | A navegação do celular: uma pílula fixa no pé da tela com os links, ações e grupos `mobile` da mesma config da Drawer. | `@geminexus/reactify` |
 | `Breadcrumbs` | A trilha até a página atual, a partir de links prontos. Recolhe o meio num menu quando é longa e mostra o nome inteiro do nível cortado. | `@geminexus/reactify` |
 | `Button` | Dispara uma ação ou leva a outra página. Diz por que está desabilitado, mostra o carregando e confirma antes de destruir. | `@geminexus/reactify` |
+| `ButtonGroup` | Botões encostados numa peça só, para ações vizinhas: o estilo dado no grupo vale em todos. | `@geminexus/reactify` |
 | `ButtonToggle` | Botões que ficam marcados: a forma de ver uma lista, o período de um relatório, o estilo do texto. Um ou vários, com o motivo do item bloqueado. | `@geminexus/reactify` |
 | `Calendar` | Calendário solto na página: escolher um dia, vários ou um intervalo, e a agenda do mês com a marca dos dias que têm algo. | `@geminexus/reactify` |
 | `CallToAction` | A faixa de chamada no fim da página: o convite, uma frase e as ações, num painel destacado ou de ponta a ponta, centrada ou dividida com uma imagem. | `@geminexus/reactify` |
@@ -483,6 +484,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `ChipGroup` | Chips que marcam: filtros de status, categorias, tamanhos. Um ou vários, com o ✓ no filtro, e quebram de linha quando não cabem. | `@geminexus/reactify` |
 | `CodeBlock` | Código com destaque de sintaxe e botão de copiar. O realce carrega sob demanda e, em stream, colore só as linhas novas. | `@geminexus/reactify` |
 | `Col` | A largura em doze avos vale do breakpoint dela para cima: `cols` (desde o celular), `sm`, `md`, `lg` e `xl`. | `@geminexus/reactify` |
+| `Collapsible` | Um trecho que abre e fecha no lugar, com a altura animada: filtros avançados, detalhes, opções que pouca gente mexe. | `@geminexus/reactify` |
 | `ColorField` | Uma cor: digitada em hex, `rgb()` ou `hsl()`, ou escolhida no painel que a amostra abre, com a área de saturação e brilho, o trilho de matiz e a paleta. | `@geminexus/reactify` |
 | `CommandPalette` | Busca e executa ações de qualquer ponto do app, com Ctrl+K (⌘K). Filtra por rótulo e sinônimos, mostra os recentes e busca no servidor. | `@geminexus/reactify` |
 | `confirm` | Pergunta de sim ou não sem estado no app: `await confirm({ … })` abre a confirmação do kit e resolve `true` ou `false`. | `@geminexus/reactify` |
@@ -513,6 +515,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `FormSections` | As seções e a grade do FormBuilder dentro do formulário do app: o `useForm`, o envio e o botão continuam dele. | `@geminexus/reactify` |
 | `FormSubmitError` | O erro do envio: lançado no `onSubmit`, mostra a falha do servidor no campo de mesmo `name` ou no topo do formulário. | `@geminexus/reactify` |
 | `Grid` | Grade que põe quantas colunas couberem com a largura mínima pedida, sem breakpoint, seguindo o espaço que tem. | `@geminexus/reactify` |
+| `Heading` | Um título no papel tipográfico do kit, com o nível (a estrutura da página) separado do tamanho (o desenho). | `@geminexus/reactify` |
 | `Hero` | A abertura de uma página de apresentação: rótulo, título grande, descrição, ações e a mídia, centrados ou lado a lado, com um desenho de fundo opcional. | `@geminexus/reactify` |
 | `Highlight` | O termo em destaque fora do campo, sem caixa nem acento: “cafe” marca “Café”. | `@geminexus/reactify` |
 | `Image` | Imagem com a caixa reservada antes de carregar, entrada suave e uma reserva no mesmo tamanho quando não há foto ou ela falha. | `@geminexus/reactify` |
@@ -522,6 +525,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `KitProvider` | A fronteira do kit com o app: idioma, moeda, link do router, rota ativa, tela do celular e padrões de props, num provider só na raiz. | `@geminexus/reactify` |
 | `Lightbox` | A imagem em tela cheia sobre o fundo escuro: uma foto ampliada, ou a galeria com setas, gesto, contador e legenda. | `@geminexus/reactify` |
 | `LineChart` | Gráfico de linha para o painel: a evolução de um ou mais números no tempo, em linha ou área, com eixo formatado, legenda, dica e a tabela de dados para o leitor de tela. | `@geminexus/reactify` |
+| `Link` | O link de texto: navega pelo router do app, e o destino que sai do app abre em nova aba, com a seta e o aviso ao leitor de tela. | `@geminexus/reactify` |
 | `List` | Registros em linhas ou em grade de cartões, com mídia, carimbo, ações e destino, os estados de carregando, vazio e erro e a rolagem infinita (`hasMore` e `onEndReached`). | `@geminexus/reactify` |
 | `ListItem` | Um item de lista: ícone ou mídia, título, descrição, `meta` e ações. | `@geminexus/reactify` |
 | `Markdown` | O renderizador de Markdown do kit, com tabelas, listas de tarefa e código. Aguenta texto em stream sem piscar e não executa HTML cru. | `@geminexus/reactify` |
@@ -547,6 +551,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `Reveal` | Conteúdo que entra com movimento quando a rolagem chega nele, inteiro ou em cascata, sem esconder nada no HTML do servidor. | `@geminexus/reactify` |
 | `Row` | Grade de 12 colunas: a `Row` é a linha, cada `Col` diz a largura por breakpoint, e o `Container` limita e centra a página. | `@geminexus/reactify` |
 | `SaveBar` | A barra arredondada de alterações não salvas, com Descartar e Salvar (desce para uma segunda linha quando o texto não cabe), presa ao pé (ou ao topo) da área que rola. | `@geminexus/reactify` |
+| `ScrollArea` | Uma região que rola por dentro, com a barra fina do kit, o esmaecimento na ponta que tem mais conteúdo e nome para o leitor de tela. | `@geminexus/reactify` |
 | `ScrollRow` | Fileira que rola na horizontal: chips, avatares, cards e capas, com setas nas pontas, gesto, esmaecimento e seleção opcional. | `@geminexus/reactify` |
 | `ScrollRowItem` | Dá valor e estado a um item. | `@geminexus/reactify` |
 | `SearchField` | Busca de texto livre com sugestões: Enter busca o que foi digitado, e as sugestões são atalhos (link, ação ou preencher e buscar). | `@geminexus/reactify` |
@@ -557,16 +562,20 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `Skeleton` | O lugar do conteúdo enquanto ele carrega, com a forma dele: texto, lista, cartão, tabela, avatar, métrica ou formulário. | `@geminexus/reactify` |
 | `SliderField` | Um número numa faixa, arrastando ou pelas setas, com marcas e o valor no balão. | `@geminexus/reactify` |
 | `Sparkline` | Gráfico pequeno, sem eixos, que mostra a tendência de um número: em linha, área ou barras, na largura do contêiner. | `@geminexus/reactify` |
+| `Spinner` | O indicador de andamento solto: gira na cor e na altura do texto em volta, com nome para o leitor de tela. | `@geminexus/reactify` |
+| `SplitButton` | A ação principal e, colada nela, a seta que abre o menu das variações: salvar, salvar e criar outro, salvar como rascunho. | `@geminexus/reactify` |
 | `SplitLayout` | Conteúdo e uma lateral, lado a lado a partir de um breakpoint e empilhados abaixo dele, com um lado preso ao rolar e, se quiser, a divisa que redimensiona e recolhe a lateral. | `@geminexus/reactify` |
 | `Stack` | Pilha ou fileira com o espaço da escala do kit; a direção, o espaço e o alinhamento podem mudar por breakpoint. | `@geminexus/reactify` |
 | `Stats` | A faixa de números de uma página de apresentação: pedidos entregues, entregas no prazo, avaliação. Cada número conta até o valor ao entrar na tela. | `@geminexus/reactify` |
 | `StatusDot` | Um ponto colorido com o estado de algo e o texto que o diz: online, ao vivo, sincronizando. | `@geminexus/reactify` |
 | `Stepper` | As etapas de um processo e onde a pessoa está nele. Com painéis, vira assistente: Voltar, Continuar, validação antes de avançar e Concluir. | `@geminexus/reactify` |
 | `SwitchField` | Liga e desliga uma preferência que vale na hora: aqui, cada troca já salva. | `@geminexus/reactify` |
+| `Table` | A tabela comum, por dados: colunas, número formatado e alinhado, linha de totais, cabeçalho que prende e rolagem de lado com sinal. | `@geminexus/reactify` |
 | `TableFilters` | Os filtros de uma lista com os campos do formulário e uma pílula por filtro aplicado; num contêiner estreito, os campos vão para um painel. | `@geminexus/reactify` |
 | `Tabs` | Seções irmãs da mesma tela, uma de cada vez. Rola quando não cabe, guarda o que foi digitado no painel e segue a rota com `href`. | `@geminexus/reactify` |
 | `TagsField` | Uma lista de textos livres: etiquetas, palavras-chave, e-mails. | `@geminexus/reactify` |
 | `Testimonial` | Depoimento de um cliente: a citação, quem disse (foto, nome, cargo) e, se quiser, a nota em estrelas e a marca da empresa. | `@geminexus/reactify` |
+| `Text` | Um texto no papel tipográfico do kit: tamanho, entrelinha e peso saem dos tokens, e a cor passa AA nos dois temas. | `@geminexus/reactify` |
 | `TextareaField` | Texto longo, que cresce com o conteúdo entre `rows` e `maxRows`; o contador mostra quanto falta. | `@geminexus/reactify` |
 | `TextField` | Texto de uma linha fora do `FormBuilder`, com o mesmo desenho e a mesma máscara do campo `text` do formulário. | `@geminexus/reactify` |
 | `ThemeToggle` | Botão que troca o tema do app entre claro e escuro (ou segue o aparelho) e grava a escolha. A página troca com um fade ou abrindo em círculo a partir do botão. | `@geminexus/reactify` |
@@ -736,6 +745,17 @@ import { Button } from "@geminexus/reactify";
 </Button>
 ```
 
+#### ButtonGroup
+
+```tsx
+import { Button, ButtonGroup } from "@geminexus/reactify";
+
+<ButtonGroup label="Histórico" size="sm">
+  <Button>Desfazer</Button>
+<Button>Refazer</Button>
+</ButtonGroup>
+```
+
 #### ButtonToggle
 
 ```tsx
@@ -834,6 +854,16 @@ import { ChipGroup } from "@geminexus/reactify";
 import { CodeBlock } from "@geminexus/reactify";
 
 <CodeBlock code={pedido} language="json" title="pedido-2026-0457.json" />
+```
+
+#### Collapsible
+
+```tsx
+import { Collapsible } from "@geminexus/reactify";
+
+<Collapsible trigger="Filtros avançados">
+  <FiltrosDoPedido />
+</Collapsible>
 ```
 
 #### CommandPalette
@@ -1097,6 +1127,16 @@ import { Grid } from "@geminexus/reactify";
 </Grid>
 ```
 
+#### Heading
+
+```tsx
+import { Heading } from "@geminexus/reactify";
+
+<Heading size="title" align="start">
+  Pedidos da semana
+</Heading>
+```
+
 #### Hero
 
 ```tsx
@@ -1174,6 +1214,16 @@ import { LineChart } from "@geminexus/reactify";
   series={series}
   legend="bottom"
 />
+```
+
+#### Link
+
+```tsx
+import { Link } from "@geminexus/reactify";
+
+<Link href="/pedidos/1042">
+  Pedido 1042
+</Link>
 ```
 
 #### List
@@ -1360,6 +1410,16 @@ import { SaveBar } from "@geminexus/reactify";
 <SaveBar dirty={dirty} onSave={save} onDiscard={reset} />
 ```
 
+#### ScrollArea
+
+```tsx
+import { ScrollArea } from "@geminexus/reactify";
+
+<ScrollArea className="h-64" label="Histórico do pedido">
+  <HistoricoDoPedido />
+</ScrollArea>
+```
+
 #### ScrollRow
 
 ```tsx
@@ -1441,6 +1501,24 @@ import { Sparkline } from "@geminexus/reactify";
 <Sparkline data={ordersPerDay} label="Pedidos nos últimos 14 dias" />
 ```
 
+#### Spinner
+
+```tsx
+import { Spinner } from "@geminexus/reactify";
+
+<Spinner size="lg" />
+```
+
+#### SplitButton
+
+```tsx
+import { SplitButton } from "@geminexus/reactify";
+
+<SplitButton actions={{acoes}} onClick={{salvar}}>
+  Salvar pedido
+</SplitButton>
+```
+
 #### SplitLayout
 
 ```tsx
@@ -1492,6 +1570,21 @@ import { Stepper } from "@geminexus/reactify";
 <Stepper label="Etapas do pedido" steps={orderSteps} defaultValue="pagamento" />
 ```
 
+#### Table
+
+```tsx
+import { Table } from "@geminexus/reactify";
+
+<Table
+  label="Itens do pedido"
+  items={itens}
+  columns={[
+    { id: "produto", header: "Produto" },
+    { id: "total", header: "Total", format: "currency" },
+  ]}
+/>
+```
+
 #### TableFilters
 
 ```tsx
@@ -1518,6 +1611,16 @@ import { Testimonial } from "@geminexus/reactify";
   name="Marina Duarte"
   role="Financeiro, Papelaria Modelo"
 />
+```
+
+#### Text
+
+```tsx
+import { Text } from "@geminexus/reactify";
+
+<Text weight="regular" align="start">
+  O pedido 1042 saiu para entrega e chega amanhã até as 18h.
+</Text>
 ```
 
 #### TextField

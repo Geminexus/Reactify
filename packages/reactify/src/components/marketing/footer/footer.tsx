@@ -210,8 +210,9 @@ export function Footer(props: FooterProps) {
                 {item.badge}
               </span>
             )}
-            {/* A vírgula junta os dois sem depender de espaço: "Status, abre em nova aba". */}
-            {external && <span className="sr-only">, {messages.opensInNewTab}</span>}
+            {/* Entre parênteses: o navegador separa o texto escondido com um espaço no
+                nome acessível, e a vírgula ficaria solta ("Status , abre em nova aba"). */}
+            {external && <span className="sr-only"> ({messages.opensInNewTab})</span>}
           </>,
           linkProps,
         )}

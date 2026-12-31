@@ -114,7 +114,20 @@ const valueKeys: ValueKeys = {
     size: false,
     block: false,
     feedback: false,
+    disabled: false,
   },
+  // O estilo e o raio do grupo não vêm da `global`: sem eles, cada botão já
+  // segue a própria `global`.
+  ButtonGroup: {
+    variant: false,
+    color: false,
+    size: false,
+    rounded: false,
+    orientation: false,
+    block: false,
+  },
+  SplitButton: { variant: false, color: false, size: false, rounded: false },
+  Spinner: { size: false, color: false },
   ButtonToggle: {
     variant: ["outlined", "tonal", "solo", "text"],
     color: false,
@@ -268,6 +281,9 @@ const valueKeys: ValueKeys = {
   Tour: { padding: false, interactive: false },
   TruncatedText: {},
   ExpandableText: { lines: false },
+  Collapsible: { block: false, chevron: false, keepMounted: false },
+  ScrollArea: { fade: false, scrollbar: false },
+  Table: { density: true, striped: false, dividers: false, stickyHeader: false },
   Accordion: {
     variant: false,
     separated: false,
@@ -277,6 +293,9 @@ const valueKeys: ValueKeys = {
     keepMounted: false,
   },
   Kbd: { size: false, separator: false },
+  Text: { size: false, color: false, wrap: false },
+  Heading: { color: false, wrap: false },
+  Link: { color: false, underline: false, newTab: false, externalIcon: false },
   Divider: { labelPosition: false, line: false, spacing: false, decorative: false },
   CopyButton: { variant: false, color: false, size: false, timeout: false },
   ThemeToggle: { mode: false, transition: false, variant: false, color: false },

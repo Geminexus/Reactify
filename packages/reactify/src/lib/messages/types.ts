@@ -75,6 +75,8 @@ export interface KitMessages {
   saved: string;
   moreActions: string;
   actionsOf: (name: string) => string;
+  /** O nome acessível da seta do `SplitButton`: "Mais opções de Salvar". */
+  moreOptionsOf: (label: string) => string;
   /** O nome acessível do gatilho do `UserMenu`: "Conta de Renata Souza". */
   accountOf: (name: string) => string;
   noValue: string;

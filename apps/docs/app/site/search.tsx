@@ -63,7 +63,7 @@ function loadPagefind(): Promise<Pagefind> {
 const MAX_RESULTS = 12;
 // Quantos ela lê do índice antes do corte: a página de título igual ao termo
 // que o Pagefind pôs depois do 12º (atrás das páginas curtas) ainda entra.
-const FETCH_RESULTS = 24;
+const FETCH_RESULTS = 48;
 
 type SearchState =
   | { status: "idle" }
