@@ -477,6 +477,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `CallToAction` | A faixa de chamada no fim da página: o convite, uma frase e as ações, num painel destacado ou de ponta a ponta, centrada ou dividida com uma imagem. | `@geminexus/reactify` |
 | `Card` | Superfície de quadro com mídia, título, conteúdo e ações, empilhados ou lado a lado (`layout`), com cada região trocável por `slots`. Vira link ou botão inteiro (`href`, `onClick`), seção da página com `headingLevel` e contêiner de breakpoint com `breakpointsOf`. | `@geminexus/reactify` |
 | `Carousel` | Carrossel de slides com gesto, setas, pontos ou contador, laço, vários por vez e troca automática com pausa. | `@geminexus/reactify` |
+| `Chat` | A conversa: a lista de mensagens que acompanha a mais nova e o campo de escrever preso embaixo. Para o atendimento entre duas pessoas e para o assistente, com a resposta chegando aos poucos. | `@geminexus/reactify` |
 | `CheckboxField` | Um sim ou não que vale no envio, com a explicação ao lado. | `@geminexus/reactify` |
 | `Chip` | Rótulo curto num tom: atributo, etiqueta removível, filtro ligado ou o carimbo de estado de um pedido. O rótulo longo quebra, nunca corta. | `@geminexus/reactify` |
 | `ChipGroup` | Chips que marcam: filtros de status, categorias, tamanhos. Um ou vários, com o ✓ no filtro, e quebram de linha quando não cabem. | `@geminexus/reactify` |
@@ -792,6 +793,14 @@ import { Carousel, Image } from "@geminexus/reactify";
   <Image key={photo.id} {...photo} />
 ))}
 </Carousel>
+```
+
+#### Chat
+
+```tsx
+import { Chat } from "@geminexus/reactify";
+
+<Chat messages={mensagens} onSend={enviar} className="h-96" />
 ```
 
 #### Chip

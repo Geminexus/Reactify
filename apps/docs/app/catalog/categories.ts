@@ -102,6 +102,7 @@ export const componentCategories: Readonly<Record<string, ComponentGroupId>> = {
   ExpandableText: "dados",
   RelativeTime: "dados",
   Countdown: "dados",
+  Chat: "dados",
   CountUp: "dados",
   Reveal: "dados",
   StatusDot: "dados",

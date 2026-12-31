@@ -218,28 +218,7 @@ export function SearchFieldRenderer({
   });
   const own = defaults.classNames;
   const inputProps = useFieldInputProps(defaults.slotProps);
-  const {
-    text,
-    loading,
-    box,
-    localInput,
-    actions,
-    highlighted,
-    query,
-    changeText,
-    visible,
-    panel,
-    clearText,
-    popupControls,
-    close,
-    header,
-    footer,
-    emptyText,
-    open,
-    choose,
-    remove,
-    onKeyDown,
-  } = useSearchModel({
+  const model = useSearchModel({
     config,
     value,
     onChange,
@@ -252,6 +231,7 @@ export function SearchFieldRenderer({
     standalone,
     debounce: defaults.debounce,
   });
+  const { text, loading, box, localInput, open, panel } = model;
   // O `ref` do formulário (e o do app) recebe o input visível, não o input
   // escondido do Base UI: o foco por código cai onde a pessoa digita, mostra
   // o contorno e o Enter chega ao `onSubmit`.
@@ -288,25 +268,27 @@ export function SearchFieldRenderer({
         readonly={readonly}
         disabled={disabled}
         open={open}
-        onClear={(config.clearable ?? true) && !readonly && text !== "" ? clearText : undefined}
+        onClear={
+          (config.clearable ?? true) && !readonly && text !== "" ? model.clearText : undefined
+        }
         className={classNames?.box}
       >
         <AutocompletePrimitive.Root
-          items={groupEntries(visible) as readonly SearchEntry[]}
+          items={groupEntries(model.visible) as readonly SearchEntry[]}
           // Sem filtro do Base UI: as sugestões vêm filtradas (pelo app ou pelo kit).
           mode="none"
           value={text}
           onValueChange={(next, details) => {
             // O preenchimento ao escolher é do kit (`choose`), nunca do Base UI.
-            if (details.reason !== "item-press") changeText(next);
+            if (details.reason !== "item-press") model.changeText(next);
           }}
           open={open}
           onOpenChange={panel.handleOpenChange}
           openOnInputClick
           autoHighlight={false}
-          actionsRef={actions}
+          actionsRef={model.actions}
           onItemHighlighted={(entry: SearchEntry | undefined) => {
-            highlighted.current = entry;
+            model.highlighted.current = entry;
           }}
           itemToStringValue={(entry: SearchEntry) => entry.text}
           readOnly={readonly}
@@ -326,27 +308,27 @@ export function SearchFieldRenderer({
               messages,
             })}
             {...inputProps}
-            onKeyDown={onKeyDown}
+            onKeyDown={model.onKeyDown}
             onFocus={panel.onFocus}
             onBlur={() => (panel.onBlur(open), onBlur())}
           />
           <SearchPopup
             config={config}
-            header={header}
-            footer={footer}
+            header={model.header}
+            footer={model.footer}
             onReturnFocus={panel.markReturn}
             anchor={box}
             inputRef={localInput}
-            controls={popupControls}
-            empty={emptyText}
+            controls={model.popupControls}
+            empty={model.emptyText}
             classNames={own}
             labelledBy={labelled ? labelId(id) : undefined}
             label={labelled ? undefined : messages.search}
-            query={query}
+            query={model.query}
             listItem={defaults.slotProps?.listItem}
-            onChoose={choose}
-            onFollowLink={close}
-            onRemove={remove}
+            onChoose={model.choose}
+            onFollowLink={model.close}
+            onRemove={model.remove}
           />
         </AutocompletePrimitive.Root>
         {config.backdrop === "content" && (

@@ -57,6 +57,15 @@ const subpiecesWithoutContract: Record<string, string> = {
   calendar: "primitivo",
   // O menu dos níveis escondidos do `Breadcrumbs` é o `DropdownMenu` do primitivo.
   "dropdown-menu": "primitivo",
+  // A `Chat` compõe os primitivos de conversa (a lista que rola, a mensagem, o
+  // balão, a marca, o anexo) e o campo com botões: o CSS deles lê o `data-slot`
+  // de cada um (`group-has-data-[slot=message-footer]`, `*:data-[slot=bubble-content]`).
+  "message-scroller": "primitivo",
+  message: "primitivo",
+  bubble: "primitivo",
+  marker: "primitivo",
+  attachment: "primitivo",
+  "input-group": "primitivo",
 };
 
 function kebab(name: string): string {

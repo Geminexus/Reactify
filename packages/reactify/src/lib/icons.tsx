@@ -37,11 +37,14 @@ import {
   PanelLeftIcon,
   PauseIcon,
   PinIcon,
+  PaperclipIcon,
   PlayIcon,
   PlusIcon,
   RotateCcwIcon,
   SearchIcon,
   SearchXIcon,
+  SendIcon,
+  SquareIcon,
   Trash2Icon,
   TriangleAlertIcon,
   UploadIcon,
@@ -194,6 +197,12 @@ export const kitIconNames = [
   "play",
   /** Pausa a troca automática (Carousel). */
   "pause",
+  /** Envia a mensagem (Chat). */
+  "send",
+  /** Para a resposta em curso (Chat). */
+  "stop",
+  /** Anexa um arquivo à mensagem (Chat). */
+  "attach",
 ] as const;
 
 /** O papel de um ícone do kit (um dos `kitIconNames`). */
@@ -267,4 +276,7 @@ export const defaultIcons: KitIcons = {
   star: <StarIcon aria-hidden />,
   play: <PlayIcon aria-hidden />,
   pause: <PauseIcon aria-hidden />,
+  send: <SendIcon aria-hidden />,
+  stop: <SquareIcon aria-hidden />,
+  attach: <PaperclipIcon aria-hidden />,
 };

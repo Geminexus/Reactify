@@ -80,6 +80,9 @@ const roles = {
   star: "A estrela da nota (Rating).",
   play: "Retoma a troca automática (Carousel).",
   pause: "Pausa a troca automática (Carousel).",
+  send: "Envia a mensagem (Chat).",
+  stop: "Para a resposta em curso (Chat).",
+  attach: "Anexa um arquivo à mensagem (Chat).",
 } satisfies Record<KitIconName, string>;
 
 function IconTable() {

@@ -410,6 +410,7 @@ const valueKeys: ValueKeys = {
     length: false,
     announce: false,
   },
+  Chat: { variant: ["tonal", "plain"], markdown: false, attachments: false },
   CountUp: { format: false, duration: false, animate: false },
   RelativeTime: {
     length: false,

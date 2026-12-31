@@ -27,6 +27,7 @@ import type { ExpandableTextProps } from "../components/content/expandable-text/
 import type { AccordionProps } from "../components/content/accordion/accordion";
 import type { RelativeTimeProps } from "../components/content/relative-time/relative-time";
 import type { CountdownProps } from "../components/content/countdown/countdown";
+import type { ChatProps } from "../components/content/chat/chat";
 import type { CountUpProps } from "../components/content/count-up/count-up";
 import type { RevealProps } from "../components/content/reveal/reveal";
 import type { StatusDotProps } from "../components/content/status-dot/status-dot";
@@ -647,6 +648,10 @@ export interface KitComponentDefaults {
     | "announce"
     | "className"
     | "classNames"
+  >;
+  Chat: PickDefaults<
+    ChatProps,
+    "variant" | "markdown" | "attachments" | "className" | "classNames" | "slots"
   >;
   CountUp: PickDefaults<
     CountUpProps,

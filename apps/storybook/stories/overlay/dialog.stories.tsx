@@ -10,6 +10,11 @@ import {
   useDialogControls,
   type DialogPart,
 } from "@geminexus/reactify/components/overlay/dialog/dialog";
+// A caixa de confirmação carrega sob demanda. Estático aqui, o módulo já está
+// na memória quando a story abre a caixa: o `findByRole("alertdialog")` não
+// espera a primeira transformação dele, que com a máquina carregada passava
+// do tempo da busca.
+import "@geminexus/reactify/components/feedback/confirm-dialog/confirm-dialog-view";
 import preview from "../../.storybook/preview";
 import {
   dragSheetDown,

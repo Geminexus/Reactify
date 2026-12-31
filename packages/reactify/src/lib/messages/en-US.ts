@@ -448,6 +448,21 @@ export const enUSMessages: KitMessages = {
   countdownRemaining: (parts) =>
     `${parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0]} left`,
   countdownDone: "Time is up",
+  chat: "Conversation",
+  chatPlaceholder: "Write a message",
+  chatSend: "Send",
+  chatStop: "Stop",
+  chatAttach: "Attach file",
+  chatAttachments: "Message files",
+  chatThinking: "Writing the answer",
+  chatSending: "Sending",
+  chatSendFailed: "The message could not be sent.",
+  chatMessageFrom: (author, text) => `${author}: ${text}`,
+  chatAnswer: "Answer",
+  chatLoadPrevious: "Load earlier messages",
+  chatEmpty: "No messages yet. Write the first one.",
+  chatSuggestions: "Message suggestions",
+  chatTooLong: (max) => `Over the limit of ${max} characters`,
 
   // Como no pt-BR: o mapa do Zod em inglês só carrega com o `createKitErrorMap`.
   zodFallback: builtInZodFallback("en"),

@@ -1,6 +1,7 @@
 import {
   statusDotParts,
   countdownParts,
+  chatParts,
   countUpParts,
   personParts,
   userMenuParts,
@@ -273,6 +274,7 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
   Accordion: { where: "Accordion", parts: accordionParts, root: true, slots: false },
   RelativeTime: { where: "RelativeTime", parts: null, root: true, slots: false },
   Countdown: { where: "Countdown", parts: countdownParts, root: true, slots: false },
+  Chat: { where: "Chat", parts: chatParts, root: true, slots: true },
   CountUp: { where: "CountUp", parts: countUpParts, root: true, slots: false },
   Reveal: { where: "Reveal", parts: null, root: true, slots: false },
   StatusDot: { where: "StatusDot", parts: statusDotParts, root: true, slots: false },

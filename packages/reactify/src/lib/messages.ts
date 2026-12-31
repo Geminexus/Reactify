@@ -500,6 +500,21 @@ export const defaultMessages: KitMessages = {
       ? `Falta ${parts[0]}`
       : `Faltam ${parts.length > 1 ? `${parts.slice(0, -1).join(", ")} e ${parts.at(-1)}` : parts[0]}`,
   countdownDone: "Tempo esgotado",
+  chat: "Conversa",
+  chatPlaceholder: "Escreva uma mensagem",
+  chatSend: "Enviar",
+  chatStop: "Parar",
+  chatAttach: "Anexar arquivo",
+  chatAttachments: "Arquivos da mensagem",
+  chatThinking: "Escrevendo a resposta",
+  chatSending: "Enviando",
+  chatSendFailed: "Não foi possível enviar a mensagem.",
+  chatMessageFrom: (author, text) => `${author}: ${text}`,
+  chatAnswer: "Resposta",
+  chatLoadPrevious: "Carregar mensagens anteriores",
+  chatEmpty: "Nenhuma mensagem ainda. Escreva a primeira.",
+  chatSuggestions: "Sugestões de mensagem",
+  chatTooLong: (max) => `Acima do limite de ${max} caracteres`,
 
   // O mapa do Zod em português só carrega com o `createKitErrorMap`: página
   // que não valida não paga pelos locales do Zod.
