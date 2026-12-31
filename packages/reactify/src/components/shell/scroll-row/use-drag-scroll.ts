@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 
+import { capturePointer } from "../../../lib/pointer-capture";
+
 /** Quanto o mouse anda antes de o gesto virar arraste (abaixo disso é clique). */
 export const DRAG_THRESHOLD_PX = 6;
 
@@ -50,7 +52,7 @@ export function useDragScroll(viewport: HTMLElement | null): boolean {
         if (Math.abs(delta) < DRAG_THRESHOLD_PX) return;
         active = true;
         setDragging(true);
-        viewport.setPointerCapture?.(event.pointerId);
+        capturePointer(viewport, event.pointerId);
       }
       // Físico: o conteúdo segue o mouse, em LTR e em RTL.
       viewport.scrollLeft = start.scrollLeft - delta;

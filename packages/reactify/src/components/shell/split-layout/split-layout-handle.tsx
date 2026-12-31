@@ -4,6 +4,7 @@ import type { KitBreakpoint } from "../../../lib/breakpoints";
 import type { ClassNames } from "../../../lib/customization";
 import { KitIcon } from "../../../lib/kit-icon";
 import { useKit } from "../../../lib/kit-provider";
+import { capturePointer } from "../../../lib/pointer-capture";
 import { useElementSize } from "../../../lib/use-container-display";
 import { cn } from "../../../lib/utils";
 
@@ -221,7 +222,7 @@ export function SplitLayoutHandle({
           data-slot="split-layout-separator"
           onPointerDown={(event) => {
             if (event.button !== 0) return;
-            event.currentTarget.setPointerCapture(event.pointerId);
+            capturePointer(event.currentTarget, event.pointerId);
             setResizing(true);
           }}
           onPointerMove={(event) => {

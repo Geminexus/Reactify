@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 
+import { capturePointer } from "../../../lib/pointer-capture";
 import { labelAt } from "./scroll-index-logic";
 
 /**
@@ -34,7 +35,7 @@ export function useRailDrag(
   const handlers = {
     onPointerDown: (event: PointerEvent<HTMLElement>) => {
       event.preventDefault();
-      event.currentTarget.setPointerCapture?.(event.pointerId);
+      capturePointer(event.currentTarget, event.pointerId);
       jumped.current = undefined;
       follow(event);
     },
