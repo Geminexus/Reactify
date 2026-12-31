@@ -209,7 +209,7 @@ const valueKeys: ValueKeys = {
   Highlight: {},
   Image: { aspect: false, fit: false, rounded: false, fallback: false, fallbackColor: false },
   ImageCompare: { aspect: false, rounded: false, orientation: false },
-  Lightbox: { loop: false },
+  Lightbox: { loop: false, zoomable: false, maxZoom: false, thumbnails: false },
   List: {
     density: true,
     columns: false,
@@ -280,6 +280,9 @@ const valueKeys: ValueKeys = {
   MentionsField: {},
   ColorField: {},
   TimeField: {},
+  MonthField: {},
+  YearField: {},
+  WeekField: {},
   DateTimeField: {},
   TableFilters: { collapse: false, fieldColumns: false },
   Menubar: { collapsed: false },
@@ -331,6 +334,9 @@ const valueKeys: ValueKeys = {
     autoplay: false,
     arrows: false,
     indicators: false,
+    orientation: false,
+    transition: false,
+    thumbnailsPosition: false,
   },
   Kanban: { readonly: false, headingLevel: false },
   TreeView: {

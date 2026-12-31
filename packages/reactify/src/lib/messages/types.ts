@@ -145,6 +145,8 @@ export interface KitMessages {
   dateMax: (max: string) => string;
   dateUnavailable: string;
   openCalendar: string;
+  /** O texto do campo de semana com o valor ("Semana 53 de 2026"). */
+  weekOfYear: (week: number, year: number) => string;
   /** Nome do grupo de atalhos de período do campo de data com `range`. */
   dateRangePresets: string;
   /** O rótulo de cada atalho de período do kit ("Hoje", "Últimos 7 dias"). */
@@ -182,6 +184,20 @@ export interface KitMessages {
   colorEyeDropper: string;
   /** O nome do `Lightbox` sem `label`. */
   lightbox: string;
+  /** O nome do botão que aproxima a imagem do `Lightbox`. */
+  lightboxZoomIn: string;
+  /** O nome do botão que afasta a imagem do `Lightbox`. */
+  lightboxZoomOut: string;
+  /** O nome do botão que volta a imagem do `Lightbox` ao ajuste à tela. */
+  lightboxZoomReset: string;
+  /** O anúncio do nível de zoom do `Lightbox`; recebe a porcentagem já formatada ("200"). */
+  lightboxZoomLevel: (percent: string) => string;
+  /** O anúncio da imagem do `Lightbox` de volta ao ajuste à tela. */
+  lightboxZoomFit: string;
+  /** O nome da faixa de miniaturas do `Lightbox`. */
+  lightboxThumbnails: string;
+  /** O nome de cada miniatura do `Lightbox`; recebe a posição, o total e o `alt` da imagem. */
+  lightboxThumbnail: (index: number, count: number, alt: string) => string;
   /** O nome da alça da `ImageCompare` sem `label`. */
   imageCompare: string;
   /** O rótulo do lado de antes da `ImageCompare`. */

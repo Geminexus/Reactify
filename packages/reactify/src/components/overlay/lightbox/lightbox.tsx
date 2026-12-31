@@ -5,6 +5,7 @@ import {
   useEffect,
   useId,
   useMemo,
+  useReducer,
   useRef,
   useState,
   type ReactElement,
@@ -32,22 +33,32 @@ export interface LightboxItem {
   sizes?: string;
   /** Legenda sob a imagem: o nome do produto, o crédito da foto. */
   caption?: ReactNode;
+  /**
+   * A imagem pequena da faixa de miniaturas (`thumbnails`). Sem ela, a
+   * miniatura usa o próprio `src`.
+   */
+  thumb?: string;
 }
 
 /**
  * As partes do `Lightbox` que aceitam classe em `classNames`: `backdrop` (o
- * fundo escuro), `header` (a faixa do contador e do fechar), `counter`,
- * `close`, `slide` (a caixa de cada imagem), `image` e `caption`. A raiz (o
- * painel de tela cheia) é o `className`.
+ * fundo escuro), `header` (a faixa do contador, do zoom e do fechar),
+ * `counter`, `toolbar` (os botões de zoom), `close`, `slide` (a caixa de cada
+ * imagem), `image`, `caption`, `thumbnails` (a faixa de miniaturas) e
+ * `thumbnail` (cada miniatura). A raiz (o painel de tela cheia) é o
+ * `className`.
  */
 export const lightboxParts = [
   "backdrop",
   "header",
   "counter",
+  "toolbar",
   "close",
   "slide",
   "image",
   "caption",
+  "thumbnails",
+  "thumbnail",
 ] as const;
 export type LightboxPart = (typeof lightboxParts)[number];
 
@@ -58,7 +69,18 @@ export const lightboxStates = [
     attr: "data-single",
     when: "A galeria tem uma imagem só: sem setas nem contador.",
   },
+  {
+    part: ["root", "slide", "image"],
+    attr: "data-zoomed",
+    when: "A imagem à vista está ampliada (o nível passou do ajuste à tela).",
+  },
   { part: "slide", attr: "data-active", when: "A imagem à vista." },
+  {
+    part: "image",
+    attr: "data-panning",
+    when: "A imagem ampliada está sendo arrastada.",
+  },
+  { part: "thumbnail", attr: "data-active", when: "A miniatura da imagem à vista." },
 ] as const satisfies readonly StateAttribute<LightboxPart>[];
 
 /** As props nativas do painel de tela cheia: `data-*`, eventos, `style` e `ref`. */
@@ -91,6 +113,23 @@ export interface LightboxProps extends LightboxRootProps {
   /** Depois da última imagem, a seta volta à primeira (e o contrário). Padrão `false`. */
   loop?: boolean;
   /**
+   * O zoom da imagem à vista: pinça com dois dedos, toque duplo e duplo
+   * clique, roda com Ctrl, as teclas `+`, `-` e `0`, e os botões de aproximar,
+   * afastar e ajustar à tela na faixa de cima. Ampliada, a imagem se desloca
+   * pelo arrasto e pelas setas. `false` tira os gestos e os botões. Padrão
+   * `true`.
+   */
+  zoomable?: boolean;
+  /** O maior nível de zoom (1 é o ajuste à tela). Padrão `4`. */
+  maxZoom?: number;
+  /**
+   * A faixa de miniaturas sob a legenda (com mais de uma imagem): a da
+   * imagem à vista fica marcada, e o clique leva à foto. Cada miniatura usa
+   * o `thumb` do item (ou o `src`). Some na tela baixa demais para ela.
+   * Padrão `false`.
+   */
+  thumbnails?: boolean;
+  /**
    * Nome acessível da galeria ("Fotos da mochila de lona"). Sem ele, vale o
    * das mensagens ("Imagem ampliada").
    */
@@ -104,7 +143,7 @@ export interface LightboxProps extends LightboxRootProps {
 /** O que a vista baixada sob demanda recebe. @internal */
 export interface LightboxViewProps extends Pick<
   LightboxProps,
-  "items" | "loop" | "label" | "className" | "classNames"
+  "items" | "loop" | "zoomable" | "maxZoom" | "thumbnails" | "label" | "className" | "classNames"
 > {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -112,6 +151,8 @@ export interface LightboxViewProps extends Pick<
   onIndexChange: (index: number) => void;
   /** A saída terminou: quem monta pode tirar a vista da árvore. */
   onExited: () => void;
+  /** A vista entra animada (a galeria que já nasce aberta com a página, não). */
+  animateOpen: boolean;
   /** As props nativas do painel de tela cheia (`data-*`, eventos, `ref`). */
   rootProps: LightboxRootProps;
 }
@@ -130,18 +171,19 @@ export function preloadLightbox(): Promise<unknown> {
 
 /**
  * Galeria em tela cheia: uma imagem por vez sobre o fundo escuro, com setas,
- * gesto de arrastar, teclado (← e →, Home e End), contador e legenda. Fecha
- * no X, no Esc e no clique fora da imagem; o foco fica preso na galeria e
- * volta a quem a abriu. Com uma imagem só, é o "ampliar": sem setas nem
- * contador.
+ * gesto de arrastar, teclado (← e →, Home e End), contador e legenda. A
+ * imagem à vista amplia por pinça, toque duplo, roda com Ctrl, teclas e
+ * botões (`zoomable`), e `thumbnails` põe a faixa de miniaturas. Fecha no X,
+ * no Esc e no clique fora da imagem; o foco fica preso na galeria e volta a
+ * quem a abriu. Com uma imagem só, é o "ampliar": sem setas nem contador.
  *
  * Abre por `open` (controlado), por `trigger` ou, sem estado nenhum no app,
  * por `<Image zoom />` dentro de um `LightboxGroup`. A imagem à vista é o
  * `index`, também controlado ou não. A galeria é baixada na primeira
  * abertura: não pesa em quem só desenha as miniaturas.
  *
- * `loop`, `className` e `classNames` aceitam padrão pelo `KitDefaults`
- * (chave `Lightbox`).
+ * `loop`, `zoomable`, `maxZoom`, `thumbnails`, `className` e `classNames`
+ * aceitam padrão pelo `KitDefaults` (chave `Lightbox`).
  *
  * @example
  * <Lightbox items={photos} trigger={<Button>Ver fotos</Button>} />
@@ -157,6 +199,9 @@ export function Lightbox(allProps: LightboxProps) {
     onIndexChange,
     trigger,
     loop,
+    zoomable,
+    maxZoom,
+    thumbnails,
     label,
     className,
     classNames,
@@ -177,6 +222,9 @@ export function Lightbox(allProps: LightboxProps) {
   // A vista entra na árvore na primeira abertura e sai quando a saída termina.
   const [mounted, setMounted] = useState(open);
   if (open && !mounted) setMounted(true);
+  // A galeria que nasce aberta com a página não anima a entrada; depois de
+  // fechada uma vez, toda abertura anima.
+  const bornOpen = useRef(open);
   const last = Math.max(0, items.length - 1);
 
   return (
@@ -191,8 +239,15 @@ export function Lightbox(allProps: LightboxProps) {
             // Posição fora da lista (itens que mudaram) cai na ponta.
             index={Math.min(Math.max(0, index), last)}
             onIndexChange={setIndex}
-            onExited={() => setMounted(false)}
+            onExited={() => {
+              bornOpen.current = false;
+              setMounted(false);
+            }}
+            animateOpen={!bornOpen.current}
             loop={loop}
+            zoomable={zoomable}
+            maxZoom={maxZoom}
+            thumbnails={thumbnails}
             label={label}
             className={className}
             classNames={classNames}
@@ -218,9 +273,26 @@ interface GroupApi {
 
 const LightboxGroupContext = createContext<GroupApi | null>(null);
 
+/** A galeria do grupo: as imagens na ordem da página e a que está à vista. */
+interface Shown {
+  members: Member[];
+  /** A imagem à vista, por quem a inscreveu: a posição muda quando outras entram ou saem. */
+  id: string;
+  index: number;
+}
+
+// As imagens na ordem em que aparecem na página.
+function inPageOrder(members: readonly Member[]): Member[] {
+  return [...members].sort((first, second) => {
+    if (!first.element || !second.element) return 0;
+    const position = first.element.compareDocumentPosition(second.element);
+    return position & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+  });
+}
+
 export interface LightboxGroupProps extends Pick<
   LightboxProps,
-  "loop" | "label" | "className" | "classNames"
+  "loop" | "zoomable" | "maxZoom" | "thumbnails" | "label" | "className" | "classNames"
 > {
   /** O conteúdo com as imagens (`<Image zoom />`), em qualquer profundidade. */
   children: ReactNode;
@@ -230,7 +302,9 @@ export interface LightboxGroupProps extends Pick<
  * Liga as imagens de dentro numa galeria só: cada `<Image zoom />` abre o
  * `Lightbox` nela mesma, e as setas passam pelas outras, na ordem em que
  * aparecem na página. Não desenha nada em volta: o layout das miniaturas é
- * do app (uma `Grid`, uma `ScrollRow`).
+ * do app (uma `Grid`, uma `ScrollRow`). Com a galeria aberta, a imagem que
+ * entra ou sai da página entra ou sai da galeria: a que está à vista segue à
+ * vista; se é ela que sai, fica a vizinha; sem nenhuma, a galeria fecha.
  *
  * @example
  * <LightboxGroup label="Fotos da mochila">
@@ -243,46 +317,72 @@ export interface LightboxGroupProps extends Pick<
  */
 export function LightboxGroup({ children, ...lightbox }: LightboxGroupProps) {
   const members = useRef<Member[]>([]);
-  const [shown, setShown] = useState<{ items: LightboxItem[]; index: number } | null>(null);
+  const [shown, setShown] = useState<Shown | null>(null);
   const [open, setOpen] = useState(false);
+  // Com a galeria aberta, a imagem que entra ou sai da página pede nova conta.
+  const live = useRef(false);
+  live.current = open;
+  const [version, bump] = useReducer((count: number) => count + 1, 0);
   const api = useMemo<GroupApi>(
     () => ({
       register: (member) => {
         members.current = [...members.current.filter((other) => other.id !== member.id), member];
+        if (live.current) bump();
         return () => {
           members.current = members.current.filter((other) => other.id !== member.id);
+          if (live.current) bump();
         };
       },
       open: (id) => {
         // A ordem da galeria é a da página, lida na hora de abrir.
-        const ordered = [...members.current].sort((first, second) => {
-          if (!first.element || !second.element) return 0;
-          const position = first.element.compareDocumentPosition(second.element);
-          return position & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
-        });
-        setShown({
-          items: ordered.map((member) => member.item),
-          index: Math.max(
-            0,
-            ordered.findIndex((member) => member.id === id),
-          ),
-        });
+        const ordered = inPageOrder(members.current);
+        const index = Math.max(
+          0,
+          ordered.findIndex((member) => member.id === id),
+        );
+        setShown({ members: ordered, id, index });
         setOpen(true);
       },
     }),
     [],
   );
+  // As imagens mudaram com a galeria aberta. A conta roda depois de todas as
+  // inscrições do mesmo commit: a imagem que só trocou de props (sai e entra
+  // de novo) não conta como saída.
+  useEffect(() => {
+    if (version === 0 || !live.current) return;
+    const ordered = inPageOrder(members.current);
+    // Não sobrou nenhuma: a galeria fecha, ainda com as imagens de antes na saída.
+    if (ordered.length === 0) {
+      setOpen(false);
+      return;
+    }
+    setShown((current) => {
+      if (!current) return current;
+      const found = ordered.findIndex((member) => member.id === current.id);
+      // A imagem à vista segue à vista, na posição nova; se foi ela que saiu,
+      // fica a vizinha que tomou o lugar (ou a última).
+      const index = found >= 0 ? found : Math.min(current.index, ordered.length - 1);
+      return { members: ordered, id: (ordered[index] as Member).id, index };
+    });
+  }, [version]);
+  const items = useMemo(() => shown?.members.map((member) => member.item) ?? [], [shown]);
   return (
     <LightboxGroupContext.Provider value={api}>
       {children}
       {shown && (
         <Lightbox
           {...lightbox}
-          items={shown.items}
+          items={items}
           open={open}
           onOpenChange={setOpen}
           index={shown.index}
-          onIndexChange={(index) => setShown((current) => current && { ...current, index })}
+          onIndexChange={(index) =>
+            setShown(
+              (current) =>
+                current && { ...current, index, id: current.members[index]?.id ?? current.id },
+            )
+          }
         />
       )}
     </LightboxGroupContext.Provider>
@@ -313,17 +413,17 @@ export function ImageZoomTrigger({
   useEffect(() => {
     latest.current = item;
   });
-  const { src, alt, srcSet, sizes, caption } = item;
+  const { src, alt, srcSet, sizes, caption, thumb } = item;
   useEffect(() => {
     if (!group) return;
     return group.register({
       id,
-      item: { src, alt, srcSet, sizes, caption: latest.current.caption },
+      item: { src, alt, srcSet, sizes, thumb, caption: latest.current.caption },
       element: button.current,
     });
     // A legenda em nó muda de identidade a cada render: entra pelo `latest`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [group, id, src, alt, srcSet, sizes, typeof caption === "string" ? caption : null]);
+  }, [group, id, src, alt, srcSet, sizes, thumb, typeof caption === "string" ? caption : null]);
 
   return (
     <>

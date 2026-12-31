@@ -25,6 +25,7 @@ import corDaMarcaFormulario from "../../../examples/campos-de-escolha/cor-da-mar
 import tomDoSelo from "../../../examples/campos-de-escolha/tom-do-selo.example.tsx?raw";
 import avisoAoClienteFormulario from "../../../examples/campos-de-escolha/aviso-ao-cliente-formulario.example.tsx?raw";
 import permissoes from "../../../examples/campos-de-escolha/permissoes.example.tsx?raw";
+import precoEVolume from "../../../examples/campos-de-escolha/preco-e-volume.example.tsx?raw";
 import canaisDeVenda from "../../../examples/campos-de-escolha/canais-de-venda.example.tsx?raw";
 import categoria from "../../../examples/campos-de-escolha/categoria.example.tsx?raw";
 import categoriaFormulario from "../../../examples/campos-de-escolha/categoria-formulario.example.tsx?raw";
@@ -334,6 +335,13 @@ export default defineComponentDoc({
         example: exampleRef("campos-de-escolha-regiao-de-entrega", {
           "regiao-de-entrega.tsx": regiaoDeEntrega,
           "categorias.ts": categorias,
+        }),
+      },
+      {
+        title: "Slider: escala e régua em pé",
+        text: '`scale="log"` troca a régua linear pela logarítmica: distâncias iguais multiplicam o valor pela mesma razão, o que dá precisão no começo de uma faixa larga (preço, raio, tamanho de arquivo); pede `min` maior que zero. O valor do formulário segue o número real, arredondado ao `step`, e as `marks` são dadas em valor. Para outra curva, passe as duas funções (`toValue` e `toPosition`, com a posição de 0 a 1). `orientation="vertical"` põe a régua em pé, com as marcas ao lado; o comprimento vem de `--slider-length` (padrão 12rem), trocado pelo `className`.',
+        example: exampleRef("campos-de-escolha-preco-e-volume", {
+          "preco-e-volume.tsx": precoEVolume,
         }),
       },
       {

@@ -30,5 +30,16 @@ describePieceContract({
       </Carousel>
     ),
     () => <Carousel label="Um só">{slides.slice(0, 1)}</Carousel>,
+    // As miniaturas, a vertical e a troca por opacidade.
+    () => (
+      <Carousel label="Fotos" thumbnails={["/a.jpg", "/b.jpg", "/c.jpg"]} thumbnailsPosition="end">
+        {slides}
+      </Carousel>
+    ),
+    () => (
+      <Carousel label="Novidades" orientation="vertical" transition="fade">
+        {slides}
+      </Carousel>
+    ),
   ],
 });

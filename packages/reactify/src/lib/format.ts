@@ -87,9 +87,10 @@ const dateFormatOptions = {
   date: { dateStyle: "short" },
   datetime: { dateStyle: "short", timeStyle: "short" },
   time: { hour: "2-digit", minute: "2-digit" },
+  month: { month: "long", year: "numeric" },
 } as const satisfies Record<string, Intl.DateTimeFormatOptions>;
 
-/** O que a data mostra: só o dia, dia e hora, ou só a hora. */
+/** O que a data mostra: só o dia, dia e hora, só a hora, ou o mês com o ano. */
 export type DateFormat = keyof typeof dateFormatOptions;
 
 // Um formato por par locale + formato, criado uma vez: o kit não cria
@@ -278,12 +279,32 @@ export function toLocalDate(value: unknown): Date | undefined {
 
 /**
  * Data no `locale`: `date` ("09/03/2026" em pt-BR, "3/9/26" em en-US),
- * `datetime` ("09/03/2026, 14:05") ou `time` ("14:05"). Valor que não é data
+ * `datetime` ("09/03/2026, 14:05"), `time` ("14:05") ou `month` ("março de
+ * 2026", o mês por extenso com o ano). Valor que não é data
  * vira `undefined`.
  */
 export function formatDate(value: unknown, format: DateFormat, locale: string): string | undefined {
   const date = toDate(value);
   return date ? dateFormatter(format, locale).format(date) : undefined;
+}
+
+const monthNamesCache = new Map<string, readonly string[]>();
+
+/**
+ * Os doze nomes curtos de mês do `locale`, de janeiro a dezembro, sem o ponto
+ * da abreviação ("jan", "fev"…): o texto das células de uma grade de meses.
+ * Interno (o mês por extenso com o ano sai do `formatDate` com `"month"`).
+ */
+export function shortMonthNames(locale: string): readonly string[] {
+  let names = monthNamesCache.get(locale);
+  if (!names) {
+    const formatter = new Intl.DateTimeFormat(locale, { month: "short" });
+    names = Array.from({ length: 12 }, (_, month) =>
+      formatter.format(new Date(2026, month, 1)).replace(/\.$/, ""),
+    );
+    monthNamesCache.set(locale, names);
+  }
+  return names;
 }
 
 /** Como o tempo relativo é escrito: por extenso ("há 5 minutos") ou curto ("há 5 min."). */

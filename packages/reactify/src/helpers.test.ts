@@ -46,6 +46,7 @@ describe("fronteira pública de helpers", () => {
       "maskPresets",
       "matchActivePath",
       "matchShortcut",
+      "monthRange",
       "normalizeResponsive",
       "paginateItems",
       "parseColor",
@@ -64,6 +65,8 @@ describe("fronteira pública de helpers", () => {
       "sortItems",
       "splitHref",
       "toLocalDate",
+      "toMonthValue",
+      "toWeekValue",
       "unmask",
       "useAnnounce",
       "useBreakpoint",
@@ -97,6 +100,8 @@ describe("fronteira pública de helpers", () => {
       "useSingleValue",
       "useSwipeGesture",
       "useUnsavedChanges",
+      "weekRange",
+      "yearRange",
     ]);
   });
 });

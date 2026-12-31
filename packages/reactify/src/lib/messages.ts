@@ -139,6 +139,7 @@ export const defaultMessages: KitMessages = {
   dateMax: (max) => `Use uma data até ${max}.`,
   dateUnavailable: "Esta data não está disponível. Escolha outra.",
   openCalendar: "Abrir calendário",
+  weekOfYear: (week, year) => `Semana ${week} de ${year}`,
   dateRangePresets: "Atalhos de período",
   dateRangePresetLabel: (preset) =>
     ({
@@ -169,6 +170,14 @@ export const defaultMessages: KitMessages = {
   colorSwatches: "Paleta",
   colorEyeDropper: "Pegar uma cor da tela",
   lightbox: "Imagem ampliada",
+  lightboxZoomIn: "Aproximar",
+  lightboxZoomOut: "Afastar",
+  lightboxZoomReset: "Ajustar à tela",
+  lightboxZoomLevel: (percent) => `Zoom de ${percent}%`,
+  lightboxZoomFit: "Imagem ajustada à tela",
+  lightboxThumbnails: "Miniaturas",
+  lightboxThumbnail: (index, count, alt) =>
+    alt ? `Imagem ${index} de ${count}: ${alt}` : `Imagem ${index} de ${count}`,
   imageCompare: "Comparar antes e depois",
   imageCompareBefore: "Antes",
   imageCompareAfter: "Depois",

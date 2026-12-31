@@ -195,6 +195,21 @@ export {
   type TimeFieldProps,
 } from "./components/form/fields/time-field";
 export {
+  MonthField,
+  type MonthFieldConfig,
+  type MonthFieldProps,
+} from "./components/form/fields/month-field";
+export {
+  YearField,
+  type YearFieldConfig,
+  type YearFieldProps,
+} from "./components/form/fields/year-field";
+export {
+  WeekField,
+  type WeekFieldConfig,
+  type WeekFieldProps,
+} from "./components/form/fields/week-field";
+export {
   DateTimeField,
   type DateTimeFieldConfig,
   type DateTimeFieldProps,

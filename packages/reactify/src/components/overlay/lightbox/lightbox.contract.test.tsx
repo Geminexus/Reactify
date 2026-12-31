@@ -19,8 +19,9 @@ describePieceContract({
   slot: "lightbox",
   parts: lightboxParts,
   states: lightboxStates,
-  // O carrossel de dentro e o botão de fechar são peças do kit (a guarda delas os cobre).
-  subpieceSlots: ["carousel", "button"],
+  // O carrossel de dentro, a fileira das miniaturas e os botões são peças do
+  // kit (a guarda delas os cobre).
+  subpieceSlots: ["carousel", "scroll-row", "button"],
   root: () => document.querySelector<HTMLElement>("[data-slot=lightbox]")!,
   render: (probe) => (
     <Lightbox
@@ -30,6 +31,7 @@ describePieceContract({
       defaultOpen
       defaultIndex={1}
       label="Fotos da mochila"
+      thumbnails
     />
   ),
   extra: [() => <Lightbox items={photos.slice(0, 1)} defaultOpen />],

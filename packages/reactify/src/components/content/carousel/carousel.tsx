@@ -27,6 +27,7 @@ import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useKit } from "../../../lib/kit-provider";
 import { useResponsiveClasses } from "../../../lib/responsive-classes";
 import type { SpaceToken } from "../../../lib/space";
+import { useResponsiveValue } from "../../../lib/use-container-display";
 import { cn } from "../../../lib/utils";
 import {
   CarouselArrow,
@@ -43,22 +44,39 @@ import {
   useCarouselAutoplay,
   useCarouselPages,
   useCarouselScroll,
+  useCarouselSwipe,
   useCarouselViewportVars,
   useCarouselWarnings,
   useRootRef,
+  useVerticalFitWarning,
   useViewportStop,
 } from "./carousel-hooks";
+import { CarouselThumbnails } from "./carousel-thumbnails";
 import {
   arrowDisplayTables,
   arrowTables,
   rootAutoplayClass,
   rootClass,
+  rootGroupClass,
+  rootThumbnailsClass,
+  rootVerticalClass,
+  stageClass,
+  stageVerticalClass,
   type CarouselAlign,
   type CarouselArrows,
+  type CarouselOrientation,
+  type CarouselThumbnailsPosition,
+  type CarouselTransition,
 } from "./carousel.styles";
 
 export { CAROUSEL_AUTOPLAY_MS } from "./carousel-hooks";
-export type { CarouselAlign, CarouselArrows } from "./carousel.styles";
+export type {
+  CarouselAlign,
+  CarouselArrows,
+  CarouselOrientation,
+  CarouselThumbnailsPosition,
+  CarouselTransition,
+} from "./carousel.styles";
 
 /** O que diz em que slide a pessoa está: pontos, contador ("2 / 5") ou nada. */
 export type CarouselIndicators = "dots" | "counter" | "none";
@@ -73,8 +91,9 @@ export const CAROUSEL_MAX_DOTS = 8;
  * As partes do `Carousel` que aceitam classe em `classNames`: `viewport` (a
  * caixa que rola), `list` (a linha de slides), `slide` (cada slide), `arrow`
  * (as duas setas), `indicators` (o grupo de pontos), `indicator` (cada
- * ponto), `counter` (o contador) e `playButton` (pausar e retomar a troca
- * automática). A raiz é o `className`.
+ * ponto), `counter` (o contador), `playButton` (pausar e retomar a troca
+ * automática), `thumbnails` (a faixa de miniaturas) e `thumbnail` (cada
+ * miniatura). A raiz é o `className`.
  */
 export const carouselParts = [
   "viewport",
@@ -85,6 +104,8 @@ export const carouselParts = [
   "indicator",
   "counter",
   "playButton",
+  "thumbnails",
+  "thumbnail",
 ] as const;
 export type CarouselPart = (typeof carouselParts)[number];
 
@@ -94,7 +115,10 @@ export interface CarouselClassState {
   playing: boolean;
   /** Arraste com o mouse em andamento. */
   dragging: boolean;
-  /** Na parte `slide`: o slide está na página à vista. Na `indicator`: é o da página à vista. */
+  /**
+   * Na parte `slide`: o slide está na página à vista. Na `indicator`: é o da
+   * página à vista. Na `thumbnail`: a miniatura de um slide à vista.
+   */
   active: boolean;
   /** Só na parte `arrow`. */
   side: "start" | "end" | undefined;
@@ -115,8 +139,27 @@ export const carouselStates = [
   },
   { part: "root", attr: "data-scroll-start", when: "Há slides antes da página à vista." },
   { part: "root", attr: "data-scroll-end", when: "Há slides depois da página à vista." },
+  {
+    part: "root",
+    attr: "data-orientation",
+    values: ["horizontal", "vertical"],
+    when: "O sentido em que os slides andam (`orientation`).",
+  },
+  {
+    part: "root",
+    attr: "data-transition",
+    values: ["slide", "fade"],
+    when: "Como um slide dá lugar ao outro (`transition`).",
+  },
+  {
+    part: "root",
+    attr: "data-thumbnails",
+    values: ["bottom", "start", "end"],
+    when: "Há faixa de miniaturas; o valor é a posição em vigor (`thumbnailsPosition`).",
+  },
   { part: "slide", attr: "data-active", when: "O slide está na página à vista." },
   { part: "indicator", attr: "data-active", when: "O ponto da página à vista." },
+  { part: "thumbnail", attr: "data-active", when: "A miniatura de um slide à vista." },
   {
     part: "arrow",
     attr: "data-side",
@@ -126,7 +169,12 @@ export const carouselStates = [
 ] as const satisfies readonly StateAttribute<CarouselPart>[];
 
 /** As props do `Carousel` que aceitam valor por breakpoint. */
-export const carouselResponsiveProps = ["slidesPerView", "gap", "arrows"] as const;
+export const carouselResponsiveProps = [
+  "slidesPerView",
+  "gap",
+  "arrows",
+  "thumbnailsPosition",
+] as const;
 
 /**
  * As props do `Button` que a seta e o botão de pausa aceitam: as de estilo e
@@ -249,7 +297,9 @@ export interface CarouselProps
   gap?: Responsive<SpaceToken>;
   /**
    * Onde o slide para: `start` alinha ao início; `center`, ao meio (com
-   * `slidesPerView` em fração, os vizinhos espiam dos dois lados). Padrão:
+   * `slidesPerView` em fração, os vizinhos espiam dos dois lados). No centro,
+   * cada slide tem a sua parada: a seta anda um por vez, mesmo com vários à
+   * vista, e o primeiro e o último também param no meio. Padrão:
    * `"start"`.
    */
   align?: CarouselAlign;
@@ -280,6 +330,40 @@ export interface CarouselProps
    * contador. Padrão: `"dots"`.
    */
   indicators?: CarouselIndicators;
+  /**
+   * O sentido em que os slides andam. `vertical`: um embaixo do outro, com as
+   * setas no topo e no pé e os pontos ao lado; as teclas são a seta para
+   * cima e a para baixo. A altura da área dos slides vem da variável
+   * `--carousel-height` (padrão 20rem): `className="[--carousel-height:28rem]"`.
+   * Cada slide fica com a parte dele dessa altura; o conteúdo que não cabe é
+   * cortado, com aviso em dev.
+   * Padrão: `"horizontal"`.
+   */
+  orientation?: CarouselOrientation;
+  /**
+   * Como um slide dá lugar ao outro. `slide` desliza; `fade` troca por
+   * opacidade, no lugar, um slide por vez (o `slidesPerView` não vale): o que
+   * entra aparece em 220ms e o que sai some em 150ms. No celular, deslizar o
+   * dedo de lado troca de slide. Padrão: `"slide"`.
+   */
+  transition?: CarouselTransition;
+  /**
+   * A faixa de miniaturas, uma por slide e na mesma ordem: clicar leva ao
+   * slide, a do slide à vista fica marcada e a faixa rola sozinha para
+   * mostrá-la. Cada item é o conteúdo da miniatura; texto é o endereço da
+   * imagem. Com miniaturas, os pontos e o contador não aparecem (elas já
+   * dizem onde a pessoa está).
+   *
+   * @example
+   * <Carousel label="Fotos do produto" thumbnails={fotos.map((foto) => foto.thumb)}>…</Carousel>
+   */
+  thumbnails?: readonly ReactNode[];
+  /**
+   * Onde fica a faixa de miniaturas: `bottom` (embaixo), `start` ou `end` (ao
+   * lado, na altura dos slides). Por breakpoint: `{ base: "bottom", md: "end" }`
+   * a põe ao lado só quando há largura. Padrão: `"bottom"`.
+   */
+  thumbnailsPosition?: Responsive<CarouselThumbnailsPosition>;
   /** Classes da raiz. */
   className?: string;
   /**
@@ -321,10 +405,15 @@ export interface CarouselProps
  * parada de Tab (as setas do teclado andam entre eles) e a troca automática
  * para no hover, no foco e por um botão próprio.
  *
+ * Além do trilho que desliza na horizontal: `orientation="vertical"` anda de
+ * cima para baixo, `transition="fade"` troca os slides no lugar por opacidade
+ * e `thumbnails` põe uma faixa de miniaturas no lugar dos pontos.
+ *
  * Para uma fileira livre de muitos itens (chips, capas, cards que não formam
  * páginas), use a `ScrollRow`; para logos que andam sozinhos, o `Marquee`.
- * `slidesPerView`, `step`, `gap`, `align`, `loop`, `autoplay`, `arrows` e
- * `indicators` aceitam padrão pelo `KitDefaults` (chave `Carousel`).
+ * `slidesPerView`, `step`, `gap`, `align`, `loop`, `autoplay`, `arrows`,
+ * `indicators`, `orientation`, `transition` e `thumbnailsPosition` aceitam
+ * padrão pelo `KitDefaults` (chave `Carousel`).
  *
  * @example
  * <Carousel label="Fotos do produto">{fotos.map((foto) => <Image key={foto.src} {...foto} />)}</Carousel>
@@ -354,6 +443,10 @@ export function Carousel(allProps: CarouselProps) {
     autoplay = false,
     arrows = { mobile: "none" },
     indicators = "dots",
+    orientation = "horizontal",
+    transition = "slide",
+    thumbnails,
+    thumbnailsPosition = "bottom",
     className,
     classNames,
     slotProps,
@@ -369,10 +462,13 @@ export function Carousel(allProps: CarouselProps) {
     slidesPerView: 1,
     gap: "md",
     arrows: "overlay",
+    thumbnailsPosition: "bottom",
   });
   const { messages } = useKit();
   const announce = useAnnounce();
   const viewportId = useId();
+  const vertical = orientation === "vertical";
+  const fade = transition === "fade";
 
   const slides = Children.toArray(children);
   const slideCount = slides.length;
@@ -381,28 +477,51 @@ export function Carousel(allProps: CarouselProps) {
     slidesPerView,
     step,
     align,
+    fade,
     value,
     defaultValue,
     onValueChange,
   });
-  const { whole, maxIndex, starts, pageCount, single, index, page, setIndex } = pages;
+  const { named, view, maxIndex, starts, pageCount, single, index, page, setIndex } = pages;
 
   const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
   const [root, rootRef] = useRootRef(ref);
-  const dragging = useDragScroll(viewport);
-  const viewportStop = useViewportStop(viewport, single, slides.map(slideKey).join("|"));
-  const { goTo, move } = useCarouselScroll({ viewport, index, align, maxIndex, starts, setIndex });
+  // O arraste do mouse é do trilho horizontal; na vertical a roda já rola, e
+  // na troca por opacidade não há trilho.
+  const dragging = useDragScroll(fade || vertical ? null : viewport);
+  // Na troca por opacidade só o slide à vista conta: a varredura refaz a cada troca.
+  const stopKey = `${slides.map(slideKey).join("|")}${fade ? `#${index}` : ""}`;
+  const viewportStop = useViewportStop(viewport, single, stopKey);
+  useVerticalFitWarning(viewport, vertical && !fade, stopKey);
+  const { goTo, move } = useCarouselScroll({
+    viewport: fade ? null : viewport,
+    index,
+    align,
+    axis: vertical ? "y" : "x",
+    maxIndex,
+    starts,
+    setIndex,
+  });
 
-  // Dito ao leitor de tela só na troca pedida pela pessoa (seta ou ponto): a
-  // automática não interrompe a leitura.
+  // Dito ao leitor de tela só na troca pedida pela pessoa (seta, ponto,
+  // miniatura ou gesto): a automática não interrompe a leitura.
   const say = (target: number | undefined) => {
-    if (target !== undefined) announce(positionText(messages, target, whole, slideCount));
+    if (target !== undefined) announce(positionText(messages, target, named, slideCount));
   };
+  useCarouselSwipe(viewport, fade && !vertical, (direction) => say(move(direction, loop)));
 
   const advance = useCallback(() => void move("next", true), [move]);
   const auto = useCarouselAutoplay({ autoplay, single, root, dragging, index, advance });
   const { interval, hasAutoplay, playing, running, play, pause } = auto;
-  useCarouselWarnings({ arrows, indicators, slideCount, autoplay });
+  useCarouselWarnings({
+    arrows,
+    indicators,
+    slideCount,
+    autoplay,
+    fade,
+    slidesPerView,
+    thumbnailCount: thumbnails?.length,
+  });
 
   const state: CarouselClassState = { playing, dragging, active: false, side: undefined };
   const position = { index, page, pageCount, slideCount, single };
@@ -411,9 +530,16 @@ export function Carousel(allProps: CarouselProps) {
   // As classes e variáveis das props por breakpoint.
   const arrowModeClass = useResponsiveClasses(arrows, arrowTables, "overlay", "Carousel.arrows");
   const arrowDisplayClass = useResponsiveClasses(arrows, arrowDisplayTables, "overlay");
-  const viewportVars = useCarouselViewportVars(slidesPerView, gap);
+  const viewportVars = useCarouselViewportVars(fade ? 1 : slidesPerView, gap);
+  // A posição da faixa muda a árvore (a ordem e o eixo que rola): sai por JS.
+  const stripPosition =
+    useResponsiveValue<CarouselThumbnailsPosition>(thumbnailsPosition, {
+      fallback: "bottom",
+      label: "Carousel.thumbnailsPosition",
+    }) ?? "bottom";
+  const strip = thumbnails !== undefined && thumbnails.length > 0 && !single;
 
-  // A troca pedida por ponto ou tecla: vai ao slide e diz a posição.
+  // A troca pedida por ponto, miniatura ou tecla: vai ao slide e diz a posição.
   const show = (target: number | undefined) => {
     if (target === undefined) return;
     setIndex(target);
@@ -432,9 +558,59 @@ export function Carousel(allProps: CarouselProps) {
       atEdge={side === "start" ? !canPrevious : !canNext}
       viewportId={viewportId}
       displayClass={arrowDisplayClass}
+      vertical={vertical}
       state={state}
       onGo={() => say(move(side === "start" ? "previous" : "next", loop))}
     />
+  );
+
+  // O palco: os slides e os controles deles, na grade.
+  const stage = (
+    <>
+      {/* Os controles vêm antes dos slides na ordem do Tab (padrão ARIA). */}
+      {hasAutoplay && (
+        <CarouselPlayButton
+          {...custom}
+          playing={playing}
+          vertical={vertical}
+          state={state}
+          onToggle={playing ? pause : play}
+        />
+      )}
+      {!single && arrow("start")}
+      {!single && arrow("end")}
+      <CarouselViewport
+        ref={setViewport}
+        id={viewportId}
+        stop={viewportStop}
+        vars={viewportVars}
+        slides={slides}
+        index={index}
+        view={view}
+        align={align}
+        vertical={vertical}
+        fade={fade}
+        state={state}
+        classNames={classNames}
+        onNavigate={onNavigate}
+      />
+      {!single && !strip && indicators !== "none" && (
+        <CarouselIndicatorsView
+          {...custom}
+          dots={indicators === "dots" && pageCount <= CAROUSEL_MAX_DOTS}
+          starts={starts}
+          page={page}
+          index={index}
+          whole={named}
+          slideCount={slideCount}
+          viewportId={viewportId}
+          running={running}
+          vertical={vertical}
+          state={state}
+          goToPage={goToPage}
+        />
+      )}
+    </>
   );
 
   return (
@@ -452,54 +628,74 @@ export function Carousel(allProps: CarouselProps) {
         // Os mesmos nomes da `ScrollRow`: há conteúdo escondido de cada lado.
         data-scroll-start={(!single && page > 0) || undefined}
         data-scroll-end={(!single && page < pageCount - 1) || undefined}
+        data-orientation={orientation}
+        data-transition={transition}
+        data-thumbnails={strip ? stripPosition : undefined}
         style={
           interval === undefined
             ? style
             : ({ ...style, "--carousel-interval": `${interval}ms` } as CSSProperties)
         }
-        className={cn(rootClass, arrowModeClass, hasAutoplay && rootAutoplayClass, className)}
+        className={cn(
+          strip
+            ? cn(rootGroupClass, rootThumbnailsClass[stripPosition])
+            : vertical
+              ? rootVerticalClass
+              : rootClass,
+          arrowModeClass,
+          hasAutoplay && rootAutoplayClass,
+          className,
+        )}
         {...auto.rootHandlers({ onPointerEnter, onPointerLeave, onFocus, onBlur })}
       >
-        {/* Os controles vêm antes dos slides na ordem do Tab (padrão ARIA). */}
-        {hasAutoplay && (
-          <CarouselPlayButton
-            {...custom}
-            playing={playing}
-            state={state}
-            onToggle={playing ? pause : play}
+        {strip ? (
+          <CarouselFrame
+            position={stripPosition}
+            vertical={vertical}
+            stage={stage}
+            strip={
+              <CarouselThumbnails
+                thumbnails={thumbnails}
+                position={stripPosition}
+                index={index}
+                view={view}
+                slideCount={slideCount}
+                viewportId={viewportId}
+                running={running}
+                state={state}
+                classNames={classNames}
+                goTo={(target) => show(clamp(target, 0, maxIndex))}
+              />
+            }
           />
-        )}
-        {!single && arrow("start")}
-        {!single && arrow("end")}
-        <CarouselViewport
-          ref={setViewport}
-          id={viewportId}
-          stop={viewportStop}
-          vars={viewportVars}
-          slides={slides}
-          index={index}
-          whole={whole}
-          align={align}
-          state={state}
-          classNames={classNames}
-          onNavigate={onNavigate}
-        />
-        {!single && indicators !== "none" && (
-          <CarouselIndicatorsView
-            {...custom}
-            dots={indicators === "dots" && pageCount <= CAROUSEL_MAX_DOTS}
-            starts={starts}
-            page={page}
-            index={index}
-            whole={whole}
-            slideCount={slideCount}
-            viewportId={viewportId}
-            running={running}
-            state={state}
-            goToPage={goToPage}
-          />
+        ) : (
+          stage
         )}
       </div>
     </CarouselContext.Provider>
+  );
+}
+
+/**
+ * O palco e a faixa de miniaturas, na ordem em que aparecem: a faixa do
+ * início vem antes dos slides também na ordem do Tab.
+ */
+function CarouselFrame({
+  position,
+  vertical,
+  stage,
+  strip,
+}: {
+  position: CarouselThumbnailsPosition;
+  vertical: boolean;
+  stage: ReactNode;
+  strip: ReactNode;
+}) {
+  return (
+    <>
+      {position === "start" && strip}
+      <div className={vertical ? stageVerticalClass : stageClass}>{stage}</div>
+      {position !== "start" && strip}
+    </>
   );
 }

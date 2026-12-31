@@ -21,6 +21,9 @@ import { TagsFieldRenderer } from "./fields/tags-field";
 import { MentionsFieldRenderer } from "./fields/mentions-field";
 import { TextareaFieldRenderer } from "./fields/textarea-field";
 import { TimeFieldRenderer } from "./fields/time-field";
+import { MonthFieldRenderer } from "./fields/month-field";
+import { YearFieldRenderer } from "./fields/year-field";
+import { WeekFieldRenderer } from "./fields/week-field";
 
 /** Um renderizador por tipo, cada um recebendo a config do seu próprio tipo. */
 type FieldRegistry = { [T in FieldType]: FieldRenderer<Extract<FieldConfig, { type: T }>> };
@@ -50,6 +53,9 @@ export const fieldRegistry = {
   date: DateFieldRenderer,
   datetime: DateTimeFieldRenderer,
   time: TimeFieldRenderer,
+  month: MonthFieldRenderer,
+  year: YearFieldRenderer,
+  week: WeekFieldRenderer,
   secret: SecretFieldRenderer,
   file: FileFieldRenderer,
 } satisfies FieldRegistry;

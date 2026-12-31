@@ -7,6 +7,14 @@ import preview from "../../.storybook/preview";
 // A mesma fonte dos exemplos do site (uma só, sem cópia).
 import { backpackPhotos } from "../../../docs/examples/lightbox/fotos";
 
+// A galeria entra em fade com escala. Espera a entrada terminar pelas próprias
+// animações do painel, sem prazo fixo: no WebKit sem janela, a primeira
+// abertura (que ainda decodifica as fotos) pode levar mais de 1s para pintar.
+async function entered(dialog: HTMLElement) {
+  await waitFor(() => expect(dialog).not.toHaveAttribute("data-starting-style"));
+  await Promise.all(dialog.getAnimations().map((animation) => animation.finished));
+}
+
 const meta = preview.meta({
   title: "Sobreposição/Lightbox",
   component: Lightbox,
@@ -14,6 +22,9 @@ const meta = preview.meta({
     items: backpackPhotos,
     label: "Fotos da mochila de lona",
     loop: false,
+    zoomable: true,
+    maxZoom: 4,
+    thumbnails: false,
     trigger: <Button variant="outlined">Ver as fotos</Button>,
   },
   argTypes: {
@@ -23,6 +34,21 @@ const meta = preview.meta({
     loop: {
       control: "boolean",
       description: "Depois da última imagem, a seta volta à primeira.",
+      table: { defaultValue: { summary: "false" } },
+    },
+    zoomable: {
+      control: "boolean",
+      description: "O zoom da imagem à vista: pinça, toque duplo, roda com Ctrl, teclas e botões.",
+      table: { defaultValue: { summary: "true" } },
+    },
+    maxZoom: {
+      control: { type: "number", min: 1, max: 8 },
+      description: "O maior nível de zoom.",
+      table: { defaultValue: { summary: "4" } },
+    },
+    thumbnails: {
+      control: "boolean",
+      description: "A faixa de miniaturas sob a legenda.",
       table: { defaultValue: { summary: "false" } },
     },
   },
@@ -45,6 +71,7 @@ export const Playground = meta.story({
 
     await userEvent.click(trigger);
     const dialog = await body.findByRole("dialog", { name: "Fotos da mochila de lona" });
+    await entered(dialog);
     await expect(within(dialog).getByText("1 / 4")).toBeVisible();
 
     // → passa à próxima foto, com a legenda dela.
@@ -92,6 +119,7 @@ export const GrupoDeImagens = meta.story({
       }),
     );
     const dialog = await body.findByRole("dialog", { name: "Fotos da mochila de lona" });
+    await entered(dialog);
     await waitFor(() => expect(within(dialog).getByText("3 / 4")).toBeVisible());
     await userEvent.click(within(dialog).getByRole("button", { name: "Fechar" }));
     await waitFor(() => expect(body.queryByRole("dialog")).not.toBeInTheDocument());
@@ -102,6 +130,45 @@ export const GrupoDeImagens = meta.story({
         story: "`Image` com `zoom` dentro de um `LightboxGroup`: as miniaturas viram a galeria.",
       },
     },
+  },
+});
+
+export const ZoomEMiniaturas = meta.story({
+  name: "Zoom e miniaturas",
+  args: { thumbnails: true },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Os botões e as teclas do zoom (`+`, `-`, `0`) e a faixa de miniaturas: a da imagem à vista fica marcada, e o clique leva à foto. Ampliada, a seta desloca a imagem em vez de trocar de foto.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole("button", { name: "Ver as fotos" }));
+    const dialog = await body.findByRole("dialog", { name: "Fotos da mochila de lona" });
+    await entered(dialog);
+    await expect(within(dialog).getByText("1 / 4")).toBeVisible();
+
+    // O botão amplia; ampliada, a seta desloca a imagem e a foto segue a mesma.
+    await userEvent.click(within(dialog).getByRole("button", { name: "Aproximar" }));
+    await expect(dialog).toHaveAttribute("data-zoomed");
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(within(dialog).getByText("1 / 4")).toBeVisible();
+    // `0` volta ao ajuste à tela.
+    await userEvent.keyboard("0");
+    await expect(dialog).not.toHaveAttribute("data-zoomed");
+
+    // A miniatura leva à foto dela e fica marcada.
+    const third = within(dialog).getByRole("button", { name: /^Imagem 3 de 4/ });
+    await userEvent.click(third);
+    await waitFor(() => expect(within(dialog).getByText("3 / 4")).toBeVisible());
+    await expect(third).toHaveAttribute("aria-current", "true");
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(body.queryByRole("dialog")).not.toBeInTheDocument());
   },
 });
 

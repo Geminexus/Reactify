@@ -67,10 +67,29 @@ function slidesOf(viewport: HTMLElement): HTMLElement[] {
   );
 }
 
-function measure(viewport: HTMLElement, align: CarouselAlign): Measured {
+/** O eixo em que a viewport rola: `x` no carrossel horizontal, `y` no vertical. */
+export type CarouselAxis = "x" | "y";
+
+function measure(viewport: HTMLElement, align: CarouselAlign, axis: CarouselAxis): Measured {
   const style = getComputedStyle(viewport);
-  const rtl = style.direction === "rtl";
   const box = viewport.getBoundingClientRect();
+  if (axis === "y") {
+    // Na vertical não há sentido de leitura a inverter: o começo é o topo.
+    const top = box.top + viewport.clientTop;
+    const bottom = top + viewport.clientHeight;
+    const padStart = Number.parseFloat(style.paddingBlockStart) || 0;
+    const deltas = slidesOf(viewport).map((slide) => {
+      const rect = slide.getBoundingClientRect();
+      return align === "center"
+        ? (rect.top + rect.bottom) / 2 - (top + bottom) / 2
+        : rect.top - (top + padStart);
+    });
+    const atEnd =
+      viewport.scrollHeight > viewport.clientHeight + 1 &&
+      viewport.scrollTop + viewport.clientHeight >= viewport.scrollHeight - 1;
+    return { deltas, rtl: false, atEnd };
+  }
+  const rtl = style.direction === "rtl";
   const left = box.left + viewport.clientLeft;
   const right = left + viewport.clientWidth;
   const padStart = Number.parseFloat(style.paddingInlineStart) || 0;
@@ -98,9 +117,11 @@ export function detectIndex(
   viewport: HTMLElement,
   maxIndex: number,
   align: CarouselAlign,
+  axis: CarouselAxis = "x",
 ): number | undefined {
-  const { deltas, atEnd } = measure(viewport, align);
-  if (deltas.length === 0 || viewport.clientWidth === 0) return undefined;
+  const { deltas, atEnd } = measure(viewport, align, axis);
+  const size = axis === "y" ? viewport.clientHeight : viewport.clientWidth;
+  if (deltas.length === 0 || size === 0) return undefined;
   if (atEnd) return Math.min(maxIndex, deltas.length - 1);
   let best = 0;
   for (let position = 1; position <= Math.min(maxIndex, deltas.length - 1); position += 1) {
@@ -119,13 +140,14 @@ export function scrollToSlide(
   index: number,
   align: CarouselAlign,
   instant: boolean,
+  axis: CarouselAxis = "x",
 ): boolean {
   // Sem rolagem programática (ambiente de teste): nada a fazer.
   if (typeof viewport.scrollBy !== "function") return false;
-  const { deltas, rtl } = measure(viewport, align);
+  const { deltas, rtl } = measure(viewport, align, axis);
   const delta = deltas[index];
   if (delta === undefined || Math.abs(delta) < 1) return false;
-  const left = rtl ? -delta : delta;
-  viewport.scrollBy(instant ? { left, behavior: "instant" } : { left });
+  const offset = axis === "y" ? { top: delta } : { left: rtl ? -delta : delta };
+  viewport.scrollBy(instant ? { ...offset, behavior: "instant" } : offset);
   return !instant;
 }

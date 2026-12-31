@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { z } from "zod";
 
 import { FormBuilder } from "../form-builder";
+import { SliderField } from "./slider-field";
 
 const marks = [{ value: 0 }, { value: 25 }, { value: 50 }];
 
@@ -111,5 +112,60 @@ describe("campo slider com erro no envio", () => {
     await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
 
     expect(screen.getByRole("slider", { hidden: true })).toHaveFocus();
+  });
+});
+
+describe("campo slider com escala logarítmica", () => {
+  it("o formulário recebe o valor da escala e o leitor de tela ouve o valor, não a posição", async () => {
+    const onChange = vi.fn();
+    render(
+      <SliderField
+        label="Preço máximo"
+        min={1}
+        max={1000}
+        scale="log"
+        value={10}
+        onChange={onChange}
+        formatValue={(value) => `R$ ${value}`}
+      />,
+    );
+    const thumb = screen.getByRole("slider", { hidden: true });
+    expect(thumb).toHaveAttribute("aria-valuetext", "R$ 10");
+
+    thumb.focus();
+    await userEvent.keyboard("{End}");
+    expect(onChange).toHaveBeenLastCalledWith(1000);
+    await userEvent.keyboard("{Home}");
+    expect(onChange).toHaveBeenLastCalledWith(1);
+  });
+
+  it("com snap, a marca escolhida sai com o valor exato dela", async () => {
+    const onChange = vi.fn();
+    render(
+      <SliderField
+        label="Raio da entrega"
+        scale="log"
+        snap
+        marks={[{ value: 1 }, { value: 15 }, { value: 250 }]}
+        step={10}
+        value={1}
+        onChange={onChange}
+      />,
+    );
+    screen.getByRole("slider", { hidden: true }).focus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(onChange).toHaveBeenLastCalledWith(15);
+  });
+});
+
+describe("campo slider vertical", () => {
+  it("o polegar diz a orientação e as setas para cima e para baixo mudam o valor", async () => {
+    const onChange = vi.fn();
+    render(<SliderField label="Volume" orientation="vertical" value={50} onChange={onChange} />);
+    const thumb = screen.getByRole("slider", { hidden: true });
+    expect(thumb).toHaveAttribute("aria-orientation", "vertical");
+    thumb.focus();
+    await userEvent.keyboard("{ArrowUp}");
+    expect(onChange).toHaveBeenLastCalledWith(51);
   });
 });

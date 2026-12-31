@@ -117,6 +117,9 @@ import type {
   MentionsFieldPart,
   MentionsFieldSlotProps,
   TimeFieldPart,
+  MonthFieldPart,
+  YearFieldPart,
+  WeekFieldPart,
   DateTimeFieldPart,
 } from "../components/form/field-types";
 import type { FormBuilderProps } from "../components/form/form-builder";
@@ -478,7 +481,10 @@ export interface KitComponentDefaults {
     "aspect" | "rounded" | "orientation" | "className" | "classNames" | "slotProps"
   >;
   /** A galeria em tela cheia: o laço das setas e as classes. */
-  Lightbox: PickDefaults<LightboxProps, "loop" | "className" | "classNames">;
+  Lightbox: PickDefaults<
+    LightboxProps,
+    "loop" | "zoomable" | "maxZoom" | "thumbnails" | "className" | "classNames"
+  >;
   List: PickDefaults<
     ListProps<never>,
     | "density"
@@ -642,6 +648,12 @@ export interface KitComponentDefaults {
   };
   /** As partes próprias do campo de hora: o painel e cada horário da lista. */
   TimeField: { classNames?: ClassNames<TimeFieldPart> };
+  /** As partes próprias do campo de mês: o painel e cada célula das grades de meses e de anos. */
+  MonthField: { classNames?: ClassNames<MonthFieldPart> };
+  /** As partes próprias do campo de ano: o painel e cada ano da grade. */
+  YearField: { classNames?: ClassNames<YearFieldPart> };
+  /** As partes próprias do campo de semana: o painel e o calendário dentro dele. */
+  WeekField: { classNames?: ClassNames<WeekFieldPart> };
   /** As partes próprias do campo de data e hora: o painel, o calendário e cada horário da lista. */
   DateTimeField: { classNames?: ClassNames<DateTimeFieldPart> };
   /**
@@ -792,6 +804,9 @@ export interface KitComponentDefaults {
     | "autoplay"
     | "arrows"
     | "indicators"
+    | "orientation"
+    | "transition"
+    | "thumbnailsPosition"
     | "className"
     | "classNames"
     | "slotProps"

@@ -8,6 +8,7 @@ import {
   formatNumber,
   formatPlural,
   formatRelative,
+  shortMonthNames,
   splitAtSpaces,
   toLocalDate,
 } from "./format";
@@ -31,6 +32,16 @@ describe("formatDate", () => {
     const value = new Date(2026, 2, 9, 14, 5);
     expect(formatDate(value, "date", "en-US")).toBe("3/9/26");
     expect(formatDate(value, "time", "en-US")).toBe("02:05 PM");
+  });
+
+  it("`month` é o mês por extenso com o ano", () => {
+    expect(formatDate("2026-12-01", "month", "pt-BR")).toBe("dezembro de 2026");
+    expect(formatDate("2026-12-01", "month", "en-US")).toBe("December 2026");
+  });
+
+  it("os nomes curtos de mês saem sem o ponto da abreviação", () => {
+    expect(shortMonthNames("pt-BR").slice(0, 3)).toEqual(["jan", "fev", "mar"]);
+    expect(shortMonthNames("en-US")[11]).toBe("Dec");
   });
 
   it("texto que não é data vira undefined", () => {
