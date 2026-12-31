@@ -33,7 +33,8 @@ describe("Footer", () => {
     const outside = screen.getByRole("link", { name: /Status do serviço/ });
     expect(outside).toHaveAttribute("target", "_blank");
     expect(outside).toHaveAttribute("rel", "noopener noreferrer");
-    expect(outside).toHaveAccessibleName("Status do serviço, abre em nova aba");
+    // O jsdom junta o texto escondido sem espaço; o navegador põe um (a story confere).
+    expect(outside).toHaveAccessibleName(/^Status do serviço\s*\(abre em nova aba\)$/);
     expect(screen.getByRole("link", { name: "Preços" })).not.toHaveAttribute("target");
   });
 
