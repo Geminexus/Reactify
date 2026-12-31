@@ -279,6 +279,7 @@ describe("fronteira do pacote (dist)", () => {
       "OtpFieldRenderer",
       "DateFieldRenderer",
       "TimeFieldRenderer",
+      "DateTimeFieldRenderer",
       "TagsFieldRenderer",
       "ColorFieldRenderer",
       "SelectFieldRenderer",

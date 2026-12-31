@@ -33,6 +33,8 @@ export {
   toLocalDate,
 } from "./lib/format";
 export { dateInputFormat, formatDateInput, parseDateInput } from "./lib/date-input";
+export { dateRangePreset, dateRangePresetIds } from "./lib/date-presets";
+export type { DateRange, DateRangePresetId } from "./lib/date-presets";
 export type {
   NumberFormat,
   NumberFormatOptions,

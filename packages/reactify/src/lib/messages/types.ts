@@ -1,5 +1,7 @@
 import type { $ZodErrorMap } from "zod/v4/core";
 
+import type { DateRangePresetId } from "../date-presets";
+
 /**
  * Todo texto que o kit mostra por conta própria (rótulos, avisos, nomes
  * acessíveis). O app troca qualquer um pelo `KitProvider`; texto que depende
@@ -141,6 +143,16 @@ export interface KitMessages {
   dateMax: (max: string) => string;
   dateUnavailable: string;
   openCalendar: string;
+  /** Nome do grupo de atalhos de período do campo de data com `range`. */
+  dateRangePresets: string;
+  /** O rótulo de cada atalho de período do kit ("Hoje", "Últimos 7 dias"). */
+  dateRangePresetLabel: (preset: DateRangePresetId) => string;
+  /** O erro do texto que não é data e hora, com o padrão ("dd/mm/aaaa hh:mm"). */
+  dateTimeInvalid: (pattern: string) => string;
+  dateTimeMin: (min: string) => string;
+  dateTimeMax: (max: string) => string;
+  /** Nome do botão que abre o calendário e os horários do campo de data e hora. */
+  openDateTimePicker: string;
   /** As letras de cada parte no padrão de digitação da hora ("hh:mm"). */
   timePartLetters: (part: "hour" | "minute" | "second") => string;
   timeInvalid: (pattern: string) => string;

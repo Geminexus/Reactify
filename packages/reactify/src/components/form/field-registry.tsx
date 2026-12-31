@@ -3,6 +3,7 @@ import { AutocompleteFieldRenderer } from "./fields/autocomplete-field";
 import { CheckboxFieldRenderer } from "./fields/checkbox-field";
 import { CurrencyFieldRenderer } from "./fields/currency-field";
 import { DateFieldRenderer } from "./fields/date-field";
+import { DateTimeFieldRenderer } from "./fields/date-time-field";
 import { FileFieldRenderer } from "./fields/file-field";
 import { NumberFieldRenderer } from "./fields/number-field";
 import { OtpFieldRenderer } from "./fields/otp-field";
@@ -41,6 +42,7 @@ export const fieldRegistry = {
   radio: RadioFieldRenderer,
   slider: SliderFieldRenderer,
   date: DateFieldRenderer,
+  datetime: DateTimeFieldRenderer,
   time: TimeFieldRenderer,
   secret: SecretFieldRenderer,
   file: FileFieldRenderer,

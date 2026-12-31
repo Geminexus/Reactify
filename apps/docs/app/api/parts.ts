@@ -53,6 +53,7 @@ import {
   colorFieldParts,
   tagsFieldParts,
   timeFieldParts,
+  dateTimeFieldParts,
   descriptionListParts,
   dialogParts,
   drawerParts,
@@ -177,6 +178,12 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
   DataTable: { where: "DataTable", parts: dataTableParts, root: true, slots: true },
   DateField: { where: "campo date", parts: dateFieldParts, root: false, slots: false },
   TimeField: { where: "campo time", parts: timeFieldParts, root: false, slots: false },
+  DateTimeField: {
+    where: "campo datetime",
+    parts: dateTimeFieldParts,
+    root: false,
+    slots: false,
+  },
   TagsField: { where: "campo tags", parts: tagsFieldParts, root: false, slots: false },
   ColorField: { where: "campo color", parts: colorFieldParts, root: false, slots: false },
   DescriptionList: {

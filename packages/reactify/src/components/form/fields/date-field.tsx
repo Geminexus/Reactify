@@ -18,15 +18,15 @@ import type {
   IsoDateRangeValue,
 } from "../field-types";
 import { useConventionalField, type ConventionalProps } from "./conventional";
-import { Button } from "../../actions/button/button";
+import { DateRangePresets } from "./date-field-presets";
+import { FieldPickerAnchor, FieldPickerTrigger } from "./field-picker-trigger";
 import { dateInputFormat, formatDateInput, parseDateInput } from "../../../lib/date-input";
-import { IconSlot } from "../../../lib/icon-slot";
 import { useKit } from "../../../lib/kit-provider";
 import { caretAfterTyped, createMask, readTypedCaret, type TypedCaret } from "../../../lib/masks";
 import { cn } from "../../../lib/utils";
 import { Calendar } from "../../../primitives/calendar";
 import { Input } from "../../../primitives/input";
-import { Popover, PopoverContent, PopoverTrigger } from "../../../primitives/popover";
+import { Popover, PopoverContent } from "../../../primitives/popover";
 import {
   describedBy,
   FieldBox,
@@ -34,6 +34,7 @@ import {
   fieldControlAttrs,
   fieldControlClass,
   FieldFrame,
+  labelId,
   useFieldClassNames,
   useFieldClearable,
 } from "./field-frame";
@@ -367,12 +368,24 @@ export function DateFieldRenderer({
     : undefined;
   // `defaultOpen`: o calendário nasce aberto (nunca com `readonly` nem `disabled`).
   const [open, setOpen] = useState(() => !!config.defaultOpen && !readonly && !disabled);
-  const popupProps = { "data-slot": "date-field-popup", className: cn("w-auto p-0", own?.popup) };
+  const popupProps = {
+    "data-slot": "date-field-popup",
+    // O painel é um diálogo: o nome dele é o rótulo do campo.
+    "aria-labelledby": labelId(id),
+    // Com atalhos, eles ficam acima do calendário e, a partir de `sm`, ao lado.
+    className: cn("w-auto gap-0 p-0 sm:flex-row", own?.popup),
+  };
   const anchor = useRef<HTMLDivElement>(null);
 
   const display = range
     ? messages.dateRange(typing.write(range.from), typing.write(range.to))
     : (typing.draft ?? (single ? typing.write(single) : ""));
+  // O dia, o intervalo ou o atalho escolhido: grava e fecha o calendário.
+  const pick = (picked: Date | DateRangeValue) => {
+    typing.reset();
+    onChange(picked);
+    setOpen(false);
+  };
   const shownError = typing.typedError
     ? [typing.typedError]
     : (error ?? (invalidValue && typing.draft === null ? [messages.invalidDate] : undefined));
@@ -403,20 +416,11 @@ export function DateFieldRenderer({
           }
         }}
       >
-        <div
-          ref={anchor}
-          // O texto se julga quando o foco sai da moldura inteira (do input ou
-          // dos botões de calendário e de limpar), não quando passa do input
-          // para um desses botões: o erro abriria espaço sob o campo e
-          // deslocaria o botão entre o pressionar e o soltar do clique. Foco
-          // que vai para o calendário aberto também não julga; o calendário
-          // julga ao fechar.
-          onBlur={(event) => {
-            const next = event.relatedTarget;
-            if (event.currentTarget.contains(next)) return;
-            if (open || next?.closest("[data-slot=date-field-popup]")) return;
-            typing.leave();
-          }}
+        <FieldPickerAnchor
+          anchor={anchor}
+          open={open}
+          popupSlot="date-field-popup"
+          onLeave={typing.leave}
         >
           <FieldBox
             {...fieldBoxStyle(config)}
@@ -432,24 +436,12 @@ export function DateFieldRenderer({
             }
             className={classNames?.box}
           >
-            {readonly || disabled ? (
-              <IconSlot className="pl-2.5 text-muted-foreground">{icons.calendar}</IconSlot>
-            ) : (
-              <PopoverTrigger
-                render={
-                  <Button
-                    variant="text"
-                    color="neutral"
-                    size="icon"
-                    aria-label={messages.openCalendar}
-                    // Cabe na moldura compacta (32px) a partir de `md`; 44px no celular.
-                    className="mx-0.5 self-center group-data-[variant=underlined]/field-box:justify-start md:size-8"
-                  />
-                }
-              >
-                {icons.calendar}
-              </PopoverTrigger>
-            )}
+            <FieldPickerTrigger
+              icon={icons.calendar}
+              label={messages.openCalendar}
+              inert={!!readonly || !!disabled}
+              iconClassName="pl-2.5"
+            />
             <Input
               {...fieldControlAttrs(config.loading)}
               id={id}
@@ -487,19 +479,18 @@ export function DateFieldRenderer({
               className={cn(fieldControlClass, "pl-0.5 tabular-nums", classNames?.control)}
             />
           </FieldBox>
-        </div>
+        </FieldPickerAnchor>
         <PopoverContent anchor={anchor} align="start" {...popupProps}>
+          {config.range && config.presets && (
+            <DateRangePresets config={config} value={range} onPick={pick} classNames={own} />
+          )}
           <FieldCalendar
             // O fundo é o do popup (o primitivo o tirava por `popover-content`).
             className={cn("bg-transparent", own?.calendar)}
             config={config}
             single={single}
             range={range}
-            onPick={(picked) => {
-              typing.reset();
-              onChange(picked);
-              setOpen(false);
-            }}
+            onPick={pick}
           />
         </PopoverContent>
       </Popover>

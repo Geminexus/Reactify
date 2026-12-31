@@ -175,6 +175,36 @@ describe("TableFilters: data digitada", () => {
     expect(onCommit).toHaveBeenCalledTimes(1);
     expect(onCommit).toHaveBeenCalledWith({ since: new Date(2026, 2, 15) });
   });
+
+  it("filtro de período com `presets`: o atalho aplica o intervalo e vira pílula", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 2, 10) });
+    const onChange = vi.fn();
+    function PeriodFilter() {
+      const [values, setValues] = useState<Record<string, unknown>>({});
+      return (
+        <TableFilters
+          fields={[{ type: "date", name: "period", label: "Período", range: true, presets: true }]}
+          values={values}
+          onChange={(next) => {
+            onChange(next);
+            setValues(next);
+          }}
+        />
+      );
+    }
+    render(<PeriodFilter />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Abrir calendário" }));
+    const presets = await screen.findByRole("group", { name: "Atalhos de período" });
+    await userEvent.click(within(presets).getByRole("button", { name: "Mês passado" }));
+
+    expect(onChange).toHaveBeenLastCalledWith({
+      period: { from: new Date(2026, 1, 1), to: new Date(2026, 1, 28) },
+    });
+    const pills = screen.getByRole("list", { name: "Filtros aplicados" });
+    expect(within(pills).getByText("Período: 01/02/2026 – 28/02/2026")).toBeInTheDocument();
+    vi.useRealTimers();
+  });
 });
 
 describe("TableFilters: estado próprio e contêiner", () => {

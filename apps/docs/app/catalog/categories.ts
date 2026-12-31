@@ -76,6 +76,7 @@ export const componentCategories: Readonly<Record<string, ComponentGroupId>> = {
   OtpField: "formulario",
   DateField: "formulario",
   TimeField: "formulario",
+  DateTimeField: "formulario",
   TagsField: "formulario",
   ColorField: "formulario",
   SelectField: "formulario",

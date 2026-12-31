@@ -94,6 +94,7 @@ import type {
   TagsFieldPart,
   TagsFieldSlotProps,
   TimeFieldPart,
+  DateTimeFieldPart,
 } from "../components/form/field-types";
 import type { FormBuilderProps } from "../components/form/form-builder";
 import type { FormDialogProps } from "../components/form/form-dialog";
@@ -568,6 +569,8 @@ export interface KitComponentDefaults {
   };
   /** As partes próprias do campo de hora: o painel e cada horário da lista. */
   TimeField: { classNames?: ClassNames<TimeFieldPart> };
+  /** As partes próprias do campo de data e hora: o painel, o calendário e cada horário da lista. */
+  DateTimeField: { classNames?: ClassNames<DateTimeFieldPart> };
   /**
    * As partes próprias do campo de cor: a amostra, o painel, a área, os
    * trilhos, o marcador e a paleta.

@@ -1,26 +1,13 @@
-import {
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type ReactElement,
-  type Ref,
-  type RefObject,
-} from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type ReactElement, type Ref } from "react";
 
 import type { FieldConfig, FieldRendererProps } from "../field-types";
 import { useConventionalField, type ConventionalProps } from "./conventional";
-import { Button } from "../../actions/button/button";
-import { IconSlot } from "../../../lib/icon-slot";
 import { useKitDefaults } from "../../../lib/kit-defaults";
-import { KitIcon } from "../../../lib/kit-icon";
 import { useKit } from "../../../lib/kit-provider";
 import { caretAfterTyped, createMask, readTypedCaret, type TypedCaret } from "../../../lib/masks";
-import { useFormat } from "../../../lib/use-format";
 import { cn } from "../../../lib/utils";
 import { Input } from "../../../primitives/input";
-import { Popover, PopoverContent, PopoverTrigger } from "../../../primitives/popover";
+import { Popover, PopoverContent } from "../../../primitives/popover";
 import {
   describedBy,
   FieldBox,
@@ -33,102 +20,23 @@ import {
   useFieldClearable,
 } from "./field-frame";
 import { useFieldInputProps } from "./field-input";
+import { FieldPickerAnchor, FieldPickerTrigger } from "./field-picker-trigger";
+import {
+  clockOf,
+  clockTimes,
+  DAY_SECONDS,
+  isComplete,
+  parseShown,
+  readStored,
+  secondsOf,
+  writeShown,
+  writeStored,
+  type Clock,
+  type ClockFormat,
+} from "./time-clock";
+import { TimeOptions, useClockFormat } from "./time-options";
 
 export type TimeFieldConfig = Extract<FieldConfig, { type: "time" }>;
-
-/** A hora do dia em partes; o campo só fala isto por dentro. */
-interface Clock {
-  hour: number;
-  minute: number;
-  second: number;
-}
-
-/** Como a hora aparece e se digita: o relógio (12 ou 24 horas) e os segundos. */
-interface ClockFormat {
-  hour12: boolean;
-  seconds: boolean;
-}
-
-const DAY_SECONDS = 24 * 60 * 60;
-const DEFAULT_STEP_MINUTES = 30;
-
-const storedPattern = /^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/;
-
-/** Lê o valor guardado (`"HH:mm"` ou `"HH:mm:ss"`, 24 horas); outro texto não é hora. */
-function readStored(value: unknown): Clock | undefined {
-  if (typeof value !== "string") return undefined;
-  const match = storedPattern.exec(value);
-  if (!match) return undefined;
-  return { hour: Number(match[1]), minute: Number(match[2]), second: Number(match[3] ?? 0) };
-}
-
-const pad = (part: number) => String(part).padStart(2, "0");
-
-/** Grava a hora como o valor do campo: sempre 24 horas, com segundos só se pedidos. */
-function writeStored(clock: Clock, seconds: boolean): string {
-  const base = `${pad(clock.hour)}:${pad(clock.minute)}`;
-  return seconds ? `${base}:${pad(clock.second)}` : base;
-}
-
-const secondsOf = (clock: Clock) => clock.hour * 3600 + clock.minute * 60 + clock.second;
-
-function clockOf(total: number): Clock {
-  const wrapped = ((total % DAY_SECONDS) + DAY_SECONDS) % DAY_SECONDS;
-  return {
-    hour: Math.floor(wrapped / 3600),
-    minute: Math.floor((wrapped % 3600) / 60),
-    second: wrapped % 60,
-  };
-}
-
-/** A hora como a pessoa a vê e digita: "14:30" ou "02:30 PM". */
-function writeShown(clock: Clock, format: ClockFormat): string {
-  const hour = format.hour12 ? clock.hour % 12 || 12 : clock.hour;
-  const base = `${pad(hour)}:${pad(clock.minute)}${format.seconds ? `:${pad(clock.second)}` : ""}`;
-  return format.hour12 ? `${base} ${clock.hour < 12 ? "AM" : "PM"}` : base;
-}
-
-/**
- * Lê o texto digitado. Aceita o que falta por óbvio: só a hora ("14" é
- * 14:00), os segundos ("14:30" com `seconds` é 14:30:00) e a segunda letra
- * do período ("02:30 P" é PM). No relógio de 12 horas, sem período não é
- * hora: 02:30 pode ser da manhã ou da tarde.
- */
-function parseShown(text: string, format: ClockFormat): Clock | undefined {
-  const match = /^(\d{1,2})(?::(\d{2}))?(?::(\d{2}))?\s*([AP])?M?$/i.exec(text.trim());
-  if (!match) return undefined;
-  const [, hourText, minuteText, secondText, period] = match;
-  // Minuto sem os dois algarismos ("14:3") não fecha a hora.
-  if (secondText !== undefined && !format.seconds) return undefined;
-  let hour = Number(hourText);
-  const minute = Number(minuteText ?? 0);
-  const second = Number(secondText ?? 0);
-  if (minute > 59 || second > 59) return undefined;
-  if (format.hour12) {
-    if (!period || hour < 1 || hour > 12) return undefined;
-    hour = (hour % 12) + (period.toUpperCase() === "P" ? 12 : 0);
-  } else if (period || hour > 23) {
-    return undefined;
-  }
-  return { hour, minute, second };
-}
-
-/** O texto tem todas as partes do relógio em vigor (o "M" do período pode faltar). */
-function isComplete(text: string, format: ClockFormat): boolean {
-  const seconds = format.seconds ? ":\\d{2}" : "";
-  const period = format.hour12 ? " [AP]M?" : "";
-  return new RegExp(`^\\d{2}:\\d{2}${seconds}${period}$`).test(text);
-}
-
-/** O relógio do `locale`: 12 horas quando a hora 13 não aparece como "13". */
-function useClockFormat(config: TimeFieldConfig): ClockFormat {
-  const { formatDate } = useFormat();
-  return useMemo(() => {
-    const sample = formatDate(new Date(2000, 0, 1, 13, 0), "time") ?? "13:00";
-    const hour12 = config.hourCycle ? config.hourCycle === 12 : !sample.includes("13");
-    return { hour12, seconds: config.seconds === true };
-  }, [formatDate, config.hourCycle, config.seconds]);
-}
 
 /** As partes da hora no texto mostrado: onde cada uma começa e termina. */
 type Segment = "hour" | "minute" | "second" | "period";
@@ -290,107 +198,11 @@ function useTimeTyping(
 
 /** Os horários da lista: de `min` (ou 00:00) a `max` (ou o fim do dia), de `step` em `step` minutos. */
 function listTimes(config: TimeFieldConfig): Clock[] {
-  const minutes = typeof config.step === "number" && config.step > 0 ? config.step : undefined;
-  const size = (minutes ?? DEFAULT_STEP_MINUTES) * 60;
-  const from = secondsOf(readStored(config.min) ?? clockOf(0));
   const max = readStored(config.max);
-  const to = max ? secondsOf(max) : DAY_SECONDS - 1;
-  const times: Clock[] = [];
-  for (let at = from; at <= to; at += size) times.push(clockOf(at));
-  return times;
-}
-
-/**
- * A lista de horários do painel: um `listbox` com um horário por linha. O
- * foco entra no horário do valor (ou no primeiro a partir dele); as setas, o
- * Home e o End andam, e Enter ou clique escolhem.
- */
-function TimeOptions({
-  times,
-  current,
-  format,
-  labelledBy,
-  focusRef,
-  onPick,
-  className,
-}: {
-  times: readonly Clock[];
-  current: Clock | undefined;
-  format: ClockFormat;
-  labelledBy: string;
-  /** O horário que recebe o foco ao abrir. */
-  focusRef: RefObject<HTMLButtonElement | null>;
-  onPick: (clock: Clock) => void;
-  className?: string;
-}) {
-  const at = current ? secondsOf(current) : undefined;
-  // Onde o foco entra: o horário do valor, senão o primeiro depois dele.
-  const found = at === undefined ? 0 : times.findIndex((time) => secondsOf(time) >= at);
-  const start = found === -1 ? times.length - 1 : found;
-  const list = useRef<HTMLDivElement>(null);
-
-  // O horário de partida fica à vista ao abrir (a lista do dia inteiro rola).
-  useLayoutEffect(() => {
-    focusRef.current?.scrollIntoView?.({ block: "center" });
-  }, [focusRef]);
-
-  const move = (event: KeyboardEvent<HTMLDivElement>) => {
-    const options = Array.from(
-      list.current?.querySelectorAll<HTMLButtonElement>("[role=option]") ?? [],
-    );
-    const index = options.indexOf(document.activeElement as HTMLButtonElement);
-    const targets: Record<string, number> = {
-      ArrowDown: Math.min(index + 1, options.length - 1),
-      ArrowUp: Math.max(index - 1, 0),
-      Home: 0,
-      End: options.length - 1,
-      PageDown: Math.min(index + 6, options.length - 1),
-      PageUp: Math.max(index - 6, 0),
-    };
-    const target = targets[event.key];
-    if (target === undefined) return;
-    event.preventDefault();
-    options[target]?.focus();
-  };
-
-  return (
-    <div
-      ref={list}
-      role="listbox"
-      aria-labelledby={labelledBy}
-      data-slot="time-field-list"
-      onKeyDown={move}
-      className="flex max-h-64 flex-col overflow-y-auto p-1"
-    >
-      {times.map((time, index) => {
-        const selected = at !== undefined && secondsOf(time) === at;
-        return (
-          <button
-            key={secondsOf(time)}
-            ref={index === start ? focusRef : undefined}
-            type="button"
-            role="option"
-            aria-selected={selected}
-            data-slot="time-field-option"
-            data-selected={selected || undefined}
-            // Uma parada de Tab para a lista; as setas andam dentro.
-            tabIndex={index === start ? 0 : -1}
-            onClick={() => onPick(time)}
-            className={cn(
-              "flex min-h-(--density-option-height) shrink-0 cursor-default items-center rounded-sm px-2 text-ui font-normal tabular-nums outline-hidden select-none",
-              // O foco entra pela lista ao abrir (também depois de um clique): o horário em foco fica marcado.
-              "hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground",
-              // O horário do valor: peso e ✓ (a cor nunca é a única pista).
-              "justify-between gap-3 data-selected:font-semibold",
-              className,
-            )}
-          >
-            {writeShown(time, format)}
-            {selected && <KitIcon name="check" className="size-4 text-primary" />}
-          </button>
-        );
-      })}
-    </div>
+  return clockTimes(
+    secondsOf(readStored(config.min) ?? clockOf(0)),
+    max ? secondsOf(max) : DAY_SECONDS - 1,
+    typeof config.step === "number" ? config.step : undefined,
   );
 }
 
@@ -482,18 +294,7 @@ export function TimeFieldRenderer({
           }
         }}
       >
-        <div
-          ref={anchor}
-          // O texto se julga quando o foco sai da moldura inteira, não quando
-          // passa do input para o botão do relógio ou o de limpar (o erro
-          // deslocaria o botão entre o pressionar e o soltar do clique).
-          onBlur={(event) => {
-            const next = event.relatedTarget;
-            if (event.currentTarget.contains(next)) return;
-            if (open || next?.closest(`[data-slot=${popupSlot}]`)) return;
-            typing.leave();
-          }}
-        >
+        <FieldPickerAnchor anchor={anchor} open={open} popupSlot={popupSlot} onLeave={typing.leave}>
           <FieldBox
             {...fieldBoxStyle(config)}
             readonly={readonly}
@@ -509,24 +310,12 @@ export function TimeFieldRenderer({
             }
             className={classNames?.box}
           >
-            {!hasList || readonly || disabled ? (
-              <IconSlot className="pr-1.5 pl-2.5 text-muted-foreground">{icons.clock}</IconSlot>
-            ) : (
-              <PopoverTrigger
-                render={
-                  <Button
-                    variant="text"
-                    color="neutral"
-                    size="icon"
-                    aria-label={messages.openTimeOptions}
-                    // Cabe na moldura compacta (32px) a partir de `md`; 44px no celular.
-                    className="mx-0.5 self-center group-data-[variant=underlined]/field-box:justify-start md:size-8"
-                  />
-                }
-              >
-                {icons.clock}
-              </PopoverTrigger>
-            )}
+            <FieldPickerTrigger
+              icon={icons.clock}
+              label={messages.openTimeOptions}
+              inert={!hasList || !!readonly || !!disabled}
+              iconClassName="pr-1.5 pl-2.5"
+            />
             <Input
               {...fieldControlAttrs(config.loading)}
               id={id}
@@ -563,13 +352,15 @@ export function TimeFieldRenderer({
               className={cn(fieldControlClass, "pl-0.5 tabular-nums", classNames?.control)}
             />
           </FieldBox>
-        </div>
+        </FieldPickerAnchor>
         {hasList && (
           <PopoverContent
             anchor={anchor}
             align="start"
             initialFocus={focusOption}
             data-slot={popupSlot}
+            // O painel é um diálogo: o nome dele é o rótulo do campo.
+            aria-labelledby={labelId(id)}
             className={cn("w-auto min-w-32 gap-0 p-0", own?.popup)}
           >
             <TimeOptions
