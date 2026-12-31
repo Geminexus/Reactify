@@ -477,7 +477,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `Calendar` | Calendário solto na página: escolher um dia, vários ou um intervalo, e a agenda do mês com a marca dos dias que têm algo. | `@geminexus/reactify` |
 | `CallToAction` | A faixa de chamada no fim da página: o convite, uma frase e as ações, num painel destacado ou de ponta a ponta, centrada ou dividida com uma imagem. | `@geminexus/reactify` |
 | `Card` | Superfície de quadro com mídia, título, conteúdo e ações, empilhados ou lado a lado (`layout`), com cada região trocável por `slots`. Vira link ou botão inteiro (`href`, `onClick`), seção da página com `headingLevel` e contêiner de breakpoint com `breakpointsOf`. | `@geminexus/reactify` |
-| `Carousel` | Carrossel de slides com gesto, setas, pontos ou contador, laço, vários por vez e troca automática com pausa. | `@geminexus/reactify` |
+| `Carousel` | Carrossel de slides com gesto, setas, pontos, contador ou miniaturas, laço, vários por vez, na horizontal ou na vertical, deslizando ou por opacidade, e troca automática com pausa. | `@geminexus/reactify` |
 | `CascadeField` | Um caminho numa hierarquia, com uma coluna por nível: seção, categoria e tipo de produto. | `@geminexus/reactify` |
 | `Chat` | A conversa: a lista de mensagens que acompanha a mais nova e o campo de escrever preso embaixo. Para o atendimento entre duas pessoas e para o assistente, com a resposta chegando aos poucos. | `@geminexus/reactify` |
 | `CheckboxField` | Um sim ou não que vale no envio, com a explicação ao lado. | `@geminexus/reactify` |
@@ -526,7 +526,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `Kbd` | Tecla ou atalho de teclado como a pessoa o vê no teclado dela: ⌘K no Mac, Ctrl K no resto. O mesmo texto liga o atalho à ação, com o `useShortcut`. | `@geminexus/reactify` |
 | `KitDefaults` | Padrões de props para uma área da tela: uma barra de ações compacta, um formulário com campos `outlined`. | `@geminexus/reactify` |
 | `KitProvider` | A fronteira do kit com o app: idioma, moeda, link do router, rota ativa, tela do celular e padrões de props, num provider só na raiz. | `@geminexus/reactify` |
-| `Lightbox` | A imagem em tela cheia sobre o fundo escuro: uma foto ampliada, ou a galeria com setas, gesto, contador e legenda. | `@geminexus/reactify` |
+| `Lightbox` | A imagem em tela cheia sobre o fundo escuro: uma foto ampliada, ou a galeria com setas, gesto, zoom, miniaturas, contador e legenda. | `@geminexus/reactify` |
 | `LineChart` | Gráfico de linha para o painel: a evolução de um ou mais números no tempo, em linha ou área, com eixo formatado, legenda, dica e a tabela de dados para o leitor de tela. | `@geminexus/reactify` |
 | `Link` | O link de texto: navega pelo router do app, e o destino que sai do app abre em nova aba, com a seta e o aviso ao leitor de tela. | `@geminexus/reactify` |
 | `List` | Registros em linhas ou em grade de cartões, com mídia, carimbo, ações e destino, os estados de carregando, vazio e erro e a rolagem infinita (`hasMore` e `onEndReached`). | `@geminexus/reactify` |
@@ -538,6 +538,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `Menubar` | A barra de menus de um app (Arquivo, Editar, Exibir), descrita por dados: ações com atalho à vista, submenus e itens de ligar e desligar. | `@geminexus/reactify` |
 | `Meter` | O medidor de uma escala conhecida: quanto do disco, do plano ou da meta está ocupado agora, em barra ou em arco, com faixas de cor. | `@geminexus/reactify` |
 | `Metric` | Um número com nome, em algarismos tabulares, com a variação contra o período anterior dita em texto e não só na cor. | `@geminexus/reactify` |
+| `MonthField` | Um mês do calendário, sem dia: a competência de uma fatura, o mês de um fechamento. | `@geminexus/reactify` |
 | `NavIconBadge` | O ícone com o selo da contagem no canto, como no rail e na `BottomNav`. | `@geminexus/reactify` |
 | `NavItemLabel` | O rótulo de um item próprio com a contagem: o número aparece, e o leitor de tela ouve o nome inteiro. | `@geminexus/reactify` |
 | `NavList` | A lista que a `Drawer` desenha, para pôr a mesma navegação noutro painel: seções com rótulo, grupos em acordeão ou flyout, contagem, item desabilitado com o motivo (focável, dito na dica e na descrição acessível), ação em qualquer nível (`onSelect`, `badge`, `disabled`), `itemProps` com eventos e `data-*` por item (preload) e o ativo pela rota. | `@geminexus/reactify` |
@@ -604,6 +605,8 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `UserMenu` | O menu da conta: o avatar (ou a pessoa inteira) abre a pessoa, as ações da conta e o sair. Para o canto da AppBar e o pé da barra lateral. | `@geminexus/reactify` |
 | `useShellGeometry` | Devolve `scroller` (o `main` que rola, ou `null` quando é o documento), `scrollMode`, `insets` (o que a app bar, a `BottomNav` e a área segura cobrem, em px), `inShell` e `scrollToTop()` (suave; instantâneo com movimento reduzido). Serve a quem rola ou posiciona algo por conta própria: rolar ao topo, medir o que a casca cobre. | `@geminexus/reactify` |
 | `useShortcut` | Liga um atalho de teclado da página a uma ação, enquanto o componente está montado: `useShortcut(atalho, ação, opções)`. O atalho é texto (`"mod+k"`, `"/"`, `"shift+?"`, `"escape"`) ou uma lista deles; `mod` é ⌘ no Mac e Ctrl no resto. Tecla solta não dispara com o foco num campo de texto. Opções: `enabled`, `allowInInput` e `preventDefault`. Mostre o atalho com `<Kbd keys="…" />`, com o mesmo texto. | `@geminexus/reactify` |
+| `WeekField` | Uma semana do ano: a do relatório, a da escala. | `@geminexus/reactify` |
+| `YearField` | Um ano: o ano fiscal, o ano de fundação. | `@geminexus/reactify` |
 
 ### Exemplo mínimo por peça
 
@@ -1899,7 +1902,8 @@ ou `{ type: "content", id, render }`. Todo campo leva `type`, `name` (chave
 do schema), `label` e, se quiser, `hint`, `placeholder`, `colSpan`, `show`,
 `disabled` e `readonly`. Os `type` de campo são `text`, `textarea`,
 `number`, `currency`, `secret`, `otp`, `tags`, `mentions`, `select`, `autocomplete`, `search`,
-`checkbox`, `switch`, `radio`, `slider`, `color`, `date`, `time`, `datetime` e `file`; os extras de cada um:
+`cascade`, `tree-select`,
+`checkbox`, `switch`, `radio`, `slider`, `color`, `date`, `time`, `datetime`, `month`, `year`, `week` e `file`; os extras de cada um:
 
 - `text`: `mask`, `preserveMask`, `inputType`, `prefix`/`suffix`, `counter`,
   `clearable`. `textarea`: `rows`, `maxRows`, `counter`.
@@ -1928,6 +1932,13 @@ do schema), `label` e, se quiser, `hint`, `placeholder`, `colSpan`, `show`,
   `datetime` (o valor é um `Date` com dia e hora, ou o texto local
   `"yyyy-MM-ddTHH:mm"` com `valueFormat: "iso"`): `min` e `max` (instantes),
   `isDateDisabled`, `step`, `hourCycle`;
+  `month` (o valor é o texto `"yyyy-MM"`, como `"2026-12"`), `year` (o valor
+  é o número, `2026`) e `week` (o valor é o texto `"yyyy-Www"`, como
+  `"2026-W53"`, a semana do ISO, de segunda a domingo): `min` e `max` no
+  mesmo formato do valor; no `week`, `showWeekNumber` e `formatValue`. Os
+  dias do período saem de `monthRange`, `yearRange` e `weekRange` (de
+  `helpers`), e `toMonthValue`/`toWeekValue` escrevem o mês e a semana de
+  uma data;
   `tags` (o valor é `string[]`): `suggestions`, `allowCustom`, `max`,
   `unique`, `separators`, `transform`, `validate`;
   `mentions` (texto longo com menções; o valor é um texto só, com cada
@@ -1939,7 +1950,14 @@ do schema), `label` e, se quiser, `hint`, `placeholder`, `colSpan`, `show`,
   ou `hsl`), `alpha`, `swatches` (texto da cor, tom do kit ou
   `{ value, label }`), `swatchesOnly`, `eyeDropper`;
   `file`: `accept`, `maxSize`, `maxFiles`, `multiple`, `upload`; `otp`: `length`
-  (obrigatório); `slider`: `min`, `max`, `step`, `range`.
+  (obrigatório); `slider`: `min`, `max`, `step`, `range`, `marks`, `snap`,
+  `orientation` (`"vertical"` põe a régua em pé) e `scale` (`"log"` ou as
+  duas funções de uma curva; o valor segue o número real);
+  `cascade` (o valor é o caminho, a lista dos `value` da raiz à opção):
+  `options` (com `children`), `changeOnSelect`, `separator`, `loadChildren`;
+  `tree-select` (o valor é o `id` do nó, ou a lista com `multiple`): `items`
+  (os nós da `TreeView`), `multiple`, `maxLabels`, `leafOnly`, `searchable`,
+  `defaultExpanded`.
 
 `mask` é um preset (`cpf`, `cnpj`, `phone`, `cep`; a lista é `maskPresets`),
 um padrão (`#` dígito, `A` letra, `X` qualquer) ou uma função. **O valor que
@@ -2128,8 +2146,8 @@ começo. Para ligar o estado à URL, use `state` + `onStateChange`. O
     `duration` (milissegundos) ou `compact`; `fractionDigits` só em
     `decimal` e `percent`.
   - `date`: o `accessor` devolve `Date`, timestamp ou texto ISO 8601
-    (`"2026-03-09"` ou com hora). `format` vale `datetime` (padrão), `date`
-    ou `time`.
+    (`"2026-03-09"` ou com hora). `format` vale `datetime` (padrão), `date`,
+    `time` ou `month` (“março de 2026”).
   - `status`: `statuses` é `Record<valor, { label, color, icon?, loading? }>`,
     com a chave igual ao valor (como texto) que o `accessor` devolve. `color`
     é um tom do kit (`primary`, `neutral`, `info`, `progress`, `success`,
@@ -2617,6 +2635,7 @@ página de API marca "aceita breakpoint". Hoje (lista gerada da API pelo
 - `size`: Avatar, AvatarGroup, Button, Chip, ChipGroup, Dialog, FormDialog
 - `slidesPerView`: Carousel
 - `swipe`: ScrollRow
+- `thumbnailsPosition`: Carousel
 - `titleHidden`: Dialog
 - `wrap`: ChipGroup
 
