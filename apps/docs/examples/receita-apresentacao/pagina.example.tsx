@@ -1,18 +1,18 @@
 import {
-  Accordion,
   AppBar,
   Button,
   CallToAction,
   Chip,
+  Faq,
   Feature,
   Footer,
   Grid,
   Hero,
   Marquee,
-  Metric,
   PricingCard,
   Reveal,
   Section,
+  Stats,
   Testimonial,
   ThemeToggle,
 } from "@geminexus/reactify";
@@ -137,19 +137,11 @@ export default function LandingPage() {
         </Section>
         {/* #endregion */}
 
+        {/* #region numeros */}
         <Section tone="muted" spacing="md" aria-label="A plataforma em números">
-          <Grid minItemWidth={12}>
-            {numbers.map((number) => (
-              <Metric
-                key={number.label}
-                {...number}
-                size="lg"
-                layout="value-first"
-                animate={{ from: 0, duration: 1200 }}
-              />
-            ))}
-          </Grid>
+          <Stats label="A plataforma em números" size="lg" items={numbers} />
         </Section>
+        {/* #endregion */}
 
         {/* #region precos */}
         <Section
@@ -195,9 +187,22 @@ export default function LandingPage() {
           </Grid>
         </Section>
 
-        <Section id="duvidas" width="narrow" align="center" title="Dúvidas frequentes">
-          <Accordion items={questions} defaultValue="teste" />
+        {/* #region duvidas */}
+        <Section id="duvidas">
+          <Faq
+            title="Dúvidas frequentes"
+            description="O que mais perguntam antes de começar o teste."
+            actions={
+              <Button variant="outlined" href="mailto:equipe@lojaaurora.com.br">
+                Falar com a equipe
+              </Button>
+            }
+            defaultValue="teste"
+            structuredData
+            items={questions}
+          />
         </Section>
+        {/* #endregion */}
 
         {/* #region chamada */}
         <CallToAction

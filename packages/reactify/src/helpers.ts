@@ -98,6 +98,8 @@ export type {
 } from "./lib/use-scroll-region";
 export { findActiveNavId } from "./components/shell/nav/nav";
 export { isExternalHref, matchActivePath } from "./lib/active-path";
+export { faqStructuredData, jsonLdScriptText } from "./lib/faq-structured-data";
+export type { FaqEntry, FaqStructuredData } from "./lib/faq-structured-data";
 export { useCurrentPath } from "./lib/current-path";
 export type { PathCandidate } from "./lib/active-path";
 export { createLinkRenderer, splitHref } from "./lib/link-renderer";

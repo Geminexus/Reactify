@@ -61,6 +61,16 @@ describe("Accordion", () => {
     expect(header("Endereço de entrega")).toHaveAttribute("aria-expanded", "false");
   });
 
+  it("controlado com o id de um item (e com a lista escrita no uso) abre esse item", () => {
+    const { rerender } = render(<Accordion items={items} value="prazo" />);
+    // O app troca o valor: o acordeão desenha de novo com o mesmo texto de fora.
+    rerender(<Accordion items={items} value="troca" />);
+    expect(header("Como peço uma troca?")).toHaveAttribute("aria-expanded", "true");
+    rerender(<Accordion items={items} multiple value={["prazo", "troca"]} />);
+    expect(header("Qual o prazo de entrega?")).toHaveAttribute("aria-expanded", "true");
+    expect(header("Como peço uma troca?")).toHaveAttribute("aria-expanded", "true");
+  });
+
   it("controlado: sem o app aceitar, o item não abre", async () => {
     render(<Accordion items={items} value={null} />);
 

@@ -87,7 +87,10 @@ export * from "./components/data/tree-view/tree-view";
 // Página de apresentação.
 export * from "./components/marketing/hero/hero";
 export * from "./components/marketing/feature/feature";
+export * from "./components/marketing/faq/faq";
+export * from "./components/marketing/stats/stats";
 export * from "./components/marketing/pricing-card/pricing-card";
+export * from "./components/marketing/pricing-comparison/pricing-comparison";
 export * from "./components/marketing/testimonial/testimonial";
 export * from "./components/marketing/marquee/marquee";
 export * from "./components/marketing/call-to-action/call-to-action";

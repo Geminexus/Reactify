@@ -323,6 +323,8 @@ export interface KitMessages {
   clearFilters: string;
   /** Rótulo do campo de busca da `DataTable` (e da pílula dela). */
   search: string;
+  /** Rótulo e dica do campo de busca do `Faq` (`searchable`). */
+  faqSearch: string;
   /**
    * Sufixo só para leitor de tela depois do contador do botão "Filtros"
    * (nome "Filtros 1 ativo"); só é usado com `count` maior que zero.
@@ -455,6 +457,14 @@ export interface KitMessages {
   pricingNotIncluded: string;
   /** Prefixo lido do preço riscado do `PricingCard` ("De R$ 99"). */
   pricingPreviousPrice: string;
+  /** Texto lido da célula do `PricingComparison` em que o plano tem o recurso. */
+  pricingComparisonIncluded: string;
+  /** Texto lido da célula do `PricingComparison` em que o plano não tem o recurso. */
+  pricingComparisonNotIncluded: string;
+  /** Nome do seletor de plano do `PricingComparison` nas telas estreitas. */
+  pricingComparisonPlan: string;
+  /** Cabeçalho (só lido) da coluna dos recursos do `PricingComparison`. */
+  pricingComparisonFeature: string;
   /** Anúncio do `useCopy` quando a área de transferência recusa. */
   copyFailed: string;
   /** Nome do bloco de código rolável, com a linguagem quando o bloco a declara. */

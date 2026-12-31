@@ -4,8 +4,8 @@ import { type ClassNames, type StateAttribute } from "../../../lib/customization
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { KitIcon } from "../../../lib/kit-icon";
 import { useKit } from "../../../lib/kit-provider";
-import { useFormat } from "../../../lib/use-format";
 import { cn } from "../../../lib/utils";
+import { usePricingAmount } from "./pricing-price";
 
 /** As partes do `PricingCard` que aceitam classe em `classNames`. */
 export const pricingCardParts = [
@@ -107,16 +107,12 @@ export function PricingCard(props: PricingCardProps) {
     ...rest
   } = useKitDefaults("PricingCard", props);
   const { messages } = useKit();
-  const { formatNumber } = useFormat();
+  const pricing = usePricingAmount();
   const Heading = `h${headingLevel}` as const;
   const has = (node: ReactNode) => node !== undefined && node !== null && node !== false;
   const numeric = typeof price === "number";
-  // Preço redondo sai sem os centavos ("R$ 49"), como nas tabelas de preço.
-  const money = (value: number) => {
-    const text = formatNumber("currency", value) ?? String(value);
-    return Number.isInteger(value) ? text.replace(/[.,]00(?=\D*$)/, "") : text;
-  };
-  const amount = numeric ? (price === 0 ? messages.pricingFree : money(price)) : price;
+  const money = pricing.money;
+  const amount = pricing.amount(price);
   const badge = featured === true ? messages.pricingFeatured : featured;
   return (
     <article
