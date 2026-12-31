@@ -19,6 +19,11 @@ import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ActionBar } from "@geminexus/reactify/components/actions/action-bar/action-bar";
 import type { ActionConfig } from "@geminexus/reactify/components/actions/action-menu/action-menu";
 import { KitDefaults } from "@geminexus/reactify/lib/kit-defaults";
+// A caixa de confirmação carrega sob demanda. Estático aqui, o módulo já está
+// na memória quando a story abre a caixa: o `findByRole("alertdialog")` não
+// espera a primeira transformação dele, que com a máquina carregada passava
+// do tempo da busca.
+import "@geminexus/reactify/components/feedback/confirm-dialog/confirm-dialog-view";
 import preview from "../../.storybook/preview";
 
 const sendInvoice: ActionConfig = {

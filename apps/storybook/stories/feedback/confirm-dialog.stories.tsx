@@ -8,6 +8,11 @@ import {
   ConfirmHost,
   type ConfirmOptions,
 } from "@geminexus/reactify/components/feedback/confirm-dialog/confirm-dialog";
+// A caixa de confirmação carrega sob demanda. Estático aqui, o módulo já está
+// na memória quando a story abre a caixa: o `findByRole("alertdialog")` não
+// espera a primeira transformação dele, que com a máquina carregada passava
+// do tempo da busca.
+import "@geminexus/reactify/components/feedback/confirm-dialog/confirm-dialog-view";
 import preview from "../../.storybook/preview";
 
 const meta = preview.meta({
