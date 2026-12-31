@@ -501,6 +501,8 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `DonutChart` | Gráfico de rosca (ou de pizza) para o painel: a participação de cada parte num total, com o total no miolo, legenda com a porcentagem, dica e a tabela de dados para o leitor de tela. | `@geminexus/reactify` |
 | `Drawer` | O painel lateral da casca: permanente, rail ou temporário, com a navegação por config ou um conteúdo livre. | `@geminexus/reactify` |
 | `ErrorPage` | A tela inteira de um estado do app: página que não existe, sem acesso, falha do servidor, sem conexão e manutenção, com texto e ações prontos. | `@geminexus/reactify` |
+| `Faq` | A seção de perguntas frequentes: o título de um lado, as perguntas do outro, com link direto por pergunta, busca e dados estruturados. | `@geminexus/reactify` |
+| `faqStructuredData` | Os dados estruturados `FAQPage` (schema.org) sem a peça: `faqStructuredData([{ question, answer }])` devolve o objeto, só com texto puro (entrada sem pergunta ou sem resposta fica de fora). `jsonLdScriptText(objeto)` devolve o texto de um `<script type="application/ld+json">`, com `<`, `>` e `&` escapados para um texto do app não fechar a tag. | `@geminexus/reactify` |
 | `Feature` | Um recurso, benefício ou passo: ícone num quadro tonal, título e uma frase. Vários numa grade formam a seção de recursos. | `@geminexus/reactify` |
 | `FileField` | Arquivos por arrastar e soltar ou pelo seletor, com tipo, tamanho e quantidade conferidos, o envio de cada um com progresso e os anexos que já estão no servidor. Serve solto ou no `FormBuilder`, pelo `type: "file"`. | `@geminexus/reactify` |
 | `Footer` | O rodapé do site: a marca com a frase dela, as colunas de links, as redes sociais e a faixa de baixo com os direitos e os links legais. | `@geminexus/reactify` |
@@ -535,6 +537,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `Person` | Uma pessoa, conta ou empresa em linha: avatar, nome e uma linha de apoio. Para a célula de tabela, a lista de responsáveis e o cartão de perfil. | `@geminexus/reactify` |
 | `Popover` | Painel flutuante ancorado a um botão, para filtros, ajustes rápidos e um resumo de contexto. Guarda o próprio estado, e o conteúdo fecha o painel por `{ close }`. | `@geminexus/reactify` |
 | `PricingCard` | Um plano numa tabela de preços: nome, para quem serve, preço na moeda do app, o botão e a lista do que inclui, com destaque para o recomendado. | `@geminexus/reactify` |
+| `PricingComparison` | A comparação dos planos linha a linha: planos nas colunas, recursos nas linhas, com sim e não, valor em texto e explicação por recurso. | `@geminexus/reactify` |
 | `Progress` | O andamento de uma tarefa longa, em barra ou em anel, com a porcentagem ou sem saber quanto falta. | `@geminexus/reactify` |
 | `QueryState` | Decide o que a tela de uma busca mostra: o esqueleto, o vazio com a ação que resolve, o erro com Tentar de novo, o sem acesso ou o conteúdo. | `@geminexus/reactify` |
 | `RadioField` | Poucas opções, todas à vista, cada uma com uma linha de apoio. | `@geminexus/reactify` |
@@ -555,6 +558,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `Sparkline` | Gráfico pequeno, sem eixos, que mostra a tendência de um número: em linha, área ou barras, na largura do contêiner. | `@geminexus/reactify` |
 | `SplitLayout` | Conteúdo e uma lateral, lado a lado a partir de um breakpoint e empilhados abaixo dele, com um lado preso ao rolar e, se quiser, a divisa que redimensiona e recolhe a lateral. | `@geminexus/reactify` |
 | `Stack` | Pilha ou fileira com o espaço da escala do kit; a direção, o espaço e o alinhamento podem mudar por breakpoint. | `@geminexus/reactify` |
+| `Stats` | A faixa de números de uma página de apresentação: pedidos entregues, entregas no prazo, avaliação. Cada número conta até o valor ao entrar na tela. | `@geminexus/reactify` |
 | `StatusDot` | Um ponto colorido com o estado de algo e o texto que o diz: online, ao vivo, sincronizando. | `@geminexus/reactify` |
 | `Stepper` | As etapas de um processo e onde a pessoa está nele. Com painéis, vira assistente: Voltar, Continuar, validação antes de avançar e Concluir. | `@geminexus/reactify` |
 | `SwitchField` | Liga e desliga uma preferência que vale na hora: aqui, cada troca já salva. | `@geminexus/reactify` |
@@ -962,6 +966,23 @@ import { ErrorPage } from "@geminexus/reactify";
 <ErrorPage onRetry={reload} status="notFound" />
 ```
 
+#### Faq
+
+```tsx
+import { Faq } from "@geminexus/reactify";
+
+<Faq title="Perguntas frequentes" items={{perguntas}} />
+```
+
+#### faqStructuredData
+
+```tsx
+import { faqStructuredData } from "@geminexus/reactify";
+
+const data = faqStructuredData(questions);
+<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScriptText(data) }} />
+```
+
 #### Feature
 
 ```tsx
@@ -1252,6 +1273,18 @@ import { Button, PricingCard } from "@geminexus/reactify";
 />
 ```
 
+#### PricingComparison
+
+```tsx
+import { PricingComparison } from "@geminexus/reactify";
+
+<PricingComparison
+  label="Comparação dos planos"
+  plans={plans}
+  groups={groups}
+/>
+```
+
 #### Progress
 
 ```tsx
@@ -1424,6 +1457,14 @@ import { Stack } from "@geminexus/reactify";
   <Etapa />
   <Etapa />
 </Stack>
+```
+
+#### Stats
+
+```tsx
+import { Stats } from "@geminexus/reactify";
+
+<Stats items={{numeros}} />
 ```
 
 #### StatusDot
@@ -2527,6 +2568,10 @@ false` desliga); `haptic(padrão?, { patterns?, enabled? })` é a função
   `thisYear`; a lista é `dateRangePresetIds`), à meia-noite local e
   incluídas. O hoje é argumento: a mesma conta dos atalhos do `DateField`
   serve no servidor e no filtro montado pelo app;
+- `faqStructuredData([{ question, answer }])`: o objeto `FAQPage` do
+  schema.org, só com texto puro (o `Faq` o escreve com `structuredData`); e
+  `jsonLdScriptText(dado)`: o texto de um `<script type="application/ld+json">`,
+  com `<`, `>` e `&` escapados, para um texto do app não fechar a tag;
 - breakpoints de tela e de contêiner: `useDisplay`, `useBreakpoint`,
   `useContainerDisplay`, `useElementSize`, `useResponsiveValue`,
   `resolveResponsive`, `normalizeResponsive`, `useMediaQuery`,
