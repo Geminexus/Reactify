@@ -21,7 +21,13 @@ import { useSiteLocale, type SiteMessages } from "../i18n";
 import { pathFor } from "../lib/locale";
 import { buildNav, sectionIds } from "../lib/nav";
 import { contentEntries } from "./content";
-import { groupHits, topResults, type ExcerptPart, type PagefindResultData } from "./search-results";
+import {
+  groupHits,
+  relevantResults,
+  topResults,
+  type ExcerptPart,
+  type PagefindResultData,
+} from "./search-results";
 
 // ── Pagefind ───────────────────────────────────────────────────────────────
 
@@ -91,7 +97,7 @@ function usePagefindSearch(query: string): SearchState {
         const fetched = await Promise.all(
           search.results.slice(0, FETCH_RESULTS).map((result) => result.data()),
         );
-        const results = topResults(fetched, trimmed, MAX_RESULTS);
+        const results = topResults(relevantResults(fetched, trimmed), trimmed, MAX_RESULTS);
         if (current) setState({ status: "done", query: trimmed, results });
       })
       .catch(() => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { excerptParts, groupHits, topResults } from "./search-results";
+import { excerptParts, groupHits, relevantResults, topResults } from "./search-results";
 
 describe("excerptParts", () => {
   it("separa os trechos marcados e decodifica as entidades", () => {
@@ -96,5 +96,24 @@ describe("topResults", () => {
   it("sem título igual, fica a ordem do Pagefind", () => {
     const results = [page("/a/", "Chip"), page("/b/", "ChipGroup"), page("/c/", "Card")];
     expect(topResults(results, "Chi", 2).map((result) => result.url)).toEqual(["/a/", "/b/"]);
+  });
+});
+
+describe("relevantResults", () => {
+  const letter = { url: "/qr/", excerpt: 'level é "L", "M", <mark>"Q"</mark>, "H"' };
+  const axis = { url: "/grid/", excerpt: "gap em <mark>x.</mark> e em y" };
+  const word = { url: "/button/", excerpt: "O <mark>Button</mark> dispara uma ação" };
+  const titleOnly = { url: "/chip/", excerpt: "Rótulo compacto, clicável ou não" };
+
+  it("tira o resultado achado só por uma letra solta (o recuo do Pagefind)", () => {
+    expect(relevantResults([letter, axis], "qwjkzzv")).toEqual([]);
+  });
+
+  it("mantém o resultado com palavra marcada e o sem marca nenhuma", () => {
+    expect(relevantResults([letter, word, titleOnly], "Button")).toEqual([word, titleOnly]);
+  });
+
+  it("termo de uma ou duas letras não é filtrado", () => {
+    expect(relevantResults([letter, axis], "q")).toEqual([letter, axis]);
   });
 });
