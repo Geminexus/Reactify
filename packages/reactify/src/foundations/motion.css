@@ -61,7 +61,9 @@
     transition-duration: 0ms;
   }
 
-  /* O Base UI pede troca direta ao abrir pelo teclado ou fechar com Esc. */
+  /* O Base UI pede troca direta ao abrir pelo teclado ou fechar com Esc. O
+     menu de contexto vem sempre com `data-instant="click"`: abre direto no
+     ponteiro, como o do sistema (decisão escrita no DESIGN.md). */
   &[data-instant] {
     transition-duration: 0ms;
   }
@@ -230,6 +232,25 @@
   from {
     opacity: 0;
     translate: 0 4px;
+  }
+}
+
+/* Pulso de quem guarda o lugar do conteúdo (Skeleton, os pontos de
+   "escrevendo", a marca que ainda chega no calendário): a opacidade vai à
+   metade e volta, uma vez por ciclo contínuo (`--duration-loop`), em ritmo
+   constante. No lugar do `animate-pulse` do Tailwind, que dura 2s e não lê
+   os tokens. No movimento reduzido fica parado, cheio. */
+@utility motion-skeleton {
+  animation: motion-skeleton var(--duration-loop) var(--ease-loop) infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes motion-skeleton {
+  50% {
+    opacity: 0.5;
   }
 }
 
@@ -739,5 +760,20 @@ html[data-theme-transition="circle"]::view-transition-new(root) {
   }
   to {
     background-position: -50% 0;
+  }
+}
+
+/* Giro do indicador de espera (Spinner, Button, Chip, item de menu, toast):
+   o ícone `loading` dá uma volta por `--duration-spin`, em ritmo constante.
+   No movimento reduzido fica parado: o ícone sozinho já diz "esperando". */
+@utility motion-spin {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: motion-spin var(--duration-spin) var(--ease-loop) infinite;
+  }
+}
+
+@keyframes motion-spin {
+  to {
+    transform: rotate(360deg);
   }
 }
