@@ -4,6 +4,7 @@ import { ClipboardCheckIcon, FileTextIcon } from "lucide-react";
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
 import entregasDoDia from "../../../examples/list/entregas-do-dia.example.tsx?raw";
 import estados from "../../../examples/list/estados.example.tsx?raw";
+import deslizar from "../../../examples/list/deslizar.example.tsx?raw";
 import filaReordenavel from "../../../examples/list/fila-reordenavel.example.tsx?raw";
 import listItem from "../../../examples/list/list-item.example.tsx?raw";
 import metaEmColuna from "../../../examples/list/meta-em-coluna.example.tsx?raw";
@@ -92,6 +93,7 @@ export default defineComponentDoc({
     labels: {
       item: "Cada item (linha ou cartão)",
       handle: "Alça de reordenar (com `reorderable`)",
+      swipe: "Faixa da ação de deslizar (com `swipeActions`)",
       media: "Placa da mídia",
       actions: "Menu de ações",
       details: "Linha de dados secundários",
@@ -206,6 +208,11 @@ export default defineComponentDoc({
         ),
       },
       {
+        title: "Deslizar",
+        text: "`swipeActions` dá a cada item uma ação por lado (`start` e `end`, que seguem a direção do texto). No toque, a linha acompanha o dedo e mostra a faixa da ação; solta além do limiar (40% da largura, ou um deslize rápido), a ação roda, e antes dele a linha volta. É atalho só do toque: com o mouse a linha não desliza. A mesma ação entra sozinha no menu do item, que é onde o mouse, o teclado e o leitor de tela a acham. Cada ação é uma `ActionConfig`: com `confirm`, a caixa abre antes; com `onSelect` assíncrono, a linha fica em andamento. O desfazer é do app, num toast com ação. Só nas linhas (`simple` e `media`). Abra no celular (ou no modo de toque do navegador) para deslizar; aqui, use o menu de cada linha.",
+        example: exampleRef("list-deslizar", { "deslizar.tsx": deslizar }, "wide"),
+      },
+      {
         title: "Carregando, vazio e erro",
         text: "`loading` sem itens desenha o esqueleto; com itens, eles ficam e aparece a marca Atualizando. `empty` diz o que falta e a ação que resolve, e a `query` com erro oferece Tentar de novo.",
         example: exampleRef(
@@ -235,6 +242,8 @@ export default defineComponentDoc({
       'O item atual (`selected`) marca `aria-current="true"`.',
       "Com `reorderable`, a alça é um botão com o nome do item (“Reordenar Pedido 1042”) e `aria-pressed` enquanto a linha está pega. Pegar, cada passo, soltar e cancelar são anunciados com a posição (“posição 2 de 5”). Sair da alça com a linha pega cancela o movimento.",
       "A alça é o único caminho do arrasto, com mouse e com toque (44px no toque): o resto da linha segue abrindo o item e rolando a página.",
+      "Com `swipeActions`, deslizar é atalho do toque: toda ação de deslizar está também no menu de ações do item, com o mesmo nome, alcançável por Tab e pelo leitor de tela. A faixa que aparece no deslize é só visual (`aria-hidden`); a ação assíncrona deixa a linha `aria-busy` até terminar.",
+      "O item que sai da lista com o foco dentro dele (ou com o menu dele aberto) entrega o foco ao item seguinte, ou ao de antes no fim da lista: o foco não volta ao começo da página.",
       'O item desabilitado não abre e o menu dele sai do Tab; passe o motivo em `disabled` (`disabled="Sem estoque"`), mostrado sob a descrição.',
     ],
   },

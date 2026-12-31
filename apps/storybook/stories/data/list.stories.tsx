@@ -760,3 +760,56 @@ export const ArrastarPeloToque = meta.story({
     await expect(args.onReorder).toHaveBeenCalledWith(expect.objectContaining({ from: 0, to: 1 }));
   },
 });
+
+const archiveOrder = fn();
+const removeOrder = fn();
+
+export const DeslizarALinha = meta.story({
+  name: "Deslizar a linha",
+  args: {
+    divider: "line",
+    swipeActions: () => ({
+      start: { id: "archive", label: "Arquivar", icon: <PackageIcon />, onSelect: archiveOrder },
+      end: {
+        id: "remove",
+        label: "Tirar da lista",
+        icon: <Trash2Icon />,
+        destructive: true,
+        onSelect: removeOrder,
+      },
+    }),
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "No toque, deslizar a linha além do limiar executa a ação daquele lado; o mouse não desliza. As duas ações estão também no menu do item.",
+      },
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    archiveOrder.mockClear();
+    removeOrder.mockClear();
+    const text = canvas.getByText("Padaria Central");
+    const row = text.closest("li") as HTMLElement;
+    const { clientX, clientY } = centerOf(text);
+    const far = row.getBoundingClientRect().width * 0.7;
+    // Com o mouse a linha não desliza.
+    await dragTo(userEvent, text, { clientX: clientX - far, clientY });
+    await drop(userEvent);
+    await expect(removeOrder).not.toHaveBeenCalled();
+    // Com o dedo, para o início: a ação do fim.
+    await dragTo(userEvent, text, { clientX: clientX - far, clientY }, { pointer: "touch" });
+    await waitFor(() => expect(row).toHaveAttribute("data-swipe-armed"));
+    await expect(row).toHaveAttribute("data-swipe-side", "end");
+    await drop(userEvent, "touch");
+    await expect(removeOrder).toHaveBeenCalledTimes(1);
+    await expect(archiveOrder).not.toHaveBeenCalled();
+    await waitFor(() => expect(row).not.toHaveAttribute("data-swiping"));
+    // Para o fim: a ação do início.
+    await dragTo(userEvent, text, { clientX: clientX + far, clientY }, { pointer: "touch" });
+    await drop(userEvent, "touch");
+    await expect(archiveOrder).toHaveBeenCalledTimes(1);
+    await expect(removeOrder).toHaveBeenCalledTimes(1);
+  },
+});

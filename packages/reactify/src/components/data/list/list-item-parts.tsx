@@ -26,6 +26,7 @@ import { useFormat } from "../../../lib/use-format";
 import { cn } from "../../../lib/utils";
 import type { ListAccent, ListDivider, ListLayout, ListPart } from "./list";
 import type { ListRowReorder } from "./use-list-reorder";
+import { withSwipeActions, type ListSwipeActions } from "./list-item-swipe";
 
 /** Tamanho da mídia: 32, 40, 56 ou 72px; `auto` segue o conteúdo (coluna de código, sigla). */
 export type ListMediaSize = "sm" | "md" | "lg" | "xl" | "auto";
@@ -68,6 +69,8 @@ export interface ListRowContextValue {
   rowClassName?: (state: { selected: boolean; interactive: boolean }) => string;
   /** A linha reordenável (`reorderable` da List): os estados do mover e as ações da alça. */
   reorder?: ListRowReorder | undefined;
+  /** As ações de deslizar do item (`swipeActions` da List), que entram também no menu dele. */
+  swipe?: ListSwipeActions | undefined;
 }
 
 /** As props do `ActionMenu` do item que a List deixa trocar (`slotProps.actionMenu`). */
@@ -124,7 +127,8 @@ export type ListItemPartName =
   | "details"
   | "meta"
   | "status"
-  | "actions";
+  | "actions"
+  | "swipe";
 
 /** O contexto do item: o `ListItem` o provê às suas partes. */
 export const ListItemContext = createContext<ListItemContextValue | null>(null);
@@ -516,7 +520,7 @@ export function ListItemStatus({
  * Desabilitado, ficam inertes e esmaecidas.
  */
 export function ListItemActions({
-  actions,
+  actions: givenActions,
   menuProps,
   children,
   className,
@@ -530,7 +534,9 @@ export function ListItemActions({
   const item = useItem("ListItemActions");
   const { messages, icons } = useKit();
   const seen = item?.seen;
-  const configured = actions !== undefined;
+  const configured = givenActions !== undefined;
+  // As ações de deslizar da linha entram no menu: é onde elas moram sem o gesto.
+  const actions = givenActions && withSwipeActions(givenActions, item?.row?.swipe);
   useEffect(() => {
     if (seen) seen.actionsConfig = configured;
   });
