@@ -592,6 +592,29 @@ export interface KitMessages {
   countdownRemaining: (parts: readonly string[]) => string;
   /** O que o leitor de tela lê, e ouve, quando a contagem chega a zero. */
   countdownDone: string;
+  /** O nome padrão da conversa (Chat). */
+  chat: string;
+  /** O texto de exemplo e o nome do campo da conversa. */
+  chatPlaceholder: string;
+  chatSend: string;
+  chatStop: string;
+  chatAttach: string;
+  /** O nome da lista dos arquivos escolhidos para a mensagem. */
+  chatAttachments: string;
+  /** Anunciado quando a resposta começa a ser escrita. */
+  chatThinking: string;
+  chatSending: string;
+  chatSendFailed: string;
+  /** O anúncio de uma mensagem que chegou: quem escreveu e o texto. */
+  chatMessageFrom: (author: string, text: string) => string;
+  /** Quem escreveu, quando a mensagem do outro lado não traz autor. */
+  chatAnswer: string;
+  chatLoadPrevious: string;
+  chatEmpty: string;
+  /** O nome do grupo de perguntas prontas do vazio. */
+  chatSuggestions: string;
+  /** Acima do limite de caracteres: `max` já formatado e o número, para o plural. */
+  chatTooLong: (max: string, count: number) => string;
 
   // Validação: o que o mapa de erros do kit não trata.
   /**

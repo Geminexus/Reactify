@@ -36,6 +36,7 @@ export * from "./components/content/kbd/kbd";
 export * from "./components/content/rating/rating";
 export * from "./components/content/relative-time/relative-time";
 export * from "./components/content/countdown/countdown";
+export * from "./components/content/chat/chat";
 export * from "./components/content/count-up/count-up";
 export * from "./components/content/status-dot/status-dot";
 export * from "./components/content/person/person";
