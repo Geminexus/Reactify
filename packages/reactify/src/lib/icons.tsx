@@ -166,6 +166,8 @@ export const kitIconNames = [
   /** Abre o painel de filtros (TableFilters no modo painel). */
   "filter",
   /** Variação para cima (Metric). */
+  /** A seta do link que abre em nova aba (Link). */
+  "external",
   "trendUp",
   /** Variação para baixo (Metric). */
   "trendDown",
@@ -260,6 +262,7 @@ export const defaultIcons: KitIcons = {
   columns: <Columns3Icon aria-hidden />,
   clearFilters: <FilterXIcon aria-hidden />,
   filter: <FunnelIcon aria-hidden />,
+  external: <ArrowUpRightIcon aria-hidden />,
   trendUp: <ArrowUpRightIcon aria-hidden />,
   trendDown: <ArrowDownRightIcon aria-hidden />,
   trendFlat: <MinusIcon aria-hidden />,

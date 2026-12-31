@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest";
 // não no tempo de cada teste.
 import * as root from "./index";
 import * as actionMenu from "./components/actions/action-menu/action-menu";
+import * as buttonGroup from "./components/actions/button-group/button-group";
+import * as spinner from "./components/feedback/spinner/spinner";
 import * as nav from "./components/shell/nav/nav";
 
 describe("ponto de entrada do pacote", () => {
@@ -31,10 +33,12 @@ describe("ponto de entrada do pacote", () => {
 
   it("não expõe os blocos do Storybook nem os primitivos", () => {
     expect(root).not.toHaveProperty("ThemedDocsContainer");
-    // O `Spinner` só existe como primitivo: pela raiz, ele não aparece. (O
-    // `Badge` da raiz é a peça do kit, o selo sobreposto; o primitivo de
-    // mesmo nome segue só em `./primitives`.)
-    expect(root).not.toHaveProperty("Spinner");
+    // O `ButtonGroupSeparator` só existe como primitivo: pela raiz, ele não
+    // aparece. (O `Badge`, o `Spinner` e o `ButtonGroup` da raiz são as peças
+    // do kit; os primitivos de mesmo nome seguem só em `./primitives`.)
+    expect(root).not.toHaveProperty("ButtonGroupSeparator");
+    expect(root.Spinner).toBe(spinner.Spinner);
+    expect(root.ButtonGroup).toBe(buttonGroup.ButtonGroup);
   });
 
   it("não expõe os utilitários internos da seção repetível", () => {
