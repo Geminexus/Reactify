@@ -371,6 +371,8 @@ export function Image(allProps: ImageProps) {
             caption,
             // Os candidatos por largura valem só para a própria imagem.
             ...(zoomSrc === undefined ? { srcSet } : {}),
+            // A imagem da página é a miniatura da que abre em alta.
+            ...(zoomSrc !== undefined && src ? { thumb: src } : {}),
           }}
         />
       )}

@@ -168,4 +168,6 @@ export { haptic, hapticPresets } from "./lib/haptics";
 export type { HapticName, HapticOptions, HapticPattern, HapticSequence } from "./lib/haptics";
 export { useHaptic } from "./lib/use-haptic";
 export { parseMentions, formatMention } from "./lib/mentions";
+export { monthRange, weekRange, yearRange, toMonthValue, toWeekValue } from "./lib/period";
+export type { PeriodRange } from "./lib/period";
 export type { Mention, ParsedMentions, ParseMentionsOptions } from "./lib/mentions";

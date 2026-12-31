@@ -14,6 +14,7 @@ import type { ClassNames, SlotProps, StateAttribute } from "../../lib/customizat
 import type { ColorFormat } from "../../lib/color";
 import type { MaskPattern } from "../../lib/masks";
 import { sliderParts } from "../../primitives/slider";
+import type { SliderScaleConfig } from "./fields/slider-scale";
 import type { ChipProps, ChipVariant } from "../content/chip/chip";
 import type { ListItemProps } from "../data/list/list-item";
 import type { TreeViewItem, TreeViewProps } from "../data/tree-view/tree-view";
@@ -240,6 +241,54 @@ export type TimeFieldPart = (typeof timeFieldParts)[number];
 export const timeFieldStates = [
   { part: "option", attr: "data-selected", when: "O horário é o valor do campo." },
 ] as const satisfies readonly StateAttribute<FieldPart | TimeFieldPart>[];
+
+/**
+ * Partes próprias do `month` (chave `MonthField`): o painel que o botão do
+ * calendário abre (`popup`) e cada célula das grades de meses e de anos
+ * (`cell`).
+ */
+export const monthFieldParts = ["popup", "cell"] as const;
+export type MonthFieldPart = (typeof monthFieldParts)[number];
+
+/** Os atributos `data-*` estáveis do `month`, em cada célula da grade. */
+export const monthFieldStates = [
+  { part: "cell", attr: "data-selected", when: "O mês (ou o ano à vista) é o do valor do campo." },
+  { part: "cell", attr: "data-today", when: "O mês (ou o ano) de hoje." },
+  { part: "cell", attr: "data-disabled", when: "Fora de `min` e `max`." },
+] as const satisfies readonly StateAttribute<FieldPart | MonthFieldPart>[];
+
+/**
+ * Partes próprias do `year` (chave `YearField`): o painel (`popup`) e cada
+ * ano da grade (`cell`).
+ */
+export const yearFieldParts = ["popup", "cell"] as const;
+export type YearFieldPart = (typeof yearFieldParts)[number];
+
+/** Os atributos `data-*` estáveis do `year`, em cada ano da grade. */
+export const yearFieldStates = [
+  { part: "cell", attr: "data-selected", when: "O ano é o valor do campo." },
+  { part: "cell", attr: "data-today", when: "O ano de hoje." },
+  { part: "cell", attr: "data-disabled", when: "Fora de `min` e `max`." },
+] as const satisfies readonly StateAttribute<FieldPart | YearFieldPart>[];
+
+/**
+ * Partes próprias do `week` (chave `WeekField`): o painel (`popup`) e o
+ * calendário dentro dele (`calendar`).
+ */
+export const weekFieldParts = ["popup", "calendar"] as const;
+export type WeekFieldPart = (typeof weekFieldParts)[number];
+
+/** A semana escolhida no `week`, como o `formatValue` a recebe. */
+export interface WeekFieldValue {
+  /** O ano da semana (o da quinta-feira dela). */
+  year: number;
+  /** O número da semana, de 1 a 53. */
+  week: number;
+  /** A segunda-feira da semana, à meia-noite local. */
+  from: Date;
+  /** O domingo da semana, à meia-noite local. */
+  to: Date;
+}
 
 /**
  * Partes próprias do `tree-select` (chave `TreeSelectField`): o painel que o
@@ -1474,6 +1523,22 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
         showValue?: "always" | "drag";
         /** Texto do balão do valor (`30%`, `R$ 30`). Padrão: `formatCount`, do `locale`. */
         formatValue?: (value: number) => string;
+        /**
+         * O sentido da régua. `horizontal` (padrão) ou `vertical`: a régua fica em
+         * pé, com as marcas ao lado, no comprimento de `--slider-length` (padrão
+         * 12rem; `className="[--slider-length:16rem]"` troca).
+         */
+        orientation?: "horizontal" | "vertical";
+        /**
+         * A escala da régua. `linear` (padrão): distâncias iguais valem
+         * diferenças iguais. `log`: distâncias iguais multiplicam o valor pela
+         * mesma razão (de 10 a 100 ocupa o mesmo trecho que de 100 a 1000),
+         * para faixa larga em que o começo pede mais precisão; exige `min`
+         * maior que zero. Ou as duas funções (`SliderScale`), para outra curva.
+         * O valor do formulário segue o número real, arredondado ao `step`; as
+         * `marks` são dadas em valor e a régua as põe no lugar da escala.
+         */
+        scale?: SliderScaleConfig;
       })
   | (FieldBase<V, DateFieldPart> &
       FieldBoxStyle &
@@ -1607,6 +1672,74 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
          * sempre em 24 horas.
          */
         hourCycle?: 12 | 24;
+      })
+  | (FieldBase<V, MonthFieldPart, InputSlotProps> &
+      FieldBoxStyle &
+      ClearableConfig &
+      DefaultOpenConfig & {
+        /**
+         * Um mês do calendário, sem dia: o valor é o texto `"yyyy-MM"`
+         * (`"2026-12"`), o formato do ISO 8601 e do `<input type="month">`,
+         * que ordena certo como texto. A pessoa digita com máscara, no formato
+         * do `locale` do `KitProvider` ("mm/aaaa" em pt-BR), ou escolhe na
+         * grade dos 12 meses que o botão do calendário abre. Vazio é
+         * `undefined`; texto digitado que não é um mês aceito vai ao valor
+         * como o próprio texto, e o schema o recusa.
+         */
+        type: "month";
+        /** Primeiro mês aceito (`"2026-01"`): antes dele, o mês fica desabilitado na grade e o digitado mostra erro. */
+        min?: string;
+        /** Último mês aceito (`"2026-12"`), com as mesmas regras do `min`. */
+        max?: string;
+      })
+  | (FieldBase<V, YearFieldPart, InputSlotProps> &
+      FieldBoxStyle &
+      ClearableConfig &
+      DefaultOpenConfig & {
+        /**
+         * Um ano: o valor é o número (`2026`). A pessoa digita os quatro
+         * algarismos ou escolhe na grade de anos (12 por página) que o botão
+         * do calendário abre. Vazio é `undefined`; texto digitado que não é um
+         * ano aceito vai ao valor como o próprio texto, e o schema
+         * (`z.number()`) o recusa.
+         */
+        type: "year";
+        /** Primeiro ano aceito: antes dele, o ano fica desabilitado na grade e o digitado mostra erro. */
+        min?: number;
+        /** Último ano aceito, com as mesmas regras do `min`. */
+        max?: number;
+      })
+  | (FieldBase<V, WeekFieldPart> &
+      FieldBoxStyle &
+      ClearableConfig &
+      DefaultOpenConfig & {
+        /**
+         * Uma semana do ano: o valor é o texto `"yyyy-Www"` (`"2026-W53"`), o
+         * formato do ISO 8601 e do `<input type="week">`, que ordena certo
+         * como texto. A semana é a do ISO: vai de segunda a domingo, e a
+         * semana 1 é a que tem a primeira quinta-feira do ano (31 de dezembro
+         * pode cair na semana 1 do ano seguinte). A pessoa escolhe no
+         * calendário, que mostra as semanas de segunda a domingo em qualquer
+         * `locale`, com o número de cada uma na margem; o campo não se digita.
+         * Vazio é `undefined`.
+         */
+        type: "week";
+        /** Primeira semana aceita (`"2026-W01"`): os dias antes dela ficam desabilitados. */
+        min?: string;
+        /** Última semana aceita (`"2026-W53"`), com as mesmas regras do `min`. */
+        max?: string;
+        /**
+         * O número da semana na margem do calendário.
+         *
+         * @default true
+         */
+        showWeekNumber?: boolean;
+        /**
+         * O texto do campo com a semana escolhida. Sem ele, "Semana 53 de
+         * 2026" (no idioma do `KitProvider`). Recebe o ano e o número da
+         * semana e os dias em que ela começa e termina.
+         */
+        formatValue?: (week: WeekFieldValue) => string;
       })
   | (FieldBase<V, TreeSelectFieldPart, TreeSelectFieldSlotProps> &
       FieldBoxStyle &

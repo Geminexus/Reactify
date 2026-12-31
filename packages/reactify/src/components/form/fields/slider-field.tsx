@@ -9,8 +9,10 @@ import { useKit } from "../../../lib/kit-provider";
 import { useKitDefaults } from "../../../lib/kit-defaults";
 import { cn } from "../../../lib/utils";
 import { describedBy, FieldFrame, labelId, useFieldClassNames } from "./field-frame";
+import { resolveScale, scaleConverter, SCALE_KEY_STEP, SCALE_POSITIONS } from "./slider-scale";
 
 export type SliderFieldConfig = Extract<FieldConfig, { type: "slider" }>;
+export type { SliderScale, SliderScaleConfig } from "./slider-scale";
 
 function isPair(value: unknown): value is [number, number] {
   return (
@@ -114,6 +116,21 @@ export function SliderFieldRenderer({
     }
   }
 
+  // Escala não linear: por dentro, a régua anda em posições inteiras (de 0 a
+  // `SCALE_POSITIONS`); o valor do campo, as marcas e o texto seguem em valor.
+  const scale = resolveScale(config.scale, min, max, config.name);
+  const convert = scale ? scaleConverter(scale, min, max, config.step ?? 1) : null;
+  const railMarks = convert ? markValues.map(convert.toPosition) : markValues;
+  const rail = convert ? current.map(convert.toPosition) : current;
+  // A posição de uma marca devolve o valor exato dela, sem o arredondamento do passo.
+  const fromRail = (position: number): number => {
+    if (!convert) return position;
+    const at = railMarks.indexOf(position);
+    return at >= 0 ? (markValues[at] as number) : convert.toValue(position);
+  };
+  const format = config.formatValue ?? formatCount;
+  const vertical = config.orientation === "vertical";
+
   function handleChange(
     next: number | readonly number[],
     reason: SliderPrimitive.Root.ChangeEventReason,
@@ -121,7 +138,9 @@ export function SliderFieldRenderer({
     // O Base UI não tem só leitura: a mudança é ignorada aqui e o valor fica.
     if (readonly) return;
     const list = Array.isArray(next) ? next : [next];
-    const snapped = snapping ? snapToMarks(list, current, markValues, reason === "keyboard") : list;
+    const snapped = (
+      snapping ? snapToMarks(list, rail, railMarks, reason === "keyboard") : list
+    ).map(fromRail);
     onChange(range ? [snapped[0], snapped[1]] : snapped[0]);
   }
 
@@ -144,6 +163,8 @@ export function SliderFieldRenderer({
       <div
         className={cn(
           "flex min-h-(--density-option-height) items-center",
+          // Em pé, a régua tem o comprimento de `--slider-length` e a largura do que desenha.
+          vertical && "h-(--slider-length,12rem) w-fit items-stretch",
           disabled && "cursor-not-allowed",
         )}
       >
@@ -152,13 +173,20 @@ export function SliderFieldRenderer({
           inputRef={inputRef as Ref<HTMLInputElement>}
           aria-readonly={readonly || undefined}
           data-readonly={readonly || undefined}
-          value={current}
-          min={min}
-          max={max}
-          step={config.step ?? 1}
-          marks={config.marks}
+          orientation={config.orientation}
+          value={rail}
+          min={convert ? 0 : min}
+          max={convert ? SCALE_POSITIONS : max}
+          step={convert ? SCALE_KEY_STEP : (config.step ?? 1)}
+          marks={
+            convert
+              ? config.marks?.map((mark) => ({ ...mark, value: convert.toPosition(mark.value) }))
+              : config.marks
+          }
           showValue={config.showValue ?? "drag"}
-          formatValue={unset ? () => "—" : (config.formatValue ?? formatCount)}
+          formatValue={unset ? () => "—" : (position) => format(fromRail(position))}
+          // Na escala não linear, o leitor de tela ouve o valor, não a posição.
+          valueText={convert ? (position) => format(fromRail(position)) : undefined}
           thumbLabels={range ? [messages.rangeMin, messages.rangeMax] : undefined}
           onValueChange={(next, details) => handleChange(next, details.reason)}
           onValueCommitted={() => {
@@ -166,7 +194,7 @@ export function SliderFieldRenderer({
           }}
           aria-labelledby={labelId(id)}
           aria-describedby={describedBy(id, { hint: config.hint, error })}
-          className="flex-1"
+          className={vertical ? undefined : "flex-1"}
           classNames={own}
         />
       </div>

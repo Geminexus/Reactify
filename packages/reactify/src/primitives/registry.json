@@ -146,7 +146,11 @@
       "status": "converted",
       "hash": "sha256-ef79cc6340c53784a32328ddbc3df43082094344674eec879f22eb7171485903"
     },
-    "slider": { "status": "legacy" },
+    "slider": {
+      "status": "converted",
+      "hash": "sha256-dba28bbe1c46f6704d210f9a626cbbc24e3c124f160f6834736ad67e30769810",
+      "remounted": ["Slider"]
+    },
     "sonner": { "status": "legacy" },
     "spinner": { "status": "legacy" },
     "switch": { "status": "legacy" },

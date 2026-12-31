@@ -14,18 +14,37 @@ import type {
 import {
   arrowClass,
   arrowSideClass,
+  arrowVerticalClass,
+  arrowVerticalSideClass,
   counterClass,
+  counterProgressClass,
+  counterProgressFillClass,
+  counterVerticalClass,
   indicatorClass,
   indicatorDotClass,
   indicatorDotRunningClass,
+  indicatorDotVerticalClass,
   indicatorProgressClass,
+  indicatorProgressVerticalClass,
+  indicatorVerticalClass,
   indicatorsClass,
+  indicatorsVerticalClass,
   listCenterClass,
+  listCenterVerticalClass,
   listClass,
+  listFadeClass,
+  listVerticalClass,
   playButtonClass,
+  playButtonVerticalClass,
   slideClass,
+  slideFadeClass,
+  slideFadeStateClass,
   slideSnapClass,
+  slideSnapVerticalClass,
+  slideVerticalClass,
   viewportClass,
+  viewportFadeClass,
+  viewportVerticalClass,
   type CarouselAlign,
 } from "./carousel.styles";
 
@@ -34,8 +53,15 @@ import {
  * botão de pausa e a fila de slides.
  */
 
-/** As teclas de avançar e de voltar, no sentido da leitura do elemento. */
-export function arrowKeys(element: Element): { forward: string; backward: string } {
+/**
+ * As teclas de avançar e de voltar: no sentido da leitura do elemento ou, na
+ * vertical, para baixo e para cima.
+ */
+export function arrowKeys(
+  element: Element,
+  vertical = false,
+): { forward: string; backward: string } {
+  if (vertical) return { forward: "ArrowDown", backward: "ArrowUp" };
   const rtl = getComputedStyle(element).direction === "rtl";
   return rtl
     ? { forward: "ArrowLeft", backward: "ArrowRight" }
@@ -68,13 +94,15 @@ interface ArrowProps extends Custom {
   viewportId: string;
   /** Se a seta aparece em cada breakpoint (`arrows`). */
   displayClass: string;
+  /** O carrossel anda de cima para baixo: a seta aponta para cima ou para baixo. */
+  vertical: boolean;
   state: CarouselClassState;
   onGo: () => void;
 }
 
 export function CarouselArrow(props: ArrowProps) {
-  const { side, atEdge, viewportId, displayClass, state, onGo, classNames, slotProps, slots } =
-    props;
+  const { side, atEdge, viewportId, displayClass, vertical, state, onGo } = props;
+  const { classNames, slotProps, slots } = props;
   const { messages, icons } = useKit();
   const { className: lookClass, ...look } = mergeSlotProps<CarouselButtonProps>(
     { variant: "outlined", color: "neutral", rounded: "full" },
@@ -85,7 +113,9 @@ export function CarouselArrow(props: ArrowProps) {
     atEdge,
     label: side === "start" ? messages.carouselPrevious : messages.carouselNext,
     controls: viewportId,
-    className: cn(arrowClass, arrowSideClass[side], displayClass),
+    className: vertical
+      ? cn(arrowVerticalClass, arrowVerticalSideClass[side], displayClass)
+      : cn(arrowClass, arrowSideClass[side], displayClass),
     go: () => {
       if (!atEdge) onGo();
     },
@@ -122,42 +152,65 @@ interface IndicatorsProps extends Pick<CarouselProps, "classNames" | "slots"> {
   viewportId: string;
   /** A troca automática está rodando: o ponto ativo enche no tempo do intervalo. */
   running: boolean;
+  /** Os pontos em coluna, ao lado dos slides. */
+  vertical: boolean;
   state: CarouselClassState;
   goToPage: (page: number) => void;
 }
 
 /** Os indicadores, pelo slot `indicators` de quem usa ou os do kit. */
 export function CarouselIndicators(props: IndicatorsProps) {
-  const { slots, dots, page, starts, goToPage } = props;
+  const { slots, dots, page, starts, vertical, goToPage } = props;
+  const className = dots
+    ? vertical
+      ? indicatorsVerticalClass
+      : indicatorsClass
+    : vertical
+      ? counterVerticalClass
+      : counterClass;
   return renderSlot(
     slots?.indicators,
-    { page, pageCount: starts.length, goToPage, className: dots ? indicatorsClass : counterClass },
+    { page, pageCount: starts.length, goToPage, className },
     () => <DefaultIndicators {...props} />,
+  );
+}
+
+/** O contador ("2 / 5"), com o fio do progresso quando a troca automática roda. */
+function Counter(props: IndicatorsProps & { positionOf: (target: number) => string }) {
+  const { starts, page, index, running, vertical, state, classNames, positionOf } = props;
+  const { messages } = useKit();
+  return (
+    <p
+      data-slot="carousel-counter"
+      className={cn(
+        vertical ? counterVerticalClass : cn(counterClass, "relative"),
+        resolvePartClass(classNames?.counter, state),
+      )}
+    >
+      <span aria-hidden>{messages.carouselCounter(page + 1, starts.length)}</span>
+      <span className="sr-only">{positionOf(page)}</span>
+      {running && (
+        <span aria-hidden className={counterProgressClass}>
+          {/* A chave reinicia o preenchimento junto com a contagem. */}
+          <span key={index} className={counterProgressFillClass} />
+        </span>
+      )}
+    </p>
   );
 }
 
 /** Os pontos (uma parada de Tab, setas entre eles) ou o contador ("2 / 5"). */
 function DefaultIndicators(props: IndicatorsProps) {
-  const { dots, starts, page, index, whole, slideCount, viewportId, running, state } = props;
-  const { classNames, goToPage } = props;
+  const { dots, starts, page, index, whole, slideCount, viewportId, running, vertical } = props;
+  const { state, classNames, goToPage } = props;
   const { messages } = useKit();
   const pageCount = starts.length;
   const positionOf = (target: number) => positionText(messages, starts[target], whole, slideCount);
 
-  if (!dots) {
-    return (
-      <p
-        data-slot="carousel-counter"
-        className={cn(counterClass, resolvePartClass(classNames?.counter, state))}
-      >
-        <span aria-hidden>{messages.carouselCounter(page + 1, pageCount)}</span>
-        <span className="sr-only">{positionOf(page)}</span>
-      </p>
-    );
-  }
+  if (!dots) return <Counter {...props} positionOf={positionOf} />;
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const { forward, backward } = arrowKeys(event.currentTarget);
+    const { forward, backward } = arrowKeys(event.currentTarget, vertical);
     let target: number | undefined;
     if (event.key === forward) target = (page + 1) % pageCount;
     else if (event.key === backward) target = (page - 1 + pageCount) % pageCount;
@@ -176,7 +229,10 @@ function DefaultIndicators(props: IndicatorsProps) {
       role="group"
       aria-label={messages.carouselPages}
       data-slot="carousel-indicators"
-      className={cn(indicatorsClass, resolvePartClass(classNames?.indicators, state))}
+      className={cn(
+        vertical ? indicatorsVerticalClass : indicatorsClass,
+        resolvePartClass(classNames?.indicators, state),
+      )}
       onKeyDown={onKeyDown}
     >
       {starts.map((start, target) => {
@@ -192,15 +248,23 @@ function DefaultIndicators(props: IndicatorsProps) {
             data-slot="carousel-indicator"
             data-active={active || undefined}
             className={cn(
-              indicatorClass,
+              vertical ? indicatorVerticalClass : indicatorClass,
               resolvePartClass(classNames?.indicator, { ...state, active }),
             )}
             onClick={() => goToPage(target)}
           >
-            <span className={cn(indicatorDotClass, running && indicatorDotRunningClass)}>
+            <span
+              className={cn(
+                vertical ? indicatorDotVerticalClass : indicatorDotClass,
+                running && indicatorDotRunningClass,
+              )}
+            >
               {active && running && (
                 // A chave reinicia o preenchimento junto com a contagem.
-                <span key={index} className={indicatorProgressClass} />
+                <span
+                  key={index}
+                  className={vertical ? indicatorProgressVerticalClass : indicatorProgressClass}
+                />
               )}
             </span>
           </button>
@@ -212,13 +276,14 @@ function DefaultIndicators(props: IndicatorsProps) {
 
 interface PlayButtonProps extends Pick<CarouselProps, "classNames" | "slotProps"> {
   playing: boolean;
+  vertical: boolean;
   state: CarouselClassState;
   onToggle: () => void;
 }
 
 /** Pausa e retoma a troca automática. */
 export function CarouselPlayButton(props: PlayButtonProps) {
-  const { playing, state, onToggle, classNames, slotProps } = props;
+  const { playing, vertical, state, onToggle, classNames, slotProps } = props;
   const { messages, icons } = useKit();
   const look = mergeSlotProps<CarouselButtonProps>(
     { variant: "text", color: "neutral", rounded: "full" },
@@ -230,7 +295,7 @@ export function CarouselPlayButton(props: PlayButtonProps) {
       size="icon"
       aria-label={playing ? messages.carouselPause : messages.carouselPlay}
       className={cn(
-        playButtonClass,
+        vertical ? playButtonVerticalClass : playButtonClass,
         look.className,
         resolvePartClass(classNames?.playButton, state),
       )}
@@ -253,23 +318,54 @@ interface ViewportProps extends Pick<CarouselProps, "classNames"> {
   vars: { style: CSSProperties; classes: string[] };
   slides: readonly ReactNode[];
   index: number;
-  whole: number;
+  /** Os slides inteiros à vista: quantos antes e quantos depois do que parou. */
+  view: { before: number; after: number };
   align: CarouselAlign;
+  /** Os slides andam de cima para baixo. */
+  vertical: boolean;
+  /** A troca é por opacidade: os slides ficam empilhados e nada rola. */
+  fade: boolean;
   state: CarouselClassState;
   onNavigate: (to: CarouselKeyTarget) => void;
+}
+
+/** As classes da caixa, da lista e do slide no modo em vigor. */
+function layoutClasses(vertical: boolean, fade: boolean, align: CarouselAlign) {
+  if (fade) {
+    return {
+      viewport: viewportFadeClass[vertical ? "vertical" : "horizontal"],
+      list: listFadeClass,
+      slide: slideFadeClass,
+    };
+  }
+  if (vertical) {
+    return {
+      viewport: viewportVerticalClass,
+      list: cn(listVerticalClass, align === "center" && listCenterVerticalClass),
+      slide: cn(slideVerticalClass, slideSnapVerticalClass[align]),
+    };
+  }
+  return {
+    viewport: viewportClass,
+    list: cn(listClass, align === "center" && listCenterClass),
+    slide: cn(slideClass, slideSnapClass[align]),
+  };
 }
 
 /**
  * A caixa que rola e a fila de slides, cada um com papel, posição ("2 de 5")
  * e a parada do snap. Com o foco na própria caixa, as setas do teclado andam
- * um passo, e Home e End vão às pontas.
+ * um passo, e Home e End vão às pontas. Na troca por opacidade, o slide fora
+ * de vista fica inerte: nem o foco nem o leitor de tela o alcançam.
  */
 export function CarouselViewport(props: ViewportProps) {
-  const { ref, id, stop, vars, slides, index, whole, align, state, classNames, onNavigate } = props;
+  const { ref, id, stop, vars, slides, index, view, align, vertical, fade } = props;
+  const { state, classNames, onNavigate } = props;
   const { messages } = useKit();
+  const layout = layoutClasses(vertical, fade, align);
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.target !== event.currentTarget) return;
-    const { forward, backward } = arrowKeys(event.currentTarget);
+    const { forward, backward } = arrowKeys(event.currentTarget, vertical);
     const targets: Record<string, CarouselKeyTarget> = {
       [forward]: "next",
       [backward]: "previous",
@@ -291,18 +387,14 @@ export function CarouselViewport(props: ViewportProps) {
       tabIndex={stop ? 0 : undefined}
       onKeyDown={onKeyDown}
       style={vars.style}
-      className={cn(viewportClass, vars.classes, resolvePartClass(classNames?.viewport, state))}
+      className={cn(layout.viewport, vars.classes, resolvePartClass(classNames?.viewport, state))}
     >
       <div
         data-slot="carousel-list"
-        className={cn(
-          listClass,
-          align === "center" && listCenterClass,
-          resolvePartClass(classNames?.list, state),
-        )}
+        className={cn(layout.list, resolvePartClass(classNames?.list, state))}
       >
         {slides.map((slide, position) => {
-          const active = position >= index && position < index + whole;
+          const active = position >= index - view.before && position <= index + view.after;
           return (
             <div
               key={slideKey(slide, position)}
@@ -311,9 +403,10 @@ export function CarouselViewport(props: ViewportProps) {
               aria-label={messages.carouselSlide(position + 1, slides.length)}
               data-slot="carousel-slide"
               data-active={active || undefined}
+              inert={(fade && !active) || undefined}
               className={cn(
-                slideClass,
-                slideSnapClass[align],
+                layout.slide,
+                fade && slideFadeStateClass[active ? "active" : "idle"],
                 resolvePartClass(classNames?.slide, { ...state, active }),
               )}
             >

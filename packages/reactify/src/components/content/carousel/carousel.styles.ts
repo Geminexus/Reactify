@@ -259,3 +259,187 @@ export const arrowDisplayTables: ResponsiveTables<CarouselArrows> = {
     xl: { overlay: "@kit-xl:inline-flex", below: "@kit-xl:inline-flex", none: "@kit-xl:hidden" },
   },
 };
+
+/* ── Vertical, troca por opacidade e miniaturas ─────────────────────────── */
+
+/** O sentido em que os slides andam. */
+export type CarouselOrientation = "horizontal" | "vertical";
+
+/** Como um slide dá lugar ao outro: deslizando ou por opacidade. */
+export type CarouselTransition = "slide" | "fade";
+
+/** Onde fica a faixa de miniaturas: embaixo ou ao lado dos slides. */
+export type CarouselThumbnailsPosition = "bottom" | "start" | "end";
+
+/**
+ * A raiz com miniaturas: o grupo e as variáveis ficam nela, e a grade dos
+ * slides desce para o palco (`stageClass`), ao lado ou acima da faixa.
+ */
+export const rootGroupClass =
+  "group/carousel min-w-0 [--carousel-arrow-size:calc(var(--spacing)*11)] sm:[--carousel-arrow-size:calc(var(--spacing)*9)] [--carousel-thumbnail-size:calc(var(--spacing)*16)] data-dragging:cursor-grabbing data-dragging:select-none";
+
+/** Como a raiz arruma o palco e a faixa, por posição da faixa. */
+export const rootThumbnailsClass = {
+  bottom: "flex flex-col gap-3",
+  start: "flex flex-row items-stretch gap-3",
+  end: "flex flex-row items-stretch gap-3",
+} as const;
+
+/** O palco: a grade dos slides e dos controles (a mesma da raiz sem miniaturas). */
+export const stageClass =
+  "grid min-w-0 flex-1 grid-cols-[minmax(var(--carousel-start-min,0px),1fr)_minmax(0,auto)_minmax(var(--carousel-end-min,0px),1fr)] items-center";
+
+/**
+ * A raiz e o palco na vertical: os slides na primeira coluna e, na segunda,
+ * os controles (pontos ou contador no meio, o botão de pausa embaixo). As
+ * setas `overlay` ficam no topo e no pé dos slides; as `below`, no topo e no
+ * pé da coluna dos controles.
+ */
+export const rootVerticalClass =
+  "group/carousel grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center [--carousel-arrow-size:calc(var(--spacing)*11)] sm:[--carousel-arrow-size:calc(var(--spacing)*9)] data-dragging:cursor-grabbing data-dragging:select-none";
+
+export const stageVerticalClass = "grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center";
+
+/**
+ * A viewport vertical: a altura vem de `--carousel-height` (padrão 20rem) e
+ * a rolagem é a do eixo de bloco, com snap. A rolagem não é contida: no fim
+ * dos slides, o gesto segue para a página.
+ */
+export const viewportVerticalClass =
+  "no-scrollbar col-start-1 row-start-1 -mx-2 h-(--carousel-height,calc(var(--spacing)*80)) snap-y snap-mandatory overflow-x-hidden overflow-y-auto px-2 outline-none motion-safe:scroll-smooth focus-visible:focus-outline-inset [--carousel-edge:min(var(--carousel-gap),calc(var(--spacing)*1))] -my-(--carousel-edge) py-(--carousel-edge) scroll-py-(--carousel-edge)";
+
+/**
+ * A lista vertical: uma coluna de slides; a altura de cada um sai da altura da
+ * viewport. A caixa do fim tem a folga da ponta (`--carousel-edge`): sem ela,
+ * a parada do último slide fica fora de alcance, e a viewport segura o gesto
+ * no fim em vez de passá-lo à página. A margem negativa desfaz o `gap` antes
+ * dela.
+ */
+export const listVerticalClass =
+  "flex h-full flex-col items-stretch gap-y-(--carousel-gap) after:-mt-(--carousel-gap) after:flex-none after:basis-(--carousel-edge) after:content-['']";
+
+/**
+ * No centro, na vertical: as duas pontas ganham uma caixa com o espaço que
+ * falta para o primeiro e o último slide pararem no meio (margem em `%` no
+ * eixo de bloco conta pela largura, por isso caixa e não margem).
+ */
+export const listCenterVerticalClass =
+  "before:flex-none before:basis-[calc((100%-(100%-(var(--carousel-per-view)-1)*var(--carousel-gap))/var(--carousel-per-view))/2)] before:-mb-(--carousel-gap) before:content-[''] after:flex-none after:basis-[calc((100%-(100%-(var(--carousel-per-view)-1)*var(--carousel-gap))/var(--carousel-per-view))/2+var(--carousel-edge))] after:-mt-(--carousel-gap) after:content-['']";
+
+/**
+ * O slide na vertical: a mesma conta do horizontal, no eixo de bloco. A
+ * altura é fixa, então o conteúdo que não cabe fica contido no slide (em vez
+ * de invadir o vizinho e alongar a rolagem); a peça avisa em dev.
+ */
+export const slideVerticalClass =
+  "flex min-h-0 min-w-0 flex-none basis-[calc((100%-(var(--carousel-per-view)-1)*var(--carousel-gap))/var(--carousel-per-view))] flex-col overflow-hidden *:min-h-0 *:min-w-0 *:grow [&>img]:w-full [&>img]:object-cover";
+
+/** A parada do slide na vertical (a folga do centro fica nas caixas da lista). */
+export const slideSnapVerticalClass = { start: "snap-start", center: "snap-center" } as const;
+
+/**
+ * A seta na vertical: o ícone gira para cima e para baixo. A coluna sai da
+ * mesma variável que dá a linha no horizontal (`1` por cima dos slides, `2`
+ * na coluna dos controles); nesta, o recuo do início a separa dos slides.
+ */
+export const arrowVerticalClass =
+  "z-10 row-start-1 [grid-column:var(--carousel-arrow-row)] ms-[min(var(--carousel-prev-gap),calc(var(--spacing)*2))] justify-self-center bg-surface shadow-sm transition-opacity duration-(--duration-fast) aria-disabled:cursor-not-allowed aria-disabled:opacity-40 [&_svg]:rotate-90";
+
+/** A seta de cada ponta na vertical: a anterior no topo, a próxima no pé. */
+export const arrowVerticalSideClass = {
+  start: "self-start mt-(--carousel-arrow-inset)",
+  end: "self-end mb-(--carousel-arrow-inset)",
+} as const;
+
+/** O botão de pausa na vertical: sob a coluna dos controles. */
+export const playButtonVerticalClass = "col-start-2 row-start-2 ms-2 mt-2 justify-self-center";
+
+/**
+ * Os indicadores na vertical: uma coluna de pontos ao lado dos slides, que
+ * cede espaço às setas `below` no topo e no pé.
+ */
+export const indicatorsVerticalClass =
+  "col-start-2 row-start-1 my-(--carousel-prev-gap) ms-2 flex min-h-0 flex-col items-center justify-center self-stretch";
+
+/** O indicador na vertical: a área de toque deitada, com a pílula em pé. */
+export const indicatorVerticalClass =
+  "group/indicator inline-flex h-6 min-h-3 w-11 shrink cursor-pointer items-center justify-center rounded-sm outline-none transition-[height] duration-(--duration-base) ease-enter focus-visible:focus-outline data-active:h-10 sm:w-9";
+
+export const indicatorDotVerticalClass =
+  "relative block h-2 w-2 overflow-hidden rounded-full bg-muted-foreground/45 transition-[height,background-color] duration-(--duration-base) ease-enter group-hover/indicator:bg-muted-foreground group-data-active/indicator:h-6 group-data-active/indicator:shrink-0 group-data-active/indicator:bg-primary";
+
+/** O preenchimento do ponto ativo na vertical: enche de cima para baixo. */
+export const indicatorProgressVerticalClass =
+  "motion-carousel-progress-y absolute inset-0 origin-top rounded-full bg-primary";
+
+/** O contador na vertical: ao lado dos slides, no meio. */
+export const counterVerticalClass =
+  "relative col-start-2 row-start-1 ms-2 flex min-h-9 items-center justify-center self-center text-meta text-muted-foreground tabular-nums";
+
+/**
+ * O progresso da troca automática sob o contador: um fio que enche no tempo
+ * do intervalo, como o ponto ativo.
+ */
+export const counterProgressClass =
+  "pointer-events-none absolute inset-x-0 bottom-1 block h-0.5 overflow-hidden rounded-full bg-primary/30";
+
+export const counterProgressFillClass =
+  "motion-carousel-progress block h-full origin-left rounded-full bg-primary rtl:origin-right";
+
+/**
+ * A viewport na troca por opacidade: nada rola. No horizontal, o toque de
+ * lado fica com o gesto de trocar e o de cima para baixo, com a página.
+ */
+export const viewportFadeClass = {
+  horizontal:
+    "col-span-full row-start-1 touch-pan-y overflow-hidden outline-none focus-visible:focus-outline-inset",
+  vertical:
+    "col-start-1 row-start-1 overflow-hidden outline-none focus-visible:focus-outline-inset",
+} as const;
+
+/** A lista na troca por opacidade: os slides empilhados na mesma célula (a altura é a do mais alto). */
+export const listFadeClass = "grid";
+
+/** O slide empilhado: a opacidade e a visibilidade trocam juntas, e a visibilidade só no fim da saída. */
+export const slideFadeClass =
+  "flex min-w-0 flex-col transition-[opacity,visibility] [grid-area:1/1] motion-reduce:transition-none *:min-h-0 *:min-w-0 *:grow [&>img]:w-full [&>img]:object-cover";
+
+/**
+ * O estado do slide empilhado: o que entra vem por cima, na duração base com
+ * a curva de entrada; o que sai some na rápida com a curva de saída. Com as
+ * duas curvas, o fundo quase não aparece no meio da troca.
+ */
+export const slideFadeStateClass = {
+  active: "visible z-1 opacity-100 duration-(--duration-base) ease-(--ease-enter)",
+  idle: "invisible opacity-0 duration-(--duration-fast) ease-(--ease-exit)",
+} as const;
+
+/** A faixa de miniaturas (a caixa de fora): embaixo, na largura dos slides; ao lado, na altura deles. */
+export const thumbnailsClass = {
+  bottom: "min-w-0",
+  start: "relative w-(--carousel-thumbnail-size) flex-none",
+  end: "relative w-(--carousel-thumbnail-size) flex-none",
+} as const;
+
+/**
+ * A fila que rola dentro da faixa. A folga de 4px deixa o contorno de foco à
+ * vista, e a margem negativa a desfaz por fora: as miniaturas alinham com a
+ * borda dos slides.
+ */
+export const thumbnailsListClass = {
+  bottom: "no-scrollbar -m-1 flex gap-2 overflow-x-auto p-1 scroll-p-1",
+  start: "no-scrollbar absolute -inset-1 flex flex-col gap-2 overflow-y-auto p-1 scroll-p-1",
+  end: "no-scrollbar absolute -inset-1 flex flex-col gap-2 overflow-y-auto p-1 scroll-p-1",
+} as const;
+
+/**
+ * A miniatura: um botão quadrado com a imagem cobrindo a caixa. As dos slides
+ * fora de vista ficam apagadas; a do slide à vista ganha a moldura da cor
+ * primária (desenhada por cima da imagem).
+ */
+export const thumbnailClass =
+  "relative flex size-(--carousel-thumbnail-size) flex-none cursor-pointer items-center justify-center overflow-hidden rounded-sm bg-muted text-meta text-muted-foreground opacity-60 outline-none transition-opacity duration-(--duration-fast) ease-enter after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border-2 after:border-transparent after:transition-[border-color] after:duration-(--duration-fast) after:content-[''] hover:opacity-100 focus-visible:focus-outline data-active:opacity-100 data-active:after:border-primary [&>img]:size-full [&>img]:object-cover";
+
+/** O progresso da troca automática na miniatura do slide à vista: um fio no pé dela. */
+export const thumbnailProgressClass =
+  "motion-carousel-progress absolute inset-x-0 bottom-0 z-1 h-1 origin-left bg-primary rtl:origin-right";

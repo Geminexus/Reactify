@@ -33,6 +33,7 @@ import {
   detectIndex,
   pageOf,
   pageStarts,
+  type CarouselAxis,
   scrollToSlide,
   SETTLE_MS,
   stepFrom,
@@ -68,6 +69,8 @@ interface PagesOptions {
   slidesPerView: Responsive<number>;
   step: CarouselStep;
   align: CarouselAlign;
+  /** A troca por opacidade: um slide por vez, cada um com a sua parada. */
+  fade: boolean;
   value: number | undefined;
   defaultValue: number;
   onValueChange: ((index: number) => void) | undefined;
@@ -75,18 +78,28 @@ interface PagesOptions {
 
 /** As páginas e o slide à vista (controlado ou não). */
 export function useCarouselPages(options: PagesOptions) {
-  const { slideCount, slidesPerView, step, align } = options;
+  const { slideCount, slidesPerView, step, align, fade } = options;
   // Os slides por vez do breakpoint em vigor: decide as páginas (a árvore dos
   // pontos). A largura do slide sai do CSS, sem esperar a medida.
   const perViewNow = useResponsiveValue(slidesPerView, {
     fallback: 1,
     label: "Carousel.slidesPerView",
   });
-  const whole = Math.max(1, Math.floor(sanePerView(perViewNow ?? 1) + 0.001));
+  const whole = fade ? 1 : Math.max(1, Math.floor(sanePerView(perViewNow ?? 1) + 0.001));
   // No centro, todo slide tem a sua parada; no início, o último que alinha é
   // o que ainda enche a página.
-  const maxIndex = Math.max(0, align === "center" ? slideCount - 1 : slideCount - whole);
-  const stepSize = step === "page" ? whole : 1;
+  // No centro, e na troca por opacidade, cada slide tem a sua parada.
+  const everySlide = fade || align === "center";
+  const maxIndex = Math.max(0, everySlide ? slideCount - 1 : slideCount - whole);
+  const centered = align === "center" && !fade;
+  // No centro, a seta anda um slide mesmo com vários à vista: de página em
+  // página, os slides do meio nunca parariam no centro e cada ponta mostraria
+  // um buraco no lugar de um slide.
+  const stepSize = step === "page" && !centered ? whole : 1;
+  // Os slides inteiros à vista em volta do que parou: no início, ele e os
+  // seguintes; no centro, ele e os vizinhos que cabem inteiros de cada lado.
+  const around = centered ? Math.floor((whole - 1) / 2) : 0;
+  const view = { before: around, after: centered ? around : whole - 1 };
   const starts = useMemo(() => pageStarts(maxIndex, stepSize), [maxIndex, stepSize]);
   const [rawIndex, setIndex] = useControllableState<number>({
     value: options.value,
@@ -98,6 +111,10 @@ export function useCarouselPages(options: PagesOptions) {
   const pageCount = starts.length;
   return {
     whole,
+    /** Quantos slides o nome da posição cita ("Slides 4 a 6 de 9"): no centro, só o do meio. */
+    named: centered ? 1 : whole,
+    /** Os slides inteiros à vista: quantos antes e quantos depois do que parou. */
+    view,
     maxIndex,
     starts,
     pageCount,
@@ -112,6 +129,8 @@ interface ScrollOptions {
   viewport: HTMLElement | null;
   index: number;
   align: CarouselAlign;
+  /** O eixo em que a viewport rola. */
+  axis: CarouselAxis;
   maxIndex: number;
   starts: readonly number[];
   setIndex: (index: number) => void;
@@ -122,35 +141,35 @@ interface ScrollOptions {
  * índice rola a viewport, e o gesto que para noutro slide troca o índice.
  */
 export function useCarouselScroll(options: ScrollOptions) {
-  const { viewport, index, align, maxIndex, starts, setIndex } = options;
+  const { viewport, index, align, axis, maxIndex, starts, setIndex } = options;
   // O índice que a rolagem já mostra: a troca vinda do gesto não rola de novo.
   const shownIndex = useRef(0);
   // Rolagem pedida por código em andamento: o que passa pelo caminho não conta.
   const pending = useRef(false);
   const mounted = useRef(false);
   const indexRef = useRef(index);
-  const limits = useRef({ maxIndex, align });
+  const limits = useRef({ maxIndex, align, axis });
   useLayoutEffect(() => {
     indexRef.current = index;
-    limits.current = { maxIndex, align };
+    limits.current = { maxIndex, align, axis };
   });
 
   useLayoutEffect(() => {
     if (!viewport) return;
     if (index !== shownIndex.current) {
       shownIndex.current = index;
-      pending.current = scrollToSlide(viewport, index, align, !mounted.current);
+      pending.current = scrollToSlide(viewport, index, align, !mounted.current, axis);
     }
     mounted.current = true;
-  }, [viewport, index, align]);
+  }, [viewport, index, align, axis]);
 
   useEffect(() => {
     if (!viewport) return;
     let frame = 0;
     let settle: ReturnType<typeof setTimeout> | undefined;
     const read = () => {
-      const { maxIndex: last, align: snap } = limits.current;
-      const found = detectIndex(viewport, last, snap);
+      const { maxIndex: last, align: snap, axis: along } = limits.current;
+      const found = detectIndex(viewport, last, snap, along);
       if (found === undefined || found === shownIndex.current) return;
       shownIndex.current = found;
       setIndex(found);
@@ -372,19 +391,105 @@ export function useViewportStop(
   return stop;
 }
 
+/** Quanto o dedo anda, em px, para o gesto valer como troca de slide. */
+export const SWIPE_THRESHOLD_PX = 40;
+
+/**
+ * O gesto na troca por opacidade, onde não há rolagem a seguir: o dedo ou a
+ * caneta que desliza de lado mais de `SWIPE_THRESHOLD_PX`, e bem mais de lado
+ * que para cima, troca um slide (para a esquerda avança; em RTL, o
+ * contrário). O mouse fica com as setas e os pontos. A rolagem da página para
+ * cima e para baixo segue com o navegador (`touch-action: pan-y` na viewport).
+ */
+export function useCarouselSwipe(
+  viewport: HTMLElement | null,
+  enabled: boolean,
+  onStep: (direction: "previous" | "next") => void,
+): void {
+  const stepRef = useRef(onStep);
+  useLayoutEffect(() => {
+    stepRef.current = onStep;
+  });
+  useEffect(() => {
+    if (!viewport || !enabled) return;
+    let start: { x: number; y: number; pointerId: number } | null = null;
+    const onPointerDown = (event: globalThis.PointerEvent) => {
+      if (event.pointerType === "mouse") return;
+      start = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
+    };
+    const onPointerUp = (event: globalThis.PointerEvent) => {
+      if (!start || event.pointerId !== start.pointerId) return;
+      const across = event.clientX - start.x;
+      const along = event.clientY - start.y;
+      start = null;
+      if (Math.abs(across) < SWIPE_THRESHOLD_PX || Math.abs(across) < Math.abs(along) * 1.5) return;
+      const rtl = getComputedStyle(viewport).direction === "rtl";
+      // O conteúdo segue o dedo: puxar para o começo da leitura mostra o próximo.
+      const forward = rtl ? across > 0 : across < 0;
+      stepRef.current(forward ? "next" : "previous");
+    };
+    const onPointerCancel = () => {
+      start = null;
+    };
+    viewport.addEventListener("pointerdown", onPointerDown);
+    viewport.addEventListener("pointerup", onPointerUp);
+    viewport.addEventListener("pointercancel", onPointerCancel);
+    return () => {
+      viewport.removeEventListener("pointerdown", onPointerDown);
+      viewport.removeEventListener("pointerup", onPointerUp);
+      viewport.removeEventListener("pointercancel", onPointerCancel);
+    };
+  }, [viewport, enabled]);
+}
+
+/**
+ * Na vertical, a altura do slide é fixa (a da viewport pelos slides por vez):
+ * o conteúdo que não cabe fica cortado. Confere depois do layout e avisa em
+ * dev, dizendo qual slide e o que mudar.
+ */
+export function useVerticalFitWarning(
+  viewport: HTMLElement | null,
+  enabled: boolean,
+  contentKey: string,
+): void {
+  useEffect(() => {
+    if (!viewport || !enabled) return;
+    const slides = viewport.querySelectorAll<HTMLElement>(
+      ':scope > [data-slot="carousel-list"] > [data-slot="carousel-slide"]',
+    );
+    const tight = Array.from(slides).findIndex(
+      (slide) => slide.scrollHeight > slide.clientHeight + 1,
+    );
+    if (tight >= 0) {
+      warnOnce(
+        `Carousel: na vertical, o conteúdo do slide ${tight + 1} não cabe na altura do slide e ficou cortado. ` +
+          "Aumente a `--carousel-height`, mostre menos slides por vez (`slidesPerView`) ou encurte o conteúdo.",
+      );
+    }
+  }, [viewport, enabled, contentKey]);
+}
+
 export function useCarouselWarnings({
   arrows,
   indicators,
   slideCount,
   autoplay,
+  fade,
+  slidesPerView,
+  thumbnailCount,
 }: {
   arrows: Responsive<CarouselArrows>;
   indicators: CarouselIndicators;
   slideCount: number;
   autoplay: boolean | number;
+  fade: boolean;
+  slidesPerView: Responsive<number>;
+  /** Quantas miniaturas vieram; `undefined` sem a faixa. */
+  thumbnailCount: number | undefined;
 }) {
   useEffect(() => {
-    if (arrows === "none" && indicators !== "dots" && slideCount > 1) {
+    const keyboardWay = indicators === "dots" || thumbnailCount !== undefined;
+    if (arrows === "none" && !keyboardWay && slideCount > 1) {
       warnOnce(
         'Carousel: sem setas (`arrows="none"`) e sem pontos, o teclado não troca de slide. ' +
           'Deixe as setas em algum breakpoint ou use `indicators="dots"`.',
@@ -396,5 +501,17 @@ export function useCarouselWarnings({
           "Passe `true` (5 s) ou o intervalo em ms.",
       );
     }
-  }, [arrows, indicators, slideCount, autoplay]);
+    if (fade && slidesPerView !== 1) {
+      warnOnce(
+        'Carousel: `transition="fade"` mostra um slide por vez; o `slidesPerView` foi ignorado. ' +
+          'Tire o `slidesPerView` ou volte para `transition="slide"`.',
+      );
+    }
+    if (thumbnailCount !== undefined && thumbnailCount !== slideCount) {
+      warnOnce(
+        `Carousel: \`thumbnails\` tem ${thumbnailCount} item(ns) para ${slideCount} slide(s); ` +
+          "passe uma miniatura por slide, na mesma ordem.",
+      );
+    }
+  }, [arrows, indicators, slideCount, autoplay, fade, slidesPerView, thumbnailCount]);
 }

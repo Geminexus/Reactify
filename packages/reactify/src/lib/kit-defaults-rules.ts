@@ -77,6 +77,9 @@ export type KitComponentWithoutHide =
   | "TagsField"
   | "ColorField"
   | "TimeField"
+  | "MonthField"
+  | "YearField"
+  | "WeekField"
   | "Timing"
   | "Toast"
   | "Tooltip";

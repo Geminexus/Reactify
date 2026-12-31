@@ -56,6 +56,9 @@ import {
   StarIcon,
   MoonIcon,
   MonitorIcon,
+  ScanIcon,
+  ZoomInIcon,
+  ZoomOutIcon,
 } from "lucide-react";
 
 /**
@@ -205,6 +208,12 @@ export const kitIconNames = [
   "stop",
   /** Anexa um arquivo à mensagem (Chat). */
   "attach",
+  /** Aproxima a imagem (Lightbox). */
+  "zoomIn",
+  /** Afasta a imagem (Lightbox). */
+  "zoomOut",
+  /** Volta a imagem ao ajuste à tela (Lightbox). */
+  "zoomReset",
 ] as const;
 
 /** O papel de um ícone do kit (um dos `kitIconNames`). */
@@ -282,4 +291,7 @@ export const defaultIcons: KitIcons = {
   send: <SendIcon aria-hidden />,
   stop: <SquareIcon aria-hidden />,
   attach: <PaperclipIcon aria-hidden />,
+  zoomIn: <ZoomInIcon aria-hidden />,
+  zoomOut: <ZoomOutIcon aria-hidden />,
+  zoomReset: <ScanIcon aria-hidden />,
 };

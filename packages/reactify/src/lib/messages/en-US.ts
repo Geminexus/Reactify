@@ -129,6 +129,7 @@ export const enUSMessages: KitMessages = {
   dateMax: (max) => `Use a date on or before ${max}.`,
   dateUnavailable: "This date is not available. Choose another one.",
   openCalendar: "Open calendar",
+  weekOfYear: (week, year) => `Week ${week}, ${year}`,
   dateRangePresets: "Period shortcuts",
   dateRangePresetLabel: (preset) =>
     ({
@@ -160,6 +161,14 @@ export const enUSMessages: KitMessages = {
   colorSwatches: "Palette",
   colorEyeDropper: "Pick a color from the screen",
   lightbox: "Enlarged image",
+  lightboxZoomIn: "Zoom in",
+  lightboxZoomOut: "Zoom out",
+  lightboxZoomReset: "Fit to screen",
+  lightboxZoomLevel: (percent) => `Zoom ${percent}%`,
+  lightboxZoomFit: "Image fit to screen",
+  lightboxThumbnails: "Thumbnails",
+  lightboxThumbnail: (index, count, alt) =>
+    alt ? `Image ${index} of ${count}: ${alt}` : `Image ${index} of ${count}`,
   imageCompare: "Compare before and after",
   imageCompareBefore: "Before",
   imageCompareAfter: "After",
