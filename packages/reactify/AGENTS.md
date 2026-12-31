@@ -504,6 +504,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `DonutChart` | Gráfico de rosca (ou de pizza) para o painel: a participação de cada parte num total, com o total no miolo, legenda com a porcentagem, dica e a tabela de dados para o leitor de tela. | `@geminexus/reactify` |
 | `Drawer` | O painel lateral da casca: permanente, rail ou temporário, com a navegação por config ou um conteúdo livre. | `@geminexus/reactify` |
 | `ErrorPage` | A tela inteira de um estado do app: página que não existe, sem acesso, falha do servidor, sem conexão e manutenção, com texto e ações prontos. | `@geminexus/reactify` |
+| `Fab` | O botão de ação flutuante: a ação principal da tela presa a um canto, sozinha ou abrindo uma pilha de ações. | `@geminexus/reactify` |
 | `Faq` | A seção de perguntas frequentes: o título de um lado, as perguntas do outro, com link direto por pergunta, busca e dados estruturados. | `@geminexus/reactify` |
 | `faqStructuredData` | Os dados estruturados `FAQPage` (schema.org) sem a peça: `faqStructuredData([{ question, answer }])` devolve o objeto, só com texto puro (entrada sem pergunta ou sem resposta fica de fora). `jsonLdScriptText(objeto)` devolve o texto de um `<script type="application/ld+json">`, com `<`, `>` e `&` escapados para um texto do app não fechar a tag. | `@geminexus/reactify` |
 | `Feature` | Um recurso, benefício ou passo: ícone num quadro tonal, título e uma frase. Vários numa grade formam a seção de recursos. | `@geminexus/reactify` |
@@ -519,6 +520,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `Hero` | A abertura de uma página de apresentação: rótulo, título grande, descrição, ações e a mídia, centrados ou lado a lado, com um desenho de fundo opcional. | `@geminexus/reactify` |
 | `Highlight` | O termo em destaque fora do campo, sem caixa nem acento: “cafe” marca “Café”. | `@geminexus/reactify` |
 | `Image` | Imagem com a caixa reservada antes de carregar, entrada suave e uma reserva no mesmo tamanho quando não há foto ou ela falha. | `@geminexus/reactify` |
+| `ImageCompare` | A comparação antes e depois: duas imagens sobrepostas e uma divisa que a pessoa arrasta, toca ou move pelo teclado para revelar uma ou outra. | `@geminexus/reactify` |
 | `Kanban` | Quadro de colunas com cartões que mudam de coluna e de ordem: funil de vendas, pedidos por etapa, tarefas por status. Arrasto com mouse e toque, e o mesmo pelo teclado. | `@geminexus/reactify` |
 | `Kbd` | Tecla ou atalho de teclado como a pessoa o vê no teclado dela: ⌘K no Mac, Ctrl K no resto. O mesmo texto liga o atalho à ação, com o `useShortcut`. | `@geminexus/reactify` |
 | `KitDefaults` | Padrões de props para uma área da tela: uma barra de ações compacta, um formulário com campos `outlined`. | `@geminexus/reactify` |
@@ -532,6 +534,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `Markdown` | O renderizador de Markdown do kit, com tabelas, listas de tarefa e código. Aguenta texto em stream sem piscar e não executa HTML cru. | `@geminexus/reactify` |
 | `Marquee` | Faixa que anda sozinha, em laço: logos de clientes, selos, depoimentos curtos. Para no hover e no foco, e não anda no movimento reduzido. | `@geminexus/reactify` |
 | `Menubar` | A barra de menus de um app (Arquivo, Editar, Exibir), descrita por dados: ações com atalho à vista, submenus e itens de ligar e desligar. | `@geminexus/reactify` |
+| `Meter` | O medidor de uma escala conhecida: quanto do disco, do plano ou da meta está ocupado agora, em barra ou em arco, com faixas de cor. | `@geminexus/reactify` |
 | `Metric` | Um número com nome, em algarismos tabulares, com a variação contra o período anterior dita em texto e não só na cor. | `@geminexus/reactify` |
 | `NavIconBadge` | O ícone com o selo da contagem no canto, como no rail e na `BottomNav`. | `@geminexus/reactify` |
 | `NavItemLabel` | O rótulo de um item próprio com a contagem: o número aparece, e o leitor de tela ouve o nome inteiro. | `@geminexus/reactify` |
@@ -546,6 +549,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `PricingCard` | Um plano numa tabela de preços: nome, para quem serve, preço na moeda do app, o botão e a lista do que inclui, com destaque para o recomendado. | `@geminexus/reactify` |
 | `PricingComparison` | A comparação dos planos linha a linha: planos nas colunas, recursos nas linhas, com sim e não, valor em texto e explicação por recurso. | `@geminexus/reactify` |
 | `Progress` | O andamento de uma tarefa longa, em barra ou em anel, com a porcentagem ou sem saber quanto falta. | `@geminexus/reactify` |
+| `QrCode` | O código QR de um texto ou endereço, em SVG nítido em qualquer tamanho: preto sobre branco nos dois temas, com a zona de silêncio que o leitor pede. | `@geminexus/reactify` |
 | `QueryState` | Decide o que a tela de uma busca mostra: o esqueleto, o vazio com a ação que resolve, o erro com Tentar de novo, o sem acesso ou o conteúdo. | `@geminexus/reactify` |
 | `RadioField` | Poucas opções, todas à vista, cada uma com uma linha de apoio. | `@geminexus/reactify` |
 | `Rating` | Nota em estrelas: a pessoa escolhe, com mouse, toque ou teclado, ou a peça só mostra a nota, com fração. | `@geminexus/reactify` |
@@ -1007,6 +1011,14 @@ import { ErrorPage } from "@geminexus/reactify";
 <ErrorPage onRetry={reload} status="notFound" />
 ```
 
+#### Fab
+
+```tsx
+import { Fab } from "@geminexus/reactify";
+
+<Fab icon={{<PlusIcon aria-hidden />}} label="Novo pedido" onClick={{create}} />
+```
+
 #### Faq
 
 ```tsx
@@ -1167,6 +1179,19 @@ import { Image } from "@geminexus/reactify";
 />
 ```
 
+#### ImageCompare
+
+```tsx
+import { ImageCompare } from "@geminexus/reactify";
+
+<ImageCompare
+  before={{foto.antes}}
+  after={{foto.depois}}
+  aspect="video"
+  rounded="xl"
+/>
+```
+
 #### Kanban
 
 ```tsx
@@ -1282,6 +1307,14 @@ import { Menubar } from "@geminexus/reactify";
 <Menubar menus={{menus}} />
 ```
 
+#### Meter
+
+```tsx
+import { Meter } from "@geminexus/reactify";
+
+<Meter label="Armazenamento usado" value={{72}} />
+```
+
 #### Metric
 
 ```tsx
@@ -1370,6 +1403,14 @@ import { PricingComparison } from "@geminexus/reactify";
 import { Progress } from "@geminexus/reactify";
 
 <Progress label="Importando pedidos" value={40} showValue />
+```
+
+#### QrCode
+
+```tsx
+import { QrCode } from "@geminexus/reactify";
+
+<QrCode value="https://loja.example.com/pedidos/1042" />
 ```
 
 #### QueryState
@@ -2537,7 +2578,7 @@ página de API marca "aceita breakpoint". Hoje (lista gerada da API pelo
 - `alignSelf`: Col
 - `arrows`: Carousel, ScrollRow
 - `asideHide`: AuthLayout
-- `aspect`: Image
+- `aspect`: Image, ImageCompare
 - `bleed`: ScrollRow
 - `block`: Button, ButtonToggle
 - `closable`: Dialog, Drawer
@@ -2546,6 +2587,7 @@ página de API marca "aceita breakpoint". Hoje (lista gerada da API pelo
 - `columns`: DescriptionList, List
 - `density`: Accordion, Alert, ButtonToggle, Card, Chip, ChipGroup, DataTable, DescriptionList, List, ListItem, Pagination, Skeleton, TableFilters
 - `direction`: Stack, Tabs
+- `extended`: Fab
 - `fieldColumns`: TableFilters
 - `gap`: Carousel, Row, ScrollRow, Stack
 - `iconOnly`: ButtonToggle
