@@ -127,6 +127,7 @@ const valueKeys: ValueKeys = {
     block: false,
   },
   SplitButton: { variant: false, color: false, size: false, rounded: false },
+  Fab: { color: false, size: false, position: false, extended: false, backdrop: false },
   Spinner: { size: false, color: false },
   LoadingOverlay: { delay: false, backdrop: false },
   ButtonToggle: {
@@ -206,6 +207,7 @@ const valueKeys: ValueKeys = {
   Haptics: { enabled: false, patterns: false },
   Highlight: {},
   Image: { aspect: false, fit: false, rounded: false, fallback: false, fallbackColor: false },
+  ImageCompare: { aspect: false, rounded: false, orientation: false },
   Lightbox: { loop: false },
   List: {
     density: true,
@@ -239,6 +241,7 @@ const valueKeys: ValueKeys = {
   },
   Popover: { offset: false },
   Progress: { type: false, size: false, color: false },
+  Meter: { type: false, size: false, color: false },
   QueryState: {
     empty: false,
     emptyFiltered: false,
@@ -295,6 +298,7 @@ const valueKeys: ValueKeys = {
     keepMounted: false,
   },
   Kbd: { size: false, separator: false },
+  QrCode: { size: false, level: false, margin: false },
   Text: { size: false, color: false, wrap: false },
   Heading: { color: false, wrap: false },
   Link: { color: false, underline: false, newTab: false, externalIcon: false },

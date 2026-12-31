@@ -131,3 +131,25 @@ export function topResults<T extends Pick<PagefindResultData, "meta">>(
   const exact = (result: T) => result.meta.title?.trim().toLowerCase() === term;
   return [...results.filter(exact), ...results.filter((result) => !exact(result))].slice(0, max);
 }
+
+/**
+ * Os resultados que valem para o termo: sai o que o Pagefind achou só por uma
+ * letra solta. Sem palavra que comece pelo termo, ele recua até a primeira
+ * letra e devolve toda página que a tem sozinha ("xqzjk" trazia as páginas
+ * com um "x" avulso, "qwjk" as do nível "Q" do código QR). Um termo de três
+ * letras ou mais só fica com o resultado que tem alguma palavra marcada de
+ * mais de uma letra; o resultado sem marca nenhuma (achado pelo título) fica.
+ */
+export function relevantResults<T extends Pick<PagefindResultData, "excerpt">>(
+  results: readonly T[],
+  query: string,
+): T[] {
+  if (query.trim().length < 3) return [...results];
+  return results.filter((result) => {
+    const marks = excerptParts(result.excerpt).filter((part) => part.mark);
+    return (
+      marks.length === 0 ||
+      marks.some((part) => part.text.replace(/[^\p{L}\p{N}]/gu, "").length > 1)
+    );
+  });
+}
