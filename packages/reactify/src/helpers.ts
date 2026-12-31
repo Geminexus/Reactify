@@ -153,6 +153,8 @@ export { useShortcut } from "./lib/use-shortcut";
 export type { ShortcutOptions } from "./lib/use-shortcut";
 export { matchShortcut, parseShortcut, shortcutKeys, isApplePlatform } from "./lib/shortcut";
 export type { ParsedShortcut, ShortcutKey } from "./lib/shortcut";
+export { qrCodeMatrix, qrCodeSvg } from "./lib/qr-encode";
+export type { QrErrorLevel, QrMatrix, QrMatrixOptions, QrSvgOptions } from "./lib/qr-encode";
 export { useSwipeGesture } from "./lib/use-swipe-gesture";
 export type {
   SwipeDirection,

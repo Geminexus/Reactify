@@ -182,6 +182,14 @@ export interface KitMessages {
   colorEyeDropper: string;
   /** O nome do `Lightbox` sem `label`. */
   lightbox: string;
+  /** O nome da alça da `ImageCompare` sem `label`. */
+  imageCompare: string;
+  /** O rótulo do lado de antes da `ImageCompare`. */
+  imageCompareBefore: string;
+  /** O rótulo do lado de depois da `ImageCompare`. */
+  imageCompareAfter: string;
+  /** A posição da divisa da `ImageCompare` em palavras: quanto de cada lado está à vista (0 a 100). */
+  imageCompareValue: (before: number) => string;
   /** O nome do `Tour` quando o título do passo não é texto. */
   tour: string;
   /** O contador do `Tour`, à vista e no anúncio de cada passo: "2 de 5". */
@@ -524,6 +532,12 @@ export interface KitMessages {
   footerNavigation: string;
   /** Aviso ao leitor de tela no link que sai do site, depois do texto e de uma vírgula. */
   opensInNewTab: string;
+  /** O nome do `QrCode` para o leitor de tela, quando o app não dá um `label`. */
+  qrCode: string;
+  /** O aviso do `QrCode` sem valor. */
+  qrCodeEmpty: string;
+  /** O aviso do `QrCode` com valor que não cabe num código. */
+  qrCodeTooLong: string;
   openMenu: string;
   /** O nome da `Menubar` para o leitor de tela, quando o app não dá um `label`. */
   menubar: string;

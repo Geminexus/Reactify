@@ -51,6 +51,8 @@ describe("fronteira pública de helpers", () => {
       "parseDateInput",
       "parseMoney",
       "parseShortcut",
+      "qrCodeMatrix",
+      "qrCodeSvg",
       "queryItems",
       "resolveResponsive",
       "responsiveClasses",

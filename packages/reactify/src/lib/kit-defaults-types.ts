@@ -11,6 +11,7 @@ import type { ButtonProps } from "../components/actions/button/button";
 import type { ButtonGroupProps } from "../components/actions/button-group/button-group";
 import type { ButtonToggleProps } from "../components/actions/button-toggle/button-toggle";
 import type { SplitButtonProps } from "../components/actions/split-button/split-button";
+import type { FabProps } from "../components/actions/fab/fab";
 import type { SpinnerProps } from "../components/feedback/spinner/spinner";
 import type { LoadingOverlayProps } from "../components/feedback/loading-overlay/loading-overlay";
 import type { AvatarProps } from "../components/content/avatar/avatar";
@@ -22,6 +23,7 @@ import type { CodeBlockProps } from "../components/content/code-block/code-block
 import type { MarkdownProps } from "../components/content/markdown/markdown";
 import type { HighlightProps } from "../components/content/highlight/highlight";
 import type { ImageProps } from "../components/content/image/image";
+import type { ImageCompareProps } from "../components/content/image-compare/image-compare";
 import type { LightboxProps } from "../components/overlay/lightbox/lightbox";
 import type { TruncatedTextProps } from "../components/content/truncated-text/truncated-text";
 import type { DataTableProps } from "../components/data/data-table/data-table";
@@ -60,6 +62,7 @@ import type { FooterProps } from "../components/marketing/footer/footer";
 import type { GridProps } from "../components/shell/grid/grid";
 import type { SectionProps } from "../components/shell/section/section";
 import type { KbdProps } from "../components/content/kbd/kbd";
+import type { QrCodeProps } from "../components/content/qr-code/qr-code";
 import type { TextProps } from "../components/content/text/text";
 import type { HeadingProps } from "../components/content/heading/heading";
 import type { LinkProps } from "../components/content/link/link";
@@ -80,6 +83,7 @@ import type { CalendarProps } from "../components/data/calendar/calendar";
 import type { EmptyStateProps } from "../components/feedback/empty-state/empty-state";
 import type { ErrorPageProps } from "../components/feedback/error-page/error-page";
 import type { ProgressProps } from "../components/feedback/progress/progress";
+import type { MeterProps } from "../components/feedback/meter/meter";
 import type { QueryStateProps } from "../components/feedback/query-state/query-state";
 import type { SaveBarProps } from "../components/feedback/save-bar/save-bar";
 import type { SkeletonProps } from "../components/feedback/skeleton/skeleton";
@@ -275,6 +279,10 @@ export interface KitComponentDefaults {
     SplitButtonProps,
     "variant" | "color" | "size" | "rounded" | "className" | "classNames" | "slotProps"
   >;
+  Fab: PickDefaults<
+    FabProps,
+    "color" | "size" | "position" | "extended" | "backdrop" | "className" | "classNames"
+  >;
   Spinner: PickDefaults<SpinnerProps, "size" | "color" | "className" | "classNames">;
   LoadingOverlay: PickDefaults<
     LoadingOverlayProps,
@@ -454,6 +462,11 @@ export interface KitComponentDefaults {
     ImageProps,
     "aspect" | "fit" | "rounded" | "fallback" | "fallbackColor" | "className" | "classNames"
   >;
+  /** A comparação antes e depois: a proporção, o raio, o sentido e as classes. */
+  ImageCompare: PickDefaults<
+    ImageCompareProps,
+    "aspect" | "rounded" | "orientation" | "className" | "classNames" | "slotProps"
+  >;
   /** A galeria em tela cheia: o laço das setas e as classes. */
   Lightbox: PickDefaults<LightboxProps, "loop" | "className" | "classNames">;
   List: PickDefaults<
@@ -507,6 +520,7 @@ export interface KitComponentDefaults {
   >;
   Popover: PickDefaults<PopoverProps, "offset" | "className" | "classNames" | "slots">;
   Progress: PickDefaults<ProgressProps, "type" | "size" | "color" | "className" | "classNames">;
+  Meter: PickDefaults<MeterProps, "type" | "size" | "color" | "className" | "classNames">;
   QueryState: PickDefaults<
     QueryStateProps<never>,
     | "empty"
@@ -701,6 +715,7 @@ export interface KitComponentDefaults {
     "length" | "format" | "absoluteAfter" | "interval" | "tooltip" | "className"
   >;
   Kbd: PickDefaults<KbdProps, "size" | "separator" | "className" | "classNames">;
+  QrCode: PickDefaults<QrCodeProps, "size" | "level" | "margin" | "className" | "classNames">;
   Text: PickDefaults<TextProps, "size" | "color" | "wrap" | "className">;
   Heading: PickDefaults<HeadingProps, "color" | "wrap" | "className">;
   Link: PickDefaults<
