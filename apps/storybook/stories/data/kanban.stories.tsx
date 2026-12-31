@@ -1,4 +1,4 @@
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
 import {
   Kanban,
@@ -6,6 +6,7 @@ import {
   type KanbanItem,
 } from "@geminexus/reactify/components/data/kanban/kanban";
 import preview from "../../.storybook/preview";
+import { centerOf, dragTo, drop, ghostOf } from "./pointer-drag";
 
 const columns: KanbanColumn[] = [
   { id: "novo", title: "Novos", action: { label: "Novo pedido", onSelect: () => {} } },
@@ -122,6 +123,65 @@ export const MoverPeloTeclado = meta.story({
     const column = canvas.getByRole("region", { name: "Em separação" });
     await expect(column).toHaveAttribute("data-over-limit");
     await expect(within(column).getByText("Pedido 1042")).toBeInTheDocument();
+  },
+});
+
+const KANBAN_GHOST = "data-kanban-ghost";
+
+export const ArrastarParaOutraColuna = meta.story({
+  name: "Arrastar para outra coluna",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "O arrasto com o mouse, de verdade: o cartão sai de Novos e cai em Saiu para entrega.",
+      },
+    },
+  },
+  play: async ({ canvas, userEvent: user, args }) => {
+    const card = canvas.getByText("Pedido 1042").closest("li") as HTMLElement;
+    const target = canvas.getByRole("region", { name: "Saiu para entrega" });
+    await dragTo(user, card, centerOf(target), { ghost: KANBAN_GHOST });
+    await waitFor(() => expect(target).toHaveAttribute("data-drop-target"));
+    await drop(user);
+    await expect(args.onItemMove).toHaveBeenCalledTimes(1);
+    await expect(args.onItemMove).toHaveBeenCalledWith(
+      expect.objectContaining({ from: "novo", to: "entrega", index: 0 }),
+    );
+    await expect(within(target).getByText("Pedido 1042")).toBeInTheDocument();
+    await expect(ghostOf(target, KANBAN_GHOST)).toBeNull();
+  },
+});
+
+export const ArrastoRecusado = meta.story({
+  name: "Arrasto recusado e cancelado",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A coluna fechada não recebe o cartão, e o Esc no meio do arrasto devolve o cartão ao lugar.",
+      },
+    },
+  },
+  play: async ({ canvas, userEvent: user, args }) => {
+    const card = () => canvas.getByText("Pedido 1042").closest("li") as HTMLElement;
+    const closed = canvas.getByRole("region", { name: "Entregues" });
+    const open = canvas.getByRole("region", { name: "Saiu para entrega" });
+    // Sobre a coluna fechada: ela não vira alvo, e soltar não move.
+    await dragTo(user, card(), centerOf(closed), { ghost: KANBAN_GHOST });
+    await expect(closed).not.toHaveAttribute("data-drop-target");
+    await drop(user);
+    await expect(ghostOf(closed, KANBAN_GHOST)).toBeNull();
+    // Sobre uma coluna aberta, com Esc antes de soltar.
+    await dragTo(user, card(), centerOf(open), { ghost: KANBAN_GHOST });
+    await waitFor(() => expect(open).toHaveAttribute("data-drop-target"));
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(ghostOf(open, KANBAN_GHOST)).toBeNull());
+    await drop(user);
+    await expect(args.onItemMove).not.toHaveBeenCalled();
+    await expect(
+      within(canvas.getByRole("region", { name: "Novos" })).getByText("Pedido 1042"),
+    ).toBeInTheDocument();
   },
 });
 

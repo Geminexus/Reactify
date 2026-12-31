@@ -25,6 +25,7 @@ import {
   type ListProps,
 } from "@geminexus/reactify/components/data/list/list";
 import { Image } from "@geminexus/reactify/components/content/image/image";
+import { centerOf, dragTo, drop, ghostOf } from "./pointer-drag";
 import { StatusStamp } from "./status-stamp";
 // A mesma fonte dos exemplos do site (uma só, sem cópia).
 import { products } from "../../../docs/examples/list/produtos-com-foto";
@@ -658,5 +659,104 @@ export const Reordenar = meta.story({
     await userEvent.keyboard(" ");
     await expect(args.onReorder).toHaveBeenCalledWith(expect.objectContaining({ from: 0, to: 1 }));
     await expect(first()).not.toBe(handle);
+  },
+});
+
+// As alças, na ordem em que estão na tela.
+const reorderHandles = (canvas: {
+  getAllByRole: (role: string, options: object) => HTMLElement[];
+}) => canvas.getAllByRole("button", { name: /^Reordenar/ });
+
+// Um ponto logo acima da borda de baixo da linha: passa do meio dela, então o
+// item arrastado cai depois.
+function belowMiddleOf(row: Element) {
+  const box = row.getBoundingClientRect();
+  return { clientX: box.left + box.width / 2, clientY: box.bottom - 4 };
+}
+
+const LIST_GHOST = "data-list-ghost";
+
+export const ArrastarPelaAlca = meta.story({
+  name: "Arrastar pela alça",
+  args: { reorderable: true, divider: "line", onReorder: fn() },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "O arrasto com o mouse, de verdade: a alça da primeira linha vai para depois da terceira.",
+      },
+    },
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    const handles = reorderHandles(canvas);
+    const first = handles[0] as HTMLElement;
+    const third = (handles[2] as HTMLElement).closest("li") as HTMLElement;
+    await dragTo(userEvent, first, belowMiddleOf(third), { ghost: LIST_GHOST });
+    // O fio de soltar aparece depois da terceira linha (antes da quarta).
+    await waitFor(() =>
+      expect(canvas.getAllByRole("listitem").some((row) => row.dataset.drop)).toBe(true),
+    );
+    await drop(userEvent);
+    await expect(args.onReorder).toHaveBeenCalledTimes(1);
+    await expect(args.onReorder).toHaveBeenCalledWith(expect.objectContaining({ from: 0, to: 2 }));
+    await expect(reorderHandles(canvas)[2]).toBe(first);
+    await expect(ghostOf(first, LIST_GHOST)).toBeNull();
+  },
+});
+
+export const ArrastoQueNaoMove = meta.story({
+  name: "Arrasto que não move",
+  args: { reorderable: true, divider: "line", onReorder: fn() },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Fora da alça a linha não arrasta, e o Esc no meio do arrasto devolve a linha ao lugar.",
+      },
+    },
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    const handles = reorderHandles(canvas);
+    const first = handles[0] as HTMLElement;
+    const row = first.closest("li") as HTMLElement;
+    const third = (handles[2] as HTMLElement).closest("li") as HTMLElement;
+    // Pelo texto da linha: nada vira arrasto.
+    const text = canvas.getByText("Padaria Central");
+    await dragTo(userEvent, text, belowMiddleOf(third));
+    await expect(ghostOf(row, LIST_GHOST)).toBeNull();
+    await drop(userEvent);
+    // Pela alça, com Esc no meio.
+    await dragTo(userEvent, first, belowMiddleOf(third), { ghost: LIST_GHOST });
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(ghostOf(row, LIST_GHOST)).toBeNull());
+    await drop(userEvent);
+    await expect(args.onReorder).not.toHaveBeenCalled();
+    await expect(reorderHandles(canvas)[0]).toBe(first);
+  },
+});
+
+export const ArrastarPeloToque = meta.story({
+  name: "Arrastar pelo toque",
+  args: { reorderable: true, divider: "line", onReorder: fn() },
+  parameters: {
+    docs: {
+      description: {
+        story: "O mesmo arrasto com o dedo: pela alça move, pelo resto da linha não.",
+      },
+    },
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    const handles = reorderHandles(canvas);
+    const first = handles[0] as HTMLElement;
+    const second = (handles[1] as HTMLElement).closest("li") as HTMLElement;
+    await dragTo(userEvent, canvas.getByText("Padaria Central"), belowMiddleOf(second), {
+      pointer: "touch",
+    });
+    await expect(ghostOf(first, LIST_GHOST)).toBeNull();
+    await drop(userEvent, "touch");
+    await dragTo(userEvent, first, belowMiddleOf(second), { pointer: "touch", ghost: LIST_GHOST });
+    await drop(userEvent, "touch");
+    await expect(args.onReorder).toHaveBeenCalledTimes(1);
+    await expect(args.onReorder).toHaveBeenCalledWith(expect.objectContaining({ from: 0, to: 1 }));
   },
 });
