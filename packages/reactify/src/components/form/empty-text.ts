@@ -17,6 +17,7 @@ import { buildRepeatItem, cloneValue, withItemKeys } from "./repeat-values";
 export const textFieldTypes: ReadonlySet<FieldType> = new Set<FieldType>([
   "text",
   "textarea",
+  "mentions",
   "secret",
   "otp",
 ]);
@@ -45,7 +46,7 @@ function clearAt(value: unknown, path: readonly string[]): unknown {
 
 /**
  * Os valores com `""` trocado por `undefined` nas folhas de texto (`text`,
- * `textarea`, `secret` e `otp`), inclusive nos itens das seções repetíveis
+ * `textarea`, `mentions`, `secret` e `otp`), inclusive nos itens das seções repetíveis
  * (`contatos.0.email`). Número, escolha e texto preenchido (até `"0"`) ficam
  * como estão; o objeto de quem chamou não muda.
  */

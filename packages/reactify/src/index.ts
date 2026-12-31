@@ -151,6 +151,7 @@ export * from "./components/form/form-dialog";
 export { openFormDialog, type OpenFormDialogOptions } from "./components/form/open-form-dialog";
 export * from "./components/form/form-submit-error";
 export * from "./components/form/form-sections";
+export * from "./components/form/transfer-list/transfer-list";
 export * from "./components/form/field-types";
 // Os `*FieldRenderer` são internos (o `FormBuilder` e o `TableFilters` os usam): ficam nos subcaminhos.
 export {
@@ -204,6 +205,11 @@ export {
   type TagsFieldProps,
 } from "./components/form/fields/tags-field";
 export {
+  MentionsField,
+  type MentionsFieldConfig,
+  type MentionsFieldProps,
+} from "./components/form/fields/mentions-field";
+export {
   ColorField,
   type ColorFieldConfig,
   type ColorFieldProps,
@@ -213,6 +219,16 @@ export {
   type SelectFieldConfig,
   type SelectFieldProps,
 } from "./components/form/fields/select-field";
+export {
+  CascadeField,
+  type CascadeFieldConfig,
+  type CascadeFieldProps,
+} from "./components/form/fields/cascade-field";
+export {
+  TreeSelectField,
+  type TreeSelectFieldConfig,
+  type TreeSelectFieldProps,
+} from "./components/form/fields/tree-select-field";
 export {
   AutocompleteField,
   type AutocompleteFieldConfig,

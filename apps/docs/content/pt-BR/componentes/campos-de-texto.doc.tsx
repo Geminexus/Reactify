@@ -1,5 +1,6 @@
 import {
   CurrencyField,
+  MentionsField,
   NumberField,
   OtpField,
   SecretField,
@@ -14,6 +15,8 @@ import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
 import barraDeBusca from "../../../examples/campos-de-texto/barra-de-busca.example.tsx?raw";
 import categoriasDoProduto from "../../../examples/campos-de-texto/categorias-do-produto.example.tsx?raw";
 import codigoDeEntrega from "../../../examples/campos-de-texto/codigo-de-entrega.example.tsx?raw";
+import comentario from "../../../examples/campos-de-texto/comentario.example.tsx?raw";
+import comentarioFormulario from "../../../examples/campos-de-texto/comentario-formulario.example.tsx?raw";
 import codigoDeEntregaFormulario from "../../../examples/campos-de-texto/codigo-de-entrega-formulario.example.tsx?raw";
 import convidarPorEmail from "../../../examples/campos-de-texto/convidar-por-email.example.tsx?raw";
 import desabilitado from "../../../examples/campos-de-texto/desabilitado.example.tsx?raw";
@@ -25,6 +28,8 @@ import etiquetasFormulario from "../../../examples/campos-de-texto/etiquetas-for
 import limiteDeCredito from "../../../examples/campos-de-texto/limite-de-credito.example.tsx?raw";
 import limiteDeCreditoFormulario from "../../../examples/campos-de-texto/limite-de-credito-formulario.example.tsx?raw";
 import mascaras from "../../../examples/campos-de-texto/mascaras.example.tsx?raw";
+import mencoesDoServidor from "../../../examples/campos-de-texto/mencoes-do-servidor.example.tsx?raw";
+import mencoesPessoaEPedido from "../../../examples/campos-de-texto/mencoes-pessoa-e-pedido.example.tsx?raw";
 import observacoes from "../../../examples/campos-de-texto/observacoes.example.tsx?raw";
 import observacoesFormulario from "../../../examples/campos-de-texto/observacoes-formulario.example.tsx?raw";
 import quantidade from "../../../examples/campos-de-texto/quantidade.example.tsx?raw";
@@ -96,6 +101,7 @@ export default defineComponentDoc({
     "SecretField",
     "OtpField",
     "TagsField",
+    "MentionsField",
     "NumberField",
     "CurrencyField",
   ],
@@ -156,6 +162,24 @@ export default defineComponentDoc({
           className="w-72"
           label="Etiquetas do pedido"
           defaultValue={["Frágil", "Urgente"]}
+        />
+      ),
+      thumbnailScale: 0.75,
+    },
+    {
+      name: "MentionsField",
+      text: "Texto longo com menções: digitar `@` no começo de uma palavra abre a lista de sugestões junto ao texto, que filtra sem caixa nem acento; Enter ou Tab escolhe, e a menção fica realçada. O valor é um texto só, com cada menção escrita como `@[Ana Lima](ana)`; `parseMentions` (de `helpers`) devolve o texto à vista e quem foi mencionado.",
+      example: exampleRef("campos-de-texto-comentario", {
+        "convencional.tsx": comentario,
+        "schema.tsx": comentarioFormulario,
+      }),
+      thumbnail: (
+        <MentionsField
+          className="w-72"
+          label="Comentário no pedido"
+          rows={2}
+          options={["Ana Lima", "Bruno Costa"]}
+          defaultValue="Oi, @[Ana Lima](Ana Lima), pode conferir?"
         />
       ),
       thumbnailScale: 0.75,
@@ -225,6 +249,20 @@ export default defineComponentDoc({
         }),
       },
       {
+        title: "Menções: mais de um gatilho e o texto depois",
+        text: '`options` são as sugestões do `@`; `triggers` dá as de cada gatilho pelo caractere (`{ "#": pedidos }`). O valor guarda o gatilho, o rótulo e o `value` de cada menção, então `parseMentions(valor, { triggers })` devolve o texto à vista e a posição de cada uma: dá para saber quem avisar e para desenhar um link em cada menção. Apagar qualquer parte de uma menção apaga a menção inteira; digitar no meio dela a desfaz, e o texto fica.',
+        example: exampleRef("campos-de-texto-mencoes-pessoa-e-pedido", {
+          "pessoa-e-pedido.tsx": mencoesPessoaEPedido,
+        }),
+      },
+      {
+        title: "Menções: sugestões do servidor",
+        text: "No lugar da lista, `options` (ou um gatilho de `triggers`) aceita a função que busca: ela recebe o texto digitado depois do gatilho, vazio logo depois dele, e devolve as opções. A busca espera a pausa da digitação, vale a resposta mais recente, e a lista diz “Buscando…” e o erro. Sem sugestão, o espaço seguinte fecha a lista: já não é um nome.",
+        example: exampleRef("campos-de-texto-mencoes-do-servidor", {
+          "do-servidor.tsx": mencoesDoServidor,
+        }),
+      },
+      {
         title: "Somente leitura",
         text: "Com `readonly`, o valor fica visível, focável e selecionável, sem edição: a moldura fica tracejada e o botão de limpar some.",
         example: exampleRef("campos-de-texto-somente-leitura", {
@@ -251,7 +289,15 @@ export default defineComponentDoc({
       {
         keys: ["Backspace"],
         action:
-          "No código, apaga a casa; numa casa vazia, apaga a anterior. Nas etiquetas, com o campo vazio, tira a última.",
+          "No código, apaga a casa; numa casa vazia, apaga a anterior. Nas etiquetas, com o campo vazio, tira a última. Nas menções, apaga a menção inteira.",
+      },
+      {
+        keys: ["Enter", "Tab"],
+        action: "Nas menções, com a lista aberta, escolhem a sugestão em destaque.",
+      },
+      {
+        keys: ["Esc"],
+        action: "Nas menções, fecha a lista e deixa o texto como está.",
       },
     ],
     notes: [
@@ -259,9 +305,10 @@ export default defineComponentDoc({
       "O `prefix` e o `suffix` entram na descrição acessível: “R$” e “kg” são lidos junto do valor.",
       "O botão de mostrar a senha diz o estado (`aria-pressed`); o de limpar devolve o foco ao campo.",
       "Nas etiquetas, ← e → andam do campo para as etiquetas, e Backspace ou Delete tiram a que está em foco; cada entrada e saída é anunciada ao leitor de tela, e o motivo da recusada também.",
+      "Nas menções, o foco fica no texto: a lista é um `listbox` que o campo comanda (`aria-controls` e `aria-activedescendant`), com ↑ e ↓ para andar, Enter ou Tab para escolher e Esc para fechar sem mexer no texto. O total de sugestões, o vazio e o erro da busca são anunciados; a palavra em composição (IME) não abre a lista.",
     ],
   },
   related: ["FormBuilder", "SelectField", "DateField", "FileField"],
   whenToUse:
-    "- Uma linha de texto: **TextField**; várias linhas: **TextareaField**.\n- Senha ou chave: **SecretField**; código enviado por SMS ou e-mail: **OtpField**.\n- Lista de textos livres (etiquetas, e-mails de convite): **TagsField**.\n- Quantidade ou medida: **NumberField**; dinheiro: **CurrencyField**.\n- Data: o **DateField**; uma opção de uma lista: o **SelectField**.",
+    "- Uma linha de texto: **TextField**; várias linhas: **TextareaField**.\n- Senha ou chave: **SecretField**; código enviado por SMS ou e-mail: **OtpField**.\n- Lista de textos livres (etiquetas, e-mails de convite): **TagsField**.\n- Comentário ou nota em que se chama alguém com `@`: **MentionsField**.\n- Quantidade ou medida: **NumberField**; dinheiro: **CurrencyField**.\n- Data: o **DateField**; uma opção de uma lista: o **SelectField**.",
 });

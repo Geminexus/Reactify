@@ -157,6 +157,12 @@ const configKeys: Record<ConfigKey, true> = {
   minQueryLength: true,
   maxChips: true,
   maxLabels: true,
+  changeOnSelect: true,
+  separator: true,
+  loadChildren: true,
+  leafOnly: true,
+  searchable: true,
+  defaultExpanded: true,
   allowCreate: true,
   popupHeader: true,
   popupFooter: true,
@@ -199,6 +205,7 @@ const configKeys: Record<ConfigKey, true> = {
   maxSize: true,
   maxFiles: true,
   upload: true,
+  triggers: true,
 };
 
 /** Separa a config do campo das props nativas da raiz. */
@@ -220,8 +227,11 @@ const componentNames: Record<FieldType, string> = {
   currency: "CurrencyField",
   otp: "OtpField",
   tags: "TagsField",
+  mentions: "MentionsField",
   color: "ColorField",
   select: "SelectField",
+  cascade: "CascadeField",
+  "tree-select": "TreeSelectField",
   autocomplete: "AutocompleteField",
   search: "SearchField",
   checkbox: "CheckboxField",

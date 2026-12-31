@@ -70,7 +70,7 @@ const measureWidth = (element: Element) => element.clientWidth;
  * estão à vista e guardada; com a contagem à vista, só a largura da caixa
  * muda, e os rótulos voltam quando ela passa a comportá-los.
  */
-function SelectSummary({ text, fallback }: { text: ReactNode; fallback?: string }) {
+export function SelectSummary({ text, fallback }: { text: ReactNode; fallback?: string }) {
   const [box, setBox] = useState<HTMLSpanElement | null>(null);
   const [full, setFull] = useState<HTMLSpanElement | null>(null);
   const boxWidth = useElementMeasure(box, measureWidth, 0);
@@ -105,7 +105,7 @@ export type SelectFieldConfig = Extract<FieldConfig, { type: "select" }>;
 const DEFAULT_MAX_LABELS = 2;
 
 /** O `maxLabels` em vigor: o pedido, se for inteiro de 1 para cima; senão o padrão, com aviso. */
-function visibleLabels(maxLabels: number | undefined, where: string): number {
+export function visibleLabels(maxLabels: number | undefined, where: string): number {
   if (maxLabels === undefined) return DEFAULT_MAX_LABELS;
   if (Number.isInteger(maxLabels) && maxLabels >= 1) return maxLabels;
   warnOnce(

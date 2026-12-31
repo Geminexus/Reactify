@@ -1,18 +1,22 @@
 import {
   AutocompleteField,
+  CascadeField,
   CheckboxField,
   ColorField,
   RadioField,
   SelectField,
   SliderField,
   SwitchField,
+  TreeSelectField,
   type FieldVariant,
   type KitDensity,
 } from "@geminexus/reactify";
 
 import { defineComponentDoc, exampleRef } from "../../../app/doc/define";
 import { customers } from "../../../examples/campos-de-escolha/clientes";
+import { catalog } from "../../../examples/campos-de-escolha/categorias";
 import { deliveryOptions, orderStatuses } from "../../../examples/campos-de-escolha/pedidos";
+import { departments as departmentTree } from "../../../examples/campos-de-escolha/departamentos";
 import aparencia from "../../../examples/campos-de-escolha/aparencia.example.tsx?raw";
 import avisoAoCliente from "../../../examples/campos-de-escolha/aviso-ao-cliente.example.tsx?raw";
 import corComTransparencia from "../../../examples/campos-de-escolha/cor-com-transparencia.example.tsx?raw";
@@ -22,9 +26,18 @@ import tomDoSelo from "../../../examples/campos-de-escolha/tom-do-selo.example.t
 import avisoAoClienteFormulario from "../../../examples/campos-de-escolha/aviso-ao-cliente-formulario.example.tsx?raw";
 import permissoes from "../../../examples/campos-de-escolha/permissoes.example.tsx?raw";
 import canaisDeVenda from "../../../examples/campos-de-escolha/canais-de-venda.example.tsx?raw";
+import categoria from "../../../examples/campos-de-escolha/categoria.example.tsx?raw";
+import categoriaFormulario from "../../../examples/campos-de-escolha/categoria-formulario.example.tsx?raw";
+import categorias from "../../../examples/campos-de-escolha/categorias.ts?raw";
+import regiaoDeEntrega from "../../../examples/campos-de-escolha/regiao-de-entrega.example.tsx?raw";
 import cliente from "../../../examples/campos-de-escolha/cliente.example.tsx?raw";
 import clienteFormulario from "../../../examples/campos-de-escolha/cliente-formulario.example.tsx?raw";
 import clientes from "../../../examples/campos-de-escolha/clientes.ts?raw";
+import acessosPorModulo from "../../../examples/campos-de-escolha/acessos-por-modulo.example.tsx?raw";
+import departamento from "../../../examples/campos-de-escolha/departamento.example.tsx?raw";
+import departamentoComBusca from "../../../examples/campos-de-escolha/departamento-com-busca.example.tsx?raw";
+import departamentoFormulario from "../../../examples/campos-de-escolha/departamento-formulario.example.tsx?raw";
+import departamentos from "../../../examples/campos-de-escolha/departamentos.ts?raw";
 import desabilitado from "../../../examples/campos-de-escolha/desabilitado.example.tsx?raw";
 import descontoMaximo from "../../../examples/campos-de-escolha/desconto-maximo.example.tsx?raw";
 import descontoMaximoFormulario from "../../../examples/campos-de-escolha/desconto-maximo-formulario.example.tsx?raw";
@@ -110,6 +123,8 @@ export default defineComponentDoc({
   api: [
     "SelectField",
     "AutocompleteField",
+    "TreeSelectField",
+    "CascadeField",
     "RadioField",
     "CheckboxField",
     "SwitchField",
@@ -131,6 +146,42 @@ export default defineComponentDoc({
           label="Cliente"
           options={customers}
           defaultValue="c-104"
+        />
+      ),
+      thumbnailScale: 0.75,
+    },
+    {
+      name: "TreeSelectField",
+      text: "Escolha numa hierarquia: o gatilho abre a `TreeView` num painel, com os ancestrais do escolhido já abertos. O valor é o `id` do nó; sem escolha, `undefined`.",
+      example: exampleRef("campos-de-escolha-departamento", {
+        "convencional.tsx": departamento,
+        "schema.tsx": departamentoFormulario,
+        "departamentos.ts": departamentos,
+      }),
+      thumbnail: (
+        <TreeSelectField
+          className="w-72"
+          label="Departamento"
+          items={departmentTree}
+          defaultValue="separacao"
+        />
+      ),
+      thumbnailScale: 0.75,
+    },
+    {
+      name: "CascadeField",
+      text: "Um caminho numa hierarquia, com uma coluna por nível: seção, categoria e tipo de produto. O gatilho mostra o caminho inteiro e o valor é a lista dos `value`, da raiz à opção escolhida.",
+      example: exampleRef("campos-de-escolha-categoria", {
+        "convencional.tsx": categoria,
+        "schema.tsx": categoriaFormulario,
+        "categorias.ts": categorias,
+      }),
+      thumbnail: (
+        <CascadeField
+          className="w-72"
+          label="Categoria do produto"
+          options={catalog}
+          defaultValue={["mercearia", "massas"]}
         />
       ),
       thumbnailScale: 0.75,
@@ -262,6 +313,30 @@ export default defineComponentDoc({
         }),
       },
       {
+        title: "Árvore: várias escolhas",
+        text: "No `TreeSelectField`, `multiple` põe uma caixa em cada nó: marcar o pai marca os filhos, e o pai com só parte marcada fica em traço. O gatilho mostra o pai no lugar dos filhos quando todos estão marcados. O valor é a lista dos ids, na ordem da árvore: as folhas marcadas e os pais com todas as folhas marcadas; com `leafOnly`, só as folhas (os módulos não são permissão). `defaultExpanded` diz o que abre junto com o painel.",
+        example: exampleRef("campos-de-escolha-acessos-por-modulo", {
+          "acessos-por-modulo.tsx": acessosPorModulo,
+          "departamentos.ts": departamentos,
+        }),
+      },
+      {
+        title: "Árvore: busca e só folhas",
+        text: "`searchable` põe a busca no topo do painel: filtra sem caixa nem acento, abre os ancestrais do que casou e destaca o termo. Sem `multiple`, `leafOnly` faz a linha do pai só abrir e fechar: só os nós de ponta são escolha. Digite “fatura”.",
+        example: exampleRef("campos-de-escolha-departamento-com-busca", {
+          "departamento-com-busca.tsx": departamentoComBusca,
+          "departamentos.ts": departamentos,
+        }),
+      },
+      {
+        title: "Cascata: nível intermediário e carga sob demanda",
+        text: "No `CascadeField`, só a folha grava e fecha. Com `changeOnSelect`, escolher a opção que tem filhos já grava o caminho até ela, e o painel segue aberto para descer mais. `loadChildren` busca o nível seguinte quando a pessoa entra na opção com `hasChildren`: a opção mostra o indicador e, se a busca falhar, o erro; entrar de novo tenta outra vez. `separator` troca o que separa os rótulos no gatilho. No celular, o painel mostra uma coluna por vez, com “Voltar”.",
+        example: exampleRef("campos-de-escolha-regiao-de-entrega", {
+          "regiao-de-entrega.tsx": regiaoDeEntrega,
+          "categorias.ts": categorias,
+        }),
+      },
+      {
         title: "Marcar todas",
         text: "No `CheckboxField` em grupo, `selectAll` põe a caixa mestre antes das opções: marca ou desmarca as que se escolhem, fica mista com parte marcada e mostra a contagem. `true` usa o texto do kit; um texto ou nó é o rótulo. O `onChange` recebe a lista com o tipo das `options`.",
         example: exampleRef("campos-de-escolha-permissoes", { "permissoes.tsx": permissoes }),
@@ -356,15 +431,30 @@ export default defineComponentDoc({
           "No painel de cor, movem a saturação e o brilho na área, e o matiz ou a opacidade nos trilhos; com Shift, dez vezes mais. Na paleta, andam entre as cores.",
       },
       { keys: ["Alt", "↓"], action: "No campo de cor, abre o painel." },
+      {
+        keys: ["↓"],
+        action: "No campo de árvore, abre o painel, com o foco no nó escolhido.",
+      },
+      {
+        keys: ["→", "←"],
+        action: "Na árvore do painel, abrem e fecham o nó (ou descem ao filho e sobem ao pai).",
+      },
+      {
+        keys: ["→", "←"],
+        action:
+          "No painel da cascata, a seta da direita entra no nível da opção e a da esquerda volta (trocadas em RTL); digitar salta para a opção que começa com o texto.",
+      },
     ],
     notes: [
       "Cada campo liga o rótulo, a ajuda e o erro ao controle; o erro entra na descrição acessível.",
       "O grupo de opção é uma parada de Tab só; as setas andam dentro dele.",
       "Com `required`, o controle leva `aria-required` e o rótulo, a marca; quem valida é o schema.",
       "No campo de cor, a área e os trilhos são `slider` com o valor lido em texto (“Saturação 75%, brilho 85%”); os marcadores têm fio e anel que aparecem sobre qualquer cor, e a cor escolhida na paleta leva o ✓.",
+      "O campo de árvore é um `combobox` que abre um diálogo com o nome do campo; dentro dele, a árvore é um `tree` de verdade: uma parada de Tab, `aria-selected` no nó escolhido ou, com `multiple`, `aria-checked` (com `mixed` no pai parcial).",
+      "O campo de cascata também é um `combobox` que abre um diálogo com o nome do campo; as colunas são uma árvore só (`tree`): cada coluna é o `group` da opção de onde saiu, o caminho escolhido leva `aria-selected` e a opção com nível aberto, `aria-expanded`.",
     ],
   },
   related: ["FormBuilder", "TextField", "DateField", "FileField"],
   whenToUse:
-    "- Até 5 opções que cabem à vista: **RadioField**.\n- Mais que isso: **SelectField**; acima de 15, ou com busca no servidor, **AutocompleteField**.\n- Preferência que vale na hora: **SwitchField**; aceite que vale no envio: **CheckboxField**.\n- Um número numa faixa conhecida: **SliderField**; um número exato, o **NumberField**.\n- Uma cor, livre ou de uma paleta: **ColorField**.",
+    "- Até 5 opções que cabem à vista: **RadioField**.\n- Mais que isso: **SelectField**; acima de 15, ou com busca no servidor, **AutocompleteField**.\n- Opções em níveis (departamento, categoria, permissão por módulo): **TreeSelectField**; quando o valor é o caminho inteiro, um nível por vez (seção, categoria e tipo; estado, cidade e bairro): **CascadeField**.\n- Preferência que vale na hora: **SwitchField**; aceite que vale no envio: **CheckboxField**.\n- Um número numa faixa conhecida: **SliderField**; um número exato, o **NumberField**.\n- Uma cor, livre ou de uma paleta: **ColorField**.",
 });

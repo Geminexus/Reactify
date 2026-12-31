@@ -187,6 +187,36 @@ export const defaultMessages: KitMessages = {
   listReorderDropped: (item, position, total) =>
     `${item} solto na posição ${ptBR(position)} de ${ptBR(total)}.`,
   listReorderCanceled: (item) => `Movimento cancelado. ${item} voltou ao lugar.`,
+  transferAvailable: "Disponíveis",
+  transferChosen: "Escolhidos",
+  transferSelectAll: (title) => `Marcar todos de ${title}`,
+  transferCount: (checked, total) =>
+    checked > 0
+      ? `${ptBR(checked)} de ${ptBR(total)}`
+      : formatPlural(total, { 0: "# itens", one: "# item", other: "# itens" }, "pt-BR"),
+  transferMoveTo: (title) => `Mover os marcados para ${title}`,
+  transferMoved: (count, title) =>
+    formatPlural(
+      count,
+      { one: `# item movido para ${title}`, other: `# itens movidos para ${title}` },
+      "pt-BR",
+    ),
+  transferNothingChecked: (title) => `Marque itens em ${title} para mover`,
+  transferMaxReached: (max) =>
+    formatPlural(
+      max,
+      { one: "O limite é de # escolhido", other: "O limite é de # escolhidos" },
+      "pt-BR",
+    ),
+  transferSearch: (title) => `Buscar em ${title}`,
+  transferHiddenChecked: (count) =>
+    formatPlural(
+      count,
+      { one: "# marcado fora da busca", other: "# marcados fora da busca" },
+      "pt-BR",
+    ),
+  transferEmptyAvailable: "Nada disponível.",
+  transferEmptyChosen: "Nada escolhido.",
   kanbanInstructions: "Aperte espaço para pegar o cartão e mover com as setas.",
   kanbanGrabbed: (card, column, position, total) =>
     `${card} pego. Coluna ${column}, posição ${ptBR(position)} de ${ptBR(total)}. Use as setas para mover, espaço para soltar e Esc para cancelar.`,
@@ -202,6 +232,7 @@ export const defaultMessages: KitMessages = {
       : `Cartões: ${ptBR(count)}, limite de ${ptBR(limit)}`,
   zoomImage: (alt) => (alt ? `Ampliar: ${alt}` : "Ampliar a imagem"),
   tagsPlaceholder: "Digite e pressione Enter",
+  mentionsSuggestions: "Sugestões de menção",
   tagAdded: (tag) => `${tag} adicionada`,
   tagRemoved: (tag) => `${tag} removida`,
   tagDuplicate: (tag) => `“${tag}” já está na lista.`,

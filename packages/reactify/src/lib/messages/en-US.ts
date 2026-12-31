@@ -178,6 +178,36 @@ export const enUSMessages: KitMessages = {
   listReorderDropped: (item, position, total) =>
     `${item} dropped at position ${enUS(position)} of ${enUS(total)}.`,
   listReorderCanceled: (item) => `Move canceled. ${item} is back in place.`,
+  transferAvailable: "Available",
+  transferChosen: "Chosen",
+  transferSelectAll: (title) => `Select all in ${title}`,
+  transferCount: (checked, total) =>
+    checked > 0
+      ? `${enUS(checked)} of ${enUS(total)}`
+      : formatPlural(total, { one: "# item", other: "# items" }, "en-US"),
+  transferMoveTo: (title) => `Move selected to ${title}`,
+  transferMoved: (count, title) =>
+    formatPlural(
+      count,
+      { one: `# item moved to ${title}`, other: `# items moved to ${title}` },
+      "en-US",
+    ),
+  transferNothingChecked: (title) => `Select items in ${title} to move`,
+  transferMaxReached: (max) =>
+    formatPlural(
+      max,
+      { one: "The limit is # chosen item", other: "The limit is # chosen items" },
+      "en-US",
+    ),
+  transferSearch: (title) => `Search in ${title}`,
+  transferHiddenChecked: (count) =>
+    formatPlural(
+      count,
+      { one: "# selected outside the search", other: "# selected outside the search" },
+      "en-US",
+    ),
+  transferEmptyAvailable: "Nothing available.",
+  transferEmptyChosen: "Nothing chosen.",
   kanbanInstructions: "Press space to pick up the card and move it with the arrow keys.",
   kanbanGrabbed: (card, column, position, total) =>
     `${card} picked up. Column ${column}, position ${enUS(position)} of ${enUS(total)}. Use the arrow keys to move, space to drop and Esc to cancel.`,
@@ -193,6 +223,7 @@ export const enUSMessages: KitMessages = {
       : `Cards: ${enUS(count)}, limit of ${enUS(limit)}`,
   zoomImage: (alt) => (alt ? `Enlarge: ${alt}` : "Enlarge image"),
   tagsPlaceholder: "Type and press Enter",
+  mentionsSuggestions: "Mention suggestions",
   tagAdded: (tag) => `${tag} added`,
   tagRemoved: (tag) => `${tag} removed`,
   tagDuplicate: (tag) => `“${tag}” is already in the list.`,

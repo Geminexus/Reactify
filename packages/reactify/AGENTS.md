@@ -478,6 +478,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `CallToAction` | A faixa de chamada no fim da página: o convite, uma frase e as ações, num painel destacado ou de ponta a ponta, centrada ou dividida com uma imagem. | `@geminexus/reactify` |
 | `Card` | Superfície de quadro com mídia, título, conteúdo e ações, empilhados ou lado a lado (`layout`), com cada região trocável por `slots`. Vira link ou botão inteiro (`href`, `onClick`), seção da página com `headingLevel` e contêiner de breakpoint com `breakpointsOf`. | `@geminexus/reactify` |
 | `Carousel` | Carrossel de slides com gesto, setas, pontos ou contador, laço, vários por vez e troca automática com pausa. | `@geminexus/reactify` |
+| `CascadeField` | Um caminho numa hierarquia, com uma coluna por nível: seção, categoria e tipo de produto. | `@geminexus/reactify` |
 | `Chat` | A conversa: a lista de mensagens que acompanha a mais nova e o campo de escrever preso embaixo. Para o atendimento entre duas pessoas e para o assistente, com a resposta chegando aos poucos. | `@geminexus/reactify` |
 | `CheckboxField` | Um sim ou não que vale no envio, com a explicação ao lado. | `@geminexus/reactify` |
 | `Chip` | Rótulo curto num tom: atributo, etiqueta removível, filtro ligado ou o carimbo de estado de um pedido. O rótulo longo quebra, nunca corta. | `@geminexus/reactify` |
@@ -533,6 +534,7 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `LoadingOverlay` | O véu de carregamento sobre um trecho da tela: cobre o conteúdo com o indicador enquanto a operação corre, sem tirar nada do lugar. | `@geminexus/reactify` |
 | `Markdown` | O renderizador de Markdown do kit, com tabelas, listas de tarefa e código. Aguenta texto em stream sem piscar e não executa HTML cru. | `@geminexus/reactify` |
 | `Marquee` | Faixa que anda sozinha, em laço: logos de clientes, selos, depoimentos curtos. Para no hover e no foco, e não anda no movimento reduzido. | `@geminexus/reactify` |
+| `MentionsField` | Texto longo com menções: digitar `@` no começo de uma palavra abre a lista de sugestões junto ao texto, que filtra sem caixa nem acento; Enter ou Tab escolhe, e a menção fica realçada. | `@geminexus/reactify` |
 | `Menubar` | A barra de menus de um app (Arquivo, Editar, Exibir), descrita por dados: ações com atalho à vista, submenus e itens de ligar e desligar. | `@geminexus/reactify` |
 | `Meter` | O medidor de uma escala conhecida: quanto do disco, do plano ou da meta está ocupado agora, em barra ou em arco, com faixas de cor. | `@geminexus/reactify` |
 | `Metric` | Um número com nome, em algarismos tabulares, com a variação contra o período anterior dita em texto e não só na cor. | `@geminexus/reactify` |
@@ -591,6 +593,8 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `Toaster` | O host dos avisos passageiros: o `KitProvider` já o monta, e o app chama `toast()` de qualquer lugar. | `@geminexus/reactify` |
 | `Tooltip` | Dica curta ao passar o mouse ou focar com o teclado: nomeia um botão só de ícone ou mostra o atalho de uma ação. | `@geminexus/reactify` |
 | `Tour` | O passeio guiado de boas-vindas: cada passo destaca uma parte da tela e explica o que ela faz, com Voltar, Próximo e Pular. | `@geminexus/reactify` |
+| `TransferList` | A lista de transferência: o que dá para escolher de um lado, o que foi escolhido do outro, e a pessoa move itens entre as duas. | `@geminexus/reactify` |
+| `TreeSelectField` | Escolha numa hierarquia: o gatilho abre a `TreeView` num painel, com os ancestrais do escolhido já abertos. | `@geminexus/reactify` |
 | `TreeView` | Árvore de itens aninhados: categorias, pastas, plano de contas, permissões. Abre e fecha, seleciona, busca os filhos sob demanda e filtra pela busca. | `@geminexus/reactify` |
 | `TruncatedText` | Texto que corta com reticências quando não cabe, em uma linha ou em várias. Cortado, abre o texto inteiro num tooltip no mouse e no foco. | `@geminexus/reactify` |
 | `TruncatedTextGroup` | Envolve vários textos cortados na mesma área (as células de uma tabela): os tooltips dividem o atraso, e passar de um nome ao outro abre na hora. | `@geminexus/reactify` |
@@ -1740,6 +1744,14 @@ import { Tour } from "@geminexus/reactify";
 <Tour steps={steps} defaultOpen={true} />
 ```
 
+#### TransferList
+
+```tsx
+import { TransferList } from "@geminexus/reactify";
+
+<TransferList items={{columns}} defaultValue={{["numero", "cliente"]}} />
+```
+
 #### TreeView
 
 ```tsx
@@ -1886,7 +1898,7 @@ cada entrada de `fields` é um `FieldConfig`, `{ type: "repeat", name, fields }`
 ou `{ type: "content", id, render }`. Todo campo leva `type`, `name` (chave
 do schema), `label` e, se quiser, `hint`, `placeholder`, `colSpan`, `show`,
 `disabled` e `readonly`. Os `type` de campo são `text`, `textarea`,
-`number`, `currency`, `secret`, `otp`, `tags`, `select`, `autocomplete`, `search`,
+`number`, `currency`, `secret`, `otp`, `tags`, `mentions`, `select`, `autocomplete`, `search`,
 `checkbox`, `switch`, `radio`, `slider`, `color`, `date`, `time`, `datetime` e `file`; os extras de cada um:
 
 - `text`: `mask`, `preserveMask`, `inputType`, `prefix`/`suffix`, `counter`,
@@ -1918,6 +1930,11 @@ do schema), `label` e, se quiser, `hint`, `placeholder`, `colSpan`, `show`,
   `isDateDisabled`, `step`, `hourCycle`;
   `tags` (o valor é `string[]`): `suggestions`, `allowCustom`, `max`,
   `unique`, `separators`, `transform`, `validate`;
+  `mentions` (texto longo com menções; o valor é um texto só, com cada
+  menção como `@[Ana Lima](ana)`, lido por `parseMentions`): `options` (as
+  sugestões do `@`: opções, textos ou a função que as busca), `triggers`
+  (`{ "#": pedidos }`), `renderItem`, `rows`, `maxRows`, `counter`,
+  `submitOnEnter`;
   `color` (o valor é o texto da cor, `"#1D4ED8"`): `format` (`hex`, `rgb`
   ou `hsl`), `alpha`, `swatches` (texto da cor, tom do kit ou
   `{ value, label }`), `swatchesOnly`, `eyeDropper`;

@@ -104,18 +104,24 @@ import type {
   RadioIndicatorPlacement,
   SearchFieldPart,
   SearchFieldSlotProps,
+  CascadeFieldPart,
   SelectFieldPart,
   SelectFieldSlotProps,
+  TreeSelectFieldPart,
+  TreeSelectFieldSlotProps,
   SliderFieldPart,
   SwitchFieldPart,
   ColorFieldPart,
   TagsFieldPart,
   TagsFieldSlotProps,
+  MentionsFieldPart,
+  MentionsFieldSlotProps,
   TimeFieldPart,
   DateTimeFieldPart,
 } from "../components/form/field-types";
 import type { FormBuilderProps } from "../components/form/form-builder";
 import type { FormDialogProps } from "../components/form/form-dialog";
+import type { TransferListProps } from "../components/form/transfer-list/transfer-list";
 import type { NavListProps } from "../components/shell/nav/nav-list";
 import type { BreadcrumbsProps } from "../components/navigation/breadcrumbs/breadcrumbs";
 import type { CommandPaletteProps } from "../components/navigation/command-palette/command-palette";
@@ -435,6 +441,10 @@ export interface KitComponentDefaults {
     FormDialogProps<z.ZodObject>,
     "confirmOnClose" | "size" | "validateOn" | "className" | "classNames"
   >;
+  TransferList: PickDefaults<
+    TransferListProps,
+    "searchable" | "reorderable" | "titles" | "emptyText" | "className" | "classNames"
+  >;
   /**
    * A vibração do `useHaptic` e do `feedback.haptic` do `Button`. Os nomes de
    * `patterns` somam entre os níveis (o mais interno vence por nome) e aos do
@@ -577,6 +587,8 @@ export interface KitComponentDefaults {
     classNames?: ClassNames<SearchFieldPart>;
     slotProps?: SlotProps<SearchFieldSlotProps>;
   };
+  /** As partes próprias do campo de cascata: o painel, a coluna de cada nível, cada opção e a faixa de voltar do celular. */
+  CascadeField: { classNames?: ClassNames<CascadeFieldPart> };
   /**
    * As partes próprias do select, o `slotProps` dele (o `ListItem` da opção e
    * o `popover` da moldura) e o `maxLabels` (rótulos no gatilho do
@@ -586,6 +598,15 @@ export interface KitComponentDefaults {
     maxLabels?: number;
     classNames?: ClassNames<SelectFieldPart>;
     slotProps?: SlotProps<SelectFieldSlotProps>;
+  };
+  /**
+   * As partes próprias do campo de árvore (`popup`, `search`), o `slotProps`
+   * dele (a `TreeView` do painel e o `popover` da moldura) e o `maxLabels`.
+   */
+  TreeSelectField: {
+    maxLabels?: number;
+    classNames?: ClassNames<TreeSelectFieldPart>;
+    slotProps?: SlotProps<TreeSelectFieldSlotProps>;
   };
   // `density` vale nos presets `table`, `list` e `card` (o tipo é o mesmo nos três).
   Skeleton: PickDefaults<
@@ -610,6 +631,14 @@ export interface KitComponentDefaults {
   TagsField: {
     classNames?: ClassNames<TagsFieldPart>;
     slotProps?: SlotProps<TagsFieldSlotProps>;
+  };
+  /**
+   * As partes próprias do campo de menções e o `slotProps` dele (o `ListItem`
+   * de cada sugestão).
+   */
+  MentionsField: {
+    classNames?: ClassNames<MentionsFieldPart>;
+    slotProps?: SlotProps<MentionsFieldSlotProps>;
   };
   /** As partes próprias do campo de hora: o painel e cada horário da lista. */
   TimeField: { classNames?: ClassNames<TimeFieldPart> };

@@ -16,6 +16,7 @@ import type { MaskPattern } from "../../lib/masks";
 import { sliderParts } from "../../primitives/slider";
 import type { ChipProps, ChipVariant } from "../content/chip/chip";
 import type { ListItemProps } from "../data/list/list-item";
+import type { TreeViewItem, TreeViewProps } from "../data/tree-view/tree-view";
 import type { PopoverProps } from "../overlay/popover/popover";
 
 /**
@@ -91,6 +92,54 @@ export const selectFieldStates = [
   { part: "option", attr: "data-selected", when: "A opção está no valor do campo." },
   { part: "option", attr: "data-disabled", when: "A opção não se escolhe (`disabled`)." },
 ] as const satisfies readonly StateAttribute<SelectFieldPart>[];
+
+/**
+ * Partes próprias do `cascade` (chave `CascadeField`): o painel que o gatilho
+ * abre (`popup`), a coluna de cada nível (`column`), cada opção (`option`) e,
+ * no celular, a faixa de voltar com o nome do nível (`back`).
+ */
+export const cascadeFieldParts = ["popup", "column", "option", "back"] as const;
+export type CascadeFieldPart = (typeof cascadeFieldParts)[number];
+
+/**
+ * Os atributos `data-*` estáveis do `cascade`: no gatilho (a parte `control`)
+ * e em cada opção do painel.
+ */
+export const cascadeFieldStates = [
+  {
+    part: "control",
+    attr: "data-placeholder",
+    when: "Sem escolha: o gatilho mostra o placeholder.",
+  },
+  { part: "control", attr: "data-popup-open", when: "O painel está aberto." },
+  { part: "option", attr: "data-selected", when: "A opção está no caminho escolhido." },
+  {
+    part: "option",
+    attr: "data-expanded",
+    when: "O nível da opção está aberto: a coluna dos filhos dela está à vista.",
+  },
+  { part: "option", attr: "data-disabled", when: "A opção não se escolhe (`disabled`)." },
+  {
+    part: "option",
+    attr: "data-loading",
+    when: "Buscando os filhos da opção (`loadChildren`).",
+  },
+] as const satisfies readonly StateAttribute<FieldPart | CascadeFieldPart>[];
+
+/**
+ * Opção do campo de cascata: a opção da família (`value`, `label`,
+ * `textValue`, `description`, `icon` e `disabled`, com o motivo em texto)
+ * mais os filhos dela, que são o nível seguinte.
+ */
+export interface CascadeOption extends Pick<
+  FieldOption,
+  "value" | "label" | "textValue" | "description" | "icon" | "disabled"
+> {
+  /** O nível seguinte. Sem filhos (nem `hasChildren`), a opção é folha. */
+  children?: readonly CascadeOption[];
+  /** Tem filhos que ainda não vieram: entrar na opção chama o `loadChildren` do campo. */
+  hasChildren?: boolean;
+}
 
 /**
  * Partes próprias do `autocomplete` (chave `AutocompleteField`): a lista
@@ -193,6 +242,28 @@ export const timeFieldStates = [
 ] as const satisfies readonly StateAttribute<FieldPart | TimeFieldPart>[];
 
 /**
+ * Partes próprias do `tree-select` (chave `TreeSelectField`): o painel que o
+ * gatilho abre (`popup`) e, com `searchable`, a faixa da busca (`search`). As
+ * partes da árvore de dentro saem pelo `slotProps.tree` (as `classNames` da
+ * `TreeView`).
+ */
+export const treeSelectFieldParts = ["popup", "search"] as const;
+export type TreeSelectFieldPart = (typeof treeSelectFieldParts)[number];
+
+/**
+ * Os atributos `data-*` estáveis do `tree-select`, no gatilho (a parte
+ * `control`). Os de cada nó são os da `TreeView` (`treeViewStates`).
+ */
+export const treeSelectFieldStates = [
+  {
+    part: "control",
+    attr: "data-placeholder",
+    when: "Sem escolha: o gatilho mostra o placeholder.",
+  },
+  { part: "control", attr: "data-popup-open", when: "O painel da árvore está aberto." },
+] as const satisfies readonly StateAttribute<FieldPart | TreeSelectFieldPart>[];
+
+/**
  * Partes próprias do `tags` (chave `TagsField`): cada etiqueta (`chip`), o
  * painel de sugestões (`popup`), cada sugestão (`option`) e o texto do painel
  * sem sugestões (`empty`).
@@ -204,6 +275,28 @@ export type TagsFieldPart = (typeof tagsFieldParts)[number];
 export const tagsFieldStates = [
   { part: "box", attr: "data-open", when: "O painel de sugestões está aberto." },
 ] as const satisfies readonly StateAttribute<FieldPart | TagsFieldPart>[];
+
+/**
+ * Partes próprias do `mentions` (chave `MentionsField`): o realce de cada
+ * menção no texto (`mention`), a lista de sugestões (`popup`), cada sugestão
+ * (`option`) e o texto da lista sem sugestões (`empty`).
+ */
+export const mentionsFieldParts = ["mention", "popup", "option", "empty"] as const;
+export type MentionsFieldPart = (typeof mentionsFieldParts)[number];
+
+/**
+ * Os atributos `data-*` estáveis do `mentions`: a lista aberta, na moldura, e
+ * os de cada sugestão.
+ */
+export const mentionsFieldStates = [
+  { part: "box", attr: "data-open", when: "A lista de sugestões está aberta." },
+  {
+    part: "option",
+    attr: "data-highlighted",
+    when: "A sugestão em destaque: Enter ou Tab a escolhe.",
+  },
+  { part: "option", attr: "data-disabled", when: "A sugestão não se escolhe (`disabled`)." },
+] as const satisfies readonly StateAttribute<FieldPart | MentionsFieldPart>[];
 
 /**
  * Partes próprias do `color` (chave `ColorField`): a amostra da cor na
@@ -653,6 +746,17 @@ export interface SelectFieldSlotProps extends FieldSlotProps {
 }
 
 /**
+ * As subpeças do `tree-select`, além das da moldura: a `TreeView` do painel.
+ */
+export interface TreeSelectFieldSlotProps extends FieldSlotProps {
+  /**
+   * A árvore do painel: `density`, `guides`, `className` e `classNames` (as
+   * partes da `TreeView`: `row`, `label`, `checkbox`…).
+   */
+  tree: Pick<TreeViewProps, "density" | "guides" | "className" | "classNames">;
+}
+
+/**
  * As subpeças do `autocomplete`, além das da moldura: o `ListItem` da opção
  * padrão (sem `renderItem`) e do item "Criar", e o `Chip` de cada escolha do
  * `multiple`.
@@ -680,6 +784,25 @@ export interface TagsFieldSlotProps extends InputSlotProps {
     variant?: Exclude<ChipVariant, "plain">;
   };
 }
+
+/**
+ * As subpeças do `mentions`, além das da moldura: o `ListItem` de cada
+ * sugestão (sem `renderItem`).
+ */
+export interface MentionsFieldSlotProps extends InputSlotProps {
+  /** O `ListItem` de cada sugestão: `density`, `className`, `classNames`. */
+  listItem: Pick<ListItemProps, "density" | "className" | "classNames">;
+}
+
+/**
+ * De onde vêm as sugestões de um gatilho do `mentions`: uma lista fixa
+ * (opções do kit ou textos), filtrada no próprio campo pelo que foi digitado
+ * depois do gatilho, sem caixa nem acento; ou o servidor, por uma função que
+ * recebe esse texto (vazio logo depois do gatilho) e devolve as opções. Vale
+ * a resposta da busca mais recente.
+ */
+export type MentionSource =
+  readonly FieldOption[] | readonly string[] | ((query: string) => Promise<FieldOption[]>);
 
 /** Onde fica o rótulo do campo (`labelPlacement`). */
 export type FieldLabelPlacement = "top" | "hidden" | "inline";
@@ -1166,6 +1289,46 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
          */
         maxLabels?: number;
       })
+  | (FieldBase<V, CascadeFieldPart> &
+      FieldBoxStyle &
+      ClearableConfig &
+      DefaultOpenConfig & {
+        /**
+         * Escolha de um caminho numa hierarquia (categoria, subcategoria,
+         * produto; estado, cidade, bairro): o gatilho abre um painel com uma
+         * coluna por nível. O valor é o caminho, a lista dos `value` da raiz
+         * à opção escolhida (`undefined` sem escolha).
+         */
+        type: "cascade";
+        /**
+         * As opções da raiz (`CascadeOption`): `value`, `label`, `children`,
+         * `description`, `icon` e `disabled` (texto vira o motivo). O `value`
+         * só precisa ser único entre os irmãos.
+         */
+        options: readonly CascadeOption[];
+        /**
+         * Aceita um nível intermediário como valor: escolher a opção que tem
+         * filhos já grava o caminho até ela (o painel segue aberto no clique,
+         * para descer mais; Enter grava e fecha). Padrão `false`: só a folha
+         * grava e fecha.
+         */
+        changeOnSelect?: boolean;
+        /**
+         * O que separa os rótulos do caminho no gatilho. Padrão `" / "`
+         * ("Bebidas / Cafés / Em grãos").
+         */
+        separator?: string;
+        /**
+         * Busca os filhos da opção que os anuncia (`hasChildren`) na primeira
+         * vez que a pessoa entra nela. Enquanto a promessa não termina, a
+         * opção mostra o indicador; se falhar, mostra o erro e entrar de
+         * novo tenta outra vez.
+         *
+         * @example
+         * loadChildren: (option) => api.listCities(String(option.value))
+         */
+        loadChildren?: (option: CascadeOption) => Promise<readonly CascadeOption[]>;
+      })
   | (FieldBase<V, AutocompleteFieldPart, AutocompleteFieldSlotProps> &
       FieldBoxStyle &
       ClearableConfig &
@@ -1445,6 +1608,58 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
          */
         hourCycle?: 12 | 24;
       })
+  | (FieldBase<V, TreeSelectFieldPart, TreeSelectFieldSlotProps> &
+      FieldBoxStyle &
+      ClearableConfig &
+      DefaultOpenConfig & {
+        /**
+         * Escolha numa hierarquia (departamentos, categorias, pastas,
+         * permissões): o gatilho abre um painel com a `TreeView` do kit. O
+         * valor é o `id` do nó (`undefined` sem escolha) ou, com `multiple`, a
+         * lista dos ids.
+         */
+        type: "tree-select";
+        /**
+         * Os nós da raiz, no formato da `TreeView` (`TreeViewItem`): `id`,
+         * `label`, `children`, `icon`, `meta`, `disabled` (texto vira o
+         * motivo). O `id` é único na árvore inteira e é o que vai ao valor.
+         */
+        items: readonly TreeViewItem[];
+        /**
+         * Várias escolhas: cada nó ganha uma caixa, marcar o pai marca os
+         * filhos, e o pai com só parte marcada fica em traço. O valor é a
+         * lista dos ids, na ordem da árvore: as folhas marcadas e os pais
+         * com todas as folhas marcadas (só as folhas com `leafOnly`). O
+         * painel segue aberto a cada escolha. Padrão `false`.
+         */
+        multiple?: boolean;
+        /**
+         * Com `multiple`, quantos rótulos o gatilho mostra antes do "+N"
+         * (inteiro, 1 ou mais). O pai com tudo marcado conta como um rótulo
+         * só. O padrão do app vem da chave `TreeSelectField` do
+         * `KitDefaults`. Padrão 2.
+         */
+        maxLabels?: number;
+        /**
+         * Só as folhas são valor. Sem `multiple`, a linha do pai só abre e
+         * fecha; com `multiple`, a caixa do pai segue marcando os filhos,
+         * mas o valor traz só as folhas. Padrão `false`.
+         */
+        leafOnly?: boolean;
+        /**
+         * Campo de busca no topo do painel: filtra a árvore sem caixa nem
+         * acento, abre os ancestrais do que casou e destaca o termo. Padrão
+         * `false`.
+         */
+        searchable?: boolean;
+        /**
+         * Os nós abertos quando o painel abre; `"all"` abre todos. Sem ele,
+         * abrem os ancestrais do que está escolhido.
+         */
+        defaultExpanded?: readonly string[] | "all";
+        /** O texto do painel sem nenhum nó. Padrão: "Nada encontrado.", do idioma. */
+        emptyText?: ReactNode;
+      })
   | (FieldBase<V, ColorFieldPart, InputSlotProps> &
       FieldBoxStyle &
       ClearableConfig &
@@ -1544,6 +1759,49 @@ export type FieldConfig<V extends FieldValues = FieldValues> =
          * @example validate: (tag) => /^\S+@\S+\.\S+$/.test(tag) || "Digite um e-mail válido."
          */
         validate?: (tag: string, tags: readonly string[]) => boolean | string;
+      })
+  | (FieldBase<V, MentionsFieldPart, MentionsFieldSlotProps> &
+      FieldBoxStyle &
+      ClearableConfig &
+      CounterConfig & {
+        /**
+         * Texto longo com menções: digitar um gatilho (`@`) no começo de uma
+         * palavra abre a lista de sugestões junto ao texto, e escolher uma
+         * escreve a menção. O valor é um texto só, com cada menção no formato
+         * `@[Ana Lima](ana)` (o gatilho, o rótulo e o `value` da opção); o
+         * campo mostra `@Ana Lima`. `parseMentions` (de `helpers`) lê o valor:
+         * devolve o texto à vista e quem foi mencionado. O vazio é `undefined`.
+         */
+        type: "mentions";
+        /**
+         * As sugestões do gatilho `@`: opções do kit (`value`, `label`,
+         * `description`, `icon`), textos, ou a função que as busca no
+         * servidor. Para outros gatilhos, use `triggers`.
+         */
+        options?: MentionSource;
+        /**
+         * As sugestões de cada gatilho, pelo caractere que o abre:
+         * `{ "@": pessoas, "#": pedidos }`. Soma ao `options` (que é o `@`) e
+         * vence nele. Ao ler o valor com `parseMentions`, passe os mesmos
+         * gatilhos.
+         */
+        triggers?: Readonly<Record<string, MentionSource>>;
+        /**
+         * Desenha a sugestão da lista (avatar, selo, componente próprio). O
+         * padrão é um `ListItem` com o ícone, o rótulo e a descrição. O papel
+         * de opção e a escolha pelo teclado continuam do campo.
+         */
+        renderItem?: FieldOptionRender;
+        /** Altura mínima, em linhas. Sem `rows`, a área começa com 96px. */
+        rows?: number;
+        /** Altura máxima, em linhas; o texto rola depois dela. Sem ela, a área cresce sem limite. */
+        maxRows?: number;
+        /**
+         * Enter envia em vez de quebrar a linha (Shift+Enter quebra), como no
+         * `textarea`. Com a lista aberta, o Enter escolhe a sugestão e não
+         * envia. Padrão: `false`.
+         */
+        submitOnEnter?: boolean | ((value: string) => void);
       })
   | (FieldBase<V, never, InputSlotProps> &
       FieldBoxStyle & {
