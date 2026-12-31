@@ -208,8 +208,9 @@ export function ExpandCell({
         <KitIcon
           name="expand"
           className={cn(
-            "transition-transform duration-(--duration-fast) motion-reduce:transition-none",
-            expanded && "rotate-180",
+            // Vira na duração base ao abrir e volta na rápida, com a curva de saída.
+            "transition-transform duration-(--duration-fast) ease-(--ease-exit) motion-reduce:transition-none",
+            expanded && "rotate-180 duration-(--duration-base) ease-(--ease-enter)",
           )}
         />
         <span className="hidden table-card:inline">{messages.rowDetailsShort}</span>
@@ -258,7 +259,9 @@ export function ExpandedRow({
       <td
         id={panelId}
         colSpan={colSpan}
-        className={cn("px-3 pt-1 pb-4 table-card:block table-card:pt-0", className)}
+        // O conteúdo entra com o fade da troca no lugar (4px de subida, duração
+        // base); a altura de uma linha de tabela não se anima com confiança.
+        className={cn("motion-fade-in px-3 pt-1 pb-4 table-card:block table-card:pt-0", className)}
       >
         {children}
       </td>

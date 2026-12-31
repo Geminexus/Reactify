@@ -99,6 +99,15 @@ describe("Metric — formato, carregando e link", () => {
     expect(screen.getByText("aumento de 5%")).toBeInTheDocument();
   });
 
+  it("o valor que chega depois do esqueleto entra com o fade; o da primeira renderização, não", () => {
+    const { rerender, container } = render(<Metric label="Pedidos no mês" value={128} />);
+    const valueOf = () => container.querySelector('[data-slot="metric-value"]');
+    expect(valueOf()).not.toHaveClass("motion-fade-in");
+    rerender(<Metric label="Pedidos no mês" value={128} loading />);
+    rerender(<Metric label="Pedidos no mês" value={128} />);
+    expect(valueOf()).toHaveClass("motion-fade-in");
+  });
+
   it("loading anuncia carregando no lugar do número", () => {
     render(<Metric label="Pedidos no mês" loading />);
 

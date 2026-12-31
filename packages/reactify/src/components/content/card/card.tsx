@@ -504,7 +504,8 @@ export function Card(allProps: CardProps) {
                   className={cn(
                     "shrink-0 overflow-hidden *:block *:w-full",
                     linked &&
-                      "*:transition-transform *:duration-(--duration-slow) *:ease-enter motion-safe:group-hover/card:*:scale-[1.03]",
+                      // A mídia aproxima na duração base e volta na rápida, com a curva de saída.
+                      "*:transition-transform *:duration-(--duration-fast) *:ease-(--ease-exit) group-hover/card:*:duration-(--duration-base) group-hover/card:*:ease-(--ease-enter) motion-safe:group-hover/card:*:scale-[1.03]",
                     framed ? framedMediaVars : plainMediaVars,
                     resolved.media,
                     classNames?.media,

@@ -297,6 +297,11 @@ export function Metric(allProps: MetricProps) {
   const numberOptions = currency ? { fractionDigits, currency } : { fractionDigits };
   const text = formatNumber(format, value, numberOptions);
   const counting = animate !== false && typeof value === "number" && Number.isFinite(value);
+  // O valor que chega depois do esqueleto entra com o fade da troca no lugar
+  // (4px de subida, duração base); o da primeira renderização não anima.
+  const [wasLoading, setWasLoading] = useState(false);
+  if (loading && !wasLoading) setWasLoading(true);
+  const arrival = wasLoading ? "motion-fade-in" : undefined;
   // Com `from`, a contagem de entrada espera a métrica aparecer na tela.
   const [valueElement, setValueElement] = useState<HTMLSpanElement | null>(null);
   const fromStart = typeof animate === "object" && animate.from !== undefined;
@@ -394,6 +399,7 @@ export function Metric(allProps: MetricProps) {
               className={cn(
                 "min-w-0 tabular-nums text-foreground",
                 size === "lg" ? "text-display" : "text-heading",
+                arrival,
                 classNames?.value,
               )}
             >
@@ -424,7 +430,7 @@ export function Metric(allProps: MetricProps) {
                 format={deltaFormat}
                 fractionDigits={deltaDigits}
                 currency={currency}
-                className={classNames?.trend}
+                className={cn(arrival, classNames?.trend)}
                 slot={slots?.trend}
               />
             )}
@@ -434,7 +440,7 @@ export function Metric(allProps: MetricProps) {
                 type="area"
                 height={size === "lg" ? 44 : 32}
                 color={sparklineTone(delta)}
-                className={cn("mt-1", classNames?.sparkline)}
+                className={cn("mt-1", arrival, classNames?.sparkline)}
               />
             )}
           </>

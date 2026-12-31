@@ -1,5 +1,5 @@
 import { MegaphoneIcon } from "lucide-react";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
 import { Banner } from "@geminexus/reactify/components/feedback/banner/banner";
 import preview from "../../.storybook/preview";
@@ -112,7 +112,8 @@ export const Dispensavel = meta.story({
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Dispensar aviso" }));
     await expect(args.onOpenChange).toHaveBeenCalledWith(false);
-    await expect(canvas.queryByRole("status")).not.toBeInTheDocument();
+    // A faixa recolhe na duração rápida antes de sair da árvore.
+    await waitFor(() => expect(canvas.queryByRole("status")).not.toBeInTheDocument());
   },
 });
 
