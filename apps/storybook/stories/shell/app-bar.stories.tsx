@@ -472,3 +472,117 @@ export const MenuDeCelularForaDaCasca = meta.story({
     await waitFor(() => expect(body.queryByRole("dialog")).not.toBeInTheDocument());
   },
 });
+
+const panelNav: NavConfig = [
+  {
+    id: "site",
+    items: [
+      {
+        id: "product",
+        label: "Produto",
+        layout: "panel",
+        children: [
+          {
+            id: "orders",
+            label: "Pedidos",
+            href: "#pedidos",
+            icon: <PackageIcon aria-hidden />,
+            description: "Do carrinho à entrega, com o estado de cada etapa.",
+          },
+          {
+            id: "stock",
+            label: "Estoque",
+            href: "#estoque",
+            icon: <BoxesIcon aria-hidden />,
+            description: "Saldo por depósito e aviso de reposição.",
+          },
+          {
+            id: "deliveries",
+            label: "Entregas",
+            href: "#entregas",
+            icon: <TruckIcon aria-hidden />,
+            description: "Rotas do dia e rastreio para o cliente.",
+          },
+          {
+            id: "invoices",
+            label: "Faturas",
+            href: "#faturas",
+            icon: <FileTextIcon aria-hidden />,
+            description: "Emissão, cobrança e conciliação, com o aviso de vencimento por e-mail.",
+            disabled: "Disponível no plano Loja",
+          },
+        ],
+        featured: {
+          title: "Novidades de dezembro",
+          description: "Etiquetas em lote e rastreio por remessa.",
+          href: "#novidades",
+        },
+      },
+      {
+        id: "resources",
+        label: "Recursos",
+        layout: "panel",
+        children: [
+          {
+            id: "learn",
+            label: "Aprender",
+            children: [
+              { id: "guides", label: "Guias", href: "#guias", description: "Passo a passo." },
+              { id: "cases", label: "Casos de clientes", href: "#casos" },
+            ],
+          },
+          {
+            id: "support",
+            label: "Suporte",
+            children: [
+              { id: "help", label: "Central de ajuda", href: "#ajuda" },
+              { id: "status", label: "Estado do serviço", href: "#status" },
+            ],
+          },
+        ],
+      },
+      { id: "pricing", label: "Planos", href: "#planos" },
+    ],
+  },
+];
+
+export const MenuComPainel = meta.story({
+  name: "Menu com painel",
+  tags: ["new"],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'O grupo com `layout: "panel"` abre um painel largo de site: os links com `icon` e `description`, cada grupo de dentro numa coluna com título e o `featured` no fim. Um painel só serve aos grupos: trocar de grupo o move e redimensiona, sem fechar. No celular a fila some e os mesmos grupos abrem na gaveta, como lista.',
+      },
+    },
+  },
+  render: () => (
+    <AppShellContext.Provider value={null}>
+      <div className="min-h-96">
+        <AppBar brand={storeBrand} brandHref="#inicio" nav={panelNav} activeId="stock" />
+      </div>
+    </AppShellContext.Provider>
+  ),
+  // O crítico: o gatilho é um botão que expande (não um menu), o painel traz
+  // links comuns, Esc fecha e devolve o foco.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    const trigger = canvas.getByRole("button", { name: "Produto" });
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(trigger).toHaveAttribute("data-active");
+    await userEvent.click(trigger);
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    const current = await body.findByRole("link", { name: /^Estoque/ });
+    await expect(current).toHaveAttribute("aria-current", "page");
+    await expect(body.queryByRole("menu")).not.toBeInTheDocument();
+    await expect(body.getByRole("link", { name: /^Faturas/ })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(trigger).toHaveAttribute("aria-expanded", "false"));
+    await expect(trigger).toHaveFocus();
+  },
+});

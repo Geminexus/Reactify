@@ -43,7 +43,9 @@ export type { AppBarMobileMenuProps } from "./app-bar-mobile-menu";
  * As partes da AppBar, para `classNames`: `menuButton` (o botão que abre a
  * drawer), `brand` (a marca; com `brandHref`, o próprio link), `nav` (o
  * `<nav>` da navegação em linha), `navItem` (cada link, ação ou grupo dela),
- * `navMenu` (o menu que o grupo da navegação abre),
+ * `navMenu` (o menu que o grupo da navegação abre), `navPanel` (o conteúdo do
+ * painel do grupo `layout: "panel"`), `navPanelItem` (cada link ou ação do
+ * painel) e `navPanelFeatured` (o cartão de destaque dele),
  * `title`, `content` (a área do `children`, entre o título e as ações),
  * `actions` e `endButton` (a caixa do botão que abre a drawer `end`, depois
  * das ações).
@@ -54,6 +56,9 @@ export const appBarParts = [
   "nav",
   "navItem",
   "navMenu",
+  "navPanel",
+  "navPanelItem",
+  "navPanelFeatured",
   "title",
   "content",
   "actions",
@@ -75,6 +80,13 @@ export const appBarStates = [
     when: "A página aberta, ou o grupo que a contém (o link também traz `aria-current`).",
   },
   { part: "navItem", attr: "data-disabled", when: "Item indisponível (`disabled`)." },
+  { part: "navItem", attr: "data-popup-open", when: "O menu ou o painel do grupo está aberto." },
+  { part: "navPanelItem", attr: "data-active", when: "O link do painel é a página aberta." },
+  {
+    part: "navPanelItem",
+    attr: "data-disabled",
+    when: "Item do painel indisponível (`disabled`).",
+  },
 ] as const satisfies readonly StateAttribute<AppBarPart>[];
 
 /** As subpeças da AppBar para o `slotProps`: o `<nav>` da navegação em linha. */
@@ -118,7 +130,9 @@ export interface AppBarProps extends Omit<ComponentProps<"header">, "title">, Ki
   /**
    * Navegação em linha, depois da marca, a partir do breakpoint de celular.
    * `true` lê a `nav` do `AppShell`; uma `NavConfig` própria vence. As seções
-   * viram uma fila só, sem o título da seção; o grupo abre um menu embaixo.
+   * viram uma fila só, sem o título da seção; o grupo abre um menu embaixo
+   * ou, com `layout: "panel"`, o painel largo de site (links em colunas, com
+   * `description`, `icon` e o `featured` do grupo).
    * No celular a fila some (a `BottomNav` e a drawer cuidam); a faixa muda
    * por `slotProps.nav.hide`. Sem espaço, a fila rola na horizontal com
    * esmaecimento nas pontas, sem quebrar nem encolher: até cinco itens
@@ -385,6 +399,11 @@ export function AppBar(allProps: AppBarProps) {
           itemProps={inline.itemProps}
           itemClassName={classNames?.navItem}
           menuClassName={classNames?.navMenu}
+          panelClassNames={{
+            panel: classNames?.navPanel,
+            item: classNames?.navPanelItem,
+            featured: classNames?.navPanelFeatured,
+          }}
           navClassName={classNames?.nav}
           navProps={slotProps?.nav}
         />

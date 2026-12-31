@@ -528,8 +528,10 @@ Cada linha é uma peça do kit: o que ela resolve e de onde importar. Abaixo da 
 | `Link` | O link de texto: navega pelo router do app, e o destino que sai do app abre em nova aba, com a seta e o aviso ao leitor de tela. | `@geminexus/reactify` |
 | `List` | Registros em linhas ou em grade de cartões, com mídia, carimbo, ações e destino, os estados de carregando, vazio e erro e a rolagem infinita (`hasMore` e `onEndReached`). | `@geminexus/reactify` |
 | `ListItem` | Um item de lista: ícone ou mídia, título, descrição, `meta` e ações. | `@geminexus/reactify` |
+| `LoadingOverlay` | O véu de carregamento sobre um trecho da tela: cobre o conteúdo com o indicador enquanto a operação corre, sem tirar nada do lugar. | `@geminexus/reactify` |
 | `Markdown` | O renderizador de Markdown do kit, com tabelas, listas de tarefa e código. Aguenta texto em stream sem piscar e não executa HTML cru. | `@geminexus/reactify` |
 | `Marquee` | Faixa que anda sozinha, em laço: logos de clientes, selos, depoimentos curtos. Para no hover e no foco, e não anda no movimento reduzido. | `@geminexus/reactify` |
+| `Menubar` | A barra de menus de um app (Arquivo, Editar, Exibir), descrita por dados: ações com atalho à vista, submenus e itens de ligar e desligar. | `@geminexus/reactify` |
 | `Metric` | Um número com nome, em algarismos tabulares, com a variação contra o período anterior dita em texto e não só na cor. | `@geminexus/reactify` |
 | `NavIconBadge` | O ícone com o selo da contagem no canto, como no rail e na `BottomNav`. | `@geminexus/reactify` |
 | `NavItemLabel` | O rótulo de um item próprio com a contagem: o número aparece, e o leitor de tela ouve o nome inteiro. | `@geminexus/reactify` |
@@ -1240,6 +1242,16 @@ import { List } from "@geminexus/reactify";
 />
 ```
 
+#### LoadingOverlay
+
+```tsx
+import { LoadingOverlay } from "@geminexus/reactify";
+
+<LoadingOverlay loading={{saving}} label="Salvando o pedido">
+  <OrderSummary />
+</LoadingOverlay>
+```
+
 #### Markdown
 
 ```tsx
@@ -1260,6 +1272,14 @@ import { Marquee } from "@geminexus/reactify";
   <Brand key={brand.name} {...brand} />
 ))}
 </Marquee>
+```
+
+#### Menubar
+
+```tsx
+import { Menubar } from "@geminexus/reactify";
+
+<Menubar menus={{menus}} />
 ```
 
 #### Metric
@@ -2521,6 +2541,7 @@ página de API marca "aceita breakpoint". Hoje (lista gerada da API pelo
 - `bleed`: ScrollRow
 - `block`: Button, ButtonToggle
 - `closable`: Dialog, Drawer
+- `collapsed`: Menubar
 - `cols`: Col
 - `columns`: DescriptionList, List
 - `density`: Accordion, Alert, ButtonToggle, Card, Chip, ChipGroup, DataTable, DescriptionList, List, ListItem, Pagination, Skeleton, TableFilters

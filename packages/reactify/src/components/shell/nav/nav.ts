@@ -107,6 +107,16 @@ export interface NavLink extends NavItemBase, NavItemIcons {
 
 /** Link dentro de um grupo (submenu): sem ícone. */
 export interface NavChildLink extends NavItemBase {
+  /**
+   * Uma linha de apoio sob o rótulo, no painel do grupo `layout: "panel"` da
+   * `AppBar`. A lista da `Drawer`, o flyout e a `BottomNav` não a mostram.
+   */
+  description?: ReactNode;
+  /**
+   * Ícone do link no painel do grupo `layout: "panel"`. Nos outros lugares o
+   * filho de grupo segue sem ícone.
+   */
+  icon?: ReactNode;
   href: string;
   /** Casa só o caminho igual ao `href` (ver `NavLink.exact`). */
   exact?: boolean;
@@ -130,11 +140,42 @@ export interface NavChildGroup extends NavItemBase {
 export type NavChildItem = NavChildLink | NavChildGroup | NavAction;
 
 /**
+ * O destaque do painel de um grupo `layout: "panel"`: um link em forma de
+ * cartão (a novidade, o guia de início, a página do plano).
+ *
+ * @example
+ * featured: { title: "Novidades de dezembro", description: "Etiquetas em lote e rastreio por lote.", href: "/novidades" }
+ */
+export interface NavFeatured {
+  /** O título do cartão; é o texto do link. */
+  title: ReactNode;
+  /** O apoio sob o título. */
+  description?: ReactNode;
+  href: string;
+  /** Onde abrir o link. Com `_blank`, o kit soma `rel="noopener noreferrer"`. */
+  target?: string;
+  /** Imagem ou ilustração acima do título (decorativa: o nome do link é o título). */
+  media?: ReactNode;
+  /** Efeito ao seguir o link; não cancela a navegação. */
+  onSelect?: () => void;
+}
+
+/**
  * Grupo com filhos: abre um submenu (flyout ou acordeão). Ele mesmo não
  * navega; fica marcado como ativo quando um filho (ou um neto, num
  * `NavChildGroup`) é a página aberta.
  */
 export interface NavGroup extends NavItemBase, NavItemIcons {
+  /**
+   * Como o grupo abre na navegação em linha da `AppBar`. `menu` (padrão): o
+   * menu suspenso. `panel`: o painel largo de site, com os links em colunas
+   * (cada `NavChildGroup` vira uma coluna com título), a `description` e o
+   * `icon` de cada link e o `featured`. Fora da `AppBar` (lista da `Drawer`,
+   * rail, `BottomNav`), o grupo abre como qualquer outro.
+   */
+  layout?: "menu" | "panel";
+  /** O destaque do painel (`layout: "panel"`): um cartão no fim, com mídia, título e descrição. */
+  featured?: NavFeatured;
   /** `true` põe o grupo na barra inferior do celular, abrindo um menu com os filhos. */
   mobile?: boolean;
   /** Rótulo curto na `BottomNav` e inicial no rail (ver `NavLink.shortLabel`). */

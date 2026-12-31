@@ -7,6 +7,7 @@ import { AcoesDaBarra, Marca } from "../../../examples/app-bar/loja";
 import buscaEAcoes from "../../../examples/app-bar/busca-e-acoes.example.tsx?raw";
 import filtrosNoFim from "../../../examples/app-bar/filtros-no-fim.example.tsx?raw";
 import loja from "../../../examples/app-bar/loja.tsx?raw";
+import menuComPainel from "../../../examples/app-bar/menu-com-painel.example.tsx?raw";
 import menuDeCelular from "../../../examples/app-bar/menu-de-celular.example.tsx?raw";
 import menuSempre from "../../../examples/app-bar/menu-sempre.example.tsx?raw";
 import navEmLinha from "../../../examples/app-bar/nav-em-linha.example.tsx?raw";
@@ -59,6 +60,9 @@ export default defineComponentDoc({
       nav: "Navegação em linha",
       navItem: "Item da navegação",
       navMenu: "Menu do grupo",
+      navPanel: "Painel do grupo",
+      navPanelItem: "Item do painel",
+      navPanelFeatured: "Destaque do painel",
       title: "Título",
       content: "Meio (children)",
       actions: "Ações",
@@ -113,6 +117,15 @@ export default defineComponentDoc({
         ),
       },
       {
+        title: "Menu de site com painel",
+        text: 'Num site, o grupo com `layout: "panel"` abre um painel largo no lugar do menu suspenso. Os links do grupo ganham `icon` e `description` (uma linha de apoio); cada grupo de dentro vira uma coluna com o rótulo como título; `featured` põe um cartão de destaque no fim (`title`, `description`, `href` e `media`). O painel abre no ponteiro, no clique e no teclado, e um painel só serve a todos os grupos: passar de um grupo ao outro move e redimensiona o painel aberto, sem fechar. Seguir um link fecha. Não é um menu de ações: o gatilho é um botão que expande e o painel traz links comuns. No celular a fila some e os mesmos grupos abrem na gaveta, como lista (sem a descrição nem o destaque): a mesma `NavConfig` serve aos dois. Sem largura para as colunas lado a lado, elas quebram dentro do painel, que nunca passa da tela.',
+        example: exampleRef(
+          "app-bar-menu-com-painel",
+          { "menu-com-painel.tsx": menuComPainel },
+          "app",
+        ),
+      },
+      {
         title: "Menu de celular fora do AppShell",
         text: "Numa página de apresentação ou num site, a barra fica solta, sem `AppShell`. Com `nav`, ela traz o próprio menu: abaixo do breakpoint de celular (`md`, 768px), onde a fila em linha some, um botão no fim da barra abre a mesma navegação numa gaveta, com a marca no cabeçalho. A gaveta fecha ao escolher um item e quando a rota muda. `slotProps.mobileMenu` ajusta a gaveta (o lado, o rodapé com a chamada da página) e `mobileMenu={false}` desliga. Veja no Celular.",
         example: exampleRef(
@@ -147,6 +160,7 @@ export default defineComponentDoc({
       "A raiz é um `header`; o título é um `div`, não heading: o `h1` da tela é o da `Page`.",
       "O botão de menu tem nome (“Abrir menu”) e `aria-expanded`; no celular, abre a drawer como diálogo.",
       'A navegação em linha é um `nav` com um Tab por item; o ativo leva `aria-current="page"`, e o grupo abre com Enter, Espaço ou seta para baixo (Esc fecha e devolve o foco).',
+      'O grupo em painel (`layout: "panel"`) é um botão com `aria-expanded`, não um menu: o painel traz links na ordem do Tab, logo depois do gatilho, e as setas andam entre os gatilhos. Aberto pelo teclado, o painel aparece sem transição.',
       "Com `brandHref`, o nome do link é o texto da marca ou o `alt` do logo.",
       "Botão só de ícone nas ações precisa de `aria-label`.",
     ],

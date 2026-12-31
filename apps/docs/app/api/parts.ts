@@ -46,6 +46,7 @@ import {
   buttonToggleParts,
   splitButtonParts,
   spinnerParts,
+  loadingOverlayParts,
   cardParts,
   carouselParts,
   checkboxFieldParts,
@@ -100,6 +101,7 @@ import {
   stepperParts,
   switchFieldParts,
   tableFiltersParts,
+  menubarParts,
   tabsParts,
   toastParts,
   tooltipParts,
@@ -163,6 +165,12 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
   ButtonToggle: { where: "ButtonToggle", parts: buttonToggleParts, root: true, slots: false },
   SplitButton: { where: "SplitButton", parts: splitButtonParts, root: true, slots: false },
   Spinner: { where: "Spinner", parts: spinnerParts, root: true, slots: false },
+  LoadingOverlay: {
+    where: "LoadingOverlay",
+    parts: loadingOverlayParts,
+    root: true,
+    slots: false,
+  },
   Card: {
     where: "Card e os cartões internos (filtros)",
     parts: cardParts,
@@ -268,6 +276,7 @@ export const partsByKey: { [K in KitComponentName]: PartsEntry<K> } = {
   Stepper: { where: "Stepper", parts: stepperParts, root: true, slots: true },
   SwitchField: { where: "campo switch", parts: switchFieldParts, root: false, slots: false },
   TableFilters: { where: "TableFilters", parts: tableFiltersParts, root: true, slots: true },
+  Menubar: { where: "Menubar", parts: menubarParts, root: true, slots: false },
   Tabs: { where: "Tabs", parts: tabsParts, root: true, slots: true },
   Timing: {
     where: "useDebouncedValue e useDebouncedCallback",
