@@ -18,6 +18,7 @@ import { IconSlot } from "../../../lib/icon-slot";
 import { KitIcon } from "../../../lib/kit-icon";
 import { useKitDefaults, type KitCommonProps } from "../../../lib/kit-defaults";
 import { useControllableState } from "../../../lib/use-controllable-state";
+import { useShallowStable } from "../../../lib/use-shallow-stable";
 import { cn } from "../../../lib/utils";
 
 /** As partes do `Accordion` que aceitam classe em `classNames`. */
@@ -261,8 +262,11 @@ export function Accordion(props: AccordionProps) {
       "Accordion: recebeu `items` e `children` ao mesmo tempo. Os dois são desenhados, `items` primeiro; escolha um.",
     );
   }
+  // A mesma lista enquanto o valor de fora é o mesmo: o id em texto vira uma
+  // lista nova a cada desenho, e o estado controlado a tomaria por mudança.
+  const controlledValue = useShallowStable(toList(valueProp));
   const [open, setOpen] = useControllableState<readonly string[]>({
-    value: toList(valueProp),
+    value: controlledValue,
     defaultValue: toList(defaultValue) ?? emptyValue,
     onChange: (next) => {
       if (multiple) (onValueChange as AccordionMultipleProps["onValueChange"])?.([...next]);
